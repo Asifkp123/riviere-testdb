@@ -12,11 +12,11 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/buttonWidgets/basicButton_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/calendarBox_Widget.dart';
-import '../../Widgets/homeContainer_Widget.dart';
+import '../../Widgets/calendarWidgets/calendarBox_Widget.dart';
+import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 
-class Home_Screen extends StatelessWidget {
-  const Home_Screen({super.key});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -78,22 +78,26 @@ class Home_Screen extends StatelessWidget {
             color: whiteFFFF,
             child: Padding(
               padding: const EdgeInsets.all(8.0),
-              child: ListView.builder(
-                itemCount: 4,
-               shrinkWrap: true,
-               scrollDirection: Axis.horizontal,
-               itemBuilder: (BuildContext context, int index) {
-                 return Container(
-                   margin: EdgeInsets.symmetric(horizontal: 6),
-                   padding: EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                   decoration: BoxDecoration(
-                     borderRadius: BorderRadius.circular(23),
-                     color: greyF4F5,
-                   ),
-                   child:
-                   Text_Widget(text: '108', fontSize: font14),
-                 );
-               }
+              child: Consumer<MainProvider>(
+                builder: (context,value,child) {
+                  return ListView.builder(
+                    itemCount: 4,
+                   shrinkWrap: true,
+                   scrollDirection: Axis.horizontal,
+                   itemBuilder: (BuildContext context, int index) {
+                     return Container(
+                       margin: EdgeInsets.symmetric(horizontal: 6),
+                       padding: EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                       decoration: BoxDecoration(
+                         borderRadius: BorderRadius.circular(23),
+                         color: greyF4F5,
+                       ),
+                       child:
+                       Text_Widget(text: '108', fontSize: font14),
+                     );
+                   }
+                  );
+                }
               ),
             ),
           ),
@@ -114,7 +118,7 @@ class Home_Screen extends StatelessWidget {
                   children: [
                     BasicButton_Widget(
                         text: 'Enquiries',
-                        text1: '',
+                        text1: '15',
                         radius: 13,
                         backgroundColor: value.currentItem=='Enquiries'?blue3F9D:greyF3F3,
                         textColor:  value.currentItem=='Enquiries'?whiteFFFF:grey5454 ,

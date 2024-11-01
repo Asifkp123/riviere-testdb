@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../Constants/fontSize.dart';
-import '../Constants/fontWeights.dart';
-import '../Constants/myColors.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
+import '../../Constants/myColors.dart';
 
 class TextFormField2_Widget extends StatelessWidget {
 

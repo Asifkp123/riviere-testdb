@@ -8,6 +8,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
+import 'home_Screen.dart';
 
 
 class OtpVerificationScreen extends StatelessWidget {
@@ -72,10 +73,8 @@ class OtpVerificationScreen extends StatelessWidget {
             ),
             sizedBoxHT87,
 
-
             Container(
               padding: EdgeInsets.symmetric(horizontal: width/30),
-
 
               child: Column(
                 children: [
@@ -123,7 +122,7 @@ class OtpVerificationScreen extends StatelessWidget {
               showCursor: true,
 
             ),
-            SizedBox(height: height/33.72,),
+            sizedBoxHT25,
 
             TextButton(onPressed:(){},
                 child: Text(
@@ -151,7 +150,12 @@ class OtpVerificationScreen extends StatelessWidget {
             PrimaryButton_Widget(text: "Verify",
                 fontSize: 16,
                 width: width/1.15,height: height/17,
-                onPressed: (){}),
+                onPressed: (){
+
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) =>HomeScreen()));
+                }),
             sizedBoxHT45,
 
 

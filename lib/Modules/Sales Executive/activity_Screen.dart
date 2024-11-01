@@ -1,11 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/appbar_Widget.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/calendarTextfield_Widget.dart';
+import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class ActivityScreen extends StatelessWidget {
@@ -17,19 +18,10 @@ class ActivityScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor:whiteFFFF,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Activity",
-              fontSize:font16,
-              fontweight: wt500,)
-        ),
-      ),
+      appBar: Appbar_Widget(
+          title: 'Activity',
+          onBackPressed: (){},
+          height: height/12.7,),
 
       body:
       Column(

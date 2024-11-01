@@ -24,7 +24,9 @@ class Customers_Screen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
 
-      appBar: AppBar(
+      appBar:
+
+      AppBar(
         backgroundColor:whiteFFFF,
         toolbarHeight:height/12.7 ,
         leading: IconButton(

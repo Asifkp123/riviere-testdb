@@ -1,10 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Constants/SizedBox.dart';
-import '../Constants/fontSize.dart';
-import '../Constants/fontWeights.dart';
-import '../Constants/myColors.dart';
+import '../../Constants/SizedBox.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
+import '../../Constants/myColors.dart';
 
 class StockTransferContainer_Widget extends StatelessWidget {
   final String? title; // Make title nullable

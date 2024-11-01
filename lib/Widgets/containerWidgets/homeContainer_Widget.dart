@@ -4,9 +4,9 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Constants/fontSize.dart';
-import '../Constants/myColors.dart';
-import '../roomClipper.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/myColors.dart';
+import '../../roomClipper.dart';
 
 class HomeContainer_Widget extends StatelessWidget {
   const HomeContainer_Widget({super.key});
