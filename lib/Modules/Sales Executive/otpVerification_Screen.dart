@@ -151,7 +151,9 @@ class OtpVerificationScreen extends StatelessWidget {
             PrimaryButton_Widget(text: "Verify",
                 fontSize: 16,
                 width: width/1.15,height: height/17,
-                onPressed: (){}),
+                onPressed: (){
+                  // Navigator.pushReplacement(context,MaterialPageRoute(builder: (context) => NavBarScreen(),))
+                  }),
             sizedBoxHT45,
 
 
