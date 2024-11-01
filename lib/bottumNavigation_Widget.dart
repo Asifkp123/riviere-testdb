@@ -21,7 +21,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
   final List<Widget> _pages = [
     HomeScreen(),
     ReportScreen(),
-    Customers_Screen(),
+    CustomersScreen(),
     StockTransfer_Screen(),
     VehicleStatus_Screen(),
 

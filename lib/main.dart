@@ -9,6 +9,7 @@ import 'Modules/Sales Executive/activity_Screen.dart';
 import 'Modules/Sales Executive/corporateCustomers_Screen.dart';
 import 'Modules/Sales Executive/customerDetails_Screen.dart';
 import 'Modules/Sales Executive/customers_Screen.dart';
+import 'Modules/Sales Executive/enquiryButtonTab_Screen.dart';
 import 'Modules/Sales Executive/loginScreen.dart';
 import 'Modules/Sales Executive/otpVerification_Screen.dart';
 import 'Modules/Sales Executive/phoneOrder_Screen.dart';
@@ -59,7 +60,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:  CustomerDetailsScreen(),
+        // home:  HomeScreen(),
+        home:  HomeScreen(),
       ),
     );
   }

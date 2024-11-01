@@ -7,14 +7,15 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'addEnqCorporate_Screen.dart';
 import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
-class EnquiryButtonTab_Screen extends StatelessWidget {
-  EnquiryButtonTab_Screen({super.key});
+class EnquiryButtonTabScreen extends StatelessWidget {
+  EnquiryButtonTabScreen({super.key});
 
  List<String>buttonName= [
  " Residence Customer",
@@ -40,19 +41,13 @@ class EnquiryButtonTab_Screen extends StatelessWidget {
     // late TabController _tabController;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor:whiteFFFF,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Add Enquiry",
-              fontSize:font16,
-              fontweight: wt500,)
-        ),
-      ),
+      backgroundColor: whiteF7F7,
+
+      appBar: Appbar_Widget(
+        title: 'Add Enquiry',
+        onBackPressed: (){},
+        height: height/12.7,),
+
       body:
       SingleChildScrollView(
         child: Column(

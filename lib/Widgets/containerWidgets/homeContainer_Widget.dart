@@ -52,6 +52,7 @@ class HomeContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
+              Icon(Icons.remove_circle,size: 14,color: red30000,),
               SizedBox(
                 height:24 ,
                 width: 43,

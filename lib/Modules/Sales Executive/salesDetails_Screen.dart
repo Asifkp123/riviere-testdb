@@ -9,6 +9,7 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class salesDetails_Screen extends StatelessWidget {
@@ -24,20 +25,12 @@ class salesDetails_Screen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor:whiteFFFF,
-        elevation: 0,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Sales Details",
-              fontSize:font16,
-              fontweight: wt500,),
-        ),
-      ),
+      appBar:
+      Appbar_Widget(
+        title: 'Sales Details',
+        onBackPressed: (){},
+        height: height/12.7,),
+
 
       body:
       SingleChildScrollView(

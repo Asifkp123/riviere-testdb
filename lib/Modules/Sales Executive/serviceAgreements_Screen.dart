@@ -6,6 +6,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
+import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/basicButton_Widget.dart';
 import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
@@ -19,19 +20,10 @@ class ServiceAgreements_Screen  extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor:whiteFFFF,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Service Agreements",
-              fontSize:font16,
-              fontweight: wt500,)
-        ),
-      ),
+      appBar: Appbar_Widget(
+        title: 'Service Agreements',
+        onBackPressed: (){},
+        height: height/12.7,),
 
       body:
       Column(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Modules/Sales%20Executive/addEnquiryShop_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/information_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -10,17 +11,18 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/buttonWidgets/addButton_Widget.dart';
 import '../../Widgets/buttonWidgets/basicButton_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/calendarWidgets/calendarBox_Widget.dart';
 import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
+import 'enquiryButtonTab_Screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -64,12 +66,9 @@ class HomeScreen extends StatelessWidget {
               icon: const Icon(Icons.info_outline, color:blue3F9D,
               size:24 ,) ,),
         ],
-
-
       ),
 
       body:
-      
       Column(
         children: [
           Container(
@@ -121,31 +120,30 @@ class HomeScreen extends StatelessWidget {
                         text1: '15',
                         radius: 13,
                         backgroundColor: value.currentItem=='Enquiries'?blue3F9D:greyF3F3,
-                        textColor:  value.currentItem=='Enquiries'?whiteFFFF:grey5454 ,
+                        textColor:  value.currentItem=='Enquiries'?whiteFFFF:black0000,
                         onPressed: (){
                       value.updateString('Enquiries');
 
                     }),
                     BasicButton_Widget(
                         text: 'Sales',
-                        text1: '',
+                        text1: '4',
                         radius: 13,
                         backgroundColor: value.currentItem=='Sales'?blue3F9D:greyF3F3,
-                        textColor:  value.currentItem=='Sales'?whiteFFFF:grey5454 ,
+                        textColor:  value.currentItem=='Sales'?whiteFFFF:black0000 ,
                         onPressed: (){
                           value.updateString('Sales');
 
                         }),
                     BasicButton_Widget(
-                        text:'Follow-Up',text1: '',
+                        text:'Follow-Up',text1: '16',
                         radius: 13,
                         backgroundColor: value.currentItem=='Follow-Up'?blue3F9D:greyF3F3,
-                        textColor:  value.currentItem=='Follow-Up'?whiteFFFF:grey5454 ,
+                        textColor:  value.currentItem=='Follow-Up'?whiteFFFF:black0000 ,
                         onPressed: (){
                           value.updateString('Follow-Up');
 
                         }),
-
                   ],
                 );
               }
@@ -230,11 +228,20 @@ class HomeScreen extends StatelessWidget {
                  ),
           ),
 
-
-
-
         ],
-      ) ,
+      ) ,floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
+      floatingActionButton:
+      Padding(
+        padding: const EdgeInsets.only(bottom: 30,right: 14),
+        child: AddButton_Widget(onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) =>EnquiryButtonTabScreen()),
+          );
+
+        },),
+      ),
+
     );
   }
 }
