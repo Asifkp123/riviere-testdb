@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../Constants/SizedBox.dart';
+import 'otpVerification_Screen.dart';
+
+class LoginScreen extends StatelessWidget {
+  const LoginScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height=MediaQuery.of(context).size.height;
+    var width= MediaQuery.of(context).size.width;
+
+    return Scaffold(
+
+      appBar:
+      PreferredSize(
+        preferredSize: const Size.fromHeight(50.0),
+        child: AppBar(
+          backgroundColor: whiteFFFF,
+
+          ),
+        ),
+
+      body: Container(
+        width: width,
+        height: height,
+        color: whiteFFFF,
+        child:
+        Column(
+
+       // crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+
+         SizedBox(height: height/23.63),
+
+          Image(image:const AssetImage("assets/riviere.png"),
+             height: height/14.12,
+          ),
+          sizedBoxHT87,
+          Text_Widget(text: "Login!",
+            fontSize: font19,
+          fontweight: wt500,),
+          sizedBoxHT5,
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: width/30),
+            width: width/1.5,
+
+            child: Column(
+              children: [
+                Text_Widget(text: "We Will Send You A One Time",
+                    color: grey9F9F,
+                    fontSize: font12,
+                ),
+                Text_Widget(text: "Password To Your Phone Number",
+                  color: grey9F9F,
+                  fontSize: font12,
+                ),
+              ],
+            ),
+          ),
+          sizedBoxHT26,
+          Container(
+            width: width/1.15,
+            // height: 60,
+            decoration: BoxDecoration( color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color:grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 1,
+                  offset: const Offset(0, 1),
+          ),
+        ],
+
+            ),
+            child: TextFormField(
+              keyboardType: TextInputType.phone,
+              decoration: InputDecoration(
+                hintText: "Mobile Number",
+                hintStyle: GoogleFonts.poppins(textStyle:
+                TextStyle(
+                    color: grey5A5A,
+                  fontSize: font14,
+                  fontWeight: wt400,
+                ),
+                ),
+                border: const OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                ),
+              ),
+              inputFormatters: [ LengthLimitingTextInputFormatter(10),],
+            ),
+          ),
+          const Spacer(),
+          PrimaryButton_Widget(text: "Login",
+              fontSize: 16,
+              width: width/1.15,height: height/17,
+              onPressed: (){
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) =>OtpVerificationScreen()));
+              }),
+          sizedBoxHT45,
+
+
+
+        ],
+
+        )
+        ,
+
+      ),
+
+
+
+    );
+  }
+}

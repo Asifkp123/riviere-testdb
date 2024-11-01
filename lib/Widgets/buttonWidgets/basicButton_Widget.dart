@@ -1,0 +1,79 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../Constants/fontSize.dart';
+
+class BasicButton_Widget extends StatelessWidget {
+  final String text;
+  final String text1;
+  final String? numberText;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  //final OutlinedBorder? shapeBorder;
+  final FontWeight? fontweight;
+  final Color? textColor;
+
+
+
+  double? width;
+  double? height;
+  double? fontSize;
+  double? radius;
+
+    BasicButton_Widget({super.key,
+    required this.text,
+    required this.text1,
+      this.numberText,
+    required this.onPressed,
+    this.backgroundColor,
+   // this.shapeBorder,
+    this.fontweight,
+    this.textColor,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.radius,});
+
+  @override
+  Widget build(BuildContext context) {
+    return
+      InkWell(
+        onTap: onPressed,
+        child: Container(
+        height:height??30,
+        width: width??118,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
+        ),
+          child:Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+
+            Text_Widget(
+                text: text,
+                fontSize: font14,
+                fontweight: fontweight,
+                color: textColor,),
+            Padding(
+              padding: const EdgeInsets.only(left: 3),
+              child: CircleAvatar(
+                backgroundColor:white24,
+                radius:radius,
+
+                child:
+                Text_Widget(text:text1,
+                    fontSize: font14),
+              ),
+            )
+          ],
+        )
+        ,
+
+
+            ),
+      );
+  }
+}
