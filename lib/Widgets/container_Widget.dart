@@ -1,0 +1,107 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Constants/fontSize.dart';
+import '../Constants/fontWeights.dart';
+import '../Constants/myColors.dart';
+
+class Container_Widget extends StatelessWidget {
+
+  final Color backgroundColor;
+  final String title;
+  final String data1;
+  final String data2;
+  final Color textColor;
+
+  const Container_Widget({super.key,
+  required this.backgroundColor,
+  required this.title,
+  required this.data1,
+  required this.data2,
+  required this.textColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height =MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Container(
+      height:height/7.3,
+      width: width/1.1,
+      margin:  EdgeInsets.only(top: 16,left: 16,right: 16),
+      decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color:whiteFFFF,
+          boxShadow: [BoxShadow(
+            color:grey,
+            blurRadius:5,
+          ),]
+      ),
+      child:
+      Column(
+        children: [
+          Container(
+            height:height/19.1,
+            width: width/1.1,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.only(
+                  topRight:Radius.circular(15),
+                  topLeft:Radius.circular(15)),
+              color:backgroundColor,),
+            child:
+            Center(
+              child: Text_Widget(text: title,
+                fontSize:font14,
+                fontweight: wt600,
+                color: grey5454,
+              ),
+            ),
+          ),
+          SizedBox(
+            height: 12,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Column(
+                children: [
+                  Text_Widget(text: 'Payments',
+                    fontSize:font14,
+                    color: grey5454,
+                  ),
+                  Text_Widget(text: data1,
+                    fontSize:font14,
+                    fontweight: wt800,
+                    color:textColor,
+                  ),
+                ],
+              ),
+              Container(
+                  margin: EdgeInsets.only(top: 10,bottom: 10),
+                  width: 1,
+                  height: 25,
+                  color: greyB2B2,
+                ),
+
+              Column(
+                children: [
+                  Text_Widget(text: 'Count',
+                    fontSize:font14,
+                    color: grey5454,
+                  ),
+                  Text_Widget(text:data2,
+                    fontSize:font14,
+                    fontweight: wt800,
+                    color: textColor,
+                  ),
+                ],
+              )
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}
