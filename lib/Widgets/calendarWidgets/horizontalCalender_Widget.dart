@@ -4,7 +4,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Constants/myColors.dart';
+import '../../Constants/myColors.dart';
 
 
 

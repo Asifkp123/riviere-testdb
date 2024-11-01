@@ -6,7 +6,7 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/stockTransferContainer_Widget.dart';
+import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'information_Screen.dart';

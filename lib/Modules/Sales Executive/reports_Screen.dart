@@ -9,10 +9,11 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class Report_Screen extends StatelessWidget {
-  const Report_Screen({super.key});
+class ReportScreen extends StatelessWidget {
+  const ReportScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,19 +25,10 @@ class Report_Screen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
 
-      appBar: AppBar(
-        backgroundColor:whiteFFFF,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Reports",
-              fontSize:font16,
-              fontweight: wt500,)
-        ),
-      ),
+      appBar:Appbar_Widget(title: 'Reports',
+      onBackPressed:(){},
+      height: height / 12.7,),
+
       body: 
       SingleChildScrollView(
         child: Column(
