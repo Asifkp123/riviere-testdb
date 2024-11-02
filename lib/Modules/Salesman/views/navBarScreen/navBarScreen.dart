@@ -85,27 +85,27 @@ class _NavBarScreenState extends State<NavBarScreen> {
                   width: 20,
                   height: 20,
                   child: ImageIcon(
-                      AssetImage('assets/icons/customers_Icon.png'),
-                      size: 20.5)),
-              label: 'Customers',
-            ),
-            BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                      AssetImage('assets/icons/stockTransfer_Icon.png'),
-                      size: 20.5)),
-              label: 'Stock Transfer',
-            ),
-            BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
                       AssetImage('assets/icons/vehicleStatus_icon.png'),
                       size: 21)),
               label: 'Vehicle Status',
+            ),
+            BottomNavigationBarItem(
+              icon: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: ImageIcon(
+                      AssetImage('assets/icons/ServiceAgreementIcon.png'),
+                      size: 20.5)),
+              label: 'Service Agreements',
+            ),
+            BottomNavigationBarItem(
+              icon: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: ImageIcon(
+                      AssetImage('assets/icons/customers_Icon.png'),
+                      size: 20.5)),
+              label: 'Customers',
             ),
           ],
         ),
