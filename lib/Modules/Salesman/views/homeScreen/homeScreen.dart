@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/categorySection.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/modeSection.dart';
 import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -20,13 +22,17 @@ class HomeScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: greyF4F5,
+      backgroundColor: whiteF7F7,
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: CircleAvatar(
-          radius: 0.1,
-          backgroundImage: AssetImage('assets/person.png'),
-          backgroundColor: grey,
+          backgroundColor: whiteFFFF,
+          radius: 2,
+          child: CircleAvatar(
+            radius: 15,
+            backgroundImage: AssetImage('assets/person.png'),
+            backgroundColor: grey,
+          ),
         ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,11 +43,22 @@ class HomeScreen extends StatelessWidget {
               fontweight: FontWeight.w600,
               color: blue3F9D,
             ),
-            Text_Widget(
-                text: "Root No :101 A",
-                fontSize: 12.73,
-                fontweight: FontWeight.w600,
-                color: grey5454),
+            Row(
+              children: [
+                Text_Widget(
+                    text: "Root No :101 A",
+                    fontSize: 12.73,
+                    fontweight: FontWeight.w600,
+                    color: grey5454),
+                InkWell(
+                  onTap: () {},
+                  child: Icon(
+                    Icons.keyboard_arrow_down,
+                    color: blue3F9D,
+                  ),
+                )
+              ],
+            ),
           ],
         ),
         actions: [
@@ -65,40 +82,30 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           children: [
             Container(
+                padding: EdgeInsets.symmetric(vertical: 15),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(20)),
                 child: HorizontalCalendar()),
             sizedBoxHT10,
-            Row(
-              children: [
-                IconTextButton_Widget(
-                    image: 'assets/icons/ExpandModeIcon.png',
-                    borderRadius: 10,
-                    backgroundColor: whiteFFFF,
-                    labelColor: blue3F9D,
-                    fontSize: 12.73,
-                    label: "Expand Mode",
-                    scale: 1,
-                    onPressed: () {}),
-                IconTextButton_Widget(
-                    image: 'assets/icons/compactModeIcon.png',
-                    borderRadius: 10,
-                    backgroundColor: whiteFFFF,
-                    labelColor: blue3F9D,
-                    fontSize: 12.73,
-                    label: "Compact Mode",
-                    scale: 1,
-                    onPressed: () {})
-              ],
-            ),
+            Modesection(),
+            sizedBoxHT10,
+            
+            Categorysection(),
             sizedBoxHT10,
             SearchBar_Widget(),
             PhoneordersheadersectionWidgets(),
             sizedBoxHT10,
-            ListView.separated(
-                itemBuilder: (context, index) => DeliveryInfoCardWidgets(),
-                separatorBuilder: (context, index) => sizedBoxHT10,
-                itemCount: 10)
+            SizedBox(
+              height: height,
+              child: ListView.separated(
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) => DeliveryInfoCardWidgets(
+                        bottleCount: '100',
+                        locationName: '109 A - SHADIYA STC BUILDING',
+                      ),
+                  separatorBuilder: (context, index) => sizedBoxHT10,
+                  itemCount: 3),
+            ),
           ],
         ),
       ),

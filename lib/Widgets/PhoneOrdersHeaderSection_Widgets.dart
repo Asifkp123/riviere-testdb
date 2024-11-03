@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -19,7 +20,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
       children: [
         SizedBox(
           height: 50,
-          width: width / 1.08,
+          width: width / 1.04,
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -97,20 +98,26 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                   height: height / 24.7,
                   width: width / 2.9,
                   backgroundColor: blue8ED0,
-                  onPressed: () {})
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PhoneOrderScreen(),
+                        ));
+                  })
             ],
           ),
         ),
         Positioned(
-          right: 12,
-          top: 2,
+          right: 1.5,
+          top: 1.5,
           child: CircleAvatar(
             backgroundColor: redF0303,
-            radius: 10,
+            radius: 9,
             child: Padding(
               padding: const EdgeInsets.only(bottom: 5.0),
               child: Text(
-                count ?? "1",
+                count ?? '',
                 style: TextStyle(color: whiteFFFF),
               ),
             ),
