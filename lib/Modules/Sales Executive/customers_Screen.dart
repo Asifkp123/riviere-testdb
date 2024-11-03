@@ -8,14 +8,15 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
+import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'allCustomers_Screen.dart';
 import 'customerNotReachable_Screen.dart';
 import 'customerRefused_Screen.dart';
 
-class Customers_Screen extends StatelessWidget {
-  const Customers_Screen({super.key});
+class CustomersScreen extends StatelessWidget {
+  const CustomersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -25,20 +26,12 @@ class Customers_Screen extends StatelessWidget {
       backgroundColor: whiteF7F7,
 
       appBar:
+      Appbar_Widget(
+        title: 'Customers',
+        onBackPressed: (){},
+        height: height/12.7,),
 
-      AppBar(
-        backgroundColor:whiteFFFF,
-        toolbarHeight:height/12.7 ,
-        leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
-        ),
-        title: Center(
-            child: Text_Widget(text: "Customers",
-              fontSize:font16,
-              fontweight: wt500,)
-        ),
-      ),
+
       body:
       SingleChildScrollView(
         child: Column(

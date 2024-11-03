@@ -9,5 +9,7 @@ double font14=14;
 double font16=16;
 double font19=19;
 double font22=22;
+double font24=24;
+double font28=28;
 double font32=32;
 

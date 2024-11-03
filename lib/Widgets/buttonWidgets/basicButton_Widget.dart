@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/fontSize.dart';
@@ -48,28 +50,41 @@ class BasicButton_Widget extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-          child:Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-          children: [
+          child:Consumer<MainProvider>(
+            builder: (context1,val,child) {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+              children: [
 
-            Text_Widget(
-                text: text,
-                fontSize: font14,
-                fontweight: fontweight,
-                color: textColor,),
-            Padding(
-              padding: const EdgeInsets.only(left: 3),
-              child: CircleAvatar(
-                backgroundColor:white24,
-                radius:radius,
+                val.currentItem==text? Row(
+                  children: [
+                    Text_Widget(
+                      text: text,
+                      fontSize: font14,
+                      fontweight: fontweight,
+                      color: textColor,),
+                    Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: CircleAvatar(
+                        backgroundColor:white24,
+                        radius:radius,
 
-                child:
-                Text_Widget(text:text1,
-                    fontSize: font14),
-              ),
-            )
-          ],
-        )
+                        child:
+                        Text_Widget(text:text1,
+                            fontSize: font14,
+                        color: textColor,),
+                      ),
+                    )
+                  ],
+                ):  Text_Widget(
+                  text: text,
+                  fontSize: font14,
+                  fontweight: fontweight,
+                  color: textColor,),
+              ],
+                      );
+            }
+          )
         ,
 
 
