@@ -9,12 +9,12 @@ import 'Modules/Driver/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/inventoryScreen_ForDriver.dart';
 import 'Modules/Driver/reportsScreen_ForDriver.dart';
 import 'Modules/Driver/salesDetailseScreen_ForDrivers.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Sales Executive/Inventory_Screen.dart';
 import 'Modules/Sales Executive/activity_Screen.dart';
 import 'Modules/Sales Executive/corporateCustomers_Screen.dart';
 import 'Modules/Sales Executive/customerDetails_Screen.dart';
 import 'Modules/Sales Executive/customers_Screen.dart';
-import 'Modules/Sales Executive/enquiryButtonTab_Screen.dart';
 import 'Modules/Sales Executive/loginScreen.dart';
 import 'Modules/Sales Executive/otpVerification_Screen.dart';
 import 'Modules/Sales Executive/phoneOrder_Screen.dart';
@@ -27,7 +27,6 @@ import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 import 'Providers/MainProvider.dart';
 import 'Modules/Sales Executive/bottumNavigation_Widget.dart';
 
-
 void main() {
   runApp(const MyApp());
 }
@@ -39,10 +38,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
-      providers:[
-        ChangeNotifierProvider(create: (context) => MainProvider(),)
-      ],
+      providers: [
 
+        ChangeNotifierProvider(
+          create: (context) => MainProvider(),
+        )
+      ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
@@ -66,9 +67,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  StockTransferScreenForDriver(),
+        home:  HomeScreen(),
       ),
     );
   }
 }
-
