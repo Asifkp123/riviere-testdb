@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -9,7 +10,9 @@ import '../../Constants/myColors.dart';
 import '../../roomClipper.dart';
 
 class HomeContainer_Widget extends StatelessWidget {
-  const HomeContainer_Widget({super.key});
+  final VoidCallback? onPressed;
+  const HomeContainer_Widget({super.key,
+  this.onPressed});
 
   @override
   Widget build(BuildContext context) {
@@ -52,12 +55,30 @@ class HomeContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.remove_circle,size: 14,color: red30000,),
+              SizedBox(
+                child:
+                Row(
+                  children: [
+                    Icon(Icons.circle,size: 14,color: greenCF08,),
+                    Icon(Icons.remove_circle,size: 14,color: red30000,),
+                    CircleAvatar(
+                      backgroundColor: yellowD200,
+                      radius: 6,
+                      child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
+                          color: whiteFFFF,size: 4),
+                    ),
+                  ],
+                ),
+              ),
+
               SizedBox(
                 height:24 ,
                 width: 43,
-                child: PrimaryButton_Widget(text: 'Edit',
-                    onPressed: (){},
+                child: ContainerButton_Widget(label: 'Edit',
+                    backgroundColor: blue3F9D,
+                    fontSize: font10,
+
+                    onPressed:onPressed??(){},
                // width: width/5.5,
                 ),
               )

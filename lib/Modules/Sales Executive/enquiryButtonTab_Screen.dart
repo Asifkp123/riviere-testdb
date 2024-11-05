@@ -1,14 +1,18 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'addEnqCorporate_Screen.dart';
 import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
@@ -45,7 +49,11 @@ class EnquiryButtonTabScreen extends StatelessWidget {
 
       appBar: Appbar_Widget(
         title: 'Add Enquiry',
-        onBackPressed: (){},
+        onBackPressed: (){
+          Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>HomeScreen()));
+        },
         height: height/12.7,),
 
       body:
@@ -88,6 +96,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                           bool isSelected = value.currentIndex == index;
                           return IconTextButton_Widget(isSelected: isSelected,
                               image:demoImage[index] ,
+                              iconColor:value.currentIndex==index?whiteFFFF:grey5454,
+                              labelColor: value.currentIndex==index?whiteFFFF:grey5454,
+                              backgroundColor:value.currentIndex==index?blue8ED0:whiteFFFF,
                               label:buttonName[index] ,
                               onPressed:(){
         
@@ -108,6 +119,27 @@ class EnquiryButtonTabScreen extends StatelessWidget {
         
               }
             ),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                SecondaryButton_Widget(text: 'Save as Enquiry',
+
+                    onPressed:(){
+
+                    } ),
+
+                PrimaryButton_Widget(text:'Next' ,
+                  onPressed:() {
+
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) =>salesDetailsScreen()));
+
+                  },),
+              ],
+            ),
+            SizedBox(height: height/50,),
             // Custom TabBar not in AppBar
         
           ],

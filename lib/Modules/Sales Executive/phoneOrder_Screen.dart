@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
-import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class PhoneOrder_Screen extends StatelessWidget {
-  const PhoneOrder_Screen({super.key});
+class PhoneOrderScreen extends StatelessWidget {
+  const PhoneOrderScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,12 @@ class PhoneOrder_Screen extends StatelessWidget {
       appBar:
       Appbar_Widget(
         title: 'Phone Orders',
-        onBackPressed: (){},
+        onBackPressed: (){
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
+          );
+        },
         height: height/12.7,),
 
 

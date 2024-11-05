@@ -6,3 +6,4 @@ FontWeight wt500 = FontWeight.w500;
 FontWeight wt600 = FontWeight.w600;
 FontWeight wt700 = FontWeight.w700;
 FontWeight wt800 = FontWeight.w800;
+FontWeight wt900 = FontWeight.w900;

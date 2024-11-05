@@ -12,6 +12,9 @@ class StockTransferContainer_Widget extends StatelessWidget {
   final IconData? icon;
   final Color? color;
   final double? size;
+  final int filledCount;
+  final int emptyCount;
+  final List<Map<String, String>> items;
 
 
   const StockTransferContainer_Widget({
@@ -20,7 +23,10 @@ class StockTransferContainer_Widget extends StatelessWidget {
     this.backgroundColor,
     this.icon,
     this.color,
-    this.size
+    this.size,
+    required this.filledCount,
+    required this.emptyCount,
+    required this.items,
 
   });
 
@@ -73,7 +79,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
                   fontweight: wt500,
                 ),
                 Text_Widget(
-                  text: '22',
+                  text:filledCount.toString(),
                   fontSize: font22,
                   fontweight: wt500,
                 ),
@@ -99,7 +105,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
                   fontweight: wt500,
                 ),
                 Text_Widget(
-                  text: '5',
+                  text: emptyCount.toString(),
                   fontSize: font22,
                   fontweight: wt500,
                 ),
@@ -107,65 +113,23 @@ class StockTransferContainer_Widget extends StatelessWidget {
             ),
           ),
           sizedBoxHT10,
-          Row(
-            children: [
-              Container(
-                margin: EdgeInsets.only(right: 8, top: 8),
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          Wrap(
+            spacing: 8.0, // Horizontal spacing between items
+            runSpacing: 8.0,// Vertical spacing between rows
+            children: items.map((item) {
+              return Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
+                  color: whiteFFFF  ,
                 ),
                 child: Text_Widget(
-                  text: 'Cooler 3',
-                  fontSize: font14,
+                  text: '${item['label']} ${item['count']}',
+                  fontSize:font14,
                   fontweight: wt500,
                 ),
-              ),
-              Container(
-                margin: EdgeInsets.only(right: 8, top: 8),
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Text_Widget(
-                  text: 'Dispenser 4',
-                  fontSize: font14,
-                  fontweight: wt500,
-                ),
-              ),
-              Container(
-                margin: EdgeInsets.only(right: 8, top: 8),
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Text_Widget(
-                  text: 'Bottle Rak 4',
-                  fontSize: font14,
-                  fontweight: wt500,
-                ),
-              ),
-            ],
-          ),
-          Row(
-            children: [
-              Container(
-                margin: EdgeInsets.only(right: 8, top: 8),
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Text_Widget(
-                  text: '330 ml Bottle 100',
-                  fontSize: font14,
-                  fontweight: wt500,
-                ),
-              ),
-            ],
+              );
+            }).toList(),
           ),
           sizedBoxHT3,
         ],

@@ -110,3 +110,91 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
     );
   }
 }
+
+
+//
+// void showDeactivateCustomersDialog(BuildContext context) {
+//   var height =MediaQuery.of(context).size.height;
+//   var width = MediaQuery.of(context).size.width;
+//   showDialog(
+//     context: context,
+//     builder: (BuildContext context) {
+//
+//       return AlertDialog(
+//         backgroundColor: whiteF7F7,
+//         shape: RoundedRectangleBorder(
+//           borderRadius: BorderRadius.circular(20.0),
+//         ),
+//
+//         title: Center(
+//             child:
+//             Text_Widget(text: 'Deactivate Customer',
+//               fontSize: font14,
+//               fontweight: wt600,
+//               color: redB0004,)
+//
+//         ),
+//         content: Column(
+//           mainAxisSize: MainAxisSize.min,
+//           children: [
+//             Text_Widget(text:
+//             'Are You Sure You Want To Deactivate The Customer? If Deactivated, The Customer Will Not Receive Water Supply',
+//               fontSize: font12,
+//               fontweight: wt500,
+//             ),
+//             sizedBoxHT20,
+//
+//             Row(
+//               children: [
+//                 const SizedBox(width: 31,),
+//                 Text_Widget(text: 'Cancellation Reason',
+//                   fontSize: font12,
+//                   color: grey9B9B,),
+//               ],
+//             ),
+//             const SizedBox(height: 2,),
+//
+//             Container(
+//               height:height/18.7,
+//               width: width,
+//               decoration: BoxDecoration(
+//                 borderRadius: BorderRadius.circular(14),
+//                 color:whiteFFFF,
+//               ),
+//               child: const DropDownButton_Widget(
+//                 items: ['Another Brand','No Service Area',
+//                   'Price','Quality','Service Issue','Shifted',
+//                   'Taste','Vacated','Other Reasons'],
+//                 // hint:'Building Name' ,
+//               ),
+//             ),
+//             sizedBoxHT10,
+//             TextFormField_Widget(
+//               title: "Remarks",
+//               validator: (value) {
+//                 if (value == null || value.isEmpty) {
+//                   return 'Please enter your Route';
+//                 }
+//                 return null;
+//               },),
+//           ],
+//         ),
+//         actions: [
+//           SecondaryButton_Widget(
+//             text: 'Cancel',
+//             onPressed: (){},
+//             width: width/3,
+//           ),
+//           PrimaryButton_Widget(
+//             text: 'Deactivation request',
+//             fontSize: font10,
+//             backgroundColor: redB0004,
+//             width: width/3,
+//             onPressed: (){},
+//           )
+//         ],
+//       );
+//     },
+//   );
+// }
+//

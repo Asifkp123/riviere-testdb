@@ -4,6 +4,11 @@ import 'package:riviere/Modules/Sales%20Executive/home_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Sales%20Executive/stockTransferPending_Screen.dart';
+import 'Modules/Driver/StockTransferPendingScreen_ForDriver.dart';
+import 'Modules/Driver/StockTransferScreen_ForDriver.dart';
+import 'Modules/Driver/inventoryScreen_ForDriver.dart';
+import 'Modules/Driver/reportsScreen_ForDriver.dart';
+import 'Modules/Driver/salesDetailseScreen_ForDrivers.dart';
 import 'Modules/Sales Executive/Inventory_Screen.dart';
 import 'Modules/Sales Executive/activity_Screen.dart';
 import 'Modules/Sales Executive/corporateCustomers_Screen.dart';
@@ -20,7 +25,7 @@ import 'Modules/Sales Executive/stockTransferApproved_Screen.dart';
 import 'Modules/Sales Executive/stockTransfer_Screen.dart';
 import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 import 'Providers/MainProvider.dart';
-import 'bottumNavigation_Widget.dart';
+import 'Modules/Sales Executive/bottumNavigation_Widget.dart';
 
 
 void main() {
@@ -61,7 +66,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  HomeScreen(),
+        home:  StockTransferScreenForDriver(),
       ),
     );
   }

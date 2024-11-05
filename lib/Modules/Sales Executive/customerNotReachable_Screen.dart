@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 import '../../Constants/myColors.dart';
-import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
+import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
+import 'customerDetails_Screen.dart';
 
 class CustomerNotReacheble_Screen extends StatelessWidget {
   const CustomerNotReacheble_Screen({super.key});
@@ -49,9 +52,22 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
 
             ],
           ),
-        )
+        ),
+        ListView.builder(
+            itemCount: 3,
+            shrinkWrap: true,
+            itemBuilder:(context, index) {
+              return InkWell(
+                  onTap: (){
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
+                );
+              },
+                  child: HomeContainer_Widget());}),
+
       ],
 
-    );;
+    );
   }
 }

@@ -134,9 +134,25 @@ class StockTransferPending_Screen  extends StatelessWidget {
               ),
               StockTransferContainer_Widget(
                 title: 'Loaded',
+              filledCount: 10,
+              emptyCount: 20,
+              items: [
+                {'label': 'Cooler', 'count': '3'},
+                {'label': 'Dispenser', 'count': '4'},
+                {'label': 'Bottle Rak', 'count': '4'},
+                {'label': '330 ml Bottle', 'count': '100'},
+              ],
               icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
               StockTransferContainer_Widget(
                 title: 'Unloaded',
+                filledCount: 10,
+                emptyCount: 20,
+                items: [
+                  {'label': 'Cooler', 'count': '3'},
+                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml Bottle', 'count': '100'},
+                ],
               icon: CupertinoIcons.arrow_down_circle_fill,),
               sizedBoxHT5,
               PrimaryButton_Widget(
@@ -210,6 +226,14 @@ class StockTransferPending_Screen  extends StatelessWidget {
               ),
               StockTransferContainer_Widget(
                 backgroundColor: blueF3FF,
+                filledCount: 10,
+                emptyCount: 20,
+                items: [
+                  {'label': 'Cooler', 'count': '3'},
+                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml Bottle', 'count': '100'},
+                ],
               ),
               sizedBoxHT5,
               PrimaryButton_Widget(

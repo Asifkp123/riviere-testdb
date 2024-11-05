@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Modules/Sales%20Executive/addEnquiryShop_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/information_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -214,7 +215,11 @@ class HomeScreen extends StatelessWidget {
                     height: height/24.7,
                     width: width/2.9,
                     backgroundColor: blue8ED0,
-                    onPressed: (){})
+                    onPressed: (){
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) =>PhoneOrderScreen()));
+                    })
 
               ],
             ),

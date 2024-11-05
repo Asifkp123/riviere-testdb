@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -55,13 +56,15 @@ class HomeContainer_Widget extends StatelessWidget {
               SizedBox(
                 height:24 ,
                 width: 43,
-                child: PrimaryButton_Widget(text: 'Edit',
-                    onPressed: (){},
-               // width: width/5.5,
+                child:
+                ContainerButton_Widget(
+                label: 'Edit',
+                backgroundColor: blue3F9D,
+                fontweight: wt400,
+                onPressed: (){},
                 ),
-              )
-             // height: height/100,)
-            ],
+              ),
+          ]
           ),
           Row(
             mainAxisAlignment:MainAxisAlignment.spaceBetween,

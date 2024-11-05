@@ -8,7 +8,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'allCustomers_Screen.dart';
@@ -105,7 +105,7 @@ class CustomersScreen extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Customers'?
-                  AllCustomers_Screen():value.currentItem=='Customer Refused'?
+                  AllCustomersScreen():value.currentItem=='Customer Refused'?
                   CustomerRefused_Screen():CustomerNotReacheble_Screen();
 
                 }

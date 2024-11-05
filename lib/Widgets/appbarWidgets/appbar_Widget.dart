@@ -3,7 +3,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Constants/fontWeights.dart';
+import '../../Constants/fontWeights.dart';
 
 class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   final String title;

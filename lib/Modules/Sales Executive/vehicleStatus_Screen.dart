@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/Inventory_Screen.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
@@ -7,8 +8,8 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'information_Screen.dart';
 
-class VehicleStatus_Screen extends StatelessWidget {
-  const VehicleStatus_Screen({super.key});
+class VehicleStatusScreen extends StatelessWidget {
+  const VehicleStatusScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -261,9 +262,7 @@ class VehicleStatus_Screen extends StatelessWidget {
         
                       child:
                       Row(
-        
                         children: [
-        
                           Container(
                             height:height/19,
                             width: width/8,
@@ -324,7 +323,12 @@ class VehicleStatus_Screen extends StatelessWidget {
                    color: whiteFFFF,),
                    Spacer(),
                    IconButton(
-                     onPressed: () {},
+                     onPressed: () {
+                       Navigator.push(
+                         context,
+                         MaterialPageRoute(builder: (context) =>InventoryScreen()),
+                       );
+                     },
                      icon: Icon(Icons.navigate_next_outlined, color: whiteFFFF,size: 15),
                    ),
 

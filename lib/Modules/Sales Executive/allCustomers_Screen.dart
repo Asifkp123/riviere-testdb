@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/filter_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -7,10 +8,11 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class AllCustomers_Screen extends StatelessWidget {
-  const AllCustomers_Screen({super.key});
+class AllCustomersScreen extends StatelessWidget {
+  const AllCustomersScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -85,9 +87,23 @@ class AllCustomers_Screen extends StatelessWidget {
 
             ],
           ),
-        )
-      ],
+        ),
 
+        ListView.builder(
+            itemCount: 3,
+            shrinkWrap: true,
+            itemBuilder:(context, index) {
+              return InkWell(
+                  onTap: (){
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
+                    );
+                  },
+                  child: HomeContainer_Widget());}),
+
+
+      ],
 
     );
   }
