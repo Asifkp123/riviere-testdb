@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen extends StatelessWidget {
@@ -14,10 +15,14 @@ class CreatePhoneOrderScreen extends StatelessWidget {
         backgroundColor: whiteFFFF,
         leading: IconButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => NavBarScreen(),
+                  ));
             },
-            icon: Icon(Icons.keyboard_arrow_left)),
-        title: Text_Widget(
+            icon: const Icon(Icons.keyboard_arrow_left)),
+        title: const Text_Widget(
           text: 'Create Phone Order',
           fontSize: 15,
           fontweight: FontWeight.w600,
@@ -31,7 +36,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Image.asset("assets/searchScreenBg.png"),
-              SizedBox(
+              const SizedBox(
                 height: 51,
               ),
               Row(
@@ -42,19 +47,14 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                       child: TextFormField(
                         decoration: InputDecoration(
                           hintText: "Search Mobile Number or Customer ID",
-                          hintStyle: TextStyle(color: grey5454
-                              // Adjust color to match the design in your image
-                              ),
+                          hintStyle: const TextStyle(color: grey5454),
                           filled: true,
-                          fillColor:
-                              whiteFFFF, // Adjust the color to match the background
-                          contentPadding: EdgeInsets.symmetric(
+                          fillColor: whiteFFFF,
+                          contentPadding: const EdgeInsets.symmetric(
                               vertical: 15.0, horizontal: 20.0),
                           border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                                14.0), // Adjust border radius
-                            borderSide:
-                                BorderSide.none, // Removes the border line
+                            borderRadius: BorderRadius.circular(14.0),
+                            borderSide: BorderSide.none,
                           ),
                         ),
                       ),
@@ -63,22 +63,23 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                   sizedBoxWT10,
                   FloatingActionButton(
                     onPressed: () {},
+                    backgroundColor: blue3F9D,
+                    shape: const CircleBorder(),
                     child: Icon(
                       Icons.search,
                       color: whiteFFFF,
                     ),
-                    backgroundColor: blue3F9D,
-                    shape: CircleBorder(),
                   ),
                 ],
               ),
-              SizedBox(
+              const SizedBox(
                 height: 41,
               ),
-              InkWell(onTap: (){},
+              InkWell(
+                onTap: () {},
                 child: Column(
                   children: [
-                    Text_Widget(
+                    const Text_Widget(
                       text: "Advanced Search",
                       fontSize: 14,
                       fontweight: FontWeight.w500,

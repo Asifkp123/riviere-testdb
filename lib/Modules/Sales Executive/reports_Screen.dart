@@ -76,8 +76,8 @@ class ReportScreen extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Dashboard'?
-                  ReportDashboard_Screen():
-                  ReportSalesReport_Screen();
+                  const ReportDashboard_Screen():
+                  const ReportSalesReport_Screen();
 
                 }
             ),

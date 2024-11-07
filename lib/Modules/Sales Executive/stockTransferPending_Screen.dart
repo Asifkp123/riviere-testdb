@@ -26,7 +26,7 @@ class StockTransferPending_Screen  extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8,vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   color: whiteFFFF,
@@ -41,14 +41,14 @@ class StockTransferPending_Screen  extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       backgroundColor: yellowFFC1,
                       radius: 7,
                     ),
                     sizedBoxWT5,
                     Text_Widget(text: 'Warehouse', fontSize: font12),
                     sizedBoxWT20,
-                    CircleAvatar(
+                    const CircleAvatar(
                       backgroundColor: blueF3FF,
                       radius: 7,
                     ),
@@ -132,10 +132,10 @@ class StockTransferPending_Screen  extends StatelessWidget {
 
                 ],
               ),
-              StockTransferContainer_Widget(
+              const StockTransferContainer_Widget(
                 title: 'Loaded',
               icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-              StockTransferContainer_Widget(
+              const StockTransferContainer_Widget(
                 title: 'Unloaded',
               icon: CupertinoIcons.arrow_down_circle_fill,),
               sizedBoxHT5,
@@ -175,7 +175,7 @@ class StockTransferPending_Screen  extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
+                            const Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
                             sizedBoxWT3,
                             Text_Widget(text: 'Transfer From : ',
                               fontSize: font16,
@@ -208,7 +208,7 @@ class StockTransferPending_Screen  extends StatelessWidget {
                   ),
                 ],
               ),
-              StockTransferContainer_Widget(
+              const StockTransferContainer_Widget(
                 backgroundColor: blueF3FF,
               ),
               sizedBoxHT5,

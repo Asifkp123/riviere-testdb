@@ -37,8 +37,8 @@ class salesDetails_Screen extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              margin:EdgeInsets.only(right: 16,left: 16,top: 16),
-              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              margin:const EdgeInsets.only(right: 16,left: 16,top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 13),
               decoration:
               BoxDecoration(
                 color: whiteFFFF,
@@ -68,7 +68,7 @@ class salesDetails_Screen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(CupertinoIcons.tag,
+                            const Icon(CupertinoIcons.tag,
                               size: 24,
                               color: black0000,),
         
@@ -84,7 +84,7 @@ class salesDetails_Screen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -93,7 +93,7 @@ class salesDetails_Screen extends StatelessWidget {
                             Text_Widget(text: '4',
                               fontSize: font22,
                               fontweight: wt500,),
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -114,7 +114,7 @@ class salesDetails_Screen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(CupertinoIcons.tag,
+                            const Icon(CupertinoIcons.tag,
                               size: 24,
                               color: black0000,),
         
@@ -132,7 +132,7 @@ class salesDetails_Screen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -141,7 +141,7 @@ class salesDetails_Screen extends StatelessWidget {
                             Text_Widget(text: '1',
                               fontSize: font22,
                               fontweight: wt500,),
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -154,7 +154,7 @@ class salesDetails_Screen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
-                  Divider(
+                  const Divider(
                     color:grey9B9B ,
                     thickness: 1,
                   ),
@@ -176,8 +176,8 @@ class salesDetails_Screen extends StatelessWidget {
         
             ),
             Container(
-              margin:EdgeInsets.only(right: 16,left: 16,top: 16),
-              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              margin:const EdgeInsets.only(right: 16,left: 16,top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 13),
               decoration:
               BoxDecoration(
                 color: whiteFFFF,
@@ -212,7 +212,7 @@ class salesDetails_Screen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Icon(CupertinoIcons.tag,
+                            const Icon(CupertinoIcons.tag,
                               size: 24,
                               color: black0000,),
         
@@ -229,7 +229,7 @@ class salesDetails_Screen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -238,7 +238,7 @@ class salesDetails_Screen extends StatelessWidget {
                             Text_Widget(text: '1',
                               fontSize: font22,
                               fontweight: wt500,),
-                            CircleAvatar(
+                            const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -250,7 +250,7 @@ class salesDetails_Screen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT20,
-                  Divider(
+                  const Divider(
                     color:grey9B9B ,
                     thickness: 1,
                   ),
@@ -312,8 +312,8 @@ class salesDetails_Screen extends StatelessWidget {
             ),
         
             Container(
-              margin:EdgeInsets.only(right: 16,left: 16,top: 16),
-              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              margin:const EdgeInsets.only(right: 16,left: 16,top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 13),
               decoration:
               BoxDecoration(
                 color: whiteFFFF,
@@ -334,7 +334,7 @@ class salesDetails_Screen extends StatelessWidget {
                     GridView.builder(
                       shrinkWrap: true,
                       itemCount: 4,
-                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                          crossAxisCount: 2,
                          mainAxisSpacing: 0,
                          crossAxisSpacing:0,
@@ -345,14 +345,14 @@ class salesDetails_Screen extends StatelessWidget {
                        itemBuilder: (context, index) {
                          return Container(
 
-                           padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                           padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
                            decoration:
                            BoxDecoration(
                              color: whiteFFFF,
                              borderRadius:BorderRadius.circular(26),),
                            child:
                            Container(
-                             padding: EdgeInsets.all(8),
+                             padding: const EdgeInsets.all(8),
                              decoration:
                              BoxDecoration(
                                color: whiteFFFF,
@@ -372,7 +372,7 @@ class salesDetails_Screen extends StatelessWidget {
                                    height: height/13,
                                    decoration: BoxDecoration(
                                      borderRadius: BorderRadius.circular(15),
-                                     image: DecorationImage(
+                                     image: const DecorationImage(
                                        image: AssetImage('assets/coupen_Img.png'),
                                        fit: BoxFit.cover,
                                      ),
@@ -419,8 +419,8 @@ class salesDetails_Screen extends StatelessWidget {
 
             Container(
 
-              margin:EdgeInsets.only(right: 16,left: 16,top: 16),
-              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              margin:const EdgeInsets.only(right: 16,left: 16,top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 13),
               decoration:
               BoxDecoration(
                 color: whiteFFFF,
@@ -477,8 +477,8 @@ class salesDetails_Screen extends StatelessWidget {
             ),
 
             Container(
-              margin:EdgeInsets.only(right: 16,left: 16,top: 16),
-              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              margin:const EdgeInsets.only(right: 16,left: 16,top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 13),
               decoration:
               BoxDecoration(
                 color: whiteFFFF,
@@ -563,7 +563,7 @@ class salesDetails_Screen extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT5,
-                  Divider(
+                  const Divider(
                     color:grey9B9B ,
                     thickness: 1,
                   ),

@@ -9,6 +9,8 @@ import '../Constants/myColors.dart';
 
 
 class HorizontalCalendar extends StatefulWidget {
+  const HorizontalCalendar({super.key});
+
   @override
   _HorizontalCalendarState createState() => _HorizontalCalendarState();
 }
@@ -38,7 +40,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: Icon(Icons.arrow_back_ios,size: 12,),
+                icon: const Icon(Icons.arrow_back_ios,size: 12,),
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(
@@ -53,7 +55,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                fontSize: font14,fontweight: wt600,
               ),
               IconButton(
-                icon: Icon(Icons.arrow_forward_ios,size: 12,),
+                icon: const Icon(Icons.arrow_forward_ios,size: 12,),
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(
@@ -68,7 +70,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
         ),
 
         // Horizontal Date List
-        Container(
+        SizedBox(
           height: 80,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
@@ -87,7 +89,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 },
                 child: Container(
                   width: 60,
-                  margin: EdgeInsets.symmetric(horizontal: 4),
+                  margin: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                       gradient: LinearGradient(
                          colors: isSelected ? [
@@ -119,10 +121,10 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       ),
                       if (isSelected)
                         Container(
-                          margin: EdgeInsets.only(top: 4),
+                          margin: const EdgeInsets.only(top: 4),
                           width: 6,
                           height: 6,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             color: blue3F9D,
                             shape: BoxShape.circle,
                           ),

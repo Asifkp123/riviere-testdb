@@ -10,6 +10,8 @@ import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 
 
 class BottomNavigation extends StatefulWidget {
+  const BottomNavigation({super.key});
+
   @override
   _BottomNavigationState createState() => _BottomNavigationState();
 }
@@ -19,11 +21,11 @@ class _BottomNavigationState extends State<BottomNavigation> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    HomeScreen(),
-    ReportScreen(),
-    CustomersScreen(),
-    StockTransfer_Screen(),
-    VehicleStatus_Screen(),
+    const HomeScreen(),
+    const ReportScreen(),
+    const CustomersScreen(),
+    const StockTransfer_Screen(),
+    const VehicleStatus_Screen(),
 
   ];
 
@@ -51,7 +53,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 color: black0000.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 10,
-                offset: Offset(0,0.75),
+                offset: const Offset(0,0.75),
               ),
             ],
         ),

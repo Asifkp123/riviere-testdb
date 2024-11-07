@@ -33,8 +33,8 @@ class SearchBar_Widget extends StatelessWidget {
                   color: grey5454 ),
 
               ),
-          prefixIcon: Icon(Icons.search,color: black0000,),
-          border: OutlineInputBorder(
+          prefixIcon: const Icon(Icons.search,color: black0000,),
+          border: const OutlineInputBorder(
             borderSide: BorderSide.none,
           ),
         ),

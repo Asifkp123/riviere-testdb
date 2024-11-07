@@ -38,12 +38,12 @@ class Information_Screen extends StatelessWidget {
                   return  Container(
                     width: width/1.1,
                     height: height/5.5,
-                    margin: EdgeInsets.all(16),
+                    margin: const EdgeInsets.all(16),
                     decoration:
                     BoxDecoration(
                       borderRadius: BorderRadius.circular(15),
-                        image: new DecorationImage(
-                          image: AssetImage("assets/offer_Img.png"),
+                        image: const DecorationImage(
+                          image: const AssetImage("assets/offer_Img.png"),
                           fit: BoxFit.fill,
                         )
                     ),

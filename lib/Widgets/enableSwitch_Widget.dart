@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 class EnableSwitch_Widget extends StatefulWidget {
+  const EnableSwitch_Widget({super.key});
+
   @override
   _EnableSwitch_WidgetState createState() => _EnableSwitch_WidgetState();
 }
@@ -25,8 +27,8 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
               onChanged: toggleSwitch,
               //activeColor: blue3F9D,
               focusColor: grey9F9F,
-              trackColor: MaterialStateProperty.all(blue3F9D),
-              thumbColor: MaterialStateProperty.all(whiteFFFF),
+              trackColor: WidgetStateProperty.all(blue3F9D),
+              thumbColor: WidgetStateProperty.all(whiteFFFF),
 
 
 

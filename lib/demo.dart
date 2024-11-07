@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ExpandableContainer extends StatefulWidget {
+  const ExpandableContainer({super.key});
+
   @override
   _ExpandableContainerState createState() => _ExpandableContainerState();
 }
@@ -17,9 +19,9 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
         children: [
           // The container with an animated height
           AnimatedContainer(
-            duration: Duration(milliseconds: 300),
-            padding: EdgeInsets.all(16),
-            margin: EdgeInsets.all(8),
+            duration: const Duration(milliseconds: 300),
+            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
@@ -28,7 +30,7 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
                   color: Colors.grey.withOpacity(0.5),
                   spreadRadius: 2,
                   blurRadius: 5,
-                  offset: Offset(0, 3), // changes position of shadow
+                  offset: const Offset(0, 3), // changes position of shadow
                 ),
               ],
             ),
@@ -36,7 +38,7 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Always visible content
-                Text(
+                const Text(
                   'Building Name: Shadiya Building - 101 A',
                   style: TextStyle(
                     fontSize: 16,
@@ -44,10 +46,10 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
                     color: Colors.blue,
                   ),
                 ),
-                SizedBox(height: 8),
-                Text('Room Number: 306'),
-                SizedBox(height: 8),
-                Row(
+                const SizedBox(height: 8),
+                const Text('Room Number: 306'),
+                const SizedBox(height: 8),
+                const Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
@@ -57,12 +59,12 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
                     Text('Cheque'),
                   ],
                 ),
-                SizedBox(height: 8),
-                Text('12-08-2024   12:40 PM'),
+                const SizedBox(height: 8),
+                const Text('12-08-2024   12:40 PM'),
       
                 // Expanded content - visible only if isExpanded is true
                 if (isExpanded)
-                  Column(
+                  const Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: 8),
@@ -89,13 +91,13 @@ class _ExpandableContainerState extends State<ExpandableContainer> {
               });
             },
             child: Container(
-              padding: EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 8),
               width: double.infinity,
               alignment: Alignment.center,
               color: isExpanded ? Colors.blue.withOpacity(0.1) : Colors.blue.withOpacity(0.1),
               child: Text(
                 isExpanded ? 'Show Less' : 'Show More',
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 16,
                   color: Colors.blue,
                   fontWeight: FontWeight.bold,

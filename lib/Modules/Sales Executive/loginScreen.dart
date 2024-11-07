@@ -107,7 +107,7 @@ class LoginScreen extends StatelessWidget {
               onPressed: (){
                 Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) =>OtpVerificationScreen()));
+                    MaterialPageRoute(builder: (context) =>const OtpVerificationScreen()));
               }),
           sizedBoxHT45,
 

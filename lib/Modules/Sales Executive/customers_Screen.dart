@@ -43,7 +43,7 @@ class CustomersScreen extends StatelessWidget {
                     child: Container(
                       height:height/16.86 ,
                       width: width/1.06,
-                      padding: EdgeInsets.symmetric(horizontal: 10),
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(16),),
@@ -105,8 +105,8 @@ class CustomersScreen extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Customers'?
-                  AllCustomers_Screen():value.currentItem=='Customer Refused'?
-                  CustomerRefused_Screen():CustomerNotReacheble_Screen();
+                  const AllCustomers_Screen():value.currentItem=='Customer Refused'?
+                  const CustomerRefused_Screen():const CustomerNotReacheble_Screen();
 
                 }
             ),

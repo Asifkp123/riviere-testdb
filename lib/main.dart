@@ -1,26 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Sales%20Executive/home_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
-import 'package:riviere/Modules/Sales%20Executive/stockTransferPending_Screen.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
-import 'Modules/Sales Executive/Inventory_Screen.dart';
-import 'Modules/Sales Executive/activity_Screen.dart';
-import 'Modules/Sales Executive/corporateCustomers_Screen.dart';
-import 'Modules/Sales Executive/customerDetails_Screen.dart';
-import 'Modules/Sales Executive/customers_Screen.dart';
-import 'Modules/Sales Executive/loginScreen.dart';
-import 'Modules/Sales Executive/otpVerification_Screen.dart';
-import 'Modules/Sales Executive/phoneOrder_Screen.dart';
-import 'Modules/Sales Executive/reports_Screen.dart';
-import 'Modules/Sales Executive/salesDetails_Screen.dart';
-import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
-import 'Modules/Sales Executive/stockTransferApproved_Screen.dart';
-import 'Modules/Sales Executive/stockTransfer_Screen.dart';
-import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 import 'Providers/MainProvider.dart';
-import 'bottumNavigation_Widget.dart';
 
 void main() {
   runApp(const MyApp());
@@ -34,7 +17,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        
         ChangeNotifierProvider(
           create: (context) => MainProvider(),
         )
@@ -61,7 +43,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: HomeScreen(),
+        home: NavBarScreen(),
       ),
     );
   }

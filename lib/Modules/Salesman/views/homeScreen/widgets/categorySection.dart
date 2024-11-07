@@ -10,11 +10,11 @@ class Categorysection extends StatefulWidget {
 }
 
 class _CategorysectionState extends State<Categorysection> {
-  String selectedCategory = "Pending"; // Default selected category
+  String selectedCategory = "Pending";
 
   void selectCategory(String category) {
     setState(() {
-      selectedCategory = category; // Update the selected category
+      selectedCategory = category;
     });
   }
 
@@ -36,11 +36,11 @@ class _CategorysectionState extends State<Categorysection> {
             text1: '',
             onPressed: () => selectCategory("Pending"),
             backgroundColor: selectedCategory == "Pending"
-                ? blue3F9D // Change to your desired selected background color
-                : Color.fromRGBO(243, 243, 243, 1),
+                ? blue3F9D 
+                : const Color.fromRGBO(243, 243, 243, 1),
             textColor: selectedCategory == "Pending"
-                ? Colors.white // Change to your desired selected text color
-                : Colors.black, // Default text color
+                ? Colors.white 
+                : Colors.black, 
           ),
           BasicButton_Widget(
             text: "Completed",
@@ -48,11 +48,11 @@ class _CategorysectionState extends State<Categorysection> {
             height: 27,
             onPressed: () => selectCategory("Completed"),
             backgroundColor: selectedCategory == "Completed"
-                ? blue3F9D // Change to your desired selected background color
-                : Color.fromRGBO(243, 243, 243, 1),
+                ? blue3F9D 
+                : const Color.fromRGBO(243, 243, 243, 1),
             textColor: selectedCategory == "Completed"
-                ? Colors.white // Change to your desired selected text color
-                : Colors.black, // Default text color
+                ? Colors.white 
+                : Colors.black, 
           ),
           BasicButton_Widget(
             height: 27,
@@ -60,11 +60,11 @@ class _CategorysectionState extends State<Categorysection> {
             text1: '',
             onPressed: () => selectCategory("Cancelled"),
             backgroundColor: selectedCategory == "Cancelled"
-                ? blue3F9D // Change to your desired selected background color
-                : Color.fromRGBO(243, 243, 243, 1),
+                ? blue3F9D 
+                : const Color.fromRGBO(243, 243, 243, 1),
             textColor: selectedCategory == "Cancelled"
-                ? Colors.white // Change to your desired selected text color
-                : Colors.black, // Default text color
+                ? Colors.white 
+                : Colors.black, 
           ),
         ],
       ),

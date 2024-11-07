@@ -31,7 +31,7 @@ class ServiceAgreements_Screen  extends StatelessWidget {
           Container(
             height:height/16.86 ,
             width: width/1.0,
-            margin: EdgeInsets.all(16),
+            margin: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(16),),
@@ -123,7 +123,7 @@ class ServiceAgreements_Screen  extends StatelessWidget {
               )),
 
           Container(
-              margin: EdgeInsets.all(16),
+              margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
               width: width/1.1,
               decoration: BoxDecoration(
@@ -181,7 +181,7 @@ class ServiceAgreements_Screen  extends StatelessWidget {
                   sizedBoxHT10,
                   Row(
                     children: [
-                      Icon(Icons.person_outline,color: grey5454,),
+                      const Icon(Icons.person_outline,color: grey5454,),
                       sizedBoxWT3,
                       Text_Widget(
                           text: 'Rahman Ali',

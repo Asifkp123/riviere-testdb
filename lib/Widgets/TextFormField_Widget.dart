@@ -42,9 +42,9 @@ class TextFormField_Widget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Align(
-            alignment:Alignment(-0.88,0) ,
+            alignment:const Alignment(-0.88,0) ,
             child:
             Text(title!,
               style:
@@ -59,7 +59,7 @@ class TextFormField_Widget extends StatelessWidget {
               ),
 
           ),
-          SizedBox(height: 2,),
+          const SizedBox(height: 2,),
 
           Container(
 
@@ -85,7 +85,7 @@ class TextFormField_Widget extends StatelessWidget {
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
 
-                border: OutlineInputBorder(
+                border: const OutlineInputBorder(
                   borderSide: BorderSide.none,
                 ),
               ),

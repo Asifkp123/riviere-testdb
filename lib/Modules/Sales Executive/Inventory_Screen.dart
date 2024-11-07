@@ -42,7 +42,7 @@ class Inventory_Screen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'From Date',
                     iconColor: blue3F9D,
                   ),
@@ -56,7 +56,7 @@ class Inventory_Screen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'To Date',
                     iconColor: blue3F9D,
                   ),
@@ -69,8 +69,8 @@ class Inventory_Screen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.all(10),
+                    decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: whiteFFFF,
                     ),
@@ -78,8 +78,8 @@ class Inventory_Screen extends StatelessWidget {
                     Text_Widget(text: 'All', fontSize: font12),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 50,vertical:10),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 50,vertical:10),
+                    decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: whiteFFFF,
                     ),
@@ -87,8 +87,8 @@ class Inventory_Screen extends StatelessWidget {
                     Text_Widget(text: 'Route', fontSize: font12),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 50,vertical:10 ),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 50,vertical:10 ),
+                    decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: whiteFFFF,
                     ),
@@ -137,7 +137,7 @@ class Inventory_Screen extends StatelessWidget {
                   width: width/1.1,
                   onPressed: (){}),
             ),
-            Divider(
+            const Divider(
               color: whiteE6E6,
               thickness: 1,
             ),
@@ -148,8 +148,8 @@ class Inventory_Screen extends StatelessWidget {
                 children: [
                   Container(
                     width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 16,vertical:8),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical:8),
+                    decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: blueEDFF,
                     ),
@@ -164,8 +164,8 @@ class Inventory_Screen extends StatelessWidget {
                   ),
                   Container(
                     width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 16,vertical:8 ),
-                    decoration: BoxDecoration(
+                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical:8 ),
+                    decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: blueEDFF,
                     ),
@@ -212,10 +212,10 @@ class Inventory_Screen extends StatelessWidget {
 
             ]),
           ],
-          headingRowColor:MaterialStateProperty.resolveWith(
+          headingRowColor:WidgetStateProperty.resolveWith(
                 (states) => blue8ED0,
           ),
-          dataRowColor: MaterialStateProperty.resolveWith(
+          dataRowColor: WidgetStateProperty.resolveWith(
                 (states) => whiteFFFF,
           ),),
 

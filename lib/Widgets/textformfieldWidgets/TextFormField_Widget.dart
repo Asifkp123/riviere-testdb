@@ -5,11 +5,9 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
-
 class TextFormField_Widget extends StatelessWidget {
-
   final TextEditingController? controller;
- // final String hintText;
+  // final String hintText;
   final String? Function(String?) validator;
   final TextInputType? keyboardType;
   final double? length;
@@ -17,75 +15,62 @@ class TextFormField_Widget extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
-
-  const TextFormField_Widget({super.key,
-
+  const TextFormField_Widget({
+    super.key,
     this.controller,
-   // required this.hintText,
+    // required this.hintText,
     required this.validator,
     this.keyboardType,
     this.length,
     this.title,
     this.inputFormatters,
     this.onChanged,
-
   });
 
   @override
   Widget build(BuildContext context) {
-
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return  Padding(
-      padding: const EdgeInsets.symmetric(horizontal:16 ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(height: 10),
+          const SizedBox(height: 10),
           Align(
-            alignment:Alignment(-0.88,0) ,
-            child:
-            Text(title!,
-              style:
-                GoogleFonts.poppins(
+            alignment: const Alignment(-0.88, 0),
+            child: Text(
+              title!,
+              style: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    color: grey9B9B,
-                    fontSize: font12,
-                    fontWeight: wt400
-                  )
-                )
-                ,
-              ),
-
+                      color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+            ),
           ),
-          SizedBox(height: 2,),
-
+          const SizedBox(
+            height: 2,
+          ),
           Container(
-
-            height:height/18.7,
-            width:length?? width/1.1,
-
+            height: height / 18.7,
+            width: length ?? width / 1.1,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color:whiteFFFF,
-
+              color: whiteFFFF,
             ),
-
             child: TextFormField(
               controller: controller,
-              keyboardType: keyboardType??TextInputType.name,
+              keyboardType: keyboardType ?? TextInputType.name,
               decoration: InputDecoration(
-              // hintText: hintText,
+                // hintText: hintText,
                 labelStyle: GoogleFonts.poppins(
                   textStyle: TextStyle(
                     fontSize: font14,
-                    color:black0000,
+                    color: black0000,
                   ),
                 ),
                 floatingLabelBehavior: FloatingLabelBehavior.always,
 
-                border: OutlineInputBorder(
+                border: const OutlineInputBorder(
                   borderSide: BorderSide.none,
                 ),
               ),
@@ -94,7 +79,6 @@ class TextFormField_Widget extends StatelessWidget {
               onChanged: onChanged,
             ),
           ),
-
         ],
       ),
     );

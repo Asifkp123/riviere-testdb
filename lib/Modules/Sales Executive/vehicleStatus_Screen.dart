@@ -20,8 +20,8 @@ class VehicleStatus_Screen extends StatelessWidget {
         backgroundColor:whiteFFFF,
         toolbarHeight:height/22,
         elevation: 0,
-        leading:  Padding(
-          padding: const EdgeInsets.all(3),
+        leading:  const Padding(
+          padding: EdgeInsets.all(3),
           child: CircleAvatar(
             radius: 1,
             backgroundColor:whiteFFFF,
@@ -47,7 +47,7 @@ class VehicleStatus_Screen extends StatelessWidget {
             onPressed: (){
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) =>Information_Screen()),
+                MaterialPageRoute(builder: (context) =>const Information_Screen()),
               );
 
             },
@@ -62,8 +62,8 @@ class VehicleStatus_Screen extends StatelessWidget {
           children: [
             Container(
               width: width/1.1,
-              padding: EdgeInsets.all(13),
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 16),
+              padding: const EdgeInsets.all(13),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 16),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(4),
                 color: whiteFFFF,
@@ -83,12 +83,12 @@ class VehicleStatus_Screen extends StatelessWidget {
             ),
             Container(
               width: width / 1.1,
-              padding: EdgeInsets.symmetric(vertical: 16,horizontal:10 ),
-              margin: EdgeInsets.symmetric(horizontal: 16,),
+              padding: const EdgeInsets.symmetric(vertical: 16,horizontal:10 ),
+              margin: const EdgeInsets.symmetric(horizontal: 16,),
               decoration: BoxDecoration(
                 color: blue4E9E,
                 borderRadius: BorderRadius.circular(17),
-                image: DecorationImage(image: AssetImage('assets/bottleStatusBG_Img.png'),
+                image: const DecorationImage(image: AssetImage('assets/bottleStatusBG_Img.png'),
                     fit: BoxFit.cover,
         
                 )
@@ -109,7 +109,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                           children: [
                             SizedBox(
                                 height: height/14.2,
-                                child: Image(image: AssetImage('assets/bottleFilled_Img.png'))),
+                                child: const Image(image: AssetImage('assets/bottleFilled_Img.png'))),
                             sizedBoxWT10,
                             SizedBox(
                               child: Column(
@@ -133,7 +133,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                           children: [
                             SizedBox(
                                 height: height/14.2,
-                                child: Image(image: AssetImage('assets/bottleEmpty_Img.png'))),
+                                child: const Image(image: AssetImage('assets/bottleEmpty_Img.png'))),
                             sizedBoxWT10,
                             SizedBox(
                               child: Column(
@@ -157,7 +157,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                           children: [
                             SizedBox(
                                 height: height/14.2,
-                                child: Image(image: AssetImage('assets/bottleDamage_Img.png'))),
+                                child: const Image(image: AssetImage('assets/bottleDamage_Img.png'))),
                             sizedBoxWT10,
                             SizedBox(
                               child: Column(
@@ -196,7 +196,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                   return Container(
                       padding: const EdgeInsets.symmetric(
                           vertical: 10, horizontal: 10),
-                      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                       width: width / 1.1,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(15),
@@ -211,8 +211,8 @@ class VehicleStatus_Screen extends StatelessWidget {
                           Container(
                             height:height/19,
                             width: width/8,
-                            margin: EdgeInsets.only(right: 10),
-                            padding: EdgeInsets.all(6),
+                            margin: const EdgeInsets.only(right: 10),
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: const [BoxShadow(
@@ -222,14 +222,14 @@ class VehicleStatus_Screen extends StatelessWidget {
                             ),] ,
                               color:whiteFFFF,
                             ),
-                            child: Image(image: AssetImage(
+                            child: const Image(image: AssetImage(
                                 'assets/bottle_Img.png'),fit: BoxFit.cover,),
         
                           ),
         
                           Text_Widget(text: 'Riviere Cup 200 ml',
                             fontSize: font14,),
-                          Spacer(),
+                          const Spacer(),
                           Text_Widget(text: '20',
                             fontSize: font16,
                             fontweight: wt600,)
@@ -252,7 +252,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                   return Container(
                       padding: const EdgeInsets.symmetric(
                           vertical: 10, horizontal: 10),
-                      margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                       width: width / 1.1,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(15),
@@ -267,8 +267,8 @@ class VehicleStatus_Screen extends StatelessWidget {
                           Container(
                             height:height/19,
                             width: width/8,
-                            margin: EdgeInsets.only(right: 10),
-                            padding: EdgeInsets.all(6),
+                            margin: const EdgeInsets.only(right: 10),
+                            padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               boxShadow: const [BoxShadow(
@@ -278,14 +278,14 @@ class VehicleStatus_Screen extends StatelessWidget {
                               ),] ,
                               color:whiteFFFF,
                             ),
-                            child: Image(image: AssetImage(
+                            child: const Image(image: AssetImage(
                                 'assets/dispenser_Img.png'),fit: BoxFit.cover,),
         
                           ),
         
                           Text_Widget(text: 'Dispenser',
                             fontSize: font14,),
-                          Spacer(),
+                          const Spacer(),
                           Text_Widget(text: '2',
                             fontSize: font16,
                             fontweight: wt600,)
@@ -296,8 +296,8 @@ class VehicleStatus_Screen extends StatelessWidget {
                 }
             ),
             Container(
-              margin: EdgeInsets.all(16),
-              padding: EdgeInsets.only(left: 15),
+              margin: const EdgeInsets.all(16),
+              padding: const EdgeInsets.only(left: 15),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: blue8ED0,
@@ -309,7 +309,7 @@ class VehicleStatus_Screen extends StatelessWidget {
                    Container(
                      width:width/20 ,
                        height: height/20,
-                       decoration: BoxDecoration(
+                       decoration: const BoxDecoration(
                          image: DecorationImage(
                            image:  AssetImage('assets/icons/inventory_Icon.png'),
                            fit:BoxFit.cover,
@@ -322,10 +322,10 @@ class VehicleStatus_Screen extends StatelessWidget {
                      fontSize: font14,
                      fontweight: wt500,
                    color: whiteFFFF,),
-                   Spacer(),
+                   const Spacer(),
                    IconButton(
                      onPressed: () {},
-                     icon: Icon(Icons.navigate_next_outlined, color: whiteFFFF,size: 15),
+                     icon: const Icon(Icons.navigate_next_outlined, color: whiteFFFF,size: 15),
                    ),
 
                  ],
