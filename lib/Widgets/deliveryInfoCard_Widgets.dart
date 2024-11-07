@@ -52,7 +52,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 19),
-            height: 100, // Expand height if visible
+            height: 87, // Expand height if visible
             width: double.infinity,
             decoration: BoxDecoration(
               color: blue3F9D,
@@ -68,59 +68,67 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                   radius: 23.64,
                 ),
                 const SizedBox(width: 15.6),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(
-                      text: widget.locationName,
-                      fontSize: 15,
-                      fontweight: FontWeight.w700,
-                      color: whiteFFFF,
-                    ),
-                    const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        const SizedBox(width: 10),
-                        Row(
-                          children: [
-                            Image.asset(
-                              'assets/icons/waterBottleIcon.png',
-                              color: whiteFFFF,
-                            ),
-                            const SizedBox(width: 5),
-                            Text(
-                              widget.bottleCount,
-                              style: const TextStyle(
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: widget.locationName,
+                        fontSize: 15,
+                        fontweight: FontWeight.w700,
+                        color: whiteFFFF,
+                      ),
+                      const SizedBox(height: 10),
+                      Row(
+                        children: [
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/icons/waterBottleIcon.png',
                                 color: whiteFFFF,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 15,
                               ),
-                            )
-                          ],
-                        ),
-                        const SizedBox(width: 42.8),
-                        IconTextButton_Widget(
-                          backgroundColor: whiteFFFF,
-                          borderRadius: 10,
-                          fontSize: 15,
-                          width: 140,
-                          height: 31,
-                          scale: 1,
-                          iconColor: blue3F9D,
-                          labelColor: blue3F9D,
-                          image: "assets/icons/shareDeliverIcon.png",
-                          label: 'Share Deliver',
-                          onPressed: () {},
-                        ),
-                        const SizedBox(width: 10),
-                        FloorToggleButton(
-                          onToggle: _toggleFloorList,
-                          isVisible: _isFloorListVisible,
-                        ),
-                      ],
-                    )
-                  ],
+                              const SizedBox(width: 5),
+                              Text(
+                                widget.bottleCount,
+                                style: const TextStyle(
+                                  color: whiteFFFF,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 15,
+                                ),
+                              )
+                            ],
+                          ),
+                          SizedBox(
+                            width: 0,
+                          ),
+                          Spacer(),
+                          Row(
+                            children: [
+                              IconTextButton_Widget(
+                                backgroundColor: whiteFFFF,
+                                borderRadius: 10,
+                                fontSize: 15,
+                                height: 31,
+                                width: 120,
+                                scale: 1,
+                                iconColor: blue3F9D,
+                                labelColor: blue3F9D,
+                                image: "assets/icons/shareDeliverIcon.png",
+                                label: 'Share Deliver',
+                                onPressed: () {},
+                              ),
+                              const SizedBox(width: 10),
+                              FloorToggleButton(
+                                onToggle: _toggleFloorList,
+                                isVisible: _isFloorListVisible,
+                              ),
+                            ],
+                          ),
+                        ],
+                      )
+                    ],
+                  ),
                 )
               ],
             ),

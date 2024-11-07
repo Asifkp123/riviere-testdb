@@ -12,14 +12,16 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class salesDetailsScreen extends StatefulWidget {
-  const salesDetailsScreen({super.key});
+class SalesDetailsScreen_salesman extends StatefulWidget {
+  const SalesDetailsScreen_salesman({super.key});
 
   @override
-  State<salesDetailsScreen> createState() => _salesDetailsScreenState();
+  State<SalesDetailsScreen_salesman> createState() =>
+      _SalesDetailsScreen_salesmanState();
 }
 
-class _salesDetailsScreenState extends State<salesDetailsScreen> {
+class _SalesDetailsScreen_salesmanState
+    extends State<SalesDetailsScreen_salesman> {
   int depositQuantity = 0;
   int facilityQuantity = 0;
   int saleCount = 0;
@@ -278,6 +280,7 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                       ),
                     ],
                   ),
+                  sizedBoxHT20,
                   if (!isExpanded) // Only show this button if not expanded
                     Padding(
                       padding: const EdgeInsets.only(
@@ -301,11 +304,11 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text_Widget(
-                        text: 'FOC Bottles',
-                        fontSize: font16,
-                        fontweight: wt500,
-                        color: blue3F9D,
-                      ),
+                          text: 'FOC Bottles',
+                          fontSize: font16,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        ),
                         SizedBox(height: 10),
                         Text(
                             "No. of FOC for Paid Bottles"), // Space between header and content
@@ -313,7 +316,7 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: '$depositQuantity',
+                              text: '$paidBottlesFOC',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
@@ -358,7 +361,7 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text_Widget(
-                              text: '$depositQuantity',
+                              text: '$totalFOC',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
@@ -368,7 +371,7 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   InkWell(
-                                    onTap: decrementPaidBottlesFOC,
+                                    onTap: decrementTotalFOC,
                                     child: const CircleAvatar(
                                       radius: 15,
                                       backgroundColor: blueF3FF,
@@ -381,7 +384,7 @@ class _salesDetailsScreenState extends State<salesDetailsScreen> {
                                   ),
                                   sizedBoxWT10,
                                   InkWell(
-                                    onTap: incrementPaidBottlesFOC,
+                                    onTap: incrementTotalFOC,
                                     child: const CircleAvatar(
                                       radius: 15,
                                       backgroundColor: blueF3FF,

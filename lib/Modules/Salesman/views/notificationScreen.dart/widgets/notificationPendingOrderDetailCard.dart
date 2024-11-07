@@ -20,8 +20,7 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height / 3.6,
-      width: width / 1.08,
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
@@ -128,6 +127,9 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
               // ) // height: height/100,)
             ],
           ),
+          SizedBox(
+            height: 8,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -148,7 +150,30 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
                   )
                 ],
               ),
+              const Stack(
+                children: [
+                  SizedBox(
+                    width: 30,
+                    child: Icon(
+                      Icons.circle,
+                      size: 14,
+                      color: greenCF08,
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    child: Icon(
+                      Icons.remove_circle,
+                      size: 14,
+                      color: red30000,
+                    ),
+                  ),
+                ],
+              ),
             ],
+          ),
+          SizedBox(
+            height: 14,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -183,53 +208,73 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Container(
-                height: height / 13.8,
-                width: width / 1.44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SizedBox(
-                      width: width * .38,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              SizedBox(
+                width: 10,
+              ),
+              Expanded(
+                child: Container(
+                  height: 57,
+                  // width: width / 1.44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 7, horizontal: 19),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        // width: width * .38,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: 'Muhammed Faris kk', fontSize: font10),
+                            Text_Widget(
+                              text: '055 7483347 ',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                            Text_Widget(
+                              text: 'J14602',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Spacer(),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text_Widget(
-                              text: 'tMuhammed Faris kk', fontSize: font10),
-                          Text_Widget(
-                            text: '055 7483347 ',
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                          Text_Widget(
-                            text: 'J14602',
-                            fontSize: font10,
-                            color: grey5A5A,
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/mapButton.png',
+                              ),
+                              sizedBoxWT5,
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 2,
+                              ),
+                              sizedBoxWT5,
+                              Image.asset(
+                                'assets/callButton.png',
+                                scale: 2,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    Image.asset(
-                      'assets/mapButton.png',
-                    ),
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 2,
-                    ),
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 2,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
+          ),
+          SizedBox(
+            height: 10,
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -265,7 +310,7 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),

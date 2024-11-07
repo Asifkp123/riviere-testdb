@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/vehicleStatus_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 
 import '../../Constants/fontSize.dart';
@@ -9,7 +10,7 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Salesman/views/vehicleStatusScreen/vehicleStatusScreen.dart';
+//import '../Salesman/views/vehicleStatusScreen/vehicleStatusScreen.dart';
 
 class InventoryScreen extends StatelessWidget {
   const InventoryScreen({super.key});

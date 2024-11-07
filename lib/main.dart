@@ -31,7 +31,6 @@ import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/salesScreen/salesScreen.dart';
 import 'Providers/MainProvider.dart';
 
-
 void main() {
   runApp(const MyApp());
 }
@@ -44,7 +43,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-
         ChangeNotifierProvider(
           create: (context) => MainProvider(),
         )
@@ -72,7 +70,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  HomeScreen(),
+        home: NavBarScreen(),
       ),
     );
   }
