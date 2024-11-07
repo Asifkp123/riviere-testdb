@@ -43,10 +43,10 @@ class TextFormField2_Widget extends StatelessWidget {
     return  Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         Row(
           children: [
-            SizedBox(width: 15,),
+            const SizedBox(width: 15,),
             Text(title,
               style:
               GoogleFonts.poppins(
@@ -61,7 +61,7 @@ class TextFormField2_Widget extends StatelessWidget {
           ],
         ),
 
-        SizedBox(height: 2,),
+        const SizedBox(height: 2,),
 
         Container(
 
@@ -87,7 +87,7 @@ class TextFormField2_Widget extends StatelessWidget {
               ),
               floatingLabelBehavior: FloatingLabelBehavior.always,
 
-              border: OutlineInputBorder(
+              border: const OutlineInputBorder(
                 borderSide: BorderSide.none,
               ),
             ),

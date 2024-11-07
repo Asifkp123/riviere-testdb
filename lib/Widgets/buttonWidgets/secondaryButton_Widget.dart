@@ -35,7 +35,7 @@ class SecondaryButton_Widget extends StatelessWidget {
 
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.white,
-        side:BorderSide(width: 1,
+        side:const BorderSide(width: 1,
           color:blue3F9D,),
         shape:  RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25), // Rounded corners

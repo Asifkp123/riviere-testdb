@@ -40,7 +40,7 @@ class ActivityScreen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'From Date',
                     iconColor: black0000,
                   ),
@@ -54,7 +54,7 @@ class ActivityScreen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'To Date',
                     iconColor: black0000,
                   ),
@@ -70,7 +70,7 @@ class ActivityScreen extends StatelessWidget {
                 return Container(
                     padding: const EdgeInsets.symmetric(
                         vertical: 15, horizontal: 17),
-                    margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                     width: width / 1.1,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(14),

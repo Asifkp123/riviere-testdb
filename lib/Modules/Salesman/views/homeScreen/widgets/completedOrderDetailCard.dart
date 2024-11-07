@@ -20,7 +20,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
     return Container(
       height: height / 3.6,
       width: width / 1.08,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
         color: whiteFFFF,
@@ -32,8 +32,8 @@ class CompletedOrderDetailCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+          
                 decoration: BoxDecoration(
                   color: blueF3FF,
                   borderRadius: BorderRadius.circular(16),
@@ -109,7 +109,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                   )
                 ],
               ),
-              Stack(
+              const Stack(
                 children: [
                   SizedBox(
                     width: 30,
@@ -139,7 +139,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                 child: Container(
                   height: height / 13,
                   width: width / 6,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(15),
                       topRight: Radius.circular(15),
@@ -164,7 +164,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               Container(
                 height: height / 13.8,
                 width: width / 1.44,
@@ -172,7 +172,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(42),
                   color: greyF4F5,
                 ),
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -246,7 +246,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: EdgeInsets.symmetric(horizontal: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 6),
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),
@@ -259,7 +259,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                       color: black0000,
                       size: 14,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 2,
                     ),
                     Text_Widget(
@@ -283,7 +283,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                       color: black0000,
                       size: 14,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 2,
                     ),
                     Text_Widget(
@@ -294,7 +294,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               Text_Widget(
                 text: '6.5 AED',
                 fontSize: font16,

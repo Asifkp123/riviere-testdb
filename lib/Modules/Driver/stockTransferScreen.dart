@@ -26,7 +26,7 @@ class StockTransferScreen extends StatelessWidget {
         toolbarHeight:height/12.7 ,
         leading: IconButton(
           onPressed: () {},
-          icon: Icon(Icons.arrow_back_ios, size: 15),
+          icon: const Icon(Icons.arrow_back_ios, size: 15),
         ),
         title: Center(
             child: Text_Widget(text: "Stock Transfer",
@@ -55,7 +55,7 @@ class StockTransferScreen extends StatelessWidget {
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
                     
                   ],

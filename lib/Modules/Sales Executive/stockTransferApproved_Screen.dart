@@ -21,8 +21,8 @@ class StockTransferApproved_Screen extends StatelessWidget {
     return Column(
       children: [
         Container(
-          margin: EdgeInsets.symmetric(horizontal: 16,),
-          padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+          margin: const EdgeInsets.symmetric(horizontal: 16,),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
@@ -46,7 +46,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8,vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   color: whiteFFFF,
@@ -61,14 +61,14 @@ class StockTransferApproved_Screen extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       backgroundColor: yellowFFC1,
                       radius: 7,
                     ),
                     sizedBoxWT5,
                     Text_Widget(text: 'Warehouse', fontSize: font12),
                     sizedBoxWT20,
-                    CircleAvatar(
+                    const CircleAvatar(
                       backgroundColor: blueF3FF,
                       radius: 7,
                     ),
@@ -152,7 +152,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
 
                 ],
               ),
-              StockTransferContainer_Widget(
+              const StockTransferContainer_Widget(
                 title: 'Loaded',
                 filledCount: 5,
                 emptyCount: 10,
@@ -164,7 +164,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                 ],
 
                 icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-              StockTransferContainer_Widget(
+              const StockTransferContainer_Widget(
                 title: 'Unloaded',
                 items: [
                   {'label': 'Cooler', 'count': '3'},
@@ -212,7 +212,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
+                            const Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
                             sizedBoxWT3,
                             Text_Widget(text: 'Transfer From : ',
                               fontSize: font16,

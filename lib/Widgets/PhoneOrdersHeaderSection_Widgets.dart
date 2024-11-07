@@ -27,7 +27,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.corporate_fare_outlined,
                       size: 12,
                       color: black0000,
@@ -44,7 +44,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Image(
+                    const Image(
                       image: AssetImage('assets/icons/stackIcon.png'),
                       width: 12,
                       color: black0000,
@@ -61,7 +61,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.circle,
                       size: 12,
                       color: greenCF08,
@@ -78,7 +78,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               SizedBox(
                   child: Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.remove_circle,
                     size: 12,
                     color: red30000,
@@ -102,7 +102,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
                     Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (context) => PhoneOrderScreen(),
+                          builder: (context) => const PhoneOrderScreen(),
                         ));
                   })
             ],
@@ -118,7 +118,7 @@ class PhoneordersheadersectionWidgets extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 5.0),
               child: Text(
                 count ?? '',
-                style: TextStyle(color: whiteFFFF),
+                style: const TextStyle(color: whiteFFFF),
               ),
             ),
           ),

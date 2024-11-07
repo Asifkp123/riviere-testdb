@@ -20,7 +20,7 @@ class _FloorListState extends State<FloorList> {
 
   void _toggleOrderList() {
     setState(() {
-      _isOrderListVisible = !_isOrderListVisible; // Toggle the visibility
+      _isOrderListVisible = !_isOrderListVisible; 
     });
   }
 
@@ -30,13 +30,13 @@ class _FloorListState extends State<FloorList> {
   @override
   Widget build(BuildContext context) {
     double baseHeight = 50.0;
-    // Calculate height based on the number of floors
-    double floorItemHeight = 200.0; // Height for each floor item
+    
+    double floorItemHeight = 200.0; 
     double expandedHeight = _isOrderListVisible
         ? FloorList().length * floorItemHeight
-        : 0; // Total height for floors
+        : 0; 
     return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: widget.length,
       itemBuilder: (context, index) {
         return Padding(
@@ -45,7 +45,7 @@ class _FloorListState extends State<FloorList> {
             child: Column(
               children: [
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   height: 35,
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -55,17 +55,17 @@ class _FloorListState extends State<FloorList> {
                         color: Colors.grey.withOpacity(0.2),
                         spreadRadius: 2,
                         blurRadius: 13.5,
-                        offset: Offset(0, 3),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
                   child: Row(
                     children: [
-                      Icon(Icons.layers_outlined, color: blue3F9D),
+                      const Icon(Icons.layers_outlined, color: blue3F9D),
                       sizedBoxWT10,
                       Text(
                         floors[index],
-                        style: TextStyle(
+                        style: const TextStyle(
                             fontWeight: FontWeight.bold, color: blue3F9D),
                       ),
                       sizedBoxWT20,
@@ -73,8 +73,8 @@ class _FloorListState extends State<FloorList> {
                         'assets/icons/waterBottleIcon.png',
                         color: blue3F9D,
                       ),
-                      SizedBox(width: 5),
-                      Text(
+                      const SizedBox(width: 5),
+                      const Text(
                         '60',
                         style: TextStyle(
                           color: blue3F9D,
@@ -82,7 +82,7 @@ class _FloorListState extends State<FloorList> {
                           fontSize: 15,
                         ),
                       ),
-                      Spacer(),
+                      const Spacer(),
                       // InkWell(onTap:(){},
                       //     child: Icon(Icons.expand_more_outlined, color: blue3F9D)),
                       OrderToggleButton(
@@ -91,11 +91,11 @@ class _FloorListState extends State<FloorList> {
                     ],
                   ),
                 ),
-                if (_isOrderListVisible) // Show the FloorList if visible
-                  Container(
+                if (_isOrderListVisible)
+                  SizedBox(
                     height:
-                        expandedHeight, // Set a height for the FloorList container
-                    child: OrderCardList(), // Your FloorList widget
+                        expandedHeight, 
+                    child: OrderCardList(), 
                   ),
               ],
             ),
@@ -107,17 +107,16 @@ class _FloorListState extends State<FloorList> {
 }
 
 class OrderToggleButton extends StatelessWidget {
-  final bool isVisible; // Track the visibility of the floor list
-  final VoidCallback onToggle; // Callback to toggle the floor list
+  final bool isVisible; 
+  final VoidCallback onToggle; 
 
   const OrderToggleButton(
-      {Key? key, required this.isVisible, required this.onToggle})
-      : super(key: key);
+      {super.key, required this.isVisible, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: onToggle, // Call the toggle function when tapped
+      onTap: onToggle, 
       child: Container(
         height: 31,
         width: 31,
@@ -129,7 +128,7 @@ class OrderToggleButton extends StatelessWidget {
           child: Icon(
             isVisible
                 ? Icons.keyboard_arrow_up
-                : Icons.keyboard_arrow_down, // Conditional icon
+                : Icons.keyboard_arrow_down, 
             color: blue3F9D,
             size: 30,
           ),

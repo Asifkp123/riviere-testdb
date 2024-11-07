@@ -29,9 +29,9 @@ class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
       decoration: InputDecoration(
         filled: true,
         fillColor: Colors.white,
-        contentPadding: EdgeInsets.symmetric(vertical:5, horizontal: 15),
+        contentPadding: const EdgeInsets.symmetric(vertical:5, horizontal: 15),
         enabledBorder: OutlineInputBorder(
-          borderSide: BorderSide(color: Colors.transparent),
+          borderSide: const BorderSide(color: Colors.transparent),
           borderRadius: BorderRadius.circular(15),
         ),
         focusedBorder: OutlineInputBorder(
@@ -42,7 +42,7 @@ class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
       ),
       value: selectedBuilding,
       isExpanded: true,
-      icon: Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+      icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
       iconSize: 24,
       style: GoogleFonts.poppins(textStyle:
       TextStyle(color:black0000, fontSize: font12)),

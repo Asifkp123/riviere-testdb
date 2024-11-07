@@ -1,13 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/customerScreen.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
+import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/serviceAgrimentScreen.dart';
-import 'package:riviere/Modules/Salesman/views/vehicleStatusScreen/vehicleStatusScreen.dart';
+import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class NavBarScreen extends StatefulWidget {
+  const NavBarScreen({super.key});
+
   @override
   _NavBarScreenState createState() => _NavBarScreenState();
 }
@@ -18,10 +22,10 @@ class _NavBarScreenState extends State<NavBarScreen> {
   // List of pages to display
   final List<Widget> _pages = [
     HomeScreen(),
-    SalesReportScreen(),
-    VehicleStatusScreen(),
-    ServiceAgrimetScreen(),
-    CustomerScreen(),
+    const SalesReportScreen(),
+    const CurrentStatusScreen(),
+    const ServiceAgrimetScreen(),
+    const CustomersScreen(),
   ];
 
   // Function to update selected index
@@ -34,6 +38,66 @@ class _NavBarScreenState extends State<NavBarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: whiteFFFF,
+        leading: const CircleAvatar(
+          backgroundColor: whiteFFFF,
+          radius: 2,
+          child: CircleAvatar(
+            radius: 15,
+            backgroundImage: AssetImage('assets/person.png'),
+            backgroundColor: grey,
+          ),
+        ),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text_Widget(
+              text: "Name",
+              fontSize: 12.73,
+              fontweight: FontWeight.w600,
+              color: blue3F9D,
+            ),
+            Row(
+              children: [
+                const Text_Widget(
+                    text: "Root No :101 A",
+                    fontSize: 12.73,
+                    fontweight: FontWeight.w600,
+                    color: grey5454),
+                InkWell(
+                  onTap: () {},
+                  child: const Icon(
+                    Icons.keyboard_arrow_down,
+                    color: blue3F9D,
+                  ),
+                )
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => NotificationScreen(),
+                  ));
+            },
+            icon: const Icon(
+              Icons.notifications_outlined,
+              color: blue3F9D,
+            ),
+          ),
+          IconButton(
+              onPressed: () {},
+              icon: const Icon(
+                Icons.info_outline,
+                color: blue3F9D,
+              ))
+        ],
+      ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
@@ -45,7 +109,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
               color: black0000.withOpacity(0.2),
               spreadRadius: 1,
               blurRadius: 10,
-              offset: Offset(0, 0.75),
+              offset: const Offset(0, 0.75),
             ),
           ],
         ),
@@ -57,54 +121,68 @@ class _NavBarScreenState extends State<NavBarScreen> {
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedItemColor: whiteFFFF,
           selectedItemColor: whiteFFFF,
+
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
 
-          items: const <BottomNavigationBarItem>[
+          items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                    AssetImage('assets/icons/home.png'),
-                    size: 20.5,
-                  )),
+              icon: Container(
+                height: 29,
+                width: 29,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 0 ? blue8ED0 : null,
+                    borderRadius: BorderRadius.circular(9)),
+                child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+              ),
               label: 'Home',
             ),
             BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                      AssetImage('assets/icons/salesReport_Icon.png'),
-                      size: 20)),
+              icon: Container(
+                height: 29,
+                width: 29,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 1 ? blue8ED0 : null,
+                    borderRadius: BorderRadius.circular(9)),
+                child: Image.asset(
+                    scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+              ),
               label: 'Sales Report',
             ),
             BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                      AssetImage('assets/icons/vehicleStatus_icon.png'),
-                      size: 21)),
+              icon: Container(
+                height: 29,
+                width: 29,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 2 ? blue8ED0 : null,
+                    borderRadius: BorderRadius.circular(9)),
+                child: Image.asset(
+                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+              ),
               label: 'Vehicle Status',
             ),
             BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                      AssetImage('assets/icons/ServiceAgreementIcon.png'),
-                      size: 20.5)),
+              icon: Container(
+                height: 29,
+                width: 29,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 3 ? blue8ED0 : null,
+                    borderRadius: BorderRadius.circular(9)),
+                child: Image.asset(
+                    scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
+              ),
               label: 'Service Agreements',
             ),
             BottomNavigationBarItem(
-              icon: SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: ImageIcon(
-                      AssetImage('assets/icons/customers_Icon.png'),
-                      size: 20.5)),
+              icon: Container(
+                height: 29,
+                width: 29,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 4 ? blue8ED0 : null,
+                    borderRadius: BorderRadius.circular(9)),
+                child:
+                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+              ),
               label: 'Customers',
             ),
           ],

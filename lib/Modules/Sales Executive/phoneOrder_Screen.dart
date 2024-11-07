@@ -47,7 +47,7 @@ class PhoneOrderScreen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'From Date',
                     iconColor: black0000,
                   ),
@@ -62,7 +62,7 @@ class PhoneOrderScreen extends StatelessWidget {
                     color:whiteFFFF,
                   ),
 
-                  child: CalendarTextfield_Widget(
+                  child: const CalendarTextfield_Widget(
                     label: 'To Date',
                     iconColor: black0000,
                   ),
@@ -78,7 +78,7 @@ class PhoneOrderScreen extends StatelessWidget {
               return Container(
                   padding: const EdgeInsets.symmetric(
                       vertical: 15, horizontal: 5),
-                  margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                   width: width / 1.1,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
@@ -90,7 +90,7 @@ class PhoneOrderScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
 
                     children: [
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 18.4,
                         backgroundColor: grey8181,
                         child: CircleAvatar(

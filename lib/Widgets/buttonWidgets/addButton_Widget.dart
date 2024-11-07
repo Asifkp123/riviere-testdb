@@ -11,7 +11,7 @@ class AddButton_Widget extends StatelessWidget {
 
   final VoidCallback onPressed;
 
-  AddButton_Widget({super.key,
+  const AddButton_Widget({super.key,
 
     required this.onPressed,
 
@@ -25,11 +25,11 @@ class AddButton_Widget extends StatelessWidget {
 
       style: ElevatedButton.styleFrom(
         backgroundColor: blue3F9D,
-        shape: CircleBorder(),
-        fixedSize: Size(65,65),
+        shape: const CircleBorder(),
+        fixedSize: const Size(65,65),
       ),
       child:
-          Icon(CupertinoIcons.plus,color: Colors.white,)
+          const Icon(CupertinoIcons.plus,color: Colors.white,)
     );
   }
 }

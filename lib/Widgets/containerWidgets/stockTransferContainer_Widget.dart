@@ -47,13 +47,13 @@ class StockTransferContainer_Widget extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Spacer(),
+                    const Spacer(),
                     Text_Widget(
                       text: title!,
                       fontSize: font16,
                       fontweight: wt500,
                     ),
-                    Spacer(),
+                    const Spacer(),
                     Icon(icon,
                       color: color??grey5D5D,size: size??26,),
                   ],
@@ -62,7 +62,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
               ],
             ),
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(
                   color: grey9B9B,
@@ -88,7 +88,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
           ),
           sizedBoxHT10,
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               border: Border(
                 bottom: BorderSide(
                   color: grey9B9B,

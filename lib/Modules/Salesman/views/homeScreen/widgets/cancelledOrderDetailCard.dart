@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Widgets/buttonWidgets/rescheduleDeliveryButton.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
@@ -19,7 +20,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
     return Container(
       height: height / 3.6,
       width: width / 1.08,
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
         color: whiteFFFF,
@@ -27,7 +28,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Align(
+          const Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
               text: "Cancelled Reason",
@@ -36,7 +37,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
               color: grey5454,
             ),
           ),
-          Align(
+          const Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
               text: "The product failed quality check before dispatch",
@@ -49,7 +50,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 8),
                 //  constraints: BoxConstraints(maxWidth: width/1.8,),
                 decoration: BoxDecoration(
                   color: blueF3FF,
@@ -77,39 +78,8 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-
-              Container(
-                height: 30,
-                width: 170,
-                decoration: BoxDecoration(
-                    color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-                child: Row(
-                  children: [
-                    sizedBoxWT10,
-                    Icon(
-                      Icons.calendar_month_outlined,
-                      size: 21,
-                    ),
-                    // Image.asset("assets/icons/updateTimeIcon.png"),
-                    sizedBoxWT5,
-                    Container(
-                      height: 21,
-                      width: 130,
-                      decoration: BoxDecoration(
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(13)),
-                      child: Center(
-                        child: Text_Widget(
-                          text: "Reschedule Delivery",
-                          fontSize: 10,
-                          fontweight: FontWeight.w400,
-                          color: whiteFFFF,
-                        ),
-                      ),
-                    )
-                  ],
-                ),
-              ) // height: height/100,)
+              const RescheduleDeliveryButton()
+              
             ],
           ),
           Row(
@@ -132,7 +102,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   )
                 ],
               ),
-              Stack(
+              const Stack(
                 children: [
                   SizedBox(
                     width: 30,
@@ -162,7 +132,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 child: Container(
                   height: height / 13,
                   width: width / 6,
-                  decoration: BoxDecoration(
+                  decoration: const BoxDecoration(
                     borderRadius: BorderRadius.only(
                       topLeft: Radius.circular(15),
                       topRight: Radius.circular(15),
@@ -187,7 +157,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               Container(
                 height: height / 13.8,
                 width: width / 1.44,
@@ -195,7 +165,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(42),
                   color: greyF4F5,
                 ),
-                padding: EdgeInsets.symmetric(vertical: 8, horizontal: 5),
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
@@ -269,7 +239,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: EdgeInsets.symmetric(horizontal: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 6),
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),
@@ -282,7 +252,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                       color: black0000,
                       size: 14,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 2,
                     ),
                     Text_Widget(
@@ -306,7 +276,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                       color: black0000,
                       size: 14,
                     ),
-                    SizedBox(
+                    const SizedBox(
                       width: 2,
                     ),
                     Text_Widget(
@@ -317,7 +287,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Spacer(),
+              const Spacer(),
               Text_Widget(
                 text: '6.5 AED',
                 fontSize: font16,
