@@ -67,7 +67,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  HomeScreen(),
+        home:  NavBarScreen(),
       ),
     );
   }

@@ -26,7 +26,6 @@ class _BottomNavigationState extends State<BottomNavigation> {
     CustomersScreen(),
     StockTransferScreen(),
     VehicleStatusScreen(),
-
   ];
 
   // Function to update selected index
@@ -54,7 +53,6 @@ class _BottomNavigationState extends State<BottomNavigation> {
         height:95,
         decoration:  BoxDecoration(
           color: blue3F9D,
-
             boxShadow: [
               BoxShadow(
                 color: black0000.withOpacity(0.2),

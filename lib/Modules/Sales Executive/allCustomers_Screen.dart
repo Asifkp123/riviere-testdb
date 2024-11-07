@@ -30,7 +30,6 @@ class AllCustomersScreen extends StatelessWidget {
                 length: width/1.3,
               ),
               Filter_Widget(onPressed: (){}),
-
             ],
           ),
         ),
