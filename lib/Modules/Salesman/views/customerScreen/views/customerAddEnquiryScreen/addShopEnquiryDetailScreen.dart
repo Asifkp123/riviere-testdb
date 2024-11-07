@@ -7,10 +7,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
