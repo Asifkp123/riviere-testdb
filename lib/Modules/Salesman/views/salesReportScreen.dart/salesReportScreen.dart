@@ -21,7 +21,7 @@ class SalesReportScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
 
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: whiteF7F7,
       body:
       SingleChildScrollView(
@@ -71,12 +71,10 @@ class SalesReportScreen extends StatelessWidget {
 
                       ],
                     );
-
                   }
               ),
             ),
-
-            Consumer<MainProvider>(
+             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Dashboard'?
                   salesReport_dashboardScreen():value.currentItem=='Sales Reports'?
