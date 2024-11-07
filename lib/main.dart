@@ -9,6 +9,8 @@ import 'Modules/Driver/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/inventoryScreen_ForDriver.dart';
 import 'Modules/Driver/reportsScreen_ForDriver.dart';
 import 'Modules/Driver/salesDetailseScreen_ForDrivers.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Sales Executive/Inventory_Screen.dart';
 import 'Modules/Sales Executive/activity_Screen.dart';
@@ -28,7 +30,7 @@ import 'Modules/Salesman/views/activityScreen/activityScreen.dart';
 import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/salesScreen/salesScreen.dart';
 import 'Providers/MainProvider.dart';
-import 'Modules/Sales Executive/bottumNavigation_Widget.dart';
+
 
 void main() {
   runApp(const MyApp());
@@ -70,7 +72,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  SalesScreenForSalesman(),
+        home:  HomeScreen(),
       ),
     );
   }

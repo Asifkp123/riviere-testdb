@@ -12,7 +12,7 @@ class LocationTextfield_Widget extends StatelessWidget {
   Widget build(BuildContext context) {
     return TextField(
 
-      keyboardType: TextInputType.numberWithOptions(),
+      keyboardType: const TextInputType.numberWithOptions(),
       style: GoogleFonts.poppins(textStyle:  TextStyle(
         fontSize: font14,
         color:black0000,

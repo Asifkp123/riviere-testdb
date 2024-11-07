@@ -91,7 +91,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 Text_Widget(text: '+0548392361',
                                   fontSize: font14,),
                                 Container(
-                                  padding: EdgeInsets.all(8),
+                                  padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
                                     color: blueF3FF,
                                     borderRadius: BorderRadius.circular(20),),
@@ -132,8 +132,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.spaceAround,
                           children: [
                             Container(
-                              margin: EdgeInsets.only(top: 16),
-                              padding: EdgeInsets.symmetric(vertical: 11,horizontal: 30),
+                              margin: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 11,horizontal: 30),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: greyF4F5,
@@ -152,8 +152,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Container(
-                              margin: EdgeInsets.only(top: 16),
-                              padding: EdgeInsets.symmetric(vertical: 11,horizontal: 11),
+                              margin: const EdgeInsets.only(top: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 11,horizontal: 11),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(14),
                                 color: greyF4F5,
@@ -483,8 +483,8 @@ class CustomerDetailsScreen extends StatelessWidget {
               children: [
                 Container(
                   width: width/2.2,
-                  margin: EdgeInsets.only(left: 16,top: 8,bottom: 8),
-                  padding: EdgeInsets.only(left: 15),
+                  margin: const EdgeInsets.only(left: 16,top: 8,bottom: 8),
+                  padding: const EdgeInsets.only(left: 15),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: whiteFFFF,
@@ -493,7 +493,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                     children: [
                       Text_Widget(text: "Activity",
                         fontSize:font14,),
-                      Spacer(),
+                      const Spacer(),
                       IconButton(
                         onPressed: () {
                           Navigator.push(
@@ -508,8 +508,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                 ),
                 Container(
                   width: width/2.2,
-                  margin: EdgeInsets.only(right: 16,top: 8,bottom: 8),
-                  padding: EdgeInsets.only(left: 15),
+                  margin: const EdgeInsets.only(right: 16,top: 8,bottom: 8),
+                  padding: const EdgeInsets.only(left: 15),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
                     color: whiteFFFF,
@@ -518,7 +518,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                     children: [
                       Text_Widget(text: "Sales",
                         fontSize:font14,),
-                      Spacer(),
+                      const Spacer(),
                       IconButton(
                         onPressed: () {
                           Navigator.push(
@@ -534,15 +534,15 @@ class CustomerDetailsScreen extends StatelessWidget {
               ],
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-              padding: EdgeInsets.only(left: 15,top: 9,bottom: 9),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+              padding: const EdgeInsets.only(left: 15,top: 9,bottom: 9),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,
                 ),
                 child: Row(
                   children: [
-                    CircleAvatar(
+                    const CircleAvatar(
                       backgroundColor: blueF0FF,
                       child: ImageIcon(AssetImage('assets/icons/order.png'),
                           color: blue66FF,size: 23),
@@ -550,7 +550,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                     sizedBoxWT10,
                     Text_Widget(text: "Phone Order",
                       fontSize:font14,),
-                    Spacer(),
+                    const Spacer(),
                     IconButton(
                       onPressed: () {
                         Navigator.push(
@@ -564,15 +564,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-              padding: EdgeInsets.only(left: 15,top: 9,bottom: 9),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+              padding: const EdgeInsets.only(left: 15,top: 9,bottom: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     backgroundColor: blueFAFC,
                     child: ImageIcon(AssetImage('assets/icons/shiftCustomer_Icon.png'),
                         color: blueC6E1,size: 20),
@@ -580,7 +580,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   sizedBoxWT10,
                   Text_Widget(text: "Shift Customer",
                     fontSize:font14,),
-                  Spacer(),
+                  const Spacer(),
                   IconButton(
                     onPressed: () {
                       showShiftLocationDialog(context);
@@ -593,15 +593,15 @@ class CustomerDetailsScreen extends StatelessWidget {
         
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-              padding: EdgeInsets.only(left: 15,top: 9,bottom: 9),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+              padding: const EdgeInsets.only(left: 15,top: 9,bottom: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     backgroundColor: redDE6E6,
                     child: ImageIcon(AssetImage('assets/icons/deactivateCustomer_Icon.png'),
                         color: red70000,size: 20),
@@ -609,7 +609,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   sizedBoxWT10,
                   Text_Widget(text: "Deactivate Customer",
                     fontSize:font14,),
-                  Spacer(),
+                  const Spacer(),
                   IconButton(
                     onPressed: () =>showDeactivateCustomersDialog(context),
                     icon: Icon(Icons.navigate_next_outlined,),
@@ -619,15 +619,15 @@ class CustomerDetailsScreen extends StatelessWidget {
         
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-              padding: EdgeInsets.only(left: 15,top: 9,bottom: 9),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+              padding: const EdgeInsets.only(left: 15,top: 9,bottom: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     backgroundColor: yellowFBE6,
                     child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
                         color: yellowD300,size: 20),
@@ -635,7 +635,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   sizedBoxWT10,
                   Text_Widget(text: "Mark Vacation",
                     fontSize:font14,),
-                  Spacer(),
+                  const Spacer(),
                   IconButton(
                     onPressed: () => showMarkVacationDialog(context),
 
@@ -646,15 +646,15 @@ class CustomerDetailsScreen extends StatelessWidget {
         
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-              padding: EdgeInsets.only(left: 15,top: 9,bottom: 9),
+              margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+              padding: const EdgeInsets.only(left: 15,top: 9,bottom: 9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,
               ),
               child: Row(
                 children: [
-                  CircleAvatar(
+                  const CircleAvatar(
                     backgroundColor: greenFCE6,
                     child: ImageIcon(AssetImage('assets/icons/serviceAgreements_Icon.png'),
                         color: greenE100,size: 20),
@@ -662,7 +662,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                   sizedBoxWT10,
                   Text_Widget(text: "Service Agreements",
                     fontSize:font14,),
-                  Spacer(),
+                  const Spacer(),
                   IconButton(
                     onPressed: () {
                       Navigator.push(

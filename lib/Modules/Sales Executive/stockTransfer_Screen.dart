@@ -27,7 +27,7 @@ class StockTransferScreen extends StatelessWidget {
         backgroundColor:whiteFFFF,
         toolbarHeight:height/22,
         elevation: 0,
-        leading:  CircleAvatar(
+        leading:  const CircleAvatar(
           radius: 0.1,
           backgroundColor:whiteFFFF,
           child: CircleAvatar(
@@ -54,7 +54,7 @@ class StockTransferScreen extends StatelessWidget {
             onPressed: (){
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) =>Information_Screen()),
+                MaterialPageRoute(builder: (context) =>const Information_Screen()),
               );
 
             },
@@ -78,8 +78,8 @@ class StockTransferScreen extends StatelessWidget {
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (BuildContext context, int index) {
                       return Container(
-                        margin: EdgeInsets.symmetric(horizontal: 6),
-                        padding: EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(23),
                           color: greyF4F5,
@@ -153,8 +153,8 @@ class StockTransferScreen extends StatelessWidget {
             Consumer<MainProvider>(
             builder: (context,value,child) {
             return value.currentItem=='Pending'?
-            StockTransferPending_Screen():
-            StockTransferApproved_Screen();
+            const StockTransferPending_Screen():
+            const StockTransferApproved_Screen();
         
             }),
           ],

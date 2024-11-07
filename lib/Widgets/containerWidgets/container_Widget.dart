@@ -29,7 +29,7 @@ class Container_Widget extends StatelessWidget {
     return Container(
       height:height/7.3,
       width: width/1.1,
-      margin:  EdgeInsets.only(top: 16,left: 16,right: 16),
+      margin:  const EdgeInsets.only(top: 16,left: 16,right: 16),
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(15),
           color:whiteFFFF,
@@ -47,7 +47,7 @@ class Container_Widget extends StatelessWidget {
             height:height/19.1,
             width: width/1.1,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.only(
+              borderRadius: const BorderRadius.only(
                   topRight:Radius.circular(15),
                   topLeft:Radius.circular(15)),
               color:backgroundColor,),
@@ -60,7 +60,7 @@ class Container_Widget extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(
+          const SizedBox(
             height: 12,
           ),
           Row(
@@ -81,7 +81,7 @@ class Container_Widget extends StatelessWidget {
                 ],
               ),
               Container(
-                  margin: EdgeInsets.only(top: 10,bottom: 10),
+                  margin: const EdgeInsets.only(top: 10,bottom: 10),
                   width: 1,
                   height: 25,
                   color: greyB2B2,

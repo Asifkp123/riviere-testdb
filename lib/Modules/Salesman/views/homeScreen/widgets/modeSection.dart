@@ -3,19 +3,22 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 
 class Modesection extends StatefulWidget {
-  const Modesection({super.key});
+  final Function(String) onModeSelected; 
+
+  const Modesection({super.key, required this.onModeSelected}); 
 
   @override
   _ModesectionState createState() => _ModesectionState();
 }
 
 class _ModesectionState extends State<Modesection> {
-  String selectedMode = "Expand"; // Default selected mode
+  String selectedMode = "Expand"; 
 
   void selectMode(String mode) {
     setState(() {
-      selectedMode = mode; // Update the selected mode
+      selectedMode = mode; 
     });
+    widget.onModeSelected(mode); 
   }
 
   @override
@@ -27,30 +30,30 @@ class _ModesectionState extends State<Modesection> {
           iconColor: selectedMode == "Expand" ? Colors.white : blue3F9D,
           borderRadius: 10,
           backgroundColor: selectedMode == "Expand"
-              ? Colors.blue
-              : whiteFFFF, // Change to your desired selected background color
+              ? blue3F9D
+              : whiteFFFF,
           labelColor: selectedMode == "Expand"
               ? Colors.white
-              : blue3F9D, // Change to your desired selected text color
+              : blue3F9D,
           fontSize: 12.73,
           label: "Expand Mode",
           height: 40,
           scale: 1,
           onPressed: () => selectMode("Expand"),
         ),
-        SizedBox(
+        const SizedBox(
           width: 6.36,
         ),
         IconTextButton_Widget(
           image: 'assets/icons/compactModeIcon.png',
           borderRadius: 10,
           backgroundColor: selectedMode == "Compact"
-              ? Colors.blue
-              : whiteFFFF, // Change to your desired selected background color
+              ? blue3F9D
+              : whiteFFFF,
           labelColor: selectedMode == "Compact" ? Colors.white : blue3F9D,
           iconColor: selectedMode == "Compact"
               ? Colors.white
-              : blue3F9D, // Change to your desired selected text color
+              : blue3F9D,
           fontSize: 12.73,
           label: "Compact Mode",
           height: 40,

@@ -43,7 +43,7 @@ class AllCustomersScreen extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Icon(Icons.corporate_fare_outlined,size: 12,color: black0000,),
+                    const Icon(Icons.corporate_fare_outlined,size: 12,color: black0000,),
                     sizedBoxWT3,
                     Text_Widget(text: 'Building', fontSize: font12,color: grey8181,),
                   ],
@@ -52,7 +52,7 @@ class AllCustomersScreen extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Image(image: AssetImage('assets/icons/stackIcon.png'),
+                    const Image(image: AssetImage('assets/icons/stackIcon.png'),
                       width: 12,color: black0000,),
                     sizedBoxWT3,
                     Text_Widget(text: 'floor', fontSize: font12,color: grey8181,),
@@ -62,7 +62,7 @@ class AllCustomersScreen extends StatelessWidget {
               SizedBox(
                 child: Row(
                   children: [
-                    Icon(Icons.circle,size: 12,color: greenCF08,),
+                    const Icon(Icons.circle,size: 12,color: greenCF08,),
                     sizedBoxWT3,
                     Text_Widget(text: 'New', fontSize: font12,color: grey8181,),
 
@@ -71,7 +71,7 @@ class AllCustomersScreen extends StatelessWidget {
               ),
               SizedBox(child: Row(
                 children: [
-                  Icon(Icons.remove_circle,size: 12,color: red30000,),
+                  const Icon(Icons.remove_circle,size: 12,color: red30000,),
                   sizedBoxWT3,
                   Text_Widget(text: 'DND', fontSize: font12,color: grey8181,),
                 ],

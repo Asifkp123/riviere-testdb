@@ -72,9 +72,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
                   scale:0.9,
                   child: Radio(
                     value: true,
-                    fillColor: MaterialStateProperty.resolveWith(
+                    fillColor: WidgetStateProperty.resolveWith(
                           (states) {
-                        if (states.contains(MaterialState.selected)) {
+                        if (states.contains(WidgetState.selected)) {
                           return blue3F9D;
                         }
                         return grey9F9F;

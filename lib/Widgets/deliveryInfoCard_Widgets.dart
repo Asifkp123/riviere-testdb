@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewSection.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -16,7 +17,8 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
 }
 
 class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
-  bool _isFloorListVisible = false; // State variable to control visibility
+  bool _isFloorListVisible = false;
+  bool _isOrderListVisible = false; // State variable to control visibility
 
   void _toggleFloorList() {
     setState(() {
@@ -24,37 +26,48 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
     });
   }
 
+  void _toggleOrderList(bool isVisible) {
+    setState(() {
+      _isOrderListVisible =
+          isVisible; // Update the visibility of the order list
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     // Base height of the card
     double baseHeight = 100.0;
-    // Calculate height based on the number of floors
+    // Calculate height based on the number of floors and order list visibility
     double floorItemHeight = 45.0; // Height for each floor item
+    double orderItemHeight = 200.0; // Height for each order item
     double expandedHeight = _isFloorListVisible
         ? FloorList().length * floorItemHeight
         : 0; // Total height for floors
+    double orderListHeight =
+        _isOrderListVisible ? 1 * orderItemHeight : 0; // Height for order list
+
     return SizedBox(
-      height: baseHeight + expandedHeight,
+      height: baseHeight + expandedHeight + orderListHeight,
       child: Column(
         children: [
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 19),
+            padding: const EdgeInsets.symmetric(horizontal: 19),
             height: 100, // Expand height if visible
             width: double.infinity,
             decoration: BoxDecoration(
               color: blue3F9D,
               borderRadius: BorderRadius.circular(20),
-              image: DecorationImage(
+              image: const DecorationImage(
                 image: AssetImage("assets/deliverInfoCardBgImage.png"),
               ),
             ),
             child: Row(
               children: [
-                CircleAvatar(
+                const CircleAvatar(
                   backgroundImage: AssetImage('assets/icons/buildingIcon.png'),
                   radius: 23.64,
                 ),
-                SizedBox(width: 15.6),
+                const SizedBox(width: 15.6),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -65,20 +78,20 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                       fontweight: FontWeight.w700,
                       color: whiteFFFF,
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Row(
                       children: [
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         Row(
                           children: [
                             Image.asset(
                               'assets/icons/waterBottleIcon.png',
                               color: whiteFFFF,
                             ),
-                            SizedBox(width: 5),
+                            const SizedBox(width: 5),
                             Text(
                               widget.bottleCount,
-                              style: TextStyle(
+                              style: const TextStyle(
                                 color: whiteFFFF,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 15,
@@ -86,7 +99,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                             )
                           ],
                         ),
-                        SizedBox(width: 42.8),
+                        const SizedBox(width: 42.8),
                         IconTextButton_Widget(
                           backgroundColor: whiteFFFF,
                           borderRadius: 10,
@@ -100,7 +113,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                           label: 'Share Deliver',
                           onPressed: () {},
                         ),
-                        SizedBox(width: 10),
+                        const SizedBox(width: 10),
                         FloorToggleButton(
                           onToggle: _toggleFloorList,
                           isVisible: _isFloorListVisible,
@@ -113,10 +126,16 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
             ),
           ),
           if (_isFloorListVisible) // Show the FloorList if visible
-            Container(
-              height:
-                  expandedHeight, // Set a height for the FloorList container
+            SizedBox(
+              height: expandedHeight,
+              // Set a height for the FloorList container
               child: FloorList(), // Your FloorList widget
+            ),
+          if (_isOrderListVisible) // Show the FloorList if visible
+            SizedBox(
+              height:
+                  orderListHeight, // Set a height for the FloorList container
+              child: OrderCardList(), // Your FloorList widget
             ),
         ],
       ),
@@ -129,8 +148,7 @@ class FloorToggleButton extends StatelessWidget {
   final VoidCallback onToggle; // Callback to toggle the floor list
 
   const FloorToggleButton(
-      {Key? key, required this.isVisible, required this.onToggle})
-      : super(key: key);
+      {super.key, required this.isVisible, required this.onToggle});
 
   @override
   Widget build(BuildContext context) {

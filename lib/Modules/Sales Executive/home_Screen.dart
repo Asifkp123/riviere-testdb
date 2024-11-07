@@ -33,7 +33,7 @@ class HomeScreen extends StatelessWidget {
         backgroundColor:whiteFFFF,
         toolbarHeight:height/22,
        elevation: 0,
-        leading:  CircleAvatar(
+        leading:  const CircleAvatar(
           radius: 0.1,
           backgroundColor:whiteFFFF,
           child: CircleAvatar(
@@ -60,7 +60,7 @@ class HomeScreen extends StatelessWidget {
               onPressed: (){
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (context) =>Information_Screen()),
+                  MaterialPageRoute(builder: (context) =>const Information_Screen()),
                 );
 
               },
@@ -86,8 +86,8 @@ class HomeScreen extends StatelessWidget {
                    scrollDirection: Axis.horizontal,
                    itemBuilder: (BuildContext context, int index) {
                      return Container(
-                       margin: EdgeInsets.symmetric(horizontal: 6),
-                       padding: EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                       margin: const EdgeInsets.symmetric(horizontal: 6),
+                       padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
                        decoration: BoxDecoration(
                          borderRadius: BorderRadius.circular(23),
                          color: greyF4F5,
@@ -105,7 +105,7 @@ class HomeScreen extends StatelessWidget {
           Container(
             height:height/16.86 ,
             width: width/1.03,
-            margin: EdgeInsets.symmetric(vertical: 16,horizontal: 15),
+            margin: const EdgeInsets.symmetric(vertical: 16,horizontal: 15),
             decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),),
@@ -160,7 +160,7 @@ class HomeScreen extends StatelessWidget {
                 SearchBar_Widget(
                   length: width/1.3,
                 ),
-                CalenderBox_Widget(
+                const CalenderBox_Widget(
                   iconColor: blue3F9D,
 
                 ),
@@ -175,7 +175,7 @@ class HomeScreen extends StatelessWidget {
                 SizedBox(
                   child: Row(
                     children: [
-                      Icon(Icons.corporate_fare_outlined,size: 12,color: black0000,),
+                      const Icon(Icons.corporate_fare_outlined,size: 12,color: black0000,),
                       sizedBoxWT3,
                       Text_Widget(text: 'Building', fontSize: font12,color: grey8181,),
                     ],
@@ -184,7 +184,7 @@ class HomeScreen extends StatelessWidget {
                 SizedBox(
                   child: Row(
                     children: [
-                      Image(image: AssetImage('assets/icons/stackIcon.png'),
+                      const Image(image: AssetImage('assets/icons/stackIcon.png'),
                         width: 12,color: black0000,),
                       sizedBoxWT3,
                       Text_Widget(text: 'floor', fontSize: font12,color: grey8181,),
@@ -194,7 +194,7 @@ class HomeScreen extends StatelessWidget {
                 SizedBox(
                   child: Row(
                     children: [
-                      Icon(Icons.circle,size: 12,color: greenCF08,),
+                      const Icon(Icons.circle,size: 12,color: greenCF08,),
                       sizedBoxWT3,
                       Text_Widget(text: 'New', fontSize: font12,color: grey8181,),
 
@@ -203,7 +203,7 @@ class HomeScreen extends StatelessWidget {
                 ),
                 SizedBox(child: Row(
                   children: [
-                    Icon(Icons.remove_circle,size: 12,color: red30000,),
+                    const Icon(Icons.remove_circle,size: 12,color: red30000,),
                     sizedBoxWT3,
                     Text_Widget(text: 'DND', fontSize: font12,color: grey8181,),
                   ],
@@ -228,7 +228,7 @@ class HomeScreen extends StatelessWidget {
             child: ListView.builder(
                 itemCount: 5,
                 itemBuilder: (context, index) {
-                    return  HomeContainer_Widget();
+                    return  const HomeContainer_Widget();
                 }
                  ),
           ),

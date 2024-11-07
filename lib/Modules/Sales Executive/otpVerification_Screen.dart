@@ -9,7 +9,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
-import 'home_Screen.dart';
 
 
 class OtpVerificationScreen extends StatelessWidget {
