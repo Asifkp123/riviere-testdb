@@ -12,8 +12,8 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'information_Screen.dart';
 
-class StockTransfer_Screen extends StatelessWidget {
-  const StockTransfer_Screen({super.key});
+class StockTransferScreen extends StatelessWidget {
+  const StockTransferScreen({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -1,14 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/activity_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/customers_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/Dialogs/showShiftLocationDialog.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import 'Dialogs/deactivateCustomersDialog.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
   const CustomerDetailsScreen({super.key});
@@ -22,7 +30,14 @@ class CustomerDetailsScreen extends StatelessWidget {
       appBar:
       Appbar_Widget(
         title: 'Customer Details',
-        onBackPressed: (){},
+        onBackPressed: (){
+
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>CustomersScreen()),
+            );
+
+        },
         height: height/12.7,),
 
       body:
@@ -33,33 +48,38 @@ class CustomerDetailsScreen extends StatelessWidget {
                 builder: (context,value,child) {
                   return AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
                     margin: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
                         BoxShadow(
-                          color:grey.withOpacity(0.5),
-                          spreadRadius: 2,
-                          blurRadius: 5,
-                          offset: const Offset(0, 3),
+                          color:grey.withOpacity(0.1),
+                          spreadRadius: 0.5,
+                          blurRadius: 1,
+                          offset: const Offset(0, 1),
                         ),
                       ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        sizedBoxHT10,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Container(
-                              width:width/30,
-                              decoration: const BoxDecoration(
-                                image: DecorationImage(
-                                    image: AssetImage('assets/icons/person2_Icon.png'))
-                              ),
+                            Column(
+                              children: [
+                                sizedBoxHT10,
+                                CircleAvatar(
+                                  radius: 22,
+                                  backgroundColor: whiteFFFF,
+                                  backgroundImage: AssetImage('assets/icons/person2_Icon.png'),
+
+                                ),
+                              ],
                             ),
 
                             Column(
@@ -241,7 +261,7 @@ class CustomerDetailsScreen extends StatelessWidget {
 
                         Text_Widget(text: "6.5 AED",
                             fontSize: font14),
-                        sizedBoxHT10,
+
         
                         // Expanded content
                         if (value.isExpanded)
@@ -436,6 +456,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             value.toggle(); // Toggle function from provider
                           },
                           child: Container(
+                            margin:EdgeInsets.symmetric(vertical: 8),
                               padding: const EdgeInsets.all(5),
                               width: width/1.2,
                               alignment: Alignment.center,
@@ -446,8 +467,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                                 text: value.isExpanded ? 'Compact' : 'Expand',
                                 fontSize: font16,
                                 color:blue3F9D,)
-        
-        
+
+
                           ),
                         ),
                       ],
@@ -474,8 +495,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                         fontSize:font14,),
                       const Spacer(),
                       IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.navigate_next_outlined,),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) =>ActivityScreen()),
+                          );
+                        },
+                        icon: Icon(Icons.navigate_next_outlined,),
                       ),
                     ],
                   ),
@@ -494,8 +520,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                         fontSize:font14,),
                       const Spacer(),
                       IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.navigate_next_outlined,),
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) =>SalesScreen()),
+                          );
+                        },
+                        icon: Icon(Icons.navigate_next_outlined,),
                       ),
                     ],
                   ),
@@ -521,8 +552,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                       fontSize:font14,),
                     const Spacer(),
                     IconButton(
-                      onPressed: () {},
-                      icon: const Icon(Icons.navigate_next_outlined,),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(builder: (context) =>PhoneOrderScreen()),
+                        );
+                      },
+                      icon: Icon(Icons.navigate_next_outlined,),
                     ),
                   ],
                ),
@@ -546,8 +582,11 @@ class CustomerDetailsScreen extends StatelessWidget {
                     fontSize:font14,),
                   const Spacer(),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.navigate_next_outlined,),
+                    onPressed: () {
+                      showShiftLocationDialog(context);
+
+                    },
+                    icon: Icon(Icons.navigate_next_outlined,),
                   ),
                 ],
               ),
@@ -572,8 +611,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                     fontSize:font14,),
                   const Spacer(),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.navigate_next_outlined,),
+                    onPressed: () =>showDeactivateCustomersDialog(context),
+                    icon: Icon(Icons.navigate_next_outlined,),
                   ),
                 ],
               ),
@@ -598,8 +637,9 @@ class CustomerDetailsScreen extends StatelessWidget {
                     fontSize:font14,),
                   const Spacer(),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.navigate_next_outlined,),
+                    onPressed: () => showMarkVacationDialog(context),
+
+                    icon: Icon(Icons.navigate_next_outlined,),
                   ),
                 ],
               ),
@@ -624,8 +664,13 @@ class CustomerDetailsScreen extends StatelessWidget {
                     fontSize:font14,),
                   const Spacer(),
                   IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.navigate_next_outlined,),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (context) =>ServiceAgreementsScreen()),
+                      );
+                    },
+                    icon: Icon(Icons.navigate_next_outlined,),
                   ),
                 ],
               ),
@@ -638,3 +683,4 @@ class CustomerDetailsScreen extends StatelessWidget {
     );
   }
 }
+

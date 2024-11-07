@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class Information_Screen extends StatelessWidget {

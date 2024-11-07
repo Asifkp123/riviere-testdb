@@ -7,6 +7,7 @@ Widget sizedBoxHT20 = const SizedBox(height: 20,);
 Widget sizedBoxHT26 = const SizedBox(height: 26,);
 Widget sizedBoxHT16 = const SizedBox(height: 16,);
 Widget sizedBoxHT25 = const SizedBox(height: 25,);
+Widget sizedBoxHT34 = const SizedBox(height: 34,);
 Widget sizedBoxHT35 = const SizedBox(height: 35,);
 Widget sizedBoxHT87 = const SizedBox(height: 87,);
 Widget sizedBoxHT45 = const SizedBox(height: 45,);

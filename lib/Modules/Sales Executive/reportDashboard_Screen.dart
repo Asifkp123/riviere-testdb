@@ -7,6 +7,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
+import 'corporateCustomers_Screen.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {
   const ReportDashboard_Screen({super.key});
@@ -125,9 +126,11 @@ class ReportDashboard_Screen extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),
             color:whiteFFFF,
-              boxShadow: const [BoxShadow(
-                color:grey,
-                blurRadius:5,
+              boxShadow: [BoxShadow(
+                color: grey.withOpacity(0.3),
+                spreadRadius: 0.6,
+                blurRadius: 2,
+                offset: const Offset(0, 1),
               ),]
           ),
           child:
@@ -152,27 +155,35 @@ class ReportDashboard_Screen extends StatelessWidget {
         const Container_Widget(
             backgroundColor:greenF0CC,
             title: 'Sales By Card',
-            data1: '170 AED',
-            data2: '20',
+            paymentData: '170 AED',
+            countData: '20',
             textColor: green7100),
         const Container_Widget(
             backgroundColor: blueE0F4,
             title: 'Sale By Offline Coupon',
-            data1: '170',
-            data2: '20',
+            paymentData: '170',
+            countData: '20',
             textColor: blue51C2),
         const Container_Widget(
             backgroundColor:yellowFFC1,
             title: 'Sale by Online coupon',
-            data1: '340',
-            data2: '40',
+            paymentData: '340',
+            countData: '40',
             textColor: yellowB500),
-        const Container_Widget(
-            backgroundColor:violetCCF0,
-            title: 'Corporate Customers',
-            data1: '170 AED',
-            data2: '20',
-            textColor: violet2E9E),
+        InkWell(
+          onTap: (){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>CorporateCustomersScreen()),
+            );
+          },
+          child: const Container_Widget(
+              backgroundColor:violetCCF0,
+              title: 'Corporate Customers',
+              paymentData: '170 AED',
+              countData: '20',
+              textColor: violet2E9E),
+        ),
 
         const SizedBox(height: 16,),
         SizedBox(
@@ -206,8 +217,8 @@ class ReportDashboard_Screen extends StatelessWidget {
         const Container_Widget(
             backgroundColor:orangeE6D2,
             title: 'Sales By Cash',
-            data1: '1,360',
-            data2: '160',
+            paymentData: '1,360',
+            countData: '160',
             textColor: orange770A),
 
         Container(

@@ -5,13 +5,14 @@ import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
-import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Salesman/views/vehicleStatusScreen/vehicleStatusScreen.dart';
 
-class Inventory_Screen extends StatelessWidget {
-  const Inventory_Screen({super.key});
+class InventoryScreen extends StatelessWidget {
+  const InventoryScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,12 @@ class Inventory_Screen extends StatelessWidget {
       appBar:
       Appbar_Widget(
         title: 'Inventory',
-        onBackPressed: (){},
+        onBackPressed: (){
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) =>VehicleStatusScreen()),
+          );
+        },
         height: height/12.7,),
 
       body:

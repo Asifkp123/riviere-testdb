@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
@@ -9,11 +10,11 @@ import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class salesDetails_Screen extends StatelessWidget {
-  const salesDetails_Screen({super.key});
+class salesDetailsScreen extends StatelessWidget {
+  const salesDetailsScreen({super.key});
 
 
   @override
@@ -28,7 +29,11 @@ class salesDetails_Screen extends StatelessWidget {
       appBar:
       Appbar_Widget(
         title: 'Sales Details',
-        onBackPressed: (){},
+        onBackPressed: (){
+          Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>EnquiryButtonTabScreen()));
+        },
         height: height/12.7,),
 
 
@@ -84,7 +89,8 @@ class salesDetails_Screen extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const CircleAvatar(
+
+                            CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
                               child:
@@ -587,15 +593,14 @@ class salesDetails_Screen extends StatelessWidget {
 
             ),
             sizedBoxHT20,
-        
-        
-        
             Padding(
               padding: const EdgeInsets.only(top: 16,left: 16,right: 16),
               child: PrimaryButton_Widget(text: 'Submit',
                   width: width/1.1,
                   onPressed: (){}),
             ),
+
+            sizedBoxHT45,
         
         
           ],

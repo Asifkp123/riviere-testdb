@@ -69,7 +69,7 @@ class IconTextButton_Widget extends StatelessWidget {
                   scale: scale??2,),
 
                   Padding(
-                    padding: const EdgeInsets.only(left: 5),
+                    padding: const EdgeInsets.only(left: 2),
                     child: Text( label,style: GoogleFonts.poppins(
                        textStyle: TextStyle(
                            color: labelColor??whiteFFFF ,

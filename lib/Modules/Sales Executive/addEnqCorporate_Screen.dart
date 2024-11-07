@@ -8,10 +8,11 @@ import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 
 
@@ -474,17 +475,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             return null;
           },),
 
-        SizedBox(height: height/25,),
-
-
-
-
-        PrimaryButton_Widget(text:'Save as Enquiry' ,
-          width: width/1.1,
-          onPressed:() {
-
-          },),
-        SizedBox(height: height/50,),
+        sizedBoxHT34,
 
 
       ],

@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/reports_Screen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
-import 'Modules/Sales Executive/customers_Screen.dart';
-import 'Modules/Sales Executive/home_Screen.dart';
-import 'Modules/Sales Executive/stockTransfer_Screen.dart';
-import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
+import 'customers_Screen.dart';
+import 'home_Screen.dart';
+import 'stockTransfer_Screen.dart';
+import 'vehicleStatus_Screen.dart';
 
 
 class BottomNavigation extends StatefulWidget {
-  const BottomNavigation({super.key});
-
   @override
   _BottomNavigationState createState() => _BottomNavigationState();
 }
@@ -21,19 +21,26 @@ class _BottomNavigationState extends State<BottomNavigation> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    const HomeScreen(),
-    const ReportScreen(),
-    const CustomersScreen(),
-    const StockTransfer_Screen(),
-    const VehicleStatus_Screen(),
+    HomeScreen(),
+    ReportScreen(),
+    CustomersScreen(),
+    StockTransferScreen(),
+    VehicleStatusScreen(),
 
   ];
 
   // Function to update selected index
   void _onItemTapped(int index) {
+    MainProvider mainProvider=Provider.of<MainProvider>(context,listen:false);
     setState(() {
       _selectedIndex = index;
+      if(index==1){
+        mainProvider.updateString('Dashboard');
+        print("hhhhhhhhhhhhh");
+
+      }
     });
+
   }
 
   @override
@@ -53,7 +60,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 color: black0000.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 10,
-                offset: const Offset(0,0.75),
+                offset: Offset(0,0.75),
               ),
             ],
         ),

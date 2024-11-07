@@ -8,13 +8,14 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../Constants/SizedBox.dart';
 import '../../Providers/MainProvider.dart';
 
 
@@ -440,23 +441,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             return null;
           },),
 
-        SizedBox(height: height/25,),
+        sizedBoxHT34,
 
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SecondaryButton_Widget(text: 'Save as Enquiry',
 
-                onPressed:(){} ),
-
-            PrimaryButton_Widget(text:'Next' ,
-              onPressed:() {
-
-              },),
-          ],
-        ),
-        SizedBox(height: height/50,),
 
 
       ],

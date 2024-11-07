@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/basicButton_Widget.dart';
-import '../../Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class ServiceAgreements_Screen  extends StatelessWidget {
-  const ServiceAgreements_Screen({super.key});
+class ServiceAgreementsScreen  extends StatelessWidget {
+  const ServiceAgreementsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +23,12 @@ class ServiceAgreements_Screen  extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Service Agreements',
-        onBackPressed: (){},
+        onBackPressed: (){
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
+          );
+        },
         height: height/12.7,),
 
       body:

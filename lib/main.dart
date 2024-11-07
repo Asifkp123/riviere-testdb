@@ -1,9 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/home_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/splash.dart';
+import 'package:riviere/Modules/Sales%20Executive/stockTransferPending_Screen.dart';
+import 'Modules/Driver/StockTransferPendingScreen_ForDriver.dart';
+import 'Modules/Driver/StockTransferScreen_ForDriver.dart';
+import 'Modules/Driver/inventoryScreen_ForDriver.dart';
+import 'Modules/Driver/reportsScreen_ForDriver.dart';
+import 'Modules/Driver/salesDetailseScreen_ForDrivers.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Providers/MainProvider.dart';
+
 
 void main() {
   runApp(const MyApp());
@@ -17,6 +27,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+
         ChangeNotifierProvider(
           create: (context) => MainProvider(),
         )

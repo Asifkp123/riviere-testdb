@@ -10,15 +10,15 @@ class Container_Widget extends StatelessWidget {
 
   final Color backgroundColor;
   final String title;
-  final String data1;
-  final String data2;
+  final String paymentData;
+  final String countData;
   final Color textColor;
 
   const Container_Widget({super.key,
   required this.backgroundColor,
   required this.title,
-  required this.data1,
-  required this.data2,
+  required this.paymentData,
+  required this.countData,
   required this.textColor,
   });
 
@@ -33,9 +33,11 @@ class Container_Widget extends StatelessWidget {
       decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(15),
           color:whiteFFFF,
-          boxShadow: const [BoxShadow(
-            color:grey,
-            blurRadius:5,
+          boxShadow: [BoxShadow(
+            color: grey.withOpacity(0.3),
+            spreadRadius: 0.6,
+            blurRadius: 2,
+            offset: const Offset(0, 1),
           ),]
       ),
       child:
@@ -71,7 +73,7 @@ class Container_Widget extends StatelessWidget {
                     fontSize:font14,
                     color: grey5454,
                   ),
-                  Text_Widget(text: data1,
+                  Text_Widget(text: paymentData,
                     fontSize:font14,
                     fontweight: wt800,
                     color:textColor,
@@ -91,7 +93,7 @@ class Container_Widget extends StatelessWidget {
                     fontSize:font14,
                     color: grey5454,
                   ),
-                  Text_Widget(text:data2,
+                  Text_Widget(text:countData,
                     fontSize:font14,
                     fontweight: wt800,
                     color: textColor,

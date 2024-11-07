@@ -5,7 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/calendarTextfield_Widget.dart';
+import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
@@ -417,20 +417,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
 
         SizedBox(height: height/25,),
 
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SecondaryButton_Widget(text: 'Save as Enquiry',
 
-                onPressed:(){} ),
-
-            PrimaryButton_Widget(text:'Next' ,
-              onPressed:() {
-
-              },),
-          ],
-        ),
-        SizedBox(height: height/50,),
 
 
       ],

@@ -16,6 +16,8 @@ class TextFormField_Widget extends StatelessWidget {
   final String? title;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
+  final Color? titleColor;
+
 
 
   const TextFormField_Widget({super.key,
@@ -28,6 +30,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.title,
     this.inputFormatters,
     this.onChanged,
+    this.titleColor
 
   });
 
@@ -50,7 +53,7 @@ class TextFormField_Widget extends StatelessWidget {
               style:
                 GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    color: grey9B9B,
+                    color: titleColor??grey9B9B,
                     fontSize: font12,
                     fontWeight: wt400
                   )
