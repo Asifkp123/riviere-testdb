@@ -463,10 +463,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(8),
                                 color: greyF4F5,),
-                              child: Text_Widget(
-                                text: value.isExpanded ? 'Compact' : 'Expand',
-                                fontSize: font16,
-                                color:blue3F9D,)
+                              child: Row(
+                                children: [
+                                  Image(image: AssetImage('assets/icons/downUp_Icon.png'),width: 40,color: black0000,),
+                                  Text_Widget(
+                                    text: value.isExpanded ? 'Compact' : 'Expand',
+                                    fontSize: font16,
+                                    color:blue3F9D,),
+                                ],
+                              )
 
 
                           ),

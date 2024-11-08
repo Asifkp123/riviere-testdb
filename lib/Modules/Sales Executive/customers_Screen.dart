@@ -2,7 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/reportSalesReport_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/allCustomers_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportSalesReport_Screen.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
@@ -11,7 +12,6 @@ import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import 'allCustomers_Screen.dart';
 import 'customerNotReachable_Screen.dart';
 import 'customerRefused_Screen.dart';
 

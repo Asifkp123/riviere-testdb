@@ -16,7 +16,7 @@ import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Sales Executive/reports_Screen.dart';
+import '../../../Sales Executive/views/salesReportScreen/reports_Screen.dart';
 
 class CorporateCustomersScreenSM extends StatelessWidget {
   const CorporateCustomersScreenSM({super.key});

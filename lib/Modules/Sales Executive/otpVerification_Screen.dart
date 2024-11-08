@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -153,7 +154,7 @@ class OtpVerificationScreen extends StatelessWidget {
 
                   Navigator.pushReplacement(
                       context,
-                      MaterialPageRoute(builder: (context) =>NavBarScreen()));
+                      MaterialPageRoute(builder: (context) =>BottomNavigation()));
                 }),
             sizedBoxHT45,
 
