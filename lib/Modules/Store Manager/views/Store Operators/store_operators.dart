@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Add%20Store%20Operator/add_storeOperators.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
@@ -27,18 +29,23 @@ class StoreOperators extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(text: 'Store Operators', fontSize: font14,fontweight: FontWeight.w500,),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,),
-                        const SizedBox(width: 5,),
-                        Text_Widget(text: 'ADD Store Operator', fontSize: font14,fontweight: FontWeight.w500,color: whiteFFFF,),
-                      ],
+                  InkWell(
+                    onTap: (){
+                      callNext( AddStoreOperators(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,),
+                          const SizedBox(width: 5,),
+                          Text_Widget(text: 'ADD Store Operator', fontSize: font14,fontweight: FontWeight.w500,color: whiteFFFF,),
+                        ],
+                      ),
                     ),
                   )
                 ],
