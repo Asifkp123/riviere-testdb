@@ -29,6 +29,7 @@ import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 import 'Modules/Salesman/views/activityScreen/activityScreen.dart';
 import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/salesScreen/salesScreen.dart';
+import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -70,7 +71,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: NavBarScreen(),
+        home: RouteScreen(),
       ),
     );
   }

@@ -8,8 +8,12 @@ import '../Constants/myColors.dart';
 
 class SearchBar_Widget extends StatelessWidget {
   final double? length;
-  const SearchBar_Widget({super.key,
-    this.length
+  final Color? iconColor;
+  final String? label;
+  final Color? textColor;
+   const SearchBar_Widget({super.key,
+    this.length,
+    this.iconColor, this.label, this.textColor,
   });
 
   @override
@@ -25,15 +29,16 @@ class SearchBar_Widget extends StatelessWidget {
           ),
       child: TextField(
         decoration: InputDecoration(
-          hintText: "Search",
+          hintText: label,
           hintStyle: GoogleFonts.poppins(
               textStyle:TextStyle(
                   fontSize: font14,
                   fontWeight: wt400,
-                  color: grey5454 ),
+                  color: textColor??grey5454 ),
 
               ),
-          prefixIcon: const Icon(Icons.search,color: black0000,),
+
+          prefixIcon: Icon(Icons.search,color: iconColor??black0000,),
           border: const OutlineInputBorder(
             borderSide: BorderSide.none,
           ),
