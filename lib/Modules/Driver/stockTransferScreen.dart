@@ -1,15 +1,13 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/buttonWidgets/addButton_Widget.dart';
-import '../../Widgets/buttonWidgets/basicButton_Widget.dart';
-import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../Widgets/textWidget/TextLine_widget.dart';
+import '../../Widgets/TransferPreviewChart_Widget.dart';
+import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
+import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class StockTransferScreen extends StatelessWidget {
@@ -34,23 +32,24 @@ class StockTransferScreen extends StatelessWidget {
               fontweight: wt500,)
         ),
       ),
+      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // sizedBoxHT15,
+            // Transfer Status text
             Row(
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(left: 10,top: 15,bottom: 15),
-                  child: Text_Widget(text: 'Transfer Status', fontSize: font19,fontweight: wt500,),
+                  padding: const EdgeInsets.only(left: 15,top: 15,bottom: 5),
+                  child: Text_Widget(text: 'Transfer Status', fontSize: font22,fontweight: wt500,),
                 ),
               ],
             ),
-
+            // container
             Padding(
-              padding: const EdgeInsets.all(15),
+              padding: const EdgeInsets.only(top: 15,left: 15,right: 15,bottom: 5),
               child: Container(
-                height: height/3.5,
+                height: height/3.25,
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(20),

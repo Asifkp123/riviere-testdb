@@ -80,7 +80,7 @@ class MyApp extends StatelessWidget {
         // home:  HomeScreen(),
         home:  minimumOrderQuantityScreen_StoreManager(),
 
-   
+
       ),
     );
   }
