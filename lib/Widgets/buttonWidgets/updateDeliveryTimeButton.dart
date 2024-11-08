@@ -15,20 +15,19 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
         showDeliveryTimeDialog(context);
       },
       child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8),
         height: 30,
-        width: 170,
         decoration: BoxDecoration(
             color: blueF3FF, borderRadius: BorderRadius.circular(13)),
         child: Row(
           children: [
-            sizedBoxWT10,
             Image.asset("assets/icons/updateTimeIcon.png"),
             sizedBoxWT5,
             Container(
+              padding: EdgeInsets.symmetric(horizontal: 10),
               height: 21,
-              width: 130,
               decoration: BoxDecoration(
-                  color: blue3F9D, borderRadius: BorderRadius.circular(13)),
+                  color: blue3F9D, borderRadius: BorderRadius.circular(11)),
               child: const Center(
                 child: Text_Widget(
                   text: "Update Delivery Time",

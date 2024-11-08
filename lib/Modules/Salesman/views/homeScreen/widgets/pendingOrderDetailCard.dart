@@ -19,7 +19,7 @@ class PendingOrderDetailCard extends StatelessWidget {
 
     return Container(
       height: height / 3.6,
-      width: width / 1.08,
+      width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
@@ -40,13 +40,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+                    Icon(
+                      CupertinoIcons.person,
+                      color: blue3F9D,
+                      size: 13,
                     ),
                     Padding(
                       padding:
@@ -60,35 +57,8 @@ class PendingOrderDetailCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const UpdateDeliveryTimeButton()
-              // Container(
-              //   height: 30,
-              //   width: 170,
-              //   decoration: BoxDecoration(
-              //       color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-              //   child: Row(
-              //     children: [
-              //       sizedBoxWT10,
-              //       Image.asset("assets/icons/updateTimeIcon.png"),
-              //       sizedBoxWT5,
-              //       Container(
-              //         height: 21,
-              //         width: 130,
-              //         decoration: BoxDecoration(
-              //             color: blue3F9D,
-              //             borderRadius: BorderRadius.circular(13)),
-              //         child: Center(
-              //           child: Text_Widget(
-              //             text: "Update Delivery Time",
-              //             fontSize: 10,
-              //             fontweight: FontWeight.w400,
-              //             color: whiteFFFF,
-              //           ),
-              //         ),
-              //       )
-              //     ],
-              //   ),
-              // ) // height: height/100,)
+              Spacer(),
+              UpdateDeliveryTimeButton()
             ],
           ),
           Row(
@@ -166,50 +136,67 @@ class PendingOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Container(
-                height: height / 13.8,
-                width: width / 1.44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SizedBox(
-                      width: width * .38,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              SizedBox(
+                width: 10,
+              ),
+              Expanded(
+                child: Container(
+                  height: 57,
+                  // width: width / 1.44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 7, horizontal: 19),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        // width: width * .38,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: 'Muhammed Faris kk', fontSize: font10),
+                            Text_Widget(
+                              text: '055 7483347 ',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                            Text_Widget(
+                              text: 'J14602',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Spacer(),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text_Widget(
-                              text: 'tMuhammed Faris kk', fontSize: font10),
-                          Text_Widget(
-                            text: '055 7483347 ',
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                          Text_Widget(
-                            text: 'J14602',
-                            fontSize: font10,
-                            color: grey5A5A,
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/mapButton.png',
+                              ),
+                              sizedBoxWT5,
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 2,
+                              ),
+                              sizedBoxWT5,
+                              Image.asset(
+                                'assets/callButton.png',
+                                scale: 2,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    Image.asset(
-                      'assets/mapButton.png',
-                    ),
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 2,
-                    ),
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 2,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -248,7 +235,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),

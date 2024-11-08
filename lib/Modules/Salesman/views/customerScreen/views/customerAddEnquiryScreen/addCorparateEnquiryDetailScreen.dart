@@ -179,17 +179,14 @@ class _AddcorparateenquirydetailscreenState
           height: 10,
         ),
 
-        Row(
-          children: [
-            const SizedBox(
-              width: 16,
-            ),
-            Text_Widget(
-              text: 'Location',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Location",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -238,17 +235,14 @@ class _AddcorparateenquirydetailscreenState
           height: 10,
         ),
 
-        Row(
-          children: [
-            const SizedBox(
-              width: 20,
-            ),
-            Text_Widget(
-              text: 'Building Name',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Building Name",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -352,17 +346,14 @@ class _AddcorparateenquirydetailscreenState
         const SizedBox(
           height: 34,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 16,
-            ),
-            Text_Widget(
-              text: 'Current Supplier ',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Current Supplier",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -435,17 +426,14 @@ class _AddcorparateenquirydetailscreenState
         const SizedBox(
           height: 10,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 16,
-            ),
-            Text_Widget(
-              text: 'Payment Term',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            'Payment Term',
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -485,17 +473,14 @@ class _AddcorparateenquirydetailscreenState
         const SizedBox(
           height: 10,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 16,
-            ),
-            Text_Widget(
-              text: 'Follow Up Date',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Follow Up Date",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,

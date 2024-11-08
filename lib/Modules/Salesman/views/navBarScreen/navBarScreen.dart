@@ -159,7 +159,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 child: Image.asset(
                     scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
               ),
-              label: 'Vehicle Status',
+              label: 'Current Status',
             ),
             BottomNavigationBarItem(
               icon: Container(

@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
@@ -135,17 +136,14 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         const SizedBox(
           height: 10,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 31,
-            ),
-            Text_Widget(
-              text: 'Location',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Location",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -194,17 +192,14 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
           height: 10,
         ),
 
-        Row(
-          children: [
-            const SizedBox(
-              width: 20,
-            ),
-            Text_Widget(
-              text: 'Building Name',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Building Name",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -308,17 +303,14 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         const SizedBox(
           height: 34,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 16,
-            ),
-            Text_Widget(
-              text: 'Current Supplier ',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Current Supplier",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -430,17 +422,14 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         const SizedBox(
           height: 10,
         ),
-        Row(
-          children: [
-            const SizedBox(
-              width: 31,
-            ),
-            Text_Widget(
-              text: 'Follow Up Date',
-              fontSize: font12,
-              color: grey9B9B,
-            ),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text(
+            "Follow Up Date",
+            style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+          ),
         ),
         const SizedBox(
           height: 2,
@@ -472,21 +461,23 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SecondaryButton_Widget(text: 'Save as Enquiry', onPressed: () {}),
-            PrimaryButton_Widget(
-              text: 'Next',
-              onPressed: () {
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => salesDetailsScreen(),
-                    ));
-              },
+            Expanded(
+                child: SecondaryButton_Widget(
+                    text: 'Save as Enquiry', onPressed: () {})),
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Next',
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SalesDetailsScreen_salesman(),
+                      ));
+                },
+              ),
             ),
           ],
-        ),
-        SizedBox(
-          height: height / 50,
         ),
       ],
     );

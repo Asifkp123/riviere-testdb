@@ -48,16 +48,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(15.0),
-        child: Column(
-          children: [
-            NotificationTabBar(onCategorySelected: onCategorySelected),
-            sizedBoxHT10,
-            Expanded(
-              child: Center(
-                child: getContentForSelectedCategory(selectedCategory),
-              ),
-            ),
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              NotificationTabBar(onCategorySelected: onCategorySelected),
+              sizedBoxHT10,
+              getContentForSelectedCategory(selectedCategory),
+            ],
+          ),
         ),
       ),
     );

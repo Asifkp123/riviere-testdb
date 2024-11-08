@@ -30,8 +30,9 @@ import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import 'Modules/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
+import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
+import 'Modules/Store Manager/views/Store Operators/store_operators.dart';
 import 'Providers/MainProvider.dart';
-
 
 void main() {
   runApp(const MyApp());
@@ -45,7 +46,6 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-
         ChangeNotifierProvider(
           create: (context) => MainProvider(),
         )
@@ -74,6 +74,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  HomeScreen(),
         home:  RouteScreen_StoreOperator(),
+        home: StoreOperators(),
       ),
     );
   }

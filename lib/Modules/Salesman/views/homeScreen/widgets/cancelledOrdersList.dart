@@ -8,6 +8,8 @@ class CancelledOrdersList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
         itemBuilder: (context, index) => const CancelledOrderDetailCard(),
         separatorBuilder: (context, index) => sizedBoxHT10,
         itemCount: 3);
