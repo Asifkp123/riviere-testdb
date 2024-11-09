@@ -9,10 +9,12 @@ class DropDownButton_Widget extends StatefulWidget {
 
   final List<String> items;
   final double? fontSize;
+  final String?label;
 
   const DropDownButton_Widget({super.key,
     required this.items,
     this.fontSize,
+    this.label,
 
   });
 
@@ -25,38 +27,56 @@ class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
 
   @override
   Widget build(BuildContext context) {
-    return  DropdownButtonFormField<String>(
+    return DropdownButtonFormField<String>(
       decoration: InputDecoration(
+        hintStyle: TextStyle(
+          color: grey9B9B,
+          fontSize: font14,
+          fontWeight: FontWeight.w400,
+        ),
         filled: true,
         fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical:5, horizontal: 15),
+        contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
         enabledBorder: OutlineInputBorder(
           borderSide: const BorderSide(color: Colors.transparent),
           borderRadius: BorderRadius.circular(15),
         ),
         focusedBorder: OutlineInputBorder(
           borderSide: BorderSide.none,
-
           borderRadius: BorderRadius.circular(15),
+        ),
+      ),
+      hint: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          widget.label ?? "",
+          style: TextStyle(
+            color: grey9B9B,
+            fontSize: font14,
+            fontWeight: FontWeight.w400,
+          ),
         ),
       ),
       value: selectedBuilding,
       isExpanded: true,
       icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
       iconSize: 24,
-      style: GoogleFonts.poppins(textStyle:
-      TextStyle(color:black0000, fontSize: font12)),
+      style: GoogleFonts.poppins(
+        textStyle: TextStyle(color: black0000, fontSize: font12),
+      ),
       onChanged: (String? newValue) {
         setState(() {
           selectedBuilding = newValue!;
         });
       },
-      items: widget.items.map<DropdownMenuItem<String>>((String value) {        return DropdownMenuItem<String>(
+      items: widget.items.map<DropdownMenuItem<String>>((String value) {
+        return DropdownMenuItem<String>(
           value: value,
           child: Text(value),
         );
       }).toList(),
     );
   }
+
 }
 

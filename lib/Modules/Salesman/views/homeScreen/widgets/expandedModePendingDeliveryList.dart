@@ -5,7 +5,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewS
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
-import 'package:riviere/Widgets/deliveryInfoCard_Widgets.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 
 class ExpandedModePendingDeliveryList extends StatelessWidget {
   const ExpandedModePendingDeliveryList({
@@ -20,7 +20,10 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
         itemBuilder: (context, index) => Column(
               children: [
                 const DeliveryInfoCardWidgets(
-                    locationName: "name", bottleCount: '100'),
+                    showFloorToggleButton: false,
+                    showDeliveryButton: true,
+                    locationName: "name",
+                    bottleCount: '100'),
                 sizedBoxHT10,
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10),

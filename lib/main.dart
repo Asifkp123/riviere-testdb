@@ -32,12 +32,14 @@ import 'Modules/Store Manager/views/currentStatus/currentStatusScreen.dart';
 import 'Modules/Store Manager/views/currentStatus/views/minimumOrderQuantityScreen.dart';
 import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
+import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
 import 'Modules/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
 import 'Modules/Store Manager/views/Inventory/inventoryHome.dart';
 import 'Modules/Store Manager/views/Store Operators/store_operators.dart';
 import 'Providers/MainProvider.dart';
+import 'Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 
 void main() {
   runApp(const MyApp());
@@ -78,10 +80,10 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  minimumOrderQuantityScreen_StoreManager(),
-
+        home:  InventoryHome(),
 
       ),
     );
   }
 }
+

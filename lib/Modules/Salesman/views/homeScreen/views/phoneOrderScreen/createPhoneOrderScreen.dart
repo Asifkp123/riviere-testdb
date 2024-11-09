@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreateOrderScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -40,38 +41,47 @@ class CreatePhoneOrderScreen extends StatelessWidget {
               const SizedBox(
                 height: 51,
               ),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 50,
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          hintText: "Search Mobile Number or Customer ID",
-                          hintStyle: const TextStyle(color: grey5454),
-                          filled: true,
-                          fillColor: whiteFFFF,
-                          contentPadding: const EdgeInsets.symmetric(
-                              vertical: 15.0, horizontal: 20.0),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14.0),
-                            borderSide: BorderSide.none,
+              SizedBox(
+                height: 45,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 45,
+                        child: TextFormField(
+                          decoration: InputDecoration(
+                            hintText: "Search Mobile Number or Customer ID",
+                            hintStyle: const TextStyle(color: grey5454),
+                            filled: true,
+                            fillColor: whiteFFFF,
+                            contentPadding: const EdgeInsets.symmetric(
+                                vertical: 15.0, horizontal: 20.0),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14.0),
+                              borderSide: BorderSide.none,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  sizedBoxWT10,
-                  FloatingActionButton(
-                    onPressed: () {},
-                    backgroundColor: blue3F9D,
-                    shape: const CircleBorder(),
-                    child: Icon(
-                      Icons.search,
-                      color: whiteFFFF,
+                    sizedBoxWT10,
+                    FloatingActionButton(
+                      onPressed: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => PhoneOrderScreen2(),
+                            ));
+                      },
+                      backgroundColor: blue3F9D,
+                      shape: const CircleBorder(),
+                      child: Icon(
+                        Icons.search,
+                        color: whiteFFFF,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(
                 height: 41,
@@ -81,7 +91,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => AdvancedCreateOrderScreen(),
+                        builder: (context) => AdvancedCreatePhoneOrderScreen(),
                       ));
                 },
                 child: Container(
