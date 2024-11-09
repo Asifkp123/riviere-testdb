@@ -9,6 +9,7 @@ import '../../Widgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
+import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
@@ -64,10 +65,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
-                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,),
+                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,)
                 ],
               ),
             ),
+            petbottlesDropdownContainer(backgroundColor: greenFFBA, data1: '2',),
             sizedBoxHT15,
             Row(
               children: [
