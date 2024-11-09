@@ -7,7 +7,6 @@ import '../../Constants/fontWeights.dart';
 import '../textWidget/texts_Widget.dart';
 
 class petbottlesDropdownContainer extends StatelessWidget {
-  final Color backgroundColor;
   final String data1;
 
   petbottlesDropdownContainer({
@@ -15,6 +14,7 @@ class petbottlesDropdownContainer extends StatelessWidget {
     required this.backgroundColor,
     required this.data1,
   });
+
 
   @override
   Widget build(BuildContext context) {

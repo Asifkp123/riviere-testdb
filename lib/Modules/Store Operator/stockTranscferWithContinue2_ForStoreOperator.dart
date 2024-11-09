@@ -14,8 +14,29 @@ import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
 import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
-class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
+class stockTranscferWithContinue2_ForStoreOperator extends StatefulWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});
+
+  @override
+  State<stockTranscferWithContinue2_ForStoreOperator> createState() => _stockTranscferWithContinue2_ForStoreOperatorState();
+}
+
+class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTranscferWithContinue2_ForStoreOperator> {
+
+  bool _isDropdownVisible = false;
+
+  void _toggleDropdown() {
+    setState(() {
+      _isDropdownVisible = !_isDropdownVisible;
+    });
+  }
+  bool _isDropdownVisible2 = false;
+
+  void _toggleDropdown1() {
+    setState(() {
+      _isDropdownVisible2 = !_isDropdownVisible2;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,52 +119,29 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text_Widget(
-                    text: "Pet Bottles",
-                    fontSize: font16,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  Icon(
-                    Icons.arrow_drop_down_circle_outlined,
-                    color: black1111,
-                    weight: 2,
-                  )
+                  Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
+                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,)
                 ],
+
               ),
-              petbottlesDropdownContainer(
-                backgroundColor: greenFFBA,
-                data1: '2',
-              ),
-              sizedBoxHT15,
-              Row(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(left: 15, bottom: 15),
-                    child: Text_Widget(
-                      text: 'Unloading',
-                      fontSize: font22,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ),
-                ],
-              ),
-              fileed_emptyGallonBottlesWithBox_Widget(
-                  backgroundColor: redD0CA,
-                  data1: '200',
-                  data2: 'filledGallonBottle.png',
-                  data3: '200',
-                  smallContainerColour: redDFDB),
-              sizedBoxHT10,
-              fileed_emptyGallonBottlesWithBox_Widget(
-                  backgroundColor: redD0CA,
-                  data1: '30',
-                  data2: 'emptyGallonBottle.png',
-                  data3: '30',
-                  smallContainerColour: redDFDB),
-              sizedBoxHT10,
-              Row(
+            ),
+            petbottlesDropdownContainer(backgroundColor: greenFFBA, data1: '2',),
+            sizedBoxHT15,
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15,bottom: 15),
+                  child: Text_Widget(text: 'Unloading', fontSize: font22,fontweight: wt500,color: black1111,),
+                ),
+              ],
+            ),
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+            sizedBoxHT10,
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
+              child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
@@ -180,3 +178,4 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     );
   }
 }
+
