@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
-import 'package:riviere/Widgets/deliveryInfoCard_Widgets.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 
 class CompactModeDeliveryCardList extends StatelessWidget {
   const CompactModeDeliveryCardList({super.key});
@@ -12,6 +12,8 @@ class CompactModeDeliveryCardList extends StatelessWidget {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) => const DeliveryInfoCardWidgets(
+              showFloorToggleButton: true,
+              showDeliveryButton: true,
               bottleCount: '100',
               locationName: '109 A - SHADIYA STC BUILDING',
             ),

@@ -81,6 +81,7 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
               children: [
                 Expanded(
                     child: SecondaryButton_Widget(
+                        height: 37,
                         text: "Cancel",
                         onPressed: () {
                           Navigator.pop(context);
@@ -90,6 +91,7 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
                 ),
                 Expanded(
                   child: PrimaryButton_Widget(
+                      height: 37,
                       text: "Update",
                       onPressed: () {
                         Navigator.pop(context);
@@ -124,7 +126,7 @@ class _DeliveryTimeSelectorState extends State<DeliveryTimeSelector> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 100,
+      height: 80,
       width: 150,
       child: GridView.builder(
         shrinkWrap: true,

@@ -16,7 +16,7 @@ import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import 'package:riviere/Widgets/deliveryInfoCard_Widgets.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';

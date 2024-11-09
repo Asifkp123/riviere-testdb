@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Sales%20Executive/enquiryButtonTab_Screen.dart';
+
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/customerScreenTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';

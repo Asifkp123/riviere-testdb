@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/shareToDriverScreen.dart/shareToDriverScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewSection.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
@@ -7,10 +9,15 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DeliveryInfoCardWidgets extends StatefulWidget {
   const DeliveryInfoCardWidgets(
-      {super.key, required this.locationName, required this.bottleCount});
+      {super.key,
+      required this.locationName,
+      required this.bottleCount,
+      required this.showDeliveryButton,
+      required this.showFloorToggleButton});
   final String locationName;
   final String bottleCount;
-
+  final bool showDeliveryButton;
+  final bool showFloorToggleButton;
   @override
   _DeliveryInfoCardWidgetsState createState() =>
       _DeliveryInfoCardWidgetsState();
@@ -18,7 +25,12 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
 
 class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
   bool _isFloorListVisible = false;
-  bool _isOrderListVisible = false; // State variable to control visibility
+  bool _isOrderListVisible = false;
+  void _toggleOrderList() {
+    setState(() {
+      _isOrderListVisible = !_isOrderListVisible;
+    });
+  }
 
   void _toggleFloorList() {
     setState(() {
@@ -26,33 +38,22 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
     });
   }
 
-  void _toggleOrderList(bool isVisible) {
-    setState(() {
-      _isOrderListVisible =
-          isVisible; // Update the visibility of the order list
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
-    // Base height of the card
-    double baseHeight = 100.0;
-    // Calculate height based on the number of floors and order list visibility
-    double floorItemHeight = 45.0; // Height for each floor item
-    double orderItemHeight = 200.0; // Height for each order item
-    double expandedHeight = _isFloorListVisible
-        ? FloorList().length * floorItemHeight
-        : 0; // Total height for floors
-    double orderListHeight =
-        _isOrderListVisible ? 1 * orderItemHeight : 0; // Height for order list
+    double baseHeight = 87;
 
+    double expandedHeight = _isFloorListVisible ? (1 * 45) + (2 * 300) : 0;
+
+    bool _showDeliveryButton = widget.showDeliveryButton;
+    bool _showFloorToggleButton = widget.showFloorToggleButton;
     return SizedBox(
-      height: baseHeight + expandedHeight + orderListHeight,
+      height: baseHeight + expandedHeight,
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 19),
-            height: 87, // Expand height if visible
+            height: 87,
             width: double.infinity,
             decoration: BoxDecoration(
               color: blue3F9D,
@@ -105,26 +106,38 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                           Spacer(),
                           Row(
                             children: [
-                              IconTextButton_Widget(
-                                backgroundColor: whiteFFFF,
-                                borderRadius: 10,
-                                fontSize: 15,
-                                height: 31,
-                                width: 120,
-                                scale: 1,
-                                iconColor: blue3F9D,
-                                labelColor: blue3F9D,
-                                image: "assets/icons/shareDeliverIcon.png",
-                                label: 'Share Deliver',
-                                onPressed: () {},
-                              ),
+                              _showDeliveryButton
+                                  ? IconTextButton_Widget(
+                                      backgroundColor: whiteFFFF,
+                                      borderRadius: 10,
+                                      fontSize: 15,
+                                      height: 31,
+                                      width: 120,
+                                      scale: 1,
+                                      iconColor: blue3F9D,
+                                      labelColor: blue3F9D,
+                                      image:
+                                          "assets/icons/shareDeliverIcon.png",
+                                      label: 'Share Deliver',
+                                      onPressed: () {
+                                        Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) =>
+                                                  ShareToDriverScreen(),
+                                            ));
+                                      },
+                                    )
+                                  : SizedBox.shrink(),
                               const SizedBox(width: 10),
-                              FloorToggleButton(
-                                onToggle: _toggleFloorList,
-                                isVisible: _isFloorListVisible,
-                              ),
+                              _showFloorToggleButton
+                                  ? FloorToggleButton(
+                                      onToggle: _toggleFloorList,
+                                      isVisible: _isFloorListVisible,
+                                    )
+                                  : SizedBox.shrink()
                             ],
-                          ),
+                          )
                         ],
                       )
                     ],
@@ -137,13 +150,11 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
             SizedBox(
               height: expandedHeight,
               // Set a height for the FloorList container
-              child: FloorList(), // Your FloorList widget
-            ),
-          if (_isOrderListVisible) // Show the FloorList if visible
-            SizedBox(
-              height:
-                  orderListHeight, // Set a height for the FloorList container
-              child: OrderCardList(), // Your FloorList widget
+              child: ListView.builder(
+                  shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
+                  itemBuilder: (context, index) => Floorlistviewsection(),
+                  itemCount: 1), // Your FloorList widget
             ),
         ],
       ),
