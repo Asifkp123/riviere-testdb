@@ -59,7 +59,7 @@ class BasicButton_Widget extends StatelessWidget {
                   children: [
                     Text_Widget(
                       text: text,
-                      fontSize: font14,
+                      fontSize: fontSize??font14,
                       fontweight: fontweight,
                       color: textColor,),
                     Padding(
@@ -70,18 +70,18 @@ class BasicButton_Widget extends StatelessWidget {
 
                         child:
                         Text_Widget(text:text1,
-                            fontSize: font14,
+                            fontSize: fontSize??font14,
                         color: textColor,),
                       ),
                     )
                   ],
                 ):  Text_Widget(
                   text: text,
-                  fontSize: font14,
+                  fontSize: fontSize??font14,
                   fontweight: fontweight,
                   color: textColor,),
               ],
-                      );
+              );
             }
           )
         ,
