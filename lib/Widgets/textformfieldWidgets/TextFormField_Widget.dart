@@ -33,7 +33,7 @@ class TextFormField_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -57,26 +57,29 @@ class TextFormField_Widget extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,
             ),
-            child: TextFormField(
-              controller: controller,
-              keyboardType: keyboardType ?? TextInputType.name,
-              decoration: InputDecoration(
-                // hintText: hintText,
-                labelStyle: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: font14,
-                    color: black0000,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 11.0),
+              child: TextFormField(
+                controller: controller,
+                keyboardType: keyboardType ?? TextInputType.name,
+                decoration: InputDecoration(
+                  // hintText: hintText,
+                  labelStyle: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      fontSize: font14,
+                      color: black0000,
+                    ),
+                  ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                  border: const OutlineInputBorder(
+                    borderSide: BorderSide.none,
                   ),
                 ),
-                floatingLabelBehavior: FloatingLabelBehavior.always,
-
-                border: const OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                ),
+                inputFormatters: inputFormatters,
+                validator: validator,
+                onChanged: onChanged,
               ),
-              inputFormatters: inputFormatters,
-              validator: validator,
-              onChanged: onChanged,
             ),
           ),
         ],

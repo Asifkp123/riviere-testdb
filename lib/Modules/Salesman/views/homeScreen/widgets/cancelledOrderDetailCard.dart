@@ -79,7 +79,6 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 ),
               ),
               const RescheduleDeliveryButton()
-              
             ],
           ),
           Row(
@@ -157,54 +156,70 @@ class CancelledOrderDetailCard extends StatelessWidget {
                   ),
                 ),
               ),
-              const Spacer(),
-              Container(
-                height: height / 13.8,
-                width: width / 1.44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SizedBox(
-                      width: width * .38,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+              SizedBox(
+                width: 10,
+              ),
+              Expanded(
+                child: Container(
+                  height: 57,
+                  // width: width / 1.44,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 7, horizontal: 19),
+                  child: Row(
+                    children: [
+                      SizedBox(
+                        // width: width * .38,
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: 'Muhammed Faris kk', fontSize: font10),
+                            Text_Widget(
+                              text: '055 7483347 ',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                            Text_Widget(
+                              text: 'J14602',
+                              fontSize: font10,
+                              color: grey5A5A,
+                            ),
+                          ],
+                        ),
+                      ),
+                      Spacer(),
+                      Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
                         children: [
-                          Text_Widget(
-                              text: 'tMuhammed Faris kk', fontSize: font10),
-                          Text_Widget(
-                            text: '055 7483347 ',
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                          Text_Widget(
-                            text: 'J14602',
-                            fontSize: font10,
-                            color: grey5A5A,
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/mapButton.png',
+                              ),
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 2,
+                              ),
+                              Image.asset(
+                                'assets/callButton.png',
+                                scale: 2,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                    ),
-                    Image.asset(
-                      'assets/mapButton.png',
-                    ),
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 2,
-                    ),
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 2,
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
           ),
+          sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
@@ -239,7 +254,7 @@ class CancelledOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
+                margin: const EdgeInsets.symmetric(horizontal: 10),
                 padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),

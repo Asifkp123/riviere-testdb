@@ -8,8 +8,6 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
-
-
 class PhoneOrderScreen extends StatefulWidget {
   const PhoneOrderScreen({super.key});
 
@@ -18,11 +16,13 @@ class PhoneOrderScreen extends StatefulWidget {
 }
 
 class _PhoneOrderScreenState extends State<PhoneOrderScreen> {
-  String selectedCategory = "Pending"; 
+  
+  String selectedCategory = "Pending";
+
 
   void onCategorySelected(String category) {
     setState(() {
-      selectedCategory = category; 
+      selectedCategory = category;
     });
   }
 
@@ -62,19 +62,18 @@ class _PhoneOrderScreenState extends State<PhoneOrderScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(15.0),
-        child: Column(
-          children: [
-            CustomTabBar(onCategorySelected: onCategorySelected),
-            sizedBoxHT10,
-            const SearchBar_Widget(), 
-            sizedBoxHT10,
-            Expanded(
-              child: Center(
-                child: getContentForSelectedCategory(
-                    selectedCategory), 
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              CustomTabBar(onCategorySelected: onCategorySelected),
+              sizedBoxHT10,
+              const SearchBar_Widget(),
+              sizedBoxHT10,
+              Center(
+                child: getContentForSelectedCategory(selectedCategory),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -83,13 +82,13 @@ class _PhoneOrderScreenState extends State<PhoneOrderScreen> {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
-        return PendingOrdersList(); 
+        return PendingOrdersList();
       case "Completed":
-        return CompletedOrdersList(); 
+        return CompletedOrdersList();
       case "Cancelled":
-        return CancelledOrdersList(); 
+        return CancelledOrdersList();
       default:
-        return const Center(child: Text("No Orders Available")); 
+        return const Center(child: Text("No Orders Available"));
     }
   }
 }

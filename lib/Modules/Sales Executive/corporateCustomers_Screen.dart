@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/reportDashboard_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/reports_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reportDashboard_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
