@@ -7,7 +7,7 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 
 class StockTransferContainer_Widget extends StatelessWidget {
-  final String? title; // Make title nullable
+  final String? title;
   final Color? backgroundColor;
   final IconData? icon;
   final Color? color;
@@ -19,7 +19,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
 
   const StockTransferContainer_Widget({
     super.key,
-    this.title, // Make title optional
+    this.title,
     this.backgroundColor,
     this.icon,
     this.color,

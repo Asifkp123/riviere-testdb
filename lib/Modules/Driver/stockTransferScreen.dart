@@ -5,7 +5,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
@@ -32,7 +32,7 @@ class StockTransferScreen extends StatelessWidget {
               fontweight: wt500,)
         ),
       ),
-      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
+      // appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
       body: SingleChildScrollView(
         child: Column(
           children: [

@@ -5,7 +5,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -31,9 +31,18 @@ class TransferPreviewScreen extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.all(10),
                   child: StockTransferContainer_Widget(
-                    backgroundColor: greenFFBA.withOpacity(0.5),
                     title: 'Loaded',
+                    filledCount: 10,
+                    emptyCount: 20,
+                    backgroundColor: greenFFBA,
+                    items: [
+                      {'label': 'Cooler', 'count': '3'},
+                      {'label': 'Dispenser', 'count': '4'},
+                      {'label': 'Bottle Rak', 'count': '4'},
+                      {'label': '330 ml Bottle', 'count': '100'},
+                    ],
                     icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+
                 ),
                 sizedBoxHT5,
                 // Transfer Preview text

@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Sales%20Executive/reports_Screen.dart';
 
 import 'Constants/fontWeights.dart';
 import 'Modules/Driver/HomeScreen.dart';
 import 'Modules/Sales Executive/customers_Screen.dart';
-import 'Modules/Sales Executive/home_Screen.dart';
-import 'Modules/Sales Executive/stockTransfer_Screen.dart';
-import 'Modules/Sales Executive/vehicleStatus_Screen.dart';
 
 
 class BottomNavigationDriver extends StatefulWidget {

@@ -1,12 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/petBottlesWidget.dart';
@@ -62,16 +61,34 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(left: 10,right: 10),
                             child: StockTransferContainer_Widget(
-                              backgroundColor: greenFFBA.withOpacity(0.5),
                               title: 'Loaded',
+                              filledCount: 10,
+                              emptyCount: 20,
+                              backgroundColor: greenFFBA,
+                              items: [
+                                {'label': 'Cooler', 'count': '3'},
+                                {'label': 'Dispenser', 'count': '4'},
+                                {'label': 'Bottle Rak', 'count': '4'},
+                                {'label': '330 ml Bottle', 'count': '100'},
+                              ],
                               icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+
                           ),
                           Padding(
                             padding: const EdgeInsets.only(left: 10, right: 10,bottom: 10,),
                             child: StockTransferContainer_Widget(
-                              backgroundColor: redD0CA.withOpacity(0.5),
-                              title: 'Unloaded',
-                              icon: CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,),
+                              title: 'Loaded',
+                              filledCount: 10,
+                              emptyCount: 20,
+                              backgroundColor: greenFFBA,
+                              items: [
+                                {'label': 'Cooler', 'count': '3'},
+                                {'label': 'Dispenser', 'count': '4'},
+                                {'label': 'Bottle Rak', 'count': '4'},
+                                {'label': '330 ml Bottle', 'count': '100'},
+                              ],
+                              icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+
                           ),
                       ],
                       ),

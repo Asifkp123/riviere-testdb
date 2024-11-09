@@ -5,7 +5,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
@@ -21,7 +21,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Stock Transfer',height: height/12.7,),
       body: SingleChildScrollView(
         child: Column(
           children: [
