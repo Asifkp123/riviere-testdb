@@ -75,9 +75,9 @@ class _stockTranscferWithContinue2_ForStoreManagerState extends State<stockTrans
                 ),
               ],
             ),
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9),
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
             sizedBoxHT10,
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9),
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
@@ -102,7 +102,7 @@ class _stockTranscferWithContinue2_ForStoreManagerState extends State<stockTrans
 
             ),
             if(_isDropdownVisible)
-              petbottlesDropdownContainer(data1: '2',),
+              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-sent.png',),
 
             sizedBoxHT15,
             Row(
@@ -113,9 +113,9 @@ class _stockTranscferWithContinue2_ForStoreManagerState extends State<stockTrans
                 ),
               ],
             ),
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
             sizedBoxHT10,
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
@@ -137,7 +137,7 @@ class _stockTranscferWithContinue2_ForStoreManagerState extends State<stockTrans
               ),
             ),
             if(_isDropdownVisible2)
-              petbottlesDropdownContainer(data1: '2',),
+              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-received.png',),
 
             sizedBoxHT25,
             PrimaryButton_Widget(text: 'Continue', onPressed: () {  },height: height/18,width: 365,),

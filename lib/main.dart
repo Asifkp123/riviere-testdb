@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
+import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferPendingScreen_ForDriver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
@@ -9,6 +10,7 @@ import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'Modules/Driver/TransferPreviewScreen.dart';
 import 'Modules/Driver/stockTransferScreen.dart';
 import 'Modules/Sales Executive/Inventory_Screen.dart';
 import 'Modules/Sales Executive/activity_Screen.dart';
@@ -86,7 +88,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: NavBarScreen_Driver(),
+        home:  NavBarScreen_Driver(),
       ),
     );
   }

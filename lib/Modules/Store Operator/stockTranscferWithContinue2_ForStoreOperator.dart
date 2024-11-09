@@ -52,6 +52,51 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
         height: height / 12.7,
       ),
       body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 25,bottom: 3,top: 10),
+                  child: Text_Widget(text: 'Route', fontSize: font12,fontweight: wt400,color: grey5454,),
+                ),
+              ],
+            ),
+            Container(
+              margin: EdgeInsets.only(left: 15,right: 15,),
+              height: height/20,
+              width: width/1,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+                color: whiteFFFF,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.only(left: 20,right: 10,top: 10,bottom: 10),
+                child: Text_Widget(text: 'Route-105', fontSize: font14,fontweight: wt400,color: black1111,),
+              ),
+            ),
+            sizedBoxHT15,
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15,bottom: 15),
+                  child: Text_Widget(text: 'Loading', fontSize: font22,fontweight: wt500,color: black1111,),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
+              child: Row(
         child: Padding(
           padding: const EdgeInsets.all(15.0),
           child: Column(
@@ -125,6 +170,9 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
 
               ),
             ),
+            if(_isDropdownVisible)
+              petbottlesDropdownContainer(imageicon_1: 'package-sent.png', data1: '2',),
+
             petbottlesDropdownContainer(backgroundColor: greenFFBA, data1: '2',),
             sizedBoxHT15,
             Row(
@@ -135,9 +183,15 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
                 ),
               ],
             ),
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+            ),
             sizedBoxHT10,
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+            ),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
@@ -173,6 +227,14 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
               sizedBoxWT40,
             ],
           ),
+            ),
+            if(_isDropdownVisible2)
+              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-received.png',),
+
+            sizedBoxHT25,
+            PrimaryButton_Widget(text: 'Continue', onPressed: () {  },height: height/18,width: 365,),
+            sizedBoxWT40,
+          ],
         ),
       ),
     );

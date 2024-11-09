@@ -70,12 +70,12 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
             ),
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
             ),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
             ),
             sizedBoxHT10,
             Padding(
@@ -101,7 +101,7 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
 
             ),
             if(_isDropdownVisible)
-              petbottlesDropdownContainer(data1: '2',),
+              petbottlesDropdownContainer(data1: '2', imageicon_1: 'package-sent.png',),
 
             sizedBoxHT15,
             Row(
@@ -114,12 +114,12 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
             ),
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
             ),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
             ),
             sizedBoxHT10,
             Padding(
@@ -142,7 +142,7 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
               ),
             ),
             if(_isDropdownVisible2)
-              petbottlesDropdownContainer(data1: '2',),
+              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-recieved.png',),
 
             sizedBoxHT25,
             PrimaryButton_Widget(text: 'Continue',

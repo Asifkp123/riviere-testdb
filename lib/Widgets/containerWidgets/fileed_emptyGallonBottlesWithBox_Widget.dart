@@ -13,6 +13,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
   final String data1;
   final String data2;
   final String data3;
+  final String imageicon_1;
 
   fileed_emptyGallonBottlesWithBox_Widget(
       {super.key,
@@ -21,6 +22,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
         required this.data1,
         required this.data2,
         required this.data3,
+        required this.imageicon_1,
       }
       );
   @override
@@ -59,7 +61,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.upload_file_sharp,color: black1111,size: 20,),
+                Image.asset("assets/icons/$imageicon_1",scale: 4,),
                 sizedBoxWT5,
                 Text_Widget(text: data3, fontSize: font16,fontweight: wt600,color: black1111,)
               ],

@@ -33,7 +33,17 @@ class TransferPreviewScreen extends StatelessWidget {
                   child: StockTransferContainer_Widget(
                     backgroundColor: greenFFBA.withOpacity(0.5),
                     title: 'Loaded',
-                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140, filledCount: 12, emptyCount: 23, items: [],),
+                    icon: CupertinoIcons.arrow_up_circle_fill,
+                    color: greenA140,
+                    filledCount: 12,
+                    emptyCount: 23,
+                    items: [
+                      {'label': 'Cooler', 'count': '3'},
+                      {'label': 'Dispenser', 'count': '4'},
+                      {'label': 'Bottle Rak', 'count': '4'},
+                      {'label': '330 ml Bottle', 'count': '100'},
+                    ],
+                  ),
                 ),
                 sizedBoxHT5,
                 // Transfer Preview text
@@ -118,7 +128,7 @@ class TransferPreviewScreen extends StatelessWidget {
                       );
                     }
                 ),
-                sizedBoxHT3,
+                sizedBoxHT25,
               ],
             ),
           ),

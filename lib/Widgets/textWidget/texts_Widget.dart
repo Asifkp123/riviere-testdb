@@ -13,7 +13,7 @@ class Text_Widget extends StatelessWidget {
   final TextAlign? textAlign;
 
 
-  const Text_Widget({super.key,
+  const Text_Widget( {super.key,
   required this.text,
     this.color,
     this.fontweight,
