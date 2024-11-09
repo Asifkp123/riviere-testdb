@@ -35,6 +35,7 @@ import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_stor
 import 'Modules/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
+import 'Modules/Store Manager/views/Inventory/inventoryHome.dart';
 import 'Modules/Store Manager/views/Store Operators/store_operators.dart';
 import 'Providers/MainProvider.dart';
 
@@ -79,6 +80,7 @@ class MyApp extends StatelessWidget {
         // home:  HomeScreen(),
         home:  minimumOrderQuantityScreen_StoreManager(),
 
+        home: InventoryHome(),
       ),
     );
   }
