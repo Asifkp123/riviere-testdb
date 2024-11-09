@@ -121,23 +121,27 @@ class BottleInputWidget extends StatelessWidget {
 class ProductsWidget extends StatelessWidget {
   final Color backgroundColor;
   final Color quantityBoxColor;
+  final Color productColor;
   final String bottleText;
   final String packageImagePath;
   final String quantityHint;
   final TextEditingController? controller;
   final Function(String)? onChanged;
   final double? imageScale;
+  final IconData iconData;
 
   const ProductsWidget({
     Key? key,
     required this.backgroundColor,
     required this.quantityBoxColor,
+    required this.productColor,
     required this.bottleText,
     required this.packageImagePath,
     this.quantityHint = 'Quantity',
     this.controller,
     this.onChanged,
     this.imageScale = 4.0,
+    required this.iconData,
   }) : super(key: key);
 
   @override
@@ -155,10 +159,10 @@ class ProductsWidget extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-              const CircleAvatar(
-                backgroundColor: greenFFBA,
+              CircleAvatar(
+                backgroundColor: productColor,
                 radius: 15,
-                child: Icon(Icons.arrow_downward_sharp,size: 20,),
+                child:  Icon(iconData, size: 20),
               ),
                 const SizedBox(width: 5),
                 Expanded(
