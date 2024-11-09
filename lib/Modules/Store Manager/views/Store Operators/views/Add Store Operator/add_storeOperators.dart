@@ -7,14 +7,15 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Store%20Operators/store_operators.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/TextFormField_Widget.dart';
-import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+
 
 class AddStoreOperators extends StatelessWidget {
    AddStoreOperators({super.key});

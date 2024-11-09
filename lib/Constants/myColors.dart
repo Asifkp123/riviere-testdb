@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 const transparent=Colors.transparent;
 const black0000=Colors.black;
 const whiteFFFF=Colors.white;
+const whiteF1F1= Color(0xffF1F1F1);
 const whiteF4F4= Color(0xffF4F4F4);
 const whiteF7F7=Color(0xffF7F7F7);
 const whiteEEEE=Color(0xffEEEEEE);
