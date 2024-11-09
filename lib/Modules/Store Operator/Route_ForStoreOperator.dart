@@ -10,6 +10,7 @@ import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Store Manager/views/stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
 
 class Route_ForStoreOperator extends StatefulWidget {
   const Route_ForStoreOperator({super.key});
@@ -67,9 +68,15 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
                 ),
               ],
             ),
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9),
+            ),
             sizedBoxHT10,
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9),
+            ),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
@@ -105,9 +112,15 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
                 ),
               ],
             ),
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB),
+            ),
             sizedBoxHT10,
-            fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB),
+            ),
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
@@ -132,8 +145,12 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
               petbottlesDropdownContainer(data1: '2',),
 
             sizedBoxHT25,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {  },height: height/18,width: 365,),
-            sizedBoxWT40,
+            PrimaryButton_Widget(text: 'Continue',
+              onPressed: () {
+                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreManager()));
+              },
+              height: height/18,width: 365,),
+              sizedBoxWT40,
           ],
         ),
       ),

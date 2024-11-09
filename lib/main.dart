@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
-import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferPendingScreen_ForDriver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart';
@@ -41,9 +36,11 @@ import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dar
 import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
 import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
 import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
+import 'Modules/Store Manager/views/Home Screen/view/Route_ForStoreManager.dart';
 import 'Modules/Store Manager/views/Inventory/inventoryHome.dart';
 import 'Modules/Store Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 import 'Modules/Store Manager/views/stockTransferScreen/view/stockTranscferWithContinue2_ForStoreManager.dart';
+import 'Modules/Store Manager/views/stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
 import 'Modules/Store Operator/Route_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTransfer1_ForStoreOperator.dart';
@@ -89,7 +86,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: SplashScreen(),
+        home: NavBarScreen_Driver(),
       ),
     );
   }
