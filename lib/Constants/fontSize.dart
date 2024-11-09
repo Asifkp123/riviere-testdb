@@ -6,6 +6,7 @@ double font12=12;
 double font13=13;
 double font14=14;
 double font16=16;
+double font18=18;
 double font19=19;
 double font20=20;
 double font22=22;

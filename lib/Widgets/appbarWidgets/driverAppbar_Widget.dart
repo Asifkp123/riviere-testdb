@@ -8,33 +8,31 @@ import '../textWidget/texts_Widget.dart';
 class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final String subtitle;
-  final double height; // Make height a required non-nullable field
+  final double height;
 
   const DriverAppBarWidget({
-    Key? key,
+    super.key,
     required this.title,
     required this.subtitle,
-    required this.height, // Remove default value, making it mandatory
-  }) : super(key: key);
+    required this.height,
+  });
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
 
     return AppBar(
-      backgroundColor: Colors.white, // Replace with whiteFFFF if defined
+      backgroundColor: Colors.white,
       toolbarHeight: height,
       elevation: 0,
-      leading: Padding(
-        padding: const EdgeInsets.all(4),
+      titleSpacing: 0,
+      leading: const CircleAvatar(
+        radius: 0.1,
+        backgroundColor: Colors.white,
         child: CircleAvatar(
-          radius: 0.1,
+          radius: 18,
           backgroundColor: Colors.white,
-          child: CircleAvatar(
-            radius: 18,
-            backgroundColor: Colors.white,
-            backgroundImage: AssetImage('assets/person.png'),
-          ),
+          backgroundImage: AssetImage('assets/person.png'),
         ),
       ),
       title: Column(
@@ -52,10 +50,10 @@ class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
       ),
       actions: [
         Container(
-          margin: EdgeInsets.symmetric(horizontal: 10),
-          height: height ,
+          margin: const EdgeInsets.symmetric(horizontal: 10),
+          height: height,
           width: width / 4.8,
-          decoration: BoxDecoration(
+          decoration: const BoxDecoration(
             image: DecorationImage(image: AssetImage('assets/riviere.png')),
           ),
         ),
@@ -64,5 +62,5 @@ class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(height); // Height is now non-nullable
+  Size get preferredSize => Size.fromHeight(height);
 }

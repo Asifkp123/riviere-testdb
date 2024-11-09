@@ -2,7 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/enquiryButtonTab_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
@@ -461,7 +462,8 @@ class salesDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text_Widget(text: 'Cash', fontSize: font14,
-                              fontweight: wt600,),
+                              fontweight: wt600,
+                            color: grey5454,),
                             sizedBoxWT50,
                             Transform.scale(
                               scale: 1.3,
@@ -473,7 +475,7 @@ class salesDetailsScreen extends StatelessWidget {
                               ),
                             ),
                             Text_Widget(text: 'Card', fontSize: font14,
-                              fontweight: wt600,),
+                              fontweight: wt600,color: grey5454,),
                           ],
                         );
                       }

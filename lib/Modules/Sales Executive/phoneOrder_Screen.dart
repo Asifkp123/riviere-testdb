@@ -8,6 +8,7 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
   const PhoneOrderScreen({super.key});
@@ -24,7 +25,7 @@ class PhoneOrderScreen extends StatelessWidget {
         onBackPressed: (){
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
+            MaterialPageRoute(builder: (context) =>CustomerDetailsScreenForSalesman()),
           );
         },
         height: height/12.7,),

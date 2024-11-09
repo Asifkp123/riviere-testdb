@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/vehicleStatus_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/vehicleStatus_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 
 import '../../Constants/fontSize.dart';
