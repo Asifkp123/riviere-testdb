@@ -18,7 +18,8 @@ import '../../../../Widgets/buttonWidgets/basicButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
 import '../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
-import '../../../Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen.dart';
+//import '../../../Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen.dart';
+import '../../salesDetails_Screen.dart';
 
 
 class HomeScreenForSalesExecutive extends StatelessWidget {

@@ -31,7 +31,7 @@ class RouteScreen extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                 decoration:  BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(image: AssetImage('assets/images/img.png'),fit: BoxFit.cover),
+                  image: const DecorationImage(image: AssetImage('assets/images/order2.png'),fit: BoxFit.cover),
                   color: Colors.white,
                 ),
                 child: Row(

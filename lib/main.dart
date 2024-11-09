@@ -28,6 +28,10 @@ import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/activi
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import 'Modules/Store Manager/views/currentStatus/currentStatusScreen.dart';
+import 'Modules/Store Manager/views/currentStatus/views/minimumOrderQuantityScreen.dart';
+import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
+import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
 import 'Modules/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
@@ -73,8 +77,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  RouteScreen_StoreOperator(),
-        home: StoreOperators(),
+        home:  minimumOrderQuantityScreen_StoreManager(),
+
       ),
     );
   }
