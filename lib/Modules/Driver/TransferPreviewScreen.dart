@@ -5,7 +5,7 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
-import '../../Widgets/appbar_Widget.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -33,7 +33,7 @@ class TransferPreviewScreen extends StatelessWidget {
                   child: StockTransferContainer_Widget(
                     backgroundColor: greenFFBA.withOpacity(0.5),
                     title: 'Loaded',
-                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140, filledCount: 12, emptyCount: 23, items: [],),
                 ),
                 sizedBoxHT5,
                 // Transfer Preview text
