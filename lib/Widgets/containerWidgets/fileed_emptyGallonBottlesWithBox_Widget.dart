@@ -1,0 +1,74 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../../Constants/SizedBox.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
+import '../../Constants/myColors.dart';
+import '../textWidget/texts_Widget.dart';
+
+class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
+  final Color backgroundColor;
+  final Color smallContainerColour;
+  final String data1;
+  final String data2;
+  final String data3;
+
+  fileed_emptyGallonBottlesWithBox_Widget(
+      {super.key,
+        required this.backgroundColor,
+        required this.smallContainerColour,
+        required this.data1,
+        required this.data2,
+        required this.data3,
+      }
+      );
+  @override
+  Widget build(BuildContext context) {
+
+    var height =MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Container(
+      height:height/11,
+      width: width/1.1,
+      margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(10),
+        color: backgroundColor,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          Row(
+            children: [
+              Image.asset("assets/icons/$data2"),
+              sizedBoxWT10,
+              Text_Widget(text: "Filled Five Gallon Bottle ", fontSize: font16, fontweight: wt600,color: black1111,),
+            ],
+          ),
+          sizedBoxWT5,
+          Container(
+            height: height/18,
+            width: width/3.6,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(5),
+              color: smallContainerColour,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 15),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Icon(Icons.check_box_rounded,color: black1111,),
+                  sizedBoxWT5,
+                  Text_Widget(text: data3, fontSize: font16,fontweight: wt600,color: black1111,)
+                ],
+              ),
+            ),
+          ),
+
+        ],
+      ),
+    );
+  }
+}

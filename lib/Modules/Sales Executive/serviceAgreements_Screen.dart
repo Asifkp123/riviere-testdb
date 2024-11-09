@@ -207,11 +207,16 @@ class ServiceAgreementsScreen  extends StatelessWidget {
                         color:whiteFFFF,
                       ),
                     child:
-                    Center(
-                      child: Text_Widget(
-                          text: 'Agreement PDF',
-                          fontSize: font14,
-                      fontweight: wt500,),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image(image:AssetImage('assets/images/pdf_Img.png'),color: redF0000,width: 15,),
+                        sizedBoxWT5,
+                        Text_Widget(
+                            text: 'Agreement PDF',
+                            fontSize: font14,
+                        fontweight: wt500,),
+                      ],
                     ),
 
 

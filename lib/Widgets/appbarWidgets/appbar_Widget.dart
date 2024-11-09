@@ -41,7 +41,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
         child: Text_Widget(text:
           title,
             fontSize: font16,
-            fontweight: wt500,
+            fontweight: wt600,
             color: black0000,
 
         ),

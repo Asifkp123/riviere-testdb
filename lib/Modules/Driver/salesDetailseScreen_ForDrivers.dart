@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Sales%20Executive/home_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/homeContainer_Widget.dart';
@@ -16,7 +16,7 @@ import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../Widgets/textWidget/TextLine_widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Sales Executive/enquiryButtonTab_Screen.dart';
+import '../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'Dialogs/showAddOtherProductsDialog.dart';
 
 class salesDetailsScreenForDrivers extends StatelessWidget {
