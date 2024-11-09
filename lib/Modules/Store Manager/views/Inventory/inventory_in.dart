@@ -1,11 +1,99 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+// class InventoryIn extends StatefulWidget {
+//   const InventoryIn({super.key});
+//
+//   @override
+//   _InventoryInState createState() => _InventoryInState();
+// }
+//
+// class _InventoryInState extends State<InventoryIn> {
+//   String? selectedUnit;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Padding(
+//       padding: const EdgeInsets.symmetric( vertical: 10),
+//       child: Column(
+//         children: [
+//           Align(
+//             alignment: const Alignment(-0.88, 0),
+//             child: Text_Widget(
+//               text: 'Inventory From',
+//               fontSize: font14,
+//               color: grey5454,
+//               fontweight: FontWeight.w400,
+//             ),
+//           ),
+//           sizedBoxHT5,
+//           Container(
+//             decoration: BoxDecoration(
+//               borderRadius: BorderRadius.circular(14),
+//               color: whiteFFFF,
+//             ),
+//             child: DropdownButton<String>(
+//               value: selectedUnit,
+//               isExpanded: true,
+//               underline: const SizedBox(),
+//               hint: Padding(
+//                 padding: const EdgeInsets.all(10),
+//                 child: Text("Select", style: TextStyle(color: grey9B9B,fontSize: font14,fontWeight: FontWeight.w400),textAlign: TextAlign.center,),
+//               ),
+//               items: [
+//                 "Production Unit DXB",
+//                 "Production Unit AUH",
+//                 "Bottle Manufacturing Unit",
+//                 "Purchase",
+//               ].map((String value) {
+//                 return DropdownMenuItem<String>(
+//                   value: value,
+//                   child: Padding(
+//                     padding: const EdgeInsets.all(10),
+//                     child: Text(value),
+//                   ),
+//                 );
+//               }).toList(),
+//               onChanged: (newValue) {
+//                 setState(() {
+//                   selectedUnit = newValue;
+//                 });
+//               },
+//             ),
+//           ),
+//           sizedBoxHT10,
+//
+//           if (selectedUnit == "Production Unit DXB") ...[
+//             Column(
+//               children: [
+//                 filledBottleWithTextField(
+//                   bgColor: greenFFBA,
+//                   bottleImgPath: 'assets/icons/filledGallonBottle.png',
+//                   insideContainerColor: greenFFD9,
+//                   bottleText: 'Filled Five Gallon Bottle',
+//                   packageImg: 'assets/icons/package-sent.png',
+//                   quantity: '',
+//                   // controller: , // Pass the controller here
+//                 ),
+//               ],
+//             )
+//
+//           ]
+//         ],
+//       ),
+//     );
+//   }
+// }
+
+import 'package:flutter/material.dart';
 
 class InventoryIn extends StatefulWidget {
   const InventoryIn({super.key});
@@ -15,82 +103,131 @@ class InventoryIn extends StatefulWidget {
 }
 
 class _InventoryInState extends State<InventoryIn> {
-  String? selectedUnit; // Variable to store the selected item
+  String? selectedUnit;
+  final Map<String, TextEditingController> controllers = {};
+
+  // Predefined lists and data
+  final List<String> productionUnits = [
+    "Production Unit DXB",
+    "Production Unit AUH",
+    "Bottle Manufacturing Unit",
+    "Purchase",
+  ];
+
+  final List<Map<String, dynamic>> dxbInventoryItems = [
+    {
+      'bgColor': greenFFBA,
+      'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+      'insideContainerColor': greenFFD9,
+      'bottleText': 'Filled Five Gallon Bottle',
+      'packageImg': 'assets/icons/package-sent.png',
+      'controllerId': 'dxb_five_gallon',
+    },
+
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Column(
-        children: [
-          Align(
-            alignment: const Alignment(-0.88, 0),
-            child: Text_Widget(
-              text: 'Inventory From',
-              fontSize: font14,
-              color: grey5454,
-              fontweight: FontWeight.w400,
-            ),
-          ),
-          sizedBoxHT5,
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: whiteFFFF,
-            ),
-            child: DropdownButton<String>(
-              value: selectedUnit,
-              isExpanded: true,
-              underline: const SizedBox(),
-              hint: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Text("Select", style: TextStyle(color: grey9B9B,fontSize: font14,fontWeight: FontWeight.w400),textAlign: TextAlign.center,),
-              ),
-              items: [
-                "Production Unit DXB",
-                "Production Unit AUH",
-                "Bottle Manufacturing Unit",
-                "Purchase",
-              ].map((String value) {
-                return DropdownMenuItem<String>(
-                  value: value,
-                  child: Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Text(value),
-                  ),
-                );
-              }).toList(),
-              onChanged: (newValue) {
-                setState(() {
-                  selectedUnit = newValue;
-                });
-              },
-            ),
-          ),
-          sizedBoxHT10,
+  void initState() {
+    super.initState();
+    for (var item in dxbInventoryItems) {
+      controllers[item['controllerId']] = TextEditingController();
+    }
+  }
 
-          if (selectedUnit == "Production Unit DXB") ...[
-            Container(
-              height: 100,
-              color: Colors.blue,
-              child: Center(child: Text('Blue Container')),
+  @override
+  void dispose() {
+    controllers.values.forEach((controller) => controller.dispose());
+    super.dispose();
+  }
+
+  Widget _buildInventoryDropdown() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: Colors.white,
+        border: Border.all(color: Colors.grey.shade300),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String>(
+          value: selectedUnit,
+          isExpanded: true,
+          hint: Text(
+            "Select",
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
             ),
-            sizedBoxHT10,
-            Container(
-              height: 100,
-              color: Colors.red,
-              child: Center(child: Text('Red Container')),
-            ),
-            sizedBoxHT10,
-            Container(
-              height: 100,
-              color: Colors.green,
-              child: Center(child: Text('Green Container')),
-            ),
-          ]
-        ],
+          ),
+          items: productionUnits.map((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(value),
+              ),
+            );
+          }).toList(),
+          onChanged: (newValue) {
+            setState(() {
+              selectedUnit = newValue;
+              // Reset controllers when unit changes
+              controllers.forEach((_, controller) => controller.clear());
+            });
+          },
+        ),
       ),
     );
   }
-}
 
+  Widget _buildInventoryItems() {
+    if (selectedUnit == "Production Unit DXB") {
+      return Column(
+        children: dxbInventoryItems.map((item) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: BottleInputWidget(
+              backgroundColor: item['bgColor'],
+              bottleImagePath: item['bottleImgPath'],
+              quantityBoxColor: item['insideContainerColor'],
+              bottleText: item['bottleText'],
+              packageImagePath: item['packageImg'],
+              controller: controllers[item['controllerId']],
+              onChanged: (value) {
+                // Handle quantity changes
+                print('${item['bottleText']} quantity: $value');
+              },
+            ),
+          );
+        }).toList(),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 15),
+          child: Text(
+            'Inventory From',
+            style: TextStyle(
+              fontSize: 14,
+              color: Colors.grey[600],
+              fontWeight: FontWeight.w400,
+            ),
+          ),
+        ),
+          sizedBoxHT10,
+        _buildInventoryDropdown(),
+        sizedBoxHT10,
+        _buildInventoryItems(),
+        sizedBoxHT10,
+      ],
+    );
+  }
+}
