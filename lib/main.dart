@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
@@ -80,11 +82,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  InventoryHome(),
-
-
+        home: NavBarScreen_Driver(),
       ),
     );
   }
 }
-

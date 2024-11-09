@@ -23,7 +23,8 @@ class CurrentStatusScreen extends StatelessWidget {
             children: [
               Container(
                 height: 41,
-                color: whiteFFFF,
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(8)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -39,6 +40,9 @@ class CurrentStatusScreen extends StatelessWidget {
                     )
                   ],
                 ),
+              ),
+              SizedBox(
+                height: 22,
               ),
               Container(
                 height: 108,

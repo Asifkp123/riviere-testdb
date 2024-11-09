@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
-import '../../../../../../../Widgets/buttonWidgets/updateDeliveryTimeButton.dart';
+import '../../../../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../roomClipper.dart';
 
