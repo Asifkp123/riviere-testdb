@@ -33,7 +33,7 @@ class TextFormField_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,7 +52,7 @@ class TextFormField_Widget extends StatelessWidget {
           ),
           Container(
             height: height / 18.7,
-            width: length ?? width / 1.1,
+            width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,

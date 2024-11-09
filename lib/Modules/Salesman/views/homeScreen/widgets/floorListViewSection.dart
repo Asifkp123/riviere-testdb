@@ -21,22 +21,24 @@ class _FloorlistviewsectionState extends State<Floorlistviewsection> {
 
   @override
   Widget build(BuildContext context) {
-    double baseHeight = 35;
+    double baseHeight = 55;
 
     double orderListexpandedHeight =
-        _isOrderListVisible ? 2 * 200 + baseHeight : 0;
+        _isOrderListVisible ? 2 * 220 + baseHeight : 0;
     return Padding(
-      padding: const EdgeInsets.only(top: 8.0),
+      padding: const EdgeInsets.only(
+        top: 8.0,
+      ),
       child: SizedBox(
         height: baseHeight + orderListexpandedHeight,
         child: Column(
           children: [
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10),
-              height: 35,
+              height: 32,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(13.6),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withOpacity(0.2),
@@ -76,6 +78,9 @@ class _FloorlistviewsectionState extends State<Floorlistviewsection> {
                   )
                 ],
               ),
+            ),
+            SizedBox(
+              height: 14,
             ),
             if (_isOrderListVisible)
               SizedBox(
