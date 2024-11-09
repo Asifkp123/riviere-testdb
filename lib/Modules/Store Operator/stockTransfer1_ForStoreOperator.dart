@@ -77,18 +77,17 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           Padding(
                             padding: const EdgeInsets.only(left: 10, right: 10,bottom: 10,),
                             child: StockTransferContainer_Widget(
-                              title: 'Loaded',
+                              title: 'Unloaded',
                               filledCount: 10,
                               emptyCount: 20,
-                              backgroundColor: greenFFBA,
+                              backgroundColor: redFD0CA,
                               items: [
                                 {'label': 'Cooler', 'count': '3'},
                                 {'label': 'Dispenser', 'count': '4'},
                                 {'label': 'Bottle Rak', 'count': '4'},
                                 {'label': '330 ml Bottle', 'count': '100'},
                               ],
-                              icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-
+                              icon: CupertinoIcons.arrow_down_circle_fill,),
                           ),
                       ],
                       ),

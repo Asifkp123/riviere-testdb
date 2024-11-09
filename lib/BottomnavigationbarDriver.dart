@@ -4,8 +4,6 @@ import 'package:riviere/Constants/myColors.dart';
 
 import 'Constants/fontWeights.dart';
 import 'Modules/Driver/HomeScreen.dart';
-import 'Modules/Sales Executive/customers_Screen.dart';
-
 
 class BottomNavigationDriver extends StatefulWidget {
   @override
