@@ -69,6 +69,7 @@ const orange9500=Color(0xffFF9500);
 const orangeE6D2=Color(0xffFEE6D2);
 const violetCCF0=Color(0xffE9CCF0);
 const violet2E9E=Color(0xff872E9E);
+const whitebar=Color(0xffF1F1F1);
 
 
 

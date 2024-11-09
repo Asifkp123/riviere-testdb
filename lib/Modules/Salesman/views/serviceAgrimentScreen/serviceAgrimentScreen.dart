@@ -1,12 +1,72 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_cancel.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_extra.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_lost.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_return.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrements_new.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/widget/service_screen_tabbar.dart';
 
-class ServiceAgrimetScreen extends StatelessWidget {
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/searchBar_Widget.dart';
+import '../customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
+import '../customerScreen/widgets/customerScreenTabBar.dart';
+
+class ServiceAgrimetScreen extends StatefulWidget {
   const ServiceAgrimetScreen({super.key});
 
   @override
+  State<ServiceAgrimetScreen> createState() => _ServiceAgrimetScreenState();
+}
+
+class _ServiceAgrimetScreenState extends State<ServiceAgrimetScreen> {
+  String selectedCategory = "New";
+
+  void onCategorySelected(String category) {
+    setState(() {
+      selectedCategory = category;
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: Text('ServiceAgrimetScreen'),),
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      body: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: ListView(
+          children: [
+            ServiceScreenTabbar(
+              onCategorySelected: onCategorySelected,
+              ServiceNew: 1,
+              SerivceExtra: 6,
+              ServiceReturn: 5,
+              ServiceLost: 2,
+              ServiceCancel: 3,
+            ),
+            sizedBoxHT10,
+            getContentForSelectedCategory(selectedCategory),
+          ],
+        ),
+      ),
     );
   }
+
+  Widget getContentForSelectedCategory(String category) {
+    switch (category) {
+      case "New":
+        return ServiceAgrementsNew(); // Replace with your actual widget for Pending orders
+      case "Extra":
+        return ServiceAgrementExtra(); // Replace with your actual widget for Completed orders
+      case "Return":
+        return ServiceAgrementReturn();
+      case "Lost":
+        return ServiceAgrementLost();
+      case "Cancel":
+        return ServiceAgrementCancel();// Replace with your actual widget for Cancelled orders
+      default:
+        return ServiceAgrementsNew(); // Fallback content
+    }
+  }
 }
+

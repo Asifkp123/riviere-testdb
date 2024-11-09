@@ -38,7 +38,7 @@ class MainProvider with ChangeNotifier {
   bool isExpanded = false;
   void toggle() {
     isExpanded = !isExpanded;
-    notifyListeners();  // Notify all listeners (widgets) that the state has changed
+    notifyListeners();
   }
 
 
