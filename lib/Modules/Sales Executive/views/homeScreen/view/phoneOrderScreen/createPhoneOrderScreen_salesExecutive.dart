@@ -1,6 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrderScreen_salesExecutive.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -25,7 +25,7 @@ class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
             Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
-                  builder: (context) => phoneOrdersScreen_salesExecutive(),
+                  builder: (context) => PhoneOrder2Screen(),
                 ));
           },
           ),
