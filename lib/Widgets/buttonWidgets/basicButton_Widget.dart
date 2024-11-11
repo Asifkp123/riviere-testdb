@@ -16,78 +16,75 @@ class BasicButton_Widget extends StatelessWidget {
   final FontWeight? fontweight;
   final Color? textColor;
 
-
-
   double? width;
   double? height;
   double? fontSize;
   double? radius;
 
-    BasicButton_Widget({super.key,
+  BasicButton_Widget({
+    super.key,
     required this.text,
     required this.text1,
-      this.numberText,
+    this.numberText,
     required this.onPressed,
     this.backgroundColor,
-   // this.shapeBorder,
+    // this.shapeBorder,
     this.fontweight,
     this.textColor,
     this.width,
     this.height,
     this.fontSize,
-    this.radius,});
+    this.radius,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return
-      InkWell(
-        onTap: onPressed,
-        child: Container(
-        height:height??30,
-        width: width??118,
+    return InkWell(
+      onTap: onPressed,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-          child:Consumer<MainProvider>(
-            builder: (context1,val,child) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-
-                val.currentItem==text? Row(
-                  children: [
-                    Text_Widget(
-                      text: text,
-                      fontSize: fontSize??font14,
-                      fontweight: fontweight,
-                      color: textColor,),
-                    Padding(
-                      padding: const EdgeInsets.all(3),
-                      child: CircleAvatar(
-                        backgroundColor:white24,
-                        radius:radius,
-
-                        child:
-                        Text_Widget(text:text1,
-                            fontSize: fontSize??font14,
-                        color: textColor,),
-                      ),
+        child: Consumer<MainProvider>(builder: (context1, val, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              val.currentItem == text
+                  ? Row(
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font14,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font14,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
                     )
-                  ],
-                ):  Text_Widget(
-                  text: text,
-                  fontSize: fontSize??font14,
-                  fontweight: fontweight,
-                  color: textColor,),
-              ],
-              );
-            }
-          )
-        ,
-
-
-            ),
-      );
+                  : Text_Widget(
+                      text: text,
+                      fontSize: fontSize ?? font14,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
+            ],
+          );
+        }),
+      ),
+    );
   }
 }

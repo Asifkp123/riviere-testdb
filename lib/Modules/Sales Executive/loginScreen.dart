@@ -15,113 +15,107 @@ class LoginScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height=MediaQuery.of(context).size.height;
-    var width= MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-
-      appBar:
-      PreferredSize(
+      appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
           backgroundColor: whiteFFFF,
-
-          ),
         ),
-
+      ),
       body: Container(
         width: width,
         height: height,
         color: whiteFFFF,
-        child:
-        Column(
-
-       // crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-
-         SizedBox(height: height/23.63),
-
-          Image(image:const AssetImage("assets/riviere.png"),
-             height: height/14.12,
-          ),
-          sizedBoxHT87,
-          Text_Widget(text: "Login!",
-            fontSize: font19,
-          fontweight: wt500,),
-          sizedBoxHT5,
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: width/30),
-            width: width/1.5,
-
-            child: Column(
-              children: [
-                Text_Widget(text: "We Will Send You A One Time",
+        child: Column(
+          // crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            SizedBox(height: height / 23.63),
+            Image(
+              image: const AssetImage("assets/riviere.png"),
+              height: height / 14.12,
+            ),
+            sizedBoxHT87,
+            Text_Widget(
+              text: "Login!",
+              fontSize: font19,
+              fontweight: wt500,
+            ),
+            sizedBoxHT5,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: width / 30),
+              width: width / 1.5,
+              child: Column(
+                children: [
+                  Text_Widget(
+                    text: "We Will Send You A One Time",
                     color: grey9F9F,
                     fontSize: font12,
-                ),
-                Text_Widget(text: "Password To Your Phone Number",
-                  color: grey9F9F,
-                  fontSize: font12,
-                ),
-              ],
-            ),
-          ),
-          sizedBoxHT26,
-          Container(
-            width: width/1.15,
-            // height: 60,
-            decoration: BoxDecoration( color: Colors.white,
-              borderRadius: BorderRadius.circular(12),
-              boxShadow: [
-                BoxShadow(
-                  color:grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 1,
-                  offset: const Offset(0, 1),
-          ),
-        ],
-
-            ),
-            child: TextFormField(
-              keyboardType: TextInputType.phone,
-              decoration: InputDecoration(
-                hintText: "Mobile Number",
-                hintStyle: GoogleFonts.poppins(textStyle:
-                TextStyle(
-                    color: grey5A5A,
-                  fontSize: font14,
-                  fontWeight: wt400,
-                ),
-                ),
-                border: const OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                ),
+                  ),
+                  Text_Widget(
+                    text: "Password To Your Phone Number",
+                    color: grey9F9F,
+                    fontSize: font12,
+                  ),
+                ],
               ),
-              inputFormatters: [ LengthLimitingTextInputFormatter(10),],
             ),
-          ),
-          const Spacer(),
-          PrimaryButton_Widget(text: "Login",
-              fontSize: 16,
-              width: width/1.15,height: height/17,
-              onPressed: (){
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (context) =>const OtpVerificationScreen()));
-              }),
-          sizedBoxHT45,
-
-
-
-        ],
-
-        )
-        ,
-
+            sizedBoxHT26,
+            Container(
+              width: width / 1.15,
+              // height: 60,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 1,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: TextFormField(
+                keyboardType: TextInputType.phone,
+                decoration: InputDecoration(
+                  hintText: "Mobile Number",
+                  hintStyle: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: grey5A5A,
+                      fontSize: font14,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                  border: const OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(10),
+                ],
+              ),
+            ),
+            const Spacer(),
+          ],
+        ),
       ),
-
-
-
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+        child: PrimaryButton_Widget(
+            text: "Verify",
+            fontSize: 16,
+            width: width / 1.15,
+            height: height / 17,
+            onPressed: () {
+              Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => OtpVerificationScreen()));
+            }),
+      ),
     );
   }
 }

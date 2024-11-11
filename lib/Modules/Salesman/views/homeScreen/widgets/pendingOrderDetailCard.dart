@@ -158,7 +158,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: 'Muhammed Faris kk', fontSize: font10),
+                                text: 'Muhammed Muflih P', fontSize: font10),
                             Text_Widget(
                               text: '055 7483347 ',
                               fontSize: font10,

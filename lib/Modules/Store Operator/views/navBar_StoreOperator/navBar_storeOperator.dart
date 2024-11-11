@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
@@ -19,11 +20,9 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    RouteHomeScreen_StoreOperator(),
+    routeHomeScreen_storeOperator(),
     const StockTransferScreen_StoreOprator(),
-
   ];
-
 
   // Function to update selected index
   void _onItemTapped(int index) {
@@ -35,7 +34,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar:DriverAppBarWidget(
+      appBar: DriverAppBarWidget(
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,

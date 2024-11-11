@@ -6,8 +6,8 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Driver/StockTransferApprovedScreen_ForDriver.dart';
-import '../../../Driver/StockTransferPendingScreen_ForDriver.dart';
+// import '../../../Driver/StockTransferApprovedScreen_ForDriver.dart';
+// import '../../../Driver/StockTransferPendingScreen_ForDriver.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
