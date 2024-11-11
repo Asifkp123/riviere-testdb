@@ -57,93 +57,96 @@ class EnquiryButtonTabScreen extends StatelessWidget {
 
       body:
       SingleChildScrollView(
-        child: Column(
-          children: [
-            const SizedBox(height:16,),
-            Row(
-              children: [
-                const SizedBox(width: 31,),
-                Text_Widget(
-                    text:'Select Customer Category',
-                    fontSize: font12,
-                color: grey9B9B,),
-              ],
-            ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const SizedBox(height:16,),
+              Row(
+                children: [
+                  const SizedBox(width: 31,),
+                  Text_Widget(
+                      text:'Select Customer Category',
+                      fontSize: font12,
+                  color: grey9B9B,),
+                ],
+              ),
 
-            Container(
-                padding: const EdgeInsets.only(bottom: 15,left: 15,right: 15,top: 5),
+              Container(
+                  padding: const EdgeInsets.only(bottom: 24),
 
-                child: Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return GridView.builder(
-                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                          childAspectRatio: 1,
-                            mainAxisExtent: 40,
-                            crossAxisSpacing: 10,
-                            crossAxisCount: 2,
-                        mainAxisSpacing: 10),
+                  child: Consumer<MainProvider>(
+                    builder: (context,value,child) {
+                      return GridView.builder(
+                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                            childAspectRatio: 1,
+                              mainAxisExtent: 40,
+                              crossAxisSpacing: 10,
+                              crossAxisCount: 2,
+                          mainAxisSpacing: 10),
 
 
-                        physics:
-                        const NeverScrollableScrollPhysics(),
-                        padding: EdgeInsets.zero,
-                        itemCount: 4,
-                        shrinkWrap: true,
-                        itemBuilder: (BuildContext context,
-                            int index) {
-                          bool isSelected = value.currentIndex == index;
-                          return IconTextButton_Widget(isSelected: isSelected,
-                              image:demoImage[index] ,
-                              iconColor:value.currentIndex==index?whiteFFFF:grey5454,
-                              labelColor: value.currentIndex==index?whiteFFFF:grey5454,
-                              backgroundColor:value.currentIndex==index?blue8ED0:whiteFFFF,
-                              label:buttonName[index] ,
-                              onPressed:(){
+                          physics:
+                          const NeverScrollableScrollPhysics(),
+                          padding: EdgeInsets.zero,
+                          itemCount: 4,
+                          shrinkWrap: true,
+                          itemBuilder: (BuildContext context,
+                              int index) {
+                            bool isSelected = value.currentIndex == index;
+                            return IconTextButton_Widget(isSelected: isSelected,
+                                image:demoImage[index] ,
+                                iconColor:value.currentIndex==index?whiteFFFF:grey5454,
+                                labelColor: value.currentIndex==index?whiteFFFF:grey5454,
+                                backgroundColor:value.currentIndex==index?blue8ED0:whiteFFFF,
+                                label:buttonName[index] ,
+                                onPressed:(){
 
-                               value.updateIndex(index);
-                              } );
-                        },
-                        );
-                  }
-                )),
+                                 value.updateIndex(index);
+                                } );
+                          },
+                          );
+                    }
+                  )),
 
-            Consumer<MainProvider>(
-              builder: (context,value,child) {
-                return value.currentIndex==0?
-                  AddEnquiryResidence_Screen():value.currentIndex==1?
-                const AddEnquiryWatchman_Screen():value.currentIndex==2?
-                const AddEnquiryCorporate_Screen():
-                const AddEnquiryShop_Screen();
+              Consumer<MainProvider>(
+                builder: (context,value,child) {
+                  return value.currentIndex==0?
+                    AddEnquiryResidence_Screen():value.currentIndex==1?
+                  const AddEnquiryWatchman_Screen():value.currentIndex==2?
+                  const AddEnquiryCorporate_Screen():
+                  const AddEnquiryShop_Screen();
 
-              }
-            ),
+                }
+              ),
 
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                SecondaryButton_Widget(text: 'Save as Enquiry',
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  SecondaryButton_Widget(text: 'Save as Enquiry',
 
-                    onPressed:(){
+                      onPressed:(){
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) =>HomeScreenForSalesExecutive()));
+
+                      } ),
+
+                  PrimaryButton_Widget(text:'Next' ,
+                    onPressed:() {
+
                       Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (context) =>HomeScreenForSalesExecutive()));
+                          MaterialPageRoute(builder: (context) =>salesDetailsScreen()));
 
-                    } ),
+                    },),
+                ],
+              ),
+              SizedBox(height: height/50,),
+              // Custom TabBar not in AppBar
 
-                PrimaryButton_Widget(text:'Next' ,
-                  onPressed:() {
-
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) =>salesDetailsScreen()));
-
-                  },),
-              ],
-            ),
-            SizedBox(height: height/50,),
-            // Custom TabBar not in AppBar
-
-          ],
+            ],
+          ),
         ),
       ),
 

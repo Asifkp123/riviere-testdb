@@ -1,16 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 class StockTransferApproved_storeOperator extends StatelessWidget {
   const StockTransferApproved_storeOperator({super.key});
 
@@ -22,8 +19,8 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
     return Column(
       children: [
         Container(
-          margin: EdgeInsets.symmetric(horizontal: 16,),
-          padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+          margin: const EdgeInsets.symmetric(horizontal: 16,),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
@@ -36,7 +33,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
               ),
             ],
           ),
-          child:HorizontalCalendar(
+          child:const HorizontalCalendar(
 
           ) ,
         ),
@@ -104,7 +101,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
 
                     ],
                   ),
-                  StockTransferContainer_Widget(
+                  const StockTransferContainer_Widget(
                     title: 'Loaded',
                     filledCount: 10,
                     emptyCount: 20,
@@ -116,7 +113,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
                       {'label': '330 ml Bottle', 'count': '100'},
                     ],
                     icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-                  StockTransferContainer_Widget(
+                  const StockTransferContainer_Widget(
                     title: 'Unloaded',
                     filledCount: 10,
                     emptyCount: 20,

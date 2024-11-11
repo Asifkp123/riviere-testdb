@@ -14,7 +14,7 @@ class EditMcqFormfield_Widget extends StatelessWidget {
   Widget build(BuildContext context) {
     return   Container(
       margin: const EdgeInsets.all(2),
-      padding: const EdgeInsets.symmetric(horizontal: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 4),
       decoration: BoxDecoration(
         color:whiteF7F7,
         borderRadius: BorderRadius.circular(8),),
@@ -22,39 +22,42 @@ class EditMcqFormfield_Widget extends StatelessWidget {
       child:  Row(
 
         children: [
+          sizedBoxWT8,
           Image(image: AssetImage('assets/icons/editMcq_Icon.png'),width: 20,),
           sizedBoxWT5,
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 60,minHeight: 28,maxHeight: 35),
-            child: TextFormField(
-                keyboardType: TextInputType.phone,
-                decoration: InputDecoration(
-                  hintText: '1000',
-                  hintStyle: GoogleFonts.poppins(textStyle: TextStyle(
-                    color: greyB2B2,
-                  )),
-                  labelStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      color: black0000,
+            constraints: BoxConstraints(maxWidth: 75,minHeight: 40,maxHeight: 40),
+            child: Center(
+              child: TextFormField(
+                  keyboardType: TextInputType.phone,
+                  decoration: InputDecoration(
+                    hintText: '1000',
+                    hintStyle: GoogleFonts.poppins(textStyle: TextStyle(
+                      color: greyB2B2,
+                    )),
+                    labelStyle: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                    border: const OutlineInputBorder(
+                      borderSide: BorderSide.none,
                     ),
                   ),
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-
-                  border: const OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Route';
+                  inputFormatters: [
+                    FilteringTextInputFormatter.digitsOnly,
+                    LengthLimitingTextInputFormatter(20),
+                  ],
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your Route';
+                    }
+                    return null;
                   }
-                  return null;
-                }
+              ),
             ),
           ),
         ],

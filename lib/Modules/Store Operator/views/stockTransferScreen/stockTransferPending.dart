@@ -1,15 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/StockTransferContainerSeparate_Widget.dart';
-import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
 
 class StockTransferPending_storeOperator extends StatelessWidget {
   const StockTransferPending_storeOperator({super.key});
@@ -84,7 +81,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
 
                     ],
                   ),
-                  StockTransferContainer_Widget(
+                  const StockTransferContainer_Widget(
                     title: 'Loaded',
                     filledCount: 10,
                     emptyCount: 20,
@@ -96,7 +93,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                       {'label': '330 ml Bottle', 'count': '100'},
                     ],
                     icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-                  StockTransferContainer_Widget(
+                  const StockTransferContainer_Widget(
                     title: 'Unloaded',
                     filledCount: 10,
                     emptyCount: 20,

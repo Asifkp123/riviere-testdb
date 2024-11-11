@@ -10,7 +10,7 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../views/navBar_StoreOperator/navBar_storeOperator.dart';
+import '../../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 class RouteScreen_StoreManager extends StatelessWidget {
 

@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Driver/reportsDashboardScreen_ForDriver.dart';
-import 'package:riviere/Modules/Driver/reportsSalesReportScreen_ForDriver.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsDashboardScreen_ForDriver.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class ReportScreenForDriver extends StatelessWidget {
   const ReportScreenForDriver({super.key});

@@ -1,55 +1,29 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferApproved.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferPending.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
-import '../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
-import '../../Widgets/searchBar_Widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
-import 'StockTransferApprovedScreen_ForDriver.dart';
-import 'StockTransferPendingScreen_ForDriver.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-class StockTransferScreenForDriver extends StatelessWidget {
-  const StockTransferScreenForDriver({super.key});
-
+class  StockTransferScreen_StoreOprator extends StatelessWidget {
+  const StockTransferScreen_StoreOprator({super.key});
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-
       backgroundColor: whiteF7F7,
-      appBar:
-          DriverAppBarWidget
-            (title: 'Muhammed Naushad Para...',
-              subtitle: '+971 2-8765432',
-              height: height/13),
-
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
-
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SearchBar_Widget(
-                    length: width/1.7,
-                  ),
-                ),
-                PrimaryButtonWithIcon_Widget(
-                  onPressed: (){},
-                  text: 'Transfer',
-                )
-              ],
-            ),
+            sizedBoxHT16,
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return Padding(
@@ -106,16 +80,21 @@ class StockTransferScreenForDriver extends StatelessWidget {
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Pending'?
-                  StockTransferPendingScreenForDriver():
-                  StockTransferApprovedScreenForDriver();
+                  const StockTransferPending_storeOperator():
+                  const StockTransferApproved_storeOperator();
 
                 }),
+            Padding(
+              padding: const EdgeInsets.only(top: 10,bottom: 8,right: 16,left: 16),
+              child: PrimaryButton_Widget(
+                  text: 'Transfer',
+                  backgroundColor: blue3F9D,
+                  width: width/1.1,
+                  onPressed:(){}),
+            )
           ],
         ),
       ),
-
-
-
     );
   }
 }

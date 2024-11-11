@@ -1,23 +1,24 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/homeContainer_Widget.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Providers/MainProvider.dart';
-import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/coupenRedeemedContainer_widget.dart';
-import '../../Widgets/textWidget/TextLine_widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
-import 'Dialogs/showAddOtherProductsDialog.dart';
+import '../../../../../../../Constants/SizedBox.dart';
+import '../../../../../../../Constants/fontSize.dart';
+import '../../../../../../../Constants/fontWeights.dart';
+import '../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Providers/MainProvider.dart';
+import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../../Widgets/coupenRedeemedContainer_widget.dart';
+import '../../../../../../../Widgets/textWidget/TextLine_widget.dart';
+import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+import '../../../../../Dialogs/showAddOtherProductsDialog.dart';
 
 class salesDetailsScreenForDrivers extends StatelessWidget {
   const salesDetailsScreenForDrivers({super.key});
@@ -50,105 +51,107 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.2),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child:
-                     Column(
-                       children: [
-                         HomeContainer_Widget(
-                        //   length: width/1.1,
-                         ),
-                         if (value.isExpanded)
-                           Column(
-                             children: [
-                               Container(
-                                 margin:EdgeInsets.only(top: 16),
-                                 padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
-                                 decoration:
-                                 BoxDecoration(
-                                   color: whiteFFFF,
-                                   borderRadius:
-                                   BorderRadius.circular(24),
-                                 ),
-                                 child:
-                                 Column(
-                                   children: [
-                                     sizedBoxHT3,
+              // Consumer<MainProvider>(
+              //   builder: (context,value,child) {
+              //     return AnimatedContainer(
+              //       duration: const Duration(milliseconds: 300),
+              //       padding: const EdgeInsets.symmetric(vertical: 10),
+              //       decoration: BoxDecoration(
+              //         color: whiteFFFF,
+              //         borderRadius: BorderRadius.circular(16),
+              //         boxShadow: [
+              //           BoxShadow(
+              //             color: grey.withOpacity(0.2),
+              //             spreadRadius: 1,
+              //             blurRadius: 2,
+              //             offset: const Offset(0, 1),
+              //           ),
+              //         ],
+              //       ),
+              //       child:
+              //        Column(
+              //          children: [
+              //            HomeContainer_Widget(
+              //           //   length: width/1.1,
+              //            ),
+              //            if (value.isExpanded)
+              //              Column(
+              //                children: [
+              //                  Container(
+              //                    margin:EdgeInsets.only(top: 16),
+              //                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+              //                    decoration:
+              //                    BoxDecoration(
+              //                      color: whiteFFFF,
+              //                      borderRadius:
+              //                      BorderRadius.circular(24),
+              //                    ),
+              //                    child:
+              //                    Column(
+              //                      children: [
+              //                        sizedBoxHT3,
+              //
+              //                        Row(
+              //                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                          children: [
+              //                            Text_Widget(
+              //                              text: 'Five Gallon Bottle ( 4 Item)',
+              //                              fontSize: font14,),
+              //                            Text_Widget(
+              //                              text: '112.5 AED',
+              //                              fontSize: font14,),
+              //                          ],
+              //                        ),
+              //                        sizedBoxHT5,
+              //                        Row(
+              //                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //                          children: [
+              //                            Text_Widget(
+              //                              text: 'Free of Cost ( 1 Item )',
+              //                              fontSize: font14,),
+              //                            Text_Widget(
+              //                              text: '0 AED',
+              //                              fontSize: font14,),
+              //                          ],
+              //                        ),
+              //                        sizedBoxHT5,
+              //
+              //                      ],
+              //                    ),
+              //                  ),
+              //                ],
+              //              ),
+              //            InkWell(
+              //              onTap: () {
+              //                value.toggle(); // Toggle function from provider
+              //              },
+              //              child: Container(
+              //                  margin: EdgeInsets.only(top: 8),
+              //                  padding: const EdgeInsets.all(4),
+              //                  width: width / 1.2,
+              //                  alignment: Alignment.center,
+              //                  decoration: BoxDecoration(
+              //                    borderRadius: BorderRadius.circular(16),
+              //                    color: blueF3FF,),
+              //                  child: Text_Widget(
+              //                    text: value.isExpanded
+              //                        ? 'Show Less'
+              //                        : 'Show More',
+              //                    fontSize: font9,
+              //                    color: blue3F9D,
+              //                    fontweight: wt500,)
+              //
+              //
+              //              ),
+              //            ),
+              //          ],
+              //        ),
+              //
+              //     );
+              //   }
+              // ),
 
-                                     Row(
-                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                       children: [
-                                         Text_Widget(
-                                           text: 'Five Gallon Bottle ( 4 Item)',
-                                           fontSize: font14,),
-                                         Text_Widget(
-                                           text: '112.5 AED',
-                                           fontSize: font14,),
-                                       ],
-                                     ),
-                                     sizedBoxHT5,
-                                     Row(
-                                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                       children: [
-                                         Text_Widget(
-                                           text: 'Free of Cost ( 1 Item )',
-                                           fontSize: font14,),
-                                         Text_Widget(
-                                           text: '0 AED',
-                                           fontSize: font14,),
-                                       ],
-                                     ),
-                                     sizedBoxHT5,
-
-                                   ],
-                                 ),
-                               ),
-                             ],
-                           ),
-                         InkWell(
-                           onTap: () {
-                             value.toggle(); // Toggle function from provider
-                           },
-                           child: Container(
-                               margin: EdgeInsets.only(top: 8),
-                               padding: const EdgeInsets.all(4),
-                               width: width / 1.2,
-                               alignment: Alignment.center,
-                               decoration: BoxDecoration(
-                                 borderRadius: BorderRadius.circular(16),
-                                 color: blueF3FF,),
-                               child: Text_Widget(
-                                 text: value.isExpanded
-                                     ? 'Show Less'
-                                     : 'Show More',
-                                 fontSize: font9,
-                                 color: blue3F9D,
-                                 fontweight: wt500,)
-
-
-                           ),
-                         ),
-                       ],
-                     ),
-
-                  );
-                }
-              ),
+              SalesDetailsContainer_Widget(),
 
 
               Container(

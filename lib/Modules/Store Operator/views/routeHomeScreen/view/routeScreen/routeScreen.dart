@@ -3,14 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontSize.dart';
-import '../../../../../Constants/fontWeights.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Sales Executive/Inventory_Screen.dart';
+import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {

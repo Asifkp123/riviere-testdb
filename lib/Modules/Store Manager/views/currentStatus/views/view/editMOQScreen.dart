@@ -126,9 +126,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                             Text_Widget(text: 'Riviere Cup 200 ml',
                               fontSize: font14,),
                             const Spacer(),
-                            Text_Widget(text: '20',
-                              fontSize: font16,
-                              fontweight: wt600,)
+                            EditMcqFormfield_Widget(),
                           ],
                         )
 
@@ -180,9 +178,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                             Text_Widget(text: 'Dispenser',
                               fontSize: font14,),
                             const Spacer(),
-                            Text_Widget(text: '2',
-                              fontSize: font16,
-                              fontweight: wt600,)
+                            EditMcqFormfield_Widget(),
                           ],
                         )
 

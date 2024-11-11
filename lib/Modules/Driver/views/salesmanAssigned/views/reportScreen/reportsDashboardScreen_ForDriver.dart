@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Widgets/containerWidgets/container_Widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/containerWidgets/container_Widget.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReportDashboardScreenForDriver extends StatelessWidget {
   const ReportDashboardScreenForDriver({super.key});

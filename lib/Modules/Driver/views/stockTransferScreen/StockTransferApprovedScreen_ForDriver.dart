@@ -1,15 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class StockTransferApprovedScreenForDriver extends StatelessWidget {
   const StockTransferApprovedScreenForDriver({super.key});

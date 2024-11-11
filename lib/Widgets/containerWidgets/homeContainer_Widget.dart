@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -20,8 +21,7 @@ class HomeContainer_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height/3.6,
-      width:width/ 1.08,
+
       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 15),
       margin: const EdgeInsets.only(left: 16,right: 16,top: 16),
     decoration: BoxDecoration(
@@ -85,6 +85,7 @@ class HomeContainer_Widget extends StatelessWidget {
              // height: height/100,)
             ],
           ),
+          sizedBoxHT8,
           Row(
             mainAxisAlignment:MainAxisAlignment.spaceBetween,
             children: [
@@ -120,6 +121,7 @@ class HomeContainer_Widget extends StatelessWidget {
               )
             ],
           ),
+          sizedBoxHT8,
           Row(
             children: [
               const Icon(Icons.corporate_fare_outlined,
@@ -135,6 +137,7 @@ class HomeContainer_Widget extends StatelessWidget {
               )
             ],
           ),
+          sizedBoxHT15,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
@@ -206,6 +209,7 @@ class HomeContainer_Widget extends StatelessWidget {
 
             ],
           ),
+          sizedBoxHT15,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [

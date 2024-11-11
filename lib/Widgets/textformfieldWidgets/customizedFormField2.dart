@@ -44,7 +44,7 @@ class TextFormField2_Widget extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            const SizedBox(width: 15,),
+            const SizedBox(width: 14,),
             Text(title,
               style:
               GoogleFonts.poppins(
@@ -64,7 +64,7 @@ class TextFormField2_Widget extends StatelessWidget {
         Container(
 
           height:height/18.7,
-          width:length?? width/2.3,
+          width:length?? width/2.25,
 
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),

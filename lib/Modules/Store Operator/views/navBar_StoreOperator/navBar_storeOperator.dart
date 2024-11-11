@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import '../stockTransferScreen/stockTransterScreen.dart';
 
