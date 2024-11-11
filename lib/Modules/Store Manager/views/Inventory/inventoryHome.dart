@@ -5,15 +5,11 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
-import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Sales Executive/Inventory_Screen.dart';
-import '../../../Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
-import '../../../Salesman/views/homeScreen/widgets/completedOrderList.dart';
-import '../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
-import '../../../Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import '../../widgets/customtappbar_storeoperator.dart';
 import 'inventory_in.dart';
+import 'inventory_out.dart';
+import 'inventory_warehouse.dart';
 
 class InventoryHome extends StatefulWidget {
   const InventoryHome({super.key});
@@ -96,11 +92,11 @@ class _InventoryHomeState extends State<InventoryHome> {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Inventory In":
-        return InventoryIn();
+        return const InventoryIn();
       case "Inventory Out":
-        return CompletedOrdersList();
+        return const InventoryOut();
       case "Warehouse":
-        return CancelledOrdersList();
+        return  InventoryWarehouse();
       default:
         return const Center(child: Text("No Orders Available"));
     }

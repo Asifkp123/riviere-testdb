@@ -9,8 +9,8 @@ import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/e
 import 'Modules/Driver/views/stockTransferScreen/StockTransferPendingScreen_ForDriver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
-import 'Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsScreen_ForDriver.dart';
-import 'Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
+//import 'Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsScreen_ForDriver.dart';
+//import 'Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -85,8 +85,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  EditMoqScreen_storeManager(),
-
+        home: NavBarScreen(),
       ),
     );
   }
