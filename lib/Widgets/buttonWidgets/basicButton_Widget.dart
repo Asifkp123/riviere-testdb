@@ -42,7 +42,7 @@ class BasicButton_Widget extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 8),
+        padding: EdgeInsets.symmetric(horizontal: 10),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),

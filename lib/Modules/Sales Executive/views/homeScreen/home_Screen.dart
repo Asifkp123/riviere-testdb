@@ -124,7 +124,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               child: Consumer<MainProvider>(builder: (context, value, child) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     BasicButton_Widget(
                         text: 'Enquiries',
@@ -282,14 +282,20 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 30, right: 14),
-        child: AddButton_Widget(
+        padding: const EdgeInsets.only(bottom: 40.0, right: 10),
+        child: FloatingActionButton(
+          shape: CircleBorder(),
+          backgroundColor: blue3F9D,
           onPressed: () {
             Navigator.push(
               context,
               MaterialPageRoute(builder: (context) => EnquiryButtonTabScreen()),
             );
           },
+          child: Icon(
+            Icons.add,
+            color: whiteFFFF,
+          ),
         ),
       ),
     );

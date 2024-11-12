@@ -321,44 +321,40 @@ class VehicleStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 10,
               ),
-              Container(
-                padding: const EdgeInsets.only(left: 15),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: blue8ED0,
-                ),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => InventoryScreen()),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => InventoryScreen()),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: blue8ED0,
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/icons/inventory_Icon.png',
+                        scale: 2.5,
                       ),
-                      child: Container(
-                        width: width / 20,
-                        height: height / 20,
-                        decoration: const BoxDecoration(
-                            image: DecorationImage(
-                          image: AssetImage('assets/icons/inventory_Icon.png'),
-                          fit: BoxFit.cover,
-                        )),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Inventory',
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: whiteFFFF,
                       ),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: 'Inventory',
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: whiteFFFF,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {},
-                      icon: Icon(Icons.navigate_next_outlined,
-                          color: whiteFFFF, size: 15),
-                    ),
-                  ],
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {},
+                        icon: Icon(Icons.navigate_next_outlined,
+                            color: whiteFFFF, size: 17),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT20,

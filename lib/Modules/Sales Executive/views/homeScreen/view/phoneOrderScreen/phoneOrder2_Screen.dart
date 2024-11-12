@@ -27,108 +27,116 @@ class PhoneOrder2Screen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Phone Orders',
-        onBackPressed: () {
-          back(context);
-        },
-        height: height / 12.7,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Container(
-                height: height / 16.86,
-                width: width / 1.03,
-                padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-                decoration: BoxDecoration(
-                  border: Border.all(color: whiteE6E6, width: 0.5),
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(
+          title: 'Phone Orders',
+          onBackPressed: () {
+            back(context);
+          },
+          height: height / 12.7,
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                Container(
+                  height: height / 16.86,
+                  width: width / 1.03,
+                  padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: whiteE6E6, width: 0.5),
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        BasicButton_Widget(
+                            text: 'Pending',
+                            text1: '10',
+                            radius: 13,
+                            backgroundColor: value.currentItem == 'Pending'
+                                ? blue3F9D
+                                : greyF3F3,
+                            textColor: value.currentItem == 'Pending'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updateString('Pending');
+                            }),
+                        BasicButton_Widget(
+                            text: 'Delivered',
+                            text1: '2',
+                            radius: 13,
+                            backgroundColor: value.currentItem == 'Delivered'
+                                ? blue3F9D
+                                : greyF3F3,
+                            textColor: value.currentItem == 'Delivered'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updateString('Delivered');
+                            }),
+                        BasicButton_Widget(
+                            text: 'Cancelled',
+                            text1: '2',
+                            radius: 13,
+                            backgroundColor: value.currentItem == 'Cancelled'
+                                ? blue3F9D
+                                : greyF3F3,
+                            textColor: value.currentItem == 'Cancelled'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updateString('Cancelled');
+                            }),
+                      ],
+                    );
+                  }),
                 ),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      BasicButton_Widget(
-                          text: 'Pending',
-                          text1: '10',
-                          radius: 13,
-                          backgroundColor: value.currentItem == 'Pending'
-                              ? blue3F9D
-                              : greyF3F3,
-                          textColor: value.currentItem == 'Pending'
-                              ? whiteFFFF
-                              : black0000,
-                          onPressed: () {
-                            value.updateString('Pending');
-                          }),
-                      BasicButton_Widget(
-                          text: 'Delivered',
-                          text1: '2',
-                          radius: 13,
-                          backgroundColor: value.currentItem == 'Delivered'
-                              ? blue3F9D
-                              : greyF3F3,
-                          textColor: value.currentItem == 'Delivered'
-                              ? whiteFFFF
-                              : black0000,
-                          onPressed: () {
-                            value.updateString('Delivered');
-                          }),
-                      BasicButton_Widget(
-                          text: 'Cancelled',
-                          text1: '2',
-                          radius: 13,
-                          backgroundColor: value.currentItem == 'Cancelled'
-                              ? blue3F9D
-                              : greyF3F3,
-                          textColor: value.currentItem == 'Cancelled'
-                              ? whiteFFFF
-                              : black0000,
-                          onPressed: () {
-                            value.updateString('Cancelled');
-                          }),
-                    ],
-                  );
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: SearchBar_Widget(
+                    label: 'Search',
+                    length: width / 1.1,
+                  ),
+                ),
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return value.currentItem == 'Pending'
+                      ? const PendingOrdersList_salesExecutive()
+                      : value.currentItem == 'Delivered'
+                          ? const DeliveredOrdersList_salesExecutive()
+                          : CancelledOrderCard_salesExecutive();
                 }),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: SearchBar_Widget(
-                  label: 'Search',
-                  length: width / 1.1,
-                ),
-              ),
-              Consumer<MainProvider>(builder: (context, value, child) {
-                return value.currentItem == 'Pending'
-                    ? const PendingOrdersList_salesExecutive()
-                    : value.currentItem == 'Delivered'
-                        ? const DeliveredOrdersList_salesExecutive()
-                        : CancelledOrderCard_salesExecutive();
-              }),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 30, right: 14),
-        child: AddButton_Widget(
-          onPressed: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) =>
-                      CreatePhoneOrderScreen_salesExecutive()),
-            );
-          },
-        ),
-      ),
-    );
+        floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.only(
+            bottom: 40.0,
+          ),
+          child: FloatingActionButton(
+            shape: CircleBorder(),
+            backgroundColor: blue3F9D,
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                    builder: (context) =>
+                        CreatePhoneOrderScreen_salesExecutive()),
+              );
+            },
+            child: Icon(
+              Icons.add,
+              color: whiteFFFF,
+            ),
+          ),
+        ));
   }
 }
