@@ -34,7 +34,7 @@ class _InventoryHomeState extends State<InventoryHome> {
       backgroundColor: whiteF7F7,
       appBar: DriverAppBarWidget(title: 'Store Operator', subtitle: 'Abu Dhabi', height: height/13,),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 20),
+        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -44,7 +44,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                   borderRadius: BorderRadius.circular(8),
                   color: blue8ED0,
                 ),
-          
+
                 child:
                 Row(
                   children: [
@@ -58,7 +58,6 @@ class _InventoryHomeState extends State<InventoryHome> {
                       ),
                     ),
                     sizedBoxWT10,
-          
                     Text_Widget(text: 'Inventory Report',
                       fontSize: font14,
                       fontweight: wt500,
@@ -73,7 +72,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                       },
                       icon: const Icon(Icons.navigate_next_outlined, color: whiteFFFF,size: 15),
                     ),
-          
+
                   ],
                 ),
               ),
@@ -96,9 +95,14 @@ class _InventoryHomeState extends State<InventoryHome> {
       case "Inventory Out":
         return const InventoryOut();
       case "Warehouse":
-        return  InventoryWarehouse();
+        return SizedBox(
+          height: MediaQuery.of(context).size.height - 200,
+          child: const InventoryWarehouse(),
+        );
+        // return   containerBox();
       default:
         return const Center(child: Text("No Orders Available"));
     }
   }
+
 }

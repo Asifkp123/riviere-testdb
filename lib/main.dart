@@ -1,47 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
-import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
-import 'Modules/Driver/StockTransferPendingScreen_ForDriver.dart';
-import 'Modules/Driver/StockTransferScreen_ForDriver.dart';
-import 'Modules/Driver/inventoryScreen_ForDriver.dart';
-import 'Modules/Driver/reportsScreen_ForDriver.dart';
-import 'Modules/Driver/salesDetailseScreen_ForDrivers.dart';
-import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
-import 'Modules/Driver/stockTransferScreen.dart';
-import 'Modules/Sales Executive/Inventory_Screen.dart';
-import 'Modules/Sales Executive/activity_Screen.dart';
-import 'Modules/Sales Executive/corporateCustomers_Screen.dart';
-import 'Modules/Sales Executive/customerDetails_Screen.dart';
-import 'Modules/Sales Executive/customers_Screen.dart';
-import 'Modules/Sales Executive/loginScreen.dart';
-import 'Modules/Sales Executive/otpVerification_Screen.dart';
-import 'Modules/Sales Executive/phoneOrder_Screen.dart';
-import 'Modules/Sales Executive/views/salesReportScreen/reports_Screen.dart';
-import 'Modules/Sales Executive/salesDetails_Screen.dart';
-import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
-import 'Modules/Sales Executive/views/vehicleStatusScreen/vehicleStatus_Screen.dart';
-import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/activityScreen_ForSalesman.dart';
-import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
-import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
-import 'Modules/Store Manager/views/currentStatus/currentStatusScreen.dart';
-import 'Modules/Store Manager/views/currentStatus/views/minimumOrderQuantityScreen.dart';
-import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
-import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
-import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
-import 'Modules/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'Modules/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
-import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
 import 'Modules/Store Manager/views/Inventory/inventoryHome.dart';
-import 'Modules/Store Manager/views/Store Operators/store_operators.dart';
+import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
 import 'Providers/MainProvider.dart';
-import 'Widgets/containerWidgets/petbottlesDropdownContainer.dart';
+
 
 void main() {
   runApp(const MyApp());
@@ -82,7 +44,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: NavBarScreen_Driver(),
+        home: StockTransferScreen_StoreManager(),
       ),
     );
   }

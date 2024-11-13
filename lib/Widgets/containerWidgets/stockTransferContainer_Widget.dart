@@ -5,6 +5,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../buttonWidgets/primaryButton_Widget.dart';
 
 class StockTransferContainer_Widget extends StatelessWidget {
   final String? title; // Make title nullable
@@ -114,24 +115,33 @@ class StockTransferContainer_Widget extends StatelessWidget {
           ),
           sizedBoxHT10,
           Wrap(
+            alignment: WrapAlignment.start,
             spacing: 8.0, // Horizontal spacing between items
-            runSpacing: 8.0,// Vertical spacing between rows
+            runSpacing: 8.0, // Vertical spacing between rows
             children: items.map((item) {
-              return Container(
-                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF  ,
-                ),
-                child: Text_Widget(
-                  text: '${item['label']} ${item['count']}',
-                  fontSize:font14,
-                  fontweight: wt500,
+              return IntrinsicWidth(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 5),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min, // Make the Row take only the space it needs
+                    children: [
+                      Text_Widget(
+                        text: '${item['label']} ${item['count']}',
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
+                    ],
+                  ),
                 ),
               );
             }).toList(),
           ),
           sizedBoxHT3,
+
         ],
       ),
     );
