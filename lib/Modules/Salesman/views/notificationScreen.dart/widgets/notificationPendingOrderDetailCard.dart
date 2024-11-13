@@ -4,7 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/buttonWidgets/updateDeliveryTimeButton.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
@@ -12,7 +12,9 @@ import 'package:riviere/roomClipper.dart';
 class NotificationPendingOrderDetailCard extends StatelessWidget {
   const NotificationPendingOrderDetailCard({
     super.key,
+    required this.pendingReason,
   });
+  final String pendingReason;
 
   @override
   Widget build(BuildContext context) {
@@ -29,38 +31,54 @@ class NotificationPendingOrderDetailCard extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                backgroundColor: const Color.fromARGB(30, 204, 33, 33),
-                radius: 11,
-                child: Center(
-                    child: Image.asset(
-                        scale: 3.5,
-                        "assets/icons/deactivateCustomer_Icon.png")),
-              ),
-              SizedBox(
-                width: 10,
-              ),
-              Text_Widget(
-                text: "Customer deactivated.",
-                fontSize: 13,
-                fontweight: FontWeight.w500,
-                color: red30000,
-              )
-            ],
-          ),
+          Row(children: [
+            CircleAvatar(
+              backgroundColor: pendingReason == "Customer deactivated"
+                  ? Color.fromARGB(30, 204, 33, 33)
+                  : const Color.fromARGB(20, 0, 199, 225),
+              radius: 11,
+              child: Center(
+                  child: Image.asset(
+                      scale: 3.5,
+                      pendingReason == "Customer deactivated"
+                          ? "assets/icons/deactivateCustomer_Icon.png"
+                          : "assets/icons/shiftCustomer_Icon.png")),
+            ),
+            SizedBox(
+              width: 10,
+            ),
+            pendingReason == "Customer deactivated"
+                ? Text_Widget(
+                    text: "Customer deactivated.",
+                    fontSize: 13,
+                    fontweight: FontWeight.w500,
+                    color: red30000,
+                  )
+                : Text_Widget(
+                    text: "Shift Customer.",
+                    fontSize: 13,
+                    fontweight: FontWeight.w500,
+                    color: black0000,
+                  )
+          ]),
           Row(
             children: [
               SizedBox(
                 width: 32,
               ),
-              Text_Widget(
-                text:
-                    "Customer has been deactivated. Please take \nthe necessary action.",
-                fontSize: 10,
-                fontweight: FontWeight.w400,
-              ),
+              pendingReason == "Customer Deactivated"
+                  ? Text_Widget(
+                      text:
+                          "Customer has been deactivated. Please take \nthe necessary action.",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                    )
+                  : Text_Widget(
+                      text:
+                          "Customer has been shifted. Please take \nthe necessary action.",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                    ),
             ],
           ),
           sizedBoxHT10,

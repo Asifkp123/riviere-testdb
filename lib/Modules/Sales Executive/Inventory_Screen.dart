@@ -17,56 +17,76 @@ class InventoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-        backgroundColor: whiteF7F7,
-      appBar:
-      Appbar_Widget(
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
         title: 'Inventory',
-        onBackPressed: (){
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) =>VehicleStatusScreen()),
-          );
+        onBackPressed: () {
+          Navigator.pop(context);
         },
-        height: height/12.7,),
-
-      body:
-      Padding(
+        height: height / 12.7,
+      ),
+      body: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
-                  ),
-
-                  child: const CalendarTextfield_Widget(
-                    label: 'From Date',
-                    iconColor: blue3F9D,
-                  ),
+                Expanded(
+                  child: Container(
+                      padding: const EdgeInsets.only(left: 12, top: 2),
+                      height: height / 17.5,
+                      width: width / 2.2,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                            size: 15,
+                          ),
+                          Text_Widget(
+                            text: ' From Date',
+                            fontSize: 14,
+                            fontweight: FontWeight.w500,
+                            color: grey8181,
+                          )
+                        ],
+                      )),
                 ),
-                Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
-                  ),
-
-                  child: const CalendarTextfield_Widget(
-                    label: 'To Date',
-                    iconColor: blue3F9D,
-                  ),
+                SizedBox(
+                  width: 8,
+                ),
+                Expanded(
+                  child: Container(
+                      padding: const EdgeInsets.only(left: 12, top: 2),
+                      height: height / 17.5,
+                      width: width / 2.2,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(14),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                            size: 15,
+                          ),
+                          Text_Widget(
+                            text: ' To Date',
+                            fontSize: 14,
+                            fontweight: FontWeight.w500,
+                            color: grey8181,
+                          )
+                        ],
+                      )),
                 ),
               ],
             ),
@@ -81,26 +101,36 @@ class InventoryScreen extends StatelessWidget {
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: whiteFFFF,
                     ),
-                    child:
-                    Text_Widget(text: 'All', fontSize: font12),
+                    child: Text_Widget(text: 'All', fontSize: font12),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 50,vertical:10),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: whiteFFFF,
-                    ),
-                    child:
-                    Text_Widget(text: 'Route', fontSize: font12),
+                  SizedBox(
+                    width: 8,
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 50,vertical:10 ),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: whiteFFFF,
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: whiteFFFF,
+                      ),
+                      child: Center(
+                          child: Text_Widget(text: 'Route', fontSize: font12)),
                     ),
-                    child:
-                    Text_Widget(text: 'Warehouse', fontSize: font12),
+                  ),
+                  SizedBox(
+                    width: 8,
+                  ),
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
+                        color: whiteFFFF,
+                      ),
+                      child: Center(
+                          child:
+                              Text_Widget(text: 'Warehouse', fontSize: font12)),
+                    ),
                   )
                 ],
               ),
@@ -108,28 +138,41 @@ class InventoryScreen extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  height:height/20.4,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color:whiteFFFF,
-                  ),
-                  child: const DropDownButton_Widget(
-                    items: ['Route 103','B','C'],
-                    // hint:'Rainbow Water LLC' ,
+                Expanded(
+                  child: Container(
+                    height: height / 20.4,
+                    width: width / 2.2,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                    ),
+                    child: const DropDownButton_Widget(
+                      label: "Route", fontSize: 14,
+                      textColor: black0000,
+                      fontWeight: FontWeight.w500,
+                      items: ['Route 103', 'B', 'C'],
+                      // hint:'Rainbow Water LLC' ,
+                    ),
                   ),
                 ),
-                Container(
-                  height:height/20.4,
-                  width: width/2.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color:whiteFFFF,
-                  ),
-                  child: const DropDownButton_Widget(
-                    items: ['Filled 5 Gallon Bottle ','B','C'],
-                    // hint:'Rainbow Water LLC' ,
+                SizedBox(
+                  width: 8,
+                ),
+                Expanded(
+                  child: Container(
+                    height: height / 20.4,
+                    width: width / 2.2,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                    ),
+                    child: const DropDownButton_Widget(
+                      label: "Filled 5 Gallon", fontSize: 14,
+                      textColor: black0000,
+                      fontWeight: FontWeight.w500,
+                      items: ['Filled 5 Gallon Bottle ', 'B', 'C'],
+                      // hint:'Rainbow Water LLC' ,
+                    ),
                   ),
                 ),
               ],
@@ -141,8 +184,8 @@ class InventoryScreen extends StatelessWidget {
                   label: 'Search',
                   borderRadius: 8,
                   backgroundColor: blue3F9D,
-                  width: width/1.1,
-                  onPressed: (){}),
+                  width: width / 1.1,
+                  onPressed: () {}),
             ),
             const Divider(
               color: whiteE6E6,
@@ -154,83 +197,144 @@ class InventoryScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width: width/2.25,
-                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical:8),
+                    width: width / 2.25,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: blueEDFF,
                     ),
-                    child:
-                    Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: 'Opening Balance', fontSize: font10,fontweight: wt500,),
-                        Text_Widget(text: '150', fontSize: font14,fontweight: wt500,),
+                        Text_Widget(
+                          text: 'Opening Balance',
+                          fontSize: font10,
+                          fontweight: wt500,
+                        ),
+                        Text_Widget(
+                          text: '150',
+                          fontSize: font14,
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   ),
                   Container(
-                    width: width/2.25,
-                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical:8 ),
+                    width: width / 2.25,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                     decoration: const BoxDecoration(
                       borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: blueEDFF,
                     ),
-                    child:
-                    Column(
+                    child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: 'Closing Balance', fontSize: font10,fontweight: wt500,),
-                        Text_Widget(text: '80', fontSize: font14,fontweight: wt500,),
+                        Text_Widget(
+                          text: 'Closing Balance',
+                          fontSize: font10,
+                          fontweight: wt500,
+                        ),
+                        Text_Widget(
+                          text: '80',
+                          fontSize: font14,
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   )
                 ],
               ),
             ),
-
-        DataTable(
-          dividerThickness: 0,
-         columnSpacing:53,
-          border: TableBorder.all(
-            color: whiteF7F7,
-
-          ),
-          columns: [
-            DataColumn(label: Text_Widget(text: 'Date', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-            DataColumn(label: Text_Widget(text: 'Time', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-            DataColumn(label: Text_Widget(text: 'Particular', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-          ],
-          rows: [
-            DataRow(cells: [
-              DataCell(Text_Widget(text: '30/09/2024',fontSize: font14,),),
-              DataCell(Text_Widget(text: '10:30 AM',fontSize: font14,)),
-              DataCell(Text_Widget(text: 'Route 102',fontSize: font14,)),
-            ]),
-            DataRow(cells: [
-              DataCell(Text_Widget(text: '30/09/2024',fontSize: font14,)),
-              DataCell(Text_Widget(text: '12:30 PM',fontSize: font14,)),
-              DataCell(Text_Widget(text: 'Route 104',fontSize: font14,)),
-            ]),
-            DataRow(cells: [
-              DataCell(Text_Widget(text: '29/09/2024',fontSize: font14,)),
-              DataCell(Text_Widget(text: '11:30 AM',fontSize: font14,)),
-              DataCell(Text_Widget(text: 'Route 156',fontSize: font14,)),
-
-            ]),
-          ],
-          headingRowColor:WidgetStateProperty.resolveWith(
+            DataTable(
+              dividerThickness: 0,
+              columnSpacing: 53,
+              border: TableBorder.all(
+                color: whiteF7F7,
+              ),
+              columns: [
+                DataColumn(
+                  label: Text_Widget(
+                    text: 'Date',
+                    fontSize: font16,
+                    fontweight: wt500,
+                    color: whiteFFFF,
+                  ),
+                ),
+                DataColumn(
+                  label: Text_Widget(
+                    text: 'Time',
+                    fontSize: font16,
+                    fontweight: wt500,
+                    color: whiteFFFF,
+                  ),
+                ),
+                DataColumn(
+                  label: Text_Widget(
+                    text: 'Particular',
+                    fontSize: font16,
+                    fontweight: wt500,
+                    color: whiteFFFF,
+                  ),
+                ),
+              ],
+              rows: [
+                DataRow(cells: [
+                  DataCell(
+                    Text_Widget(
+                      text: '30/09/2024',
+                      fontSize: font14,
+                    ),
+                  ),
+                  DataCell(Text_Widget(
+                    text: '10:30 AM',
+                    fontSize: font14,
+                  )),
+                  DataCell(Text_Widget(
+                    text: 'Route 102',
+                    fontSize: font14,
+                  )),
+                ]),
+                DataRow(cells: [
+                  DataCell(Text_Widget(
+                    text: '30/09/2024',
+                    fontSize: font14,
+                  )),
+                  DataCell(Text_Widget(
+                    text: '12:30 PM',
+                    fontSize: font14,
+                  )),
+                  DataCell(Text_Widget(
+                    text: 'Route 104',
+                    fontSize: font14,
+                  )),
+                ]),
+                DataRow(cells: [
+                  DataCell(Text_Widget(
+                    text: '29/09/2024',
+                    fontSize: font14,
+                  )),
+                  DataCell(Text_Widget(
+                    text: '11:30 AM',
+                    fontSize: font14,
+                  )),
+                  DataCell(Text_Widget(
+                    text: 'Route 156',
+                    fontSize: font14,
+                  )),
+                ]),
+              ],
+              headingRowColor: WidgetStateProperty.resolveWith(
                 (states) => blue8ED0,
-          ),
-          dataRowColor: WidgetStateProperty.resolveWith(
+              ),
+              dataRowColor: WidgetStateProperty.resolveWith(
                 (states) => whiteFFFF,
-          ),),
-
+              ),
+            ),
           ],
         ),
       ),
-
-
     );
   }
 }

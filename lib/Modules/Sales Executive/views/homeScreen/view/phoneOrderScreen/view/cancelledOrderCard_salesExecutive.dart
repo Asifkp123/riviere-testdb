@@ -1,11 +1,11 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/customerCardWidget.dart';
 
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
-import '../../../../../../../Widgets/buttonWidgets/rescheduleDeliveryButton.dart';
+import '../../../../../../Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../roomClipper.dart';
 
@@ -18,7 +18,6 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height / 3.6,
       width: width / 1.08,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -68,7 +67,7 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
                     ),
                     Padding(
                       padding:
-                      const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
                         text: 'Residency Customer',
                         fontSize: font11,
@@ -79,7 +78,6 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
                 ),
               ),
               const RescheduleDeliveryButton()
-
             ],
           ),
           Row(
@@ -124,178 +122,10 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
               ),
             ],
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              ClipPath(
-                clipper: RoomClipper(),
-                child: Container(
-                  height: height / 13,
-                  width: width / 6,
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15),
-                    ),
-                    color: blue8ED0,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: 'Room',
-                        fontSize: font14,
-                        color: whiteFFFF,
-                      ),
-                      Text_Widget(
-                        text: '306',
-                        fontSize: 20,
-                        fontweight: wt700,
-                        color: whiteFFFF,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Container(
-                height: height / 13.8,
-                width: width / 1.44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    SizedBox(
-                      width: width * .38,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                              text: 'tMuhammed Faris kk', fontSize: font10),
-                          Text_Widget(
-                            text: '055 7483347 ',
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                          Text_Widget(
-                            text: 'J14602',
-                            fontSize: font10,
-                            color: grey5A5A,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Image.asset(
-                      'assets/mapButton.png',
-                    ),
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 2,
-                    ),
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          SizedBox(
+            height: 14,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              ClipPath(
-                clipper: BottomCenterCurveClipper(),
-                child: Container(
-                  height: height / 30,
-                  width: width / 6,
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(15),
-                      bottomRight: Radius.circular(15),
-                    ),
-                    color: blue8ED0,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const ImageIcon(
-                        AssetImage('assets/icons/waterBottleIcon.png'),
-                        color: whiteFFFF,
-                        size: 11,
-                      ),
-                      Text_Widget(
-                        text: '5',
-                        fontSize: font14,
-                        color: whiteFFFF,
-                        fontweight: wt500,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.corporate_fare_outlined,
-                      color: black0000,
-                      size: 14,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: '1025',
-                      fontSize: font14,
-                      fontweight: wt500,
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                child: Row(
-                  children: [
-                    const ImageIcon(
-                      AssetImage('assets/icons/stackIcon.png'),
-                      color: black0000,
-                      size: 14,
-                    ),
-                    const SizedBox(
-                      width: 2,
-                    ),
-                    Text_Widget(
-                      text: '5',
-                      fontSize: font14,
-                      fontweight: wt500,
-                    ),
-                  ],
-                ),
-              ),
-              const Spacer(),
-              Text_Widget(
-                text: '6.5 AED',
-                fontSize: font16,
-                fontweight: wt600,
-                color: blue3F9D,
-              )
-            ],
-          ),
+          CustomerCardWidget()
         ],
       ),
     );

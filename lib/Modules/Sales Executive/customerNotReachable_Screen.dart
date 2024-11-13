@@ -11,7 +11,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
@@ -21,53 +21,50 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Container(
-                padding: const EdgeInsets.only(left: 12,top: 2),
-                height:height/17.5,
-                width: width/2.2,
+                padding: const EdgeInsets.only(left: 12, top: 2),
+                height: height / 17.5,
+                width: width / 2.2,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
+                  color: whiteFFFF,
                 ),
-
                 child: const CalendarTextfield_Widget(
                   label: 'From Date',
                   iconColor: black0000,
                 ),
               ),
-
               Container(
-                padding: const EdgeInsets.only(left: 12,top: 2),
-                height:height/17.5,
-                width: width/2.2,
+                padding: const EdgeInsets.only(left: 12, top: 2),
+                height: height / 17.5,
+                width: width / 2.2,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
+                  color: whiteFFFF,
                 ),
-
                 child: const CalendarTextfield_Widget(
                   label: 'To Date',
                   iconColor: black0000,
                 ),
               )
-
             ],
           ),
         ),
         ListView.builder(
+            physics: NeverScrollableScrollPhysics(),
             itemCount: 3,
             shrinkWrap: true,
-            itemBuilder:(context, index) {
+            itemBuilder: (context, index) {
               return InkWell(
-                  onTap: (){
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (context) =>CustomerDetailsScreen()),
-                );
-              },
-                  child: HomeContainer_Widget());}),
-
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => CustomerDetailsScreen()),
+                    );
+                  },
+                  child: HomeContainer_Widget());
+            }),
       ],
-
     );
   }
 }

@@ -16,28 +16,28 @@ class StockTransferApproved_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
         Container(
-          margin: const EdgeInsets.symmetric(horizontal: 16,),
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+          margin: const EdgeInsets.symmetric(
+            horizontal: 16,
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
             boxShadow: [
               BoxShadow(
-                color:grey.withOpacity(0.1),
+                color: grey.withOpacity(0.1),
                 spreadRadius: 0,
                 blurRadius: 2,
                 offset: const Offset(0, 0),
               ),
             ],
           ),
-            child:HorizontalCalendar(
-
-            ) ,
+          child: HorizontalCalendar(),
         ),
         sizedBoxHT16,
         Padding(
@@ -46,13 +46,14 @@ class StockTransferApproved_Screen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(6),
                   color: whiteFFFF,
                   boxShadow: [
                     BoxShadow(
-                      color:grey.withOpacity(0.1),
+                      color: grey.withOpacity(0.1),
                       spreadRadius: 0,
                       blurRadius: 2,
                       offset: const Offset(0, 0),
@@ -78,38 +79,41 @@ class StockTransferApproved_Screen extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                height:height/20.4,
-                width: width/2.8,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  color:whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color:grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                child: const DropDownButton_Widget(
-                  items: ['A','B','C'],
-                  // hint:'Rainbow Water LLC' ,
+              sizedBoxWT10,
+              Expanded(
+                child: Container(
+                  height: height / 20.4,
+                  width: width / 2.8,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 0,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: const DropDownButton_Widget(
+                    items: ['A', 'B', 'C'],
+                    // hint:'Rainbow Water LLC' ,
+                  ),
                 ),
               ),
             ],
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color:grey.withOpacity(0.2),
+                color: grey.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 4,
                 offset: const Offset(0, 1),
@@ -125,12 +129,16 @@ class StockTransferApproved_Screen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: 'Warehouse AUH',
+                        Text_Widget(
+                          text: 'Warehouse AUH',
                           fontSize: font16,
-                          fontweight: wt500,),
-                        Text_Widget(text: '08/12/2024',
+                          fontweight: wt500,
+                        ),
+                        Text_Widget(
+                          text: '08/12/2024',
                           fontSize: font14,
-                          fontweight: wt500,),
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   ),
@@ -138,18 +146,21 @@ class StockTransferApproved_Screen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text_Widget(text: 'Approved',
+                        Text_Widget(
+                          text: 'Approved',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: greenB315,),
-                        Text_Widget(text: '10:00 AM',
+                          color: greenB315,
+                        ),
+                        Text_Widget(
+                          text: '10:00 AM',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: grey5454,),
+                          color: grey5454,
+                        ),
                       ],
                     ),
                   ),
-
                 ],
               ),
               const StockTransferContainer_Widget(
@@ -162,8 +173,9 @@ class StockTransferApproved_Screen extends StatelessWidget {
                   {'label': 'Bottle Rak', 'count': '4'},
                   {'label': '330 ml Bottle', 'count': '100'},
                 ],
-
-                icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                icon: CupertinoIcons.arrow_up_circle_fill,
+                color: greenA140,
+              ),
               const StockTransferContainer_Widget(
                 title: 'Unloaded',
                 items: [
@@ -173,35 +185,34 @@ class StockTransferApproved_Screen extends StatelessWidget {
                   {'label': '330 ml Bottle', 'count': '100'},
                 ],
                 filledCount: 10,
-                emptyCount:20 ,
-                icon: CupertinoIcons.arrow_down_circle_fill,),
+                emptyCount: 20,
+                icon: CupertinoIcons.arrow_down_circle_fill,
+              ),
               sizedBoxHT5,
               PrimaryButton_Widget(
                   text: 'Approve',
                   backgroundColor: blue8ED0,
-                  width: width/1.25,
-                  onPressed:(){})
+                  width: width / 1.25,
+                  onPressed: () {})
             ],
-          )
-          ,
+          ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color:grey.withOpacity(0.2),
+                color: grey.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 4,
                 offset: const Offset(0, 1),
               ),
             ],
           ),
-          child:
-          Column(
+          child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -212,19 +223,29 @@ class StockTransferApproved_Screen extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
+                            const Icon(
+                              CupertinoIcons.arrow_down_circle_fill,
+                              color: grey5D5D,
+                              size: 18,
+                            ),
                             sizedBoxWT3,
-                            Text_Widget(text: 'Transfer From : ',
+                            Text_Widget(
+                              text: 'Transfer From : ',
                               fontSize: font16,
-                              fontweight: wt500,),
-                            Text_Widget(text: 'Route 102',
+                              fontweight: wt500,
+                            ),
+                            Text_Widget(
+                              text: 'Route 102',
                               fontSize: font16,
-                              fontweight: wt500,),
+                              fontweight: wt500,
+                            ),
                           ],
                         ),
-                        Text_Widget(text: '08/12/2024',
+                        Text_Widget(
+                          text: '08/12/2024',
                           fontSize: font14,
-                          fontweight: wt500,),
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   ),
@@ -232,30 +253,32 @@ class StockTransferApproved_Screen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text_Widget(text: 'Approved',
+                        Text_Widget(
+                          text: 'Approved',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: greenB315,),
-                        Text_Widget(text: '10:00 AM',
+                          color: greenB315,
+                        ),
+                        Text_Widget(
+                          text: '10:00 AM',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: grey5454,),
+                          color: grey5454,
+                        ),
                       ],
                     ),
                   ),
                 ],
               ),
-
               StockTransferContainer_Widget(
                 filledCount: 20,
                 emptyCount: 10,
-                  items: [
-                    {'label': 'Cooler', 'count': '3'},
-                    {'label': 'Dispenser', 'count': '4'},
-                    {'label': 'Bottle Rak', 'count': '4'},
-                    {'label': '330 ml Bottle', 'count': '100'},
-                  ],
-
+                items: [
+                  {'label': 'Cooler', 'count': '3'},
+                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml Bottle', 'count': '100'},
+                ],
                 backgroundColor: blueF3FF,
               ),
             ],

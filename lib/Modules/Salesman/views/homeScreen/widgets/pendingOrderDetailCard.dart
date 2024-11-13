@@ -4,7 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/buttonWidgets/updateDeliveryTimeButton.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
@@ -158,7 +158,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                                text: 'Muhammed Faris kk', fontSize: font10),
+                                text: 'Muhammed Muflih P', fontSize: font10),
                             Text_Widget(
                               text: '055 7483347 ',
                               fontSize: font10,

@@ -14,17 +14,18 @@ class ActivityScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-          title: 'Activity',
-          onBackPressed: (){},
-          height: height/12.7,),
-
-      body:
-      Column(
+        title: 'Activity',
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        height: height / 12.7,
+      ),
+      body: Column(
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),
@@ -32,34 +33,31 @@ class ActivityScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
+                  padding: const EdgeInsets.only(left: 12, top: 2),
+                  height: height / 17.5,
+                  width: width / 2.2,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-
                   child: const CalendarTextfield_Widget(
                     label: 'From Date',
                     iconColor: black0000,
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.only(left: 12,top: 2),
-                  height:height/17.5,
-                  width: width/2.2,
+                  padding: const EdgeInsets.only(left: 12, top: 2),
+                  height: height / 17.5,
+                  width: width / 2.2,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-
                   child: const CalendarTextfield_Widget(
                     label: 'To Date',
                     iconColor: black0000,
                   ),
                 )
-
               ],
             ),
           ),
@@ -68,46 +66,46 @@ class ActivityScreen extends StatelessWidget {
               shrinkWrap: true,
               itemBuilder: (BuildContext context, int index) {
                 return Container(
-                    padding: const EdgeInsets.symmetric(
-                        vertical: 15, horizontal: 17),
-                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color: whiteFFFF,
-                    ),
-
-                    child:
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text_Widget(text: 'Dissatisfied with delivery time',
-                              fontSize: font14,
-                              fontweight: wt500,),
-                            Row(
-                              children: [
-                                Text_Widget(text: '06-07-2024',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: grey5454,),
-                                sizedBoxWT10,
-                                Text_Widget(text: '04:37 PM',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: grey5454,),
-                              ],
-                            ),
-                          ],
-                        ),
-
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 15, horizontal: 17),
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  width: width / 1.1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: 'Dissatisfied with delivery time',
+                        fontSize: font14,
+                        fontweight: wt500,
+                      ),
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: '06-07-2024',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: '04:37 PM',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 );
-              }
-          ),
-
+              }),
         ],
-      )
-      ,
-
+      ),
     );
   }
 }

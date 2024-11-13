@@ -33,6 +33,7 @@ class PetBottlesWidget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return ListView.builder(
+      physics: NeverScrollableScrollPhysics(),
       itemCount: 4,
       shrinkWrap: true,
       itemBuilder: (BuildContext context, int index) {

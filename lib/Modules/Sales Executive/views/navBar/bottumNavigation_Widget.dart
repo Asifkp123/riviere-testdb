@@ -3,13 +3,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
-import '../../../Driver/stockTransferScreen.dart';
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
-
 
 class BottomNavigation extends StatefulWidget {
   @override
@@ -26,48 +25,40 @@ class _BottomNavigationState extends State<BottomNavigation> {
     CustomersScreen(),
     StockTransferScreen(),
     VehicleStatusScreen(),
-
   ];
 
   // Function to update selected index
   void _onItemTapped(int index) {
-    MainProvider mainProvider=Provider.of<MainProvider>(context,listen:false);
+    MainProvider mainProvider =
+        Provider.of<MainProvider>(context, listen: false);
     setState(() {
       _selectedIndex = index;
-      if(index==1){
+      if (index == 1) {
         mainProvider.updateString('Dashboard');
         print("hhhhhhhhhhhhh");
-
       }
     });
-
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: _pages[_selectedIndex], // Display the selected page
-      bottomNavigationBar:
-
-      Container(
+      bottomNavigationBar: Container(
         width: 410,
-        height:95,
-        decoration:  BoxDecoration(
+        height: 95,
+        decoration: BoxDecoration(
           color: blue3F9D,
-
-            boxShadow: [
-              BoxShadow(
-                color: black0000.withOpacity(0.2),
-                spreadRadius: 1,
-                blurRadius: 10,
-                offset: Offset(0,0.75),
-              ),
-            ],
+          boxShadow: [
+            BoxShadow(
+              color: black0000.withOpacity(0.2),
+              spreadRadius: 1,
+              blurRadius: 10,
+              offset: Offset(0, 0.75),
+            ),
+          ],
         ),
-
-        child:
-
-        BottomNavigationBar(
+        child: BottomNavigationBar(
           currentIndex: _selectedIndex, // Current selected index
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
@@ -110,8 +101,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 decoration: BoxDecoration(
                     color: _selectedIndex == 2 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/customers_Icon.png'),
+                child:
+                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
               ),
               label: 'Customers',
             ),
@@ -123,7 +114,9 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     color: _selectedIndex == 3 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
-                    scale: 0.5, 'assets/icons/stockTransfer_Icon.png',),
+                  scale: 2.5,
+                  'assets/icons/stockTransfer_Icon.png',
+                ),
               ),
               label: 'Stock Transfer',
             ),
@@ -134,15 +127,14 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 decoration: BoxDecoration(
                     color: _selectedIndex == 4 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
-                child:
-                Image.asset(scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                child: Image.asset(
+                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
               ),
               label: 'Vehicle Status',
             ),
           ],
         ),
       ),
-
     );
   }
 }

@@ -22,6 +22,7 @@ class TransferpreviewchartWidget extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(10),
         child: GridView.count(
+          physics: NeverScrollableScrollPhysics(),
           mainAxisSpacing: 10,
           crossAxisSpacing: 8,
           crossAxisCount: 10,
@@ -30,19 +31,23 @@ class TransferpreviewchartWidget extends StatelessWidget {
             if (index < 60) {
               backgroundColor = blue8ED0;
             } else if (index < 74) {
-              backgroundColor = grey7C7C; // Replace with your desired pink color
+              backgroundColor =
+                  grey7C7C; // Replace with your desired pink color
             } else {
-              backgroundColor = greyE9E9; // Replace with your desired grey color
+              backgroundColor =
+                  greyE9E9; // Replace with your desired grey color
             }
 
             return Container(
               decoration: BoxDecoration(
-
                 shape: BoxShape.circle,
                 boxShadow: [
-                  BoxShadow(blurRadius: 15, color: Colors.black, spreadRadius: -9),
-                  BoxShadow(blurRadius: 5, color: Colors.white, spreadRadius: 7),
-                  BoxShadow(blurRadius: 10, color: Colors.black, spreadRadius: -10),
+                  BoxShadow(
+                      blurRadius: 15, color: Colors.black, spreadRadius: -9),
+                  BoxShadow(
+                      blurRadius: 5, color: Colors.white, spreadRadius: 7),
+                  BoxShadow(
+                      blurRadius: 10, color: Colors.black, spreadRadius: -10),
                 ],
               ),
               child: CircleAvatar(
@@ -51,12 +56,12 @@ class TransferpreviewchartWidget extends StatelessWidget {
                 child: Text(
                   (index + 1).toString(),
                   style: TextStyle(
-                    color: backgroundColor == greyE9E9 ? Colors.black : whiteFFFF,
+                    color:
+                        backgroundColor == greyE9E9 ? Colors.black : whiteFFFF,
                     fontSize: font10,
                     fontWeight: wt400,
                   ),
                 ),
-
               ),
             );
           }),
@@ -65,14 +70,3 @@ class TransferpreviewchartWidget extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
