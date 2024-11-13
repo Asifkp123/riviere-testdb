@@ -11,6 +11,7 @@ import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/petBottlesWidget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import 'Transfer.dart';
 
 class TransferPreviewScreen extends StatelessWidget {
   TransferPreviewScreen({super.key});
@@ -22,7 +23,10 @@ class TransferPreviewScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Transfer Preview', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Transfer Preview',
+        onBackPressed: () {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
+      }, height: height/12.7,),
       body: Stack(
         children:[
           SingleChildScrollView(
