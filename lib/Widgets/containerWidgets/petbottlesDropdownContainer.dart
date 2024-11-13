@@ -10,22 +10,19 @@ class petbottlesDropdownContainer extends StatelessWidget {
   final Color backgroundColor;
   final String data1;
 
-  petbottlesDropdownContainer(
-      {super.key,
-        required this.backgroundColor,
-        required this.data1,
-      }
-      );
+  petbottlesDropdownContainer({
+    super.key,
+    required this.backgroundColor,
+    required this.data1,
+  });
 
   @override
   Widget build(BuildContext context) {
-
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
-      height:height/18,
-      width: width/1.1,
-      margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
+      height: height / 18,
+      width: width / 1.1,
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(10),
@@ -36,32 +33,52 @@ class petbottlesDropdownContainer extends StatelessWidget {
         children: [
           Row(
             children: [
-              CircleAvatar(backgroundColor: backgroundColor,child: Icon(Icons.arrow_upward),),
+              CircleAvatar(
+                radius: 10,
+                backgroundColor: backgroundColor,
+                child: Center(
+                    child: Icon(
+                  Icons.arrow_upward,
+                  size: 13,
+                )),
+              ),
               sizedBoxWT10,
-              Text_Widget(text: "Riviere Cup 200 ml ", fontSize: font16, fontweight: wt600,color: black1111,),
+              Text_Widget(
+                text: "Riviere Cup 200 ml ",
+                fontSize: font16,
+                fontweight: wt600,
+                color: black1111,
+              ),
             ],
           ),
           sizedBoxWT5,
           Container(
-            height: height/25,
-            width: width/3.6,
+            height: height / 25,
+            width: width / 3.6,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
-              color: greyB2B2,
+              color: whiteF7F7,
             ),
             child: Padding(
               padding: const EdgeInsets.only(left: 15),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Icon(Icons.check_box_rounded,color: black1111,),
+                  Icon(
+                    Icons.check_box_rounded,
+                    color: black1111,
+                  ),
                   sizedBoxWT5,
-                  Text_Widget(text: data1, fontSize: font16,fontweight: wt600,color: black1111,)
+                  Text_Widget(
+                    text: data1,
+                    fontSize: font16,
+                    fontweight: wt600,
+                    color: black1111,
+                  )
                 ],
               ),
             ),
           ),
-
         ],
       ),
     );

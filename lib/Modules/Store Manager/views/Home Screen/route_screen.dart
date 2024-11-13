@@ -12,26 +12,47 @@ class RouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget(title: 'Store Operator', subtitle: 'Abu Dhabi', height: height/13,),
+      appBar: DriverAppBarWidget(
+        title: 'Store Operator',
+        subtitle: 'Abu Dhabi',
+        height: height / 13,
+      ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 10,),
-              Text_Widget(text: "Route", fontSize: font12,color: grey5454,),
-              const SizedBox(height: 5,),
-              const SearchBar_Widget(label: "Search Route",textColor: grey9B9B,iconColor: grey5454,),
-              const SizedBox(height: 10,),
+              const SizedBox(
+                height: 10,
+              ),
+              Text_Widget(
+                text: "Route",
+                fontSize: font12,
+                color: grey5454,
+              ),
+              const SizedBox(
+                height: 5,
+              ),
+              const SearchBar_Widget(
+                label: "Search Route",
+                textColor: grey9B9B,
+                iconColor: grey5454,
+              ),
+              const SizedBox(
+                height: 10,
+              ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                decoration:  BoxDecoration(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(image: AssetImage('assets/images/order2.png'),fit: BoxFit.cover),
+                  image: const DecorationImage(
+                      image: AssetImage('assets/images/routesBG.png'),
+                      fit: BoxFit.cover),
                   color: Colors.white,
                 ),
                 child: Row(
@@ -40,53 +61,101 @@ class RouteScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: "Total Routes", fontSize: font14,fontweight: FontWeight.w500,),
-                        const SizedBox(height: 2,),
-                        Text_Widget(text: "Closed", fontSize: font14,color: greenB315,fontweight: FontWeight.w500,),
-                        const SizedBox(height: 2,),
-                        Text_Widget(text: "Pending", fontSize: font14,color: orange9500,fontweight: FontWeight.w500,),
-          
+                        Text_Widget(
+                          text: "Total Routes",
+                          fontSize: font14,
+                          fontweight: FontWeight.w500,
+                        ),
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Text_Widget(
+                          text: "Closed",
+                          fontSize: font14,
+                          color: greenB315,
+                          fontweight: FontWeight.w500,
+                        ),
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Text_Widget(
+                          text: "Pending",
+                          fontSize: font14,
+                          color: orange9500,
+                          fontweight: FontWeight.w500,
+                        ),
                       ],
                     ),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: "62", fontSize: font14,fontweight: FontWeight.w500,),
-                        const SizedBox(height: 2,),
-                        Text_Widget(text: "40", fontSize: font14,color: greenB315,fontweight: FontWeight.w500,),
-                        const SizedBox(height: 2,),
-                        Text_Widget(text: "22", fontSize: font14,color: orange9500,fontweight: FontWeight.w500,),
+                        Text_Widget(
+                          text: "62",
+                          fontSize: font14,
+                          fontweight: FontWeight.w500,
+                        ),
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Text_Widget(
+                          text: "40",
+                          fontSize: font14,
+                          color: greenB315,
+                          fontweight: FontWeight.w500,
+                        ),
+                        const SizedBox(
+                          height: 2,
+                        ),
+                        Text_Widget(
+                          text: "22",
+                          fontSize: font14,
+                          color: orange9500,
+                          fontweight: FontWeight.w500,
+                        ),
                       ],
                     )
                   ],
                 ),
               ),
-              const SizedBox(height: 10,),
+              const SizedBox(
+                height: 10,
+              ),
               ListView.builder(
                 shrinkWrap: true,
-                  itemCount: 10,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius:  BorderRadius.circular(12)
-                        ),
-                        child: ListTile(
-                            leading: CircleAvatar(
-                              radius:28,
-                              backgroundColor: const Color(0x26008ED0),
-                              child: Image.asset("assets/icons/route-03.png",scale: 2.5,),
+                itemCount: 10,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: ListTile(
+                          leading: CircleAvatar(
+                            radius: 28,
+                            backgroundColor: const Color(0x26008ED0),
+                            child: Image.asset(
+                              "assets/icons/route-03.png",
+                              scale: 2.5,
                             ),
-                            title: Text_Widget(text: 'Route -105', fontSize: font14,fontweight: FontWeight.w500,),
-                            trailing: Text_Widget(text: index % 2 == 0 ?"Closed":"", fontSize: font14,fontweight: FontWeight.w600,color: greenB315,)
-                        ),
-                      ),
-                    );
-                  },
+                          ),
+                          title: Text_Widget(
+                            text: 'Route -105',
+                            fontSize: font14,
+                            fontweight: FontWeight.w500,
+                          ),
+                          trailing: Text_Widget(
+                            text: index % 2 == 0 ? "Closed" : "",
+                            fontSize: font14,
+                            fontweight: FontWeight.w600,
+                            color: greenB315,
+                          )),
+                    ),
+                  );
+                },
               )
             ],
           ),

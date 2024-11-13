@@ -6,23 +6,27 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
 
 class DropDownButton_Widget extends StatefulWidget {
-
   final List<String> items;
   final double? fontSize;
-  final String?label;
+  final String? label;
+  final Color? textColor;
 
-  const DropDownButton_Widget({super.key,
+  final FontWeight? fontWeight;
+
+  const DropDownButton_Widget({
+    super.key,
     required this.items,
     this.fontSize,
     this.label,
-
+    this.textColor,
+    this.fontWeight,
   });
 
   @override
   State<DropDownButton_Widget> createState() => DropDownButton_WidgetState();
 }
-class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
 
+class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
   String? selectedBuilding;
 
   @override
@@ -51,9 +55,9 @@ class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
         child: Text(
           widget.label ?? "",
           style: TextStyle(
-            color: grey9B9B,
-            fontSize: font14,
-            fontWeight: FontWeight.w400,
+            color: widget.textColor ?? grey9B9B,
+            fontSize: widget.fontSize ?? font14,
+            fontWeight: widget.fontWeight ?? FontWeight.w400,
           ),
         ),
       ),
@@ -77,6 +81,4 @@ class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
       }).toList(),
     );
   }
-
 }
-

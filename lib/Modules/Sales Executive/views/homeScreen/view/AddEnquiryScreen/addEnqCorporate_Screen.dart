@@ -29,7 +29,6 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
 
-        const SizedBox(height: 22,),
         TextFormField_Widget(
           title: "Company Name",
           validator: (value) {
@@ -164,13 +163,11 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
         ),
 
         const SizedBox(height: 10,),
-        Row(
-          children: [
-            const SizedBox(width: 31,),
-            Text_Widget(text: 'Location',
-              fontSize: font12,
-              color: grey9B9B,),
-          ],
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child: Text_Widget(text: 'Location',
+            fontSize: font12,
+            color: grey9B9B,),
         ),
         const SizedBox(height: 2,),
 
@@ -178,7 +175,6 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
         Container(
             padding: const EdgeInsets.only(left: 12,top: 2),
             height:height/18.7,
-            width: width/1.1,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color:whiteFFFF,
@@ -217,19 +213,17 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
         const SizedBox(height: 10,),
 
-        Row(
-          children: [
-            const SizedBox(width: 31,),
-            Text_Widget(text: 'Building Name',
+        Align(
+          alignment: const Alignment(-0.88, 0),
+            child: Text_Widget(text: 'Building Name',
               fontSize: font12,
               color: grey9B9B,),
-          ],
+
         ),
         const SizedBox(height: 2,),
 
         Container(
           height:height/18.7,
-          width: width/1.1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color:whiteFFFF,
@@ -241,7 +235,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
 
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             TextFormField2_Widget(
               title: "Region",
@@ -265,7 +259,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
         ),
 
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             TextFormField2_Widget(
               title: "Delivery Day",
@@ -289,34 +283,29 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           ],
         ),
 
-        Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: TextFormField2_Widget(
+        TextFormField2_Widget(
 
-            title: "Floor",
+          title: "Floor",
 
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Please enter your Floor';
-              }
-              return null;
-            },),
-        ),
+          validator: (value) {
+            if (value == null || value.isEmpty) {
+              return 'Please enter your Floor';
+            }
+            return null;
+          },),
 
         const SizedBox(height: 34,),
-        Row(
-          children: [
-            const SizedBox(width: 31,),
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child:
             Text_Widget(text: 'Current Supplier ',
               fontSize: font12,
               color: grey9B9B,),
-          ],
         ),
         const SizedBox(height: 2,),
 
         Container(
           height:height/18.7,
-          width: width/1.1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color:whiteFFFF,
@@ -344,7 +333,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
         const SizedBox(height: 24,),
 
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
 
             TextFormField2_Widget(
@@ -380,13 +369,12 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
         const SizedBox(height: 10,),
 
-        Row(
-          children: [
-            const SizedBox(width: 31,),
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child:
             Text_Widget(text: 'Payment Mode',
               fontSize: font12,
               color: grey9B9B,),
-          ],
         ),
         const SizedBox(height: 2,),
 
@@ -405,19 +393,17 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
 
         const SizedBox(height: 10),
 
-        Row(
-          children: [
-            const SizedBox(width: 31,),
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child:
             Text_Widget(text: 'Payment Term',
               fontSize: font12,
               color: grey9B9B,),
-          ],
         ),
         const SizedBox(height: 2,),
 
         Container(
           height:height/18.7,
-          width: width/1.1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
             color:whiteFFFF,
@@ -443,19 +429,17 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           },),
 
         const SizedBox(height: 10,),
-        Row(
-          children: [
-            const SizedBox(width: 31,),
+        Align(
+          alignment: const Alignment(-0.88, 0),
+          child:
             Text_Widget(text: 'Follow Up Date',
               fontSize: font12,
               color: grey9B9B,),
-          ],
         ),
         const SizedBox(height: 2,),
         Container(
             padding: const EdgeInsets.only(left: 12,top: 2),
             height:height/18.7,
-            width: width/1.1,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
               color:whiteFFFF,

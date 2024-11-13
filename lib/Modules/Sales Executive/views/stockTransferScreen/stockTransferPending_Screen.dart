@@ -10,86 +10,90 @@ import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart'
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
-class StockTransferPending_Screen  extends StatelessWidget {
+class StockTransferPending_Screen extends StatelessWidget {
   const StockTransferPending_Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color:grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
+          child: Container(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 0,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: yellowFFC1,
+                        radius: 7,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: 'Warehouse', fontSize: font12),
+                      sizedBoxWT20,
+                      const CircleAvatar(
+                        backgroundColor: blueF3FF,
+                        radius: 7,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: 'Route', fontSize: font12),
+                      sizedBoxWT40,
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: yellowFFC1,
-                      radius: 7,
+                sizedBoxWT10,
+                Expanded(
+                  child: Container(
+                    height: height / 20.4,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
                     ),
-                    sizedBoxWT5,
-                    Text_Widget(text: 'Warehouse', fontSize: font12),
-                    sizedBoxWT20,
-                    const CircleAvatar(
-                      backgroundColor: blueF3FF,
-                      radius: 7,
+                    child: DropDownButton_Widget(
+                      items: ['All', 'B', 'C'],
+                      // hint:'Rainbow Water LLC' ,
                     ),
-                    sizedBoxWT5,
-                    Text_Widget(text: 'Route', fontSize: font12),
-                    sizedBoxWT40,
-                  ],
+                  ),
                 ),
-              ),
-              Container(
-                height:height/20.4,
-                width: width/2.8,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  color:whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color:grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                child: const DropDownButton_Widget(
-                  items: ['A','B','C'],
-                  // hint:'Rainbow Water LLC' ,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color:grey.withOpacity(0.2),
+                color: grey.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 4,
                 offset: const Offset(0, 1),
@@ -105,12 +109,16 @@ class StockTransferPending_Screen  extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text_Widget(text: 'Warehouse AUH',
+                        Text_Widget(
+                          text: 'Warehouse AUH',
                           fontSize: font16,
-                          fontweight: wt500,),
-                        Text_Widget(text: '08/12/2024',
+                          fontweight: wt500,
+                        ),
+                        Text_Widget(
+                          text: '08/12/2024',
                           fontSize: font14,
-                          fontweight: wt500,),
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   ),
@@ -118,31 +126,36 @@ class StockTransferPending_Screen  extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text_Widget(text: 'Pending',
+                        Text_Widget(
+                          text: 'Pending',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: red30000,),
-                        Text_Widget(text: '10:00 AM',
+                          color: red30000,
+                        ),
+                        Text_Widget(
+                          text: '10:00 AM',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: grey5454,),
+                          color: grey5454,
+                        ),
                       ],
                     ),
                   ),
-
                 ],
               ),
               const StockTransferContainer_Widget(
                 title: 'Loaded',
-              filledCount: 10,
-              emptyCount: 20,
-              items: [
-                {'label': 'Cooler', 'count': '3'},
-                {'label': 'Dispenser', 'count': '4'},
-                {'label': 'Bottle Rak', 'count': '4'},
-                {'label': '330 ml Bottle', 'count': '100'},
-              ],
-              icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                filledCount: 10,
+                emptyCount: 20,
+                items: [
+                  {'label': 'Cooler', 'count': '3'},
+                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml Bottle', 'count': '100'},
+                ],
+                icon: CupertinoIcons.arrow_up_circle_fill,
+                color: greenA140,
+              ),
               const StockTransferContainer_Widget(
                 title: 'Unloaded',
                 filledCount: 10,
@@ -153,34 +166,33 @@ class StockTransferPending_Screen  extends StatelessWidget {
                   {'label': 'Bottle Rak', 'count': '4'},
                   {'label': '330 ml Bottle', 'count': '100'},
                 ],
-              icon: CupertinoIcons.arrow_down_circle_fill,),
+                icon: CupertinoIcons.arrow_down_circle_fill,
+              ),
               sizedBoxHT5,
               PrimaryButton_Widget(
                   text: 'Approve',
                   backgroundColor: blue8ED0,
-                  width: width/1.25,
-                  onPressed:(){})
+                  width: width / 1.25,
+                  onPressed: () {})
             ],
-          )
-          ,
+          ),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color:grey.withOpacity(0.2),
+                color: grey.withOpacity(0.2),
                 spreadRadius: 1,
                 blurRadius: 4,
                 offset: const Offset(0, 1),
               ),
             ],
           ),
-          child:
-          Column(
+          child: Column(
             children: [
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -191,19 +203,29 @@ class StockTransferPending_Screen  extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            const Icon(CupertinoIcons.arrow_down_circle_fill,color: grey5D5D,size: 18,),
+                            const Icon(
+                              CupertinoIcons.arrow_down_circle_fill,
+                              color: grey5D5D,
+                              size: 18,
+                            ),
                             sizedBoxWT3,
-                            Text_Widget(text: 'Transfer From : ',
+                            Text_Widget(
+                              text: 'Transfer From : ',
                               fontSize: font16,
-                              fontweight: wt500,),
-                            Text_Widget(text: 'Route 102',
+                              fontweight: wt500,
+                            ),
+                            Text_Widget(
+                              text: 'Route 102',
                               fontSize: font16,
-                              fontweight: wt500,),
+                              fontweight: wt500,
+                            ),
                           ],
                         ),
-                        Text_Widget(text: '08/12/2024',
+                        Text_Widget(
+                          text: '08/12/2024',
                           fontSize: font14,
-                          fontweight: wt500,),
+                          fontweight: wt500,
+                        ),
                       ],
                     ),
                   ),
@@ -211,14 +233,18 @@ class StockTransferPending_Screen  extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text_Widget(text: 'Pending',
+                        Text_Widget(
+                          text: 'Pending',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: red30000,),
-                        Text_Widget(text: '10:00 AM',
+                          color: red30000,
+                        ),
+                        Text_Widget(
+                          text: '10:00 AM',
                           fontSize: font14,
                           fontweight: wt500,
-                          color: grey5454,),
+                          color: grey5454,
+                        ),
                       ],
                     ),
                   ),
@@ -239,13 +265,10 @@ class StockTransferPending_Screen  extends StatelessWidget {
               PrimaryButton_Widget(
                   text: 'Approve',
                   backgroundColor: blue8ED0,
-                  width: width/1.25,
-                  onPressed:(){})
-
+                  width: width / 1.25,
+                  onPressed: () {})
             ],
           ),
-
-
         ),
         sizedBoxHT20,
       ],

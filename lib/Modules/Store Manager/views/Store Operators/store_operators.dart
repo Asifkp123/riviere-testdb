@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Manager/views/Add%20Store%20Operator/add_storeOperators.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Store%20Operators/views/Add%20Store%20Operator/add_storeOperators.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
