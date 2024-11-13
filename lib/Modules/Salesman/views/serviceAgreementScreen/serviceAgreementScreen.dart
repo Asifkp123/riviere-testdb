@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_cancel.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_extra.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_lost.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrement_return.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/views/service_agrements_new.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/widget/service_screen_tabbar.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_cancel.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_extra.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_lost.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_return.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreements_new.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/service_screen_tabbar.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';

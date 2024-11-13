@@ -41,7 +41,7 @@ class TransferPreviewScreen extends StatelessWidget {
                       {'label': 'Bottle Rak', 'count': '4'},
                       {'label': '330 ml Bottle', 'count': '100'},
                     ],
-                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140, filledCount: 12, emptyCount: 23, items: [],),
+                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
                 ),
                 sizedBoxHT5,
                 // Transfer Preview text
