@@ -10,7 +10,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 
 class InventoryIn extends StatefulWidget {
-  const InventoryIn({super.key});
+  const  InventoryIn({super.key});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -199,7 +199,7 @@ class _InventoryInState extends State<InventoryIn> {
                     // Your onPressed functionality here
                   },
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start, // Align content to the left
+                    mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Text(
                         'Non Electronics',

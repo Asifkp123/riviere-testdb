@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
-
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Inventory%20ReportHome/inventory_reporthome.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../widgets/customtappbar_storeoperator.dart';
+import '../Inventory Transfer/inventory_transfer.dart';
 import 'inventory_in.dart';
 import 'inventory_out.dart';
 import 'inventory_warehouse.dart';
+
 
 class InventoryHome extends StatefulWidget {
   const InventoryHome({super.key});
@@ -32,63 +36,96 @@ class _InventoryHomeState extends State<InventoryHome> {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget(title: 'Store Operator', subtitle: 'Abu Dhabi', height: height/13,),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 20),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Container(
-               padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: blue8ED0,
-                ),
-          
-                child:
-                Row(
+      appBar: DriverAppBarWidget(
+        title: 'Store Operator',
+        subtitle: 'Abu Dhabi',
+        height: height / 13,
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                child: Column(
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                      decoration: const BoxDecoration(
-                          image: DecorationImage(
-                            image:  AssetImage('assets/icons/inventory_Icon.png'),
-                            fit:BoxFit.cover,
-                          )
+                    InkWell(
+                      onTap: () {
+                        callNext(InventoryReport(), context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: blue8ED0,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 10),
+                              decoration: const BoxDecoration(
+                                image: DecorationImage(
+                                  image:
+                                  AssetImage('assets/icons/inventory_Icon.png'),
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: 'Inventory Report',
+                              fontSize: font14,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
+                            const Spacer(),
+                            IconButton(
+                              onPressed: () {},
+                              icon: const Icon(Icons.navigate_next_outlined,
+                                  color: whiteFFFF, size: 15),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    sizedBoxWT10,
-          
-                    Text_Widget(text: 'Inventory Report',
-                      fontSize: font14,
-                      fontweight: wt500,
-                      color: whiteFFFF,),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        // Navigator.push(
-                        //   context,
-                        //   MaterialPageRoute(builder: (context) =>InventoryScreen()),
-                        // );
-                      },
-                      icon: const Icon(Icons.navigate_next_outlined, color: whiteFFFF,size: 15),
-                    ),
-          
+                    sizedBoxHT10,
+                    CustomStoreOperatorTabBar(
+                        onCategorySelected: onCategorySelected),
+                    sizedBoxHT10,
+                    getContentForSelectedCategory(selectedCategory),
                   ],
                 ),
               ),
-              sizedBoxHT10,
-              CustomStoreOperatorTabBar(onCategorySelected: onCategorySelected),
-              sizedBoxHT10,
-              Center(
-                child: getContentForSelectedCategory(selectedCategory),
-              ),
-            ],
+            ),
           ),
-        ),
+          if (selectedCategory == "Warehouse")
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 4,
+                    offset: const Offset(0, -1),
+                  ),
+                ],
+              ),
+              child: PrimaryButton_Widget(
+                text: "Transfer",
+                onPressed: () {
+                  callNext(const InventoryTransfer(), context);
+                },
+              ),
+            ),
+        ],
       ),
     );
   }
+
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Inventory In":
@@ -96,7 +133,7 @@ class _InventoryHomeState extends State<InventoryHome> {
       case "Inventory Out":
         return const InventoryOut();
       case "Warehouse":
-        return  InventoryWarehouse();
+        return const InventoryWarehouse();
       default:
         return const Center(child: Text("No Orders Available"));
     }
