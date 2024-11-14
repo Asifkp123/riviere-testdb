@@ -6,68 +6,75 @@ import 'package:intl/intl.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
 
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../Providers/MainProvider.dart';
+
+
 class LeftCalendarTextfield_Widget extends StatelessWidget {
   final String? label;
   final Color? iconColor;
-  const LeftCalendarTextfield_Widget({super.key,
+  final bool isFromDate;
+
+  const LeftCalendarTextfield_Widget({
+    super.key,
     this.label,
     this.iconColor,
+    this.isFromDate = true,
   });
 
   @override
   Widget build(BuildContext context) {
 
+    final selectedDate = isFromDate
+        ? context.watch<MainProvider>().fromDate
+        : context.watch<MainProvider>().toDate;
+
+    final dateController = TextEditingController(
+      text: selectedDate != null
+          ? DateFormat('dd-MM-yyyy').format(selectedDate)
+          : '',
+    );
 
     return Center(
       child: TextField(
-
-        keyboardType: TextInputType.numberWithOptions(),
-        style: GoogleFonts.poppins(textStyle:  TextStyle(
-          fontSize: font14,
-          color:black0000,
-        ),),
-        controller: datePickerController,
-        //readOnly: true,
+        keyboardType: TextInputType.none,
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            fontSize: font14,
+            color: black1111,
+          ),
+        ),
+        controller: dateController,
+        readOnly: true,
         decoration: InputDecoration(
-          hintText:label,
-          // label:Text(label!,
-          //     style: GoogleFonts.poppins(
-          //       textStyle:  TextStyle(
-          // fontSize: font14,
-          //   color:grey5454,
-          // ),), ),
+          hintText: label,
           focusedBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
           errorBorder: InputBorder.none,
           disabledBorder: InputBorder.none,
           prefixIcon: IconButton(
-            icon: Icon(Icons.calendar_month_outlined,
-              color: iconColor?? blue3F9D,
+            icon: Icon(
+              Icons.calendar_month_outlined,
+              color: iconColor ?? Colors.blue,
             ),
             onPressed: () {
-              onTapFunction(context);
+
+              if (isFromDate) {
+                context.read<MainProvider>().openFromDatePicker(context);
+              } else {
+                context.read<MainProvider>().openToDatePicker(context);
+              }
             },
           ),
         ),
       ),
     );
-
   }
 }
 
-TextEditingController datePickerController = TextEditingController();
 
-void onTapFunction(BuildContext context) async {
-  DateTime? pickedDate = await showDatePicker(
-    context: context,
-    lastDate: DateTime.now(),
-    firstDate: DateTime(2015),
-    initialDate: DateTime.now(),
-  );
-
-  if (pickedDate != null) {
-    datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-  }
-}
 
 

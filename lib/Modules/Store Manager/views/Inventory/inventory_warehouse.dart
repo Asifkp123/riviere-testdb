@@ -31,6 +31,9 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    _tabController.addListener(() {
+      setState(() {});
+    });
   }
 
   @override
@@ -213,9 +216,8 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
     );
   }
 
-  Widget _buildPendingTab(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(10),
+  Widget _buildPendingContent(BuildContext context) {
+    return Column(
       children: [
         Row(
           children: [
@@ -225,23 +227,24 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
           ],
         ),
         sizedBoxHT10,
-        _buildInventoryItem(context,'Pending'),
-        _buildInventoryItem(context,'Pending'),
-        _buildInventoryItem(context,'Pending'),
-        sizedBoxHT45,
+        _buildInventoryItem(context, 'Pending'),
+        _buildInventoryItem(context, 'Pending'),
+        _buildInventoryItem(context, 'Pending'),
       ],
     );
   }
-  Widget _buildApprovedTab(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(10),
+
+
+  Widget _buildApprovedContent(BuildContext context) {
+    return Column(
       children: [
         Container(
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
           ),
-            child: const HorizontalCalendar()) ,
+          child: const HorizontalCalendar(),
+        ),
         sizedBoxHT10,
         Row(
           children: [
@@ -251,57 +254,49 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
           ],
         ),
         sizedBoxHT10,
-        _buildInventoryItem(context,'Approved'),
-        _buildInventoryItem(context,'Approved'),
-        _buildInventoryItem(context,'Approved'),
-        sizedBoxHT45,
+        _buildInventoryItem(context, 'Approved'),
+        _buildInventoryItem(context, 'Approved'),
+        _buildInventoryItem(context, 'Approved'),
+        // sizedBoxHT45,
       ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TabBar(
-            tabAlignment: TabAlignment.start,
-            controller: _tabController,
-            isScrollable: true,
-            tabs: const [
-              Tab(text: 'Pending'),
-              Tab(text: 'Approved'),
-            ],
-            dividerColor: Colors.transparent,
-            indicatorColor: Colors.blue,
-            labelColor: black1111,
-            labelStyle: TextStyle(
-              fontSize: _tabController.index == 0 ? font22 : font14,
-              fontWeight: FontWeight.w500,
-            ),
-            unselectedLabelStyle: TextStyle(
-              fontSize: font14,
-            ),
-            unselectedLabelColor: Colors.black,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TabBar(
+          tabAlignment: TabAlignment.start,
+          controller: _tabController,
+          isScrollable: true,
+          tabs: const [
+            Tab(text: 'Pending'),
+            Tab(text: 'Approved'),
+          ],
+          dividerColor: Colors.transparent,
+          indicatorColor: Colors.blue,
+          labelColor: black1111,
+          labelStyle: TextStyle(
+            fontSize: _tabController.index == 0 ? font22 : font14,
+            fontWeight: FontWeight.w500,
           ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabController,
-              children: [
-                _buildPendingTab(context),
-                _buildApprovedTab(context),
-              ],
-            ),
+          unselectedLabelStyle: TextStyle(
+            fontSize: font14,
           ),
-        ],
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: PrimaryButton_Widget(text: "Transfer", onPressed: () {}),
+          unselectedLabelColor: Colors.black,
+        ),
+        Padding(
+          padding: const EdgeInsets.all(10),
+          child: _tabController.index == 0
+              ? _buildPendingContent(context)
+              : _buildApprovedContent(context),
+        ),
+      ],
     );
   }
-
 }
 
 

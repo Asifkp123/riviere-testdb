@@ -4,85 +4,127 @@ import 'package:riviere/Constants/fontSize.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/buttonWidgets/basicButton_Widget.dart';
 
-class CustomStoreOperatorTabBar extends StatefulWidget {
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+
+class CustomStoreOperatorTabBar extends StatelessWidget {
   final Function(String) onCategorySelected;
 
   const CustomStoreOperatorTabBar({super.key, required this.onCategorySelected});
 
   @override
-  // ignore: library_private_types_in_public_api
-  _CustomStoreOperatorTabBarState createState() => _CustomStoreOperatorTabBarState();
-}
-
-class _CustomStoreOperatorTabBarState extends State<CustomStoreOperatorTabBar> {
-  String selectedCategory = "Inventory In";
-
-  void selectCategory(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-    widget.onCategorySelected(category);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      height: 55,
-      decoration: BoxDecoration(
-        border: Border.all(color: whiteE6E6),
-        borderRadius: BorderRadius.circular(10.91),
-        color: whiteFFFF,
-      ),
-      width: double.infinity,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Expanded(
-            child: BasicButton_Widget(
-              text: "Inventory In",
-              text1: '',
-              fontSize: font12,
-              fontweight: FontWeight.w400,
-              onPressed: () => selectCategory("Inventory In"),
-              backgroundColor: selectedCategory == "Inventory In"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Inventory In" ? Colors.white : Colors.black,
-            ),
+    return Consumer<MainProvider>(
+      builder: (context, provider, child) {
+        String selectedCategory = provider.selectedCategory;
+
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(10.91),
+            color: Colors.white,
           ),
-          sizedBoxWT10,
-          Expanded(
-            child: BasicButton_Widget(
-              text: "Inventory Out",
-              text1: '',
-              fontweight: FontWeight.w400,
-              fontSize: font12,
-              onPressed: () => selectCategory("Inventory Out"),
-              backgroundColor: selectedCategory == "Inventory Out"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Inventory Out" ? Colors.white : Colors.black,
-            ),
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    onCategorySelected("Inventory In");
+                    provider.setCategory("Inventory In");
+                    provider.setPageIndex(0);
+                    // Navigator.pushNamed(context, '/inventoryIn');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: selectedCategory == "Inventory In"
+                          ? blue3F9D
+                          : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      "Inventory In",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: selectedCategory == "Inventory In"
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    onCategorySelected("Inventory Out");
+                    provider.setCategory("Inventory Out");
+                    provider.setPageIndex(1);
+                    // Navigator.pushNamed(context, '/inventoryOut');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: selectedCategory == "Inventory Out"
+                          ? blue3F9D
+                          : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      "Inventory Out",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: selectedCategory == "Inventory Out"
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(width: 10),
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    onCategorySelected("Warehouse");
+                    provider.setCategory("Warehouse");
+                    provider.setPageIndex(2);
+                    // Navigator.pushNamed(context, '/warehouse');
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: selectedCategory == "Warehouse"
+                          ? blue3F9D
+                          : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Text(
+                      "Warehouse",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: selectedCategory == "Warehouse"
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          sizedBoxWT10,
-          Expanded(
-            child: BasicButton_Widget(
-              text: "Warehouse",
-              text1: '',
-              fontweight: FontWeight.w400,
-              fontSize: font12,
-              onPressed: () => selectCategory("Warehouse"),
-              backgroundColor: selectedCategory == "Warehouse"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Warehouse" ? Colors.white : Colors.black,
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
+
+
