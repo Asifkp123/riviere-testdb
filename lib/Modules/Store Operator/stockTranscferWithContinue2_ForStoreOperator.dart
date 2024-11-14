@@ -23,7 +23,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Stock Transfer',height: height/12.7,),
+      // appBar:Appbar_Widget(title: 'Stock Transfer',height: height/12.7,),
       appBar: Appbar_Widget(
         title: 'Stock Transfer',
         onBackPressed: () {

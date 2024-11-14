@@ -11,6 +11,8 @@ import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/n
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationTabBar.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
 
@@ -31,21 +33,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor: whiteFFFF,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.pop(context);
-          },
-          icon: const Icon(Icons.keyboard_arrow_left, color: Colors.black),
-        ),
-        title: const Text(
-          "Notification",
-          style: TextStyle(
-              color: Colors.black, fontSize: 15, fontWeight: FontWeight.w600),
-        ),
-        centerTitle: true,
-      ),
+        appBar: const Appbar_Widget(title: "Notification", height: 66,),
       body: Padding(
         padding: const EdgeInsets.all(15.0),
         child: SingleChildScrollView(

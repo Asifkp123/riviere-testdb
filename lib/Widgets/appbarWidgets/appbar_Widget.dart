@@ -15,7 +15,8 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   required this.title,
     this.showBackButton = true,
     required this.height, this.onBackPressed,
-  });
+  }
+  );
 
   @override
   Widget build(BuildContext context) {

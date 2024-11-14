@@ -30,8 +30,6 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar:
@@ -43,8 +41,6 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
               MaterialPageRoute(builder: (context) =>EnquiryButtonTabScreen()));
         },
         height: height/12.7,),
-
-
       body:
       SingleChildScrollView(
         child: Padding(
@@ -209,24 +205,20 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-
                         SizedBox(
                           width: width/3.7,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Icon(CupertinoIcons.tag,
+                              const Icon(CupertinoIcons.tag,
                                 size: 24,
                                 color: black0000,),
-
                               Text_Widget(text: 'Facility',
                                 fontSize: font16,
                                 fontweight: wt600,),
-
                             ],
                           ),
                         ),
-
                         SizedBox(
                           width: width/3.4,
                           child:

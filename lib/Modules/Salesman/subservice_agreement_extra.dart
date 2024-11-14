@@ -33,70 +33,11 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
     "Bottle Rak",
     "Cup Holder"
   ];
-  int depositQuantity = 0;
-  int facilityQuantity = 0;
   int saleCount = 0;
   int paidBottlesFOC = 0;
   bool isExpanded = false;
   bool isclicked= false;
   int visibleContainerCount = 0;
-
-
-  void incrementPaidBottlesFOC() {
-    setState(() {
-      paidBottlesFOC++;
-    });
-  }
-
-  void decrementPaidBottlesFOC() {
-    if (paidBottlesFOC > 0) {
-      setState(() {
-        paidBottlesFOC--;
-      });
-    }
-  }
-
-  void incrementDeposit() {
-    setState(() {
-      depositQuantity++;
-    });
-  }
-
-  void decrementDeposit() {
-    if (depositQuantity > 0) {
-      setState(() {
-        depositQuantity--;
-      });
-    }
-  }
-
-  void incrementFacility() {
-    setState(() {
-      facilityQuantity++;
-    });
-  }
-
-  void decrementFacility() {
-    if (facilityQuantity > 0) {
-      setState(() {
-        facilityQuantity--;
-      });
-    }
-  }
-
-  void incrementSale() {
-    setState(() {
-      saleCount++;
-    });
-  }
-
-  void decrementSale() {
-    if (saleCount > 0) {
-      setState(() {
-        saleCount--;
-      });
-    }
-  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery
@@ -152,7 +93,6 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                             ],
                           ),
                         ),
-
                       ],
                     ),
                     Row(
@@ -227,34 +167,46 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: decrementDeposit,
-                            child:  CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.minus,
-                                color: blue3F9D,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              return InkWell(
+                                onTap:value. decrementDeposit,
+                                child:  CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.minus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
-                          Text_Widget(
-                            text: '$depositQuantity',
-                            fontSize: font22,
-                            fontweight: wt500,
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              return Text_Widget(
+                                text: value.depositQuantity.toString(),
+                                fontSize: font22,
+                                fontweight: wt500,
+                              );
+                            }
                           ),
-                          InkWell(
-                            onTap: incrementDeposit,
-                            child: const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.plus,
-                                color: blue3F9D,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              return InkWell(
+                                onTap: value.incrementDeposit,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.plus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -288,34 +240,47 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          InkWell(
-                            onTap: decrementFacility,
-                            child: const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.minus,
-                                color: blue3F9D,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              print("dj soubin sahir"+ value.facilityQuantity.toString());
+                              return InkWell(
+                                onTap: value.decrementFacility,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.minus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
-                          Text_Widget(
-                            text: '$facilityQuantity',
-                            fontSize: font22,
-                            fontweight: wt500,
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              return Text_Widget(
+                                text: value.facilityQuantity.toString(),
+                                fontSize: font22,
+                                fontweight: wt500,
+                              );
+                            }
                           ),
-                          InkWell(
-                            onTap: incrementFacility,
-                            child: const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.plus,
-                                color: blue3F9D,
-                                size: 18,
-                              ),
-                            ),
+                          Consumer<MainProvider>(
+                            builder: (context,value,child) {
+                              return InkWell(
+                                onTap:value. incrementFacility,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.plus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
+                                ),
+                              );
+                            }
                           ),
                         ],
                       ),
@@ -433,34 +398,46 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            InkWell(
-                              onTap: decrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return InkWell(
+                                  onTap:value. decrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
-                            Text_Widget(
-                              text: '$saleCount',
-                              fontSize: font22,
-                              fontweight: wt500,
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return Text_Widget(
+                                  text:value.saleCount.toString(),
+                                  fontSize: font22,
+                                  fontweight: wt500,
+                                );
+                              }
                             ),
-                            InkWell(
-                              onTap: incrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return InkWell(
+                                  onTap:value. incrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                           ],
                         ),
@@ -612,34 +589,42 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            InkWell(
-                              onTap: decrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return InkWell(
+                                  onTap: value.decrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.minus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                             Text_Widget(
                               text: '$saleCount',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
-                            InkWell(
-                              onTap: incrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return InkWell(
+                                  onTap: value.incrementSale,
+                                  child: const CircleAvatar(
+                                    radius: 15,
+                                    backgroundColor: blueF3FF,
+                                    child: Icon(
+                                      CupertinoIcons.plus,
+                                      color: blue3F9D,
+                                      size: 18,
+                                    ),
+                                  ),
+                                );
+                              }
                             ),
                           ],
                         ),
@@ -728,7 +713,6 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                               fontweight: wt500,
                               color: blue3F9D,
                             ),
-
                           ],
                         ),
                         Row(
@@ -791,34 +775,42 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              InkWell(
-                                onTap: decrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.minus,
-                                    color: blue3F9D,
-                                    size: 18,
-                                  ),
-                                ),
+                              Consumer<MainProvider>(
+                                builder: (context,value,child) {
+                                  return InkWell(
+                                    onTap:value. decrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  );
+                                }
                               ),
                               Text_Widget(
                                 text: '$saleCount',
                                 fontSize: font22,
                                 fontweight: wt500,
                               ),
-                              InkWell(
-                                onTap: incrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.plus,
-                                    color: blue3F9D,
-                                    size: 18,
-                                  ),
-                                ),
+                              Consumer<MainProvider>(
+                                builder: (context,value,child) {
+                                  return InkWell(
+                                    onTap:value. incrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.plus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  );
+                                }
                               ),
                             ],
                           ),
@@ -970,34 +962,42 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              InkWell(
-                                onTap: decrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.minus,
-                                    color: blue3F9D,
-                                    size: 18,
-                                  ),
-                                ),
+                              Consumer<MainProvider>(
+                                builder: (context,value,child) {
+                                  return InkWell(
+                                    onTap: value.decrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  );
+                                }
                               ),
                               Text_Widget(
                                 text: '$saleCount',
                                 fontSize: font22,
                                 fontweight: wt500,
                               ),
-                              InkWell(
-                                onTap: incrementSale,
-                                child: const CircleAvatar(
-                                  radius: 15,
-                                  backgroundColor: blueF3FF,
-                                  child: Icon(
-                                    CupertinoIcons.plus,
-                                    color: blue3F9D,
-                                    size: 18,
-                                  ),
-                                ),
+                              Consumer<MainProvider>(
+                                builder: (context,value,child) {
+                                  return InkWell(
+                                    onTap: value.incrementSale,
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.plus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  );
+                                }
                               ),
                             ],
                           ),

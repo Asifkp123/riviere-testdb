@@ -21,7 +21,6 @@ class NavBarScreen extends StatefulWidget {
 class _NavBarScreenState extends State<NavBarScreen> {
   int _selectedIndex = 0;
 
-  // List of pages to display
   final List<Widget> _pages = [
     HomeScreen(),
     const SalesReportScreen(),

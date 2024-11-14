@@ -17,7 +17,6 @@ class SubserviceagreementReturn extends StatefulWidget {
   @override
   State<SubserviceagreementReturn> createState() => _SubserviceagreementReturnState();
 }
-
 class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
   int saleCount=0;
   int depositQuantity = 0;

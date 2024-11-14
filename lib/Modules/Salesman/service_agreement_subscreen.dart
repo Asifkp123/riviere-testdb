@@ -19,12 +19,14 @@ class ServiceAgreementSubscreen extends StatefulWidget {
 }
 
 class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
+
   String selectedCategory = "Extra";
 
   void onCategorySelected(String category) {
     setState(() {
       selectedCategory = category;
-    });
+    }
+    );
   }
 
   @override

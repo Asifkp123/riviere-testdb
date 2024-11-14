@@ -178,7 +178,6 @@ class _AddcorparateenquirydetailscreenState
         const SizedBox(
           height: 10,
         ),
-
         Align(
           alignment: const Alignment(-0.88, 0),
           child: Text(
@@ -210,7 +209,6 @@ class _AddcorparateenquirydetailscreenState
             return null;
           },
         ),
-
         TextFormField_Widget(
           title: "Main Road",
           validator: (value) {

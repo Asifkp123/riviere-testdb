@@ -17,7 +17,8 @@ class _NotificationTabBarState extends State<NotificationTabBar> {
   void selectCategory(String category) {
     setState(() {
       selectedCategory = category;
-    });
+    }
+    );
     widget.onCategorySelected(category);
   }
 

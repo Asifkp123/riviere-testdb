@@ -18,7 +18,6 @@ class MainProvider with ChangeNotifier {
   String whatsappNumber = '';
   bool isSameAsMobile = false;
 
-  // Update the mobile number and sync if needed
   void updateMobileNumber(String number) {
     mobileNumber = number;
     if (isSameAsMobile) {
@@ -27,7 +26,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // Toggle the sync and update WhatsApp number if needed
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
@@ -41,7 +39,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String _selectedValue = '';
   String get selectedValue => _selectedValue;
 
@@ -50,6 +47,58 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  int depositQuantity = 0;
+  int facilityQuantity = 0;
+  int saleCount = 0;
+  int paidBottlesFOC = 0;
+  bool isclicked= false;
+  int visibleContainerCount = 0;
 
+  void incrementPaidBottlesFOC() {
+      paidBottlesFOC++;
+      notifyListeners();
+  }
+  void decrementPaidBottlesFOC() {
+    if (paidBottlesFOC > 0) {
+        paidBottlesFOC--;
+        notifyListeners();
+    }
+  }
+  void incrementDeposit() {
+      depositQuantity++;
+      notifyListeners();
+  }
+
+  void decrementDeposit() {
+    if (depositQuantity > 0) {
+        depositQuantity--;
+        notifyListeners();
+    }
+  }
+
+  void incrementFacility() {
+      facilityQuantity++;
+      notifyListeners();
+
+  }
+
+  void decrementFacility() {
+    if (facilityQuantity > 0) {
+        facilityQuantity--;
+        notifyListeners();
+    }
+  }
+
+  void incrementSale() {
+      saleCount++;
+      notifyListeners();
+  }
+
+  void decrementSale() {
+    if (saleCount > 0) {
+        saleCount--;
+        notifyListeners();
+    }
+  }
 
 }
