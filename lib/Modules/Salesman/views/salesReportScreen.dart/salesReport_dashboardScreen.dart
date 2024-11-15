@@ -230,9 +230,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
         SizedBox(
           width: width/1.11,
           child: Row(
-            // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-
               Expanded(
                 child: Container(
                   margin: const EdgeInsets.only(right: 10),
