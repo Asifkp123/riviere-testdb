@@ -92,6 +92,13 @@ class MainProvider with ChangeNotifier {
     _toDate = null;
     notifyListeners();
   }
+  bool IsExpanded = false;
+
+  void salesexpanding (){
+    IsExpanded = !IsExpanded;
+      notifyListeners();
+  }
+
 
   /// filter chip for store manager
   String _selectedFilter = 'All';

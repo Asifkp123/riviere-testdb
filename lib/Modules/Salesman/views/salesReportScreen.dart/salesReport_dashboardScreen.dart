@@ -81,46 +81,44 @@ class salesReport_dashboardScreen extends StatelessWidget {
             ),
           ],
         ),
-
         const SizedBox(height: 20,),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Container(
-              height:height/28.1,
-              width: width/2.29,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:greenF1E9,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                height:height/28.1,
+                width: width/2.29,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color:greenF1E9,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text_Widget(text: 'Store Status : ', fontSize: font13),
+                    Text_Widget(text: 'Pending', fontSize: font13,fontweight: wt600,),
+                  ],
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Store Status : ', fontSize: font14),
-                  Text_Widget(text: 'Pending', fontSize: font14,fontweight: wt600,),
-                ],
-              ),
-            ),
-
-            Container(
-              height:height/28.1,
-              width: width/2.1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Account Status : ', fontSize: font14),
-                  Text_Widget(text: 'Closed', fontSize: font14,fontweight: wt600,color: greenB315,),
-
-                ],
-              ),),
-          ],
+              Container(
+                height:height/28.1,
+                width: width/2.1,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color:greenF1E9,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text_Widget(text: 'Account Status : ', fontSize: font13),
+                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
+                  ],
+                ),),
+            ],
+          ),
         ),
-
         Container(
           height:height/8.3,
           width: width/1.1,
@@ -153,7 +151,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
             ],
           ),
         ),
-
         InkWell(
           onTap: (){
             Navigator.push(
@@ -180,7 +177,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
               countData: '30',
               textColor: blueAFC2),
         ),
-
         InkWell(
           onTap:(){
             Navigator.push(
@@ -217,6 +213,18 @@ class salesReport_dashboardScreen extends StatelessWidget {
               paymentData: '170 AED',
               countData: '20',
               textColor: violet2E9E),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>CorporateCustomersScreenSM()),);},
+          child: const Container_Widget(
+              backgroundColor:greenf8c9,
+              title: 'Service Charge',
+              paymentData: '170 AED',
+              countData: '20',
+              textColor: greenC500),
         ),
         const SizedBox(height: 16,),
         SizedBox(

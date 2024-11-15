@@ -115,7 +115,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
+          currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
@@ -125,7 +125,6 @@ class _NavBarScreenState extends State<NavBarScreen> {
 
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Container(

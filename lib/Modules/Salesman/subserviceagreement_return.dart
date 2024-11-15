@@ -24,7 +24,8 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
   void incrementDeposit() {
     setState(() {
       depositQuantity++;
-    });
+    }
+    );
   }
 
   void decrementDeposit() {
@@ -82,7 +83,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          padding: const EdgeInsets.symmetric(horizontal:4),
                           decoration: BoxDecoration(
                             color: blueF3FF,
                             borderRadius: BorderRadius.circular(16),

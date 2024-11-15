@@ -95,7 +95,7 @@ void showAddOtherProductDialog(BuildContext context) {
                     ),
                   ),
                   ListView.builder(
-                      itemCount: 4,
+                      itemCount: 2,
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
                         return Container(
@@ -112,7 +112,6 @@ void showAddOtherProductDialog(BuildContext context) {
                             Row(
 
                               children: [
-
                                 Container(
                                   height:height/19,
                                   width: width/8,
@@ -132,7 +131,7 @@ void showAddOtherProductDialog(BuildContext context) {
 
                                 ),
 
-                                Text_Widget(text: 'Riviere Cup 200 ml',
+                                Text_Widget(text: ' 200 ml',
                                   fontSize: font12,),
                                 Spacer(),
                                 Text_Widget(text: '0000 AED',

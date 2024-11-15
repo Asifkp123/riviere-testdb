@@ -36,6 +36,7 @@ import 'Modules/Salesman/service_screen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/activityScreen_ForSalesman.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
+import 'Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 import 'Modules/Store Manager/views/Store Operators/views/storeOperatorDetail_storeManager/storeOperatorDetail_storeManager.dart';
@@ -90,7 +91,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home: ServiceScreen()
-        home:  salesDetailsScreenForDrivers(),
+        home:  NavBarScreen(),
         // home: SalesDetailsScreen_salesman(),
       ),
     );

@@ -22,29 +22,26 @@ import '../../../../../Dialogs/showAddOtherProductsDialog.dart';
 
 class salesDetailsScreenForDrivers extends StatelessWidget {
   const salesDetailsScreenForDrivers({super.key});
-
-
-
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar:
       Appbar_Widget(
         title: 'Sales Details',
+        fontSize: font16,
+        fontWeight: wt600,
         onBackPressed: (){
           Navigator.push(
               context,
               MaterialPageRoute(builder: (context) =>EnquiryButtonTabScreen()));
         },
-        height: height/12.7,),
-      body:
-      SingleChildScrollView(
+        ),
+      body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 12),
           child: Column(
             children: [
               // Consumer<MainProvider>(
@@ -146,10 +143,8 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
               //     );
               //   }
               // ),
-
               SalesDetailsContainer_Widget(),
-
-
+              sizedBoxHT10,
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
                 decoration:
@@ -165,7 +160,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       children: [
-                        Text_Widget(text: 'Five Gallon Bottle  ',
+                        Text_Widget(text: 'Five Gallon Bottle ',
                           fontSize: font16,
                           fontweight: wt500,
                           color: blue3F9D,)
@@ -191,13 +186,12 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                             ],
                           ),
                         ),
-
-                        SizedBox(
-                          width: width/3.4,
-                          child:
-                          Text_Widget(text: '4',
-                            fontSize: font22,
-                            fontweight: wt500,),
+                        Row(
+                          children: [
+                            Text_Widget(text: '4',
+                              fontSize: font22,
+                              fontweight: wt500,),
+                          ],
                         ),
                       ],
                     ),
@@ -272,39 +266,36 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  PrimaryButton_Widget(text: 'Add other product  +',
+                  PrimaryButton_Widget(text: 'Add other product +',
                       backgroundColor: blueF3FF,
                       textColor: blue3F9D,
-                      width: width/2.25,
+                      width: width/2.15,
                       fontweight: wt400,
-                      fontSize: font12,
+                      fontSize: font11,
                       onPressed: (){
                         showAddOtherProductDialog(context);
-
-
                       }),
-
                   PrimaryButtonWithIcon_Widget(
                       text: 'Service Agreements',
                       image: 'assets/icons/serviceAgreement_Icon.png',
                       backgroundColor: blue8ED0,
-                      fontSize: font12,
+                      fontSize: font11,
                       fontweight: wt400,
-                      width: width/2.25,
-                      onPressed: (){}),
+                      width: width/2.15,
+                      onPressed: (){}
+                  ),
 
                 ],
               ),
-
               CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
+                padding: EdgeInsets.symmetric(horizontal: 13,vertical: 13),
                 decoration:
                 BoxDecoration(
                   color: whiteFFFF,
                   borderRadius:
-                  BorderRadius.circular(24),
+                  BorderRadius.circular(23),
                 ),
                 child:
                 Column(
@@ -312,7 +303,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
-                          text: 'Payment Type',
+                          text: 'Payment Type ',
                           fontSize: font16,
                           fontweight: wt500,
                           ),
@@ -331,7 +322,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                                     Row(
                                       children: <Widget>[
                                         Transform.scale(
-                                          scale:1.1,
+                                          scale:1.2,
                                           child: Radio<String>(
                                             value: 'Cash',
                                             activeColor: blue8ED0,
@@ -341,14 +332,12 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                                         ),
                                         Text_Widget(text: 'Cash', fontSize: font14,
                                           fontweight: wt600,color: grey5454,),
-
-
                                       ],
                                     ),
                                     Row(
                                       children: <Widget>[
                                         Transform.scale(
-                                          scale: 1.1,
+                                          scale: 1.2,
                                           child: Radio<String>(
                                             value: 'Credit',
                                             activeColor: blue8ED0,
@@ -358,8 +347,6 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                                         ),
                                         Text_Widget(text: 'Credit', fontSize: font14,
                                           fontweight: wt600,color: grey5454,),
-
-
                                       ],
                                     ),
                                   ],
@@ -369,13 +356,11 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                               SizedBox(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
-
                                   children: [
                                     Row(
-
                                       children: <Widget>[
                                         Transform.scale(
-                                          scale: 1.1,
+                                          scale: 1.2,
                                           child: Radio<String>(
                                             value: 'Card',
                                             activeColor: blue8ED0,
@@ -385,14 +370,12 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                                         ),
                                         Text_Widget(text: 'Card', fontSize: font14,
                                           fontweight: wt600,color: grey5454,),
-
-
                                       ],
                                     ),
                                     Row(
                                       children: <Widget>[
                                         Transform.scale(
-                                          scale:1.1,
+                                          scale:1.2,
                                           child: Radio<String>(
                                             value: 'Coupon',
                                             activeColor: blue8ED0,
@@ -416,7 +399,6 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                   ],
                 ),
               ),
-
               Container(
                 margin:EdgeInsets.only(top: 16),
                 padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
@@ -529,7 +511,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
               ),
               sizedBoxHT20,
               PrimaryButtonWithIcon_Widget(
-                  text: 'Scan Barcode and Redeem',
+                  text: 'Scan Barcode and Redeem ',
                   image: 'assets/icons/barcodeAndRedeem_Icon.png',
                   iconColor: blue3F9D,
                   textColor: blue3F9D,
@@ -543,26 +525,21 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SecondaryButton_Widget(
-                    width: width/2.2,
-                      text: 'Cancel',
-                      onPressed: (){}),
-                  PrimaryButton_Widget(text: 'Submit',
-                      width: width/2.2,
-                      onPressed: (){}),
+                    width: width/2.3,
+                      text: 'Cancel ',
+                      onPressed: (){}
+                  ),
+                  PrimaryButton_Widget(text: 'Submit ',
+                      width: width/2.3,
+                      onPressed: (){}
+                  ),
                 ],
               ),
-
               sizedBoxHT45,
-
-
             ],
           ),
         ),
-      )
-
-
-      ,
-
+      ),
     );
   }
 }

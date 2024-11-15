@@ -53,7 +53,6 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
           decoration: BoxDecoration(
             color: backgroundColor??blue3F9D,
              borderRadius: BorderRadius.circular(radius??49)
-
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -67,7 +66,7 @@ class PrimaryButtonWithIcon_Widget extends StatelessWidget {
               ),
              sizedBoxWT5,
 
-             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 16,),
+             ImageIcon(AssetImage(image??'assets/icons/reverceArrow.png'),color: iconColor??whiteFFFF,size: 15,),
 
             ],
           ),
