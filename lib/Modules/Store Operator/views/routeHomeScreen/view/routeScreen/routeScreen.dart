@@ -11,9 +11,14 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/AccessoriesWidget.dart';
 import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
+import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
+import '../../../../Route_ForStoreOperator.dart';
 import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
+import '../../routeHomeScreen_storeOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
   const RouteScreen_StoreOperator({super.key});
@@ -57,11 +62,12 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                   fontweight: wt600,
                 ),
               ),
+              sizedBoxHT10,
               Bottlestatus_Widget(
-                  title: '5 Gallon Bottles - 50',
-                  filledCount: '30',
-                  emptyCount: '20',
-                  damagedCount: '0'),
+                  title: '5 Gallon Bottles - 100',
+                  filledCount: '60',
+                  emptyCount: '27',
+                  damagedCount: '13'),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text_Widget(
@@ -70,156 +76,51 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                   fontweight: wt600,
                 ),
               ),
-              ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/bottle_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Riviere Cup 200 ml',
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            Text_Widget(
-                              text: '20',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            )
-                          ],
-                        ));
-                  }),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Text_Widget(
-                  text: 'Accessories',
-                  fontSize: font14,
-                  fontweight: wt600,
-                ),
+              PetBottlesWidget(),
+              Text_Widget(
+                text: 'Accessories',
+                fontSize: font14,
+                fontweight: wt600,
               ),
-              ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Dispenser',
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            Text_Widget(
-                              text: '2',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            )
-                          ],
-                        ));
-                  }),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  children: [
-                    Image(
-                      image: AssetImage('assets/icons/shortege_Icon.png'),
-                      width: 20,
-                    ),
-                    sizedBoxWT5,
-                    Text_Widget(
-                      text: 'Shortage',
-                      fontSize: font14,
-                      fontweight: wt600,
-                    ),
-                  ],
-                ),
+              sizedBoxHT16,
+              AccessoriesWidget(),
+              Row(
+                children: [
+                  Image(
+                    image: AssetImage('assets/icons/shortege_Icon.png'),
+                    width: 20,
+                  ),
+                  sizedBoxWT5,
+                  Text_Widget(
+                    text: 'Shortage',
+                    fontSize: font14,
+                    fontweight: wt600,
+                  ),
+                ],
               ),
               Container(
                 width: width,
-                padding: const EdgeInsets.all(10),
+                height: height/13.5,
+                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
                   color: redFD0CA,
                 ),
                 child: Wrap(
-                  spacing: 6.9, // Horizontal spacing between containers
+                  spacing: 6.5, // Horizontal spacing between containers
                   children: items.map((item) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text_Widget(
-                          fontSize: font14,
-                          text: '${item["label"]}  ${item["count"]}',
-                          fontweight: wt500,
-                        ),
+                    return Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text_Widget(
+                        fontSize: font14,
+                        text: '${item["label"]}  ${item["count"]}',
+                        fontweight: wt500,
                       ),
                     );
                   }).toList(),
@@ -231,7 +132,49 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                     text: 'Daily Closing',
                     width: width / 1.1,
                     height: height / 16,
-                    onPressed: () {}),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return AlertDialog(
+                             backgroundColor: whiteFFFF,
+                            title: Text_Widget(text: 'Stock Transfer', fontSize: font16,fontweight: wt500,),
+                            content: Text_Widget(text: 'Do you Want to Transfer Stock Now?', fontSize: font12,fontweight: wt400),
+                            actions: [
+                              InkWell(
+                                onTap: () {
+                                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
+                                },
+                                child: Container(
+                                  height: height/23,
+                                  width: width/5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: greyF4F4,
+                                  ),
+                                  child: Center(child: Text_Widget(text: "Cancel", fontSize: font14,fontweight: wt600,color: black1111,)),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>Route_ForStoreOperator()));
+                                },
+                                child: Container(
+                                  height: height/23,
+                                  width: width/5,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(8),
+                                    color: blue3F9D,
+                                  ),
+                                  child: Center(child: Text_Widget(text: "Transfer", fontSize: font14,fontweight: wt600,color: whiteFFFF,)),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
+                      );
+                    }
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),

@@ -39,7 +39,7 @@ class PetBottlesWidget extends StatelessWidget {
       itemBuilder: (BuildContext context, int index) {
         return Container(
           padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+          margin: EdgeInsets.symmetric(horizontal: 3, vertical: 5),
           width: width / 1.1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(15),

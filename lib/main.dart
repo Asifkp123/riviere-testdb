@@ -56,6 +56,9 @@ import 'Modules/Store Operator/Route_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTransfer1_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -98,7 +101,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: SplashScreen(),
+        home:  NavBarStoreManager(),
       ),
     );
   }

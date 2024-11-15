@@ -1,5 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferPending.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
@@ -23,7 +26,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Stock Transfer',
           onBackPressed: () {
-            Navigator.pop(context);
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
           },
           height: height / 12.7,
         ),

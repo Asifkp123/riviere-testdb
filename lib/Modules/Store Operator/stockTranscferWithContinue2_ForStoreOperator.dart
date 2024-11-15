@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer1_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -48,34 +49,26 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
       appBar: Appbar_Widget(
         title: 'Stock Transfer',
         onBackPressed: () {
-          Navigator.pop(context);
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
         },
         height: height / 12.7,
       ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-
-
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 25,bottom: 3,top: 10),
-                  child: Text_Widget(text: 'Route', fontSize: font12,fontweight: wt400,color: grey5454,),
+            Padding(
+              padding: const EdgeInsets.only(left: 8, top: 10, right: 260),
+              child: Container(
+                // height: height/24,
+                // width: width/4.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  color: whiteFFFF,
                 ),
-              ],
-            ),
-            Container(
-              margin: EdgeInsets.only(left: 15,right: 15,),
-              height: height/20,
-              width: width/1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15)),
-                color: whiteFFFF,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 20,right: 10,top: 10,bottom: 10),
-                child: Text_Widget(text: 'Route-105', fontSize: font14,fontweight: wt400,color: black1111,),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10,right: 10,top: 10,bottom: 10),
+                  child: Text_Widget(text: 'Route-105', fontSize: font16,fontweight: wt600,color: black1111,),
+                ),
               ),
             ),
             sizedBoxHT15,
@@ -98,18 +91,29 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
             ),
             sizedBoxHT10,
             Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
+              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
-                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,)
-                ],
-              ),
-            ),
+                  InkWell(
+                    onTap: _toggleDropdown,
+                    child: Icon(
+                      _isDropdownVisible
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
 
-            // if(_isDropdownVisible)
-            //   petbottlesDropdownContainer(imageicon_1: 'package-sent.png', data1: '2',),
+                  ),
+
+                ],
+
+              ),
+
+            ),
+            if(_isDropdownVisible)
+              petbottlesDropdownContainer(imageBox: 'package-sent.png', backgroundColor: greenFFBA, icon: Icons.arrow_upward,),
 
             sizedBoxHT15,
             Row(
@@ -135,35 +139,29 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text_Widget(
-                    text: "Pet Bottles",
-                    fontSize: font16,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  Icon(
-                    Icons.arrow_drop_down_circle_outlined,
-                    color: black1111,
-                    weight: 2,
+                  Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
+                  InkWell(
+                    onTap: _toggleDropdown1,
+                    child: Icon(
+                      _isDropdownVisible2
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
+
                   ),
                 ],
-            ),
+              ),
             ),
             if(_isDropdownVisible2)
-              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-received.png',),
+              petbottlesDropdownContainer(imageBox: 'package-received.png', backgroundColor: redD0CA, icon: Icons.arrow_downward,),
+
             sizedBoxHT25,
-            PrimaryButton_Widget(
-              text: 'Continue',
+            PrimaryButton_Widget(text: 'Continue',
               onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => stockTransfer3_ForStoreOperator(),
-                    ));
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreOperator()));
               },
-              height: height / 18,
-              width: 365,
-            ),
+              height: height/18,width: 365,),
             sizedBoxWT40,
           ],
         ),

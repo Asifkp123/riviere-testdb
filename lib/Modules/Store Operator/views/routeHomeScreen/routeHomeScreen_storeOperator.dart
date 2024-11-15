@@ -21,7 +21,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
       //   height: height / 13,
       // ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
