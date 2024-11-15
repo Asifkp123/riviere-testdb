@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
@@ -16,6 +17,7 @@ import '../../Constants/myColors.dart';
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
   TextEditingController otpController = TextEditingController();
+  
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
@@ -42,7 +44,8 @@ class OtpVerificationScreen extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(backgroundColor: whiteFFFF,
+    return Scaffold(
+      backgroundColor: whiteFFFF,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
@@ -102,9 +105,9 @@ class OtpVerificationScreen extends StatelessWidget {
                   decoration: const BoxDecoration(
                 color: whiteFFFF,
               )),
-              validator: (s) {
-                return s == '111111' ? null : 'Pin is incorrect';
-              },
+              // validator: (s) {
+              //   return s == '111111' ? null : 'Pin is incorrect';
+              // },
               pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
               showCursor: true,
             ),
@@ -124,8 +127,6 @@ class OtpVerificationScreen extends StatelessWidget {
                         decorationStyle: TextDecorationStyle.solid, // optional
                       ),
                     ))),
-            const Spacer(),
-            sizedBoxHT45,
           ],
         ),
       ),
@@ -143,7 +144,7 @@ class OtpVerificationScreen extends StatelessWidget {
                       builder: (context) => otpController.text == "111111"
                           ? BottomNavigation()
                           : otpController.text == "222222"
-                              ? NavBar_storeOparator()
+                              ? NavBarScreen_Driver()
                               : OtpVerificationScreen()));
             }),
       ),
