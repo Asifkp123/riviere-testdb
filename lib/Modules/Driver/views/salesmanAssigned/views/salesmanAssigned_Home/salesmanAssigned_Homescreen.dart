@@ -1,4 +1,5 @@
-import 'package:flutter/cupertino.dart';
+// ignore: file_names
+
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -7,88 +8,10 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
-
-// class SalesmanAssignedHomeScreen extends StatefulWidget {
-//    const SalesmanAssignedHomeScreen({super.key});
-//
-//   @override
-//   State<SalesmanAssignedHomeScreen> createState() => _SalesmanAssignedHomeScreenState();
-// }
-//
-// class _SalesmanAssignedHomeScreenState extends State<SalesmanAssignedHomeScreen> {
-//   String selectedCategory = "Pending";
-//
-//   void onCategorySelected(String category) {
-//     setState(() {
-//       selectedCategory = category;
-//     });
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     var width = MediaQuery.of(context).size.width;
-//     return  Scaffold(
-//       backgroundColor: whiteF4F4,
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-//         child: Column(
-//           children: [
-//             sizedBoxHT10,
-//             CustomTabBar(
-//                 onCategorySelected: onCategorySelected),
-//             sizedBoxHT10,
-//             Row(
-//               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//               children: [
-//                 SearchBar_Widget(
-//                     label: 'Search',
-//                    length: width/1.5,
-//                 ),
-//                Container(
-//                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-//                  decoration: BoxDecoration(
-//                    borderRadius: BorderRadius.circular(14),
-//                    color: Colors.blue
-//                  ),
-//                  child: Row(
-//                    children: [
-//                      Image.asset("assets/icons/inventory_Icon.png",scale: 3,),
-//                      sizedBoxWT10,
-//                      Text_Widget(text: "Reports", fontSize: font14,fontweight: FontWeight.w500,color: whiteFFFF,)
-//
-//                    ],
-//                  ),
-//                )
-//               ],
-//             ),
-//             getContentForSelectedCategory(selectedCategory),
-//
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-//   Widget getContentForSelectedCategory(String category) {
-//     switch (category) {
-//       case "Pending":
-//         return const Text("pending content");
-//       case "Completed":
-//         return const Text("completed content");
-//       case "Cancelled":
-//         return const Text("cancelled content");
-//       default:
-//         return const Center(child: Text("No Orders Available"));
-//     }
-//   }
-// }
-
 import 'package:provider/provider.dart';
-
 import '../../../../../Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/floorListViewSection.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/modeSection.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
-import '../widgets/salesmanAssigned_OrderDetails.dart';
+import '../widgets/salesmanAssigned_Orderdetails.dart';
 
 
 class SalesmanAssignedHomeScreen extends StatelessWidget {
@@ -229,10 +152,10 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
         return ListView.builder(
           shrinkWrap: true,
           itemCount: 3,
-          physics: NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemBuilder:  (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
+          return const Padding(
+            padding: EdgeInsets.only(bottom: 10),
             child: SalesmanAssignedOrderDetails(isCancelled: false,),
           );
         },);

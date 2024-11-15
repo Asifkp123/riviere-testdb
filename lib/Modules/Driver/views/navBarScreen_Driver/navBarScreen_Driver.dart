@@ -11,7 +11,7 @@ import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatus
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_HomeScreen.dart';
+import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 
 class NavBarScreen_Driver extends StatefulWidget {
   const NavBarScreen_Driver({super.key});

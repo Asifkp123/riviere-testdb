@@ -1,13 +1,13 @@
+// ignore: file_names
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../roomClipper.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
+
 
 class SalesmanAssignedOrderDetails extends StatelessWidget {
   final bool isCancelled;
@@ -49,11 +49,11 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
           sizedBoxHT10,
          ListView.builder(
            shrinkWrap: true,
-           physics: NeverScrollableScrollPhysics(),
+           physics: const NeverScrollableScrollPhysics(),
            itemCount: 3,
            itemBuilder: (context, index) {
             return  Padding(
-              padding: EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 10),
               child: Container(
                 height: height / 3.6,
                 width: double.infinity,
@@ -80,7 +80,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.person,
                                 color: blue3F9D,
                                 size: 13,
@@ -105,7 +105,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                         Expanded(
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.corporate_fare_outlined,
                                 color: black0000,
                                 size: 24,
@@ -119,10 +119,10 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
-                              isCancelled ? SizedBox(): Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                              isCancelled ? const SizedBox(): Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                                 decoration: BoxDecoration(
-                                  color: Color(0x1AFF3B30),
+                                  color: const Color(0x1AFF3B30),
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text_Widget(
@@ -134,7 +134,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                             ],
                           ),
                         ),
-                        isCancelled ? SizedBox(): const Stack(
+                        isCancelled ? const SizedBox(): const Stack(
                           children: [
                             SizedBox(
                               width: 30,
@@ -190,7 +190,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 10,
                         ),
                         Expanded(
@@ -226,7 +226,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                Spacer(),
+                                const Spacer(),
                                 Column(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
@@ -297,7 +297,7 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
                           ),
                           child: Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 Icons.corporate_fare_outlined,
                                 color: black0000,
                                 size: 14,
