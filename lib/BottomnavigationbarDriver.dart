@@ -37,14 +37,14 @@ class _BottomNavigationDriverState extends State<BottomNavigationDriver> {
         height:95,
         decoration:  BoxDecoration(
           color: whiteFFFF,
-          boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: Offset(0,0.75),
-            ),
-          ],
+            boxShadow: [
+              BoxShadow(
+                color: black0000.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 10,
+                offset: Offset(0,0.75),
+              ),
+            ],
         ),
 
         child: BottomNavigationBar(

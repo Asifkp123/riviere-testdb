@@ -57,6 +57,7 @@ const greenB315=Color(0xff00B315);
 const greenFF95=Color(0xffACFF95);
 const green80FFBA=Color(0x80BAFFBA);
 const greenFFD9=Color(0xffD9FFD9);
+const greenFFDD=Color(0xffDDFFDD);
 const greenF0CC=Color(0xffDEF0CC);
 const greenFCE6=Color(0xffE9FCE6);
 const greenF1E9=Color(0xffE8F1E9);
@@ -76,6 +77,7 @@ const redF0000=Color(0xffC20000);
 //const redF0000=Color(0xffFF0000);
 const redF575A=Color(0xffFF575A);
 const redFCFCF=Color(0xffFFCFCF);
+const redE8E5=Color(0xffFFE8E5);
 const redFD0CA=Color(0x80FFD0CA);
 const redDE6E6=Color(0xffFDE6E6);
 const redD0CA=Color(0xffFFD0CA);
@@ -85,7 +87,9 @@ const orange9500=Color(0xffFF9500);
 const orangeE6D2=Color(0xffFEE6D2);
 const violetCCF0=Color(0xffE9CCF0);
 const violet2E9E=Color(0xff872E9E);
+const whitebar=Color(0xffF1F1F1);
 const violet3F9D=Color(0xff2C3F9D);
+const greenf8c9=Color(0xffCCF8C9);
 
 
 

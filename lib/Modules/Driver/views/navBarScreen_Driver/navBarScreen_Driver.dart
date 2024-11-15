@@ -6,10 +6,11 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.da
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/serviceAgrimentScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 
 class NavBarScreen_Driver extends StatefulWidget {
   const NavBarScreen_Driver({super.key});
@@ -29,11 +30,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
         child: Text('StockTransfer'),
       ),
     ),
-    Container(
-      child: Center(
-        child: Text('Salesman Assigned'),
-      ),
-    ),
+    SalesmanAssignedHomeScreen(),
     Container(
       child: Center(
         child: Text('Inventory'),

@@ -40,7 +40,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     title: 'Loaded',
                     filledCount: 10,
                     emptyCount: 20,
-                    backgroundColor: greenFFBA,
+                    backgroundColor: green80FFBA,
                     items: [
                       {'label': 'Cooler', 'count': '3'},
                       {'label': 'Dispenser', 'count': '4'},

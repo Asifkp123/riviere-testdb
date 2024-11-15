@@ -56,7 +56,7 @@ class StockTransferScreen extends StatelessWidget {
                 ),
                 child: const Row(
                   children: [
-                    
+
                   ],
                 ),
               ),

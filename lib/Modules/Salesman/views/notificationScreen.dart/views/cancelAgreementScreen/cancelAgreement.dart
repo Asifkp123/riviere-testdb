@@ -8,6 +8,9 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+
 class CancelAgreementScreen extends StatefulWidget {
   const CancelAgreementScreen({super.key});
 
@@ -16,10 +19,16 @@ class CancelAgreementScreen extends StatefulWidget {
 }
 
 class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
-  int saleCount = 0;
+  bool _isExpanded = false;
 
-  get depositQuantity => null;
-  void incrementSale() {
+  void _toggleContainerVisibility() {
+    setState(() {
+      _isExpanded = !_isExpanded;
+    }
+    );
+  }
+
+  int saleCount=0;  void incrementSale() {
     setState(() {
       saleCount++;
     });
@@ -29,249 +38,765 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
     if (saleCount > 0) {
       setState(() {
         saleCount--;
-      });
+      }
+      );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: Appbar_Widget(title: "Cancel Agreement", height: 66),
-      body: Padding(
-        padding: const EdgeInsets.all(14.55),
-        child: ListView(
-          children: [
-            Container(
-                padding: const EdgeInsets.symmetric(
-                  vertical: 23,
-                  horizontal: 12,
-                ),
+      appBar: const Appbar_Widget(title: "Cancel Agreement", height: 66),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
                 ),
                 child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            //  constraints: BoxConstraints(maxWidth: width/1.8,),
-                            decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(16),
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              decoration: BoxDecoration(
+                                color: blueF3FF,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.symmetric(vertical: 3),
+                                    child: Icon(
+                                      CupertinoIcons.person,
+                                      color: blue3F9D,
+                                      size: 12,
+                                    ),
+                                  ),
+                                  Padding(
+                                    padding:
+                                    const EdgeInsets.only(
+                                        top: 3, bottom: 3, left: 5),
+                                    child: Text_Widget(
+                                      text: 'Residence Customer',
+                                      fontSize: font10,
+                                      color: blue3F9D,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.symmetric(vertical: 3),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            Container(
+                              padding:  const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: greyF4F5,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text_Widget(
+                                text: 'Deposit 3',
+                                fontSize: font12,
+                                color: Colors.black,
+                              ),
+                            ),
+                            sizedBoxWT8,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: greyF4F5,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text_Widget(
+                                text: 'Facility 2',
+                                fontSize: font12,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: 'Cancel Agreement',
+                          fontSize: font15,
+                          fontweight: wt500,
+                          color: blue3F9D,
+                        )
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Deposit Amount',
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: Colors.black,
+                        ),
+                        Text_Widget(
+                          text: '60 AED',
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: Colors.black,
+
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    const Divider(
+                      color: grey9B9B,
+                      thickness: 1,
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Return Amount',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                            text: '60 AED',
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: blue3F9D
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10
+                  ],
+                ),
+              ),
+              sizedBoxHT10,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  children: [
+                    sizedBoxHT10,
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Water Dispenser',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                        Row(
+                          children:[
+                            Container(
+                              padding:  const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: greyF4F5,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text_Widget(
+                                text: 'Deposit 0',
+                                fontSize: font12,
+                                color: Colors.black,
+                              ),
+                            ),
+                            sizedBoxWT8,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: greyF4F5,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Text_Widget(
+                                text: 'Facility 1',
+                                fontSize: font12,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        SizedBox(
+                          width: width / 3.7,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Image.asset("assets/images/Frame 15914.png",scale: 4,),
+                              Text_Widget(
+                                text: 'Return',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(
+                          width: width / 3.4,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              InkWell(
+                                onTap: decrementSale,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
                                   child: Icon(
-                                    CupertinoIcons.person,
+                                    CupertinoIcons.minus,
                                     color: blue3F9D,
-                                    size: 13,
+                                    size: 18,
                                   ),
                                 ),
-                                Padding(
-                                  padding: const EdgeInsets.only(
-                                      top: 3, bottom: 3, left: 5),
-                                  child: Text_Widget(
-                                    text: 'Residency Customer',
-                                    fontSize: font11,
+                              ),
+                              Text_Widget(
+                                text: '$saleCount',
+                                fontSize: font22,
+                                fontweight: wt500,
+                              ),
+                              InkWell(
+                                onTap: incrementSale,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.plus,
                                     color: blue3F9D,
+                                    size: 18,
                                   ),
                                 ),
-                              ],
-                            ),
-                          ),
-                          Spacer(),
-                          Container(
-                            height: 23,
-                            padding: EdgeInsets.symmetric(horizontal: 9),
-                            decoration: BoxDecoration(
-                                color: greyF4F5,
-                                borderRadius: BorderRadius.circular(46)),
-                            child: Center(
-                              child: Text_Widget(
-                                fontweight: FontWeight.w400,
-                                fontSize: 12,
-                                text: "Deposit 0",
                               ),
-                            ),
+                            ],
                           ),
-                          SizedBox(
-                            width: 8,
-                          ),
-                          Container(
-                            height: 23,
-                            padding: EdgeInsets.symmetric(horizontal: 9),
-                            decoration: BoxDecoration(
-                                color: greyF4F5,
-                                borderRadius: BorderRadius.circular(46)),
-                            child: Center(
-                              child: Text_Widget(
-                                fontweight: FontWeight.w400,
-                                fontSize: 12,
-                                text: "Facility 1",
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    const Divider(
+                      color: grey9B9B,
+                      thickness: 1,
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Return Amount' ,
+                          fontSize: font13,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                          text: '0 AED',
+                          fontSize: font13,
+                          fontweight: wt600,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              sizedBoxHT10,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text("Lost", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                  IconButton(
+                    icon: Icon(
+                      _isExpanded
+                          ? Icons.arrow_drop_up
+                          : Icons.arrow_drop_down_circle_outlined,
+                    ),
+                    onPressed: _toggleContainerVisibility,
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
+              if (_isExpanded)
+                Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(24),
+                      ),
+                      child: Column(
+                        children: [
+                          sizedBoxHT10,
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Lost Agreement',
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                    color: blue3F9D,
+                                  ),
+                                ],
                               ),
-                            ),
+                              Row(
+                                children:[
+                                  Container(
+                                    padding:  const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: greyF4F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Deposit 0',
+                                      fontSize: font12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  sizedBoxWT8,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: greyF4F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Facility 1',
+                                      fontSize: font12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: width / 3.7,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Image.asset("assets/images/water_bottle.png",scale: 4,),
+                                    Text_Widget(
+                                      text: 'Lost',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                width: width / 3.4,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: decrementSale,
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: '$saleCount',
+                                      fontSize: font22,
+                                      fontweight: wt500,
+                                    ),
+                                    InkWell(
+                                      onTap: incrementSale,
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.plus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          const Divider(
+                            color: grey9B9B,
+                            thickness: 1,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Amount' ,
+                                fontSize: font13,
+                                fontweight: wt600,
+                              ),
+                              Text_Widget(
+                                text: '-20 AED',
+                                fontSize: font13,
+                                fontweight: wt600,
+                                color: Colors.red,
+                              ),
+                            ],
                           ),
                         ],
                       ),
-                      SizedBox(
-                        height: 7,
+                    ),
+                    sizedBoxHT10,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(24),
                       ),
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text_Widget(
-                          text: 'Water Dispenser',
-                          fontSize: font16,
+                      child: Column(
+                        children: [
+                          sizedBoxHT10,
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: 'Water Dispenser',
+                                    fontSize: font16,
+                                    fontweight: wt500,
+                                    color: blue3F9D,
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                children:[
+                                  Container(
+                                    padding:  const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: greyF4F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Deposit 0',
+                                      fontSize: font12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                  sizedBoxWT8,
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      color: greyF4F5,
+                                      borderRadius: BorderRadius.circular(16),
+                                    ),
+                                    child: Text_Widget(
+                                      text: 'Facility 1',
+                                      fontSize: font12,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              SizedBox(
+                                width: width / 3.7,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Icon(CupertinoIcons.tag,size: 24,),
+                                    Text_Widget(
+                                      text: 'Lost',
+                                      fontSize: font14,
+                                      fontweight: wt600,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(
+                                width: width / 3.4,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    InkWell(
+                                      onTap: decrementSale,
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.minus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                    Text_Widget(
+                                      text: '$saleCount',
+                                      fontSize: font22,
+                                      fontweight: wt500,
+                                    ),
+                                    InkWell(
+                                      onTap: incrementSale,
+                                      child: const CircleAvatar(
+                                        radius: 15,
+                                        backgroundColor: blueF3FF,
+                                        child: Icon(
+                                          CupertinoIcons.plus,
+                                          color: blue3F9D,
+                                          size: 18,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          const Divider(
+                            color: grey9B9B,
+                            thickness: 1,
+                          ),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(
+                                text: 'Amount' ,
+                                fontSize: font13,
+                                fontweight: wt600,
+                              ),
+                              Text_Widget(
+                                text: '0 AED',
+                                fontSize: font13,
+                                fontweight: wt600,
+                                color: blue3F9D,
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              sizedBoxHT10,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  children: [
+                    sizedBoxHT5,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: 'Summery',
+                          fontSize: font14,
                           fontweight: wt500,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Deposit Amount',
+                          fontSize: font12,
+                          fontweight: wt400,
                           color: blue3F9D,
                         ),
-                      ),
-                      SizedBox(
-                        height: 23.5,
-                      ),
-                      UnBoldTextRow(text: 'Deposit Amount', amount: '60'),
-                      sizedBoxHT10,
-                      const Divider(
-                        color: grey9B9B,
-                        thickness: 1,
-                      ),
-                      BoldTextRow(text: "Return Amount", amount: '60'),
-                    ])),
-            SizedBox(
-              height: 14.5,
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(
-                vertical: 23,
-                horizontal: 12,
+                        Text_Widget(
+                          text: '60 AED',
+                          fontSize: font12,
+                          fontweight: wt400,
+                          color: blue3F9D,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Divider(
+                      color: Colors.grey,
+                      height: 1,
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Facility Gallon Bottle (2)',
+                          fontSize: font14,
+                        ),
+                        Text_Widget(
+                          text: '0 AED',
+                          fontSize: font14,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Deposit Gallon Bottle (2)',
+                          fontSize: font14,
+                        ),
+                        Text_Widget(
+                          text: '40 AED',
+                          fontSize: font14,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Facility Water Dispenser (1)',
+                          fontSize: font14,
+                        ),
+                        Text_Widget(
+                          text: '0 AED',
+                          fontSize: font14,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Container(
+                          height: 16,
+                          width: width/5,
+                          decoration: BoxDecoration(
+                              color:redD0CA,
+                              borderRadius: BorderRadius.circular(23)
+                          ),
+                          child: Center(child: Text_Widget(text: "Lost Items", fontSize: 9,color: Colors.red,)),
+                        ),
+                      ],
+                    ),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Gallon Bottle (1)',
+                          fontSize: font14,
+                        ),
+                        Text_Widget(
+                          text: '-20 AED',
+                          fontSize: font14,
+                          color: Colors.red ,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT5,
+                    const Divider(
+                      color: grey9B9B,
+                      thickness: 1,
+                    ),
+                    sizedBoxHT5,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: 'Total Return Amount ',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                        Text_Widget(
+                          text: '40 AED',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(24),
+              TextFormField_Widget(
+                title: "Remarks",
+                titleColor: grey9B9B,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter Remarks';
+                  }
+                  return null;
+                },
               ),
-              child: Column(
+              sizedBoxHT20,
+              Divider(
+                color: Colors.grey,
+                height: 1,
+              ),
+              sizedBoxHT16,
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
-                    children: [
-                      Text_Widget(
-                        text: 'Water Dispenser',
-                        fontSize: font16,
-                        fontweight: wt500,
-                        color: blue3F9D,
-                      ),
-                      Spacer(),
-                      Container(
-                        height: 23,
-                        padding: EdgeInsets.symmetric(horizontal: 9),
-                        decoration: BoxDecoration(
-                            color: greyF4F5,
-                            borderRadius: BorderRadius.circular(46)),
-                        child: Center(
-                          child: Text_Widget(
-                            fontweight: FontWeight.w400,
-                            fontSize: 12,
-                            text: "Deposit 0",
-                          ),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 8,
-                      ),
-                      Container(
-                        height: 23,
-                        padding: EdgeInsets.symmetric(horizontal: 9),
-                        decoration: BoxDecoration(
-                            color: greyF4F5,
-                            borderRadius: BorderRadius.circular(46)),
-                        child: Center(
-                          child: Text_Widget(
-                            fontweight: FontWeight.w400,
-                            fontSize: 12,
-                            text: "Facility 1",
-                          ),
-                        ),
-                      ),
-                    ],
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      fontSize: font14,
+                      onPressed: () {},
+                    ),
                   ),
-                  sizedBoxHT20,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Image.asset(
-                              "assets/icons/assignment_returned.png",
-                              scale: 1.1,
-                            ),
-                            SizedBox(
-                              width: 16,
-                            ),
-                            Text_Widget(
-                              text: 'Return',
-                              fontSize: 14,
-                              fontweight: wt600,
-                            ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(
-                        width: width / 3.4,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            InkWell(
-                              onTap: decrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
-                            ),
-                            Text_Widget(
-                              text: '$saleCount',
-                              fontSize: font20,
-                              fontweight: wt500,
-                            ),
-                            InkWell(
-                              onTap: incrementSale,
-                              child: const CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: 'Submit',
+                      fontSize: font14,
+                      onPressed: () {
+                        // Validate the form before sending request
+                        // if (_formKey.currentState?.validate() ?? false) {
+                        //   callNext(StoreOperators(), context);
+                        // }
+                      },
+                    ),
                   ),
-                  sizedBoxHT20,
-                  const Divider(
-                    color: grey9B9B,
-                    thickness: 1,
-                  ),
-                  BoldTextRow(text: "Return Amount", amount: '0'),
                 ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -363,7 +888,7 @@ class _DropdownContainerState extends State<DropdownContainer> {
               },
             ),
             SizedBox(height: 20),
-            if (selectedValue != null) // Show container only if an option is selected
+            if (selectedValue != null)
               Container(
                 padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(

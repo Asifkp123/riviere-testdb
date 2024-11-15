@@ -47,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 15),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(20)),
-                child: HorizontalCalendar()),
+                child: const HorizontalCalendar()),
             sizedBoxHT10,
             Modesection(
                 onModeSelected:
@@ -66,9 +66,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget getContentForSelectedCategory(String category) {
-    // Check the selected mode first
+
     if (selectedMode == "Compact") {
-      return CompactModeDeliveryCardList(); 
+      return const CompactModeDeliveryCardList();
     }
 
     

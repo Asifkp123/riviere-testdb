@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -31,38 +33,43 @@ class InventoryScreenForDriver extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.only(left: 0,top: 2),
-                    height:height/17.7,
-                    width: width/2.25,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color:whiteFFFF,
-                    ),
-          
-                    child: LeftCalendarTextfield_Widget(
-                      label: 'From Date',
-                      iconColor: blue3F9D,
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.only(left: 0,top: 2),
-                    height:height/17.7,
-                    width: width/2.25,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(14),
-                      color:whiteFFFF,
-                    ),
-          
-                    child: LeftCalendarTextfield_Widget(
-                      label: 'To Date',
-                      iconColor: blue3F9D,
-                    ),
-                  ),
-                ],
+              Consumer<MainProvider>(
+                builder: (context,value,child) {
+                  return Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.only(left: 0,top: 2),
+                        height:height/17.7,
+                        width: width/2.25,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child: LeftCalendarTextfield_Widget(
+                          label: 'From Date',
+                          iconColor: blue3F9D,
+
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.only(left: 0,top: 2),
+                        height:height/17.7,
+                        width: width/2.25,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(14),
+                          color:whiteFFFF,
+                        ),
+
+                        child: LeftCalendarTextfield_Widget(
+                          label: 'To Date',
+                          iconColor: blue3F9D,
+                        ),
+                      ),
+                    ],
+                  );
+                }
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),

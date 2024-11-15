@@ -62,7 +62,6 @@ class Salesmanenqirieslist extends StatelessWidget {
             SizedBox(
               width: 7,
             ),
-
             SizedBox(
               child: Row(
                 children: [

@@ -38,7 +38,6 @@ class PrimaryButton_Widget extends StatelessWidget {
     return ElevatedButton(
         onPressed:
           onPressed,
-
         style: ElevatedButton.styleFrom(
           backgroundColor: backgroundColor??blue3F9D,
           fixedSize: Size(width??177,height??41),

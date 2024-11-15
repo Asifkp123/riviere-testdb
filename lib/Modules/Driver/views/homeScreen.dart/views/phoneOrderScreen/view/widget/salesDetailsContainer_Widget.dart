@@ -11,16 +11,21 @@ import '../../../../../../../../Widgets/buttonWidgets/containerButton_Widget.dar
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../../roomClipper.dart';
 
-class SalesDetailsContainer_Widget extends StatelessWidget {
+class SalesDetailsContainer_Widget extends StatefulWidget {
   final VoidCallback? onPressed;
   const SalesDetailsContainer_Widget({super.key,
     this.onPressed});
 
   @override
+  State<SalesDetailsContainer_Widget> createState() => _SalesDetailsContainer_WidgetState();
+}
+
+class _SalesDetailsContainer_WidgetState extends State<SalesDetailsContainer_Widget> {
+  bool isExpanded = false;
+  @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Consumer<MainProvider>(
       builder: (context,value,child) {
         return AnimatedContainer(
@@ -40,13 +45,12 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
           ),
           child:
           Column(
-            children: [
+            children:[
             Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
+            children:[
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
                 decoration: BoxDecoration(
                   color: blueF3FF,
                   borderRadius: BorderRadius.circular(16),),
@@ -70,7 +74,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 child:
                 Row(
                   children: [
-                    Icon(Icons.circle,size: 14,color: greenCF08,),
+                    // Icon(Icons.circle,size: 14,color: greenCF08,),
                     Icon(Icons.remove_circle,size: 14,color: red30000,),
                     CircleAvatar(
                       backgroundColor: yellowD200,
@@ -81,8 +85,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
-
-
             ],
           ),
           sizedBoxHT8,
@@ -104,7 +106,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
           sizedBoxHT15,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
             children: [
               ClipPath(
                 clipper: RoomClipper(),
@@ -150,7 +151,7 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text_Widget(text: 'tMuhammed Faris kk',
+                          Text_Widget(text: 'Muhammed Faris kk',
                               fontSize: font10),
                           Text_Widget(text: '055 7483347 ',
                             fontSize: font10,
@@ -166,7 +167,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                     Image.asset('assets/whatsAppButton.png',scale: 2,),
                     sizedBoxWT8,
                     Image.asset('assets/callButton.png',scale: 2,),
-
                   ],
                 ),
               ),
@@ -222,7 +222,6 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
-
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 5,
                     horizontal: 8),
@@ -249,52 +248,292 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 color: blue3F9D,)
             ],
           ),
+              sizedBoxHT15,
               if (value.isExpanded)
                 Column(
                   children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(42),
-                        color: greyF4F5,
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 8,horizontal: 8),
-                      child:
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: AnimatedContainer(
+                        duration: Duration(milliseconds: 300),
+                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                        width: width/1.3,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 8,
+                              offset: Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundColor:  yellowD200,
+                                      radius: 7,
+                                      child: ImageIcon(
+                                        AssetImage('assets/icons/markVacation_Img.png'),
+                                        color: Colors.white,
+                                        size: 4,
+                                      ),
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      "Mark Vacation",
+                                      style: TextStyle(fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                                GestureDetector(
+                                  onTap: () {
+                                    setState(() {
+                                      isExpanded = !isExpanded;
+                                    });
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color:isExpanded?Colors.white: blue3F9D,
+                                      border:isExpanded?Border.all(color: Colors.black): Border(),
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          isExpanded ? Icons.cancel : Icons.add_circle_outline,
+                                          size: 14,
+                                          color: isExpanded? Colors.black:Colors.white,
+                                        ),
+                                        SizedBox(width: 4),
+                                        Text(
+                                          isExpanded ? "Cancel" : "Add",
+                                          style: TextStyle(
+                                            color:isExpanded?Colors.black: Colors.white,
+                                            fontSize: 10,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            if (isExpanded) ...[
+                             sizedBoxHT16,
                       Column(
                         children: [
-                          Row(
-                            children: [
-                              Text_Widget(text: 'Deposit Amount', fontSize: font14),
-                              Text_Widget(text: '30', fontSize: font14),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 1),
+                            decoration: BoxDecoration(color: Colors.white,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.2),
+                                  spreadRadius: 1,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              decoration: InputDecoration(
+                                labelText: 'From Date',
+                                labelStyle: TextStyle(color: Colors.black38),
+                                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                                filled: true,
+                                fillColor: Colors.white,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                suffixIcon: Icon(Icons.calendar_month_outlined, color: Colors.black),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.white, width: 1),
+                                ),
+                                // Adding box shadow
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.red, width: 1),
+                                ),
+                              ),
+                              style: TextStyle(color: Colors.black),
+                              onTap: () {
+                                // Add your calendar function here, if needed.
+                              },
+                            ),
 
+                          ),
+                          sizedBoxHT10,
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 1),
+                            decoration: BoxDecoration(color: Colors.white,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.2),
+                                  spreadRadius: 1,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              decoration: InputDecoration(
+                                labelText: 'To Date',
+                                labelStyle: TextStyle(color: Colors.black38),
+                                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                                filled: true,
+                                fillColor: Colors.white,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                suffixIcon: Icon(Icons.calendar_month_outlined, color: Colors.black),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.white, width: 1),
+                                ),
+                                // Adding box shadow
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.red, width: 1),
+                                ),
+                              ),
+                              style: TextStyle(color: Colors.black),
+                              onTap: () {
+                                // Add your calendar function here, if needed.
+                              },
+                            ),
+
+                          ),
+                          sizedBoxHT16,
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 1),
+                            decoration: BoxDecoration(color: Colors.white,
+                              borderRadius: BorderRadius.circular(15),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.2),
+                                  spreadRadius: 1,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: TextFormField(
+                              decoration: InputDecoration(
+                                labelText: 'Remarks',
+                                labelStyle: TextStyle(color: Colors.black38),
+                                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                                filled: true,
+                                fillColor: Colors.white,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide.none,
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.white, width: 1),
+                                ),
+                                // Adding box shadow
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(15),
+                                  borderSide: BorderSide(color: Colors.red, width: 1),
+                                ),
+                              ),
+                              style: TextStyle(color: Colors.black),
+                              onTap: () {
+                                // Add your calendar function here, if needed.
+                              },
+                            ),
+                          ),
+                          sizedBoxHT10,
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                padding: EdgeInsets.all(6),
+                                width: width/3,
+                                decoration: BoxDecoration(
+                                  color: Colors.white24,
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: Colors.black)
+                                ),
+                                child: Center(child: Text_Widget(text: "Clear", fontSize: 12)),
+                              ),
+                              Container(
+                                padding: EdgeInsets.all(6),
+                                width: width/3,
+                                decoration: BoxDecoration(
+                                    color:blue8ED0,
+                                    borderRadius: BorderRadius.circular(30),
+                                ),
+                                child: Center(child: Text_Widget(text: "Confirm", fontSize: 12,color: Colors.white,)),
+                              )
                             ],
-                          )
+                          ),
+
+
                         ],
                       ),
-
-                    ),
-                    Container(
-                      margin:EdgeInsets.only(top: 16),
-                      padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
-                      decoration:
-                      BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius:
-                        BorderRadius.circular(24),
+                          ],
+                  ]
+                        ),
                       ),
-                      child:
-                      Column(
+                    ),
+                    sizedBoxHT15,
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 7),
+                      // width: width/1.3,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.2),
+                            spreadRadius: 1,
+                            blurRadius: 8,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
                         children: [
                           sizedBoxHT3,
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: 'Five Gallon Bottle ( 4 Item)',
+                                text: 'Deposit Amount',
                                 fontSize: font14,),
                               Text_Widget(
-                                text: '112.5 AED',
-                                fontSize: font14,),
+                                text: '30 AED',
+                                fontSize: font14,
+                                color: blue3F9D,
+                                fontweight: FontWeight.w500,),
                             ],
                           ),
                           sizedBoxHT5,
@@ -302,20 +541,23 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: 'Free of Cost ( 1 Item )',
+                                text: 'DSR Bottles',
                                 fontSize: font14,),
                               Text_Widget(
-                                text: '0 AED',
-                                fontSize: font14,),
+                                text: '15',
+                                fontSize: font14,
+                                color: blue3F9D,
+                                fontweight: FontWeight.w500,
+                              ),
                             ],
                           ),
                           sizedBoxHT5,
-
                         ],
                       ),
                     ),
                   ],
                 ),
+
               InkWell(
                 onTap: () {
                   value.toggle(); // Toggle function from provider
@@ -323,18 +565,29 @@ class SalesDetailsContainer_Widget extends StatelessWidget {
                 child: Container(
                     margin: EdgeInsets.only(top: 8),
                     padding: const EdgeInsets.all(4),
-                    width: width / 1.2,
+                    // width: width / 1.1,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       color: blueF3FF,),
-                    child: Text_Widget(
-                      text: value.isExpanded
-                          ? 'Show Less'
-                          : 'Show More',
-                      fontSize: font9,
-                      color: blue3F9D,
-                      fontweight: wt500,)
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Column(
+                          children: [
+                            Icon(Icons.keyboard_arrow_up_outlined,color: blue3F9D,size: 10,),
+                            Icon(Icons.keyboard_arrow_down_outlined,color: blue3F9D,size: 10,),
+                          ],
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: value.isExpanded
+                              ? 'View Less'
+                              : 'View More',
+                          fontSize: font9,
+                          color: blue3F9D,
+                          fontweight: wt500,),
+                      ],
+                    )
 
 
                 ),

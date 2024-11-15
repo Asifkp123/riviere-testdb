@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -17,7 +17,7 @@ class BottleInputWidget extends StatelessWidget {
   final double? imageScale;
 
   const BottleInputWidget({
-    Key? key,
+    super.key,
     required this.backgroundColor,
     required this.bottleImagePath,
     required this.quantityBoxColor,
@@ -27,7 +27,7 @@ class BottleInputWidget extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.imageScale = 4.0,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -131,7 +131,7 @@ class ProductsWidget extends StatelessWidget {
   final IconData iconData;
 
   const ProductsWidget({
-    Key? key,
+    super.key,
     required this.backgroundColor,
     required this.quantityBoxColor,
     required this.productColor,
@@ -142,7 +142,7 @@ class ProductsWidget extends StatelessWidget {
     this.onChanged,
     this.imageScale = 4.0,
     required this.iconData,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -5,9 +5,11 @@ import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.da
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import 'package:riviere/Modules/Salesman/views/serviceAgrimentScreen/serviceAgrimentScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../serviceAgreementScreen/serviceAgreementScreen.dart';
+
 
 class NavBarScreen extends StatefulWidget {
   const NavBarScreen({super.key});
@@ -19,7 +21,6 @@ class NavBarScreen extends StatefulWidget {
 class _NavBarScreenState extends State<NavBarScreen> {
   int _selectedIndex = 0;
 
-  // List of pages to display
   final List<Widget> _pages = [
     HomeScreen(),
     const SalesReportScreen(),
@@ -114,7 +115,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
+          currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
@@ -124,7 +125,6 @@ class _NavBarScreenState extends State<NavBarScreen> {
 
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Container(

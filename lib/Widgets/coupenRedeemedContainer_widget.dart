@@ -24,26 +24,25 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
         ),
         child:
         Column(
-
           children: [
            Container(
-             width:width/1.1 ,
+             width:width/1.1,
              padding: EdgeInsets.symmetric(horizontal: 16,vertical: 16),
              decoration:
              BoxDecoration(
                borderRadius: BorderRadius.circular(24),
-               image: DecorationImage(image: AssetImage('assets/images/coupenRedeemed_Img.png'),fit: BoxFit.cover)
+               image: DecorationImage(image: AssetImage('assets/images/coupenRedeemed_Img.png'),fit: BoxFit.fill)
              ),
              child: Column(
                mainAxisAlignment: MainAxisAlignment.center,
                crossAxisAlignment: CrossAxisAlignment.start,
                children: [
                  Text_Widget(text: '25 Coupons Redeemed',
-                     fontSize: font20,
+                     fontSize: font19,
                  fontweight: wt900,
                  color: yellowE700,),
                  Text_Widget(text: 'Coupon Has Been Used To Place An Order',
-                     fontSize: font12,
+                     fontSize: font11,
                  color: whiteFFFF,)
                ],
              ),

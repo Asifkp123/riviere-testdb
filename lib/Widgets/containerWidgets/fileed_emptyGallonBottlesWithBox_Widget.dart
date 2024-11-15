@@ -13,6 +13,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
   final String data1;
   final String data2;
   final String data3;
+  final String imageicon_1;
 
   fileed_emptyGallonBottlesWithBox_Widget(
       {super.key,
@@ -21,6 +22,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
         required this.data1,
         required this.data2,
         required this.data3,
+        required this.imageicon_1,
       }
       );
   @override
@@ -38,7 +40,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
         color: backgroundColor,
       ),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             children: [
@@ -50,8 +52,8 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
           sizedBoxWT5,
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-            // height: height/18,
-            // width: width/3.6,
+            height: height/18,
+            width: width/4,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),
               color: smallContainerColour,
@@ -59,7 +61,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.start,
               children: [
-                Icon(Icons.check_box_rounded,color: black1111,size: 20,),
+                Image.asset("assets/icons/$imageicon_1",scale: 4,),
                 sizedBoxWT5,
                 Text_Widget(text: data3, fontSize: font16,fontweight: wt600,color: black1111,)
               ],

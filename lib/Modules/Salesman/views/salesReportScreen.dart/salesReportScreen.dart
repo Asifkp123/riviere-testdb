@@ -71,12 +71,10 @@ class SalesReportScreen extends StatelessWidget {
 
                       ],
                     );
-
                   }
               ),
             ),
-
-            Consumer<MainProvider>(
+             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Dashboard'?
                   salesReport_dashboardScreen():value.currentItem=='Sales Reports'?

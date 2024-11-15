@@ -10,13 +10,36 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
+import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
+import '../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import 'TransferPreviewScreen.dart';
 
-class Transfer extends StatelessWidget {
+class Transfer extends StatefulWidget {
   const Transfer({super.key});
 
   @override
+  State<Transfer> createState() => _TransferState();
+}
+
+class _TransferState extends State<Transfer> {
+  bool _isDropdownVisible = false;
+
+  void _toggleDropdown() {
+    setState(() {
+      _isDropdownVisible = !_isDropdownVisible;
+    });
+  }
+  bool _isDropdownVisible2 = false;
+
+  void _toggleDropdown1() {
+    setState(() {
+      _isDropdownVisible2 = !_isDropdownVisible2;
+    });
+  }
+  @override
   Widget build(BuildContext context) {
+
 
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -101,7 +124,7 @@ class Transfer extends StatelessWidget {
                   children: [
                     Text_Widget(text: 'Route-102', fontSize: font14,fontweight: wt400,color: black1111,),
                     Icon(Icons.keyboard_arrow_down_sharp,color: black1111,),
-        
+
                   ],
                 ),
               ),
@@ -124,10 +147,21 @@ class Transfer extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
-                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,),
+                  InkWell(
+                    onTap: _toggleDropdown,
+                    child: Icon(
+                      _isDropdownVisible
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
+
+                  ),
                 ],
               ),
             ),
+            if(_isDropdownVisible)
+              petbottlesDropdownContainerTransfer(data1: '2', imageicon_1: 'package-sent.png',),
             sizedBoxHT25,
             Row(
               children: [
@@ -146,12 +180,25 @@ class Transfer extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
-                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,),
+                  InkWell(
+                    onTap: _toggleDropdown1,
+                    child: Icon(
+                      _isDropdownVisible2
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
+
+                  ),
                 ],
               ),
             ),
+            if(_isDropdownVisible2)
+              petbottlesDropdownContainerTransfer(data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {  },height: height/18,width: 365,),
+            PrimaryButton_Widget(text: 'Continue', onPressed: () {
+              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
+            },height: height/18,width: 365,),
             sizedBoxWT40,
           ],
         ),
