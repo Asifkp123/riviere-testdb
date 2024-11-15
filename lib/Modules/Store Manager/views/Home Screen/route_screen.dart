@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/Route_ForStoreManager.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/routeScreen_storeManager.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -15,11 +18,7 @@ class RouteScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget(
-        title: 'Store Operator',
-        subtitle: 'Abu Dhabi',
-        height: height / 13,
-      ),
+
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: SingleChildScrollView(
@@ -127,32 +126,35 @@ class RouteScreen extends StatelessWidget {
                 itemBuilder: (context, index) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: ListTile(
-                          leading: CircleAvatar(
-                            radius: 28,
-                            backgroundColor: const Color(0x26008ED0),
-                            child: Image.asset(
-                              "assets/icons/route-03.png",
-                              scale: 2.5,
+                    child: InkWell(
+                      onTap:  () {
+                        callNext(RouteScreen_StoreManager(), context);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12)),
+                        child: ListTile(
+                            leading: CircleAvatar(
+                              backgroundColor: const Color(0x26008ED0),
+                              child: Image.asset(
+                                "assets/icons/routeIcon.png",color: blue3F9D,
+                                scale: 2.5,
+                              ),
                             ),
-                          ),
-                          title: Text_Widget(
-                            text: 'Route -105',
-                            fontSize: font14,
-                            fontweight: FontWeight.w500,
-                          ),
-                          trailing: Text_Widget(
-                            text: index % 2 == 0 ? "Closed" : "",
-                            fontSize: font14,
-                            fontweight: FontWeight.w600,
-                            color: greenB315,
-                          )),
+                            title: Text_Widget(
+                              text: 'Route -105',
+                              fontSize: font14,
+                              fontweight: FontWeight.w500,
+                            ),
+                            trailing: Text_Widget(
+                              text: index % 2 == 0 ? "Closed" : "",
+                              fontSize: font14,
+                              fontweight: FontWeight.w600,
+                              color: greenB315,
+                            )),
+                      ),
                     ),
                   );
                 },

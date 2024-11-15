@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/stockTransferApproved_stockManager.dart';
 import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/stockTransferPending_stockManager.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/stockTranscferWithContinue2_ForStoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -21,11 +23,6 @@ class  StockTransferScreen_StoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:DriverAppBarWidget(
-        title: 'Store Operator',
-        subtitle: 'Abu Dhabi',
-        height: 66,
-      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -97,7 +94,9 @@ class  StockTransferScreen_StoreManager extends StatelessWidget {
                   backgroundColor: blue3F9D,
                   width: width/1.1,
                   height: height/17,
-                  onPressed:(){}),
+                  onPressed:(){
+                    callNext(StockTranscferWithContinue2_ForStoreManager(), context);
+                  }),
             )
           ],
         ),

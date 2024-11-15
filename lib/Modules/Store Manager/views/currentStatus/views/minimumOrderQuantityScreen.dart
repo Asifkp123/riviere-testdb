@@ -23,7 +23,9 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Minimum Order Quantity', onBackPressed: (){},
+      appBar:Appbar_Widget(title: 'Minimum Order Quantity', onBackPressed: (){
+        back(context);
+      },
           height: height/12.7),
       body:
       SingleChildScrollView(
@@ -100,6 +102,7 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -156,6 +159,7 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
