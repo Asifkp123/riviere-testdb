@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Sales%20Executive/custometNotReachebleCard.dart';
 
 import '../../Constants/myColors.dart';
 import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
@@ -62,7 +63,7 @@ class CustomerNotReacheble_Screen extends StatelessWidget {
                           builder: (context) => CustomerDetailsScreen()),
                     );
                   },
-                  child: HomeContainer_Widget());
+                  child: CustomerNotReachablecard());
             }),
       ],
     );

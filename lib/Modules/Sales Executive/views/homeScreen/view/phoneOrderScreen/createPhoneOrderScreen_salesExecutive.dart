@@ -1,100 +1,117 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
-import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-
-import '../../../../../../Constants/SizedBox.dart';
-import '../../../../../../Constants/myColors.dart';
-import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Salesman/views/navBarScreen/navBarScreen.dart';
-import '../../../navBar/bottumNavigation_Widget.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
   const CreatePhoneOrderScreen_salesExecutive({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:
-      Appbar_Widget(title: 'Create Phone Order',
-        height: height/12.7,
-          onBackPressed: (){
-            Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => PhoneOrder2Screen(),
-                ));
-          },
-          ),
-
+      appBar: AppBar(
+        backgroundColor: whiteFFFF,
+        leading: IconButton(
+            onPressed: () {
+              Navigator.pop(context);
+            },
+            icon: const Icon(Icons.keyboard_arrow_left)),
+        title: const Text_Widget(
+          text: 'Create Phone Order',
+          fontSize: 15,
+          fontweight: FontWeight.w600,
+        ),
+        centerTitle: true,
+      ),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/searchScreenBg.png"),
-              const SizedBox(
-                height: 51,
-              ),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 50,
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          hintText: "Search Mobile Number or Customer ID",
-                          hintStyle: const TextStyle(color: grey5454),
-                          filled: true,
-                          fillColor: whiteFFFF,
-                          contentPadding: const EdgeInsets.symmetric(
-                              vertical: 15.0, horizontal: 20.0),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14.0),
-                            borderSide: BorderSide.none,
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/searchScreenBg.png"),
+                const SizedBox(
+                  height: 51,
+                ),
+                SizedBox(
+                  height: 45,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 45,
+                          child: TextFormField(
+                            decoration: InputDecoration(
+                              hintText: "Search Mobile Number or Customer ID",
+                              hintStyle: const TextStyle(color: grey5454),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 15.0, horizontal: 20.0),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14.0),
+                                borderSide: BorderSide.none,
+                              ),
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                      sizedBoxWT10,
+                      FloatingActionButton(
+                        onPressed: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PhoneOrderScreen2(),
+                              ));
+                        },
+                        backgroundColor: blue3F9D,
+                        shape: const CircleBorder(),
+                        child: Icon(
+                          Icons.search,
+                          color: whiteFFFF,
+                        ),
+                      ),
+                    ],
                   ),
-                  sizedBoxWT10,
-                  FloatingActionButton(
-                    onPressed: () {},
-                    backgroundColor: blue3F9D,
-                    shape: const CircleBorder(),
-                    child: Icon(
-                      Icons.search,
-                      color: whiteFFFF,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 41,
-              ),
-              InkWell(
-                onTap: () {},
-                child: Column(
-                  children: [
-                    const Text_Widget(
-                      text: "Advanced Search",
-                      fontSize: 14,
-                      fontweight: FontWeight.w500,
-                      color: grey5454,
-                    ),
-                    Container(
-                      height: 1,
-                      width: 130,
-                      color: grey5454,
-                    )
-                  ],
                 ),
-              )
-            ],
+                const SizedBox(
+                  height: 41,
+                ),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              AdvancedCreatePhoneOrderScreen(),
+                        ));
+                  },
+                  child: Container(
+                    width: 105,
+                    child: Column(
+                      children: [
+                        const Text_Widget(
+                          text: "Advanced Search",
+                          fontSize: 14,
+                          fontweight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                        Container(
+                          height: 1,
+                          color: grey5454,
+                        )
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),

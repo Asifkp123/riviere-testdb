@@ -35,7 +35,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context,) {
     // final mainProvider = Provider.of<MainProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
@@ -121,36 +121,7 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                             : const AddEnquiryShop_Screen();
               }),
 
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  Expanded(
-                    child: SecondaryButton_Widget(
-                        text: 'Save as Enquiry',
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      HomeScreenForSalesExecutive()));
-                        }),
-                  ),
-                  SizedBox(
-                    width: 8,
-                  ),
-                  Expanded(
-                    child: PrimaryButton_Widget(
-                      text: 'Next',
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => salesDetailsScreen()));
-                      },
-                    ),
-                  ),
-                ],
-              ),
+              
               SizedBox(
                 height: height / 50,
               ),

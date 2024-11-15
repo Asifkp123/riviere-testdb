@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Driver/Transfer.dart';
@@ -97,7 +98,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  NavBarStoreManager(),
+        home: SplashScreen(),
       ),
     );
   }

@@ -54,7 +54,7 @@ class HomeContainer_Widget extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: '042023001',
+                        text: 'Normal Customer',
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -87,55 +87,55 @@ class HomeContainer_Widget extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(
-                height: 24,
-                width: 43,
-                child: ContainerButton_Widget(
-                  label: 'Edit',
-                  backgroundColor: blue3F9D,
-                  fontSize: font10,
+              // SizedBox(
+              //   height: 24,
+              //   width: 43,
+              //   child: ContainerButton_Widget(
+              //     label: 'Edit',
+              //     backgroundColor: blue3F9D,
+              //     fontSize: font10,
 
-                  onPressed: onPressed ?? () {},
-                  // width: width/5.5,
-                ),
-              )
+              //     onPressed: onPressed ?? () {},
+              //     // width: width/5.5,
+              //   ),
+              // )
               // height: height/100,)
             ],
           ),
-          sizedBoxHT8,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  color: greyF3F3,
-                ),
-                child: Row(
-                  children: [
-                    Text_Widget(text: 'Enquiry: ', fontSize: font10),
-                    Text_Widget(text: "05-07-2024", fontSize: font10)
-                  ],
-                ),
-              ),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(18),
-                  color: greyF3F3,
-                ),
-                child: Row(
-                  children: [
-                    Text_Widget(text: 'Follow Up: ', fontSize: font10),
-                    Text_Widget(text: "05-07-2024", fontSize: font10)
-                  ],
-                ),
-              )
-            ],
-          ),
+          // sizedBoxHT8,
+          // Row(
+          //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          //   children: [
+          //     Container(
+          //       padding:
+          //           const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          //       decoration: BoxDecoration(
+          //         borderRadius: BorderRadius.circular(18),
+          //         color: greyF3F3,
+          //       ),
+          //       child: Row(
+          //         children: [
+          //           Text_Widget(text: 'Enquiry: ', fontSize: font10),
+          //           Text_Widget(text: "05-07-2024", fontSize: font10)
+          //         ],
+          //       ),
+          //     ),
+          //     Container(
+          //       padding:
+          //           const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          //       decoration: BoxDecoration(
+          //         borderRadius: BorderRadius.circular(18),
+          //         color: greyF3F3,
+          //       ),
+          //       child: Row(
+          //         children: [
+          //           Text_Widget(text: 'Follow Up: ', fontSize: font10),
+          //           Text_Widget(text: "05-07-2024", fontSize: font10)
+          //         ],
+          //       ),
+          //     )
+          //   ],
+          // ),
           sizedBoxHT8,
           Row(
             children: [
