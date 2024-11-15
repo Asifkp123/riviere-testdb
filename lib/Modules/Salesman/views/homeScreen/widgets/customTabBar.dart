@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 
@@ -24,8 +25,8 @@ class _CustomTabBarState extends State<CustomTabBar> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 20),
-      height: 45,
+      padding: EdgeInsets.symmetric(horizontal: 20,vertical: 10),
+      // height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -37,8 +38,10 @@ class _CustomTabBarState extends State<CustomTabBar> {
         children: [
           Expanded(
             child: BasicButton_Widget(
-              height: 27,
+              // height: 27,
               text: "Pending",
+              fontSize: font14,
+              fontweight: FontWeight.w400,
               text1: '',
               onPressed: () => selectCategory("Pending"),
               backgroundColor: selectedCategory == "Pending"
@@ -53,7 +56,7 @@ class _CustomTabBarState extends State<CustomTabBar> {
             child: BasicButton_Widget(
               text: "Completed",
               text1: '',
-              height: 27,
+              // height: 27,
               onPressed: () => selectCategory("Completed"),
               backgroundColor: selectedCategory == "Completed"
                   ? blue3F9D
@@ -65,7 +68,7 @@ class _CustomTabBarState extends State<CustomTabBar> {
           sizedBoxWT10,
           Expanded(
             child: BasicButton_Widget(
-              height: 27,
+              // height: 27,
               text: "Cancelled",
               text1: '',
               onPressed: () => selectCategory("Cancelled"),

@@ -54,37 +54,38 @@ class BasicButton_Widget extends StatelessWidget {
             children: [
               val.currentItem == text
                   ? Row(
-                      children: [
-                        Text_Widget(
-                          text: text,
-                          fontSize: fontSize ?? font14,
-                          fontweight: fontweight,
-                          color: textColor,
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(3),
-                          child: CircleAvatar(
-                            backgroundColor: white24,
-                            radius: radius,
-                            child: Text_Widget(
-                              text: text1,
-                              fontSize: fontSize ?? font14,
-                              color: textColor,
-                            ),
-                          ),
-                        )
-                      ],
-                    )
-                  : Text_Widget(
-                      text: text,
-                      fontSize: fontSize ?? font14,
-                      fontweight: fontweight,
-                      color: textColor,
+                children: [
+                  Text_Widget(
+                    text: text,
+                    fontSize: fontSize ?? font13,
+                    fontweight: fontweight,
+                    color: textColor,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: CircleAvatar(
+                      backgroundColor: white24,
+                      radius: radius,
+                      child: Text_Widget(
+                        text: text1,
+                        fontSize: fontSize ?? font13,
+                        color: textColor,
+                      ),
                     ),
+                  )
+                ],
+              )
+                  : Text_Widget(
+                text: text,
+                fontSize: fontSize ?? font13,
+                fontweight: fontweight,
+                color: textColor,
+              ),
             ],
           );
         }),
       ),
     );
   }
+
 }

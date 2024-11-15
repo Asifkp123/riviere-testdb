@@ -1,0 +1,159 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+
+import '../../Constants/SizedBox.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
+import '../../Constants/myColors.dart';
+import '../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
+import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
+import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Store Manager/views/stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
+
+class Route_ForStoreOperator extends StatefulWidget {
+  const Route_ForStoreOperator({super.key});
+
+  @override
+  State<Route_ForStoreOperator> createState() => _Route_ForStoreOperatorState();
+}
+
+class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
+  bool _isDropdownVisible = false;
+
+  void _toggleDropdown() {
+    setState(() {
+      _isDropdownVisible = !_isDropdownVisible;
+    });
+  }
+  bool _isDropdownVisible2 = false;
+
+  void _toggleDropdown1() {
+    setState(() {
+      _isDropdownVisible2 = !_isDropdownVisible2;
+    });
+  }
+  @override
+  Widget build(BuildContext context) {
+    var height =MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar:Appbar_Widget(title: 'Route', onBackPressed: () {  }, height: height/12.7,),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 8, top: 10, right: 260),
+              child: Container(
+                // height: height/24,
+                // width: width/4.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  color: whiteFFFF,
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 10,right: 10,top: 10,bottom: 10),
+                  child: Text_Widget(text: 'Route-105', fontSize: font16,fontweight: wt600,color: black1111,),
+                ),
+              ),
+            ),
+            sizedBoxHT15,
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15,bottom: 15),
+                  child: Text_Widget(text: 'Loading', fontSize: font22,fontweight: wt500,color: black1111,),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: greenFFBA, data1: '200', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: greenFFD9, imageicon_1: 'package-sent.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
+                  InkWell(
+                    onTap: _toggleDropdown,
+                    child: Icon(
+                      _isDropdownVisible
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
+
+                  ),
+
+                ],
+
+              ),
+
+            ),
+            if(_isDropdownVisible)
+              petbottlesDropdownContainer(data1: '2', imageicon_1: 'package-sent.png',),
+
+            sizedBoxHT15,
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15,bottom: 15),
+                  child: Text_Widget(text: 'Unloading', fontSize: font22,fontweight: wt500,color: black1111,),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(left: 15, right: 15),
+              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+            ),
+            sizedBoxHT10,
+            Padding(
+              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
+                  InkWell(
+                    onTap: _toggleDropdown1,
+                    child: Icon(
+                      _isDropdownVisible2
+                          ? Icons.arrow_circle_up_rounded
+                          : Icons.arrow_circle_down_rounded,
+                      color: black1111,weight: 2,
+                    ),
+
+                  ),
+                ],
+              ),
+            ),
+            if(_isDropdownVisible2)
+              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-recieved.png',),
+
+            sizedBoxHT25,
+            PrimaryButton_Widget(text: 'Continue',
+              onPressed: () {
+                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreManager()));
+              },
+              height: height/18,width: 365,),
+              sizedBoxWT40,
+          ],
+        ),
+      ),
+    );
+  }
+}

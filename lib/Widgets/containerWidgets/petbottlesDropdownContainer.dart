@@ -7,14 +7,16 @@ import '../../Constants/fontWeights.dart';
 import '../textWidget/texts_Widget.dart';
 
 class petbottlesDropdownContainer extends StatelessWidget {
-  final Color backgroundColor;
+  final String imageicon_1;
   final String data1;
 
   petbottlesDropdownContainer({
     super.key,
-    required this.backgroundColor,
     required this.data1,
+    required this.imageicon_1,
   });
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +37,7 @@ class petbottlesDropdownContainer extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 10,
-                backgroundColor: backgroundColor,
+                // backgroundColor: backgroundColor,
                 child: Center(
                     child: Icon(
                   Icons.arrow_upward,

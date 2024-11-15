@@ -115,7 +115,7 @@ class MainProvider with ChangeNotifier {
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
 
-  // Keep track of the selected page index for tab navigation
+
   int _selectedPageIndex = 0;
   int get selectedPageIndex => _selectedPageIndex;
 
@@ -209,5 +209,21 @@ class MainProvider with ChangeNotifier {
         notifyListeners();
     }
   }
+/// tabbar for salesman/salesman assigned
+  String _selectedSalesmanCategory = "Pending";
 
+  String get selectedSalesmanCategory => _selectedSalesmanCategory;
+
+  void setSelectedSalesmanCategory(String category) {
+    _selectedSalesmanCategory = category;
+    notifyListeners();
+  }
+
+  ///mode for salesman
+
+  String selectedMode = "Expand";
+  void onModeSelected(String mode) {
+      selectedMode = mode;
+   notifyListeners();
+  }
 }

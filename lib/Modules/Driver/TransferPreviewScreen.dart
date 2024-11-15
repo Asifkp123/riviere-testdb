@@ -11,6 +11,7 @@ import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/petBottlesWidget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import 'Transfer.dart';
 
 class TransferPreviewScreen extends StatelessWidget {
   TransferPreviewScreen({super.key});
@@ -22,7 +23,10 @@ class TransferPreviewScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Transfer Preview', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Transfer Preview',
+        onBackPressed: () {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
+      }, height: height/12.7,),
       body: Stack(
         children:[
           SingleChildScrollView(
@@ -32,16 +36,17 @@ class TransferPreviewScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   child: StockTransferContainer_Widget(
                     title: 'Loaded',
-                    filledCount: 10,
-                    emptyCount: 20,
-                    backgroundColor: greenFFBA,
+                    icon: CupertinoIcons.arrow_up_circle_fill,
+                    color: greenA140,
+                    filledCount: 12,
+                    emptyCount: 23,
                     items: [
                       {'label': 'Cooler', 'count': '3'},
                       {'label': 'Dispenser', 'count': '4'},
                       {'label': 'Bottle Rak', 'count': '4'},
                       {'label': '330 ml Bottle', 'count': '100'},
                     ],
-                    icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                  ),
                 ),
                 sizedBoxHT5,
                 // Transfer Preview text
@@ -126,7 +131,7 @@ class TransferPreviewScreen extends StatelessWidget {
                       );
                     }
                 ),
-                sizedBoxHT3,
+                sizedBoxHT25,
               ],
             ),
           ),

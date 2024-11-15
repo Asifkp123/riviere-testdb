@@ -74,7 +74,9 @@ class StockTransferContainer_Widget extends StatelessWidget {
                   sizedBoxHT10,
                 ],
               ),
-            Container(
+            Padding(
+            padding: const EdgeInsets.only(left: 5,right: 5),
+            child: Container(
               decoration: const BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -92,15 +94,18 @@ class StockTransferContainer_Widget extends StatelessWidget {
                     fontweight: wt500,
                   ),
                   Text_Widget(
-                    text: filledCount.toString(),
+                    text:filledCount.toString(),
                     fontSize: font22,
                     fontweight: wt500,
                   ),
                 ],
               ),
             ),
-            sizedBoxHT10,
-            Container(
+          ),
+          sizedBoxHT10,
+          Padding(
+            padding: const EdgeInsets.only(left: 5,right: 5),
+            child: Container(
               decoration: const BoxDecoration(
                 border: Border(
                   bottom: BorderSide(
@@ -122,31 +127,31 @@ class StockTransferContainer_Widget extends StatelessWidget {
                     fontSize: font22,
                     fontweight: wt500,
                   ),
-                ],
+                  ],
+                ),
               ),
             ),
             sizedBoxHT10,
             Wrap(
-              spacing: 8.0, // Horizontal spacing between items
-              runSpacing: 8.0, // Vertical spacing between rows
-              children: items.map((item) {
-                return Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: whiteFFFF,
-                  ),
-                  child: Text_Widget(
-                    text: '${item['label']} ${item['count']}',
-                    fontSize: font14,
-                    fontweight: wt500,
-                  ),
-                );
-              }).toList(),
-            ),
-            sizedBoxHT3,
-          ],
-        ),
+              spacing: 7, // Horizontal spacing between items
+              runSpacing: 5,// Vertical spacing between rows
+            children: items.map((item) {
+              return Container(
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Text_Widget(
+                  text: '${item['label']} ${item['count']}',
+                  fontSize:font14,
+                  fontweight: wt500,
+                ),
+              );
+            }).toList(),
+          ),
+          sizedBoxHT3,
+        ],),
       ),
     );
   }
