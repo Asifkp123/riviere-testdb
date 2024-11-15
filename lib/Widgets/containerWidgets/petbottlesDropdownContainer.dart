@@ -13,14 +13,9 @@ class petbottlesDropdownContainer extends StatelessWidget {
   petbottlesDropdownContainer({
     super.key,
     required this.data1,
-    required String imageicon_1,
+    required this.imageicon_1,
   });
-  petbottlesDropdownContainer(
-      {super.key,
-        required this.imageicon_1,
-        required this.data1,
-      }
-      );
+
 
 
   @override
