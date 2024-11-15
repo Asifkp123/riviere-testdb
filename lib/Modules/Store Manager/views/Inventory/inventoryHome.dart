@@ -46,7 +46,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                   children: [
                     InkWell(
                       onTap: () {
-                        callNext(InventoryReport(), context);
+                        callNext( InventoryReport(), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
