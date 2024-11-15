@@ -12,8 +12,8 @@ class petbottlesDropdownContainer extends StatelessWidget {
 
   petbottlesDropdownContainer({
     super.key,
-    required this.backgroundColor,
     required this.data1,
+    required String imageicon_1,
   });
   petbottlesDropdownContainer(
       {super.key,
@@ -42,7 +42,7 @@ class petbottlesDropdownContainer extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 10,
-                backgroundColor: backgroundColor,
+                // backgroundColor: backgroundColor,
                 child: Center(
                     child: Icon(
                   Icons.arrow_upward,

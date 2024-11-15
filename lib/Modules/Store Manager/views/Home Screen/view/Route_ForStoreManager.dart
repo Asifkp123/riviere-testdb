@@ -100,7 +100,10 @@ class _Route_ForStoreManagerState extends State<Route_ForStoreManager> {
 
             ),
             if(_isDropdownVisible)
-              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-sent.png',),
+              petbottlesDropdownContainer(
+                data1: '2',
+                imageicon_1: 'package-sent.png',
+              ),
 
             sizedBoxHT15,
             Row(

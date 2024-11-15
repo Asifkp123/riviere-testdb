@@ -96,139 +96,137 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
             sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
-              child: Row(
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Padding(
-                    padding:
-                        const EdgeInsets.only(left: 25, bottom: 3, top: 10),
-                    child: Text_Widget(
-                      text: 'Route',
-                      fontSize: font12,
-                      fontweight: wt400,
-                      color: grey5454,
+              child: Padding(
+                padding: const EdgeInsets.all(15.0),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(left: 25, bottom: 3, top: 10),
+                          child: Text_Widget(
+                            text: 'Route',
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Container(
+                      height: height / 20,
+                      width: width / 1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(15)),
+                        color: whiteFFFF,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                            left: 20, right: 10, top: 10, bottom: 10),
+                        child: Text_Widget(
+                          text: 'Route-105',
+                          fontSize: font14,
+                          fontweight: wt400,
+                          color: black1111,
+                        ),
+                      ),
+                    ),
+                    sizedBoxHT15,
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(left: 15, bottom: 15),
+                          child: Text_Widget(
+                            text: 'Loading',
+                            fontSize: font22,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ),
+                      ],
+                    ),
+                    (
+                        backgroundColor: greenFFBA,
+                        data1: '200',
+                        data2: 'filledGallonBottle.png',
+                        data3: '200',
+                        smallContainerColour: greenFFD9),
+                    sizedBoxHT10,
+                    fileed_emptyGallonBottlesWithBox_Widget(
+                        backgroundColor: greenFFBA,
+                        data1: '200',
+                        data2: 'emptyGallonBottle.png',
+                        data3: '30',
+                        smallContainerColour: greenFFD9),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
+                        Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,)
+                      ],
+
                     ),
                   ),
-                ],
-              ),
-              Container(
-                height: height / 20,
-                width: width / 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(15)),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 20, right: 10, top: 10, bottom: 10),
-                  child: Text_Widget(
-                    text: 'Route-105',
-                    fontSize: font14,
-                    fontweight: wt400,
-                    color: black1111,
+                  if(_isDropdownVisible)
+                    petbottlesDropdownContainer(imageicon_1: 'package-sent.png', data1: '2',),
+
+                  petbottlesDropdownContainer(backgroundColor: greenFFBA, data1: '2',),
+                  sizedBoxHT15,
+                  Row(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(left: 15,bottom: 15),
+                        child: Text_Widget(text: 'Unloading', fontSize: font22,fontweight: wt500,color: black1111,),
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              sizedBoxHT15,
-              Row(
-                children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 15, bottom: 15),
-                    child: Text_Widget(
-                      text: 'Loading',
-                      fontSize: font22,
-                      fontweight: wt500,
-                      color: black1111,
+                    padding: const EdgeInsets.only(left: 15, right: 15),
+                    child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+                  ),
+                  sizedBoxHT10,
+                  Padding(
+                    padding: const EdgeInsets.only(left: 15, right: 15),
+                    child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
+                  ),
+                  sizedBoxHT10,
+                  Padding(
+                    padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                          text: "Pet Bottles",
+                          fontSize: font16,
+                          fontweight: wt400,
+                          color: black1111,
+                        ),
+                        Icon(
+                          Icons.arrow_drop_down_circle_outlined,
+                          color: black1111,
+                          weight: 2,
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              fileed_emptyGallonBottlesWithBox_Widget(
-                  backgroundColor: greenFFBA,
-                  data1: '200',
-                  data2: 'filledGallonBottle.png',
-                  data3: '200',
-                  smallContainerColour: greenFFD9),
-              sizedBoxHT10,
-              fileed_emptyGallonBottlesWithBox_Widget(
-                  backgroundColor: greenFFBA,
-                  data1: '200',
-                  data2: 'emptyGallonBottle.png',
-                  data3: '30',
-                  smallContainerColour: greenFFD9),
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(text: "Pet Bottles", fontSize: font16,fontweight: wt400,color: black1111,),
-                  Icon(Icons.arrow_drop_down_circle_outlined,color: black1111,weight: 2,)
-                ],
-
-              ),
-            ),
-            if(_isDropdownVisible)
-              petbottlesDropdownContainer(imageicon_1: 'package-sent.png', data1: '2',),
-
-            petbottlesDropdownContainer(backgroundColor: greenFFBA, data1: '2',),
-            sizedBoxHT15,
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 15,bottom: 15),
-                  child: Text_Widget(text: 'Unloading', fontSize: font22,fontweight: wt500,color: black1111,),
+                    sizedBoxHT25,
+                    PrimaryButton_Widget(
+                      text: 'Continue',
+                      onPressed: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => stockTransfer3_ForStoreOperator(),
+                            ));
+                      },
+                      height: height / 18,
+                      width: 365,
+                    ),
+                    sizedBoxWT40,
+                  ],
                 ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '200', data2: 'filledGallonBottle.png', data3: '200', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(backgroundColor: redD0CA, data1: '30', data2: 'emptyGallonBottle.png', data3: '30', smallContainerColour: redDFDB, imageicon_1: 'package-received.png',),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(right: 20,left: 20,top: 10),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: "Pet Bottles",
-                    fontSize: font16,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  Icon(
-                    Icons.arrow_drop_down_circle_outlined,
-                    color: black1111,
-                    weight: 2,
-                  ),
-                ],
-              ),
-              sizedBoxHT25,
-              PrimaryButton_Widget(
-                text: 'Continue',
-                onPressed: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => stockTransfer3_ForStoreOperator(),
-                      ));
-                },
-                height: height / 18,
-                width: 365,
-              ),
-              sizedBoxWT40,
-            ],
-          ),
-            ),
-            if(_isDropdownVisible2)
+                  )if(_isDropdownVisible2)
               petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-received.png',),
 
             sizedBoxHT25,
@@ -239,5 +237,6 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
       ),
     );
   }
+
 }
 
