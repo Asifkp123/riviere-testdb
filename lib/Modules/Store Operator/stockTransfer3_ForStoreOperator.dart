@@ -1,5 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -12,6 +15,8 @@ import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../Widgets/petBottlesWidget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Store Manager/views/Home Screen/view/Route_ForStoreManager.dart';
+import 'Route_ForStoreOperator.dart';
 
 class stockTransfer3_ForStoreOperator extends StatelessWidget {
   const stockTransfer3_ForStoreOperator({super.key});
@@ -25,7 +30,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
       appBar: Appbar_Widget(
         title: 'Stock Transfer',
         onBackPressed: () {
-          Navigator.pop(context);
+          back(context);
         },
         height: height / 12.7,
       ),
@@ -86,75 +91,105 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     ),
                   ],
                 ),
-                ListView.builder(
-                    physics: NeverScrollableScrollPhysics(),
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
-                      return Container(
-                          padding: const EdgeInsets.only(
-                            top: 10,
-                            left: 10,
-                            right: 10,
-                          ),
-                          margin:
-                              EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                          width: width / 1.1,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Container(
-                                height: height / 19,
-                                width: width / 8,
-                                margin: EdgeInsets.only(right: 10),
-                                padding: EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: grey0D0D,
-                                      blurRadius: 1,
-                                      spreadRadius: 1,
-                                    ),
-                                  ],
-                                  color: whiteFFFF,
-                                ),
-                                child: Image(
-                                  image: AssetImage('assets/dispenser_Img.png'),
-                                  fit: BoxFit.cover,
-                                ),
-                              ),
-                              Text_Widget(
-                                text: 'Dispenser',
-                                fontSize: font14,
-                              ),
-                              Spacer(),
-                              Text_Widget(
-                                text: '2',
-                                fontSize: font16,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ));
-                    }),
-                sizedBoxHT3,
+                Padding(
+                  padding: const EdgeInsets.only(left: 15,right: 15),
+                  child: AccessoriesWidget(),
+                ),
+                sizedBoxHT65,
               ],
             ),
           ),
+          Positioned(
+            top: height/1.38,
+            // top: 650,
+            child: Container(
+              height: height/12,
+              width: width/1,
+              decoration: BoxDecoration(
+                color: greyF4F4,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 18),
+                child: PrimaryButton_Widget(
+                    text: 'Submit',
+                    width: width / 1.1,
+                    height: height / 16,
+                    onPressed: () {
+                      // showDialog(
+                      //   context: context,
+                      //   builder: (BuildContext context) {
+                      //     return AlertDialog(
+                      //       backgroundColor: whiteFFFF,
+                      //       title: Text_Widget(text: 'Process Completed', fontSize: font16,fontweight: wt500,),
+                      //       content: Text_Widget(text: 'process Successfully Completed. Confirm to update on inventory records.', fontSize: font12,fontweight: wt400),
+                      //       actions: [
+                      //         InkWell(
+                      //           onTap: () {
+                      //
+                      //           },
+                      //           child: Container(
+                      //             height: height/23,
+                      //             width: width/5,
+                      //             decoration: BoxDecoration(
+                      //               borderRadius: BorderRadius.circular(8),
+                      //               color: greyF4F4,
+                      //             ),
+                      //             child: Center(child: Text_Widget(text: "Cancel", fontSize: font14,fontweight: wt600,color: black1111,)),
+                      //           ),
+                      //         ),
+                      //         InkWell(
+                      //           onTap: () async {
+                      //             await Future.delayed(Duration(seconds: 2));
+                      //
+                      //             showDialog(
+                      //               context: context,
+                      //               builder: (BuildContext context) {
+                      //                 return AlertDialog(
+                      //                   backgroundColor: Colors.green,
+                      //                   content: Row(
+                      //                     mainAxisSize: MainAxisSize.min,
+                      //                     children: [
+                      //                       Icon(Icons.check_circle, color: Colors.white), // Add a checkmark icon
+                      //                       SizedBox(width: 10),
+                      //                       Text(
+                      //                         'Process Completed',
+                      //                         style: TextStyle(
+                      //                           color: Colors.white,
+                      //                           fontSize: 16,
+                      //                           fontWeight: FontWeight.bold,
+                      //                         ),
+                      //                       ),
+                      //                     ],
+                      //                   ),
+                      //                 );
+                      //               },
+                      //             );
+                      //           },
+                      //           child: Container(
+                      //             height: height/23,
+                      //             width: width/5,
+                      //             decoration: BoxDecoration(
+                      //               borderRadius: BorderRadius.circular(8),
+                      //               color: blue3F9D,
+                      //             ),
+                      //             child: Center(child: Text_Widget(text: "Confirm", fontSize: font14,fontweight: wt600,color: whiteFFFF,)),
+                      //           ),
+                      //         ),
+                      //       ],
+                      //     );
+                      //   },
+                      // );
+                    }
+
+                ),
+              ),
+            ),
+          ),
+
         ],
-      ),
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.only(bottom: 10.0, left: 10, right: 10),
-        child: PrimaryButton_Widget(
-          text: 'Submit',
-          onPressed: () {},
-          width: width / 12,
-          // height: height/18.5,
-        ),
       ),
     );
   }
 }
+
+
