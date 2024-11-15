@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -18,68 +20,58 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
 
-
-
 class AddEnquiryResidence_Screen extends StatelessWidget {
-   AddEnquiryResidence_Screen({super.key
-   });
+  AddEnquiryResidence_Screen({super.key});
 
-   bool isSameAsMobile = false;
-   @override
+  bool isSameAsMobile = false;
+  @override
   Widget build(BuildContext context) {
-
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-
         TextFormField_Widget(
           title: "Residency Customer Name",
-
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter your name';
             }
             return null;
-          },),
-
-        Consumer<MainProvider>(
-          builder: (context, value, child) {
-            return TextFormField_Widget(
-              title: "Mobile Number",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                } else if (value.length != 10) {
-                  return 'Phone number must be 10 digits long';
-                }
-                return null;
-              },
-
-            );
-          }
+          },
         ),
-
-
+        Consumer<MainProvider>(builder: (context, value, child) {
+          return TextFormField_Widget(
+            title: "Mobile Number",
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please enter your phone number';
+              } else if (value.length != 10) {
+                return 'Phone number must be 10 digits long';
+              }
+              return null;
+            },
+          );
+        }),
         Consumer<MainProvider>(
           builder: (context, value, child) {
             return Row(
               children: [
-                const SizedBox(width: 15,),
+                const SizedBox(
+                  width: 15,
+                ),
                 Transform.scale(
-                  scale:0.9,
+                  scale: 0.9,
                   child: Radio(
                     value: true,
                     fillColor: WidgetStateProperty.resolveWith(
-                          (states) {
+                      (states) {
                         if (states.contains(WidgetState.selected)) {
                           return blue3F9D;
                         }
@@ -89,45 +81,38 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     groupValue: value.isSameAsMobile,
                     onChanged: (bool? value1) {
                       value.toggleSameAsMobile(value1!);
-
                     },
                   ),
                 ),
                 Text('WhatsApp number same as above',
-                style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-            color: black0000,
-            fontWeight:wt500,
-             fontSize: font10,
-
-            ))),
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                      color: black0000,
+                      fontWeight: wt500,
+                      fontSize: font10,
+                    ))),
               ],
             );
           },
         ),
-        Consumer<MainProvider>(
-            builder: (context, value, child) {
-            return TextFormField_Widget(
-              title: "WhatsApp Number",
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(10),
-              ],
-
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your phone number';
-                } else if (value.length != 10) {
-                  return 'Phone number must be 10 digits long';
-                }
-                return null;
-              },
-
-            );
-          }
-        ),
-
+        Consumer<MainProvider>(builder: (context, value, child) {
+          return TextFormField_Widget(
+            title: "WhatsApp Number",
+            keyboardType: TextInputType.phone,
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(10),
+            ],
+            validator: (value) {
+              if (value == null || value.isEmpty) {
+                return 'Please enter your phone number';
+              } else if (value.length != 10) {
+                return 'Phone number must be 10 digits long';
+              }
+              return null;
+            },
+          );
+        }),
         TextFormField_Widget(
           title: "Email",
           keyboardType: TextInputType.emailAddress,
@@ -139,27 +124,27 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             }
             return null;
           },
-
         ),
         sizedBoxHT10,
         Align(
           alignment: const Alignment(-0.88, 0),
-          child:
-            Text_Widget(text: 'Location',
-              fontSize: font12,
-              color: grey9B9B,),
+          child: Text_Widget(
+            text: 'Location',
+            fontSize: font12,
+            color: grey9B9B,
+          ),
         ),
-        const SizedBox(height: 2,),
+        const SizedBox(
+          height: 2,
+        ),
         Container(
-          padding: const EdgeInsets.only(left: 12,top: 2),
-            height:height/18.7,
+            padding: const EdgeInsets.only(left: 12, top: 2),
+            height: height / 18.7,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color:whiteFFFF,
+              color: whiteFFFF,
             ),
-
             child: const LocationTextfield_Widget()),
-
         TextFormField_Widget(
           title: "Street Name ",
           validator: (value) {
@@ -167,9 +152,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Street name';
             }
             return null;
-          },),
-
-
+          },
+        ),
         TextFormField_Widget(
           title: "Main Road",
           validator: (value) {
@@ -177,8 +161,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Main Road name';
             }
             return null;
-          },),
-
+          },
+        ),
         TextFormField_Widget(
           title: "Landmark",
           validator: (value) {
@@ -186,32 +170,31 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Landmark';
             }
             return null;
-          },),
-
+          },
+        ),
         sizedBoxHT10,
-
         Align(
           alignment: const Alignment(-0.88, 0),
-          child:
-            Text_Widget(text: 'Building Name',
-              fontSize: font12,
-              color: grey9B9B,),
-
+          child: Text_Widget(
+            text: 'Building Name',
+            fontSize: font12,
+            color: grey9B9B,
+          ),
         ),
-        const SizedBox(height: 2,),
-
+        const SizedBox(
+          height: 2,
+        ),
         Container(
-          height:height/18.7,
+          height: height / 18.7,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color:whiteFFFF,
+            color: whiteFFFF,
           ),
-          child: const DropDownButton_Widget(items: ['building A','building B','building C'],
-           // hint:'Building Name' ,
+          child: const DropDownButton_Widget(
+            items: ['building A', 'building B', 'building C'],
+            // hint:'Building Name' ,
           ),
         ),
-
-
         TextFormField_Widget(
           title: "Building Name",
           validator: (value) {
@@ -219,10 +202,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Building name';
             }
             return null;
-          },),
-
+          },
+        ),
         Row(
-         mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             TextFormField2_Widget(
               title: "Region",
@@ -231,8 +214,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Region';
                 }
                 return null;
-              },),
-
+              },
+            ),
             TextFormField2_Widget(
               title: "Route",
               validator: (value) {
@@ -240,11 +223,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Route';
                 }
                 return null;
-              },),
-
+              },
+            ),
           ],
         ),
-
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -255,8 +237,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Region';
                 }
                 return null;
-              },),
-
+              },
+            ),
             TextFormField2_Widget(
               title: "Building Number",
               validator: (value) {
@@ -264,11 +246,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Route';
                 }
                 return null;
-              },),
-
+              },
+            ),
           ],
         ),
-
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -279,8 +260,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Region';
                 }
                 return null;
-              },),
-
+              },
+            ),
             TextFormField2_Widget(
               title: "Room Number",
               validator: (value) {
@@ -288,33 +269,35 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Route';
                 }
                 return null;
-              },),
-
+              },
+            ),
           ],
         ),
-
-        const SizedBox(height: 34,),
+        const SizedBox(
+          height: 34,
+        ),
         Align(
           alignment: const Alignment(-0.88, 0),
-          child:
-            Text_Widget(text: 'Current Supplier ',
-              fontSize: font12,
-              color: grey9B9B,),
-
+          child: Text_Widget(
+            text: 'Current Supplier ',
+            fontSize: font12,
+            color: grey9B9B,
+          ),
         ),
-        const SizedBox(height: 2,),
-
+        const SizedBox(
+          height: 2,
+        ),
         Container(
-          height:height/18.7,
+          height: height / 18.7,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color:whiteFFFF,
+            color: whiteFFFF,
           ),
-          child: const DropDownButton_Widget(items: ['Rainbow Water LLC','B','C'],
-           // hint:'Rainbow Water LLC' ,
+          child: const DropDownButton_Widget(
+            items: ['Rainbow Water LLC', 'B', 'C'],
+            // hint:'Rainbow Water LLC' ,
           ),
         ),
-
         TextFormField_Widget(
           title: "Current Weekly Consumption",
           keyboardType: TextInputType.phone,
@@ -322,31 +305,28 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             FilteringTextInputFormatter.digitsOnly,
             LengthLimitingTextInputFormatter(20),
           ],
-
           validator: (value) {
             if (value == null || value.isEmpty) {
               return 'Please enter your Route';
             }
             return null;
-          },),
-
-        const SizedBox(height: 24,),
-
+          },
+        ),
+        const SizedBox(
+          height: 24,
+        ),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-
           children: [
             TextFormField2_Widget(
-
               title: "Weekly Consumption ",
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your Region';
                 }
                 return null;
-              },),
-
+              },
+            ),
             TextFormField2_Widget(
               title: "Bottle Prize",
               validator: (value) {
@@ -354,12 +334,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   return 'Please enter your Route';
                 }
                 return null;
-              },),
-
+              },
+            ),
           ],
         ),
-
-
         TextFormField_Widget(
           title: "Number of Dispenser ",
           keyboardType: TextInputType.phone,
@@ -372,16 +350,17 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Route';
             }
             return null;
-          },),
-
-        const SizedBox(height:10),
-
+          },
+        ),
+        const SizedBox(height: 10),
         Container(
-          padding: const EdgeInsets.only(left: 16.0,),
-          height:height/18.7,
+          padding: const EdgeInsets.only(
+            left: 16.0,
+          ),
+          height: height / 18.7,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color:whiteFFFF,
+            color: whiteFFFF,
           ),
           child: Row(
             //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -391,12 +370,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                   Icon(
                     Icons.do_not_disturb_on,
                     color: Colors.red,
-                    size:width/25,
+                    size: width / 25,
                   ),
-                  const SizedBox(width:5),
-                  Text_Widget(
-                      text:'Do Not Disturb',
-                      fontSize: font12)
+                  const SizedBox(width: 5),
+                  Text_Widget(text: 'Do Not Disturb', fontSize: font12)
                 ],
               ),
               const Spacer(),
@@ -404,28 +381,28 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             ],
           ),
         ),
-
-        const SizedBox(height: 10,),
+        const SizedBox(
+          height: 10,
+        ),
         Align(
           alignment: const Alignment(-0.88, 0),
-          child:
-            Text_Widget(text: 'Follow Up Date',
-              fontSize: font12,
-              color: grey9B9B,),
-
+          child: Text_Widget(
+            text: 'Follow Up Date',
+            fontSize: font12,
+            color: grey9B9B,
+          ),
         ),
-        const SizedBox(height: 2,),
+        const SizedBox(
+          height: 2,
+        ),
         Container(
-            padding: const EdgeInsets.only(left: 12,top: 2),
-            height:height/18.7,
+            padding: const EdgeInsets.only(left: 12, top: 2),
+            height: height / 18.7,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color:whiteFFFF,
+              color: whiteFFFF,
             ),
-
             child: const CalendarTextfield_Widget()),
-
-
         TextFormField_Widget(
           title: "Remarks",
           validator: (value) {
@@ -433,14 +410,39 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               return 'Please enter your Route';
             }
             return null;
-          },),
-
+          },
+        ),
         sizedBoxHT34,
-
-
-
-
-
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              child: SecondaryButton_Widget(
+                  text: 'Save as Enquiry',
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                HomeScreenForSalesExecutive()));
+                  }),
+            ),
+            SizedBox(
+              width: 8,
+            ),
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Next',
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => salesDetailsScreen()));
+                },
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }

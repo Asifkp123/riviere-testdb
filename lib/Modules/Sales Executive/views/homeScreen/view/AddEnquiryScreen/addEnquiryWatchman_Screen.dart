@@ -3,6 +3,8 @@ import 'dart:ffi';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -398,7 +400,36 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
 
         sizedBoxHT34,
 
-
+Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              child: SecondaryButton_Widget(
+                  text: 'Save as Enquiry',
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (context) =>
+                                HomeScreenForSalesExecutive()));
+                  }),
+            ),
+            SizedBox(
+              width: 8,
+            ),
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Next',
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => salesDetailsScreen()));
+                },
+              ),
+            ),
+          ],
+        ),
 
 
       ],

@@ -4,9 +4,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
+import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
+import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
 
 import '../../Constants/fontSize.dart';
@@ -338,7 +341,9 @@ class salesDetailsScreen extends StatelessWidget {
                   textColor: blue3F9D,
                   width: width / 1.1,
                   fontweight: wt400,
-                  onPressed: () {}),
+                  onPressed: () {
+                    addProductDialog(context);
+                  }),
             ),
             Container(
               margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
@@ -618,13 +623,219 @@ class salesDetailsScreen extends StatelessWidget {
             ),
             sizedBoxHT20,
             Padding(
-              padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+              padding: const EdgeInsets.all(16),
               child: PrimaryButton_Widget(
-                  text: 'Submit', width: width / 1.1, onPressed: () {}),
+                  text: 'Submit',
+                  width: width / 1.1,
+                  onPressed: () {
+                    showConfirmationDialog(context);
+                  }),
             ),
-            sizedBoxHT45,
           ],
         ),
+      ),
+    );
+  }
+
+  void showConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible:
+          false, // Prevents closing the dialog by tapping outside
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            color: whiteF7F7,
+            width: 400,
+            padding: EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  "assets/images/Comfirm_Successfull.gif",
+                  scale: 7,
+                ),
+                Text(
+                  'Order Successfull',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text_Widget(
+                  text: '05 July 2024 at 05:58 PM',
+                  fontSize: 11,
+                  fontweight: FontWeight.w400,
+                  color: grey5454,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 10),
+                Text(
+                  '469 AED',
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 32,
+                  ),
+                ),
+                SizedBox(height: 7),
+                SecondaryButton_Widget(
+                  text: "Share Invoice",
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void addProductDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: greyF3F3,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          content: CustomAlertDialog_AddProduct(),
+        );
+      },
+    );
+  }
+}
+
+class CustomAlertDialog_AddProduct extends StatefulWidget {
+  @override
+  _CustomAlertDialog_AddProductState createState() =>
+      _CustomAlertDialog_AddProductState();
+}
+
+class _CustomAlertDialog_AddProductState
+    extends State<CustomAlertDialog_AddProduct> {
+  String _selectedOption = 'Shortage';
+  final TextEditingController _fiveGallonController = TextEditingController();
+  final TextEditingController _accessoryController = TextEditingController();
+  final TextEditingController _petBottleController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      child: Container(
+        width: 400,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(left: 10.0),
+              child: Text("Pet Bottles"),
+            ),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "350 Ml",
+                iconName: 'assets/icons/smalBottle.png',
+                amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "500 Ml",
+                iconName: 'assets/icons/mediumBottle.png',
+                amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "1L", iconName: 'assets/icons/1lbottle.png', amount: 0),
+            SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsets.only(left: 10.0),
+              child: Text("Accessories"),
+            ),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "Dispencer",
+                iconName: 'assets/dispenser_Img.png',
+                amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "Cooler", iconName: 'assets/icons/cooler.png', amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "BottleRak",
+                iconName: 'assets/icons/bottleRak.png',
+                amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "Cup Older",
+                iconName: 'assets/icons/cupOlder.png',
+                amount: 0),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class OrderStatusCard extends StatelessWidget {
+  const OrderStatusCard(
+      {super.key,
+      required this.text,
+      required this.iconName,
+      required this.amount});
+  final String text;
+  final String iconName;
+  final double amount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+          color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+      child: Row(
+        children: [
+          Container(
+            height: 37,
+            width: 37,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color.fromARGB(255, 155, 150, 150),
+                  spreadRadius: 0.05,
+                  offset: Offset(.05, 0.05),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Image.asset(iconName),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Text_Widget(
+            text: text,
+            color: black0000,
+            fontSize: 13,
+            fontweight: FontWeight.w400,
+          ),
+          Spacer(),
+          Text_Widget(
+            color: black0000,
+            text: "${amount.toString()} AED",
+            fontSize: 14,
+            fontweight: FontWeight.w400,
+          ),
+        ],
       ),
     );
   }

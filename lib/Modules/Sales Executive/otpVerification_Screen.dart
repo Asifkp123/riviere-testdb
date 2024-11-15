@@ -103,7 +103,7 @@ class OtpVerificationScreen extends StatelessWidget {
                 color: whiteFFFF,
               )),
               validator: (s) {
-                return s == '123456' ? null : 'Pin is incorrect';
+                return s == '111111' ? null : 'Pin is incorrect';
               },
               pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
               showCursor: true,
@@ -140,9 +140,9 @@ class OtpVerificationScreen extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => otpController.text == "123456"
+                      builder: (context) => otpController.text == "111111"
                           ? BottomNavigation()
-                          : otpController.text == "123457"
+                          : otpController.text == "222222"
                               ? NavBar_storeOparator()
                               : OtpVerificationScreen()));
             }),

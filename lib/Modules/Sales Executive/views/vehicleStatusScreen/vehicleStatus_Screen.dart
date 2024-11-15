@@ -22,10 +22,11 @@ class VehicleStatusScreen extends StatelessWidget {
         backgroundColor: whiteFFFF,
         toolbarHeight: height / 22,
         elevation: 0,
-        leading: const Padding(
-          padding: EdgeInsets.all(3),
+        leading: const CircleAvatar(
+          radius: 0.1,
+          backgroundColor: whiteFFFF,
           child: CircleAvatar(
-            radius: 1,
+            radius: 15,
             backgroundColor: whiteFFFF,
             backgroundImage: AssetImage('assets/person.png'),
           ),
