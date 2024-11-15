@@ -1,12 +1,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/storeManagerProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -190,4 +190,3 @@ class StockTranscferWithContinue2_ForStoreManager extends StatelessWidget {
     );
   }
 }
-
