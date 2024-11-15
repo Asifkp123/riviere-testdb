@@ -15,6 +15,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../minimumOrderQuantityScreen.dart';
 
 class EditMoqScreen_storeManager extends StatelessWidget {
 
@@ -34,7 +35,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
       body:
       SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -88,6 +89,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -142,6 +144,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -195,20 +198,18 @@ class EditMoqScreen_storeManager extends StatelessWidget {
       ),
 
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(10),
         child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,// Ensure the Column doesn't take too much space
-            children: [
-             SecondaryButton_Widget(text: 'Cancel',
-                 height: 47,
-                 onPressed:(){}),
-              PrimaryButton_Widget(text:'Save' ,
-                  height: 47,
-                  onPressed:(){})
-
-            ]
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
+            PrimaryButton_Widget(text: 'Save', onPressed: () {
+             back(context);
+            }),
+          ],
         ),
       ),
+
 
     );
   }

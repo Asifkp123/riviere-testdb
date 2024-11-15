@@ -1,94 +1,131 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../Home Screen/route_screen.dart';
+import '../Inventory/inventoryHome.dart';
+import '../Store Operators/store_operators.dart';
+import '../currentStatus/currentStatusScreen.dart';
 import '../stockTransferScreen/stockTransferScreen_storeManager.dart';
+import 'package:provider/provider.dart';
 
-class NavBarStoreManager extends StatefulWidget {
-  const NavBarStoreManager({super.key});
+class NavBarStoreManager extends StatelessWidget {
+  NavBarStoreManager({super.key});
 
-  @override
-  _NavBarStoreManagerState createState() => _NavBarStoreManagerState();
-}
-
-class  _NavBarStoreManagerState extends State<NavBarStoreManager> {
-  int _selectedIndex = 0;
-
-  // List of pages to display
   final List<Widget> _pages = [
-    RouteScreen(),
+    const RouteScreen(),
     const StockTransferScreen_StoreManager(),
-
+    const InventoryHome(),
+    const CurrentSatusScreen_StoreManager(),
+    const StoreOperators(),
   ];
-
-
-  // Function to update selected index
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
+    final navigationProvider = Provider.of<StoreManagerProvider>(context);
+
     return Scaffold(
-     
-      body: _pages[_selectedIndex], // Display the selected page
-      bottomNavigationBar: Container(
-        width: 410,
-        height: 95,
-        decoration: BoxDecoration(
-          color: blue3F9D,
-          boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 0.75),
-            ),
-          ],
+      appBar: const DriverAppBarWidget(
+        title: 'Store Operator',
+        subtitle: 'Abu Dhabi',
+        height: 66,
+      ),
+      body: _pages[navigationProvider.selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: navigationProvider.selectedIndex,
+        onTap: navigationProvider.setSelectedIndex,
+        backgroundColor: whiteFFFF,
+        selectedLabelStyle: TextStyle(
+          color: whiteFFFF,
+          fontSize: font10,
+          fontWeight: FontWeight.w400,
         ),
-        child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
-          onTap: _onItemTapped,
-          backgroundColor: whiteFFFF,
-          selectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
-          unselectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
-          unselectedItemColor: black0000,
-          selectedItemColor: black0000,
-
-          showUnselectedLabels: true,
-          type: BottomNavigationBarType.fixed,
-
-          items: <BottomNavigationBarItem>[
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 32,
-                width: 32,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 0 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(12)),
-                child: Image.asset(scale: 2.5, 'assets/icons/routeIcon.png'),
+        unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
+        unselectedItemColor: black0000,
+        unselectedFontSize: 10,
+        selectedItemColor: black0000,
+        showUnselectedLabels: true,
+        type: BottomNavigationBarType.fixed,
+        items: <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: navigationProvider.selectedIndex == 0 ? blue3F9D : null,
+                borderRadius: BorderRadius.circular(9),
               ),
-              label: 'Route',
-            ),
-            BottomNavigationBarItem(
-              icon: Container(
-                height: 32,
-                width: 32,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 1 ? blue3F9D : null,
-                    borderRadius: BorderRadius.circular(12)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/stockTransferSO_Icon.png'),
+              child: Image.asset(
+                color: navigationProvider.selectedIndex == 0 ? whiteFFFF : black0000,
+                scale: 4,
+                'assets/icons/navrouteStoreOperator.png',
               ),
-              label: 'Stock Transfer',
             ),
-          ],
-        ),
+            label: 'Route',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: navigationProvider.selectedIndex == 1 ? blue3F9D : null,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Image.asset(
+                color: navigationProvider.selectedIndex == 1 ? whiteFFFF : black0000,
+                scale: 5,
+                'assets/icons/navStockTransStoreOperator.png',
+              ),
+            ),
+            label: 'Stock Transfer',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: navigationProvider.selectedIndex == 2 ? blue3F9D : null,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Image.asset(
+                color: navigationProvider.selectedIndex == 2 ? whiteFFFF : black0000,
+                scale: 4,
+                'assets/icons/inventoryNavIcon.png',
+              ),
+            ),
+            label: 'Inventory',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: navigationProvider.selectedIndex == 3 ? blue3F9D : null,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Image.asset(
+                color: navigationProvider.selectedIndex == 3 ? whiteFFFF : black0000,
+                scale: 4,
+                'assets/icons/navCurrentStatusStoreManager.png',
+              ),
+            ),
+            label: 'Current Status',
+          ),
+          BottomNavigationBarItem(
+            icon: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              decoration: BoxDecoration(
+                color: navigationProvider.selectedIndex == 4 ? blue3F9D : null,
+                borderRadius: BorderRadius.circular(9),
+              ),
+              child: Image.asset(
+                color: navigationProvider.selectedIndex == 4 ? whiteFFFF : black0000,
+                scale: 4,
+                'assets/icons/storeOperators.png',
+              ),
+            ),
+            label: 'Store Operators',
+          ),
+        ],
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -21,7 +22,7 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  back(context);}, height: height/12.7,),
       body: Stack(
         children:[
           SingleChildScrollView(
