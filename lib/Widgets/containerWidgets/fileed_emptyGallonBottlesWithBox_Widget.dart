@@ -52,7 +52,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
           sizedBoxWT5,
           Container(
             padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-            height: height/18,
+            height: height/20,
             width: width/4,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(5),

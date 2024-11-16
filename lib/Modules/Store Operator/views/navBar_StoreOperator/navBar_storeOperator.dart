@@ -36,7 +36,6 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DriverAppBarWidget(
-
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
