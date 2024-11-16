@@ -16,7 +16,7 @@ import '../../Constants/myColors.dart';
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
   TextEditingController otpController = TextEditingController();
-  
+
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
@@ -144,7 +144,13 @@ class OtpVerificationScreen extends StatelessWidget {
                           ? BottomNavigation()
                           : otpController.text == "222222"
                               ? NavBarScreen_Driver()
-                              : OtpVerificationScreen()));
+                              : otpController.text == "333333"
+                                  ? NavBar_storeOparator()
+                                  : otpController.text == "444444"
+                                      ? NavBarStoreManager()
+                                      : otpController.text == "555555"
+                                          ? NavBarScreen()
+                                          : OtpVerificationScreen()));
             }),
       ),
     );

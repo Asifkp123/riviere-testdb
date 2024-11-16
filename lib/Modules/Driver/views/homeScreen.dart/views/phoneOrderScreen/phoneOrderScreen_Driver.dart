@@ -86,7 +86,7 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
     switch (category) {
       case "Pending":
         return PendingOrdersList_Driver();
-      case "Completed":
+      case "Delivered":
         return CompletedOrdersList_Driver();
       case "Cancelled":
         return CancelledOrdersList_Driver();

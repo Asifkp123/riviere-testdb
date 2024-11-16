@@ -12,6 +12,7 @@ import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Transfer.dart';
 import 'StockTransferApprovedScreen_ForDriver.dart';
 import 'StockTransferPendingScreen_ForDriver.dart';
 
@@ -23,32 +24,35 @@ class StockTransferScreenForDriver extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-
       backgroundColor: whiteF7F7,
-      appBar:
-          DriverAppBarWidget
-            (title: 'Muhammed Naushad Para...',
-              subtitle: '+971 2-8765432',
-              height: height/13),
+      // appBar:
+      //     DriverAppBarWidget
+      //       (title: 'Muhammed Naushad Para...',
+      //         subtitle: '+971 2-8765432',
+      //         height: height/13),
 
       body:
       SingleChildScrollView(
         child: Column(
           children: [
-
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: SearchBar_Widget(
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SearchBar_Widget(
                     length: width/1.7,
                   ),
-                ),
-                PrimaryButtonWithIcon_Widget(
-                  onPressed: (){},
-                  text: 'Transfer',
-                )
-              ],
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => Transfer(),));
+                    },
+                    child: PrimaryButtonWithIcon_Widget(
+                      onPressed: (){},
+                      text: 'Transfer',
+                    ),
+                  )
+                ],
+              ),
             ),
             Consumer<MainProvider>(
                 builder: (context,value,child) {
