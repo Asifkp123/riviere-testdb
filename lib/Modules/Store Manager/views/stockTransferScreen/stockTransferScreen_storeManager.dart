@@ -151,7 +151,7 @@ class StockTransferScreen_StoreManager extends StatelessWidget {
             width: width / 1.1,
             height: height / 17,
             onPressed: () {
-              callNext(const StockTranscferWithContinue2_ForStoreManager(), context);
+              callNext(const StockTransferWithContinue2_ForStoreManager(), context);
             },
           ),
         ),
