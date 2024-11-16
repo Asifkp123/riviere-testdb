@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory%20ReportHome/inventory_reporthome.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -15,25 +17,15 @@ import 'inventory_out.dart';
 import 'inventory_warehouse.dart';
 
 
-class InventoryHome extends StatefulWidget {
+
+class InventoryHome extends StatelessWidget {
   const InventoryHome({super.key});
 
   @override
-  State<InventoryHome> createState() => _InventoryHomeState();
-}
-
-class _InventoryHomeState extends State<InventoryHome> {
-  String selectedCategory = "Inventory In";
-
-  void onCategorySelected(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
+    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
+    final selectedCategory = storeManagerProvider.selectedCategory;
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Column(
@@ -46,7 +38,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                   children: [
                     InkWell(
                       onTap: () {
-                        callNext( InventoryReport(), context);
+                        callNext(InventoryReport(), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -61,8 +53,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                                   horizontal: 10, vertical: 10),
                               decoration: const BoxDecoration(
                                 image: DecorationImage(
-                                  image:
-                                  AssetImage('assets/icons/inventory_Icon.png'),
+                                  image: AssetImage('assets/icons/inventory_Icon.png'),
                                   fit: BoxFit.cover,
                                 ),
                               ),
@@ -86,9 +77,11 @@ class _InventoryHomeState extends State<InventoryHome> {
                     ),
                     sizedBoxHT10,
                     CustomStoreOperatorTabBar(
-                        onCategorySelected: onCategorySelected),
+                      onCategorySelected: (category) =>
+                          storeManagerProvider.setSelectedCategory(category),
+                    ),
                     sizedBoxHT10,
-                    getContentForSelectedCategory(selectedCategory),
+                    _getContentForSelectedCategory(selectedCategory),
                   ],
                 ),
               ),
@@ -121,7 +114,7 @@ class _InventoryHomeState extends State<InventoryHome> {
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget _getContentForSelectedCategory(String category) {
     switch (category) {
       case "Inventory In":
         return const InventoryIn();

@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
@@ -34,17 +34,18 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: DriverAppBarWidget(
-
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
       ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
-        width: 410,
-        height: 95,
+        width: width/1,
+        height: height/8,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -67,7 +68,6 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
-
             BottomNavigationBarItem(
               icon: Container(
                 height: 32,
@@ -87,9 +87,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     color: _selectedIndex == 1 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
+                  alignment: Alignment.center,
                     scale: 2.5, 'assets/icons/stockTransferSO_Icon.png', color: _selectedIndex == 0 ? black0000 : whiteFFFF,),
               ),
-              label: 'Stock Transfer',
+              label: '  Stock\nTransfer',
             ),
           ],
         ),

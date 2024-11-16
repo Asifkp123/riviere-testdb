@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
+import 'package:riviere/Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -111,7 +112,16 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 18),
-                child: AlertBox_ProcessCompleted(),
+                child: PrimaryButton_Widget(text: "Submit", onPressed: (){
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      // return AlertBox_ProcessCompleted();
+                      return AlertBox_ProcessCompleted();
+                    },
+                  );
+                }),
+                // child: AlertBox_ProcessCompleted(),
               ),
             ),
           ),

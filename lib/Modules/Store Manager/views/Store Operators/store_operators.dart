@@ -79,7 +79,7 @@ class StoreOperators extends StatelessWidget {
               const SizedBox(height: 20,),
               InkWell(
                 onTap: (){
-                  callNext(storeOperatorDetail_storeManager(), context);
+                  callNext(const storeOperatorDetail_storeManager(), context);
                 },
                 child: ListView.builder(
                   physics: const NeverScrollableScrollPhysics(),

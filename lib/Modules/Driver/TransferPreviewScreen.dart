@@ -5,6 +5,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -26,8 +27,8 @@ class TransferPreviewScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar:Appbar_Widget(title: 'Transfer Preview',
         onBackPressed: () {
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
-      }, height: height/12.7,),
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
+        }, height: height/12.7,),
       body: Stack(
         children:[
           SingleChildScrollView(
@@ -166,44 +167,11 @@ class TransferPreviewScreen extends StatelessWidget {
 }
 void showCustomDialog(BuildContext context) {
   var width= MediaQuery.of(context).size.width;
+  var height= MediaQuery.of(context).size.height;
   showDialog(
     context: context,
     builder: (BuildContext context) {
-      return AlertDialog(
-        title: Text_Widget(text: "Process Completed", fontSize: 16,fontweight: wt500,),
-        content:Text_Widget(text:"Process Successfully Completed.Confirm To Update On Inventory Records", fontSize: 12,fontweight: wt400,color: grey5454,),
-        actions: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              InkWell(
-                onTap: () {
-                  Navigator.pop(context);
-                },
-                child: Container(
-                  height: 37,
-                  width: width/4.8,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
-                  color: greyF4F4),
-                  margin: EdgeInsets.only(right: 8),
-                  child:Center(child: Text_Widget(text: "Cancel", fontSize: 14,fontweight: wt600,))
-                ),
-              ),
-              InkWell(
-                onTap: () {},
-                child: Container(
-                    height: 37,
-                    width: width/4.8,
-                    decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
-                        color: blue3F9D),
-                    margin: EdgeInsets.only(right: 8),
-                    child:Center(child: Text_Widget(text: "Confirm", fontSize: 14,fontweight: wt600,color: Colors.white,))
-                ),
-              ),
-            ],
-          ),
-        ],
-      );
+      return AlertBox_ProcessCompleted();
     },
   );
 }

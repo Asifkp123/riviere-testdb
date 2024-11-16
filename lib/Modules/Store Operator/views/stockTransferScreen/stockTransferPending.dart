@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -98,24 +97,19 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                           ),
                         ],
                       ),
-                      InkWell(
-                        onTap: (){
-                          callNext(stockTransfer1_ForStoreOperator, context);
-                        },
-                        child: const StockTransferContainer_Widget(
-                          title: 'Loaded',
-                          filledCount: 10,
-                          emptyCount: 20,
-                          backgroundColor: greenFFBA,
-                          items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
-                            {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
-                          ],
-                          icon: CupertinoIcons.arrow_up_circle_fill,
-                          color: greenA140,
-                        ),
+                      const StockTransferContainer_Widget(
+                        title: 'Loaded',
+                        filledCount: 10,
+                        emptyCount: 20,
+                        backgroundColor: greenFFBA,
+                        items: [
+                          {'label': 'Cooler', 'count': '3'},
+                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Bottle Rak', 'count': '4'},
+                          {'label': '330 ml Bottle', 'count': '100'},
+                        ],
+                        icon: CupertinoIcons.arrow_up_circle_fill,
+                        color: greenA140,
                       ),
                       const StockTransferContainer_Widget(
                         title: 'Unloaded',

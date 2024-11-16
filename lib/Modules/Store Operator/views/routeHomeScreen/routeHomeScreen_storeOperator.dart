@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
@@ -42,9 +43,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                 textColor: grey9B9B,
                 iconColor: grey5454,
               ),
-              const SizedBox(
-                height: 10,
-              ),
+              sizedBoxHT20,
               Container(
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -68,18 +67,14 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                           fontSize: font14,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "Closed",
                           fontSize: font14,
                           color: greenB315,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "Pending",
                           fontSize: font14,
@@ -96,18 +91,14 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                           fontSize: font14,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "40",
                           fontSize: font14,
                           color: greenB315,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "22",
                           fontSize: font14,

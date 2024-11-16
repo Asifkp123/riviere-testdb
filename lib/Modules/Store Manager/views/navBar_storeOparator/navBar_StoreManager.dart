@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
@@ -29,7 +28,7 @@ class NavBarStoreManager extends StatelessWidget {
 
     return Scaffold(
       appBar: const DriverAppBarWidget(
-        title: 'Store Operator',
+        title: 'Store Manager',
         subtitle: 'Abu Dhabi',
         height: 66,
       ),
@@ -78,7 +77,7 @@ class NavBarStoreManager extends StatelessWidget {
                 'assets/icons/navStockTransStoreOperator.png',
               ),
             ),
-            label: 'Stock Transfer',
+            label: '  Stock\nTransfer',
           ),
           BottomNavigationBarItem(
             icon: Container(
@@ -123,7 +122,7 @@ class NavBarStoreManager extends StatelessWidget {
                 'assets/icons/storeOperators.png',
               ),
             ),
-            label: 'Store Operators',
+            label: '   Store\nOperators',
           ),
         ],
       ),
