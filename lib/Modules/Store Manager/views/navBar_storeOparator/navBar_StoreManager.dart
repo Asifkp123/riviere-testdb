@@ -1,7 +1,6 @@
 
 import 'package:flutter/material.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';

@@ -27,6 +27,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      scrolledUnderElevation: 0,
       backgroundColor: whiteFFFF,
       toolbarHeight: height ?? 66.0,
       automaticallyImplyLeading: showBackButton,

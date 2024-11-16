@@ -57,17 +57,34 @@ class _stockTranscferWithContinue2_ForStoreOperatorState extends State<stockTran
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.only(left: 8, top: 10, right: 260),
-              child: Container(
-                // height: height/24,
-                // width: width/4.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
-                  color: whiteFFFF,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 10,right: 10,top: 10,bottom: 10),
-                  child: Text_Widget(text: 'Route-105', fontSize: font16,fontweight: wt600,color: black1111,),
+              padding: const EdgeInsets.only(left: 20,top: 10),
+              child: Row(
+                children: [
+                  Text_Widget(
+                    text: 'Route',
+                    fontSize: font12,
+                    fontweight: wt400,
+                    color: grey5454,
+                  ),
+                ],
+              ),
+            ),
+            sizedBoxHT5,
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 10),
+              height: height / 20,
+              width: width,
+              decoration: const BoxDecoration(
+                borderRadius: BorderRadius.all(Radius.circular(15)),
+                color: whiteFFFF,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                child: Text_Widget(
+                  text: 'Route-105',
+                  fontSize: font14,
+                  fontweight: wt400,
+                  color: black1111,
                 ),
               ),
             ),

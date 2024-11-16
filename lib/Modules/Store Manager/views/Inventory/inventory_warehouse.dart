@@ -272,9 +272,27 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
           tabAlignment: TabAlignment.start,
           controller: _tabController,
           isScrollable: true,
-          tabs: const [
-            Tab(text: 'Pending'),
-            Tab(text: 'Approved'),
+          tabs: [
+            Tab(
+              child: Text(
+                'Pending',
+                style: TextStyle(
+                  fontSize: _tabController.index == 0 ? font22 : font14,
+                  fontWeight: FontWeight.w500,
+                  color: _tabController.index == 0 ? black1111 : Colors.black,
+                ),
+              ),
+            ),
+            Tab(
+              child: Text(
+                'Approved',
+                style: TextStyle(
+                  fontSize: _tabController.index == 1 ? font22 : font14,
+                  fontWeight: FontWeight.w500,
+                  color: _tabController.index == 1 ? black1111 : Colors.black,
+                ),
+              ),
+            ),
           ],
           dividerColor: Colors.transparent,
           indicatorColor: Colors.blue,

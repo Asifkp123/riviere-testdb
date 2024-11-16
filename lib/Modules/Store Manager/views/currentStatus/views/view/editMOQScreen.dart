@@ -197,17 +197,14 @@ class EditMoqScreen_storeManager extends StatelessWidget {
         ),
       ),
 
-      bottomNavigationBar: Padding(
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
-            PrimaryButton_Widget(text: 'Save', onPressed: () {
-             back(context);
-            }),
-          ],
-        ),
+      bottomNavigationBar: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
+          PrimaryButton_Widget(text: 'Save', onPressed: () {
+           back(context);
+          }),
+        ],
       ),
 
 

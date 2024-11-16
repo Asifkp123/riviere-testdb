@@ -1,106 +1,21 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-class InventoryOut extends StatefulWidget {
+
+class InventoryOut extends StatelessWidget {
   const InventoryOut({super.key});
 
-  @override
-  // ignore: library_private_types_in_public_api
-  _InventoryInState createState() => _InventoryInState();
-}
-
-class _InventoryInState extends State<InventoryOut> {
-  String? selectedUnit;
-  final Map<String, TextEditingController> controllers = {};
-
-
-  final List<String> productionUnits = [
-    "Production Unit DXB",
-    "Production Unit AUH",
-    "Bottle Manufacturing Unit",
-    "Scrap",
-  ];
-
-  final Map<String, List<Map<String, dynamic>>> inventoryItems = {
-    'Production Unit DXB': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_five_gallon',
-      },
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'dxb_two_gallon',
-      },
-    ],
-    'Production Unit AUH': [
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Filled Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_five_gallon',
-      },
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon',
-      },
-    ],
-    'Bottle Manufacturing Unit': [
-
-      {
-        'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
-        'insideContainerColor': redDFDB,
-        'bottleText': 'Empty Five Gallon Bottle',
-        'packageImg': 'assets/icons/package-received.png',
-        'controllerId': 'auh_two_gallon',
-      },
-    ],
-    'Scrap': [],
-  };
-
-  @override
-  void initState() {
-    super.initState();
-    inventoryItems.forEach((unit, items) {
-      for (var item in items) {
-        if (item['controllerId'] != null) {
-          controllers[item['controllerId']] = TextEditingController();
-        }
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    for (var controller in controllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
-
-  Widget _buildInventoryDropdown() {
+  Widget _buildInventoryDropdown(BuildContext context, StoreManagerProvider provider) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -110,7 +25,7 @@ class _InventoryInState extends State<InventoryOut> {
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
-          value: selectedUnit,
+          value: provider.selectedOutUnit,
           isExpanded: true,
           hint: Text(
             "Select",
@@ -120,7 +35,7 @@ class _InventoryInState extends State<InventoryOut> {
               fontWeight: FontWeight.w400,
             ),
           ),
-          items: productionUnits.map((String value) {
+          items: provider.outProductionUnits.map((String value) {
             return DropdownMenuItem<String>(
               value: value,
               child: Padding(
@@ -129,27 +44,22 @@ class _InventoryInState extends State<InventoryOut> {
               ),
             );
           }).toList(),
-          onChanged: (newValue) {
-            setState(() {
-              selectedUnit = newValue;
-              controllers.forEach((_, controller) => controller.clear());
-            });
-          },
+          onChanged: (newValue) => provider.setSelectedOutUnit(newValue),
         ),
       ),
     );
   }
 
-  Widget _buildInventoryItems() {
-    if (selectedUnit == null) {
+  Widget _buildInventoryItems(BuildContext context, StoreManagerProvider provider) {
+    if (provider.selectedOutUnit == null) {
       return const SizedBox.shrink();
     }
 
     return Column(
       children: [
-
-        if (selectedUnit != "Scrap" && inventoryItems.containsKey(selectedUnit)) ...[
-          ...inventoryItems[selectedUnit]!.map((item) {
+        if (provider.selectedOutUnit != "Scrap" &&
+            provider.outInventoryItems.containsKey(provider.selectedOutUnit)) ...[
+          ...provider.outInventoryItems[provider.selectedOutUnit]!.map((item) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: BottleInputWidget(
@@ -158,24 +68,25 @@ class _InventoryInState extends State<InventoryOut> {
                 quantityBoxColor: item['insideContainerColor'] ?? Colors.white,
                 bottleText: item['bottleText'],
                 packageImagePath: item['packageImg'],
-                controller: controllers[item['controllerId']],
+                controller: provider.getOutController(item['controllerId']),
                 onChanged: (value) {},
               ),
             );
           }),
         ],
 
-        if (selectedUnit == "Production Unit DXB" ||
-            selectedUnit == "Production Unit AUH" ||
-            selectedUnit == "Scrap") ...[
-
-
-
+        if (provider.selectedOutUnit == "Production Unit DXB" ||
+            provider.selectedOutUnit == "Production Unit AUH" ||
+            provider.selectedOutUnit == "Scrap") ...[
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Text_Widget(text: 'Products', fontSize: font14, fontweight: FontWeight.w400),
+              Text_Widget(
+                  text: 'Products',
+                  fontSize: font14,
+                  fontweight: FontWeight.w400
+              ),
             ],
           ),
           sizedBoxHT10,
@@ -188,7 +99,7 @@ class _InventoryInState extends State<InventoryOut> {
                 padding: EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
                   iconData: Icons.arrow_upward_sharp,
-                    productColor: redD0CA,
+                  productColor: redD0CA,
                   backgroundColor: Colors.white,
                   quantityBoxColor: whiteF7F7,
                   bottleText: 'Riviere Cup 200 ml',
@@ -229,27 +140,31 @@ class _InventoryInState extends State<InventoryOut> {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Padding(
-            padding: EdgeInsets.only(left: 15),
-            child: Text(
-              'Inventory To',
-              style: TextStyle(
-                fontSize: 14,
-                color: grey5454,
-                fontWeight: FontWeight.w400,
+    return Consumer<StoreManagerProvider>(
+      builder: (context, provider, child) {
+        return SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.only(left: 15),
+                child: Text(
+                  'Inventory To',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: grey5454,
+                    fontWeight: FontWeight.w400,
+                  ),
+                ),
               ),
-            ),
+              sizedBoxHT10,
+              _buildInventoryDropdown(context, provider),
+              sizedBoxHT10,
+              _buildInventoryItems(context, provider),
+            ],
           ),
-          sizedBoxHT10,
-          _buildInventoryDropdown(),
-          sizedBoxHT10,
-          _buildInventoryItems(),
-        ],
-      ),
+        );
+      },
     );
   }
 }
