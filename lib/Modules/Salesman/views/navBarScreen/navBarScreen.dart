@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
@@ -9,7 +10,6 @@ import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatus
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
-
 
 class NavBarScreen extends StatefulWidget {
   const NavBarScreen({super.key});
@@ -40,39 +40,43 @@ class _NavBarScreenState extends State<NavBarScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         backgroundColor: whiteFFFF,
-        leading: const CircleAvatar(
-          backgroundColor: whiteFFFF,
-          radius: 2,
-          child: CircleAvatar(
-            radius: 15,
-            backgroundImage: AssetImage('assets/person.png'),
-            backgroundColor: grey,
-          ),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        title: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const Text_Widget(
-              text: "Name",
-              fontSize: 12.73,
-              fontweight: FontWeight.w600,
-              color: blue3F9D,
+            CircleAvatar(
+              radius: 15,
+              backgroundImage: AssetImage('assets/person.png'),
             ),
-            Row(
+            SizedBox(
+              width: 8,
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text_Widget(
-                    text: "Root No :101 A",
-                    fontSize: 12.73,
-                    fontweight: FontWeight.w600,
-                    color: grey5454),
-                InkWell(
-                  onTap: () {},
-                  child: const Icon(
-                    Icons.keyboard_arrow_down,
-                    color: blue3F9D,
-                  ),
-                )
+                  text: "Name",
+                  fontSize: 12.73,
+                  fontweight: FontWeight.w600,
+                  color: blue3F9D,
+                ),
+                Row(
+                  children: [
+                    const Text_Widget(
+                        text: "Root No :101 A",
+                        fontSize: 12.73,
+                        fontweight: FontWeight.w600,
+                        color: grey5454),
+                    InkWell(
+                      onTap: () {},
+                      child: const Icon(
+                        Icons.keyboard_arrow_down,
+                        color: blue3F9D,
+                      ),
+                    )
+                  ],
+                ),
               ],
             ),
           ],
@@ -92,7 +96,13 @@ class _NavBarScreenState extends State<NavBarScreen> {
             ),
           ),
           IconButton(
-              onPressed: () {},
+              onPressed: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => Information_Screen(),
+                    ));
+              },
               icon: const Icon(
                 Icons.info_outline,
                 color: blue3F9D,
@@ -122,7 +132,6 @@ class _NavBarScreenState extends State<NavBarScreen> {
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedItemColor: whiteFFFF,
           selectedItemColor: whiteFFFF,
-
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -103,9 +104,22 @@ class Salesmanenqirieslist extends StatelessWidget {
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => Salesmanorderscard(
-                showRedGreenIcon: false, customerType: customerType[index]),
-            separatorBuilder: (context, index) => SizedBox(height: 14,),
+            itemBuilder: (context, index) => InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              CustomerDetailsScreenForSalesman(),
+                        ));
+                  },
+                  child: Salesmanorderscard(
+                      showRedGreenIcon: false,
+                      customerType: customerType[index]),
+                ),
+            separatorBuilder: (context, index) => SizedBox(
+                  height: 14,
+                ),
             itemCount: customerType.length),
       ],
     );

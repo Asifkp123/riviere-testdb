@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewSection.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
@@ -76,7 +77,15 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                const PendingOrderDetailCard()
+                InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => SalesDetailsScreen(),
+                          ));
+                    },
+                    child: const PendingOrderDetailCard())
               ],
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,

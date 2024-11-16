@@ -432,7 +432,10 @@ class _AddwhatchmanenquirydetailscreenState
           children: [
             Expanded(
                 child: SecondaryButton_Widget(
-                    text: 'Save as Enquiry', onPressed: () {})),
+                    text: 'Save as Enquiry',
+                    onPressed: () {
+                      Navigator.pop(context);
+                    })),
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(

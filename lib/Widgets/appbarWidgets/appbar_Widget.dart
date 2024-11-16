@@ -21,33 +21,34 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
     this.onBackPressed,
     this.fontSize,
     this.fontWeight,
-  }
-  );
+  });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
+      scrolledUnderElevation: 0,
       backgroundColor: whiteFFFF,
       toolbarHeight: height ?? 66.0,
       automaticallyImplyLeading: showBackButton,
       leading: showBackButton
           ? IconButton(
-        onPressed: onBackPressed ?? () {
-          Navigator.of(context).pop();
-        },
-        icon: const Icon(
-          Icons.arrow_back_ios,
-          size: 15,
-          color: Colors.black,
-        ),
-      )
+              onPressed: onBackPressed ??
+                  () {
+                    Navigator.of(context).pop();
+                  },
+              icon: const Icon(
+                Icons.arrow_back_ios,
+                size: 15,
+                color: Colors.black,
+              ),
+            )
           : null,
       title: Align(
         alignment: const Alignment(-0.25, 0),
         child: Text_Widget(
           text: title,
           fontSize: fontSize ?? font14,
-          fontweight: fontWeight ?? wt400,
+          fontweight: fontWeight ?? wt500,
           color: black0000,
         ),
       ),
@@ -57,4 +58,3 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
   @override
   Size get preferredSize => Size.fromHeight(height ?? 66.0);
 }
-

@@ -273,6 +273,7 @@ class _CustomerScreenTabBarState extends State<CustomerScreenTabBar> {
                 )),
               ),
             ),
+            sizedBoxWT10,
           ],
         ),
       ),
