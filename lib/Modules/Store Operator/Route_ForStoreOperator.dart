@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
+import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -40,7 +42,9 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Route', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Route', onBackPressed: () {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>RouteScreen_StoreOperator()));
+      }, height: height/12.7,),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -101,7 +105,7 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
 
             ),
             if(_isDropdownVisible)
-              petbottlesDropdownContainer(data1: '2', imageicon_1: 'package-sent.png',),
+              petbottlesDropdownContainer(imageBox: 'package-sent.png', backgroundColor: greenFFBA, icon: Icons.arrow_upward,),
 
             sizedBoxHT15,
             Row(
@@ -142,12 +146,12 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
               ),
             ),
             if(_isDropdownVisible2)
-              petbottlesDropdownContainer(data1: '2',imageicon_1: 'package-recieved.png',),
+              petbottlesDropdownContainer(imageBox: 'package-received.png', backgroundColor: redD0CA, icon: Icons.arrow_downward,),
 
             sizedBoxHT25,
             PrimaryButton_Widget(text: 'Continue',
               onPressed: () {
-                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreManager()));
+                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreOperator()));
               },
               height: height/18,width: 365,),
               sizedBoxWT40,

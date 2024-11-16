@@ -36,11 +36,6 @@ class _InventoryHomeState extends State<InventoryHome> {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget(
-        title: 'Store Operator',
-        subtitle: 'Abu Dhabi',
-        height: height / 13,
-      ),
       body: Column(
         children: [
           Expanded(
@@ -51,7 +46,7 @@ class _InventoryHomeState extends State<InventoryHome> {
                   children: [
                     InkWell(
                       onTap: () {
-                        callNext(InventoryReport(), context);
+                        callNext( InventoryReport(), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10),

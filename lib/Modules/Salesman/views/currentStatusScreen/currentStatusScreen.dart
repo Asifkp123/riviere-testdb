@@ -412,6 +412,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
               children: [
                 Image.asset(
                   "assets/icons/package-sent.png",
+                  scale: 4,
                   color: black0000,
                 ),
                 SizedBox(

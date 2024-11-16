@@ -1,5 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Inventory%20ReportHome/inventory_reporthome.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Inventory%20Transfer/inventory_transfer.dart';
+import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/minimumOrderQuantityScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -20,23 +24,24 @@ class CurrentSatusScreen_StoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:DriverAppBarWidget(
-      title: 'Store Operator',
-      subtitle: 'Abu Dhabi',
-      height: 66,
-    ),
       body:
       SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Bottlestatus_Widget(
-                  title: '5 Gallon Bottles - 50',
-                  filledCount: '30',
-                  emptyCount: '20',
-                  damagedCount: '0'),
+              sizedBoxHT10,
+              InkWell(
+                onTap: (){
+                  callNext(InventoryReport(), context);
+                },
+                child: const Bottlestatus_Widget(
+                    title: '5 Gallon Bottles - 50',
+                    filledCount: '30',
+                    emptyCount: '20',
+                    damagedCount: '0'),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Text_Widget(text: 'Pet Bottles',
@@ -46,50 +51,56 @@ class CurrentSatusScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
+                    return InkWell(
+                      onTap: (){
+                        callNext(InventoryReport(), context);
+                      },
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 10),
+                          margin: const EdgeInsets.symmetric(vertical: 5),
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: whiteFFFF,
+                          ),
 
-                        child:
-                        Row(
+                          child:
+                          Row(
 
-                          children: [
+                            children: [
 
-                            Container(
-                              height:height/19,
-                              width: width/8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [BoxShadow(
-                                  color:grey0D0D,
-                                  blurRadius:1,
-                                  spreadRadius: 1,
-                                ),] ,
-                                color:whiteFFFF,
+                              Container(
+                                height:height/19,
+                                width: width/8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [BoxShadow(
+                                    color:grey0D0D,
+                                    blurRadius:1,
+                                    spreadRadius: 1,
+                                  ),] ,
+                                  color:whiteFFFF,
+                                ),
+                                child: const Image(image: AssetImage(
+                                    'assets/bottle_Img.png'),fit: BoxFit.cover,),
+
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/bottle_Img.png'),fit: BoxFit.cover,),
 
-                            ),
+                              Text_Widget(text: 'Riviere Cup 200 ml',
+                                fontSize: font14,),
+                              const Spacer(),
+                              Text_Widget(text: '20',
+                                fontSize: font16,
+                                fontweight: wt600,)
+                            ],
+                          )
 
-                            Text_Widget(text: 'Riviere Cup 200 ml',
-                              fontSize: font14,),
-                            const Spacer(),
-                            Text_Widget(text: '20',
-                              fontSize: font16,
-                              fontweight: wt600,)
-                          ],
-                        )
-
+                      ),
                     );
                   }
               ),
@@ -102,6 +113,7 @@ class CurrentSatusScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -148,31 +160,36 @@ class CurrentSatusScreen_StoreManager extends StatelessWidget {
                   }
               ),
 
-              Container(
-                margin: const EdgeInsets.symmetric(vertical: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  color: blueF3FF,
+              InkWell(
+                onTap: (){
+                  callNext(minimumOrderQuantityScreen_StoreManager(), context);
+                },
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: blueF3FF,
+                  ),
+                  child: Row(
+                    children: [
+                      Image(image:AssetImage('assets/icons/order2.png'),width: 20, color: blue3F9D,),
+                      sizedBoxWT10,
+                      Text_Widget(text: "Minimum Order Quantity",
+                        color: blue3F9D,
+                        fontSize:font14,),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {}
+                        //  => showMarkVacationDialog(context)
+                        ,
+                
+                        icon: Icon(Icons.navigate_next_outlined,color: blue3F9D,),
+                      ),
+                    ],
+                  ),
+                
                 ),
-                child: Row(
-                  children: [
-                    Image(image:AssetImage('assets/icons/order2.png'),width: 20, color: blue3F9D,),
-                    sizedBoxWT10,
-                    Text_Widget(text: "Minimum Order Quantity",
-                      color: blue3F9D,
-                      fontSize:font14,),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {}
-                      //  => showMarkVacationDialog(context)
-                      ,
-
-                      icon: Icon(Icons.navigate_next_outlined,color: blue3F9D,),
-                    ),
-                  ],
-                ),
-
               ),
 
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Store%20Operators/views/Add%20Store%20Operator/add_storeOperators.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Store%20Operators/views/storeOperatorDetail_storeManager/storeOperatorDetail_storeManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
@@ -16,7 +17,7 @@ class StoreOperators extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget(title: 'Store Operator', subtitle: 'Abu Dhabi', height: height/13,),
+
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
         child: SingleChildScrollView(
@@ -76,128 +77,133 @@ class StoreOperators extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 20,),
-              ListView.builder(
-                physics: const NeverScrollableScrollPhysics(),
-                  itemCount: 8,
-                  shrinkWrap: true,
-                  itemBuilder: (context, index) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child:Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              height: 80,
-                              width: 80,
-                              decoration: BoxDecoration(
-                                color: const Color(0xff26008ED0),
-                                borderRadius: BorderRadius.circular(12),
-                                image: const DecorationImage(
-                                  image: AssetImage("assets/images/personimg.png"),
-                                  fit: BoxFit.cover,
+              InkWell(
+                onTap: (){
+                  callNext(storeOperatorDetail_storeManager(), context);
+                },
+                child: ListView.builder(
+                  physics: const NeverScrollableScrollPhysics(),
+                    itemCount: 8,
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) {
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child:Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                height: 80,
+                                width: 80,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xff26008ED0),
+                                  borderRadius: BorderRadius.circular(12),
+                                  image: const DecorationImage(
+                                    image: AssetImage("assets/images/personimg.png"),
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(  // Wrap Column in Expanded
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                    text: 'Ahsan Abdullah',
-                                    fontSize: font14,
-                                    fontweight: FontWeight.w500,
-                                  ),
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: 'EMP ID ',
-                                          style: TextStyle(
-                                            fontSize: font10,
-                                            fontWeight: FontWeight.w400,
-                                            color: grey5454,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: '1030',
-                                          style: TextStyle(
-                                            fontSize: font12,
-                                            fontWeight: FontWeight.w600,
-                                            color: blue8ED0,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text_Widget(text: '055 7483347', fontSize: font10, fontweight: FontWeight.w400, color: grey5454,),
-                                  const SizedBox(height: 4),
-                                  Text_Widget(
-                                    text: 'EID 784 9876 1234567 1',
-                                    fontSize: font10,
-                                    fontweight: FontWeight.w400,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            // Remaining children
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                  decoration: const BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: blue3F9D,
-                                  ),
-                                  child: const Icon(Icons.edit, color: whiteFFFF,size: 17,),
-                                ),
-                                const SizedBox(height: 20,),
-                                Row(
+                              const SizedBox(width: 10),
+                              Expanded(  // Wrap Column in Expanded
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: blueF3FF,
-                                      ),
-                                      child: const Text_Widget(text: '20', fontSize: 14),
+                                    Text_Widget(
+                                      text: 'Ahsan Abdullah',
+                                      fontSize: font14,
+                                      fontweight: FontWeight.w500,
                                     ),
-                                    const SizedBox(width: 5,),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: greenC759,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: 'EMP ID ',
+                                            style: TextStyle(
+                                              fontSize: font10,
+                                              fontWeight: FontWeight.w400,
+                                              color: grey5454,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: '1030',
+                                            style: TextStyle(
+                                              fontSize: font12,
+                                              fontWeight: FontWeight.w600,
+                                              color: blue8ED0,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                      child: const Text_Widget(text: '18', fontSize: 14, color: whiteFFFF,),
                                     ),
-                                    const SizedBox(width: 5,),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(5),
-                                        color: orange9500,
-                                      ),
-                                      child: const Text_Widget(text: '2', fontSize: 14, color: whiteFFFF,),
+                                    const SizedBox(height: 4),
+                                    Text_Widget(text: '055 7483347', fontSize: font10, fontweight: FontWeight.w400, color: grey5454,),
+                                    const SizedBox(height: 4),
+                                    Text_Widget(
+                                      text: 'EID 784 9876 1234567 1',
+                                      fontSize: font10,
+                                      fontweight: FontWeight.w400,
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                          ],
-                        )
+                              ),
+                              // Remaining children
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: blue3F9D,
+                                    ),
+                                    child: const Icon(Icons.edit, color: whiteFFFF,size: 17,),
+                                  ),
+                                  const SizedBox(height: 20,),
+                                  Row(
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          color: blueF3FF,
+                                        ),
+                                        child: const Text_Widget(text: '20', fontSize: 14),
+                                      ),
+                                      const SizedBox(width: 5,),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          color: greenC759,
+                                        ),
+                                        child: const Text_Widget(text: '18', fontSize: 14, color: whiteFFFF,),
+                                      ),
+                                      const SizedBox(width: 5,),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(5),
+                                          color: orange9500,
+                                        ),
+                                        child: const Text_Widget(text: '2', fontSize: 14, color: whiteFFFF,),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ],
+                          )
 
-                      ),
-                    );
-                  },
+                        ),
+                      );
+                    },
+                ),
               )
 
 

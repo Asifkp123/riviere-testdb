@@ -35,56 +35,57 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: AppBar(
-        backgroundColor: whiteFFFF,
-        toolbarHeight: height / 22,
-        elevation: 0,
-        leading: const CircleAvatar(
-          radius: 0.1,
-          backgroundColor: whiteFFFF,
-          child: CircleAvatar(
-            radius: 15,
-            backgroundColor: whiteFFFF,
-            backgroundImage: AssetImage('assets/person.png'),
-          ),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text_Widget(
-              text: 'Muhammed Naushad Para...',
-              fontSize: font14,
-              color: blue3F9D,
-              fontweight: wt600,
-            ),
-            Text_Widget(
-              text: '+971 2-8765432',
-              fontSize: font14,
-              color: grey5454,
-              fontweight: wt600,
-            ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                    builder: (context) => const Information_Screen()),
-              );
-            },
-            icon: const Icon(
-              Icons.info_outline,
-              color: blue3F9D,
-              size: 24,
-            ),
-          ),
-        ],
-      ),
-      body: SingleChildScrollView(
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(80),
         child: Column(
           children: [
+            AppBar(
+              backgroundColor: whiteFFFF,
+              toolbarHeight: height / 22,
+              elevation: 0,
+              leading: const CircleAvatar(
+                radius: 0.1,
+                backgroundColor: whiteFFFF,
+                child: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: whiteFFFF,
+                  backgroundImage: AssetImage('assets/person.png'),
+                ),
+              ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: 'Muhammed Naushad Para...',
+                    fontSize: font14,
+                    color: blue3F9D,
+                    fontweight: wt600,
+                  ),
+                  Text_Widget(
+                    text: '+971 2-8765432',
+                    fontSize: font14,
+                    color: grey5454,
+                    fontweight: wt600,
+                  ),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const Information_Screen()),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.info_outline,
+                    color: blue3F9D,
+                    size: 24,
+                  ),
+                ),
+              ],
+            ),
             Container(
               height: height / 18,
               width: width,
@@ -111,6 +112,12 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 }),
               ),
             ),
+          ],
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
             Container(
               height: height / 16.86,
               width: width / 1.03,

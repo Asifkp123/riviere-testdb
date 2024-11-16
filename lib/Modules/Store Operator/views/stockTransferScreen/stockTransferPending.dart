@@ -1,11 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
+import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
+import '../../stockTransfer1_ForStoreOperator.dart';
 
 class StockTransferPending_storeOperator extends StatelessWidget {
   const StockTransferPending_storeOperator({super.key});
@@ -37,86 +41,91 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Column(
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: 'Route : ',
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                  Text_Widget(
-                                    text: '121',
-                                    fontSize: font16,
-                                    fontweight: wt500,
-                                  ),
-                                ],
-                              ),
-                              Text_Widget(
-                                text: '08/12/2024',
-                                fontSize: font14,
-                                fontweight: wt500,
-                              ),
-                            ],
+                child: InkWell(
+                  onTap: (){
+                    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=> stockTransfer1_ForStoreOperator()));
+                  },
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text_Widget(
+                                      text: 'Route : ',
+                                      fontSize: font16,
+                                      fontweight: wt500,
+                                    ),
+                                    Text_Widget(
+                                      text: '121',
+                                      fontSize: font16,
+                                      fontweight: wt500,
+                                    ),
+                                  ],
+                                ),
+                                Text_Widget(
+                                  text: '08/12/2024',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                        SizedBox(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: [
-                              Text_Widget(
-                                text: 'Pending',
-                                fontSize: font14,
-                                fontweight: wt500,
-                                color: red30000,
-                              ),
-                              Text_Widget(
-                                text: '10:00 AM',
-                                fontSize: font14,
-                                fontweight: wt500,
-                                color: grey5454,
-                              ),
-                            ],
+                          SizedBox(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text_Widget(
+                                  text: 'Pending',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: red30000,
+                                ),
+                                Text_Widget(
+                                  text: '10:00 AM',
+                                  fontSize: font14,
+                                  fontweight: wt500,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
-                    ),
-                    const StockTransferContainer_Widget(
-                      title: 'Loaded',
-                      filledCount: 10,
-                      emptyCount: 20,
-                      backgroundColor: greenFFBA,
-                      items: [
-                        {'label': 'Cooler', 'count': '3'},
-                        {'label': 'Dispenser', 'count': '4'},
-                        {'label': 'Bottle Rak', 'count': '4'},
-                        {'label': '330 ml Bottle', 'count': '100'},
-                      ],
-                      icon: CupertinoIcons.arrow_up_circle_fill,
-                      color: greenA140,
-                    ),
-                    const StockTransferContainer_Widget(
-                      title: 'Unloaded',
-                      filledCount: 10,
-                      emptyCount: 20,
-                      backgroundColor: redFD0CA,
-                      items: [
-                        {'label': 'Cooler', 'count': '3'},
-                        {'label': 'Dispenser', 'count': '4'},
-                        {'label': 'Bottle Rak', 'count': '4'},
-                        {'label': '330 ml Bottle', 'count': '100'},
-                      ],
-                      icon: CupertinoIcons.arrow_down_circle_fill,
-                    ),
-                  ],
+                        ],
+                      ),
+                      const StockTransferContainer_Widget(
+                        title: 'Loaded',
+                        filledCount: 10,
+                        emptyCount: 20,
+                        backgroundColor: greenFFBA,
+                        items: [
+                          {'label': 'Cooler', 'count': '3'},
+                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Bottle Rak', 'count': '4'},
+                          {'label': '330 ml Bottle', 'count': '100'},
+                        ],
+                        icon: CupertinoIcons.arrow_up_circle_fill,
+                        color: greenA140,
+                      ),
+                      const StockTransferContainer_Widget(
+                        title: 'Unloaded',
+                        filledCount: 10,
+                        emptyCount: 20,
+                        backgroundColor: redFD0CA,
+                        items: [
+                          {'label': 'Cooler', 'count': '3'},
+                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Bottle Rak', 'count': '4'},
+                          {'label': '330 ml Bottle', 'count': '100'},
+                        ],
+                        icon: CupertinoIcons.arrow_down_circle_fill,
+                      ),
+                    ],
+                  ),
                 ),
               );
             }),

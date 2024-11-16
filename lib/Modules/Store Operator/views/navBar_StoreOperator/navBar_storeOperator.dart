@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -35,6 +36,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DriverAppBarWidget(
+
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
@@ -62,11 +64,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
           unselectedLabelStyle: TextStyle(color: black0000, fontSize: font10),
           unselectedItemColor: black0000,
           selectedItemColor: black0000,
-
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
+
             BottomNavigationBarItem(
               icon: Container(
                 height: 32,
@@ -74,7 +75,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                 decoration: BoxDecoration(
                     color: _selectedIndex == 0 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
-                child: Image.asset(scale: 2.5, 'assets/icons/routeIcon.png'),
+                child: Image.asset(scale: 2.5, 'assets/icons/routeIcon.png', color: _selectedIndex == 0 ? whiteFFFF : black0000,),
               ),
               label: 'Route',
             ),
@@ -86,7 +87,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     color: _selectedIndex == 1 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
-                    scale: 2.5, 'assets/icons/stockTransferSO_Icon.png'),
+                    scale: 2.5, 'assets/icons/stockTransferSO_Icon.png', color: _selectedIndex == 0 ? black0000 : whiteFFFF,),
               ),
               label: 'Stock Transfer',
             ),

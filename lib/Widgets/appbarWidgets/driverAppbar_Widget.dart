@@ -27,25 +27,30 @@ class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
       elevation: 0,
       titleSpacing: 0,
       leading: const CircleAvatar(
-        radius: 0.1,
+        radius: 0.5,
         backgroundColor: Colors.white,
         child: CircleAvatar(
-          radius: 18,
+          radius: 15,
           backgroundColor: Colors.white,
           backgroundImage: AssetImage('assets/person.png'),
         ),
       ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      title: Row(
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
-          Text_Widget(text: title,
-            fontSize: font14,
-            color: blue3F9D,
-            fontweight: wt600,),
-          Text_Widget(text:  subtitle,
-            fontSize: font14,
-            color: grey5454,
-            fontweight: wt600,),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text_Widget(text: title,
+                fontSize: font14,
+                color: blue3F9D,
+                fontweight: wt600,),
+              Text_Widget(text:  subtitle,
+                fontSize: font14,
+                color: grey5454,
+                fontweight: wt600,),
+            ],
+          ),
         ],
       ),
       actions: [

@@ -1,6 +1,6 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -10,7 +10,9 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import '../../Inventory ReportHome/inventory_reporthome.dart';
+import 'Route_ForStoreManager.dart';
+
 
 class RouteScreen_StoreManager extends StatelessWidget {
 
@@ -29,12 +31,9 @@ class RouteScreen_StoreManager extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(title: 'Route',
           onBackPressed: (){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>NavBar_storeOparator()),
-            );
+            back(context);
           },
-          height: height/12.7),
+          ),
       body:
       SingleChildScrollView(
         child: Padding(
@@ -53,7 +52,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   fontSize: font16,
                   fontweight: wt600,),
               ),
-              Bottlestatus_Widget(
+              const Bottlestatus_Widget(
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
@@ -67,6 +66,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -123,48 +123,54 @@ class RouteScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: 4,
                   shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-
-                        child:
-                        Row(
-                          children: [
-                            Container(
-                              height:height/19,
-                              width: width/8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [BoxShadow(
-                                  color:grey0D0D,
-                                  blurRadius:1,
-                                  spreadRadius: 1,
-                                ),] ,
-                                color:whiteFFFF,
+                    return InkWell(
+                      onTap: (){
+                        callNext(InventoryReport(), context);
+                      },
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 10, horizontal: 10),
+                          margin: const EdgeInsets.symmetric(vertical: 5),
+                          width: width / 1.1,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(15),
+                            color: whiteFFFF,
+                          ),
+                      
+                          child:
+                          Row(
+                            children: [
+                              Container(
+                                height:height/19,
+                                width: width/8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [BoxShadow(
+                                    color:grey0D0D,
+                                    blurRadius:1,
+                                    spreadRadius: 1,
+                                  ),] ,
+                                  color:whiteFFFF,
+                                ),
+                                child: const Image(image: AssetImage(
+                                    'assets/dispenser_Img.png'),fit: BoxFit.cover,),
+                      
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/dispenser_Img.png'),fit: BoxFit.cover,),
-
-                            ),
-
-                            Text_Widget(text: 'Dispenser',
-                              fontSize: font14,),
-                            const Spacer(),
-                            Text_Widget(text: '2',
-                              fontSize: font16,
-                              fontweight: wt600,)
-                          ],
-                        )
-
+                      
+                              Text_Widget(text: 'Dispenser',
+                                fontSize: font14,),
+                              const Spacer(),
+                              Text_Widget(text: '2',
+                                fontSize: font16,
+                                fontweight: wt600,)
+                            ],
+                          )
+                      
+                      ),
                     );
                   }
               ),
@@ -172,7 +178,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 child: Row(
                   children: [
-                    Image(image: AssetImage('assets/icons/shortege_Icon.png'),width: 20,),
+                    const Image(image: AssetImage('assets/icons/shortege_Icon.png'),width: 20,),
                     sizedBoxWT5,
 
                     Text_Widget(text: 'Shortage',
@@ -195,7 +201,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -222,7 +228,10 @@ class RouteScreen_StoreManager extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: SecondaryButton_Widget(text: 'Stock Transfer',width: width/1.1,
                     height:height/16,
-                    onPressed: (){}
+                    onPressed: (){
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => Route_ForStoreManager(),));
+                  // callNext(Route_ForStoreManager, context);
+                    }
                 ),
               ),
               sizedBoxHT20,

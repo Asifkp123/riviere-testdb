@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Sales%20Executive/customerRefucedcard.dart';
 import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 
 import '../../Constants/myColors.dart';
@@ -63,7 +64,7 @@ class CustomerRefused_Screen extends StatelessWidget {
                             builder: (context) => CustomerDetailsScreen()),
                       );
                     },
-                    child: HomeContainer_Widget());
+                    child: Customerrefucedcard());
               }),
         ],
       ),

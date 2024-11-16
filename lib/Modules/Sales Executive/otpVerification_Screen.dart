@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Store%20Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -16,6 +18,7 @@ import '../../Constants/myColors.dart';
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
   TextEditingController otpController = TextEditingController();
+
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
@@ -42,7 +45,8 @@ class OtpVerificationScreen extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(backgroundColor: whiteFFFF,
+    return Scaffold(
+      backgroundColor: whiteFFFF,
       appBar: PreferredSize(
         preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
@@ -102,9 +106,9 @@ class OtpVerificationScreen extends StatelessWidget {
                   decoration: const BoxDecoration(
                 color: whiteFFFF,
               )),
-              validator: (s) {
-                return s == '123456' ? null : 'Pin is incorrect';
-              },
+              // validator: (s) {
+              //   return s == '111111' ? null : 'Pin is incorrect';
+              // },
               pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
               showCursor: true,
             ),
@@ -124,8 +128,6 @@ class OtpVerificationScreen extends StatelessWidget {
                         decorationStyle: TextDecorationStyle.solid, // optional
                       ),
                     ))),
-            const Spacer(),
-            sizedBoxHT45,
           ],
         ),
       ),
@@ -140,11 +142,15 @@ class OtpVerificationScreen extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => otpController.text == "123456"
+                      builder: (context) => otpController.text == "111111"
                           ? BottomNavigation()
-                          : otpController.text == "123457"
-                              ? NavBar_storeOparator()
-                              : OtpVerificationScreen()));
+                          : otpController.text == "222222"
+                              ? NavBarScreen_Driver()
+                              : otpController.text == "333333"
+                                  ? NavBar_storeOparator()
+                                  : otpController.text == "444444"
+                                      ? NavBarStoreManager()
+                                      : OtpVerificationScreen()));
             }),
       ),
     );

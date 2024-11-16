@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -10,6 +11,7 @@ import '../../../../../Widgets/containerWidgets/capacity100Container_Widget.dart
 import '../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Store Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 class StockTrandfer_StoreManager extends StatelessWidget {
   const StockTrandfer_StoreManager({super.key});
@@ -20,7 +22,9 @@ class StockTrandfer_StoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
         backgroundColor: whiteF7F7,
-        appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  }, height: height/12.7,),
+        appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>StockTransferScreen_StoreOprator()));
+        }, height: height/12.7,),
         body: SingleChildScrollView(
           child: Column(
             children: [
@@ -116,7 +120,10 @@ class StockTrandfer_StoreManager extends StatelessWidget {
                   ),
                 ],
               ),
-              PetBottlesWidget(),
+              Padding(
+                padding: const EdgeInsets.only(left: 15,right: 15),
+                child: PetBottlesWidget(),
+              ),
               // Extra Products
               Row(
                 children: [
@@ -129,54 +136,9 @@ class StockTrandfer_StoreManager extends StatelessWidget {
                   ),
                 ],
               ),
-              ListView.builder(
-                  itemCount: 4,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-
-                        child:Row(
-
-                          children: [
-
-                            Container(
-                              height:height/19,
-                              width: width/8,
-                              margin: EdgeInsets.only(right: 10),
-                              padding: EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [BoxShadow(
-                                  color:grey0D0D,
-                                  blurRadius:1,
-                                  spreadRadius: 1,
-                                ),] ,
-                                color:whiteFFFF,
-                              ),
-                              child: Image(image: AssetImage(
-                                  'assets/dispenser_Img.png'),fit: BoxFit.cover,),
-
-                            ),
-
-                            Text_Widget(text: 'Dispenser',
-                              fontSize: font14,),
-                            Spacer(),
-                            Text_Widget(text: '5',
-                              fontSize: font16,
-                              fontweight: wt600,)
-                          ],
-                        )
-
-                    );
-                  }
+              Padding(
+                padding: const EdgeInsets.only(left: 15,right: 15),
+                child: AccessoriesWidget(),
               ),
             ],
           ),));

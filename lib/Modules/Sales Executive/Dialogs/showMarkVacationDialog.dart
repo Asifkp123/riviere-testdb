@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,123 +14,130 @@ import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 void showMarkVacationDialog(BuildContext context) {
-  var height =MediaQuery.of(context).size.height;
+  var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   showDialog(
     context: context,
     builder: (BuildContext context) {
-
       return AlertDialog(
+        insetPadding: EdgeInsets.symmetric(horizontal: 15),
         backgroundColor: whiteF7F7,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20.0),
         ),
-
         title: Center(
-            child:
-            Text_Widget(text: 'Mark Vacation',
-              fontSize: font14,
-              fontweight: wt600,)
-
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Align(
-              alignment: Alignment.centerLeft,
-              child:
-              Text_Widget(text: 'From Date',
+            child: Text_Widget(
+          text: 'Mark Vacation',
+          fontSize: font14,
+          fontweight: wt600,
+        )),
+        content: Container(
+          width: double.infinity,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text_Widget(
+                  text: 'From Date',
                   fontSize: font12,
-                  color: grey9B9B,),
-            ),
-            const SizedBox(height: 2,),
-            Container(
-                padding: const EdgeInsets.only(left: 12,top: 2),
-                height:height/18.7,
-                width: width/1.1,
+                  color: grey9B9B,
+                ),
+              ),
+              const SizedBox(
+                height: 2,
+              ),
+              Container(
+                  padding: const EdgeInsets.only(left: 12, top: 2),
+                  height: height / 18.7,
+                  width: width / 1.1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: const CalendarTextfield_Widget()),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text_Widget(
+                  text: 'To Date',
+                  fontSize: font12,
+                  color: grey9B9B,
+                ),
+              ),
+              const SizedBox(
+                height: 2,
+              ),
+              Container(
+                  padding: const EdgeInsets.only(left: 12, top: 2),
+                  height: height / 18.7,
+                  width: width / 1.1,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: const CalendarTextfield_Widget()),
+              sizedBoxHT20,
+              Container(
+                height: height / 18.7,
+                width: width / 1.1,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
+                  color: whiteFFFF,
                 ),
-
-                child: const CalendarTextfield_Widget()),
-
-
-            Align(
-              alignment: Alignment.centerLeft,
-              child:
-              Text_Widget(text: 'To Date',
-                fontSize: font12,
-                color: grey9B9B,),
-            ),
-            const SizedBox(height: 2,),
-            Container(
-                padding: const EdgeInsets.only(left: 12,top: 2),
-                height:height/18.7,
-                width: width/1.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
-                ),
-
-                child: const CalendarTextfield_Widget()),
-            sizedBoxHT20,
-            Container(
-              height:height/18.7,
-              width: width/1.1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,),
-
-              child: TextFormField(
-                keyboardType:TextInputType.name,
-                decoration: InputDecoration(
-                  hintText: 'Remarks',
-                  hintStyle:GoogleFonts.poppins(
+                child: TextFormField(
+                  keyboardType: TextInputType.name,
+                  decoration: InputDecoration(
+                    hintText: 'Remarks',
+                    hintStyle: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey9B9B,
+                            fontSize: font12,
+                            fontWeight: wt400)),
+                    labelStyle: GoogleFonts.poppins(
                       textStyle: TextStyle(
-                          color:grey9B9B,
-                          fontSize: font12,
-                          fontWeight: wt400
-                      )) ,
-
-                  labelStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      color:black0000,
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    floatingLabelBehavior: FloatingLabelBehavior.always,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
                     ),
                   ),
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-
-                  border: OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                  ),
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
                 ),
-                validator:  (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter Remarks';
-                  }
-                  return null;
-                },
               ),
-            ),
-
-
-          ],
-        ),
-        actions: [
-          SecondaryButton_Widget(
-            text: 'Cancel',
-            fontSize: font14,
-            onPressed: (){},
-            width: width/3,
+              sizedBoxHT20,
+              Row(
+                children: [
+                  Expanded(
+                    child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      fontSize: font14,
+                      onPressed: () {},
+                      width: width / 3,
+                    ),
+                  ),
+                  sizedBoxWT5,
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: 'Submit',
+                      fontSize: font14,
+                      onPressed: () {},
+                      width: width / 3,
+                    ),
+                  )
+                ],
+              )
+            ],
           ),
-          PrimaryButton_Widget(text: 'Submit',
-            fontSize: font14,
-            onPressed: (){},
-            width: width/3,)
-        ],
+        ),
       );
     },
   );
 }
-
