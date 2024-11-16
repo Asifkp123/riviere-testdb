@@ -8,8 +8,6 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/categorySectio
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeDeliveryCardList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModeCancelDeliveryList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModeCompletedDeliveryList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/modeSection.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
@@ -73,9 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
       case "Pending":
         return const ExpandedModePendingDeliveryList();
       case "Completed":
-        return const ExpandedModeCompletedDeliveryList();
+        return const ExpandedModePendingDeliveryList();
       case "Cancelled":
-        return const ExpandedModeCancelDeliveryList();
+        return const ExpandedModePendingDeliveryList();
       default:
         return const Center(child: Text("No Orders Available"));
     }

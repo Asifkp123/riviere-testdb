@@ -85,10 +85,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => MainProvider(),),
-        ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
-
-
+        ChangeNotifierProvider(
+          create: (context) => MainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -112,7 +114,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:   NavBarStoreManager(),
+        home: SplashScreen(),
       ),
     );
   }
