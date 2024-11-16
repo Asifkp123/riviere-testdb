@@ -150,7 +150,9 @@ class OtpVerificationScreen extends StatelessWidget {
                                   ? NavBar_storeOparator()
                                   : otpController.text == "444444"
                                       ? NavBarStoreManager()
-                                      : OtpVerificationScreen()));
+                                      : otpController.text == "555555"
+                                          ? NavBarScreen()
+                                          : OtpVerificationScreen()));
             }),
       ),
     );
