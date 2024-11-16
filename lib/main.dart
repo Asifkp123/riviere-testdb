@@ -61,6 +61,8 @@ import 'Modules/Store Manager/views/stockTransferScreen/view/stockTransfer3_ForS
 // import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 // import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Operator/views/stockTransferScreen/stockTransterScreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
@@ -104,8 +106,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  StockTransferScreen_StoreOprator(),
-        home:  NavBar_storeOparator(),
+        home:  RouteScreen_StoreOperator(),
       ),
     );
   }
