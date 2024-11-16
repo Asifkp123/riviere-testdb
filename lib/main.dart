@@ -102,7 +102,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  stockTransfer3_ForStoreOperator(),
+        home: SplashScreen(),
       ),
     );
   }
