@@ -13,7 +13,6 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import '../../../../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Store Operator/stockTransfer3_ForStoreOperator.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';

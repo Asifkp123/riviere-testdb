@@ -201,7 +201,7 @@ class _TransferState extends State<Transfer> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
               child: PrimaryButton_Widget(text: 'Continue', onPressed: () {
-                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
+                // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
               },height: height/18,width: 365,),
             ),
             sizedBoxWT40,
