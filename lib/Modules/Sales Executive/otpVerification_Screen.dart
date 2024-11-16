@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Store%20Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -17,7 +18,7 @@ import '../../Constants/myColors.dart';
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
   TextEditingController otpController = TextEditingController();
-  
+
   @override
   Widget build(BuildContext context) {
     final defaultPinTheme = PinTheme(
@@ -145,7 +146,11 @@ class OtpVerificationScreen extends StatelessWidget {
                           ? BottomNavigation()
                           : otpController.text == "222222"
                               ? NavBarScreen_Driver()
-                              : OtpVerificationScreen()));
+                              : otpController.text == "333333"
+                                  ? NavBar_storeOparator()
+                                  : otpController.text == "444444"
+                                      ? NavBarStoreManager()
+                                      : OtpVerificationScreen()));
             }),
       ),
     );

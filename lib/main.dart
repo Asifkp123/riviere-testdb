@@ -73,10 +73,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => MainProvider(),),
-        ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
-
-
+        ChangeNotifierProvider(
+          create: (context) => MainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -101,7 +103,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  NavBar_storeOparator(),
+        home: SplashScreen(),
       ),
     );
   }
