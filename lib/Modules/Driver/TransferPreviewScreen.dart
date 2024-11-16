@@ -5,6 +5,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -166,10 +167,11 @@ class TransferPreviewScreen extends StatelessWidget {
 }
 void showCustomDialog(BuildContext context) {
   var width= MediaQuery.of(context).size.width;
+  var height= MediaQuery.of(context).size.height;
   showDialog(
     context: context,
     builder: (BuildContext context) {
-      return
+      return AlertBox_ProcessCompleted();
     },
   );
 }
