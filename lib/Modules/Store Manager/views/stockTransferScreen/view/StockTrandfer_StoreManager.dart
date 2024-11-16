@@ -11,7 +11,6 @@ import '../../../../../Widgets/containerWidgets/capacity100Container_Widget.dart
 import '../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Store Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 class StockTrandfer_StoreManager extends StatelessWidget {
   const StockTrandfer_StoreManager({super.key});
@@ -23,7 +22,7 @@ class StockTrandfer_StoreManager extends StatelessWidget {
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>StockTransferScreen_StoreOprator()));
+          // Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>StockTransferScreen_StoreOprator()));
         }, height: height/12.7,),
         body: SingleChildScrollView(
           child: Column(

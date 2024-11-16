@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer1_ForStoreOperator.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/SizedBox.dart';

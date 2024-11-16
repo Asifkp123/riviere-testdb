@@ -27,8 +27,8 @@ class TransferPreviewScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar:Appbar_Widget(title: 'Transfer Preview',
         onBackPressed: () {
-        Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
-      }, height: height/12.7,),
+          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
+        }, height: height/12.7,),
       body: Stack(
         children:[
           SingleChildScrollView(
