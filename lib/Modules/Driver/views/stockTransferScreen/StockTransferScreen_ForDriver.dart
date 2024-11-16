@@ -54,6 +54,7 @@ class StockTransferScreenForDriver extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TabBar(
+                  tabAlignment: TabAlignment.start,
                   isScrollable: true,
                   labelColor: Colors.black,
                   unselectedLabelColor: Colors.grey,
@@ -65,6 +66,7 @@ class StockTransferScreenForDriver extends StatelessWidget {
                     fontSize: font14,
                     fontWeight: FontWeight.w400,
                   ),
+                  dividerColor: Colors.transparent,
                   indicator: const BoxDecoration(
                     border: Border(
                       bottom: BorderSide(
@@ -82,7 +84,7 @@ class StockTransferScreenForDriver extends StatelessWidget {
               sizedBoxHT20,
               // TabBarView Section
               SizedBox(
-                height: height * 0.7, // Adjust height as needed
+                height: height * 0.7,
                 child: TabBarView(
                   children: [
                     StockTransferPendingScreenForDriver(),

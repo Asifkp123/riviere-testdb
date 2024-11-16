@@ -131,7 +131,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         ],
                       ),
                     ),
-      
+
                   ],
                 ),
                 StockTransferContainer_Widget(
@@ -150,6 +150,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
+
                     {'label': 'Cooler', 'count': '3'},
                     {'label': 'Dispenser', 'count': '4'},
                     {'label': 'Bottle ', 'count': '4'},
@@ -163,8 +164,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     width: width/1.25,
                     onPressed:(){})
               ],
-            )
-            ,
+            ),
           ),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
@@ -235,7 +235,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     {'label': 'Bottle Rak', 'count': '4'},
                     {'label': '330 ml Bottle', 'count': '100'},
                   ],
-      
+
                 ),
                 StockTransferContainer_Widget(
                   backgroundColor: blueF3FF,
@@ -247,12 +247,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     {'label': 'Bottle Rak', 'count': '4'},
                     {'label': '330 ml Bottle', 'count': '100'},
                   ],
-      
+
                 ),
-      
+
               ],
             ),
-      
+
           ),
           sizedBoxHT16,
           Container(
@@ -332,7 +332,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     backgroundColor: blue8ED0,
                     width: width/1.25,
                     onPressed:(){})
-      
+
               ],
             ),
           ),
@@ -417,7 +417,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                                 fontweight: wt500,),
                             ],
                           ),
-      
+
                       ),
                     SizedBox(
                       child: Text_Widget(text: 'Pending',
@@ -429,7 +429,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 ),
                 sizedBoxHT16,
                 StockTransferContainerSeparate_Widget(statusText: 'Empty', count: '10',backgroundColor:blueF3FF ,)
-      
               ],
             ),
           ),
