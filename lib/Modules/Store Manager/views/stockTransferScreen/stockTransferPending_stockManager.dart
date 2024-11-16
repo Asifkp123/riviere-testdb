@@ -1,4 +1,8 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -79,19 +83,24 @@ class StockTransferPending_storeManager extends StatelessWidget {
 
                       ],
                     ),
-                    StockTransferContainer_Widget(
-                      title: 'Loaded',
-                      filledCount: 10,
-                      emptyCount: 20,
-                      backgroundColor: greenFFBA,
-                      items: [
-                        {'label': 'Cooler', 'count': '3'},
-                        {'label': 'Dispenser', 'count': '4'},
-                        {'label': 'Bottle Rak', 'count': '4'},
-                        {'label': '330 ml Bottle', 'count': '100'},
-                      ],
-                      icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-                    StockTransferContainer_Widget(
+                    InkWell(
+                      onTap: (){
+                        callNext(const StockTrandfer_StoreManager(), context);
+                      },
+                      child: const StockTransferContainer_Widget(
+                        title: 'Loaded',
+                        filledCount: 10,
+                        emptyCount: 20,
+                        backgroundColor: greenFFBA,
+                        items: [
+                          {'label': 'Cooler', 'count': '3'},
+                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Bottle Rak', 'count': '4'},
+                          {'label': '330 ml Bottle', 'count': '100'},
+                        ],
+                        icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                    ),
+                    const StockTransferContainer_Widget(
                       title: 'Unloaded',
                       filledCount: 10,
                       emptyCount: 20,

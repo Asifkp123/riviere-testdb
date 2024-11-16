@@ -1,4 +1,7 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -101,18 +104,23 @@ class StockTransferApproved_storeManager extends StatelessWidget {
 
                       ],
                     ),
-                    StockTransferContainer_Widget(
-                      title: 'Loaded',
-                      filledCount: 10,
-                      emptyCount: 20,
-                      backgroundColor: greenFFBA,
-                      items: [
-                        {'label': 'Cooler', 'count': '3'},
-                        {'label': 'Dispenser', 'count': '4'},
-                        {'label': 'Bottle Rak', 'count': '4'},
-                        {'label': '330 ml Bottle', 'count': '100'},
-                      ],
-                      icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                    InkWell(
+                      onTap: (){
+                        callNext(StockTrandfer_StoreManager(), context);
+                      },
+                      child: StockTransferContainer_Widget(
+                        title: 'Loaded',
+                        filledCount: 10,
+                        emptyCount: 20,
+                        backgroundColor: greenFFBA,
+                        items: [
+                          {'label': 'Cooler', 'count': '3'},
+                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Bottle Rak', 'count': '4'},
+                          {'label': '330 ml Bottle', 'count': '100'},
+                        ],
+                        icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                    ),
                     StockTransferContainer_Widget(
                       title: 'Unloaded',
                       filledCount: 10,
