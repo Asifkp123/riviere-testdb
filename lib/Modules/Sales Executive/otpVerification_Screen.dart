@@ -4,7 +4,6 @@ import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -13,6 +12,7 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
 import '../Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
+import '../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
@@ -150,8 +150,10 @@ class OtpVerificationScreen extends StatelessWidget {
                                   : otpController.text == "444444"
                                       ? NavBarStoreManager()
                                       : otpController.text == "555555"
-                                          ? NavBarScreen()
+                                          ? const NavBarScreen()
                                           : OtpVerificationScreen()));
+
+
 
 
 

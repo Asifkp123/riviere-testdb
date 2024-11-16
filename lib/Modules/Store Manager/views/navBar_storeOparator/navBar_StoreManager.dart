@@ -29,7 +29,7 @@ class NavBarStoreManager extends StatelessWidget {
 
     return Scaffold(
       appBar: const DriverAppBarWidget(
-        title: 'Store Operator',
+        title: 'Store Manager',
         subtitle: 'Abu Dhabi',
         height: 66,
       ),

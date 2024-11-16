@@ -13,8 +13,9 @@ import '../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.da
 import '../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-class StockTrandfer_StoreManager extends StatelessWidget {
-  const StockTrandfer_StoreManager({super.key});
+// ignore: camel_case_types
+class StockTransfer_StoreManager extends StatelessWidget {
+  const StockTransfer_StoreManager({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +33,7 @@ class StockTrandfer_StoreManager extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                 child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(10),
@@ -56,7 +57,7 @@ class StockTrandfer_StoreManager extends StatelessWidget {
                           Text_Widget(text: '10:00 AM',fontSize: font14,fontweight: wt500,color: grey5454,),
                         ],
                       ),
-                      StockTransferContainer_Widget(
+                      const StockTransferContainer_Widget(
                         title: 'Loaded',
                         filledCount: 10,
                         emptyCount: 20,
@@ -68,7 +69,7 @@ class StockTrandfer_StoreManager extends StatelessWidget {
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],
                         icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-                      StockTransferContainer_Widget(
+                      const StockTransferContainer_Widget(
                         title: 'Unloaded',
                         filledCount: 10,
                         emptyCount: 20,
@@ -94,10 +95,10 @@ class StockTrandfer_StoreManager extends StatelessWidget {
                 ],
               ),
               // capacity container
-              Capacuty100_Container(
+              const Capacuty100_Container(
                 backgroundColor: whiteFFFF,
               ),
-              TransferpreviewchartWidget(),
+              const TransferpreviewchartWidget(),
               // petBottles text
               Row(
                 children: [

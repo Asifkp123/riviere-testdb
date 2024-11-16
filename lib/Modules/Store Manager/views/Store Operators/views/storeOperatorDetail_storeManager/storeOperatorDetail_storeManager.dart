@@ -2,17 +2,18 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
-
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 
+// ignore: camel_case_types
 class storeOperatorDetail_storeManager extends StatelessWidget {
   const storeOperatorDetail_storeManager({super.key});
 
@@ -237,7 +238,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
              ListView.builder(
                  itemCount: 2,
                  shrinkWrap: true,
-                 physics: NeverScrollableScrollPhysics(),
+                 physics: const NeverScrollableScrollPhysics(),
                  itemBuilder: (BuildContext context, int index) {
                    return Container(
                      padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
@@ -297,19 +298,24 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
           
                            ],
                          ),
-                         StockTransferContainer_Widget(
-                           title: 'Loaded',
-                           filledCount: 10,
-                           emptyCount: 20,
-                           backgroundColor: green80FFBA,
-                           items: [
-                             {'label': 'Cooler', 'count': '3'},
-                             {'label': 'Dispenser', 'count': '4'},
-                             {'label': 'Bottle Rak', 'count': '4'},
-                             {'label': '330 ml Bottle', 'count': '100'},
-                           ],
-                           icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-                         StockTransferContainer_Widget(
+                         InkWell(
+                           onTap: (){
+                             callNext(const StockTransfer_StoreManager(), context);
+                           },
+                           child: const StockTransferContainer_Widget(
+                             title: 'Loaded',
+                             filledCount: 10,
+                             emptyCount: 20,
+                             backgroundColor: green80FFBA,
+                             items: [
+                               {'label': 'Cooler', 'count': '3'},
+                               {'label': 'Dispenser', 'count': '4'},
+                               {'label': 'Bottle Rak', 'count': '4'},
+                               {'label': '330 ml Bottle', 'count': '100'},
+                             ],
+                             icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                         ),
+                         const StockTransferContainer_Widget(
                            title: 'Unloaded',
                            filledCount: 10,
                            emptyCount: 20,
