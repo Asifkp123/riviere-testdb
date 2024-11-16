@@ -11,8 +11,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
-import '../Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
-import '../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
