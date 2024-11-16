@@ -57,7 +57,7 @@ class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
                   color: whiteFFFF,
                 ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.all(5),
                   child: Text_Widget(
                     text: 'Route-105',
                     fontSize: font14,
