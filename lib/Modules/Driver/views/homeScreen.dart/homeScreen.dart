@@ -285,10 +285,11 @@ class HomeScreen_Driver extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: 183,
+              height: 20,
             ),
+            Image.asset("assets/images/truck_gif.gif"),
             SizedBox(
-              height: 13,
+              height: 10,
             ),
             Text_Widget(
               text: 'Pet Bottles',
@@ -582,7 +583,7 @@ class SpecialOrderSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset("assets/icons/package-sent.png"),
+            Image.asset("assets/icons/package-sent.png",scale: 7),
             Text_Widget(
               text: "Special Orders",
               fontSize: 13,

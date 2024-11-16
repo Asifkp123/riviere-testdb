@@ -11,6 +11,7 @@ import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:provider/provider.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/modeSection.dart';
+import '../reportScreen/reportsScreen_ForDriver.dart';
 import '../widgets/salesmanAssigned_Orderdetails.dart';
 
 
@@ -44,23 +45,28 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                         label: 'Search',
                         length: width / 1.5,
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: blue8ED0,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset("assets/icons/inventory_Icon.png", scale: 3),
-                           sizedBoxWT10,
-                            const Text_Widget(
-                              text: "Reports",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
-                          ],
+                      InkWell(
+                        onTap: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => ReportScreenForDriver(),));
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset("assets/icons/inventory_Icon.png", scale: 3),
+                             sizedBoxWT10,
+                              const Text_Widget(
+                                text: "Reports",
+                                fontSize: 14,
+                                fontweight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
               

@@ -26,7 +26,6 @@ class _costomerCanceled_WidgetState extends State<costomerCanceled_Widget> {
         .of(context)
         .size
         .width;
-
     return Padding(
       padding: const EdgeInsets.only(left: 16, right: 16),
       child: Column(
@@ -61,8 +60,7 @@ class _costomerCanceled_WidgetState extends State<costomerCanceled_Widget> {
                       value: 'Dissatisfied with delivery time',
                       groupValue: selectedReason,
                       onChanged: (value) {
-                        setState(() {});
-                      },
+                        setState(() {});},
                     ),
                   ),
                   Text_Widget(text: "Dissatisfied with delivery time",
