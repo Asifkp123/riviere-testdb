@@ -1,8 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
@@ -66,7 +66,6 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
-
             BottomNavigationBarItem(
               icon: Container(
                 height: 32,
