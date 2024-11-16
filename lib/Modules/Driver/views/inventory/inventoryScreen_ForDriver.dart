@@ -54,9 +54,8 @@ class InventoryReport_driver extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
   ];
 
-
   List<DataRow> buildDataRows(List<List<String>> rowData) {
-    return rowData.map((row) {
+    return rowData.map((row){
       return DataRow(
         cells: row.map((cellData) {
           return DataCell(
