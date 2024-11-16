@@ -22,6 +22,7 @@ class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
     double width = MediaQuery.of(context).size.width;
 
     return AppBar(
+      scrolledUnderElevation: 0,
       backgroundColor: Colors.white,
       toolbarHeight: height,
       elevation: 0,

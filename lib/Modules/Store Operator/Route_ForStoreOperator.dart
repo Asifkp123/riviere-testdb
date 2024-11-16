@@ -151,7 +151,8 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
               petbottlesDropdownContainer(imageBox: 'package-received.png', backgroundColor: redD0CA, icon: Icons.arrow_downward,),
 
             sizedBoxHT25,
-            PrimaryButton_Widget(text: 'Continue',
+            PrimaryButton_Widget(
+              text: 'Continue',
               onPressed: () {
                   Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => stockTransfer3_ForStoreOperator()));
               },
