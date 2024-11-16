@@ -150,6 +150,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
+
                     {'label': 'Cooler', 'count': '3'},
                     {'label': 'Dispenser', 'count': '4'},
                     {'label': 'Bottle ', 'count': '4'},

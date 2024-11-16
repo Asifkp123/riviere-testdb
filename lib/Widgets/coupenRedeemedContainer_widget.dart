@@ -16,14 +16,11 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
     return Container(
       margin:EdgeInsets.only(top: 16),
         padding: EdgeInsets.symmetric(horizontal: 12,vertical: 13),
-        decoration:
-        BoxDecoration(
+        decoration: BoxDecoration(
           color: whiteFFFF,
-          borderRadius:
-          BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(24),
         ),
-        child:
-        Column(
+        child: Column(
           children: [
            Container(
              width:width/1.1,
@@ -53,7 +50,6 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
               children: [
                 SizedBox(
                   child: Row(
-
                     children: [
                       Text_Widget(text: 'Balance Coupon', fontSize: font12,color: grey5454,),
                       Container(
@@ -72,7 +68,6 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                           ],
                         ),
                       ),
-
                     ],
                   ),
                 ),
@@ -84,12 +79,15 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                         margin: EdgeInsets.symmetric(horizontal: 8),
                         padding: EdgeInsets.symmetric(horizontal: 10,vertical: 2),
                         decoration: BoxDecoration(
-                          border: Border.all(color:grey9B9B ),
+                          border: Border.all(color:grey9B9B),
                           borderRadius: BorderRadius.circular(30),
                         ),
                         child: Row(
                           children: [
-                            Image(image: AssetImage('assets/bottleEmpty_Img.png'),width: 7,),
+                            Image(
+                              image: AssetImage('assets/bottleEmpty_Img.png'),
+                              width: 7,
+                            ),
                             sizedBoxWT3,
                             Text_Widget(text: '25',
                               fontSize: font14,color: redF575A,),
@@ -102,13 +100,8 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
               ],
             ),
             sizedBoxHT5,
-
-
           ],
         ),
-
-      
-      
     );
   }
 }
