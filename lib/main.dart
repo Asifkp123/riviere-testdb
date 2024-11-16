@@ -62,10 +62,13 @@ import 'Modules/Store Manager/views/stockTransferScreen/view/stockTransfer3_ForS
 // import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Operator/Route_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
+import 'Modules/Store Operator/stockTransfer1_ForStoreOperator.dart';
 import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
+import 'Modules/Store Operator/views/stockTransferScreen/stockTransferApproved.dart';
+import 'Modules/Store Operator/views/stockTransferScreen/stockTransferPending.dart';
 import 'Modules/Store Operator/views/stockTransferScreen/stockTransterScreen.dart';
 import 'Providers/MainProvider.dart';
 import 'Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
@@ -110,7 +113,6 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         home:  NavBar_storeOparator(),
-        // home:  Route_ForStoreOperator(),
       ),
     );
   }
