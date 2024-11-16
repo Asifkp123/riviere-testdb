@@ -10,7 +10,9 @@ import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatus
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
+import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
 class NavBarScreen_Driver extends StatefulWidget {
   const NavBarScreen_Driver({super.key});
@@ -25,17 +27,9 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
   // List of pages to display
   final List<Widget> _pages = [
     HomeScreen_Driver(),
-    Container(
-      child: Center(
-        child: Text('StockTransfer'),
-      ),
-    ),
+    StockTransferScreenForDriver(),
     SalesmanAssignedHomeScreen(),
-    Container(
-      child: Center(
-        child: Text('Inventory'),
-      ),
-    ),
+    InventoryReport_driver(),
   ];
 
   // Function to update selected index

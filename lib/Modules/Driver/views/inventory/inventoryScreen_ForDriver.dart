@@ -1,247 +1,319 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../../../Widgets/calendarTextfield_Widget.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-class InventoryScreenForDriver extends StatelessWidget {
-  const InventoryScreenForDriver({super.key});
+class InventoryReport_driver extends StatelessWidget {
+  InventoryReport_driver({super.key});
 
+  List<String> allColumns = ['Date', 'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
+  List<List<String>> allRows = [
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
+  ];
+  List<String> inventoryInColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
+  List<List<String>> inventoryInRows = [
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
+  ];
+  List<String> inventoryOutColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
+  List<List<String>> inventoryOutRows = [
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50','753'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
+  ];
+  List<String> routeColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
+  List<List<String>> routeRows = [
+    ['30/09/2024', '08:00 AM', 'Route-121', '200','','2420'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','40','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','20','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','40','1485'],
+  ];
+
+  List<String> wareHouseColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
+  List<List<String>> wareHouseRows = [
+    ['30/09/2024', '08:00 AM', 'Dubai', '200','','2420'],
+    ['30/09/2024', '10:30 AM', 'Sharjah', '80','40','1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '','20','1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
+  ];
+
+
+  List<DataRow> buildDataRows(List<List<String>> rowData) {
+    return rowData.map((row) {
+      return DataRow(
+        cells: row.map((cellData) {
+          return DataCell(
+            Text_Widget(
+              text: cellData,
+              fontSize: font14,
+            ),
+          );
+        }).toList(),
+      );
+    }).toList();
+  }
+
+  List<DataColumn> buildDataColumns(List<String> columnLabels) {
+    return columnLabels.map((label) {
+      return DataColumn(
+        label: Text_Widget(
+          text: label,
+          fontSize: font16,
+          fontweight: wt500,
+          color: whiteFFFF,
+        ),
+      );
+    }).toList();
+  }
+
+  Widget _buildSection(String filter) {
+    switch (filter) {
+      case 'All':
+        return Column(
+          children: [
+            sizedBoxHT20,
+            Row(
+              children: [
+                Expanded(
+                  child: _buildCard('Opening Balance', '2,152'),
+                ),
+                sizedBoxWT20,
+                Expanded(
+                  child: _buildCard('Closing Balance', '2,000'),
+                ),
+              ],
+            ),
+            sizedBoxHT10,
+            _buildDataTable(allColumns, allRows),
+          ],
+        );
+      case 'Route':
+        return Column(children: [
+          sizedBoxHT20,
+          Row(
+            children: [
+              Expanded(
+                child: _buildCard('Opening Balance', '2,152'),
+              ),
+              sizedBoxWT20,
+              Expanded(
+                child: _buildCard('Closing Balance', '2,000'),
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          _buildDataTable(routeColumns, routeRows),
+        ]
+        );
+      case 'Warehouse':
+        return Column (children: [
+          sizedBoxHT20,
+          Row(
+            children: [
+              Expanded(
+                child: _buildCard('Opening Balance', '2,152'),
+              ),
+              sizedBoxWT20,
+              Expanded(
+                child: _buildCard('Closing Balance', '2,000'),
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          _buildDataTable(wareHouseColumns, wareHouseRows),
+        ]);
+      case 'Sales Executive':
+        return Column(children: [
+          sizedBoxHT20,
+          Row(
+            children: [
+              Expanded(
+                child: _buildCard('Opening Balance', '2,152'),
+              ),
+              sizedBoxWT20,
+              Expanded(
+                child: _buildCard('Closing Balance', '2,000'),
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          _buildDataTable(wareHouseColumns, wareHouseRows),
+        ]);
+      default:
+        return const Text('All content');
+    }
+  }
+  Widget _buildCard(String title, String value) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: const BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+        color: blueEDFF,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text_Widget(text: title, fontSize: font10, fontweight: wt500),
+          Text_Widget(text: value, fontSize: font14, fontweight: wt500),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        dividerThickness: 0,
+        border: TableBorder.all(color: whiteF7F7),
+        columns: buildDataColumns(columns),
+        rows: buildDataRows(rows),
+        headingRowColor: WidgetStateProperty.resolveWith((states) => blue8ED0),
+        dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
+      ),
+    );
+  }
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: DriverAppBarWidget
-        (title: 'Muhammed Naushad Para...',
-          subtitle: '+971 2-8765432',
-          height: height/13),
-
-      body:
-      Padding(
-        padding: const EdgeInsets.all(16),
+      backgroundColor: whiteF4F4,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.only(left: 0,top: 2),
-                        height:height/17.7,
-                        width: width/2.25,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color:whiteFFFF,
-                        ),
-
-                        child: LeftCalendarTextfield_Widget(
-                          label: 'From Date',
-                          iconColor: blue3F9D,
-
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.only(left: 0,top: 2),
-                        height:height/17.7,
-                        width: width/2.25,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color:whiteFFFF,
-                        ),
-
-                        child: LeftCalendarTextfield_Widget(
-                          label: 'To Date',
-                          iconColor: blue3F9D,
-                        ),
-                      ),
-                    ],
-                  );
-                }
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: whiteFFFF,
-                      ),
-                      child:
-                      Text_Widget(text: 'All', fontSize: font12),
-                    ),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20,vertical:10),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: whiteFFFF,
-                      ),
-                      child:
-                      Text_Widget(text: 'Route', fontSize: font12),
-                    ),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20,vertical:10 ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: whiteFFFF,
-                      ),
-                      child:
-                      Text_Widget(text: 'Warehouse', fontSize: font12),
-                    ),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 20,vertical:10 ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: whiteFFFF,
-                      ),
-                      child:
-                      Text_Widget(text: 'Sales Executive', fontSize: font12),
-                    )
-                  ],
-                ),
-              ),
+              sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    height:height/20.4,
-                    width: width/2.2,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color:whiteFFFF,
-                    ),
-                    child: const DropDownButton_Widget(
-                      items: ['Route 103','B','C'],
-                      // hint:'Rainbow Water LLC' ,
-                    ),
+                  Expanded(
+                    child: _buildDateField('From Date', true),
                   ),
-                  Container(
-                    height:height/20.4,
-                    width: width/2.2,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color:whiteFFFF,
-                    ),
-                    child: const DropDownButton_Widget(
-                      items: ['Filled 5 Gallon Bottle ','B','C'],
-                      // hint:'Rainbow Water LLC' ,
-                    ),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: _buildDateField('To Date', false),
                   ),
                 ],
               ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: IconTextButton_Widget(
-                    image: 'assets/icons/search_Icon.png',
-                    label: 'Search',
-                    borderRadius: 8,
-                    backgroundColor: blue3F9D,
-                    width: width/1.1,
-                    onPressed: (){}),
+              sizedBoxHT10,
+              DropDownButton_Widget(
+                label: 'Filled 5 Gallon Bottle',
+                textColor: black1111,
+                fontSize: font14,
+                fontWeight: FontWeight.w500,
+                items: const ['a', 'b', 'c'],
               ),
-              Divider(
-                color: whiteE6E6,
-                thickness: 1,
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              sizedBoxHT10,
+              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: ['All', 'Route', 'Warehouse',"Sales Executive"]
+                        .map((filter) {
+                      return Padding(
+                        padding: const EdgeInsets.only(right: 5),
+                        child: FilterChip(
+                          label: Text(
+                            filter,
+                            style: TextStyle(
+                              fontSize: font12,
+                              fontWeight: FontWeight.w500,
+                              color: filterProvider.selectedFilter == filter ? whiteFFFF : grey5454,
+                            ),
+                          ),
+                          showCheckmark: false,
+                          backgroundColor: whiteFFFF,
+                          side: BorderSide.none,
+                          selectedColor: blue8ED0,
+                          selected: filterProvider.selectedFilter == filter,
+                          onSelected: (isSelected) {
+                            filterProvider.setSelectedFilter(isSelected ? filter : 'All');
+                          },
+                          padding: EdgeInsets.zero,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                );
+              }),
+              sizedBoxHT10,
+              Consumer<MainProvider>(builder: (context, filterProvider, child) {
+                return Column(
                   children: [
-                    Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 16,vertical:8),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: blueEDFF,
-                      ),
-                      child:
+                    if (filterProvider.selectedFilter == 'Route')
                       Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text_Widget(text: 'Opening Balance', fontSize: font10,fontweight: wt500,),
-                          Text_Widget(text: '150', fontSize: font14,fontweight: wt500,),
+                          DropDownButton_Widget(
+                            label: 'All',
+                            textColor: black1111,
+                            fontSize: font14,
+                            fontWeight: FontWeight.w500,
+                            items: const ['All','Route A', 'Route B', 'Route C'],
+                          ),
+                          sizedBoxHT10,
+                        ],
+                      ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.search_sharp, color: whiteFFFF),
+                          sizedBoxWT5,
+                          Text(
+                            "Search",
+                            style: TextStyle(fontSize: font16, fontWeight: FontWeight.w500, color: whiteFFFF),
+                          ),
                         ],
                       ),
                     ),
-                    Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 16,vertical:8 ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(8)),
-                        color: blueEDFF,
-                      ),
-                      child:
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(text: 'Closing Balance', fontSize: font10,fontweight: wt500,),
-                          Text_Widget(text: '80', fontSize: font14,fontweight: wt500,),
-                        ],
-                      ),
-                    )
+                    sizedBoxHT10,
+                    _buildSection(filterProvider.selectedFilter),
                   ],
-                ),
-              ),
-          
-              DataTable(
-                dividerThickness: 0,
-                columnSpacing:53,
-                border: TableBorder.all(
-                  color: whiteF7F7,
-          
-                ),
-                columns: [
-                  DataColumn(label: Text_Widget(text: 'Date', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-                  DataColumn(label: Text_Widget(text: 'Time', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-                  DataColumn(label: Text_Widget(text: 'Particular', fontSize: font16,fontweight: wt500,color: whiteFFFF,),),
-                ],
-                rows: [
-                  DataRow(cells: [
-                    DataCell(Text_Widget(text: '30/09/2024',fontSize: font14,),),
-                    DataCell(Text_Widget(text: '10:30 AM',fontSize: font14,)),
-                    DataCell(Text_Widget(text: 'Route 102',fontSize: font14,)),
-                  ]),
-                  DataRow(cells: [
-                    DataCell(Text_Widget(text: '30/09/2024',fontSize: font14,)),
-                    DataCell(Text_Widget(text: '12:30 PM',fontSize: font14,)),
-                    DataCell(Text_Widget(text: 'Route 104',fontSize: font14,)),
-                  ]),
-                  DataRow(cells: [
-                    DataCell(Text_Widget(text: '29/09/2024',fontSize: font14,)),
-                    DataCell(Text_Widget(text: '11:30 AM',fontSize: font14,)),
-                    DataCell(Text_Widget(text: 'Route 156',fontSize: font14,)),
-          
-                  ]),
-                ],
-                headingRowColor:MaterialStateProperty.resolveWith(
-                      (states) => blue8ED0,
-                ),
-                dataRowColor: MaterialStateProperty.resolveWith(
-                      (states) => whiteFFFF,
-                ),),
-          
+                );
+              }),
             ],
           ),
         ),
       ),
+    );
+  }
 
 
+  // Reusable date field widget
+  Widget _buildDateField(String label, bool isFromDate) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: whiteFFFF,
+      ),
+      child: LeftCalendarTextfield_Widget(
+        label: label,
+        iconColor: blue3F9D,
+        isFromDate: isFromDate,
+      ),
     );
   }
 }

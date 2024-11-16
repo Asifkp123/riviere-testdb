@@ -28,7 +28,9 @@ class _OrderCancellationState extends State<OrderCancellation> {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Order Cancellation',
-        onBackPressed: () {},
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
         height: height / 12.7,
       ),
       body: DefaultTabController(
@@ -67,7 +69,7 @@ class _OrderCancellationState extends State<OrderCancellation> {
               ],
               indicatorSize: TabBarIndicatorSize.tab,
             ),
-            Expanded(
+            const Expanded(
               child: TabBarView(
                 children: [
                   costomerCanceled_Widget(),
@@ -84,7 +86,7 @@ class _OrderCancellationState extends State<OrderCancellation> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             TextButton(
-              onPressed: () { },
+              onPressed: () {Navigator.pop(context); },
               child: Text(
                 "Go Back",
                 style: TextStyle(

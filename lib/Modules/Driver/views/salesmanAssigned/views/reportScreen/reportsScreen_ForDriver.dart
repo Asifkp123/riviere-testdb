@@ -22,13 +22,12 @@ class ReportScreenForDriver extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-
       appBar:Appbar_Widget(title: 'Reports',
-        onBackPressed:(){},
+        onBackPressed:(){
+        Navigator.pop(context);
+        },
         height: height / 12.7,),
-
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Padding(
@@ -70,7 +69,6 @@ class ReportScreenForDriver extends StatelessWidget {
                   }
               ),
             ),
-
             Consumer<MainProvider>(
                 builder: (context,value,child) {
                   return value.currentItem=='Dashboard'?

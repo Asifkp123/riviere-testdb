@@ -17,7 +17,6 @@ class PendingOrderDetailCard_Driver extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Container(
       height: height / 3.6,
       width: double.infinity,

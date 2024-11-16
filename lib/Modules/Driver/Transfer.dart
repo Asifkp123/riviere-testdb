@@ -46,7 +46,9 @@ class _TransferState extends State<Transfer> {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Transfer', onBackPressed: () {  }, height: height/12.7,),
+      appBar:Appbar_Widget(title: 'Transfer', onBackPressed: () {
+        Navigator.pop(context);
+      }, height: height/12.7,),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -196,9 +198,12 @@ class _TransferState extends State<Transfer> {
             if(_isDropdownVisible2)
               petbottlesDropdownContainerTransfer(data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {
-              Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
-            },height: height/18,width: 365,),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+              child: PrimaryButton_Widget(text: 'Continue', onPressed: () {
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
+              },height: height/18,width: 365,),
+            ),
             sizedBoxWT40,
           ],
         ),

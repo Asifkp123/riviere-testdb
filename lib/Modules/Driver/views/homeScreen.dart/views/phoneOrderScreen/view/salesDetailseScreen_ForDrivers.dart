@@ -19,6 +19,7 @@ import '../../../../../../../Widgets/textWidget/TextLine_widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import '../../../../../Dialogs/showAddOtherProductsDialog.dart';
+import '../../../../../orderCancellation.dart';
 
 class salesDetailsScreenForDrivers extends StatelessWidget {
   const salesDetailsScreenForDrivers({super.key});
@@ -34,9 +35,7 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: (){
-          Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) =>EnquiryButtonTabScreen()));
+          Navigator.pop(context);
         },
         ),
       body: SingleChildScrollView(
@@ -527,7 +526,9 @@ class salesDetailsScreenForDrivers extends StatelessWidget {
                   SecondaryButton_Widget(
                     width: width/2.3,
                       text: 'Cancel ',
-                      onPressed: (){}
+                      onPressed: (){
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => OrderCancellation(),));
+                      }
                   ),
                   PrimaryButton_Widget(text: 'Submit ',
                       width: width/2.3,

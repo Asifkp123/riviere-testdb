@@ -20,7 +20,7 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     List<String> items = [
-      'Riviere Cup 200 ml',
+      'Riviere  200 ml',
       'Riviere 330 ml',
       'Riviere 500 ml',
       'Riviere 1.5 l',

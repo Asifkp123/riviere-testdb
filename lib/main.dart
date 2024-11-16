@@ -6,6 +6,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/orderCancellation.dart';
 import 'Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
+import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferPendingScreen_ForDriver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
@@ -103,7 +104,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home: SplashScreen(),
+        home: NavBarScreen_Driver(),
       ),
     );
   }
