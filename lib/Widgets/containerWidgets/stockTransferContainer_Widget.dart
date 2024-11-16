@@ -8,6 +8,7 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../buttonWidgets/primaryButton_Widget.dart';
 
+// ignore: camel_case_types
 class StockTransferContainer_Widget extends StatelessWidget {
   final String? title;
   final Color? backgroundColor;
@@ -128,7 +129,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
             runSpacing: 5,// Vertical spacing between rows
           children: items.map((item) {
             return Container(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,

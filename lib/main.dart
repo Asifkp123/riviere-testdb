@@ -47,7 +47,7 @@ import 'Modules/Store Manager/views/currentStatus/views/minimumOrderQuantityScre
 import 'Modules/Store Manager/views/Home Screen/view/routeScreen_storeManager.dart';
 import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import 'Modules/Store Manager/views/stockTransferScreen/stockTransferScreen_storeManager.dart';
-// import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
+import 'Modules/Store Operator/stockTransfer3_ForStoreOperator.dart';
 import 'Modules/Store Manager/views/Home Screen/route_screen.dart';
 import 'Modules/Store Manager/views/Home Screen/view/Route_ForStoreManager.dart';
 import 'Modules/Store Manager/views/Inventory/inventoryHome.dart';
