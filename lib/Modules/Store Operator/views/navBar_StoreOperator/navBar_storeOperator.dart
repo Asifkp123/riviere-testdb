@@ -34,6 +34,8 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: DriverAppBarWidget(
         title: 'Store Operator',
@@ -42,8 +44,8 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
       ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
-        width: 410,
-        height: 95,
+        width: width/1,
+        height: height/8,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -85,9 +87,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     color: _selectedIndex == 1 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
+                  alignment: Alignment.center,
                     scale: 2.5, 'assets/icons/stockTransferSO_Icon.png', color: _selectedIndex == 0 ? black0000 : whiteFFFF,),
               ),
-              label: 'Stock Transfer',
+              label: '  Stock\nTransfer',
             ),
           ],
         ),

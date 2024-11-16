@@ -95,7 +95,7 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: height/1.52,
+            top: height/1.55,
             // top: 650,
             child: Container(
               height: height/12,
