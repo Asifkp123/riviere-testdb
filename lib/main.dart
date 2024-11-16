@@ -6,7 +6,6 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/orderCancellation.dart';
 import 'Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
-import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferPendingScreen_ForDriver.dart';
 import 'Modules/Driver/views/stockTransferScreen/StockTransferScreen_ForDriver.dart';
 import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
@@ -61,6 +60,7 @@ import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.d
 import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Providers/MainProvider.dart';
+import 'Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 
 void main() {
   runApp(const MyApp());
@@ -74,12 +74,10 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (context) => MainProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => StoreManagerProvider(),
-        ),
+        ChangeNotifierProvider(create: (context) => MainProvider(),),
+        ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
+
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
