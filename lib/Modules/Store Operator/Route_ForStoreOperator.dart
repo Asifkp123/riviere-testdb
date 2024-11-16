@@ -50,16 +50,18 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
           children: [
             Padding(
               padding: const EdgeInsets.only(left: 8, top: 10, right: 260),
-              child: Container(
-                // height: height/24,
-                // width: width/4.5,
+              child:  Container(
+                padding:
+                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 10,right: 10,top: 10,bottom: 10),
-                  child: Text_Widget(text: 'Route-105', fontSize: font16,fontweight: wt600,color: black1111,),
+                child: Text_Widget(
+                  text: 'Route -105',
+                  fontSize: font16,
+                  fontweight: wt600,
                 ),
               ),
             ),
