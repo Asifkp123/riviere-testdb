@@ -1,5 +1,6 @@
+
+
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -10,7 +11,6 @@ import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
-import '../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 import 'TransferPreviewScreen.dart';
@@ -64,31 +64,31 @@ class _TransferState extends State<Transfer> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
-               ElevatedButton(
-                   onPressed: (){},
-                    style: ElevatedButton.styleFrom(
-                        backgroundColor: blue8ED0,
-                        textStyle: GoogleFonts.poppins(color: whiteFFFF,fontSize: font14,fontWeight: wt600),
-                        fixedSize: Size(width/2.3, height/25),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(15)
-                      ),
-                    ),
-                   child: Row(
-                     mainAxisAlignment: MainAxisAlignment.start,
-                     children: [
-                       Image.asset("assets/icons/route-03.png",color: whiteFFFF,),
-                       sizedBoxWT10,
-                       Text_Widget(text: 'Route', fontSize: font14,fontweight: wt600,color: whiteFFFF,),
-                     ],
-                   ),
-               ),
                 ElevatedButton(
                   onPressed: (){},
                   style: ElevatedButton.styleFrom(
-                      backgroundColor: whiteFFFF,
-                      textStyle: GoogleFonts.poppins(color: grey5454,fontSize: font14,fontWeight: wt400),
-                      fixedSize: Size(width/2.3, height/25),
+                    backgroundColor: blue8ED0,
+                    textStyle: GoogleFonts.poppins(color: whiteFFFF,fontSize: font14,fontWeight: wt600),
+                    fixedSize: Size(width/2.3, height/25),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(15)
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset("assets/icons/route-03.png",color: whiteFFFF,),
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Route', fontSize: font14,fontweight: wt600,color: whiteFFFF,),
+                    ],
+                  ),
+                ),
+                ElevatedButton(
+                  onPressed: (){},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: whiteFFFF,
+                    textStyle: GoogleFonts.poppins(color: grey5454,fontSize: font14,fontWeight: wt400),
+                    fixedSize: Size(width/2.3, height/25),
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(15)
                     ),
@@ -201,7 +201,7 @@ class _TransferState extends State<Transfer> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
               child: PrimaryButton_Widget(text: 'Continue', onPressed: () {
-                // Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
+                Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => TransferPreviewScreen()));
               },height: height/18,width: 365,),
             ),
             sizedBoxWT40,
