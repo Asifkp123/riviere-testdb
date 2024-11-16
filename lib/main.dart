@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Driver/HomeScreen.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
@@ -103,7 +104,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  HomeScreen(),
-        home:  Homescreen(),
+        home:  NavBarScreen_Driver(),
       ),
     );
   }

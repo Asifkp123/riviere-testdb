@@ -24,7 +24,6 @@ class NavBarScreen_Driver extends StatefulWidget {
 class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
   int _selectedIndex = 0;
 
-  // List of pages to display
   final List<Widget> _pages = [
     HomeScreen_Driver(),
     StockTransferScreenForDriver(),
