@@ -12,6 +12,8 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AccessoriesWidget.dart';
+import '../../../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
+import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -136,41 +138,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                       showDialog(
                         context: context,
                         builder: (BuildContext context) {
-                          return AlertDialog(
-                             backgroundColor: whiteFFFF,
-                            title: Text_Widget(text: 'Stock Transfer', fontSize: font16,fontweight: wt500,),
-                            content: Text_Widget(text: 'Do you Want to Transfer Stock Now?', fontSize: font12,fontweight: wt400),
-                            actions: [
-                              InkWell(
-                                onTap: () {
-                                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
-                                },
-                                child: Container(
-                                  height: height/23,
-                                  width: width/5,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: greyF4F4,
-                                  ),
-                                  child: Center(child: Text_Widget(text: "Cancel", fontSize: font14,fontweight: wt600,color: black1111,)),
-                                ),
-                              ),
-                              InkWell(
-                                onTap: () {
-                                  Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>Route_ForStoreOperator()));
-                                },
-                                child: Container(
-                                  height: height/23,
-                                  width: width/5,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(8),
-                                    color: blue3F9D,
-                                  ),
-                                  child: Center(child: Text_Widget(text: "Transfer", fontSize: font14,fontweight: wt600,color: whiteFFFF,)),
-                                ),
-                              ),
-                            ],
-                          );
+                          // return AlertBox_ProcessCompleted();
+                          return AlertBox_ClosingCompleted();
                         },
                       );
                     }
@@ -187,7 +156,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) =>
-                                stockTransfer3_ForStoreOperator(),
+                                Route_ForStoreOperator(),
                           ));
                     }),
               ),
