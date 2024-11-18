@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 // class NewCustomers extends StatelessWidget {
@@ -661,6 +662,7 @@ import 'package:riviere/Constants/myColors.dart';
 //   }
 // }
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class NewCustomers extends StatelessWidget {
   const NewCustomers({super.key});
@@ -670,44 +672,71 @@ class NewCustomers extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Row(
-              children: [
-                Icon(Icons.arrow_back),
-                SizedBox(width: 10),
-                Text(
-                  "New Customers",
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            sizedBoxHT10,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(30)
+              ),
+              child: const Padding(
+                padding: EdgeInsets.only(left: 15),
+                child: Row(
+                  children: [
+                    Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
+                    SizedBox(width: 10),
+                   Text_Widget(text: "New Customers", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
+                  ],
                 ),
-              ],
+              ),
             ),
-
-            SizedBox(height: 20),
-
-            // Search and Filters
+           sizedBoxHT10,
             Row(
               children: [
                 Expanded(
-                  child: TextField(
-                    decoration: InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: "Search Customer Name, ID",
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(color: grey9B9B),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.2),
+                          blurRadius: 6,
+                          spreadRadius: -0.25,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: TextField(
+                      decoration: InputDecoration(
+                        prefixIcon: const Icon(Icons.search, color: grey9B9B),
+                        hintText: "Search Customer Name, ID",
+                        hintStyle: const TextStyle(color: grey9B9B),
+                        filled: true,
+                        fillColor: Colors.white,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(30),
+                          borderSide: BorderSide.none,
+                        ),
                       ),
                     ),
                   ),
+
                 ),
                 SizedBox(width: 10),
                 // Add Dropdowns and Buttons
                 ..._buildFiltersAndButtons(),
               ],
             ),
-
             SizedBox(height: 20),
 
             // Summary Cards
@@ -715,23 +744,25 @@ class NewCustomers extends StatelessWidget {
               children: [
                 _buildSummaryCard("Total Inquiries", "200", Colors.blue.shade50),
                 SizedBox(width: 10),
-                _buildSummaryCard("Active", "150", Colors.blue.shade100),
+                _buildSummaryCard("Active", "150", Colors.green.shade100),
                 SizedBox(width: 10),
                 _buildSummaryCard("Pending", "40", Colors.orange.shade100),
                 SizedBox(width: 10),
                 _buildSummaryCard("Not Active", "10", Colors.red.shade100),
               ],
             ),
-
             SizedBox(height: 20),
 
             // Data Table
             Expanded(
               child: PaginatedDataTable(
-                header: Text("Customer List"),
+                header: Text("Customer List", style: TextStyle(fontWeight: FontWeight.bold)),
                 columns: _buildTableColumns(),
                 source: _CustomerDataSource(),
                 rowsPerPage: 5,
+                columnSpacing: 16.0,
+                horizontalMargin: 16.0,
+                showCheckboxColumn: false,
               ),
             ),
           ],
@@ -742,11 +773,11 @@ class NewCustomers extends StatelessWidget {
 
   List<Widget> _buildFiltersAndButtons() {
     return [
-      DropdownButton(
+      DropdownButton<String>(
+        hint: Text("Select Region"),
         items: [
-          DropdownMenuItem(child: Text("Select Region")),
-          DropdownMenuItem(child: Text("Region 1")),
-          DropdownMenuItem(child: Text("Region 2")),
+          DropdownMenuItem(value: "Region 1", child: Text("Region 1")),
+          DropdownMenuItem(value: "Region 2", child: Text("Region 2")),
         ],
         onChanged: (value) {},
       ),
@@ -802,18 +833,18 @@ class NewCustomers extends StatelessWidget {
 }
 
 class _CustomerDataSource extends DataTableSource {
-  final List<Map<String, String>> _data = [
-    {
-      "SL.No": "1",
-      "Region": "Dubai",
-      "Route": "106",
-      "Agent Name": "Farhan",
-      "Customer Name": "Atif Shadli",
-      "Customer ID": "10265",
-      "Mobile Number": "+971-2-8765432"
+  final List<Map<String, String>> _data = List.generate(
+    50,
+        (index) => {
+      "SL.No": "${index + 1}",
+      "Region": ["Dubai", "Abu Dhabi", "Ajman", "Sharjah"][index % 4],
+      "Route": "10${index % 9 + 1}",
+      "Agent Name": ["Farhan", "Rahman", "Marwan", "Shajahan"][index % 4],
+      "Customer Name": "Customer ${index + 1}",
+      "Customer ID": "102${index + 5}",
+      "Mobile Number": "+971-2-876543${index % 10}"
     },
-    // Add more rows...
-  ];
+  );
 
   @override
   DataRow? getRow(int index) {
@@ -839,3 +870,4 @@ class _CustomerDataSource extends DataTableSource {
   @override
   int get selectedRowCount => 0;
 }
+
