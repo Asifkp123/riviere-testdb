@@ -21,7 +21,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
@@ -151,7 +151,6 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
       ),
     );
   }
-
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":

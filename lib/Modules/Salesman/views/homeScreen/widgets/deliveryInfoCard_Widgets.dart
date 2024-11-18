@@ -13,11 +13,13 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
       required this.locationName,
       required this.bottleCount,
       required this.showDeliveryButton,
-      required this.showFloorToggleButton});
+      required this.showFloorToggleButton,
+      });
   final String locationName;
   final String bottleCount;
   final bool showDeliveryButton;
   final bool showFloorToggleButton;
+  
 
   @override
   _DeliveryInfoCardWidgetsState createState() =>
@@ -35,24 +37,24 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
 
   void _toggleFloorList() {
     setState(() {
-      _isFloorListVisible = !_isFloorListVisible; // Toggle the visibility
+      (_isFloorListVisible = !_isFloorListVisible);
+
+      // Toggle the visibility
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    double floorListitemHeight = 45;
+    double floorListitenHeight = 50;
     double baseHeight = 87;
     double orderListexpandedHeight =
-        _isOrderListVisible ? 2 * 220 + floorListitemHeight : 0;
-    double expandedHeight = _isFloorListVisible
-        ? (1 * floorListitemHeight) + orderListexpandedHeight
-        : 0;
+        _isOrderListVisible ? 2 * 190 + floorListitenHeight : 0;
+    double expandedHeight = _isFloorListVisible ? (1 * floorListitenHeight) : 0;
 
     bool _showDeliveryButton = widget.showDeliveryButton;
     bool _showFloorToggleButton = widget.showFloorToggleButton;
     return SizedBox(
-      height: baseHeight + expandedHeight,
+      height: baseHeight + expandedHeight + orderListexpandedHeight,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -138,8 +140,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               _showFloorToggleButton
                                   ? FloorToggleButton(
                                       onToggle: _toggleFloorList,
-                                      isVisible: _isFloorListVisible,
-                                    )
+                                      isVisible: _isFloorListVisible)
                                   : SizedBox.shrink()
                             ],
                           )
@@ -149,11 +150,6 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                   ),
                 )
               ],
-
-
-
-
-              
             ),
           ),
           if (_isFloorListVisible) // Show the FloorList if visible
@@ -163,82 +159,79 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
               child: ListView.builder(
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) {
-                    floorListViewSection(
-                        floorListitemHeight, orderListexpandedHeight);
-                  },
+                  itemBuilder: (context, index) => SizedBox(
+                        height: baseHeight + orderListexpandedHeight,
+                        child: Column(
+                          children: [
+                            sizedBoxHT10,
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 10),
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(13.6),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.2),
+                                    spreadRadius: 2,
+                                    blurRadius: 13.5,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.layers_outlined,
+                                      color: blue3F9D),
+                                  sizedBoxWT10,
+                                  Text(
+                                    "Floor 01",
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: blue3F9D),
+                                  ),
+                                  sizedBoxWT20,
+                                  Image.asset(
+                                    'assets/icons/waterBottleIcon.png',
+                                    color: blue3F9D,
+                                  ),
+                                  const SizedBox(width: 5),
+                                  const Text(
+                                    '60',
+                                    style: TextStyle(
+                                      color: blue3F9D,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  OrderToggleButton(
+                                    onToggle: _toggleOrderList,
+                                    isVisible: _isOrderListVisible,
+                                  )
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              height: 14,
+                            ),
+                            if (_isOrderListVisible)
+                              SizedBox(
+                                height: orderListexpandedHeight,
+                                child: OrderCardList(),
+                              ),
+                          ],
+                        ),
+                      ),
                   itemCount: 1), // Your FloorList widget
             ),
-        ],
-      ),
-    );
-  }
-
-  void floorListViewSection(floorListitemHeight, orderListexpandedHeight) {
-    Padding(
-      padding: const EdgeInsets.only(
-        top: 8.0,
-      ),
-      child: SizedBox(
-        height: floorListitemHeight + orderListexpandedHeight,
-        child: Column(
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              height: 32,
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(13.6),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 13.5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  const Icon(Icons.layers_outlined, color: blue3F9D),
-                  sizedBoxWT10,
-                  Text(
-                    "Floor 01",
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold, color: blue3F9D),
-                  ),
-                  sizedBoxWT20,
-                  Image.asset(
-                    'assets/icons/waterBottleIcon.png',
-                    color: blue3F9D,
-                  ),
-                  const SizedBox(width: 5),
-                  const Text(
-                    '60',
-                    style: TextStyle(
-                      color: blue3F9D,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 15,
-                    ),
-                  ),
-                  const Spacer(),
-                  OrderToggleButton(
-                    onToggle: _toggleOrderList,
-                    isVisible: _isOrderListVisible,
-                  )
-                ],
-              ),
-            ),
+          if (_isOrderListVisible)
             SizedBox(
-              height: 14,
+              height: orderListexpandedHeight,
+              child: OrderCardList(),
             ),
-            if (_isOrderListVisible)
-              SizedBox(
-                height: orderListexpandedHeight,
-                child: OrderCardList(),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }

@@ -24,11 +24,11 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
   void _toggleContainerVisibility() {
     setState(() {
       _isExpanded = !_isExpanded;
-    }
-    );
+    });
   }
 
-  int saleCount=0;  void incrementSale() {
+  int saleCount = 0;
+  void incrementSale() {
     setState(() {
       saleCount++;
     });
@@ -38,23 +38,25 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
     if (saleCount > 0) {
       setState(() {
         saleCount--;
-      }
-      );
+      });
     }
   }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteF7F7,
       appBar: const Appbar_Widget(title: "Cancel Agreement", height: 66),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Column(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -62,12 +64,14 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 4),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4),
                               decoration: BoxDecoration(
                                 color: blueF3FF,
                                 borderRadius: BorderRadius.circular(16),
@@ -83,8 +87,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                                     ),
                                   ),
                                   Padding(
-                                    padding:
-                                    const EdgeInsets.only(
+                                    padding: const EdgeInsets.only(
                                         top: 3, bottom: 3, left: 5),
                                     child: Text_Widget(
                                       text: 'Residence Customer',
@@ -100,7 +103,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                         Row(
                           children: [
                             Container(
-                              padding:  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: greyF4F5,
@@ -156,7 +159,6 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                           fontSize: font12,
                           fontweight: wt400,
                           color: Colors.black,
-
                         ),
                       ],
                     ),
@@ -178,8 +180,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                             text: '60 AED',
                             fontSize: font14,
                             fontweight: wt600,
-                            color: blue3F9D
-                        ),
+                            color: blue3F9D),
                       ],
                     ),
                     sizedBoxHT10
@@ -188,7 +189,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
               ),
               sizedBoxHT10,
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -196,7 +198,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                 child: Column(
                   children: [
                     sizedBoxHT10,
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -210,9 +213,9 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                           ],
                         ),
                         Row(
-                          children:[
+                          children: [
                             Container(
-                              padding:  const EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               decoration: BoxDecoration(
                                 color: greyF4F5,
@@ -251,7 +254,10 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Image.asset("assets/images/Frame 15914.png",scale: 4,),
+                              Image.asset(
+                                "assets/images/Frame 15914.png",
+                                scale: 4,
+                              ),
                               Text_Widget(
                                 text: 'Return',
                                 fontSize: font14,
@@ -308,7 +314,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Return Amount' ,
+                          text: 'Return Amount',
                           fontSize: font13,
                           fontweight: wt600,
                         ),
@@ -323,11 +329,12 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                   ],
                 ),
               ),
-              sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text("Lost", style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
+                  Text("Lost",
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.w400)),
                   IconButton(
                     icon: Icon(
                       _isExpanded
@@ -338,12 +345,12 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                   ),
                 ],
               ),
-              sizedBoxHT10,
               if (_isExpanded)
                 Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(24),
@@ -351,10 +358,12 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                       child: Column(
                         children: [
                           sizedBoxHT10,
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: 'Lost Agreement',
@@ -365,9 +374,9 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                                 ],
                               ),
                               Row(
-                                children:[
+                                children: [
                                   Container(
-                                    padding:  const EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: greyF4F5,
@@ -404,9 +413,13 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                               SizedBox(
                                 width: width / 3.7,
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Image.asset("assets/images/water_bottle.png",scale: 4,),
+                                    Image.asset(
+                                      "assets/images/water_bottle.png",
+                                      scale: 4,
+                                    ),
                                     Text_Widget(
                                       text: 'Lost',
                                       fontSize: font14,
@@ -418,7 +431,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                               SizedBox(
                                 width: width / 3.4,
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
                                       onTap: decrementSale,
@@ -463,7 +477,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: 'Amount' ,
+                                text: 'Amount',
                                 fontSize: font13,
                                 fontweight: wt600,
                               ),
@@ -480,7 +494,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                     ),
                     sizedBoxHT10,
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 13),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(24),
@@ -488,10 +503,12 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                       child: Column(
                         children: [
                           sizedBoxHT10,
-                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: 'Water Dispenser',
@@ -502,9 +519,9 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                                 ],
                               ),
                               Row(
-                                children:[
+                                children: [
                                   Container(
-                                    padding:  const EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: greyF4F5,
@@ -541,9 +558,13 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                               SizedBox(
                                 width: width / 3.7,
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Icon(CupertinoIcons.tag,size: 24,),
+                                    Icon(
+                                      CupertinoIcons.tag,
+                                      size: 24,
+                                    ),
                                     Text_Widget(
                                       text: 'Lost',
                                       fontSize: font14,
@@ -555,7 +576,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                               SizedBox(
                                 width: width / 3.4,
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     InkWell(
                                       onTap: decrementSale,
@@ -600,7 +622,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: 'Amount' ,
+                                text: 'Amount',
                                 fontSize: font13,
                                 fontweight: wt600,
                               ),
@@ -619,7 +641,8 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                 ),
               sizedBoxHT10,
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(24),
@@ -706,16 +729,19 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                       children: [
                         Container(
                           height: 16,
-                          width: width/5,
+                          width: width / 5,
                           decoration: BoxDecoration(
-                              color:redD0CA,
-                              borderRadius: BorderRadius.circular(23)
-                          ),
-                          child: Center(child: Text_Widget(text: "Lost Items", fontSize: 9,color: Colors.red,)),
+                              color: redD0CA,
+                              borderRadius: BorderRadius.circular(23)),
+                          child: Center(
+                              child: Text_Widget(
+                            text: "Lost Items",
+                            fontSize: 9,
+                            color: Colors.red,
+                          )),
                         ),
                       ],
                     ),
-
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -726,7 +752,7 @@ class _CancelAgreementScreenState extends State<CancelAgreementScreen> {
                         Text_Widget(
                           text: '-20 AED',
                           fontSize: font14,
-                          color: Colors.red ,
+                          color: Colors.red,
                         ),
                       ],
                     ),

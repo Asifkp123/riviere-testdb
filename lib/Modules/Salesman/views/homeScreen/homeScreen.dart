@@ -29,8 +29,8 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String selectedCategory = "Pending"; 
-  String selectedMode = "Expand"; 
+  String selectedCategory = "Pending";
+  String selectedMode = "Expand";
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +38,6 @@ class _HomeScreenState extends State<HomeScreen> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14.55),
         child: ListView(
@@ -49,9 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     color: whiteFFFF, borderRadius: BorderRadius.circular(20)),
                 child: const HorizontalCalendar()),
             sizedBoxHT10,
-            Modesection(
-                onModeSelected:
-                    onModeSelected), 
+            Modesection(onModeSelected: onModeSelected),
             sizedBoxHT10,
             CustomTabBar(onCategorySelected: onCategorySelected),
             sizedBoxHT10,
@@ -66,33 +63,31 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget getContentForSelectedCategory(String category) {
-
     if (selectedMode == "Compact") {
       return const CompactModeDeliveryCardList();
     }
 
-    
     switch (category) {
       case "Pending":
-        return const ExpandedModePendingDeliveryList(); 
+        return const ExpandedModePendingDeliveryList();
       case "Completed":
-        return const ExpandedModePendingDeliveryList(); 
+        return const ExpandedModePendingDeliveryList();
       case "Cancelled":
-        return const ExpandedModePendingDeliveryList(); 
+        return const ExpandedModePendingDeliveryList();
       default:
-        return const Center(child: Text("No Orders Available")); 
+        return const Center(child: Text("No Orders Available"));
     }
   }
 
   void onCategorySelected(String category) {
     setState(() {
-      selectedCategory = category; 
+      selectedCategory = category;
     });
   }
 
   void onModeSelected(String mode) {
     setState(() {
-      selectedMode = mode; 
+      selectedMode = mode;
     });
   }
 }

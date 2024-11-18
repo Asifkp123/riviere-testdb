@@ -435,7 +435,9 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
           height: 2,
         ),
         Container(
-            padding: const EdgeInsets.only(left: 12, top: 2),
+            padding: const EdgeInsets.only(
+              left: 12,
+            ),
             height: height / 18.7,
             width: double.infinity,
             decoration: BoxDecoration(
@@ -463,7 +465,10 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
           children: [
             Expanded(
                 child: SecondaryButton_Widget(
-                    text: 'Save as Enquiry', onPressed: () {})),
+                    text: 'Save as Enquiry',
+                    onPressed: () {
+                      Navigator.pop(context);
+                    })),
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(
