@@ -664,11 +664,18 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Widgets/calendarBox_Widget.dart';
+import '../widgets/widget_for_customer_care_manager.dart';
+
 class NewCustomers extends StatelessWidget {
-  const NewCustomers({super.key});
+  final selectedRegionNotifier = ValueNotifier<String?>(null);
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+  final selectedStatusNotifier = ValueNotifier<String?>(null);
+  NewCustomers({super.key});
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
@@ -680,8 +687,8 @@ class NewCustomers extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
               decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(30)
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(30)
               ),
               child: const Padding(
                 padding: EdgeInsets.only(left: 15),
@@ -689,51 +696,47 @@ class NewCustomers extends StatelessWidget {
                   children: [
                     Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
                     SizedBox(width: 10),
-                   Text_Widget(text: "New Customers", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
+                    Text_Widget(text: "New Customers", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
                   ],
                 ),
               ),
             ),
-           sizedBoxHT10,
+            sizedBoxHT20,
             Row(
               children: [
-                Expanded(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: grey9B9B),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon: const Icon(Icons.search, color: grey9B9B),
-                        hintText: "Search Customer Name, ID",
-                        hintStyle: const TextStyle(color: grey9B9B),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10),
+                searchBarForWeb("Search Customer Name , Id",450),
+                buildDateField('Enquiry Date',true,155),
+                buildDateField('Follow Up Date',false,155),
                 // Add Dropdowns and Buttons
-                ..._buildFiltersAndButtons(),
+                // ..._buildFiltersAndButtons(),
+                buildDropdownField(
+                  'Select Region',
+                  ['Region 1', 'Region 2', 'Region 3'],
+                  selectedRegionNotifier,
+                      (value) {
+                  },
+                  155
+                ),
+                buildDropdownField(
+                  'Select Route',
+                  ['Route 1', 'Route 2', 'Route 3'],
+                  selectedRouteNotifier,
+                      (value) {
+                    // Perform actions when value is changed (if necessary)
+                    print("Selected route: $value");
+                  },
+                  155
+                ),
+                buildDropdownField(
+                  'Status',
+                  ['Status 1', 'Status 2', 'Status 3'],
+                  selectedStatusNotifier,
+                      (value) {
+                    // Perform actions when value is changed (if necessary)
+                    print("Selected status: $value");
+                  },
+                  155
+                ),
               ],
             ),
             SizedBox(height: 20),
@@ -770,30 +773,30 @@ class NewCustomers extends StatelessWidget {
     );
   }
 
-  List<Widget> _buildFiltersAndButtons() {
-    return [
-      DropdownButton<String>(
-        hint: Text("Select Region"),
-        items: [
-          DropdownMenuItem(value: "Region 1", child: Text("Region 1")),
-          DropdownMenuItem(value: "Region 2", child: Text("Region 2")),
-        ],
-        onChanged: (value) {},
-      ),
-      SizedBox(width: 10),
-      ElevatedButton.icon(
-        icon: Icon(Icons.search),
-        label: Text("Search"),
-        onPressed: () {},
-      ),
-      SizedBox(width: 10),
-      ElevatedButton.icon(
-        icon: Icon(Icons.refresh),
-        label: Text("Reset"),
-        onPressed: () {},
-      ),
-    ];
-  }
+  // List<Widget> _buildFiltersAndButtons() {
+  //   return [
+  //     DropdownButton<String>(
+  //       hint: Text("Select Region"),
+  //       items: [
+  //         DropdownMenuItem(value: "Region 1", child: Text("Region 1")),
+  //         DropdownMenuItem(value: "Region 2", child: Text("Region 2")),
+  //       ],
+  //       onChanged: (value) {},
+  //     ),
+  //     SizedBox(width: 10),
+  //     ElevatedButton.icon(
+  //       icon: Icon(Icons.search),
+  //       label: Text("Search"),
+  //       onPressed: () {},
+  //     ),
+  //     SizedBox(width: 10),
+  //     ElevatedButton.icon(
+  //       icon: Icon(Icons.refresh),
+  //       label: Text("Reset"),
+  //       onPressed: () {},
+  //     ),
+  //   ];
+  // }
 
   Widget _buildSummaryCard(String title, String number, Color color) {
     return Expanded(
