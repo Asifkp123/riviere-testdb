@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Driver/HomeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'dart:ffi';
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart';
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/orderCancellation.dart';
 import 'Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
@@ -112,8 +116,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:  SplashScreen(),
-        // home:  StockTransferScreen_StoreOprator(),
+        home:  loginScreen_CustomerCare(),
+        // home:  LoginScreen(),
       ),
     );
   }

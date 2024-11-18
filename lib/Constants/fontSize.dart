@@ -17,4 +17,4 @@ double font24 = 24;
 double font27 = 27;
 double font28 = 28;
 double font32 = 32;
-double font41 = 41;
+double font41=41;
