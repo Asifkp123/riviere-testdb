@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontSize.dart';
 
 import '../../../Constants/myColors.dart';
 import '../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
@@ -40,12 +41,27 @@ Widget searchBarForWeb(String label,double width){
   );
 }
 
-Widget buildDateField(String label, bool isFromDate) {
+Widget buildDateField(String label, bool isFromDate,double width) {
   return Container(
+    width: width,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: whiteFFFF,
-      border: Border.all(color: grey9B9B)
+      border: Border.all(color: grey9B9B),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 4,
+          offset: const Offset(0, 2),
+        ),
+        BoxShadow(
+          color: Colors.black.withOpacity(0.2),
+          blurRadius: 6,
+          spreadRadius: -0.25,
+          offset: const Offset(0, 4),
+        ),
+      ],
+
     ),
     child: Center(
       child: LeftCalendarTextfield_Widget(
@@ -57,13 +73,27 @@ Widget buildDateField(String label, bool isFromDate) {
   );
 }
 
-Widget buildDropdownField(String label, List<String> items, ValueNotifier<String?> selectedValueNotifier, Function(String?) onChanged) {
+Widget buildDropdownField(String label, List<String> items, ValueNotifier<String?> selectedValueNotifier, Function(String?) onChanged,double width) {
 
   return Container(
+    width: width,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
       color: Colors.white,
       border: Border.all(color: Color(0xFF9B9B9B)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 4,
+          offset: const Offset(0, 2),
+        ),
+        BoxShadow(
+          color: Colors.black.withOpacity(0.2),
+          blurRadius: 6,
+          spreadRadius: -0.25,
+          offset: const Offset(0, 4),
+        ),
+      ],
     ),
     child: Center(
       child: Padding(
@@ -74,7 +104,7 @@ Widget buildDropdownField(String label, List<String> items, ValueNotifier<String
             return DropdownButtonFormField<String>(
               decoration: InputDecoration(
                 labelText: selectedValue == null ? label : null, // Hide label when value is selected
-                labelStyle: TextStyle(color: Color(0xFF545454)),
+                labelStyle:TextStyle(color:black1111,fontSize: font14,fontWeight: FontWeight.w400),
                 border: InputBorder.none,
               ),
               value: selectedValue,

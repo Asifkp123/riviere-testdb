@@ -668,7 +668,9 @@ import '../../../Widgets/calendarBox_Widget.dart';
 import '../widgets/widget_for_customer_care_manager.dart';
 
 class NewCustomers extends StatelessWidget {
-  final ValueNotifier<String?> selectedItemNotifier = ValueNotifier<String?>(null);
+  final selectedRegionNotifier = ValueNotifier<String?>(null);
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+  final selectedStatusNotifier = ValueNotifier<String?>(null);
   NewCustomers({super.key});
 
   @override
@@ -685,8 +687,8 @@ class NewCustomers extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
               decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(30)
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(30)
               ),
               child: const Padding(
                 padding: EdgeInsets.only(left: 15),
@@ -694,45 +696,46 @@ class NewCustomers extends StatelessWidget {
                   children: [
                     Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
                     SizedBox(width: 10),
-                   Text_Widget(text: "New Customers", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
+                    Text_Widget(text: "New Customers", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
                   ],
                 ),
               ),
             ),
-           sizedBoxHT20,
+            sizedBoxHT20,
             Row(
               children: [
                 searchBarForWeb("Search Customer Name , Id",450),
-                Expanded(child: buildDateField('Follow Up Date',false)),
-                buildDateField('Enquiry Date',true),
+                buildDateField('Enquiry Date',true,155),
+                buildDateField('Follow Up Date',false,155),
                 // Add Dropdowns and Buttons
                 // ..._buildFiltersAndButtons(),
                 buildDropdownField(
                   'Select Region',
                   ['Region 1', 'Region 2', 'Region 3'],
-                  selectedItemNotifier,
+                  selectedRegionNotifier,
                       (value) {
-                    // Perform actions when value is changed (if necessary)
-                    print("Selected region: $value");
                   },
+                  155
                 ),
                 buildDropdownField(
                   'Select Route',
                   ['Route 1', 'Route 2', 'Route 3'],
-                  selectedItemNotifier,
+                  selectedRouteNotifier,
                       (value) {
                     // Perform actions when value is changed (if necessary)
                     print("Selected route: $value");
                   },
+                  155
                 ),
                 buildDropdownField(
                   'Status',
                   ['Status 1', 'Status 2', 'Status 3'],
-                  selectedItemNotifier,
+                  selectedStatusNotifier,
                       (value) {
                     // Perform actions when value is changed (if necessary)
-                    print("Selected route: $value");
+                    print("Selected status: $value");
                   },
+                  155
                 ),
               ],
             ),
