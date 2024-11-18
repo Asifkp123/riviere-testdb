@@ -51,6 +51,7 @@ class LeftCalendarTextfield_Widget extends StatelessWidget {
         readOnly: true,
         decoration: InputDecoration(
           hintText: label,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
           focusedBorder: InputBorder.none,
           enabledBorder: InputBorder.none,
           errorBorder: InputBorder.none,
