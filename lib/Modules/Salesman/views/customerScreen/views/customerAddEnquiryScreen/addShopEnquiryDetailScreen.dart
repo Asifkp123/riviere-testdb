@@ -504,12 +504,15 @@ class _AddshopenquirydetailscreenState
           height: height / 25,
         ),
 
-         Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
                 child: SecondaryButton_Widget(
-                    text: 'Save as Enquiry', onPressed: () {})),
+                    text: 'Save as Enquiry',
+                    onPressed: () {
+                      Navigator.pop(context);
+                    })),
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(

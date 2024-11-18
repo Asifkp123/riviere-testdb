@@ -1,13 +1,7 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/fontSize.dart';
 
-import '../../../Constants/SizedBox.dart';
+import 'package:flutter/material.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
-import '../../../Widgets/buttonWidgets/basicButton_Widget.dart';
-
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 

@@ -245,6 +245,10 @@ class CurrentStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 13,
               ),
+              ShortageOrderSection(),
+              SizedBox(
+                height: 13,
+              ),
               InkWell(
                   onTap: () => SpecialOrderDialog(context),
                   child: ButtonContainer(ButtonName: 'Special Order Request')),
@@ -269,7 +273,8 @@ class CurrentStatusScreen extends StatelessWidget {
       builder: (context) {
         return AlertDialog(
           backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
@@ -466,7 +471,10 @@ class SpecialOrderSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset("assets/icons/package-sent.png"),
+            Image.asset(
+              "assets/icons/package-sent.png",
+              scale: 4,
+            ),
             Text_Widget(
               text: "Special Orders",
               fontSize: 13,
@@ -475,11 +483,99 @@ class SpecialOrderSection extends StatelessWidget {
             ),
           ],
         ),
+        SizedBox(
+          height: 5,
+        ),
         Container(
           padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
           height: 55,
           decoration: BoxDecoration(
               color: blueF3FF, borderRadius: BorderRadius.circular(11)),
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              Container(
+                height: 26,
+                padding: EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Text_Widget(
+                        text: "cooler ",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      ),
+                      Text_Widget(
+                        text: "2",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxWT10,
+              Container(
+                height: 26,
+                padding: EdgeInsets.symmetric(horizontal: 5),
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Text_Widget(
+                        text: "cooler ",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      ),
+                      Text_Widget(
+                        text: "2",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      )
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
+        )
+      ],
+    );
+  }
+}
+
+class ShortageOrderSection extends StatelessWidget {
+  const ShortageOrderSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Image.asset(
+              "assets/icons/package-sent.png",
+              scale: 4,
+            ),
+            Text_Widget(
+              text: "Shortages",
+              fontSize: 13,
+              color: black0000,
+              fontweight: FontWeight.w600,
+            ),
+          ],
+        ),
+        SizedBox(
+          height: 5,
+        ),
+        Container(
+          padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+          height: 55,
+          decoration: BoxDecoration(
+              color: redD0CA, borderRadius: BorderRadius.circular(11)),
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [

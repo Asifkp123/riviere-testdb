@@ -21,14 +21,13 @@ class SalesDetailsScreen_salesman extends StatefulWidget {
 }
 
 class _SalesDetailsScreen_salesmanState
-       extends State<SalesDetailsScreen_salesman> {
+    extends State<SalesDetailsScreen_salesman> {
   int depositQuantity = 0;
   int facilityQuantity = 0;
   int saleCount = 0;
   int paidBottlesFOC = 0;
   int totalFOC = 2;
   bool isExpanded = false;
-
 
   void incrementPaidBottlesFOC() {
     setState(() {
@@ -842,6 +841,7 @@ class _SalesDetailsScreen_salesmanState
               child: PrimaryButton_Widget(
                   text: 'Submit', width: width / 1.1, onPressed: () {}),
             ),
+            sizedBoxHT20,
           ],
         ),
       ),
