@@ -730,7 +730,6 @@ class NewCustomers extends StatelessWidget {
                       ),
                     ),
                   ),
-
                 ),
                 SizedBox(width: 10),
                 // Add Dropdowns and Buttons
