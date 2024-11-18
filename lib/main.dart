@@ -116,12 +116,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-<<<<<<< HEAD
         home: SplashScreen(),
-=======
-        // home:  HomeScreen(),
-        home:  SplashScreen(),
->>>>>>> 9d5e607d272a601ef6347b6aa4a9794177b21620
       ),
     );
   }
