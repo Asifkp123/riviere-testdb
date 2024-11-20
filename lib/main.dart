@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -12,24 +11,20 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => MainProvider(),),
-        ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
-
-
+        ChangeNotifierProvider(
+          create: (context) => MainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
-        home: SplashScreen(),
+        home: HomePage(),
       ),
     );
   }
