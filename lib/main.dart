@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'Modules/Customer Care Manager(web)/views/location_shifted_screen.dart';
 import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
+import 'Modules/Customer Care Manager(web)/views/split_account_screen.dart';
 import 'Modules/Customer Care Manager(web)/views/tickets_raised_screen.dart';
 import 'Providers/MainProvider.dart';
+import 'Modules/Customer Care Manager(web)/views/activities_custom_tab_web.dart';
 
 void main() {
   runApp(const MyApp());
@@ -29,7 +32,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:   const NewCustomers(),
+        home:CustomTabsWithSpaces()
       ),
     );
   }

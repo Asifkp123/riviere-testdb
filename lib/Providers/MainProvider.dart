@@ -2,9 +2,27 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class MainProvider with ChangeNotifier {
+  ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String currentItem ="";
+  String selectedPage = "All"; // Default to "All"
 
+  // Function to change selected page
+  void changePage(String page) {
+    selectedPage = page;
+    notifyListeners(); // Notify listeners to update the UI
+  }
+  Widget currentNewPage = Center(child: Text("wertyu"));
+
+  Widget get currentnewPage => currentNewPage;
+  void updatePage(Widget page) {
+    currentNewPage = page;
+    notifyListeners();
+  }
+   clickAddButton(String page) {
+    changeScreenWidgets.value = page;
+    notifyListeners();
+    }
   void updateIndex(int index) {
     currentIndex = index;
     notifyListeners();
@@ -225,5 +243,23 @@ class MainProvider with ChangeNotifier {
   void onModeSelected(String mode) {
       selectedMode = mode;
    notifyListeners();
+  }
+
+
+  int currentPage = 1;
+  int totalPages = 10;
+
+  void previousPage() {
+    if (currentPage > 1) {
+      currentPage--;
+      notifyListeners();
+    }
+  }
+
+  void nextPage() {
+    if (currentPage < totalPages) {
+      currentPage++;
+      notifyListeners();
+    }
   }
 }

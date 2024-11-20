@@ -91,6 +91,9 @@ const violet2E9E=Color(0xff872E9E);
 const whitebar=Color(0xffF1F1F1);
 const violet3F9D=Color(0xff2C3F9D);
 const greenf8c9=Color(0xffCCF8C9);
+const tableblue=Color(0xffAFDDF3);
+const webBC8=Color(0xffFFCBC8);
+const webFC7=Color(0xffB4FFC7);
 
 
 

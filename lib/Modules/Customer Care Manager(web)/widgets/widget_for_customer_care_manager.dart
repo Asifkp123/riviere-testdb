@@ -5,8 +5,9 @@ import 'package:riviere/Constants/fontSize.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 
-Widget searchBarForWeb(String label,double width){
+Widget searchBarForWeb(String label,double width,double height){
   return Container(
+    height: height,
     width: width,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
@@ -41,8 +42,9 @@ Widget searchBarForWeb(String label,double width){
   );
 }
 
-Widget buildDateField(String label, bool isFromDate,double width) {
+Widget buildDateField(String label, bool isFromDate,double width,double height) {
   return Container(
+    height: height,
     width: width,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
@@ -73,9 +75,9 @@ Widget buildDateField(String label, bool isFromDate,double width) {
   );
 }
 
-Widget buildDropdownField(String label, List<String> items, ValueNotifier<String?> selectedValueNotifier, Function(String?) onChanged,double width) {
-
+Widget buildDropdownField(String label, List<String> items, ValueNotifier<String?> selectedValueNotifier, Function(String?) onChanged,double width,double height) {
   return Container(
+    height: height,
     width: width,
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(30),
@@ -103,19 +105,20 @@ Widget buildDropdownField(String label, List<String> items, ValueNotifier<String
           builder: (context, selectedValue, child) {
             return DropdownButtonFormField<String>(
               decoration: InputDecoration(
-                labelText: selectedValue == null ? label : null, // Hide label when value is selected
-                labelStyle:TextStyle(color:black1111,fontSize: font14,fontWeight: FontWeight.w400),
+                labelText: selectedValue == null ? label : null,
+                labelStyle:TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400),
                 border: InputBorder.none,
               ),
-              value: selectedValue,
+              value: selectedValue,style: TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400),
               onChanged: (value) {
                 selectedValueNotifier.value = value;
-                onChanged(value); // Trigger the callback when value changes
+                onChanged(value);
               },
+              iconSize: width/7,
               items: items.map((String item) {
                 return DropdownMenuItem<String>(
                   value: item,
-                  child: Text(item),
+                  child: Text(item,style:TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400) ,),
                 );
               }).toList(),
             );

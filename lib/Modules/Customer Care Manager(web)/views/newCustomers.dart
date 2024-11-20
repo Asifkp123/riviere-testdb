@@ -704,9 +704,9 @@ class NewCustomers extends StatelessWidget {
             sizedBoxHT20,
             Row(
               children: [
-                searchBarForWeb("Search Customer Name , Id",450),
-                buildDateField('Enquiry Date',true,155),
-                buildDateField('Follow Up Date',false,155),
+                searchBarForWeb("Search Customer Name , Id",450,44),
+                buildDateField('Enquiry Date',true,155,41),
+                buildDateField('Follow Up Date',false,155,41),
                 // Add Dropdowns and Buttons
                 // ..._buildFiltersAndButtons(),
                 buildDropdownField(
@@ -715,7 +715,7 @@ class NewCustomers extends StatelessWidget {
                   selectedRegionNotifier,
                       (value) {
                   },
-                  155
+                  155,41
                 ),
                 buildDropdownField(
                   'Select Route',
@@ -725,7 +725,7 @@ class NewCustomers extends StatelessWidget {
                     // Perform actions when value is changed (if necessary)
                     print("Selected route: $value");
                   },
-                  155
+                  155,41
                 ),
                 buildDropdownField(
                   'Status',
@@ -735,7 +735,7 @@ class NewCustomers extends StatelessWidget {
                     // Perform actions when value is changed (if necessary)
                     print("Selected status: $value");
                   },
-                  155
+                  155,41
                 ),
               ],
             ),
