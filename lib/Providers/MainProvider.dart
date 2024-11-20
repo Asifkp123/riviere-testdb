@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class MainProvider with ChangeNotifier {
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
@@ -262,4 +263,230 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+  ///----------- customer care manager(web)----------
+/// drop down
+  final selectedRegionNotifier = ValueNotifier<String?>(null);
+  final selectedRouteNotifier = ValueNotifier<String?>(null);
+  final selectedStatusNotifier = ValueNotifier<String?>(null);
+  final selectedProductNotifier = ValueNotifier<String?>(null);
+  final ScrollController _scrollController = ScrollController();
+
+/// date picker for new customers
+  DateTime? _selectedFromDate;
+  DateTime? _selectedFollowUpDate;
+
+
+  DateTime? get selectedEnquiryDate => _selectedFromDate;
+  DateTime? get selectedFollowUpDate => _selectedFollowUpDate;
+
+  Future<void> selectEnquiryDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedFromDate) {
+      _selectedFromDate = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectFollowUpDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedFollowUpDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedFollowUpDate) {
+      _selectedFollowUpDate = picked;
+      notifyListeners();
+    }
+  }
+
+
+  String get formattedEnquiryDate {
+    if (_selectedFromDate != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedFromDate!);
+
+    }
+    return 'Enquiry Date';
+  }
+
+
+  String get formattedFollowUpDate {
+    if (_selectedFollowUpDate != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedFollowUpDate!);
+    }
+    return 'Follow Up Date';
+  }
+
+  void rePlay(){
+    _selectedFromDate = null;
+    _selectedFollowUpDate = null;
+
+    selectedRegionNotifier.value = null;
+    selectedRouteNotifier.value = null;
+    selectedStatusNotifier.value = null;
+
+
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+
+    notifyListeners();
+
+  }
+
+  ///date picker for customers on vacation
+
+  DateTime? _selectedCusFromDate;
+  DateTime? _selectedCusToDate;
+  DateTime? _selectedCusWeek;
+  DateTime? _selectedCusMonth;
+
+
+  DateTime? get selectedFromDate => _selectedCusFromDate;
+  DateTime? get selectedCusToDate => _selectedCusToDate;
+  DateTime? get selectedCusWeek => _selectedCusWeek;
+  DateTime? get selectedCusMonth => _selectedCusMonth;
+
+  Future<void> selectCusFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedCusFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCusFromDate) {
+      _selectedCusFromDate = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectCusToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedCusToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCusToDate) {
+      _selectedCusToDate = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectCusWeekDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedCusWeek ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCusWeek) {
+      _selectedCusWeek = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectCusMonthDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedCusMonth ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCusMonth) {
+      _selectedCusMonth = picked;
+      notifyListeners();
+    }
+  }
+
+
+  String get formattedCusFromDate {
+    if (_selectedCusFromDate != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedCusFromDate!);
+
+    }
+    return 'From Date';
+  }
+
+
+  String get formattedCusToDate {
+    if (_selectedCusToDate != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedCusToDate!);
+    }
+    return 'To Date';
+  }
+
+  String get formattedCusWeek {
+    if (_selectedCusWeek != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedCusWeek!);
+    }
+    return 'Select Week';
+  }
+  String get formattedCusMonth {
+    if (_selectedCusMonth != null) {
+      return DateFormat('dd/MM/yyyy').format(_selectedCusMonth!);
+    }
+    return 'Select Month';
+  }
+
+  void rePlayCus(){
+    _selectedCusFromDate = null;
+    _selectedCusToDate = null;
+    _selectedCusWeek = null;
+    _selectedCusMonth = null;
+
+    selectedRegionNotifier.value = null;
+    selectedRouteNotifier.value = null;
+
+
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+
+    notifyListeners();
+
+  }
+
+  void rePlayPhone(){
+    _selectedCusFromDate = null;
+    _selectedCusToDate = null;
+    _selectedCusWeek = null;
+    _selectedCusMonth = null;
+
+    selectedRegionNotifier.value = null;
+    selectedRouteNotifier.value = null;
+    selectedProductNotifier.value = null;
+
+
+    if (_scrollController.hasClients) {
+      _scrollController.jumpTo(0);
+    }
+
+    notifyListeners();
+
+  }
+
+  /// Selected category for pending task
+  String _selectedPTCategory = "Call Back";
+  String get selectedPTCategory => _selectedPTCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedPTCategory = category;
+    notifyListeners();
+  }
+
 }
