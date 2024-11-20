@@ -39,7 +39,7 @@ class _CustomTabBarState extends State<CustomTabBar> {
           Expanded(
             child: BasicButton_Widget(
               // height: 27,
-              text: "Pending",
+              text: "pending",
               fontSize: font14,
               fontweight: FontWeight.w400,
               text1: '',

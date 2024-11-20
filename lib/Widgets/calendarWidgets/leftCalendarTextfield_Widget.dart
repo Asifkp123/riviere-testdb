@@ -63,7 +63,6 @@ class LeftCalendarTextfield_Widget extends StatelessWidget {
               color: iconColor ?? Colors.blue,
             ),
             onPressed: () {
-
               if (isFromDate) {
                 context.read<MainProvider>().openFromDatePicker(context);
               } else {

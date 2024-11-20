@@ -19,7 +19,6 @@ class _PhoneOrderScreenState extends State<PhoneOrderScreen> {
   
   String selectedCategory = "Pending";
 
-
   void onCategorySelected(String category) {
     setState(() {
       selectedCategory = category;
