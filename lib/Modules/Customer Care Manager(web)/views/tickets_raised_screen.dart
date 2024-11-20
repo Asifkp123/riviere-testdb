@@ -18,6 +18,11 @@ class TicketsRaisedScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    double screenWidth = MediaQuery.of(context).size.width;
+    double screenHeight = MediaQuery.of(context).size.height;
+    double baseFontSize = (screenWidth / 1920) * 14;
+    double baseIconSize = (screenWidth / 1920) * 20;
+    double basePadding = (screenWidth / 1920) * 10;
     var height =MediaQuery.of(context).size.height;
     var width =MediaQuery.of(context).size.width;
     return Scaffold(
@@ -259,28 +264,28 @@ class TicketsRaisedScreen extends StatelessWidget {
                        selectedRouteNotifier,
                            (value) {
                          print("Selected status: $value");
-                       }, width/8.7,height/17),
+                       }, width/8.7,height/17,baseIconSize,baseFontSize),
                    sizedBoxWT5,
                    buildDropdownField( 'Category',
                        ['Status 1', 'Status 2', 'Status 3'],
                        selectedRouteNotifier,
                            (value) {
                          print("Selected status: $value");
-                       }, width/8.7,height/17),
+                       }, width/8.7,height/17,baseIconSize,baseFontSize),
                    sizedBoxWT5,
                    buildDropdownField( 'Category',
                        ['Status 1', 'Status 2', 'Status 3'],
                        selectedRouteNotifier,
                            (value) {
                          print("Selected status: $value");
-                       }, width/8.7,height/17),
+                       }, width/8.7,height/17,baseIconSize,baseFontSize),
                    sizedBoxWT5,
                    buildDropdownField( 'Category',
                        ['Status 1', 'Status 2', 'Status 3'],
                        selectedRouteNotifier,
                            (value) {
                          print("Selected status: $value");
-                       }, width/8.7,height/17),
+                       }, width/8.7,height/17,baseIconSize,baseFontSize),
                    sizedBoxWT5,
 
                  ],

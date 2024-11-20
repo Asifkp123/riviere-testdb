@@ -173,9 +173,7 @@ import 'calenderWidgetforCustomerCareManager.dart';
 //   );
 // }
 Widget searchBarForWeb(String label, double width, double height, double fontSize, double iconSize) {
-Widget searchBarForWeb(String label,double width,double height){
   return Container(
-    height: height,
     width: width,
     height: height,
     decoration: BoxDecoration(
@@ -213,34 +211,6 @@ Widget searchBarForWeb(String label,double width,double height){
   );
 }
 
-Widget buildDateField(String label, bool isFromDate,double width,double height) {
-  return Container(
-    height: height,
-    width: width,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(30),
-      color: whiteFFFF,
-      border: Border.all(color: grey9B9B),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          blurRadius: 4,
-          offset: const Offset(0, 2),
-        ),
-        BoxShadow(
-          color: Colors.black.withOpacity(0.2),
-          blurRadius: 6,
-          spreadRadius: -0.25,
-          offset: const Offset(0, 4),
-        ),
-      ],
-
-    ),
-    child: Center(
-      child: LeftCalendarTextfield_Widget(
-        label: label,
-        iconColor: grey5454,
-        isFromDate: isFromDate,
 Widget buildDateField(String label, bool isFromDate,double width, double height, double fontSize, double iconSize,) {
   return IntrinsicWidth(
     child: Container(
@@ -298,9 +268,7 @@ Widget buildDropdownField(
     double fontSize,
     double iconSize,
     ) {
-Widget buildDropdownField(String label, List<String> items, ValueNotifier<String?> selectedValueNotifier, Function(String?) onChanged,double width,double height) {
   return Container(
-    height: height,
     width: width,
     height: height,
     decoration: BoxDecoration(
@@ -321,34 +289,6 @@ Widget buildDropdownField(String label, List<String> items, ValueNotifier<String
         ),
       ],
     ),
-    child: Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-        child: ValueListenableBuilder<String?>(
-          valueListenable: selectedValueNotifier,
-          builder: (context, selectedValue, child) {
-            return DropdownButtonFormField<String>(
-              decoration: InputDecoration(
-                labelText: selectedValue == null ? label : null,
-                labelStyle:TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400),
-                border: InputBorder.none,
-              ),
-              value: selectedValue,style: TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400),
-              onChanged: (value) {
-                selectedValueNotifier.value = value;
-                onChanged(value);
-              },
-              iconSize: width/7,
-              items: items.map((String item) {
-                return DropdownMenuItem<String>(
-                  value: item,
-                  child: Text(item,style:TextStyle(color:black1111,fontSize: width/13,fontWeight: FontWeight.w400) ,),
-                );
-              }).toList(),
-            );
-          },
-        ),
-      ),
     child: Row(
       children: [
         Expanded(
@@ -394,5 +334,3 @@ Widget buildDropdownField(String label, List<String> items, ValueNotifier<String
     ),
   );
 }
-
-
