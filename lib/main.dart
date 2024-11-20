@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'Modules/Customer Care Manager(web)/views/Customers_on_vacation.dart';
+import 'Modules/Customer Care Manager(web)/views/Other_calls.dart';
+import 'Modules/Customer Care Manager(web)/views/Pending tasks/pending_task_homeScreen.dart';
+import 'Modules/Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Providers/MainProvider.dart';
 
@@ -11,7 +15,7 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -28,7 +32,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:  NewCustomers(),
+        home:  const PendingTaskHomeScreen(),
       ),
     );
   }
