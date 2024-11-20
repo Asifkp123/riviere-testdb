@@ -6,6 +6,7 @@ import 'Modules/Customer Care Manager(web)/views/Other_calls.dart';
 import 'Modules/Customer Care Manager(web)/views/Pending tasks/pending_task_homeScreen.dart';
 import 'Modules/Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
+import 'Modules/Customer Care Manager(web)/widgets/customTabsWithSpacesForAssignedtoCallCenter.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -32,6 +33,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+        // home:  const PendingTaskHomeScreen(),
         home:  const PendingTaskHomeScreen(),
       ),
     );
