@@ -4,45 +4,15 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class HomeScreen_Driver extends StatefulWidget {
+class HomeScreen_Driver extends StatelessWidget {
   const HomeScreen_Driver({super.key});
-
-  @override
-  State<HomeScreen_Driver> createState() => _HomeScreen_DriverState();
-}
-
-class _HomeScreen_DriverState extends State<HomeScreen_Driver> with TickerProviderStateMixin {
-  bool _showAvatars = false;
-  late AnimationController _animationController;
-
-  @override
-  void initState() {
-    super.initState();
-
-    _animationController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    );
-
-    Future.delayed(const Duration(seconds: 7), () {
-      setState(() {
-        _showAvatars = true;
-      });
-      _animationController.repeat(reverse: false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _animationController.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -103,7 +73,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> with TickerProvid
                       fontSize: 10,
                     ),
                   ),
-                ))
+                )),
           ],
         ),
       ),
@@ -319,53 +289,7 @@ class _HomeScreen_DriverState extends State<HomeScreen_Driver> with TickerProvid
             SizedBox(
               height: 20,
             ),
-            Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children:[
-                  Image.asset(
-                    "assets/images/truck_gif-ezgif.com-loop-count.gif",
-                  ),
-                  if (_showAvatars)
-                    Positioned(
-                      bottom: 70,
-                      left: 1,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: List.generate(4, (index) {
-                          return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, ),
-                            child: Align(
-                              alignment: Alignment.centerLeft,
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif",
-                                    width: 40,
-                                    height: 40,
-                                    fit: BoxFit.cover,
-                                  ),
-                                  // Text overlay on the GIF
-                                  Text(
-                                    "200\nTotal",
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 8,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                    textAlign: TextAlign.center,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        }),
-                      ),
-                    ),
-                ],
-              ),
-            ),
+            TruckAnimationWidget(),
             SizedBox(
               height: 10,
             ),
