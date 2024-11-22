@@ -57,8 +57,10 @@ class CategoryContainer extends StatelessWidget {
             ),
             decoration: BoxDecoration(
               image: DecorationImage(
-                image: AssetImage('assets/icons/FrameBg1.png'),
-                fit: BoxFit.cover,
+                image: AssetImage(
+                  'assets/icons/FrameBg1.png',
+                ),
+                fit: BoxFit.fill,
               ),
               boxShadow: [
                 BoxShadow(
@@ -165,7 +167,7 @@ class CategoryContainer extends StatelessWidget {
                 Icon(
                   Icons.keyboard_arrow_right,
                   color: grey5454,
-                  size: constraints.maxWidth * 0.07,
+                  size: constraints.maxWidth * 0.034,
                 ),
               ],
             ),

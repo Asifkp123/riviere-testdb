@@ -3,6 +3,7 @@ import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/agent_overView_dashboard_section.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/agent_overview_static_section.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/countCategoryContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/statistics_container.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/tableSection.dart';
@@ -100,14 +101,16 @@ class _AgentOverviewScreenState extends State<AgentOverviewScreen>
           ],
         ),
         SizedBox(
-          height: 40,
+          height: 28,
         ),
         Flexible(
           child: TabBarView(
             controller: tab2controller,
             children: [
-              AgentOverviewDashboardSection(), // First tab content
-              AgentOverviewDashboardSection(), // Second tab content
+              AgentOverviewDashboardSection(
+                showDatepicker: false,
+              ), // First tab content
+              AgentOverviewStaticSection(), // Second tab content
             ],
           ),
         ),

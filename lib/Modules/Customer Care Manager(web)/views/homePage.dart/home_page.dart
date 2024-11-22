@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/agent_overview_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/ticketOverview.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/buttonContainer.dart';
 
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customTabBar.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/ticketOverview.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 

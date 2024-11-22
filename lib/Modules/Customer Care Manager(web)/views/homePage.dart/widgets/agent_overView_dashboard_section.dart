@@ -1,16 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/countCategoryContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/statistics_container.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/tableSection.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AgentOverviewDashboardSection extends StatelessWidget {
-  const AgentOverviewDashboardSection({super.key});
+  AgentOverviewDashboardSection({super.key, required this.showDatepicker});
+  final bool showDatepicker;
+
+  final List<String> statusItems = ['Status 1', 'Status 2', 'Status 3'];
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<HomeScreenController>(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -66,115 +73,154 @@ class AgentOverviewDashboardSection extends StatelessWidget {
                   ),
                   const SizedBox(width: 16.0),
                   Expanded(
-                    flex: 1,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: grey9B9B),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 17, vertical: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Job Role',
-                            style: TextStyle(
-                                color: black1111,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w400),
-                          ),
-                          const Icon(Icons.keyboard_arrow_down),
-                        ],
-                      ),
-                    ),
-                  ),
+                      flex: 1,
+                      child: DropdownButtonExample(
+                        options: ['Job Roll', 'Telephone', 'Watti', 'Both'],
+                        initialValue: 'Job Roll',
+                      )),
                   const SizedBox(width: 16.0),
                   Expanded(
-                    flex: 1,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: grey9B9B),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 17, vertical: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Location',
-                            style: TextStyle(
-                                color: black1111,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w400),
-                          ),
-                          const Icon(Icons.keyboard_arrow_down),
-                        ],
-                      ),
-                    ),
-                  ),
+                      flex: 1,
+                      child: DropdownButtonExample(
+                        options: ['Location', 'India', 'UAE'],
+                        initialValue: 'Location',
+                      )),
                   const SizedBox(width: 16.0),
                   Expanded(
-                    flex: 1,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.1),
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                            offset: Offset(0, 1),
+                      flex: 1,
+                      child: DropdownButtonExample(
+                        options: ['Status', 'Active', 'Leave', 'Vacation'],
+                        initialValue: 'Status',
+                      )),
+                  showDatepicker == true
+                      ? Expanded(
+                          flex: 3,
+                          child: Row(
+                            children: [
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.selectDay(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.calendar_today,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider.formattedSelectedDay,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.selectWeek(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: whiteFFFF,
+                                      border: Border.all(color: grey9B9B),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.date_range,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider.formattedSelectedWeek,
+                                          style: TextStyle(fontSize: 15),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 16.0),
+                              // Expanded(flex: 3, child: SizedBox()),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.selectMonth(context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.calendar_month_outlined,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider.formattedSelectedMonth,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: grey9B9B),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 17, vertical: 12),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text(
-                            'Status',
-                            style: TextStyle(
-                                color: black1111,
-                                fontSize: 15,
-                                fontWeight: FontWeight.w400),
-                          ),
-                          const Icon(Icons.keyboard_arrow_down),
-                        ],
-                      ),
-                    ),
-                  ),
+                        )
+                      : Expanded(flex: 3, child: SizedBox()),
                 ],
               ),
             ),
-            Expanded(flex: 5, child: SizedBox()),
+            SizedBox(width: 16.0),
+            // Expanded(flex: 1, child: SizedBox()),
             Expanded(
-              flex: 2,
+              flex: 1,
               child: Row(
                 children: [
                   Expanded(
@@ -223,7 +269,7 @@ class AgentOverviewDashboardSection extends StatelessWidget {
           ],
         ),
         SizedBox(
-          height: 40,
+          height: 30,
         ),
         Row(
           children: [
@@ -290,16 +336,18 @@ class AgentOverviewDashboardSection extends StatelessWidget {
         SizedBox(
           height: 30,
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5.0),
-          child: Row(
-            children: [
-              Expanded(flex: 3, child: StatisticsContainer()),
-              SizedBox(
-                width: 15,
-              ),
-              Expanded(flex: 10, child: TableSection())
-            ],
+        SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 5.0),
+            child: Row(
+              children: [
+                Expanded(flex: 3, child: StatisticsContainer()),
+                SizedBox(
+                  width: 15,
+                ),
+                Expanded(flex: 10, child: TableSection())
+              ],
+            ),
           ),
         )
       ],

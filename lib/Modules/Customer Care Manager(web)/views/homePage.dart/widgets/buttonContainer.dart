@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -26,6 +27,7 @@ class Buttoncontainer1 extends StatelessWidget {
             image,
             color: blue3F9D,
           ),
+          sizedBoxWT10,
           Text_Widget(
             text: buttonName,
             fontSize: 14,
