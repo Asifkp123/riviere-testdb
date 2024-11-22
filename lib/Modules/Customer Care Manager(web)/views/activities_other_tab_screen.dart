@@ -251,6 +251,7 @@ class ActivitiesOtherTabScreen extends StatelessWidget {
                   ),
                 ),
                 onPressed: () {},
+
                 child: Container(
                   width: width/10.5,
                   height: height/17,
@@ -499,8 +500,6 @@ class ActivitiesOtherTabScreen extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-
-
                                       SizedBox(
                                         width: width / 9,
                                         child: Text(
@@ -832,7 +831,6 @@ class ActivitiesOtherTabScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-
                                   if (val.currentPage > 3 && val.totalPages > 5)
                                     Padding(
                                       padding: const EdgeInsets.symmetric(horizontal: 4.0),

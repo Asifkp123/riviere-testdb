@@ -6,6 +6,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import 'activities_all_tab_screen.dart';
 import 'activities_locationshifted_tab_screen.dart';
+import 'activities_newcustomer_tab_screen.dart';
 import 'activities_onvacation_tab_screen.dart';
 import 'activities_other_tab_screen.dart';
 import 'activities_pending_tab_screen.dart';
@@ -200,7 +201,7 @@ class TabContent extends StatelessWidget {
     tabName=="On vacation"?ActivitiesOnvacationTabScreen():
     tabName=="Split Account"?ActivitiesSplitaccountTabScreen():
     tabName=="Other"?ActivitiesOtherTabScreen():
-    tabName=="New Customer"?ActivitiesPendingTabScreen():
+    tabName=="New Customer"?ActivitiesNewcustomerTabScreen():
     ActivitiesAllScreen();
   }
 }
