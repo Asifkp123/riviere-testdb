@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/NewCustomer_Details.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Driver/HomeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
@@ -89,10 +92,12 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (context) => MainProvider(),),
-        ChangeNotifierProvider(create: (context) => StoreManagerProvider(),),
-
-
+        ChangeNotifierProvider(
+          create: (context) => MainProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -116,8 +121,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:  loginScreen_CustomerCare(),
-        // home:  LoginScreen(),
+        home: ExistingCustomer_Details(),
+        // home: RaiseTicketScreen(),
       ),
     );
   }

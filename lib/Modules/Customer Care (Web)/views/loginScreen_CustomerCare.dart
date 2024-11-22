@@ -43,83 +43,83 @@ class loginScreen_CustomerCare extends StatelessWidget {
                   Padding(padding:EdgeInsets.only(top: 20),child:  Text_Widget(text: "Welcome !", fontSize: font41,fontweight: wt300,color: black2129,)),
                   Padding(padding:EdgeInsets.only(bottom: 10),child: Text_Widget(text: "Log in with your mobile number and OTP", fontSize: font11,fontweight: wt400,color: black2129,)),
                   sizedBoxHT20,
-                  Container(
+                Container(
                     width: width / 2.8,
                     height: height/13,
                     decoration: BoxDecoration(
                       color: greyF4F4,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 1,
-                          offset: const Offset(0, 1),
-                        ),
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 1,
+                            offset: const Offset(0, 1),
+                          ),
                       ],
                     ),
                     child:Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                       child: TextFormField(
-                        keyboardType: TextInputType.name,
-                        // controller: emailController,
-                        decoration: const InputDecoration(
-                            border: const OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                            ),
-                            labelText: "Username",
-                            labelStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: black454F,
-                            )
-                        ),
+                          keyboardType: TextInputType.name,
+                          // controller: emailController,
+                          decoration: const InputDecoration(
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                              ),
+                              labelText: "Username",
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                color: black454F,
+                              )
+                          ),
                       ),
                     ),
-                  ),
+                ),
 
-                  sizedBoxHT20,
-                  Container(
+                sizedBoxHT20,
+                Container(
                     width: width / 2.8,
                     height: height/13,
                     decoration: BoxDecoration(
                       color: greyF4F4,
                       borderRadius: BorderRadius.circular(12),
                       boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 1,
-                          offset: const Offset(0, 1),
-                        ),
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 1,
+                            blurRadius: 1,
+                            offset: const Offset(0, 1),
+                          ),
                       ],
                     ),
                     child:Padding(
                       padding: EdgeInsets.symmetric(horizontal: 8, vertical: 16),
                       child: TextFormField(
-                        keyboardType: TextInputType.visiblePassword,
-                        // controller: emailController,
-                        decoration: const InputDecoration(
-                            border: const OutlineInputBorder(
-                              borderSide: BorderSide.none,
-                            ),
-                            suffixIcon: Icon(Icons.visibility_off,size: 18,),
-                            labelText: "Password",
-                            labelStyle: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                              color: black454F,
-                            )
-                        ),
+                          keyboardType: TextInputType.visiblePassword,
+                          // controller: emailController,
+                          decoration: const InputDecoration(
+                              border: const OutlineInputBorder(
+                                borderSide: BorderSide.none,
+                              ),
+                              suffixIcon: Icon(Icons.visibility_off,size: 18,),
+                              labelText: "Password",
+                              labelStyle: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w400,
+                                color: black454F,
+                              )
+                          ),
                       ),
                     ),
-                  ),
-                  sizedBoxHT25,
-                  PrimaryButton_Widget(
-                    text: "Log In",
-                    width: width/2.8,
-                    onPressed: (){
-                      callNext(AdvancedSearch(), context);
+                ),
+                sizedBoxHT25,
+                PrimaryButton_Widget(
+                  text: "Log In",
+                  width: width/2.8,
+                  onPressed: (){
+                    callNext(AdvancedSearch(), context);
                     },
                   ),
                 ],
