@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+FontWeight wt300 = FontWeight.w300;
 FontWeight wt400 = FontWeight.w400;
 FontWeight wt500 = FontWeight.w500;
 FontWeight wt600 = FontWeight.w600;
