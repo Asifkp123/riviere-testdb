@@ -1,0 +1,356 @@
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/PhoneOrder_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/raise_a_ticket.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class Buttons_customerDetails extends StatelessWidget {
+  const Buttons_customerDetails({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Container(
+      child: Column(
+        children: [
+          Row(
+            // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return PhoneOrder_showDialogue();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: blue66FF.withAlpha(10),
+                              child: Center(
+                                  child: Icon(
+                                Icons.check_box_outline_blank,
+                                color: blue66FF,
+                                size: 20,
+                              )),
+
+                              // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Phone Order",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: black0000,
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT25,
+              /****** remove sizedbox********/
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return ShiftCustomer_showDialogue();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: blueC6E1.withAlpha(10),
+                              child: Center(
+                                child: Image.asset(
+                                  "assets/icons/shiftCustomer_Icon.png",
+                                  scale: 2.5,
+                                ),
+                              ),
+                              // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                              // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Shift Customer",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: black0000,
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          sizedBoxHT20,
+          //2nd row
+          Row(
+            children: [
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return SplitAccount_showDialogue();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: blue0DED.withAlpha(8),
+                              child: Center(
+                                  child: Icon(
+                                Icons.compare_arrows_sharp,
+                                color: blue0DED,
+                                size: 20,
+                              )),
+
+                              // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Split Account",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: black0000,
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT25,
+              /****** remove sizedbox********/
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return MarkVacation_showDialog();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: yellowD300.withAlpha(10),
+                              child: Center(
+                                child: Image.asset(
+                                  "assets/icons/markVacation_Img.png",
+                                  scale: 2.5,
+                                ),
+                              ),
+                              // Center(child: Icon(Icons.local_dining,color: blue66FF,size: 20,)),
+
+                              // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Mark Vacation",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: black0000,
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          //3rd Row
+
+          sizedBoxHT20,
+          Row(
+            children: [
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return raise_a_ticket();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: orange8000.withAlpha(10),
+                              child: Center(
+                                child: Image.asset(
+                                  "assets/icons/raise_a_ticket.png",
+                                  scale: 5,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Raise a Ticket",
+                              fontSize: font12,
+                              fontweight: wt400,
+                              color: black0000,
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT25,
+              /****** remove sizedbox********/
+              Container(
+                height: height / 14,
+                width: width / 5.3,
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor: grey7070.withAlpha(8),
+                            child: Center(
+                                child: Icon(
+                              Icons.more_horiz,
+                              color: black0000,
+                              size: 20,
+                            )),
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "Other Call",
+                            fontSize: font12,
+                            fontweight: wt400,
+                            color: black0000,
+                          ),
+                        ],
+                      ),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        color: grey4F4F,
+                        size: 15,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
