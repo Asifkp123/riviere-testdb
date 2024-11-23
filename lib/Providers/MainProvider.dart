@@ -314,7 +314,6 @@ class MainProvider with ChangeNotifier {
   String get formattedEnquiryDate {
     if (_selectedFromDate != null) {
       return DateFormat('dd/MM/yyyy').format(_selectedFromDate!);
-
     }
     return 'Enquiry Date';
   }
