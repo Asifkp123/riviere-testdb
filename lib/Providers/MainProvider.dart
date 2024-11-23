@@ -498,4 +498,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  /// Selected category for pending task assignedtocallcenter
+  String _selectedPTACCategory = "Tickets Raised";
+  String get selectedPTACCategory => _selectedPTACCategory;
+
+  void setSelectedPTACCCategory(String category) {
+    _selectedPTACCategory = category;
+    notifyListeners();
+  }
+
 }

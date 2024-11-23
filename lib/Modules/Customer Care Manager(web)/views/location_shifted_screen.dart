@@ -11,7 +11,10 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../widgets/widget_for_customer_care_manager.dart';
 
 class LocationShiftedScreen extends StatelessWidget {
-  LocationShiftedScreen({super.key});
+
+
+  LocationShiftedScreen({super.key,});
+
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT= ScrollController();
 
@@ -31,8 +34,8 @@ class LocationShiftedScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            sizedBoxHT10,
-            Container(
+           sizedBoxHT10,
+           Container(
               height: height/10,
               padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
               decoration: BoxDecoration(
@@ -50,8 +53,8 @@ class LocationShiftedScreen extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT20,
-            Row(
+           sizedBoxHT20,
+           Row(
               children: [
                 Container(
                   width: width/5.5,
@@ -326,7 +329,7 @@ class LocationShiftedScreen extends StatelessWidget {
                 )
               ],
             ),
-            sizedBoxHT16,
+           sizedBoxHT16,
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(

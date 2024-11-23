@@ -11,7 +11,9 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../widgets/widget_for_customer_care_manager.dart';
 
 class SplitAccountScreen extends StatelessWidget {
-   SplitAccountScreen({super.key});
+
+   SplitAccountScreen({super.key,});
+
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT= ScrollController();
 
@@ -39,12 +41,12 @@ class SplitAccountScreen extends StatelessWidget {
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(30)
               ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: 15),
+              child: const Padding(
+                padding: EdgeInsets.only(left: 15),
                 child: Row(
                   children: [
-                    const Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
-                    const SizedBox(width: 10),
+                    Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
+                    SizedBox(width: 10),
                     Text_Widget(text: "Split Account", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
                   ],
                 ),
