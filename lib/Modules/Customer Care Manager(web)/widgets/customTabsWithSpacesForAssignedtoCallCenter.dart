@@ -103,6 +103,9 @@ class CustomTabsContent extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
 
+
+
+
     return GestureDetector(
       onTap: () {
         mainProvider.setPageIndex(index);
