@@ -65,168 +65,192 @@ class ActivitiesLocationshiftedTabScreen extends StatelessWidget {
                 ),
               ),
               sizedBoxWT5,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-                child: Container(
-                  width: width/9.3,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Color(0xFF9B9B9B)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+              Consumer<MainProvider>(
+                  builder: (context,value,child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                    ),
+                    onPressed: () {
+                      value.selectCusFromDate(context);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children:  [
-                      Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                      SizedBox(width: 8),
-                      Text_Widget(text: "From Date", fontSize: width/118,fontweight: FontWeight.w500,)
-                    ],
-                  ),
-                ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(text: "From Date", fontSize: width/118,fontweight: FontWeight.w500,)
+                        ],
+                      ),
+                    ),
+                  );
+                }
               ),
               sizedBoxWT5,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-                child: Container(
-                  width: width/9.3,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Color(0xFF9B9B9B)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+              Consumer<MainProvider>(
+                  builder: (context,value,child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                    ),
+                    onPressed: () {
+                      value.selectCusToDate(context);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children:  [
-                      Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                      SizedBox(width: 8),
-                      Text_Widget(text: "To Date", fontSize: width/118,fontweight: FontWeight.w500,)
-                    ],
-                  ),
-                ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(text: "To Date", fontSize: width/118,fontweight: FontWeight.w500,)
+                        ],
+                      ),
+                    ),
+                  );
+                }
               ),
               sizedBoxWT5,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-                child: Container(
-                  width: width/9.3,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Color(0xFF9B9B9B)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+              Consumer<MainProvider>(
+                  builder: (context,value,child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                    ),
+                    onPressed: () {
+                      value.selectCusWeekDate(context);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children:  [
-                      Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                      SizedBox(width: 8),
-                      Text_Widget(text: "Select Week",fontSize: width/118,fontweight: FontWeight.w500,)
-                    ],
-                  ),
-                ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(text: "Select Week",fontSize: width/118,fontweight: FontWeight.w500,)
+                        ],
+                      ),
+                    ),
+                  );
+                }
               ),
               sizedBoxWT5,
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  elevation: 0,
-                  padding: EdgeInsets.zero,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
-                  ),
-                ),
-                onPressed: () {},
-                child: Container(
-                  width: width/9.3,
-                  height: height/17,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(color: Color(0xFF9B9B9B)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.1),
-                        blurRadius: 4,
-                        offset: const Offset(0, 2),
+              Consumer<MainProvider>(
+                  builder: (context,value,child) {
+                  return ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.2),
-                        blurRadius: 6,
-                        spreadRadius: -0.25,
-                        offset: const Offset(0, 4),
+                    ),
+                    onPressed: () {
+                      value.selectCusMonthDate(context);
+                    },
+                    child: Container(
+                      width: width/9.3,
+                      height: height/17,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: Color(0xFF9B9B9B)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
+                          ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children:  [
-                      Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                      SizedBox(width: 8),
-                      Text_Widget(text: "Select Month", fontSize: width/118,fontweight: FontWeight.w500,)
-                    ],
-                  ),
-                ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children:  [
+                          Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                          SizedBox(width: 8),
+                          Text_Widget(text: "Select Month", fontSize: width/118,fontweight: FontWeight.w500,)
+                        ],
+                      ),
+                    ),
+                  );
+                }
               ),
               sizedBoxWT5,
               buildDropdownField( 'Select region',

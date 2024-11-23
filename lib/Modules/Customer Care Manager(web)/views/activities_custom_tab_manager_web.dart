@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import 'activities_all_tab_screen.dart';
+import 'activities_existingcustomer_tab_screen.dart';
 import 'activities_locationshifted_tab_screen.dart';
+import 'activities_newcustomer_tab_screen.dart';
 import 'activities_onvacation_tab_screen.dart';
 import 'activities_other_tab_screen.dart';
 import 'activities_pending_tab_screen.dart';
@@ -110,6 +112,12 @@ class CustomTabsWithSpacesState extends State<CustomTabsWithSpaces> {
                   label: "New Customer",
                   index: 8,
                 ),
+                _buildTab(
+                  iconsize: 4,
+                  image: "assets/images/person.png",
+                  label: "Existing Customer",
+                  index: 9,
+                ),
               ],
             ),
             sizedBoxHT26,
@@ -126,6 +134,7 @@ class CustomTabsWithSpacesState extends State<CustomTabsWithSpaces> {
                   TabContent(tabName: "Split Account"),
                   TabContent(tabName: "Other"),
                   TabContent(tabName: "New Customer"),
+                  TabContent(tabName: "Existing Customer"),
                 ],
               ),
             ),
@@ -200,7 +209,8 @@ class TabContent extends StatelessWidget {
     tabName=="On vacation"?ActivitiesOnvacationTabScreen():
     tabName=="Split Account"?ActivitiesSplitaccountTabScreen():
     tabName=="Other"?ActivitiesOtherTabScreen():
-    tabName=="New Customer"?ActivitiesPendingTabScreen():
+    tabName=="New Customer"?ActivitiesNewcustomerTabScreen():
+    tabName=="Existing Customer"?ActivitiesExistingcustomerWebScreen():
     ActivitiesAllScreen();
   }
 }

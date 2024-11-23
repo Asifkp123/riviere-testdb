@@ -1,24 +1,114 @@
 import 'package:flutter/cupertino.dart';
 
-Widget sizedBoxHT3 = const SizedBox(height: 3,);
-Widget sizedBoxHT5 = const SizedBox(height: 5,);
-Widget sizedBoxHT8 = const SizedBox(height: 8,);
-Widget sizedBoxHT10 = const SizedBox(height: 10,);
-Widget sizedBoxHT15 = const SizedBox(height: 15,);
-Widget sizedBoxHT20 = const SizedBox(height: 20,);
-Widget sizedBoxHT26 = const SizedBox(height: 26,);
-Widget sizedBoxHT16 = const SizedBox(height: 16,);
-Widget sizedBoxHT25 = const SizedBox(height: 25,);
-Widget sizedBoxHT34 = const SizedBox(height: 34,);
-Widget sizedBoxHT35 = const SizedBox(height: 35,);
-Widget sizedBoxHT87 = const SizedBox(height: 87,);
-Widget sizedBoxHT45 = const SizedBox(height: 45,);
-Widget sizedBoxHT65 = const SizedBox(height: 65,);
-Widget sizedBoxWT10 = const SizedBox(width: 10,);
-Widget sizedBoxWT15 = const SizedBox(width: 15,);
-Widget sizedBoxWT20 = const SizedBox(width: 20,);
-Widget sizedBoxWT40 = const SizedBox(width: 40,);
-Widget sizedBoxWT50 = const SizedBox(width: 50,);
-Widget sizedBoxWT3 = const SizedBox(width: 3,);
-Widget sizedBoxWT5 = const SizedBox(width: 5,);
-Widget sizedBoxWT8 = const SizedBox(width: 8,);
+Widget sizedBoxHT3 = const SizedBox(
+  height: 3,
+);
+Widget sizedBoxHT5 = const SizedBox(
+  height: 5,
+);
+Widget sizedBoxHT8 = const SizedBox(
+  height: 8,
+);
+Widget sizedBoxHT10 = const SizedBox(
+  height: 10,
+);
+Widget sizedBoxHT13 = const SizedBox(
+  height: 13,
+);
+Widget sizedBoxHT15 = const SizedBox(
+  height: 15,
+);
+Widget sizedBoxHT16 = const SizedBox(
+  height: 16,
+);
+Widget sizedBoxHT20 = const SizedBox(
+  height: 20,
+);
+Widget sizedBoxHT25 = const SizedBox(
+  height: 25,
+);
+Widget sizedBoxHT26 = const SizedBox(
+  height: 26,
+);
+Widget sizedBoxHT34 = const SizedBox(
+  height: 34,
+);
+Widget sizedBoxHT35 = const SizedBox(
+  height: 35,
+);
+Widget sizedBoxHT38 = const SizedBox(
+  height: 38,
+);
+Widget sizedBoxHT40 = const SizedBox(
+  height: 40,
+);
+Widget sizedBoxHT42 = const SizedBox(
+  height: 42,
+);
+Widget sizedBoxHT45 = const SizedBox(
+  height: 45,
+);
+Widget sizedBoxHT65 = const SizedBox(
+  height: 65,
+);
+Widget sizedBoxHT87 = const SizedBox(
+  height: 87,
+);
+Widget sizedBoxHT120 = const SizedBox(
+  height: 120,
+);
+Widget sizedBoxHT30 = const SizedBox(
+  height: 120,
+);
+Widget sizedBoxHT400 = const SizedBox(
+  height: 400,
+);
+
+Widget sizedBoxWT3 = const SizedBox(
+  width: 3,
+);
+Widget sizedBoxWT5 = const SizedBox(
+  width: 5,
+);
+Widget sizedBoxWT8 = const SizedBox(
+  width: 8,
+);
+Widget sizedBoxWT10 = const SizedBox(
+  width: 10,
+);
+Widget sizedBoxWT15 = const SizedBox(
+  width: 15,
+);
+Widget sizedBoxWT20 = const SizedBox(
+  width: 20,
+);
+Widget sizedBoxWT25 = const SizedBox(
+  width: 25,
+);
+Widget sizedBoxWT30 = const SizedBox(
+  width: 30,
+);
+Widget sizedBoxWT40 = const SizedBox(
+  width: 40,
+);
+Widget sizedBoxWT50 = const SizedBox(
+  width: 50,
+);
+Widget sizedBoxWT80 = const SizedBox(
+  width: 80,
+);
+Widget sizedBoxWT100 = const SizedBox(
+  width: 100,
+);
+Widget sizedBoxWT110 = const SizedBox(
+  width: 110,
+);
+Widget sizedBoxWT120 = const SizedBox(
+  width: 120,
+);
+Widget sizedBoxWT150 = const SizedBox(
+  width: 150,
+);
+Widget sizedBoxWT220 = const SizedBox(
+  width: 220,
+);

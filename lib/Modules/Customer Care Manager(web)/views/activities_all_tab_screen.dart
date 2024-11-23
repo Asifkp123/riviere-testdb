@@ -340,7 +340,7 @@ class ActivitiesAllScreen extends StatelessWidget {
                                             6: FixedColumnWidth(width / 9),
                                             7: FixedColumnWidth(width / 9),
                                             8: FixedColumnWidth(width / 9.5),
-                                            9:FixedColumnWidth(width/9.5),
+                                            9: FixedColumnWidth(width/9.5),
                                             10:FixedColumnWidth(width/9),
                                             11:FixedColumnWidth(width/8),
                                             12:FixedColumnWidth(width/9),
@@ -355,6 +355,12 @@ class ActivitiesAllScreen extends StatelessWidget {
                                             21:FixedColumnWidth(width/9),
                                             22:FixedColumnWidth(width/10),
                                             23:FixedColumnWidth(width/10),
+                                            24:FixedColumnWidth(width/10),
+                                            25:FixedColumnWidth(width/10),
+                                            26:FixedColumnWidth(width/10),
+                                            27:FixedColumnWidth(width/10),
+                                            28:FixedColumnWidth(width/10),
+                                            29:FixedColumnWidth(width/10),
                                           },
                                           children:List.generate(10, (index) {
                                             Color colorRow = index.isEven ? Colors.white : whiteF4F4;
@@ -670,6 +676,90 @@ class ActivitiesAllScreen extends StatelessWidget {
                                                     height: height / 15,
                                                     child: Text(
                                                       "Sales Manager",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "12/12/2012",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "---------",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "11:30 AM",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "Urgent Order",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "12/08/2024",
+                                                      style: GoogleFonts.poppins(
+                                                        color: Colors.black,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize:  width/ 135,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                                TableCell(
+                                                  child: Container(
+                                                    alignment: Alignment.centerLeft,
+                                                    height: height / 15,
+                                                    child: Text(
+                                                      "----------",
                                                       style: GoogleFonts.poppins(
                                                         color: Colors.black,
                                                         fontWeight: FontWeight.w500,
