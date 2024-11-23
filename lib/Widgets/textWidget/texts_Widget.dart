@@ -19,8 +19,6 @@ class Text_Widget extends StatelessWidget {
     this.fontweight,
     required this.fontSize,
     this.textAlign
-
-
   });
 
   @override

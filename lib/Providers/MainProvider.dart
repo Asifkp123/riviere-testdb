@@ -314,7 +314,6 @@ class MainProvider with ChangeNotifier {
   String get formattedEnquiryDate {
     if (_selectedFromDate != null) {
       return DateFormat('dd/MM/yyyy').format(_selectedFromDate!);
-
     }
     return 'Enquiry Date';
   }
@@ -495,6 +494,15 @@ class MainProvider with ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  /// Selected category for pending task assignedtocallcenter
+  String _selectedPTACCategory = "Tickets Raised";
+  String get selectedPTACCategory => _selectedPTACCategory;
+
+  void setSelectedPTACCCategory(String category) {
+    _selectedPTACCategory = category;
     notifyListeners();
   }
 

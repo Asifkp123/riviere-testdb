@@ -5,12 +5,18 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 
 class CustomPendingTaskTabs extends StatelessWidget {
+  bool pendingTasksFrom;
   final Function(String) onCategorySelected;
-  const CustomPendingTaskTabs({super.key, required this.onCategorySelected});
+
+  CustomPendingTaskTabs(
+      {super.key, required this.onCategorySelected, required this.pendingTasksFrom});
 
   @override
   Widget build(BuildContext context) {
-    double screenWidth = MediaQuery.of(context).size.width;
+    double screenWidth = MediaQuery
+        .of(context)
+        .size
+        .width;
     double tabWidth = (screenWidth - 32 - 20) / 3;
     tabWidth = tabWidth.clamp(150.0, 288.0);
 
@@ -55,14 +61,12 @@ class CustomPendingTaskTabs extends StatelessWidget {
     );
   }
 
-  Widget _buildTab(
-      String category,
+  Widget _buildTab(String category,
       String iconPath,
       String selectedCategory,
       double width,
       Function(String) onCategorySelected,
-      MainProvider provider,
-      ) {
+      MainProvider provider,) {
     return GestureDetector(
       onTap: () {
         onCategorySelected(category);
@@ -87,7 +91,6 @@ class CustomPendingTaskTabs extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
                 width: 20,
@@ -99,11 +102,10 @@ class CustomPendingTaskTabs extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 5),
-              Flexible(
+              Expanded( // Updated to allow text to expand naturally
                 child: Text(
                   category,
                   textAlign: TextAlign.center,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: wt600,
@@ -112,6 +114,15 @@ class CustomPendingTaskTabs extends StatelessWidget {
                   ),
                 ),
               ),
+              if (pendingTasksFrom == true)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 3),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(18),
+                    color: selectedCategory == category ? whiteFFFF : whiteEBEB,
+                  ),
+                  child: const Text("10"),
+                ),
             ],
           ),
         ),

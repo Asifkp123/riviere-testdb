@@ -1,194 +1,274 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Customers_on_vacation.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/location_shifted_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/newCustomers.dart';
-
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/split_account_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/tickets_raised_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../views/Customers_on_vacation.dart';
+import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/onVacation_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/others_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
+import '../views/PhoneOrdersforCustomerCareManager.dart';
 
 class CustomTabsForAssignedToCallCenter extends StatelessWidget {
- CustomTabsForAssignedToCallCenter({super.key});
-
+  const CustomTabsForAssignedToCallCenter({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
-    final tabProvider = Provider.of<MainProvider>(context);
+    return const CustomTabsContent();
+  }
+}
+
+class CustomTabsContent extends StatelessWidget {
+  const CustomTabsContent({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final mainProvider = Provider.of<MainProvider>(context);
+    final screenWidth = MediaQuery.of(context).size.width;
+    final screenHeight = MediaQuery.of(context).size.height;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        sizedBoxHT16,
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _buildTab(
-                iconsize: 3,
-                image: "assets/images/clear_all.png",
-                label: "All",
-                index: 0,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/pending_actions.png",
-                label: "Pending",
-                index: 1,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/ticketraisedicon.png",
-                label: "Tickets Raised",
-                index: 2,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/phoneordericon.png",
-                label: "Phone Orders",
-                index: 3,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/location icon.png",
-                label: "Location Shifted",
-                index: 4,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/on vacationicon.png",
-                label: "On vacation",
-                index: 5,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/spliticon.png",
-                label: "Split Account",
-                index: 6,
-                width: width
-            ),
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/otherr.png",
-                label: "Other",
-                index: 7,
-                width: width
-            ) ,
-            _buildTab(
-                iconsize: 4,
-                image: "assets/images/group_add.png",
-                label: "New Customer",
-                index: 8,
-                width: width
-            ),
-          ],
+
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Container(
+                width: constraints.maxWidth,
+                color: Colors.transparent,
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: _tabs.map((tab) => Expanded(
+                        child: _buildTab(
+                          context: context,
+                          label: tab.label,
+                          image: tab.icon,
+                          index: tab.index,
+                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length,
+                        ),
+                      )).toList(),
+                    ),
+                    sizedBoxHT20,
+                  ],
+                ),
+              ),
+            );
+          },
         ),
-        sizedBoxHT26,
+
+        // sizedBoxHT10,
+
+        // Content Area
         Expanded(
-          child: IndexedStack(
-            index: tabProvider.selectedPageIndex,
-            children: [
-              TabContent(tabName: "All"),
-              TabContent(tabName: "Pending"),
-              TabContent(tabName: "Tickets Raised"),
-              TabContent(tabName: "Phone Orders"),
-              TabContent(tabName: "Location Shifted"),
-              TabContent(tabName: "On vacation"),
-              TabContent(tabName: "Split Account"),
-              TabContent(tabName: "Other"),
-              TabContent(tabName: "New Customer"),
-            ],
+          child: Container(
+            constraints: BoxConstraints(
+              minHeight: screenHeight * 0.4,
+              maxHeight: screenHeight,
+            ),
+            child: _getContentForTab(mainProvider.selectedPageIndex,context),
           ),
         ),
       ],
     );
   }
 
- Widget _buildTab({
-   required String label,
-   required int index,
-   required String image,
-   required double iconsize,
-   required double width,
- }) {
+  Widget _buildTab({
+    required BuildContext context,
+    required String label,
+    required String image,
+    required int index,
+    required double width,
+    required double availableWidth,
+  }) {
+    final mainProvider = Provider.of<MainProvider>(context);
 
-   return Consumer<MainProvider>(
-     builder: (context,value,child) {
-       return GestureDetector(
-         onTap: () {
-          value.setPageIndex(index);
-         },
-         child: Container(
-           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-           decoration: BoxDecoration(
-             color: value.selectedPageIndex == index ? blue8ED0 : Colors.white,
-             boxShadow: [
-               BoxShadow(
-                 color: Colors.black.withOpacity(0.1),
-                 blurRadius: 4,
-                 offset: const Offset(0, 2),
-               ),
-               BoxShadow(
-                 color: Colors.black.withOpacity(0.2),
-                 blurRadius: 6,
-                 spreadRadius: -0.25,
-                 offset: const Offset(0, 4),
-               ),
-             ],
-             borderRadius: BorderRadius.circular(16),
-           ),
-           child: Row(
-             children: [
-               Image.asset(
-                 image,
-                 scale: iconsize,
-                 color: value.selectedPageIndex == index ? Colors.white : grey5454,
-               ),
-               sizedBoxWT5,
-               Text(
-                 label,
-                 style: TextStyle(
-                   fontSize: width / 105,
-                   color: value.selectedPageIndex == index ? Colors.white : grey5454,
-                   fontWeight: FontWeight.w400,
-                 ),
-               ),
-             ],
-           ),
-         ),
-       );
-     }
-   );
- }
 
-}
+    TextStyle textStyle = TextStyle(
+      fontSize: _calculateFontSize(width),
+      color: mainProvider.selectedPageIndex == index
+          ? whiteFFFF
+          : grey5454,
+      fontWeight: FontWeight.w400,
+    );
+    TextStyle textStyleForSmall = TextStyle(
+      fontSize: _calculateFontSize(width),
+      color: mainProvider.selectedPageIndex == index
+          ? whiteFFFF
+          : grey5454,
+      fontWeight: FontWeight.w400,
+    );
 
-class TabContent extends StatelessWidget {
-  final String tabName;
+    return GestureDetector(
+      onTap: () {
+        mainProvider.setPageIndex(index);
+      },
+      child: Container(
+        width: availableWidth,
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 2),
+        decoration: BoxDecoration(
+          color: mainProvider.selectedPageIndex == index
+              ? blue8ED0
+              : whiteFFFF,
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.1),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+            BoxShadow(
+              color: Colors.black.withOpacity(0.2),
+              blurRadius: 6,
+              spreadRadius: -0.25,
+              offset: const Offset(0, 4),
+            ),
+          ],
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              image,
+              scale: width > 1200 ? 4 :width > 600 ? 8 : 18,
+              color: mainProvider.selectedPageIndex == index
+                  ? whiteFFFF
+                  : grey5454,
+            ),
+            const SizedBox(width: 5),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: textStyle,
+                ),
+              ),
+            ),
+            sizedBoxWT5,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: mainProvider.selectedPageIndex == index? whiteFFFF : whiteEBEB,
+                borderRadius: BorderRadius.circular(18)
+                
+              ),
+              child: Text("10",style: textStyleForSmall,),
+            )
+          ],
+        ),
+      ),
+    );
+  }
 
-  TabContent({required this.tabName});
-  ScrollController verticalScrollCT= ScrollController();
+  double _calculateFontSize(double screenWidth) {
+    if (screenWidth > 1200) return 14;
+    if (screenWidth > 800) return 12;
+    if (screenWidth > 600) return 11;
+    return 10;
+  }
+  double _calculateIconSize(double screenWidth) {
+    if (screenWidth > 1200) return 18;
+    if (screenWidth > 800) return 10;
+    if (screenWidth > 600) return 8;
+    return 10;
+  }
 
-  @override
-  Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
-    return tabName=="All"?Text("All page"):
-    tabName=="Pending"?Text("Pending page"):
-    tabName=="Tickets Raised"?Text("Tickets Raised Page"):
-    tabName=="Phone Orders"?PhoneOrdersForCustomerCareManager():
-    tabName=="Location Shifted"?Text("Location Shifted page"):
-    tabName=="On vacation"?CustomersOnVacation():
-    tabName=="Split Account"?Text("Split Account Page"):
-    tabName=="Other"?Text("Other page"):
-    tabName=="New Customer"?NewCustomers():
-    Text("All pages will shown here");
+  Widget _getContentForTab(int index,BuildContext context) {
+    switch (index) {
+      case 0:
+        return  ticketsRaisedForAssignedToTabs(context);
+      case 1:
+        return phoneOrdersForAssignedToCallCenterTab(context);
+      case 2:
+        return  locationShiftedForAssignedTabs(context);
+      case 3:
+        return onVacationForAssignedTabs(context);
+      case 4:
+        return existingCustomersForAssignedTabs(context);
+      case 5:
+        return splitAccountForAssignedTabs(context);
+      case 6:
+        return othersForAssignedTabs(context);
+      case 7:
+        return  newCustomersForAssignedTabs(context);
+      default:
+        return const Center(child: Text("No content available"));
+    }
   }
 }
+
+
+
+class TabInfo {
+  final String label;
+  final String icon;
+  final int index;
+
+  const TabInfo({
+    required this.label,
+    required this.icon,
+    required this.index,
+  });
+}
+
+final List<TabInfo> _tabs = [
+  const TabInfo(
+    label: "Tickets Raised",
+    icon: "assets/images/ticketraisedicon.png",
+    index: 0,
+  ),
+  const TabInfo(
+    label: "Phone Orders",
+    icon: "assets/images/phoneordericon.png",
+    index: 1,
+  ),
+  const TabInfo(
+    label: "Location Shifted",
+    icon: "assets/images/location icon.png",
+    index: 2,
+  ),
+  const TabInfo(
+    label: "On vacation",
+    icon: "assets/images/on vacationicon.png",
+    index: 3,
+  ),
+  const TabInfo(
+    label: "Existing Customers",
+    icon: "assets/images/person.png",
+    index: 4,
+  ),
+  const TabInfo(
+    label: "Split Account",
+    icon: "assets/images/spliticon.png",
+    index: 5,
+  ),
+  const TabInfo(
+    label: "Other",
+    icon: "assets/images/otherr.png",
+    index: 6,
+  ),
+  const TabInfo(
+    label: "New Customer",
+    icon: "assets/images/group_add.png",
+    index: 7,
+  ),
+];

@@ -971,7 +971,7 @@ class ActivitiesTicketraisedTabScreen extends StatelessWidget {
                                                     alignment: Alignment.centerLeft,
                                                     height: height / 15,
                                                     child: Text(
-                                                      "Looking Gallon Bottle",
+                                                      "Leaking Gallon Bottle",
                                                       style: GoogleFonts.poppins(
                                                         color: Colors.black,
                                                         fontWeight: FontWeight.w500,
