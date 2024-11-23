@@ -1,12 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/NewCustomer_Details.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
-import 'package:riviere/Modules/Driver/HomeScreen.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
-import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'dart:io' show Platform;
 import 'package:flutter/foundation.dart';
@@ -89,11 +85,13 @@ void main() {
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (context) => HomeScreenController(),
+        ),
         ChangeNotifierProvider(
           create: (context) => MainProvider(),
         ),

@@ -44,6 +44,8 @@ dependencies:
   provider: ^6.1.2
   flutter_inset_box_shadow: ^1.0.8
   image: ^4.0.14
+  fl_chart: ^0.69.0
+  month_picker_dialog: ^2.12.0
 
 
 dev_dependencies:
