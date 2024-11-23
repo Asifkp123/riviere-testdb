@@ -106,6 +106,13 @@ class CustomTabsContent extends StatelessWidget {
           : grey5454,
       fontWeight: FontWeight.w400,
     );
+    TextStyle textStyleForSmall = TextStyle(
+      fontSize: _calculateFontSize(width),
+      color: mainProvider.selectedPageIndex == index
+          ? whiteFFFF
+          : grey5454,
+      fontWeight: FontWeight.w400,
+    );
 
     return GestureDetector(
       onTap: () {
@@ -156,6 +163,16 @@ class CustomTabsContent extends StatelessWidget {
                 ),
               ),
             ),
+            sizedBoxWT5,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              decoration: BoxDecoration(
+                color: mainProvider.selectedPageIndex == index? whiteFFFF : whiteEBEB,
+                borderRadius: BorderRadius.circular(18)
+                
+              ),
+              child: Text("10",style: textStyleForSmall,),
+            )
           ],
         ),
       ),

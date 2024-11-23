@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'Modules/Customer Care (Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
 import 'Modules/Customer Care Manager(web)/views/Customers_on_vacation.dart';
 import 'Modules/Customer Care Manager(web)/views/Other_calls.dart';
 import 'Modules/Customer Care Manager(web)/views/Pending tasks/pending_task_homeScreen.dart';
@@ -34,7 +35,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home:  const PendingTaskHomeScreen(),
-        home:  PendingTaskHomeScreen(),
+        home:  const PendingTasksHomeForCustomerCare(),
       ),
     );
   }

@@ -89,7 +89,7 @@ class PendingTaskHomeScreen extends StatelessWidget {
                   sizedBoxHT20,
                   CustomPendingTaskTabs(
                     onCategorySelected: (category) =>
-                        mProvider.setSelectedCategory(category),
+                        mProvider.setSelectedCategory(category), pendingTasksFrom: false,
                   ),
                   if (selectedCategory !=
                       'Assigned to Call Center') sizedBoxHT20,
