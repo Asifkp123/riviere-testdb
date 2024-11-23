@@ -11,9 +11,13 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../views/Customers_on_vacation.dart';
+import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/onVacation_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/others_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
+import '../views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
 import '../views/PhoneOrdersforCustomerCareManager.dart';
 
@@ -103,9 +107,6 @@ class CustomTabsContent extends StatelessWidget {
       fontWeight: FontWeight.w400,
     );
 
-
-
-
     return GestureDetector(
       onTap: () {
         mainProvider.setPageIndex(index);
@@ -185,13 +186,13 @@ class CustomTabsContent extends StatelessWidget {
       case 3:
         return onVacationForAssignedTabs(context);
       case 4:
-        return const Text("Deactived");
+        return existingCustomersForAssignedTabs(context);
       case 5:
-        return SplitAccountScreen();
+        return splitAccountForAssignedTabs(context);
       case 6:
-        return const Text("Other page");
+        return othersForAssignedTabs(context);
       case 7:
-        return const NewCustomers();
+        return  newCustomersForAssignedTabs(context);
       default:
         return const Center(child: Text("No content available"));
     }
@@ -234,8 +235,8 @@ final List<TabInfo> _tabs = [
     index: 3,
   ),
   const TabInfo(
-    label: "Existing Customer",
-    icon: "assets/icons/deactivatedIcon.png",
+    label: "Existing Customers",
+    icon: "assets/images/person.png",
     index: 4,
   ),
   const TabInfo(
