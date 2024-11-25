@@ -311,7 +311,7 @@ class ActivitiesExistingcustomerWebScreen extends StatelessWidget {
                                         child: Row(
                                           children: [
                                             Text(
-                                              "5 Ballon Bottle",
+                                              "5 Gallon Bottle",
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,

@@ -15,7 +15,7 @@ import '../widgets/widget_for_customer_care_manager.dart';
 class NewCustomers extends StatelessWidget {
 
 
-  const NewCustomers({super.key});
+  const NewCustomers({super.key,});
 
 
 
@@ -35,7 +35,7 @@ class NewCustomers extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             sizedBoxHT10,
-            Container(
+             Container(
               height: screenHeight * 0.08,
               padding: EdgeInsets.symmetric(
                 horizontal: basePadding,
@@ -346,7 +346,7 @@ class NewCustomers extends StatelessWidget {
                 ),
               ],
             ),
-          sizedBoxHT20,
+            sizedBoxHT20,
             Row(
               children: [
                 Expanded(
@@ -413,7 +413,6 @@ class NewCustomers extends StatelessWidget {
                 ),
               ],
             ),
-
             SizedBox(height: basePadding * 2),
             Flexible(
               fit: FlexFit.tight,
@@ -587,146 +586,146 @@ class NewCustomers extends StatelessWidget {
                 ),
               ),
             ),
-            // Consumer<MainProvider>(
-            //     builder: (context,val,child) {
-            //       return Container(
-            //         // height: height / 12,
-            //         // padding: EdgeInsets.only(left: height / 97),
-            //         decoration: BoxDecoration(
-            //           color: Colors.white,
-            //         ),
-            //         child: Row(
-            //           mainAxisAlignment: MainAxisAlignment.center,
-            //           children: [
-            //             InkWell(
-            //               onTap: () {
-            //                 val.previousPage();
-            //               },
-            //               child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-            //             ),
-            //             SizedBox(width: 20),
-            //             Row(
-            //               children: [
-            //                 if (val.currentPage > 1)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       '1',
-            //                       style: TextStyle(
-            //                         fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 if (val.currentPage > 2)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       '2',
-            //                       style: TextStyle(
-            //                         fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                 if (val.currentPage > 3 && val.totalPages > 5)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text("..."),
-            //                   ),
-            //
-            //                 // This condition ensures we only show the previous pages relevant to the current page
-            //                 if (val.currentPage > 3)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       (val.currentPage - 2).toString(),
-            //                       style: TextStyle(
-            //                         fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //                 if (val.currentPage > 2)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       (val.currentPage - 1).toString(),
-            //                       style: TextStyle(
-            //                         fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                 Padding(
-            //                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                   child: Text(
-            //                     val.currentPage.toString(),
-            //                     style: TextStyle(
-            //                       fontWeight: FontWeight.bold,
-            //                       color: Color(0xffEE2724),
-            //                     ),
-            //                   ),
-            //                 ),
-            //
-            //                 // Make sure to check totalPages to prevent index out of bounds
-            //                 if (val.currentPage < val.totalPages)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       (val.currentPage + 1).toString(),
-            //                       style: TextStyle(
-            //                         fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                 if (val.currentPage < val.totalPages - 1)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       (val.currentPage + 2).toString(),
-            //                       style: TextStyle(
-            //                         fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-            //                         color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //
-            //                 if (val.currentPage < val.totalPages - 3)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text("..."),
-            //                   ),
-            //                 if (val.totalPages > 5)
-            //                   Padding(
-            //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-            //                     child: Text(
-            //                       val.totalPages.toString(),
-            //                       style: TextStyle(
-            //                         fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-            //                         color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
-            //                       ),
-            //                     ),
-            //                   ),
-            //               ],
-            //             ),
-            //             SizedBox(width: 20),
-            //
-            //             InkWell(
-            //               onTap: () {
-            //                 val.nextPage();
-            //               },
-            //               child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-            //             ),
-            //           ],
-            //         ),
-            //       );
-            //     }
-            // ),
+            Consumer<MainProvider>(
+                builder: (context,val,child) {
+                  return Container(
+                    // height: height / 12,
+                    // padding: EdgeInsets.only(left: height / 97),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        InkWell(
+                          onTap: () {
+                            val.previousPage();
+                          },
+                          child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
+                        ),
+                        SizedBox(width: 20),
+                        Row(
+                          children: [
+                            if (val.currentPage > 1)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  '1',
+                                  style: TextStyle(
+                                    fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+                            if (val.currentPage > 2)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  '2',
+                                  style: TextStyle(
+                                    fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+
+                            if (val.currentPage > 3 && val.totalPages > 5)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text("..."),
+                              ),
+
+                            // This condition ensures we only show the previous pages relevant to the current page
+                            if (val.currentPage > 3)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  (val.currentPage - 2).toString(),
+                                  style: TextStyle(
+                                    fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+                            if (val.currentPage > 2)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  (val.currentPage - 1).toString(),
+                                  style: TextStyle(
+                                    fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                              child: Text(
+                                val.currentPage.toString(),
+                                style: TextStyle(
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xffEE2724),
+                                ),
+                              ),
+                            ),
+
+                            // Make sure to check totalPages to prevent index out of bounds
+                            if (val.currentPage < val.totalPages)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  (val.currentPage + 1).toString(),
+                                  style: TextStyle(
+                                    fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+
+                            if (val.currentPage < val.totalPages - 1)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  (val.currentPage + 2).toString(),
+                                  style: TextStyle(
+                                    fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
+                                    color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+
+                            if (val.currentPage < val.totalPages - 3)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text("..."),
+                              ),
+                            if (val.totalPages > 5)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                child: Text(
+                                  val.totalPages.toString(),
+                                  style: TextStyle(
+                                    fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
+                                    color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+                        SizedBox(width: 20),
+
+                        InkWell(
+                          onTap: () {
+                            val.nextPage();
+                          },
+                          child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+            ),
           ],
         ),
       ),

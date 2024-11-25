@@ -9,6 +9,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Consum
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/CreditHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ProductStatus_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ServiceAgreement_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -992,122 +993,7 @@ class NewCustomer_Details extends StatelessWidget {
 
                     sizedBoxHT25,
                     // information
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info_rounded,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Information",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT25,
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.offline_bolt_sharp,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Offers",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT25,
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.water_drop,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Water Combinations",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
+                    ThreeDropDown_Containers(),
                     // 2nd column end
                     // sizedBoxHT1300
                   ],

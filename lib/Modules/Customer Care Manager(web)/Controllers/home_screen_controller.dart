@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:month_picker_dialog/month_picker_dialog.dart';
+
 class HomeScreenController with ChangeNotifier {
   String selectedStatus = 'Active'; // Initial selected value
 
@@ -10,16 +11,14 @@ class HomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
   List<String> options; // List of options for the dropdown
   String selectedValue;
 
   HomeScreenController({
     List<String>? options,
     String? initialValue,
-  })  : options = options ?? ['Option 1', 'Option 2', 'Option 3'], // Default options
+  })  : options =
+            options ?? ['Option 1', 'Option 2', 'Option 3'], // Default options
         selectedValue = initialValue ?? 'Option 1'; // Default initia
 
   // Method to update the selected value
@@ -28,8 +27,7 @@ class HomeScreenController with ChangeNotifier {
     notifyListeners(); // Notify listeners about the change
   }
 
-
-DateTime? _followUpDate;
+  DateTime? _followUpDate;
   DateTime? _selectedMonth;
   DateTime? _selectedWeek;
   DateTime? _selectedDay;
@@ -97,6 +95,48 @@ DateTime? _followUpDate;
     }
   }
 
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
   // Method to select day
   Future<void> selectDay(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -112,9 +152,30 @@ DateTime? _followUpDate;
     }
   }
 
+  String _selectedRole = "Both";
 
+  String get selectedRole => _selectedRole;
 
+  void selectRole(String role) {
+    _selectedRole = role;
+    notifyListeners();
+  }
 
+  String _selectedCategory = "New";
 
-  
+  String get selectedCategory => _selectedCategory;
+
+  void selectCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  String _selectedCallLoggTabCategory = "Incoming";
+
+  String get selectedCallLoggTabCategory => _selectedCallLoggTabCategory;
+
+  void selectCallLoggTabCategory(String category) {
+    _selectedCallLoggTabCategory = category;
+    notifyListeners();
+  }
 }

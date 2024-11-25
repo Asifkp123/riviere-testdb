@@ -14,6 +14,7 @@ const whiteF4F4 = Color(0xffF4F4F4);
 const whiteF7F7 = Color(0xffF7F7F7);
 const whiteEEEE = Color(0xffEEEEEE);
 const whiteE6E6 = Color(0xffE6E6E6);
+const whiteEBEB = Color(0xffEBEBEB);
 const greyEAED = Color(0xffE8EAED);
 const white24 = Colors.white24;
 const grey5A5A = Color(0xff5A5A5A);

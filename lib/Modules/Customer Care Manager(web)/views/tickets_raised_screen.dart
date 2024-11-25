@@ -12,7 +12,7 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../widgets/widget_for_customer_care_manager.dart';
 
 class TicketsRaisedScreen extends StatelessWidget {
-   TicketsRaisedScreen({super.key});
+   TicketsRaisedScreen({super.key,});
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   ScrollController verticalScrollCT= ScrollController();
 
@@ -52,7 +52,7 @@ class TicketsRaisedScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT20,
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
                   width: width/2.1,
@@ -279,7 +279,7 @@ class TicketsRaisedScreen extends StatelessWidget {
               ],
             ),
             sizedBoxHT16,
-           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
              children: [
                Row(
                  children: [
