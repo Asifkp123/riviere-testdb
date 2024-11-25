@@ -8,8 +8,11 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Consum
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/CreditHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ProductStatus_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ServiceAgreement_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewConnections_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/PhoneOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
@@ -521,7 +524,77 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 ),
                                 sizedBoxWT25,
                                 /****** remove sizedbox********/
-                                Container(
+                                InkWell(
+                                  onTap: () {
+                                    showDialog(
+                                      context: context,
+                                      builder: (context) {
+                                        return OtherCall_showDialog();
+                                      },
+                                    );
+                                  },
+                                  child: Container(
+                                    height: height / 14,
+                                    width: width / 5.3,
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius:
+                                            BorderRadius.circular(30)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 10),
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              CircleAvatar(
+                                                radius: 18,
+                                                backgroundColor:
+                                                    grey7070.withAlpha(8),
+                                                child: Center(
+                                                    child: Icon(
+                                                  Icons.more_horiz,
+                                                  color: black0000,
+                                                  size: 20,
+                                                )),
+                                              ),
+                                              sizedBoxWT10,
+                                              Text_Widget(
+                                                text: "Other Call",
+                                                fontSize: font12,
+                                                fontweight: wt400,
+                                                color: black0000,
+                                              ),
+                                            ],
+                                          ),
+                                          Icon(
+                                            Icons.arrow_forward_ios,
+                                            color: grey4F4F,
+                                            size: 15,
+                                          )
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            sizedBoxHT20,
+                            //4th Row
+                            Padding(
+                              padding: const EdgeInsets.only(right: 250),
+                              child: InkWell(
+                                onTap: () {
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) {
+                                      return NewConnections_showDialog();
+                                    },
+                                  );
+                                },
+                                child: Container(
                                   height: height / 14,
                                   width: width / 5.3,
                                   decoration: BoxDecoration(
@@ -539,17 +612,17 @@ class ExistingCustomer_Details extends StatelessWidget {
                                             CircleAvatar(
                                               radius: 18,
                                               backgroundColor:
-                                                  grey7070.withAlpha(8),
+                                                  pink1fF9F.withAlpha(10),
                                               child: Center(
-                                                  child: Icon(
-                                                Icons.more_horiz,
-                                                color: black0000,
-                                                size: 20,
-                                              )),
+                                                child: Image.asset(
+                                                  "assets/icons/NewConnection.png",
+                                                  scale: 5,
+                                                ),
+                                              ),
                                             ),
                                             sizedBoxWT10,
                                             Text_Widget(
-                                              text: "Other Call",
+                                              text: "New Connection",
                                               fontSize: font12,
                                               fontweight: wt400,
                                               color: black0000,
@@ -563,55 +636,6 @@ class ExistingCustomer_Details extends StatelessWidget {
                                         )
                                       ],
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            sizedBoxHT20,
-                            //4th Row
-                            Padding(
-                              padding: const EdgeInsets.only(right: 250),
-                              child: Container(
-                                height: height / 14,
-                                width: width / 5.3,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(30)),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          CircleAvatar(
-                                            radius: 18,
-                                            backgroundColor:
-                                                pink1fF9F.withAlpha(10),
-                                            child: Center(
-                                              child: Image.asset(
-                                                "assets/icons/NewConnection.png",
-                                                scale: 5,
-                                              ),
-                                            ),
-                                          ),
-                                          sizedBoxWT10,
-                                          Text_Widget(
-                                            text: "New Connection",
-                                            fontSize: font12,
-                                            fontweight: wt400,
-                                            color: black0000,
-                                          ),
-                                        ],
-                                      ),
-                                      Icon(
-                                        Icons.arrow_forward_ios,
-                                        color: grey4F4F,
-                                        size: 15,
-                                      )
-                                    ],
                                   ),
                                 ),
                               ),
@@ -646,124 +670,8 @@ class ExistingCustomer_Details extends StatelessWidget {
                     ProductStatus_widget(),
                     sizedBoxHT25,
                     // information
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.info_rounded,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Information",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT25,
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.offline_bolt_sharp,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Offers",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT25,
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.water_drop,
-                                color: blue3F9D,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: "Water Combinations",
-                                fontSize: font12,
-                                fontweight: wt600,
-                              )
-                            ],
-                          ),
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 12,
-                            child: Icon(
-                              Icons.keyboard_arrow_down,
-                              color: blue3F9D,
-                              size: 18,
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                    // 2nd column end
-                    // sizedBoxHT1300
+
+                    ThreeDropDown_Containers()
                   ],
                 ),
               ],

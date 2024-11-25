@@ -205,6 +205,119 @@ class _raise_a_ticketState extends State<raise_a_ticket> {
               ),
             ],
           ),
+          sizedBoxHT10,
+          Container(
+            padding: EdgeInsets.symmetric(horizontal: 10),
+            height: height / 23,
+            width: width / 2.55,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text_Widget(
+                  text: "Upload Photo",
+                  fontSize: font11,
+                  fontweight: wt400,
+                  color: black1111,
+                ),
+                Icon(
+                  Icons.add_photo_alternate_outlined,
+                  color: blue3F9D,
+                  size: 17,
+                )
+              ],
+            ),
+          ),
+          sizedBoxHT10,
+          Container(
+            height: height / 14,
+            width: width / 2.55,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10, top: 7),
+              child: Text_Widget(
+                text: "Brief the Complaint",
+                fontSize: font11,
+                fontweight: wt400,
+                color: grey5454,
+              ),
+            ),
+          ),
+          sizedBoxHT10,
+          Container(
+            height: height / 14,
+            width: width / 2.55,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10, top: 7),
+              child: Text_Widget(
+                text: "Customer Message",
+                fontSize: font11,
+                fontweight: wt400,
+                color: black1111,
+              ),
+            ),
+          ),
+          sizedBoxHT10,
+          Row(
+            children: [
+              Text_Widget(
+                text: "Assign to",
+                fontSize: font10,
+                fontweight: wt400,
+                color: grey9B9B,
+              ),
+            ],
+          ),
+          //checkbox
+          sizedBoxHT15,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                height: height / 23,
+                width: width / 5.2,
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(25),
+                  border: Border.all(
+                    color: black0000.withAlpha(20),
+                  ),
+                ),
+                child: Center(
+                    child: Text_Widget(
+                  text: "Cancel",
+                  fontSize: font11,
+                  fontweight: wt600,
+                  color: blue3F9D,
+                )),
+              ),
+              Container(
+                height: height / 23,
+                width: width / 5.2,
+                decoration: BoxDecoration(
+                  color: blue3F9D,
+                  borderRadius: BorderRadius.circular(25),
+                ),
+                child: Center(
+                    child: Text_Widget(
+                  text: "Submit",
+                  fontSize: font11,
+                  fontweight: wt600,
+                  color: whiteFFFF,
+                )),
+              ),
+            ],
+          ),
         ],
       ),
     );

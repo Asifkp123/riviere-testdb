@@ -4,6 +4,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/PhoneOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ShiftCustomer_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/SplitAccount_showDialogue.dart';
@@ -307,43 +308,54 @@ class Buttons_customerDetails extends StatelessWidget {
               ),
               sizedBoxWT25,
               /****** remove sizedbox********/
-              Container(
-                height: height / 14,
-                width: width / 5.3,
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundColor: grey7070.withAlpha(8),
-                            child: Center(
-                                child: Icon(
-                              Icons.more_horiz,
+              InkWell(
+                onTap: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) {
+                      return OtherCall_showDialog();
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 14,
+                  width: width / 5.3,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(30)),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 18,
+                              backgroundColor: grey7070.withAlpha(8),
+                              child: Center(
+                                  child: Icon(
+                                Icons.more_horiz,
+                                color: black0000,
+                                size: 20,
+                              )),
+                            ),
+                            sizedBoxWT10,
+                            Text_Widget(
+                              text: "Other Call",
+                              fontSize: font12,
+                              fontweight: wt400,
                               color: black0000,
-                              size: 20,
-                            )),
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Other Call",
-                            fontSize: font12,
-                            fontweight: wt400,
-                            color: black0000,
-                          ),
-                        ],
-                      ),
-                      Icon(
-                        Icons.arrow_forward_ios,
-                        color: grey4F4F,
-                        size: 15,
-                      )
-                    ],
+                            ),
+                          ],
+                        ),
+                        Icon(
+                          Icons.arrow_forward_ios,
+                          color: grey4F4F,
+                          size: 15,
+                        )
+                      ],
+                    ),
                   ),
                 ),
               ),

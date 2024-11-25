@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/EditProfileDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/changeRollDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/countCategoryContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
@@ -828,40 +829,49 @@ TableRow _buildTableRow(
                                               ),
                                             )
                                           : cell == "Change Roll Data"
-                                              ? content = Container(
-                                                  alignment: Alignment.center,
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                      vertical: 6,
-                                                      horizontal: 12),
-                                                  decoration: BoxDecoration(
-                                                    color: Color.fromRGBO(
-                                                        0, 142, 208, 1),
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            5),
-                                                  ),
-                                                  child: Row(
-                                                    mainAxisAlignment:
-                                                        MainAxisAlignment
-                                                            .center,
-                                                    children: [
-                                                      Image.asset(
-                                                        'assets/icons/change_circle.png',
-                                                        scale: 1,
-                                                        color: whiteFFFF,
-                                                      ),
-                                                      sizedBoxWT3,
-                                                      Text(
-                                                        "Change",
-                                                        style:
-                                                            GoogleFonts.poppins(
-                                                          fontWeight: wt600,
-                                                          fontSize: font12,
+                                              ? content = InkWell(
+                                                  onTap: () {
+                                                    showDialog(
+                                                      context: context,
+                                                      builder: (context) =>
+                                                          ChangeRollDialog(),
+                                                    );
+                                                  },
+                                                  child: Container(
+                                                    alignment: Alignment.center,
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        vertical: 6,
+                                                        horizontal: 12),
+                                                    decoration: BoxDecoration(
+                                                      color: Color.fromRGBO(
+                                                          0, 142, 208, 1),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              5),
+                                                    ),
+                                                    child: Row(
+                                                      mainAxisAlignment:
+                                                          MainAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Image.asset(
+                                                          'assets/icons/change_circle.png',
+                                                          scale: 1,
                                                           color: whiteFFFF,
                                                         ),
-                                                      ),
-                                                    ],
+                                                        sizedBoxWT3,
+                                                        Text(
+                                                          "Change",
+                                                          style: GoogleFonts
+                                                              .poppins(
+                                                            fontWeight: wt600,
+                                                            fontSize: font12,
+                                                            color: whiteFFFF,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
                                                   ),
                                                 )
                                               : content = Container(
