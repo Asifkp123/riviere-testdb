@@ -3,6 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/HomeScreen_CustomerCare.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class appbarWithblue extends StatelessWidget {
@@ -29,15 +31,20 @@ class appbarWithblue extends StatelessWidget {
         padding: const EdgeInsets.only(left: 15),
         child: Row(
           children: [
-            CircleAvatar(
-              radius: 15,
-              backgroundColor: violet3F9D.withGreen(80),
-              child: Center(
-                  child: Icon(
-                    Icons.arrow_back_ios,
-                    color: whiteFFFF,
-                    size: 10,
-                  )),
+            InkWell(
+              // onTap: () {
+              //   Navigator.pop(context);
+              // },
+              child: CircleAvatar(
+                radius: 15,
+                backgroundColor: violet3F9D.withGreen(80),
+                child: Center(
+                    child: Icon(
+                  Icons.arrow_back_ios,
+                  color: whiteFFFF,
+                  size: 10,
+                )),
+              ),
             ),
             sizedBoxWT15,
             Container(
@@ -60,10 +67,10 @@ class appbarWithblue extends StatelessWidget {
                           backgroundColor: blue3F9D,
                           child: Center(
                               child: Icon(
-                                Icons.person_outline_outlined,
-                                color: whiteFFFF,
-                                size: 20,
-                              )),
+                            Icons.person_outline_outlined,
+                            color: whiteFFFF,
+                            size: 20,
+                          )),
                         ),
                         sizedBoxWT5,
                         Column(
@@ -88,10 +95,10 @@ class appbarWithblue extends StatelessWidget {
                     ),
                     Center(
                         child: Icon(
-                          Icons.cancel,
-                          color: whiteFFFF,
-                          size: 25,
-                        )),
+                      Icons.cancel,
+                      color: whiteFFFF,
+                      size: 25,
+                    )),
                     // CircleAvatar(
                     //     radius: 13,
                     //     backgroundColor: whiteFFFF,
@@ -122,10 +129,10 @@ class appbarWithblue extends StatelessWidget {
                           backgroundColor: blueF3FF,
                           child: Center(
                               child: Icon(
-                                Icons.person_outline_outlined,
-                                color: blue3F9D,
-                                size: 20,
-                              )),
+                            Icons.person_outline_outlined,
+                            color: blue3F9D,
+                            size: 20,
+                          )),
                         ),
                         sizedBoxWT5,
                         Column(
@@ -150,10 +157,10 @@ class appbarWithblue extends StatelessWidget {
                     ),
                     Center(
                         child: Icon(
-                          Icons.cancel,
-                          color: redF1818,
-                          size: 25,
-                        )),
+                      Icons.cancel,
+                      color: redF1818,
+                      size: 25,
+                    )),
                     // CircleAvatar(
                     //     radius: 13,
                     //     backgroundColor: whiteFFFF,
@@ -184,10 +191,10 @@ class appbarWithblue extends StatelessWidget {
                           backgroundColor: blueF3FF,
                           child: Center(
                               child: Icon(
-                                Icons.person_outline_outlined,
-                                color: blue3F9D,
-                                size: 20,
-                              )),
+                            Icons.person_outline_outlined,
+                            color: blue3F9D,
+                            size: 20,
+                          )),
                         ),
                         sizedBoxWT5,
                         Column(
@@ -212,10 +219,10 @@ class appbarWithblue extends StatelessWidget {
                     ),
                     Center(
                         child: Icon(
-                          Icons.cancel,
-                          color: redF1818,
-                          size: 25,
-                        )),
+                      Icons.cancel,
+                      color: redF1818,
+                      size: 25,
+                    )),
                     // CircleAvatar(
                     //     radius: 13,
                     //     backgroundColor: whiteFFFF,
