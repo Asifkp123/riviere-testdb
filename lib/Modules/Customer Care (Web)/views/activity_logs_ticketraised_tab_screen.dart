@@ -185,7 +185,7 @@ class ActivityLogTicketraisedTabScreen extends StatelessWidget {
                             onPressed: () {
                               value.selectCusMonthDate(context);
                             },
-                            child: Container  (
+                            child: Container(
                               width: width/9.3,
                               height: height/17,
                               decoration: BoxDecoration(
@@ -208,7 +208,7 @@ class ActivityLogTicketraisedTabScreen extends StatelessWidget {
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
-                                children:  [
+                                children:[
                                   Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
                                   SizedBox(width: 8),
                                   Text_Widget(text: "Select Month", fontSize: width/118,fontweight: FontWeight.w500,)
