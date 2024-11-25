@@ -22,16 +22,18 @@ import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTa
 import '../views/PhoneOrdersforCustomerCareManager.dart';
 
 class CustomTabsForAssignedToCallCenter extends StatelessWidget {
-  const CustomTabsForAssignedToCallCenter({super.key});
+
+   const CustomTabsForAssignedToCallCenter({super.key,});
 
   @override
   Widget build(BuildContext context) {
-    return const CustomTabsContent();
+    return CustomTabsContent(pendingTasksFrom: true,);
   }
 }
 
 class CustomTabsContent extends StatelessWidget {
-  const CustomTabsContent({super.key});
+  bool pendingTasksFrom;
+  CustomTabsContent({super.key,required this.pendingTasksFrom});
 
   @override
   Widget build(BuildContext context) {
@@ -61,6 +63,19 @@ class CustomTabsContent extends StatelessWidget {
                           image: tab.icon,
                           index: tab.index,
                           width: screenWidth, availableWidth: constraints.maxWidth / _tabs.length,
+                        ),
+                      )).toList(),
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: _tabs1.map((tab) => Expanded(
+                        child: _buildTab(
+                          context: context,
+                          label: tab.label,
+                          image: tab.icon,
+                          index: tab.index,
+                          width: screenWidth, availableWidth: constraints.maxWidth / _tabs1.length,
                         ),
                       )).toList(),
                     ),
@@ -109,7 +124,7 @@ class CustomTabsContent extends StatelessWidget {
     TextStyle textStyleForSmall = TextStyle(
       fontSize: _calculateFontSize(width),
       color: mainProvider.selectedPageIndex == index
-          ? whiteFFFF
+          ? black1111
           : grey5454,
       fontWeight: FontWeight.w400,
     );
@@ -164,14 +179,16 @@ class CustomTabsContent extends StatelessWidget {
               ),
             ),
             sizedBoxWT5,
+            if (pendingTasksFrom == true)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 5),
+             width: 31,
+              height: 22,
               decoration: BoxDecoration(
                 color: mainProvider.selectedPageIndex == index? whiteFFFF : whiteEBEB,
                 borderRadius: BorderRadius.circular(18)
                 
               ),
-              child: Text("10",style: textStyleForSmall,),
+              child: Center(child: Text("5",style: textStyleForSmall,)),
             )
           ],
         ),
@@ -251,6 +268,30 @@ final List<TabInfo> _tabs = [
     icon: "assets/images/on vacationicon.png",
     index: 3,
   ),
+  // const TabInfo(
+  //   label: "Existing Customers",
+  //   icon: "assets/images/person.png",
+  //   index: 4,
+  // ),
+  // const TabInfo(
+  //   label: "Split Account",
+  //   icon: "assets/images/spliticon.png",
+  //   index: 5,
+  // ),
+  // const TabInfo(
+  //   label: "Other",
+  //   icon: "assets/images/otherr.png",
+  //   index: 6,
+  // ),
+  // const TabInfo(
+  //   label: "New Customer",
+  //   icon: "assets/images/group_add.png",
+  //   index: 7,
+  // ),
+];
+final List<TabInfo> _tabs1 = [
+
+
   const TabInfo(
     label: "Existing Customers",
     icon: "assets/images/person.png",
