@@ -561,17 +561,6 @@ class ActivitiesLogsOnvacationTabScreen extends StatelessWidget {
                                     SizedBox(
                                       width: width / 9,
                                       child: Text(
-                                        "Assigned To",
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                          fontSize: width/ 120,
-                                        ),
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: width / 9,
-                                      child: Text(
                                         "Message",
                                         style: GoogleFonts.poppins(
                                           color:Colors.black,

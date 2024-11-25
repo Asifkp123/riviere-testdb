@@ -146,7 +146,7 @@ Widget buildDropdownField(
                   value: selectedValue,
                   isExpanded: true,
                   underline: Container(),
-                  icon: Icon(Icons.arrow_drop_down, size: iconSize),
+                  icon: Icon(Icons.keyboard_arrow_down, size: iconSize),
                   onChanged: (value) {
                     selectedValueNotifier.value = value;
                     onChanged(value);

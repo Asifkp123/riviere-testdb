@@ -7,11 +7,13 @@ import '../../../Widgets/textWidget/texts_Widget.dart';
 import 'activites_ticketraised_tab_screen_for_care.dart';
 import 'activities_all_tab_screen_for_care.dart';
 import 'activities_locationshifted_tab_screen_for_care.dart';
+import 'activity_logs_deactivated_tab_screen.dart';
 import 'activity_logs_onvacation_tab_screen.dart';
 import 'activities_onvacation_tab_screen_for_care.dart';
 import 'activities_pending_tab_screen_for_care.dart';
 import 'activities_phoneorders_tab_screen_for_care.dart';
 import 'activity_logs_locationshifted_tab_screen.dart';
+import 'activity_logs_others_tab_screen.dart';
 import 'activity_logs_ticketraised_tab_screen.dart';
 import 'activity_logs_phoneorders_tab_screen.dart';
 
@@ -178,8 +180,8 @@ class TabContent extends StatelessWidget {
     tabName=="Phone Orders"?ActivityLogsPhoneordersTabScreen():
     tabName=="Location Shifted"?ActivityLogsLocationshiftedTabScreen():
     tabName=="Customers on Vacation"?ActivitiesLogsOnvacationTabScreen():
-    tabName=="Deactivated Customers"?ActivitiesLocationshiftedTabScreenForCare():
-    tabName=="Other"?ActivitiesOnvacationTabScreenForCare():
+    tabName=="Deactivated Customers"?ActivityLogsDeactivatedTabScreen():
+    tabName=="Other"?ActivityLogsOthersTabScreen():
     ActivitiesAllTabScreenForCare();
   }
 }
