@@ -8,18 +8,17 @@ import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class DeliveryInfoCardWidgets extends StatefulWidget {
-  const DeliveryInfoCardWidgets(
-      {super.key,
-      required this.locationName,
-      required this.bottleCount,
-      required this.showDeliveryButton,
-      required this.showFloorToggleButton,
-      });
+  const DeliveryInfoCardWidgets({
+    super.key,
+    required this.locationName,
+    required this.bottleCount,
+    required this.showDeliveryButton,
+    required this.showFloorToggleButton,
+  });
   final String locationName;
   final String bottleCount;
   final bool showDeliveryButton;
   final bool showFloorToggleButton;
-  
 
   @override
   _DeliveryInfoCardWidgetsState createState() =>
@@ -45,10 +44,11 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     double floorListitenHeight = 50;
     double baseHeight = 87;
     double orderListexpandedHeight =
-        _isOrderListVisible ? 2 * 190 + floorListitenHeight : 0;
+        _isOrderListVisible ? 2 * 250 + floorListitenHeight : 0;
     double expandedHeight = _isFloorListVisible ? (1 * floorListitenHeight) : 0;
 
     bool _showDeliveryButton = widget.showDeliveryButton;
@@ -119,13 +119,13 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                                       borderRadius: 10,
                                       fontSize: 15,
                                       height: 31,
-                                      width: 120,
+                                      width: 150,
                                       scale: 1,
                                       iconColor: blue3F9D,
                                       labelColor: blue3F9D,
                                       image:
                                           "assets/icons/shareDeliverIcon.png",
-                                      label: 'Share Deliver',
+                                      label: 'Share to Driver',
                                       onPressed: () {
                                         Navigator.push(
                                             context,
