@@ -215,7 +215,7 @@ class ChangeRollDialog extends StatelessWidget {
 
     return GestureDetector(
       onTap: () {
-        provider.selectRole(role); // Update state via Provider
+        provider.selectRole(role);
       },
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 5),
