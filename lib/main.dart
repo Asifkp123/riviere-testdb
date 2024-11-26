@@ -40,6 +40,7 @@ import 'Modules/Sales Executive/views/salesReportScreen/reports_Screen.dart';
 import 'Modules/Sales Executive/salesDetails_Screen.dart';
 import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
 import 'Modules/Sales Executive/views/vehicleStatusScreen/vehicleStatus_Screen.dart';
+import 'Modules/SalesManager/views/Customers/views/homeScreen.dart';
 import 'Modules/Salesman/pending_ordes_confirmation_screen.dart';
 import 'Modules/Salesman/service_agreement_subscreen.dart';
 import 'Modules/Salesman/service_screen.dart';
@@ -103,7 +104,7 @@ class MyApp extends StatelessWidget {
       ],
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: PendingTaskHomeScreen(),
+        home: CustomersHomeScreen(),
       ),
     );
   }
