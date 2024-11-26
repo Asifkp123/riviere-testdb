@@ -376,7 +376,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                   child: Center(
                       child: Row(
                     children: [
-                      SwitchDemo(),
+                      // SwitchDemo(),
                       Text_Widget(
                         text: "View More",
                         fontSize: font14,
