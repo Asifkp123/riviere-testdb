@@ -226,7 +226,7 @@ class ChangeRollDialog extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            ...icons, // Spread the icons list into the Row
+            ...icons,
             SizedBox(width: 5),
             Text(
               role,
