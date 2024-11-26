@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/shareToDriverScreen.dart/shareToDriverScreen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewSection.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class DeliveryInfoCardWidgets extends StatefulWidget {
+class DeliveryInfoCardWidgets extends StatelessWidget {
   const DeliveryInfoCardWidgets({
     super.key,
     required this.locationName,
@@ -21,40 +22,21 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
   final bool showFloorToggleButton;
 
   @override
-  _DeliveryInfoCardWidgetsState createState() =>
-      _DeliveryInfoCardWidgetsState();
-}
-
-class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
-  bool _isFloorListVisible = false;
-  bool _isOrderListVisible = false;
-  void _toggleOrderList() {
-    setState(() {
-      _isOrderListVisible = !_isOrderListVisible;
-    });
-  }
-
-  void _toggleFloorList() {
-    setState(() {
-      (_isFloorListVisible = !_isFloorListVisible);
-
-      // Toggle the visibility
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    double floorListitenHeight = 50;
-    double baseHeight = 87;
-    double orderListexpandedHeight =
-        _isOrderListVisible ? 2 * 250 + floorListitenHeight : 0;
-    double expandedHeight = _isFloorListVisible ? (1 * floorListitenHeight) : 0;
+    final deliveryInfoProvider =
+        Provider.of<Salesmanhomescreencontroller>(context);
 
-    bool _showDeliveryButton = widget.showDeliveryButton;
-    bool _showFloorToggleButton = widget.showFloorToggleButton;
+    double floorListItemHeight = 50;
+    double baseHeight = 87;
+    double orderListExpandedHeight = deliveryInfoProvider.isOrderListVisible
+        ? 2 * 250 + floorListItemHeight
+        : 0;
+    double expandedHeight =
+        deliveryInfoProvider.isFloorListVisible ? (1 * floorListItemHeight) : 0;
+
     return SizedBox(
-      height: baseHeight + expandedHeight + orderListexpandedHeight,
+      height: baseHeight + expandedHeight + orderListExpandedHeight,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -82,7 +64,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text_Widget(
-                        text: widget.locationName,
+                        text: locationName,
                         fontSize: 15,
                         fontweight: FontWeight.w700,
                         color: whiteFFFF,
@@ -98,7 +80,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                widget.bottleCount,
+                                bottleCount,
                                 style: const TextStyle(
                                   color: whiteFFFF,
                                   fontWeight: FontWeight.w600,
@@ -107,128 +89,116 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               )
                             ],
                           ),
-                          SizedBox(
-                            width: 0,
-                          ),
-                          Spacer(),
-                          Row(
-                            children: [
-                              _showDeliveryButton
-                                  ? IconTextButton_Widget(
-                                      backgroundColor: whiteFFFF,
-                                      borderRadius: 10,
-                                      fontSize: 15,
-                                      height: 31,
-                                      width: 150,
-                                      scale: 1,
-                                      iconColor: blue3F9D,
-                                      labelColor: blue3F9D,
-                                      image:
-                                          "assets/icons/shareDeliverIcon.png",
-                                      label: 'Share to Driver',
-                                      onPressed: () {
-                                        Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (context) =>
-                                                  ShareToDriverScreen(),
-                                            ));
-                                      },
-                                    )
-                                  : SizedBox.shrink(),
-                              const SizedBox(width: 10),
-                              _showFloorToggleButton
-                                  ? FloorToggleButton(
-                                      onToggle: _toggleFloorList,
-                                      isVisible: _isFloorListVisible)
-                                  : SizedBox.shrink()
-                            ],
-                          )
+                          const Spacer(),
+                          if (showDeliveryButton)
+                            IconTextButton_Widget(
+                              backgroundColor: whiteFFFF,
+                              borderRadius: 10,
+                              fontSize: 15,
+                              height: 31,
+                              width: 150,
+                              scale: 1,
+                              iconColor: blue3F9D,
+                              labelColor: blue3F9D,
+                              image: "assets/icons/shareDeliverIcon.png",
+                              label: 'Share to Driver',
+                              onPressed: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => ShareToDriverScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          const SizedBox(width: 10),
+                          if (showFloorToggleButton)
+                            FloorToggleButton(
+                              onToggle: deliveryInfoProvider
+                                  .toggleFloorListVisibility,
+                              isVisible:
+                                  deliveryInfoProvider.isFloorListVisible,
+                            )
                         ],
-                      )
+                      ),
                     ],
                   ),
                 )
               ],
             ),
           ),
-          if (_isFloorListVisible) // Show the FloorList if visible
+          if (deliveryInfoProvider.isFloorListVisible)
             SizedBox(
               height: expandedHeight,
-              // Set a height for the FloorList container
               child: ListView.builder(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) => SizedBox(
-                        height: baseHeight + orderListexpandedHeight,
-                        child: Column(
-                          children: [
-                            sizedBoxHT10,
-                            Container(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              height: 32,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(13.6),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.grey.withOpacity(0.2),
-                                    spreadRadius: 2,
-                                    blurRadius: 13.5,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ],
-                              ),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.layers_outlined,
-                                      color: blue3F9D),
-                                  sizedBoxWT10,
-                                  Text(
-                                    "Floor 01",
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        color: blue3F9D),
-                                  ),
-                                  sizedBoxWT20,
-                                  Image.asset(
-                                    'assets/icons/waterBottleIcon.png',
-                                    color: blue3F9D,
-                                  ),
-                                  const SizedBox(width: 5),
-                                  const Text(
-                                    '60',
-                                    style: TextStyle(
-                                      color: blue3F9D,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 15,
-                                    ),
-                                  ),
-                                  const Spacer(),
-                                  OrderToggleButton(
-                                    onToggle: _toggleOrderList,
-                                    isVisible: _isOrderListVisible,
-                                  )
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              height: 14,
-                            ),
-                            if (_isOrderListVisible)
-                              SizedBox(
-                                height: orderListexpandedHeight,
-                                child: OrderCardList(),
-                              ),
-                          ],
-                        ),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemBuilder: (context, index) => Column(
+                  children: [
+                    sizedBoxHT10,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      height: 32,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(13.6),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.2),
+                            spreadRadius: 2,
+                            blurRadius: 13.5,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                  itemCount: 1), // Your FloorList widget
+                      child: Row(
+                        children: [
+                          const Icon(Icons.layers_outlined, color: blue3F9D),
+                          sizedBoxWT10,
+                          Text(
+                            "Floor 01",
+                            style: const TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: blue3F9D,
+                            ),
+                          ),
+                          sizedBoxWT20,
+                          Image.asset(
+                            'assets/icons/waterBottleIcon.png',
+                            color: blue3F9D,
+                          ),
+                          const SizedBox(width: 5),
+                          const Text(
+                            '60',
+                            style: TextStyle(
+                              color: blue3F9D,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                            ),
+                          ),
+                          const Spacer(),
+                          OrderToggleButton(
+                            onToggle:
+                                deliveryInfoProvider.toggleOrderListVisibility,
+                            isVisible: deliveryInfoProvider.isOrderListVisible,
+                          )
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    if (deliveryInfoProvider.isOrderListVisible)
+                      SizedBox(
+                        height: orderListExpandedHeight,
+                        child: OrderCardList(),
+                      ),
+                  ],
+                ),
+                itemCount: 1, // Your FloorList widget
+              ),
             ),
-          if (_isOrderListVisible)
+          if (deliveryInfoProvider.isOrderListVisible)
             SizedBox(
-              height: orderListexpandedHeight,
+              height: orderListExpandedHeight,
               child: OrderCardList(),
             ),
         ],
