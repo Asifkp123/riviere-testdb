@@ -23,13 +23,32 @@ class Salesmanhomescreencontroller with ChangeNotifier {
   bool get isFloorListVisible => _isFloorListVisible;
   bool get isOrderListVisible => _isOrderListVisible;
 
-  void toggleFloorList() {
+  void toggleFloorListVisibility() {
     _isFloorListVisible = !_isFloorListVisible;
     notifyListeners();
   }
 
-  void toggleOrderList() {
+  void toggleOrderListVisibility() {
     _isOrderListVisible = !_isOrderListVisible;
     notifyListeners();
+  }
+
+
+
+
+   int _saleCount = 0;
+
+  int get saleCount => _saleCount;
+
+  void incrementSale() {
+    _saleCount++;
+    notifyListeners();
+  }
+
+  void decrementSale() {
+    if (_saleCount > 0) {
+      _saleCount--;
+      notifyListeners();
+    }
   }
 }

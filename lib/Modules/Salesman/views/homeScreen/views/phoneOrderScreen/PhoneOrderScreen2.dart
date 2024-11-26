@@ -1,43 +1,27 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+// import 'provider/phone_order_provider.dart';
 
-class PhoneOrderScreen2 extends StatefulWidget {
-  PhoneOrderScreen2({super.key});
-
-  @override
-  State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
-}
-
-class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
-  int saleCount = 0;
-
-  void incrementSale() {
-    setState(() {
-      saleCount++;
-    });
-  }
-
-  void decrementSale() {
-    if (saleCount > 0) {
-      setState(() {
-        saleCount--;
-      });
-    }
-  }
+class PhoneOrderScreen2 extends StatelessWidget {
+  const PhoneOrderScreen2({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final phoneOrderProvider =
+        Provider.of<Salesmanhomescreencontroller>(context);
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -52,42 +36,39 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         child: Column(
           children: [
             ListView.separated(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) => SalesManCustomerDetailCard(),
-                separatorBuilder: (context, index) => SizedBox(
-                      height: 14,
-                    ),
-                itemCount: 1),
-            SizedBox(
-              height: 14,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) => SalesManCustomerDetailCard(),
+              separatorBuilder: (context, index) => const SizedBox(
+                height: 14,
+              ),
+              itemCount: 1,
             ),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
                   child: SelectDateTimeContainer(
-                      text: 'Select Date',
-                      icon: Icon(
-                        Icons.calendar_month_outlined,
-                        size: 18,
-                      )),
+                    text: 'Select Date',
+                    icon: const Icon(
+                      Icons.calendar_month_outlined,
+                      size: 18,
+                    ),
+                  ),
                 ),
-                SizedBox(
-                  width: 6,
-                ),
+                const SizedBox(width: 6),
                 Expanded(
                   child: SelectDateTimeContainer(
-                      text: 'Delivery Time',
-                      icon: Icon(
-                        Icons.keyboard_arrow_down,
-                        size: 20,
-                      )),
-                )
+                    text: 'Delivery Time',
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                    ),
+                  ),
+                ),
               ],
             ),
-            SizedBox(
-              height: 15,
-            ),
+            const SizedBox(height: 15),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
               decoration: BoxDecoration(
@@ -117,23 +98,20 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Icon(
-                              CupertinoIcons.tag,
-                              size: 24,
-                              color: black0000,
-                            ),
-                            sizedBoxWT20,
-                            Text_Widget(
-                              text: 'Sales',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            ),
-                          ],
-                        ),
+                      Row(
+                        children: [
+                          const Icon(
+                            CupertinoIcons.tag,
+                            size: 24,
+                            color: black0000,
+                          ),
+                          sizedBoxWT20,
+                          Text_Widget(
+                            text: 'Sales',
+                            fontSize: font16,
+                            fontweight: wt600,
+                          ),
+                        ],
                       ),
                       SizedBox(
                         width: 107,
@@ -141,7 +119,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InkWell(
-                              onTap: decrementSale,
+                              onTap: phoneOrderProvider.decrementSale,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -153,12 +131,12 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                               ),
                             ),
                             Text_Widget(
-                              text: '$saleCount',
+                              text: '${phoneOrderProvider.saleCount}',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
                             InkWell(
-                              onTap: incrementSale,
+                              onTap: phoneOrderProvider.incrementSale,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -177,9 +155,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 6,
-            ),
+            const SizedBox(height: 6),
             TextFormField_Widget(
               title: "Remarks",
               validator: (value) {
@@ -189,13 +165,16 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 return null;
               },
             ),
-            Spacer(),
+            const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
-                    child: SecondaryButton_Widget(
-                        text: 'Cancel', onPressed: () {})),
+                  child: SecondaryButton_Widget(
+                    text: 'Cancel',
+                    onPressed: () {},
+                  ),
+                ),
                 sizedBoxWT10,
                 Expanded(
                   child: PrimaryButton_Widget(
@@ -216,48 +195,43 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible:
-          false, // Prevents closing the dialog by tapping outside
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
-          content: Container(
-            width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  "assets/images/Comfirm_Successfull.gif",
-                  scale: 7,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/Comfirm_Successfull.gif",
+                scale: 7,
+              ),
+              const Text(
+                'Confirmation',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
                 ),
-                Text(
-                  'Confirmation',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 10),
-                Text_Widget(
-                  text: 'Please Confirm Your Phone Order',
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 7),
-                PrimaryButton_Widget(
-                  text: "Confirm",
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 10),
+              Text_Widget(
+                text: 'Please Confirm Your Phone Order',
+                fontSize: 11,
+                fontweight: FontWeight.w400,
+                color: grey5454,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 7),
+              PrimaryButton_Widget(
+                text: "Confirm",
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ],
           ),
         );
       },
