@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'Modules/SalesManager/views/drivers/drivers_main_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -41,7 +42,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: NavBarScreen(),
+        home: DriversMainScreen(),
       ),
     );
   }
