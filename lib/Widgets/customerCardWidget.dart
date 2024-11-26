@@ -53,7 +53,6 @@ class CustomerCardWidget extends StatelessWidget {
             ),
             Expanded(
               child: Container(
-                height: 57,
                 // width: width / 1.44,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(42),
@@ -70,15 +69,15 @@ class CustomerCardWidget extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text_Widget(
-                              text: 'Muhammed Muflih P', fontSize: font10),
+                              text: 'Muhammed Muflih P', fontSize: font12),
                           Text_Widget(
                             text: '055 7483347 ',
-                            fontSize: font10,
+                            fontSize: font12,
                             color: grey5A5A,
                           ),
                           Text_Widget(
                             text: 'J14602',
-                            fontSize: font10,
+                            fontSize: font12,
                             color: grey5A5A,
                           ),
                         ],
@@ -92,16 +91,17 @@ class CustomerCardWidget extends StatelessWidget {
                           children: [
                             Image.asset(
                               'assets/mapButton.png',
+                              scale: 2.5,
                             ),
                             sizedBoxWT5,
                             Image.asset(
                               'assets/whatsAppButton.png',
-                              scale: 2,
+                              scale: 2.5,
                             ),
                             sizedBoxWT5,
                             Image.asset(
                               'assets/callButton.png',
-                              scale: 2,
+                              scale: 2.5,
                             ),
                           ],
                         ),
