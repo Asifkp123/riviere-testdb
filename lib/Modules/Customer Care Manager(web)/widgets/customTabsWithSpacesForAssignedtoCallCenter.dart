@@ -1,16 +1,9 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/location_shifted_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/newCustomers.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/split_account_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/tickets_raised_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../views/Customers_on_vacation.dart';
 import '../views/Pending tasks/AssignedToCallCenter/existingCustomers_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/locationShifted_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/newCustomers_For_AssignedTabs.dart';
@@ -19,7 +12,7 @@ import '../views/Pending tasks/AssignedToCallCenter/others_For_AssignedTabs.dart
 import '../views/Pending tasks/AssignedToCallCenter/phoneOrders_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/splitAccount_For_AssignedTabs.dart';
 import '../views/Pending tasks/AssignedToCallCenter/ticketsRaised_For_AssignedTabs.dart';
-import '../views/PhoneOrdersforCustomerCareManager.dart';
+
 
 class CustomTabsForAssignedToCallCenter extends StatelessWidget {
 
@@ -268,26 +261,6 @@ final List<TabInfo> _tabs = [
     icon: "assets/images/on vacationicon.png",
     index: 3,
   ),
-  // const TabInfo(
-  //   label: "Existing Customers",
-  //   icon: "assets/images/person.png",
-  //   index: 4,
-  // ),
-  // const TabInfo(
-  //   label: "Split Account",
-  //   icon: "assets/images/spliticon.png",
-  //   index: 5,
-  // ),
-  // const TabInfo(
-  //   label: "Other",
-  //   icon: "assets/images/otherr.png",
-  //   index: 6,
-  // ),
-  // const TabInfo(
-  //   label: "New Customer",
-  //   icon: "assets/images/group_add.png",
-  //   index: 7,
-  // ),
 ];
 final List<TabInfo> _tabs1 = [
 
