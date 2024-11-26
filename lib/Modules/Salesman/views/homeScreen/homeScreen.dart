@@ -1,41 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
+import 'package:provider/provider.dart';
+// Import your provider
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/categorySection.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeDeliveryCardList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/modeSection.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/PhoneOrdersHeaderSection_Widgets.dart';
-
-import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
-
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
-
 import 'package:riviere/Widgets/searchBar_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
-}
-
-class _HomeScreenState extends State<HomeScreen> {
-  String selectedCategory = "Pending";
-  String selectedMode = "Expand";
-
-  @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final provider = Provider.of<Salesmanhomescreencontroller>(context);
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -43,31 +26,32 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           children: [
             Container(
-                padding: const EdgeInsets.symmetric(vertical: 15),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(20)),
-                child: const HorizontalCalendar()),
+              padding: const EdgeInsets.symmetric(vertical: 15),
+              decoration: BoxDecoration(
+                  color: whiteFFFF, borderRadius: BorderRadius.circular(20)),
+              child: const HorizontalCalendar(),
+            ),
             sizedBoxHT10,
-            Modesection(onModeSelected: onModeSelected),
+            Modesection(onModeSelected: provider.selectMode),
             sizedBoxHT10,
-            CustomTabBar(onCategorySelected: onCategorySelected),
+            CustomTabBar(onCategorySelected: provider.selectCategory),
             sizedBoxHT10,
             const SearchBar_Widget(),
             const PhoneordersheadersectionWidgets(),
             sizedBoxHT10,
-            getContentForSelectedCategory(selectedCategory),
+            getContentForSelectedCategory(provider),
           ],
         ),
       ),
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
-    if (selectedMode == "Compact") {
+  Widget getContentForSelectedCategory(Salesmanhomescreencontroller provider) {
+    if (provider.selectedMode == "Compact") {
       return const CompactModeDeliveryCardList();
     }
 
-    switch (category) {
+    switch (provider.selectedCategory) {
       case "Pending":
         return const ExpandedModePendingDeliveryList();
       case "Completed":
@@ -77,17 +61,5 @@ class _HomeScreenState extends State<HomeScreen> {
       default:
         return const Center(child: Text("No Orders Available"));
     }
-  }
-
-  void onCategorySelected(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-  }
-
-  void onModeSelected(String mode) {
-    setState(() {
-      selectedMode = mode;
-    });
   }
 }

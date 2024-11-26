@@ -2,11 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Information_TransparentContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers_TransparentContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/ticketOverview.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/buttonContainer.dart';
 
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customTabBar.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/information_Transperent_Container_CCManager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/offers_Transperent_Container_CCManager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/water_Transperent_Container_CCManager.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -134,20 +140,98 @@ class _HomePageState extends State<HomePage>
               Row(
                 children: [
                   Expanded(
-                    child: Buttoncontainer1(
-                        image: "assets/icons/offer.png", buttonName: "Offers"),
+                    child: InkWell(
+                      onTap: () {
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.7),
+                          transitionDuration: Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Offers_TransparentContainerCCManager(),
+                            );
+                          },
+                          transitionBuilder: (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position:
+                                  Tween(begin: Offset(0, 1), end: Offset(0, 0))
+                                      .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                      child: Buttoncontainer1(
+                          image: "assets/icons/offer.png",
+                          buttonName: "Offers"),
+                    ),
                   ),
                   SizedBox(width: 35),
                   Expanded(
-                    child: Buttoncontainer1(
-                        image: "assets/icons/info.png",
-                        buttonName: "informations"),
+                    child: InkWell(
+                      onTap: () {
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.7),
+                          transitionDuration: Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return Align(
+                              alignment: Alignment.bottomCenter,
+                              child:
+                                  Information_TransparentContainerCCManager(),
+                            );
+                          },
+                          transitionBuilder: (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position:
+                                  Tween(begin: Offset(0, 1), end: Offset(0, 0))
+                                      .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                      child: Buttoncontainer1(
+                          image: "assets/icons/info.png",
+                          buttonName: "informations"),
+                    ),
                   ),
                   SizedBox(width: 35),
                   Expanded(
-                    child: Buttoncontainer1(
-                        image: "assets/icons/water.png",
-                        buttonName: "Water Combinations"),
+                    child: InkWell(
+                      onTap: () {
+                        showGeneralDialog(
+                          barrierLabel: "Label",
+                          barrierDismissible: true,
+                          barrierColor: Colors.black.withOpacity(0.7),
+                          transitionDuration: Duration(milliseconds: 700),
+                          context: context,
+                          pageBuilder: (context, anim1, anim2) {
+                            return Align(
+                              alignment: Alignment.bottomCenter,
+                              child:
+                                  waterCombinations_TransparentContainerCCManager(),
+                            );
+                          },
+                          transitionBuilder: (context, anim1, anim2, child) {
+                            return SlideTransition(
+                              position:
+                                  Tween(begin: Offset(0, 1), end: Offset(0, 0))
+                                      .animate(anim1),
+                              child: child,
+                            );
+                          },
+                        );
+                      },
+                      child: Buttoncontainer1(
+                          image: "assets/icons/water.png",
+                          buttonName: "Water Combinations"),
+                    ),
                   ),
                 ],
               )
