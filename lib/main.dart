@@ -24,6 +24,7 @@ import 'Modules/Driver/views/inventory/inventoryScreen_ForDriver.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'Modules/SalesManager/views/drivers/drivers_main_screen.dart';
 import 'Modules/Driver/TransferPreviewScreen.dart';
 import 'Modules/Driver/stockTransferScreen.dart';
 import 'Modules/Sales Executive/Inventory_Screen.dart';
@@ -105,6 +106,59 @@ class MyApp extends StatelessWidget {
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,
         home: CustomersHomeScreen(),
+        home: DriversMainScreen(),
+      ),
+    );
+  }
+}
+
+class SwitchDemo extends StatefulWidget {
+  @override
+  _SwitchDemoState createState() => _SwitchDemoState();
+}
+
+class _SwitchDemoState extends State<SwitchDemo> {
+  // State of the toggle
+  bool isSwitched = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          isSwitched = !isSwitched;
+        });
+      },
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 300),
+        width: 60,
+        height: 30,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(15),
+          color: isSwitched ? blue3F9D : Colors.grey,
+        ),
+        child: AnimatedAlign(
+          duration: Duration(milliseconds: 300),
+          alignment: isSwitched ? Alignment.centerRight : Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.all(4.0),
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black26,
+                    blurRadius: 4,
+                    offset: Offset(2, 2),
+                  )
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
