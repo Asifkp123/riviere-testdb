@@ -374,16 +374,11 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: Center(
-                      child: Row(
-                    children: [
-                      SwitchDemo(),
-                      Text_Widget(
-                        text: "View More",
-                        fontSize: font14,
-                        fontweight: wt600,
-                        color: blue3F9D,
-                      ),
-                    ],
+                      child: Text_Widget(
+                    text: "View More",
+                    fontSize: font14,
+                    fontweight: wt600,
+                    color: blue3F9D,
                   )),
                 ),
               ),
