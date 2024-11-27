@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Providers/MainProvider.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Driver/Dialogs/showAddOtherProductsDialog.dart';
+import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
+import '../../../Providers/MainProvider.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 
 class SubserviceAgreementExtra extends StatefulWidget {
   SubserviceAgreementExtra ({super.key});

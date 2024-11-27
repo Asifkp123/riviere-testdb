@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/settledScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
@@ -15,9 +17,37 @@ import 'creditorsScreen.dart';
 
 class salesReport_creditReportScreen extends StatelessWidget {
   const salesReport_creditReportScreen({super.key});
+  Future<void> _selectDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedfromDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedfromDate) {
+      dateProvider.fromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> _selectToDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDate) {
+      dateProvider.toDate(picked); // Update the date via provider
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
@@ -30,34 +60,59 @@ class salesReport_creditReportScreen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              Container(
-                padding: const EdgeInsets.only(
-                  left: 4,
-                ),
-                height: height / 17.5,
-                width: width / 2.3,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: LeftCalendarTextfield_Widget(
-                  label: 'From Date',
-                  iconColor: black0000,
+              Expanded(
+                child: InkWell(
+                  onTap: () => _selectDate(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(
+                          Icons.calendar_month,
+                          color: grey5454,
+                        ),
+                        const SizedBox(width: 8),
+                        homeProvider.selectedfromDate != null
+                            ? Text(DateFormat('dd/MM/yyyy')
+                                .format(homeProvider.selectedfromDate!))
+                            : Text("From Date"),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.only(
-                  left: 4,
-                ),
-                height: height / 17.5,
-                width: width / 2.3,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: LeftCalendarTextfield_Widget(
-                  label: 'To Date',
-                  iconColor: black0000,
+              sizedBoxWT10,
+              Expanded(
+                child: InkWell(
+                  onTap: () => _selectToDate(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(
+                          Icons.calendar_month,
+                          color: grey5454,
+                        ),
+                        const SizedBox(width: 8),
+                        homeProvider.selectedToDate != null
+                            ? Text(DateFormat('dd/MM/yyyy')
+                                .format(homeProvider.selectedToDate!))
+                            : Text("To Date"),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],

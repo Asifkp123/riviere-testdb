@@ -16,11 +16,17 @@ class CalendarTextfield_Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8.0),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8.0),
+      child: InkWell(
+        onTap: () {
+          onTapFunction(context);
+        },
         child: TextField(
-          keyboardType: const TextInputType.numberWithOptions(),
+          onTap: () {
+            onTapFunction(context);
+          },
+          readOnly: true,
           style: GoogleFonts.poppins(
             textStyle: TextStyle(
               fontSize: font14,
@@ -30,6 +36,7 @@ class CalendarTextfield_Widget extends StatelessWidget {
           controller: datePickerController,
           //readOnly: true,
           decoration: InputDecoration(
+            contentPadding: EdgeInsets.only(bottom: 8),
             hintText: label,
             // label: Text(
             //   label!,
@@ -44,14 +51,9 @@ class CalendarTextfield_Widget extends StatelessWidget {
             enabledBorder: InputBorder.none,
             errorBorder: InputBorder.none,
             disabledBorder: InputBorder.none,
-            suffixIcon: IconButton(
-              icon: Icon(
-                Icons.calendar_month_outlined,
-                color: iconColor ?? blue3F9D,
-              ),
-              onPressed: () {
-                onTapFunction(context);
-              },
+            suffixIcon: Icon(
+              Icons.calendar_month_outlined,
+              color: iconColor ?? blue3F9D,
             ),
           ),
         ),

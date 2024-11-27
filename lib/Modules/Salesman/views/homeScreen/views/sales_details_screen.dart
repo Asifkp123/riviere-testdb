@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -16,13 +17,14 @@ import '../../../../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
-import '../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
   const SalesDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final salesDetailsProvider =
+        Provider.of<Salesmanhomescreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -32,10 +34,7 @@ class SalesDetailsScreen extends StatelessWidget {
         fontSize: font16,
         fontWeight: wt600,
         onBackPressed: () {
-          Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => EnquiryButtonTabScreen()));
+          Navigator.pop(context);
         },
       ),
       body: SingleChildScrollView(
@@ -201,50 +200,53 @@ class SalesDetailsScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        SizedBox(
-                          width: width / 3.7,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              const Icon(
-                                CupertinoIcons.tag,
-                                size: 24,
-                                color: black0000,
-                              ),
-                              Text_Widget(
-                                text: 'Facility',
-                                fontSize: font16,
-                                fontweight: wt600,
-                              ),
-                            ],
-                          ),
+                        Row(
+                          children: [
+                            const Icon(
+                              CupertinoIcons.tag,
+                              size: 24,
+                              color: black0000,
+                            ),
+                            sizedBoxWT20,
+                            Text_Widget(
+                              text: 'Facility',
+                              fontSize: font16,
+                              fontweight: wt600,
+                            ),
+                          ],
                         ),
                         SizedBox(
-                          width: width / 3.4,
+                          width: 107,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.minus,
-                                  color: blue3F9D,
-                                  size: 18,
+                              InkWell(
+                                onTap: salesDetailsProvider.decrementfacility,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.minus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
                                 ),
                               ),
                               Text_Widget(
-                                text: '1',
+                                text: '${salesDetailsProvider.facilityCount}',
                                 fontSize: font22,
                                 fontweight: wt500,
                               ),
-                              CircleAvatar(
-                                radius: 15,
-                                backgroundColor: blueF3FF,
-                                child: Icon(
-                                  CupertinoIcons.plus,
-                                  color: blue3F9D,
-                                  size: 18,
+                              InkWell(
+                                onTap: salesDetailsProvider.incrementfacility,
+                                child: const CircleAvatar(
+                                  radius: 15,
+                                  backgroundColor: blueF3FF,
+                                  child: Icon(
+                                    CupertinoIcons.plus,
+                                    color: blue3F9D,
+                                    size: 18,
+                                  ),
                                 ),
                               ),
                             ],
@@ -627,11 +629,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       child: PrimaryButton_Widget(
                           text: 'Confirm',
                           onPressed: () {
-                            Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => NavBarScreen(),
-                                ));
+                            Navigator.pop(context);
                           }),
                     ),
                   ],

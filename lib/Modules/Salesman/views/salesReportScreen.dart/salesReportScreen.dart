@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_creditReportScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_dashboardScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReports_salesReportScreen.dart';
@@ -8,81 +9,89 @@ import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class SalesReportScreen extends StatelessWidget {
   const SalesReportScreen({super.key});
   @override
   Widget build(BuildContext context) {
-
-    var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 10),
-              child: Consumer<MainProvider>(
-                  builder: (context,value,child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        ContainerButton_Widget(label:  'Dashboard',
-                            fontweight: wt400,
-                            fontSize: font14,
-                            borderRadius:8,
-                            height:40 ,
-                            width: width/3.45,
-                            backgroundColor: value.currentItem=='Dashboard'?blue3F9D:whiteFFFF,
-                            labelColor:  value.currentItem=='Dashboard'?whiteFFFF:grey5454  ,
-                            onPressed: (){
-                              value.updateString('Dashboard');
-                            }),
-
-                        ContainerButton_Widget(label:  'Sales Reports',
-                            fontweight: wt400,
-                            fontSize: font14,
-                            borderRadius:8,
-                            height:40 ,
-                            width: width/3.45,
-                            backgroundColor: value.currentItem=='Sales Reports'?blue3F9D:whiteFFFF,
-                            labelColor:  value.currentItem=='Sales Reports'?whiteFFFF:grey5454  ,
-                            onPressed: (){
-                              value.updateString('Sales Reports');
-                            }),
-                        ContainerButton_Widget(label:  'Credit Report',
-                            fontweight: wt400,
-                            fontSize: font14,
-                            borderRadius:8,
-                            height:40 ,
-                            width: width/3.45,
-                            backgroundColor: value.currentItem=='Credit Report'?blue3F9D:whiteFFFF,
-                            labelColor:  value.currentItem=='Credit Report'?whiteFFFF:grey5454  ,
-                            onPressed: (){
-                              value.updateString('Credit Report');
-                            }),
-
-                      ],
-                    );
-                  }
-              ),
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+              child: Consumer<SaleReportScreenController>(
+                  builder: (context, provider, child) {
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    ContainerButton_Widget(
+                      label: 'Dashboard',
+                      fontweight: wt400,
+                      fontSize: font14,
+                      borderRadius: 8,
+                      height: 40,
+                      width: width / 3.45,
+                      backgroundColor: provider.selectedCategory == 'Dashboard'
+                          ? blue3F9D
+                          : whiteFFFF,
+                      labelColor: provider.selectedCategory == 'Dashboard'
+                          ? whiteFFFF
+                          : grey5454,
+                      onPressed: () => provider.selectCategory('Dashboard'),
+                    ),
+                    ContainerButton_Widget(
+                      label: 'Sales Reports',
+                      fontweight: wt400,
+                      fontSize: font14,
+                      borderRadius: 8,
+                      height: 40,
+                      width: width / 3.45,
+                      backgroundColor:
+                          provider.selectedCategory == 'Sales Reports'
+                              ? blue3F9D
+                              : whiteFFFF,
+                      labelColor: provider.selectedCategory == 'Sales Reports'
+                          ? whiteFFFF
+                          : grey5454,
+                      onPressed: () => provider.selectCategory('Sales Reports'),
+                    ),
+                    ContainerButton_Widget(
+                      label: 'Credit Report',
+                      fontweight: wt400,
+                      fontSize: font14,
+                      borderRadius: 8,
+                      height: 40,
+                      width: width / 3.45,
+                      backgroundColor:
+                          provider.selectedCategory == 'Credit Report'
+                              ? blue3F9D
+                              : whiteFFFF,
+                      labelColor: provider.selectedCategory == 'Credit Report'
+                          ? whiteFFFF
+                          : grey5454,
+                      onPressed: () => provider.selectCategory('Credit Report'),
+                    ),
+                  ],
+                );
+              }),
             ),
-             Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return value.currentItem=='Dashboard'?
-                  salesReport_dashboardScreen():value.currentItem=='Sales Reports'?
-                  salesReports_salesReportScreen():
-                  salesReport_creditReportScreen();
-
-                }
-            ),
+            Consumer<SaleReportScreenController>(
+                builder: (context, provider, child) {
+              switch (provider.selectedCategory) {
+                case 'Dashboard':
+                  return salesReport_dashboardScreen();
+                case 'Sales Reports':
+                  return salesReports_salesReportScreen();
+                case 'Credit Report':
+                  return salesReport_creditReportScreen();
+                default:
+                  return const Center(child: Text('Invalid Selection'));
+              }
+            }),
           ],
         ),
       ),

@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Salesman/subservice_agreement_cancel.dart';
-import 'package:riviere/Modules/Salesman/subservice_agreement_extra.dart';
-import 'package:riviere/Modules/Salesman/subservice_agreement_lost.dart';
-import 'package:riviere/Modules/Salesman/subserviceagreement_return.dart';
+import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_cancel.dart';
+import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_extra.dart';
+import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_lost.dart';
+import 'package:riviere/Modules/Salesman/widgets/subserviceagreement_return.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/myColors.dart';
-import '../../Constants/fontSize.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'SubAgreementWidget/subservice_screen_tabbar.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../Constants/fontSize.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../views/serviceAgreementScreen/SubAgreementWidget/subservice_screen_tabbar.dart';
 
 class ServiceAgreementSubscreen extends StatefulWidget {
   const ServiceAgreementSubscreen({super.key});

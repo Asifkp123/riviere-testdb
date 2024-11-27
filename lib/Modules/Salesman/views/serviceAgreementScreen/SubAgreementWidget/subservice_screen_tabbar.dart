@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class SubserviceScreenTabbar extends StatefulWidget {
   final Function(String) onCategorySelected;

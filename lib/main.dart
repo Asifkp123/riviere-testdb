@@ -3,7 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Providers/MainProvider.dart';
@@ -32,6 +35,12 @@ class MyApp extends StatelessWidget {
           create: (context) => Salesmanhomescreencontroller(),
         ),
         ChangeNotifierProvider(
+          create: (context) => ServiceAgreementController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SaleReportScreenController(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => PaginationScreenController(),
         ),
         ChangeNotifierProvider(
@@ -40,7 +49,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: SalesManagerNavBarScreen(),
+        home: NavBarScreen(),
       ),
     );
   }
