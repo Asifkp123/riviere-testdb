@@ -21,7 +21,10 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
             color: blueF3FF, borderRadius: BorderRadius.circular(13)),
         child: Row(
           children: [
-            Image.asset("assets/icons/updateTimeIcon.png"),
+            Image.asset(
+              "assets/icons/updateTimeIcon (2).png",
+              scale: 4,
+            ),
             sizedBoxWT5,
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10),

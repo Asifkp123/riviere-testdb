@@ -2,14 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Providers/MainProvider.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
+import '../../../Providers/MainProvider.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class SubserviceagreementReturn extends StatefulWidget {
   const SubserviceagreementReturn({super.key});

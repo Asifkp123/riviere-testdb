@@ -5,7 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../Constants/myColors.dart';
+import '../../../Constants/myColors.dart';
 
 class PendingOrdesConfirmationScreen extends StatelessWidget {
   const PendingOrdesConfirmationScreen({super.key});

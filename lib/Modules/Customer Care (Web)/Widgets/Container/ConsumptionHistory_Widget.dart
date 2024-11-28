@@ -16,7 +16,7 @@ class ConsumptionHistory_Widget extends StatelessWidget {
       children: [
         Container(
           height: height / 2,
-          width: width / 2.5,
+          width: width / 2.35,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(20),

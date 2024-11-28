@@ -257,8 +257,8 @@ class Information_TransparentContainer extends StatelessWidget {
           ),
           sizedBoxHT27,
           Container(
-            height: height / 15,
-            width: width / 3.85,
+            height: height / 18,
+            width: width / 5.8,
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(25),

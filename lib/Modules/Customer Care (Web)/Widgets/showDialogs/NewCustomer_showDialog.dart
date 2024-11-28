@@ -3,11 +3,21 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ToggleButton.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class NewCustomer_showDialog extends StatelessWidget {
+class NewCustomer_showDialog extends StatefulWidget {
   const NewCustomer_showDialog({super.key});
 
+  @override
+  State<NewCustomer_showDialog> createState() => _NewCustomer_showDialogState();
+}
+
+class _NewCustomer_showDialogState extends State<NewCustomer_showDialog> {
+  int _paymentType = 1;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -32,10 +42,14 @@ class NewCustomer_showDialog extends StatelessWidget {
                   color: black1111,
                 ),
                 sizedBoxWT150,
-                Icon(
-                  Icons.cancel,
-                  color: whiteFFFF,
-                  size: 25,
+                CircleAvatar(
+                  backgroundColor: whiteFFFF,
+                  radius: 11,
+                  child: Icon(
+                    Icons.close,
+                    color: black1111,
+                    size: 11,
+                  ),
                 )
               ],
             ),
@@ -281,7 +295,26 @@ class NewCustomer_showDialog extends StatelessWidget {
                         color: black1111,
                       ),
                     ),
-                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Transform.scale(
+                          scale: 0.8,
+                          child: Radio(
+                            value: 1,
+                            groupValue: _paymentType,
+                            onChanged: (val) => setState(() {
+                              _paymentType = val! as int;
+                            }),
+                            activeColor: blue8ED0,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: "Same As a Whatsapp Number",
+                          fontSize: font8,
+                          color: black1111,
+                        )
+                      ],
+                    ),
                     Row(
                       children: [
                         Text_Widget(
@@ -681,15 +714,7 @@ class NewCustomer_showDialog extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.do_not_disturb_off_outlined,
-                                color: blue3F9D,
-                                size: 15,
-                              ),
-                            ],
-                          ),
+                          ToggleButton(),
                         ],
                       ),
                     ),
@@ -886,32 +911,7 @@ class NewCustomer_showDialog extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                Container(
-                  height: height / 28,
-                  width: width / 1.92,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: "Add other product",
-                        fontSize: font11,
-                        fontweight: wt400,
-                        color: blue3F9D,
-                      ),
-                      sizedBoxWT5,
-                      Icon(
-                        Icons.add,
-                        color: blue3F9D,
-                        size: 14,
-                      ),
-                      sizedBoxWT10,
-                    ],
-                  ),
-                ),
+                AddOtherProduct_DropDown(),
                 sizedBoxHT10,
                 Row(
                   children: [
@@ -930,16 +930,7 @@ class NewCustomer_showDialog extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  children: [
-                    Text_Widget(
-                      text: "Payment Type",
-                      fontSize: font10,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ],
-                ),
+                PaymentType_Widget(),
                 //radiobutton
                 Row(
                   children: [
@@ -952,7 +943,7 @@ class NewCustomer_showDialog extends StatelessWidget {
                   ],
                 ),
                 //checklbox
-
+                AssignToCheckbox(),
                 sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

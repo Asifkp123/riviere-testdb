@@ -16,7 +16,7 @@ class CreditHistory_Widget extends StatelessWidget {
       children: [
         Container(
           // height: height / 1.5,
-          width: width / 2.5,
+          width: width / 2.35,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(20),
@@ -152,7 +152,7 @@ class CreditHistory_Widget extends StatelessWidget {
                         fontweight: wt600,
                       ),
                       Text_Widget(
-                        text: "008-06-2024  04:37 PM",
+                        text: "08-06-2024  04:37 PM",
                         fontSize: font10,
                         color: grey5454,
                         fontweight: wt400,
@@ -187,7 +187,7 @@ class CreditHistory_Widget extends StatelessWidget {
                         fontweight: wt600,
                       ),
                       Text_Widget(
-                        text: "008-06-2024  04:37 PM",
+                        text: "08-06-2024  04:37 PM",
                         fontSize: font10,
                         color: grey5454,
                         fontweight: wt400,

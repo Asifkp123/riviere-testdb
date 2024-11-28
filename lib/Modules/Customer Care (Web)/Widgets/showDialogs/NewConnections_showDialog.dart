@@ -3,6 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class NewConnections_showDialog extends StatelessWidget {
@@ -930,16 +932,7 @@ class NewConnections_showDialog extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  children: [
-                    Text_Widget(
-                      text: "Payment Type",
-                      fontSize: font10,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ],
-                ),
+                PaymentType_Widget(),
                 //radiobutton
                 Row(
                   children: [
@@ -952,7 +945,7 @@ class NewConnections_showDialog extends StatelessWidget {
                   ],
                 ),
                 //checklbox
-
+                AssignToCheckbox(),
                 sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -3,10 +3,25 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ToggleButton.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class ExistingCustomer_showDialog extends StatelessWidget {
+class ExistingCustomer_showDialog extends StatefulWidget {
   const ExistingCustomer_showDialog({super.key});
+
+  @override
+  State<ExistingCustomer_showDialog> createState() =>
+      _ExistingCustomer_showDialogState();
+}
+
+class _ExistingCustomer_showDialogState
+    extends State<ExistingCustomer_showDialog> {
+  //for radio button
+  int _paymentType = 1;
+  //for toggle button
 
   @override
   Widget build(BuildContext context) {
@@ -26,16 +41,20 @@ class ExistingCustomer_showDialog extends StatelessWidget {
               children: [
                 sizedBoxWT220,
                 Text_Widget(
-                  text: "New Connection",
+                  text: "Existing Customer",
                   fontSize: font12,
                   fontweight: wt600,
                   color: black1111,
                 ),
                 sizedBoxWT150,
-                Icon(
-                  Icons.cancel,
-                  color: whiteFFFF,
-                  size: 25,
+                CircleAvatar(
+                  backgroundColor: whiteFFFF,
+                  radius: 11,
+                  child: Icon(
+                    Icons.close,
+                    color: black1111,
+                    size: 11,
+                  ),
                 )
               ],
             ),
@@ -48,9 +67,10 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: greyFAFA,
-                      blurRadius: 15.0,
-                      offset: Offset(0, 2),
+                      color: Colors.grey.withOpacity(0.5),
+                      spreadRadius: -4,
+                      blurRadius: 13,
+                      offset: Offset(0, 5),
                     ),
                   ]),
               child: Padding(
@@ -74,7 +94,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT5,
+            sizedBoxHT8,
             Column(
               children: [
                 Row(
@@ -281,7 +301,26 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                         color: black1111,
                       ),
                     ),
-                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Transform.scale(
+                          scale: 0.8,
+                          child: Radio(
+                            value: 1,
+                            groupValue: _paymentType,
+                            onChanged: (val) => setState(() {
+                              _paymentType = val! as int;
+                            }),
+                            activeColor: blue8ED0,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: "Same As a Whatsapp Number",
+                          fontSize: font8,
+                          color: black1111,
+                        )
+                      ],
+                    ),
                     Row(
                       children: [
                         Text_Widget(
@@ -309,6 +348,8 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT10,
+
+                    ///radio
                     Row(
                       children: [
                         Text_Widget(
@@ -399,6 +440,33 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
+                          text: "Main Road",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      height: height / 22,
+                      width: width / 4,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text_Widget(
+                        text: "road Name",
+                        fontSize: font10,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Text_Widget(
                           text: "Landmark",
                           fontSize: font10,
                           fontweight: wt400,
@@ -458,12 +526,19 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                     Row(
                       children: [
                         Text_Widget(
+                          text: "Route",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxWT30,
+                        Text_Widget(
                           text: "Building Number",
                           fontSize: font10,
                           fontweight: wt400,
                           color: grey9B9B,
                         ),
-                        sizedBoxWT20,
+                        sizedBoxWT10,
                         Text_Widget(
                           text: "Floor",
                           fontSize: font10,
@@ -485,7 +560,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                           padding: EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 24,
-                          width: width / 13,
+                          width: width / 18,
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(12),
@@ -502,7 +577,24 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                           padding: EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 24,
-                          width: width / 13,
+                          width: width / 18,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "101 A",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 24,
+                          width: width / 18,
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(12),
@@ -519,7 +611,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                           padding: EdgeInsets.symmetric(
                               horizontal: 10, vertical: 10),
                           height: height / 24,
-                          width: width / 13,
+                          width: width / 18,
                           decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(12),
@@ -533,70 +625,8 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                         )
                       ],
                     ),
-                    sizedBoxHT10,
-                    Row(
-                      children: [
-                        Text_Widget(
-                          text: "Current Supplier",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey9B9B,
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      height: height / 22,
-                      width: width / 4,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: "Rainbow Water LLC",
-                            fontSize: font10,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_down_outlined,
-                            size: 15,
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT10,
-                    Row(
-                      children: [
-                        Text_Widget(
-                          text: "Current Weekly Consumption",
-                          fontSize: font10,
-                          fontweight: wt400,
-                          color: grey9B9B,
-                        ),
-                      ],
-                    ),
-                    Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                      height: height / 22,
-                      width: width / 4,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text_Widget(
-                        text: "4",
-                        fontSize: font10,
-                        fontweight: wt400,
-                        color: black1111,
-                      ),
-                    ),
-                    sizedBoxHT10,
+                    sizedBoxHT29,
+                    sizedBoxHT3,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -607,6 +637,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                           color: grey9B9B,
                         ),
                         sizedBoxWT50,
+                        sizedBoxWT20,
                         Text_Widget(
                           text: "Bottle Prize",
                           fontSize: font10,
@@ -652,7 +683,192 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                         ),
                       ],
                     ),
-                    sizedBoxHT25,
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: "Five Gallon",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxWT15,
+                        Text_Widget(
+                          text: "Mini Dispenser",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxWT15,
+                        Text_Widget(
+                          text: "Cool Dispenser",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        )
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: "Product Status",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxWT25,
+                        Text_Widget(
+                          text: "Product Status",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxWT25,
+                        Text_Widget(
+                          text: "Product Status",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          height: height / 22,
+                          width: width / 13,
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text_Widget(
+                            text: "4",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                        )
+                      ],
+                    ),
+                    sizedBoxHT15,
+                    Row(
+                      children: [
+                        Text_Widget(
+                          text: "Number of dispenser",
+                          fontSize: font10,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                      ],
+                    ),
+                    Container(
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      height: height / 22,
+                      width: width / 4,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text_Widget(
+                        text: "District Name",
+                        fontSize: font10,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                    ),
+                    sizedBoxHT20,
                     Container(
                       padding:
                           EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -681,15 +897,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.do_not_disturb_off_outlined,
-                                color: blue3F9D,
-                                size: 15,
-                              ),
-                            ],
-                          ),
+                          ToggleButton(),
                         ],
                       ),
                     ),
@@ -734,7 +942,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                     ),
                   ),
                 ),
-                sizedBoxHT10,
+                sizedBoxHT20,
                 Container(
                   height: height / 23,
                   width: width / 1.92,
@@ -746,7 +954,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                     child: Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
                           text: "Order",
@@ -886,32 +1094,10 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                   ),
                 ),
                 sizedBoxHT10,
-                Container(
-                  height: height / 28,
-                  width: width / 1.92,
-                  decoration: BoxDecoration(
-                    color: blueF3FF,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: "Add other product",
-                        fontSize: font11,
-                        fontweight: wt400,
-                        color: blue3F9D,
-                      ),
-                      sizedBoxWT5,
-                      Icon(
-                        Icons.add,
-                        color: blue3F9D,
-                        size: 14,
-                      ),
-                      sizedBoxWT10,
-                    ],
-                  ),
-                ),
+
+                AddOtherProduct_DropDown(),
+
+                //add other product
                 sizedBoxHT10,
                 Row(
                   children: [
@@ -930,16 +1116,8 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  children: [
-                    Text_Widget(
-                      text: "Payment Type",
-                      fontSize: font10,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ],
-                ),
+
+                PaymentType_Widget(),
                 //radiobutton
                 Row(
                   children: [
@@ -952,7 +1130,7 @@ class ExistingCustomer_showDialog extends StatelessWidget {
                   ],
                 ),
                 //checklbox
-
+                AssignToCheckbox(),
                 sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,

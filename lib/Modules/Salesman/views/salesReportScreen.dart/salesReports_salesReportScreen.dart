@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/views/product_wise_sale_screen.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -17,9 +19,23 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class salesReports_salesReportScreen extends StatelessWidget {
   const salesReports_salesReportScreen({super.key});
+  Future<void> _selectDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedSalesReportFromDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedSalesReportFromDate) {
+      dateProvider.salesReportFromDate(picked); // Update the date via provider
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -50,18 +66,29 @@ class salesReports_salesReportScreen extends StatelessWidget {
         ),
         sizedBoxHT16,
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          child: Container(
-            padding: const EdgeInsets.only(
-              left: 12,
-            ),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: whiteFFFF,
-            ),
-            child: CalendarTextfield_Widget(
-              label: 'From Date',
-              iconColor: black0000,
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: InkWell(
+            onTap: () => _selectDate(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  homeProvider.selectedSalesReportFromDate != null
+                      ? Text(DateFormat('dd/MM/yyyy')
+                          .format(homeProvider.selectedSalesReportFromDate!))
+                      : Text("From Date"),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.calendar_month,
+                    color: grey5454,
+                  ),
+                ],
+              ),
             ),
           ),
         ),

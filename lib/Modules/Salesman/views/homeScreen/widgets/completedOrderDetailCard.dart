@@ -7,7 +7,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/roomClipper.dart';
 
 class CompletedOrderDetailCard extends StatelessWidget {
   const CompletedOrderDetailCard({super.key, required this.DeliveredTime});
@@ -19,7 +18,6 @@ class CompletedOrderDetailCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height / 3.6,
       width: width / 1.08,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -27,6 +25,7 @@ class CompletedOrderDetailCard extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(

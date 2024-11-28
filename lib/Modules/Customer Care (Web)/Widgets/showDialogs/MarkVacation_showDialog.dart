@@ -3,6 +3,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class MarkVacation_showDialog extends StatelessWidget {
@@ -128,7 +129,7 @@ class MarkVacation_showDialog extends StatelessWidget {
             ],
           ),
           //checkbutton
-
+          AssignToCheckbox(),
           sizedBoxHT15,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,

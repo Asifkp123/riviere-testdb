@@ -3,6 +3,9 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrder_showDialogue extends StatefulWidget {
@@ -162,32 +165,7 @@ class _PhoneOrder_showDialogueState extends State<PhoneOrder_showDialogue> {
             ),
           ),
           sizedBoxHT10,
-          Container(
-            height: height / 28,
-            width: width / 2.8,
-            decoration: BoxDecoration(
-              color: blueF3FF,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text_Widget(
-                  text: "Add other product",
-                  fontSize: font11,
-                  fontweight: wt400,
-                  color: blue3F9D,
-                ),
-                sizedBoxWT5,
-                Icon(
-                  Icons.add,
-                  color: blue3F9D,
-                  size: 14,
-                ),
-                sizedBoxWT10,
-              ],
-            ),
-          ),
+          AddOtherProduct_DropDown(),
           sizedBoxHT10,
           Container(
             height: height / 14,
@@ -224,37 +202,8 @@ class _PhoneOrder_showDialogueState extends State<PhoneOrder_showDialogue> {
             ],
           ),
           sizedBoxHT10,
-          Row(
-            children: [
-              Text_Widget(
-                text: "Payment Type",
-                fontSize: font10,
-                fontweight: wt500,
-                color: black1111,
-              ),
-            ],
-          ),
-          //radiobutton
-          sizedBoxHT10,
-          // Row(
-          //   children: [
-          //     Text(
-          //       'Salesman',
-          //       style: TextStyle(fontSize: 17.0),
-          //     ),
-          //     SizedBox(width: 10), // Adds space between Text and Checkbox
-          //     Checkbox(
-          //       checkColor:
-          //           Colors.white, // You can replace whiteFFFF with Colors.white
-          //       activeColor:
-          //           Color(0xFF3F9DFF), // Replacing blue3F9D with Color code
-          //       value: isChecked,
-          //       onChanged: toggleCheckbox,
-          //     ),
-          //   ],
-          // ),
+          PaymentType_Widget(),
 
-          sizedBoxHT10,
           Row(
             children: [
               Container(
@@ -284,7 +233,7 @@ class _PhoneOrder_showDialogueState extends State<PhoneOrder_showDialogue> {
               ),
             ],
           ),
-
+          AssignToCheckbox(),
           //checkbox
           sizedBoxHT15,
           Row(
