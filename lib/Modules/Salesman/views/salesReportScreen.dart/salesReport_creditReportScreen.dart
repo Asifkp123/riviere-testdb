@@ -40,7 +40,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: LeftCalendarTextfield_Widget(
+                child: LeftCalendarTextFieldWidget(
                   label: 'From Date',
                   iconColor: black0000,
                 ),
@@ -55,7 +55,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: LeftCalendarTextfield_Widget(
+                child: LeftCalendarTextFieldWidget(
                   label: 'To Date',
                   iconColor: black0000,
                 ),

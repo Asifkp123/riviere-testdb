@@ -59,11 +59,11 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedValue = '';
-  String get selectedValue => _selectedValue;
+  String _selectedRadioValue = '';
+  String get selectedValue => _selectedRadioValue;
 
   void setSelectedValue(String? value) {
-    _selectedValue = value ?? '';
+    _selectedRadioValue = value ?? '';
     notifyListeners();
   }
 
@@ -506,4 +506,65 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+  ///provider for customers in SalesManager
+
+  bool _isWhatsAppSame = false;
+
+  bool get isWhatsAppSame => _isWhatsAppSame;
+
+  void setWhatsAppSame(bool value) {
+    _isWhatsAppSame = value;
+    notifyListeners();
+  }
+
+  ///date picker from/to date for Customers in Salesmanager
+
+  DateTime? fromDateCustomer;
+  DateTime? toDateCustomer;
+
+
+  Future<void> pickDate(BuildContext context, bool isFromDate) async {
+    DateTime initialDate = DateTime.now();
+    DateTime firstDate = DateTime(2000);
+    DateTime lastDate = DateTime(2100);
+
+    final DateTime? selectedDate = await showDatePicker(
+      context: context,
+      initialDate: isFromDate ? fromDateCustomer ?? initialDate : toDateCustomer ?? initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+    );
+
+    if (selectedDate != null) {
+
+        if (isFromDate) {
+          fromDateCustomer = selectedDate;
+        } else {
+          toDateCustomer = selectedDate;
+        }
+        notifyListeners();
+    }
+  }
+
+  void clearDates() {
+    fromDateCustomer = null;
+    toDateCustomer = null;
+    notifyListeners();
+  }
+
+  /// customer home screen tabs
+  String _selectedCustomerCategory = "Active Customers";
+  String get selectedCustomerCategory => _selectedCustomerCategory;
+
+
+  final int _selectedCustomerPageIndex = 0;
+  int get selectedCustomerPageIndex => _selectedCustomerPageIndex;
+
+  // Update the selected category
+  void setCustomerCategory(String category) {
+    _selectedCustomerCategory = category;
+    notifyListeners();
+  }
 }

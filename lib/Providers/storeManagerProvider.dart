@@ -112,6 +112,7 @@ class StoreManagerProvider with ChangeNotifier {
         'packageImg': 'assets/icons/package-received.png',
         'controllerId': 'dxb_two_gallon',
       },
+
     ],
     'Production Unit AUH': [
       {

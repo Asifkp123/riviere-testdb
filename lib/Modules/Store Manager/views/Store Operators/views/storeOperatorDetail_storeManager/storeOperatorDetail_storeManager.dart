@@ -136,7 +136,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                      color:whiteFFFF,
                    ),
           
-                   child: const LeftCalendarTextfield_Widget(
+                   child: const LeftCalendarTextFieldWidget(
                      label: 'From Date',
                      iconColor: black0000,
                    ),
@@ -150,7 +150,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                      color:whiteFFFF,
                    ),
           
-                   child: const LeftCalendarTextfield_Widget(
+                   child: const LeftCalendarTextFieldWidget(
                      label: 'To Date',
                      iconColor: black0000,
                    ),

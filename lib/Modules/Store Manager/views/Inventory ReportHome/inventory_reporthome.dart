@@ -224,11 +224,11 @@ class InventoryReport extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: _buildDateField('From Date', true),
+                    child: _buildDateField('From Date', true,context),
                   ),
                   sizedBoxWT10,
                   Expanded(
-                    child: _buildDateField('To Date', false),
+                    child: _buildDateField('To Date', false,context),
                   ),
                 ],
               ),
@@ -238,7 +238,7 @@ class InventoryReport extends StatelessWidget {
                 textColor: black1111,
                 fontSize: font14,
                 fontWeight: FontWeight.w500,
-                items: const ['a', 'b', 'c'],
+                items: const ['Riviere 330 ml', 'Riviere 500 ml', 'Riviere 1.5 Ltr','Dispenser','Cooler','Bottle Rak'],
               ),
               sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
@@ -309,7 +309,11 @@ class InventoryReport extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxHT10,
+                    sizedBoxHT20,
+                    Container(
+                      height: 0.8,
+                      color: const Color(0xFFE6E6E6),
+                    ),
                     _buildSection(filterProvider.selectedFilter),
                   ],
                 );
@@ -322,17 +326,22 @@ class InventoryReport extends StatelessWidget {
   }
 
 
-  // Reusable date field widget
-  Widget _buildDateField(String label, bool isFromDate) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: whiteFFFF,
-      ),
-      child: LeftCalendarTextfield_Widget(
-        label: label,
-        iconColor: blue3F9D,
-        isFromDate: isFromDate,
+
+  Widget _buildDateField(String label, bool isFromDate,BuildContext context) {
+    return GestureDetector(
+      onTap: (){
+
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: whiteFFFF,
+        ),
+        child: LeftCalendarTextFieldWidget(
+          label: label,
+          iconColor: blue3F9D,
+          isFromDate: isFromDate,
+        ),
       ),
     );
   }

@@ -171,7 +171,7 @@ void showCustomDialog(BuildContext context) {
   showDialog(
     context: context,
     builder: (BuildContext context) {
-      return AlertBox_ProcessCompleted();
+      return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,);
     },
   );
 }

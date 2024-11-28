@@ -55,7 +55,7 @@ class StockTransferScreen_StoreManager extends StatelessWidget {
           ],
         ),
         bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+          padding: const EdgeInsets.all(10),
           child: PrimaryButton_Widget(
             text: 'Transfer',
             backgroundColor: blue3F9D,

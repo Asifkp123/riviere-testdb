@@ -1,14 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Manager/views/Inventory%20ReportHome/inventory_reporthome.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Modules/Store Manager/views/Inventory/inventoryHome.dart';
+import '../../Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import '../buttonWidgets/primaryButton_Widget.dart';
 import '../textWidget/texts_Widget.dart';
 
 class AlertBox_ProcessCompleted extends StatelessWidget {
-  const AlertBox_ProcessCompleted({super.key});
+  bool fromStoreManagerInventory;
+   AlertBox_ProcessCompleted({super.key,required this.fromStoreManagerInventory});
 
   @override
   Widget build(BuildContext context) {
@@ -51,13 +56,15 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
         ),
         InkWell(
           onTap: () {
-            Navigator.pop(context);
+              finish(context);
             showDialog(
               context: context,
               barrierDismissible: false,
               builder: (BuildContext context) {
                 Future.delayed(Duration(seconds: 1), () {
-                  Navigator.pop(context);
+                 if(fromStoreManagerInventory == true){
+                   callNext(NavBarStoreManager(), context);
+                 }
                 });
 
                 return AlertDialog(
@@ -71,7 +78,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.check_circle,
                           color: Colors.white,
                           size: 48,

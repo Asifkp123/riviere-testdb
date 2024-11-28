@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/Route_ForStoreManager.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/routeScreen_storeManager.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 
 class RouteScreen extends StatelessWidget {
@@ -15,7 +11,6 @@ class RouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
 
@@ -128,10 +123,9 @@ class RouteScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap:  () {
-                        callNext(RouteScreen_StoreManager(), context);
+                        callNext(const RouteScreenStoreManager(), context);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(12)),
