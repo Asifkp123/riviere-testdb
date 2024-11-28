@@ -3,6 +3,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class OtherCall_showDialog extends StatelessWidget {
@@ -97,7 +98,25 @@ class OtherCall_showDialog extends StatelessWidget {
               ),
             ],
           ),
-
+          AssignToCheckbox(),
+          sizedBoxHT10,
+          Container(
+            height: height / 20,
+            width: width / 2.8,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.only(left: 10, top: 10),
+              child: Text_Widget(
+                text: "Remarks",
+                fontSize: font11,
+                fontweight: wt400,
+                color: black1111,
+              ),
+            ),
+          ),
           //checkbox
           sizedBoxHT15,
           Row(

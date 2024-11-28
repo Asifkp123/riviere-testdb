@@ -50,7 +50,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             // height: height / 14,
-            width: width / 2,
+            width: width / 1.95,
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(20),
@@ -236,7 +236,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             // height: height / 14,
-            width: width / 2,
+            width: width / 1.95,
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(20),
@@ -313,7 +313,7 @@ class _ThreeDropDown_ContainersState extends State<ThreeDropDown_Containers> {
           child: Container(
             padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
             // height: height / 14,
-            width: width / 2,
+            width: width / 1.95,
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(20),

@@ -3,6 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ShiftCustomer_showDialogue extends StatelessWidget {
@@ -676,17 +678,8 @@ class ShiftCustomer_showDialogue extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT10,
-                Row(
-                  children: [
-                    Text_Widget(
-                      text: "Payment Type",
-                      fontSize: font10,
-                      fontweight: wt500,
-                      color: black1111,
-                    ),
-                  ],
-                ),
-                // radio
+                PaymentType_Widget(),
+                AssignToCheckbox(),
                 // chckbuton
                 sizedBoxHT25,
                 Row(
