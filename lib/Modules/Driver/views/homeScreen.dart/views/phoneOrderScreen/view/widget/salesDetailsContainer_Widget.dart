@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 
@@ -23,9 +25,40 @@ class SalesDetailsContainer_Widget extends StatefulWidget {
 
 class _SalesDetailsContainer_WidgetState
     extends State<SalesDetailsContainer_Widget> {
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+  Future<void> _selectFromDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedSalesDetailsFromDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedSalesDetailsFromDate) {
+      dateProvider.salesDetailsFromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> _selectToDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedSalesDetailsToDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedSalesDetailsToDate) {
+      dateProvider.salesDetailsToDate(picked); // Update the date via provider
+    }
+  }
+
   bool isExpanded = false;
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, value, child) {
@@ -129,7 +162,7 @@ class _SalesDetailsContainer_WidgetState
                       duration: Duration(milliseconds: 300),
                       padding:
                           EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      width: width / 1.3,
+                      width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(20),
@@ -232,9 +265,18 @@ class _SalesDetailsContainer_WidgetState
                                       ],
                                     ),
                                     child: TextFormField(
+                                      onTap: () {
+                                        _selectFromDate(context);
+                                        fromDateController.text = DateFormat(
+                                                'dd/MM/yyyy')
+                                            .format(homeProvider
+                                                .selectedSalesDetailsFromDate!);
+                                      },
+                                      controller: fromDateController,
+                                      readOnly: true,
                                       decoration: InputDecoration(
-                                        labelText: 'From Date',
-                                        labelStyle:
+                                        hintText: 'From Date',
+                                        hintStyle:
                                             TextStyle(color: Colors.black38),
                                         contentPadding: EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 1),
@@ -248,29 +290,26 @@ class _SalesDetailsContainer_WidgetState
                                         suffixIcon: Icon(
                                             Icons.calendar_month_outlined,
                                             color: Colors.black),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.white, width: 1),
-                                        ),
-                                        // Adding box shadow
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.red, width: 1),
-                                        ),
+                                        // enabledBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide.none,
+                                        // ),
+                                        // focusedBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide(
+                                        //       color: Colors.white, width: 1),
+                                        // ),
+                                        // // Adding box shadow
+                                        // focusedErrorBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide(
+                                        //       color: Colors.red, width: 1),
+                                        // ),
                                       ),
                                       style: TextStyle(color: Colors.black),
-                                      onTap: () {
-                                        // Add your calendar function here, if needed.
-                                      },
                                     ),
                                   ),
                                   sizedBoxHT10,
@@ -290,9 +329,10 @@ class _SalesDetailsContainer_WidgetState
                                       ],
                                     ),
                                     child: TextFormField(
+                                      readOnly: true,
                                       decoration: InputDecoration(
-                                        labelText: 'To Date',
-                                        labelStyle:
+                                        hintText: 'To Date',
+                                        hintStyle:
                                             TextStyle(color: Colors.black38),
                                         contentPadding: EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 1),
@@ -306,28 +346,33 @@ class _SalesDetailsContainer_WidgetState
                                         suffixIcon: Icon(
                                             Icons.calendar_month_outlined,
                                             color: Colors.black),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.white, width: 1),
-                                        ),
-                                        // Adding box shadow
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.red, width: 1),
-                                        ),
+                                        // enabledBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide.none,
+                                        // ),
+                                        // focusedBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide(
+                                        //       color: Colors.white, width: 1),
+                                        // ),
+                                        // // Adding box shadow
+                                        // focusedErrorBorder: OutlineInputBorder(
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(15),
+                                        //   borderSide: BorderSide(
+                                        //       color: Colors.red, width: 1),
+                                        // ),
                                       ),
+                                      controller: toDateController,
                                       style: TextStyle(color: Colors.black),
                                       onTap: () {
-                                        // Add your calendar function here, if needed.
+                                        _selectToDate(context);
+                                        toDateController.text = DateFormat(
+                                                'dd/MM/yyyy')
+                                            .format(homeProvider
+                                                .selectedSalesDetailsToDate!);
                                       },
                                     ),
                                   ),
@@ -361,29 +406,26 @@ class _SalesDetailsContainer_WidgetState
                                               BorderRadius.circular(15),
                                           borderSide: BorderSide.none,
                                         ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.white, width: 1),
-                                        ),
-                                        // Adding box shadow
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide(
-                                              color: Colors.red, width: 1),
-                                        ),
+                                        //   enabledBorder: OutlineInputBorder(
+                                        //     borderRadius:
+                                        //         BorderRadius.circular(15),
+                                        //     borderSide: BorderSide.none,
+                                        //   ),
+                                        //   focusedBorder: OutlineInputBorder(
+                                        //     borderRadius:
+                                        //         BorderRadius.circular(15),
+                                        //     borderSide: BorderSide(
+                                        //         color: Colors.white, width: 1),
+                                        //   ),
+                                        //   // Adding box shadow
+                                        //   focusedErrorBorder: OutlineInputBorder(
+                                        //     borderRadius:
+                                        //         BorderRadius.circular(15),
+                                        //     borderSide: BorderSide(
+                                        //         color: Colors.red, width: 1),
+                                        //   ),
                                       ),
                                       style: TextStyle(color: Colors.black),
-                                      onTap: () {
-                                        // Add your calendar function here, if needed.
-                                      },
                                     ),
                                   ),
                                   sizedBoxHT10,
@@ -391,33 +433,36 @@ class _SalesDetailsContainer_WidgetState
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Container(
-                                        padding: EdgeInsets.all(6),
-                                        width: width / 3,
-                                        decoration: BoxDecoration(
-                                            color: Colors.white24,
+                                      Expanded(
+                                        child: Container(
+                                          padding: EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                              color: Colors.white24,
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              border: Border.all(
+                                                  color: Colors.black)),
+                                          child: Center(
+                                              child: Text_Widget(
+                                                  text: "Clear", fontSize: 12)),
+                                        ),
+                                      ),
+                                      sizedBoxWT10,
+                                      Expanded(
+                                        child: Container(
+                                          padding: EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: blue8ED0,
                                             borderRadius:
                                                 BorderRadius.circular(30),
-                                            border: Border.all(
-                                                color: Colors.black)),
-                                        child: Center(
-                                            child: Text_Widget(
-                                                text: "Clear", fontSize: 12)),
-                                      ),
-                                      Container(
-                                        padding: EdgeInsets.all(6),
-                                        width: width / 3,
-                                        decoration: BoxDecoration(
-                                          color: blue8ED0,
-                                          borderRadius:
-                                              BorderRadius.circular(30),
+                                          ),
+                                          child: Center(
+                                              child: Text_Widget(
+                                            text: "Confirm",
+                                            fontSize: 12,
+                                            color: Colors.white,
+                                          )),
                                         ),
-                                        child: Center(
-                                            child: Text_Widget(
-                                          text: "Confirm",
-                                          fontSize: 12,
-                                          color: Colors.white,
-                                        )),
                                       )
                                     ],
                                   ),

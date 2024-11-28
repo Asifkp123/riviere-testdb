@@ -49,7 +49,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: ListView(
+        child: Column(
           children: [
             CustomerScreenTabBar(
               onCategorySelected: onCategorySelected,
@@ -61,7 +61,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
             sizedBoxHT10,
             SearchBar_Widget(),
             sizedBoxHT10,
-            getContentForSelectedCategory(selectedCategory),
+            Expanded(child: getContentForSelectedCategory(selectedCategory)),
           ],
         ),
       ),

@@ -26,7 +26,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
   final List<Widget> _pages = [
     HomeScreen(),
     const SalesReportScreen(),
-    const CurrentStatusScreen(),
+    CurrentStatusScreen(),
     const ServiceAgrimetScreen(),
     const CustomersScreen(),
   ];

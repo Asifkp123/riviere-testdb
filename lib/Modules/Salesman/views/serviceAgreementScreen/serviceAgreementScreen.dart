@@ -26,7 +26,7 @@ class ServiceAgrimetScreen extends StatelessWidget {
         padding: const EdgeInsets.all(12.0),
         child: Consumer<ServiceAgreementController>(
           builder: (context, categoryProvider, child) {
-            return ListView(
+            return Column(
               children: [
                 ServiceScreenTabbar(
                   onCategorySelected: (category) {
@@ -39,8 +39,10 @@ class ServiceAgrimetScreen extends StatelessWidget {
                   ServiceCancel: 3,
                 ),
                 sizedBoxHT10,
-                getContentForSelectedCategory(
-                    categoryProvider.selectedCategory),
+                Expanded(
+                  child: getContentForSelectedCategory(
+                      categoryProvider.selectedCategory),
+                ),
               ],
             );
           },

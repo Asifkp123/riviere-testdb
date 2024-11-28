@@ -450,9 +450,14 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             children: [
                               value.isExpanded
                                   ? Image.asset(
-                                      'assets/icons/compactModeIcon.png')
+                                      'assets/icons/compactModeIcon.png',
+                                      scale: 3,
+                                      color: blue3F9D,
+                                    )
                                   : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png'),
+                                      'assets/icons/ExpandModeIcon.png',
+                                      scale: 3,
+                                    ),
                               sizedBoxWT5,
                               Text_Widget(
                                 text: value.isExpanded ? 'Compact' : 'Expand',

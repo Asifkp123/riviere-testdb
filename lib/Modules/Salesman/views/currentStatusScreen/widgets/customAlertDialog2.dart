@@ -6,6 +6,8 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 class CustomAlertDialog2 extends StatefulWidget {
+  final VoidCallback onSubmit;
+  const CustomAlertDialog2({required this.onSubmit});
   @override
   _CustomAlertDialog2State createState() => _CustomAlertDialog2State();
 }
@@ -194,7 +196,10 @@ class _CustomAlertDialog2State extends State<CustomAlertDialog2> {
             Expanded(
               child: PrimaryButton_Widget(
                 text: "Submit",
-                onPressed: () {},
+                onPressed: () {
+                  widget.onSubmit();
+                  Navigator.of(context).pop();
+                },
                 textColor: whiteFFFF,
                 backgroundColor: blue3F9D,
                 fontSize: 13,

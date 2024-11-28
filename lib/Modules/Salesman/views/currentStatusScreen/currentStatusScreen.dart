@@ -10,8 +10,56 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CurrentStatusScreen extends StatelessWidget {
-  const CurrentStatusScreen({super.key});
+class CurrentStatusScreen extends StatefulWidget {
+  CurrentStatusScreen({super.key});
+
+  @override
+  State<CurrentStatusScreen> createState() => _CurrentStatusScreenState();
+}
+
+class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
+  bool _showSpecialOrderSection = false;
+  bool _showShortageOrderSection = false;
+  List<Map<String, String>> petbottleCards = [
+    {
+      'text': "330 ml",
+      'iconName': 'assets/icons/smalBottle.png',
+      'count': '2',
+    },
+    {
+      'text': "500 ml",
+      'iconName': 'assets/icons/mediumBottle.png',
+      'count': '2',
+    },
+    {
+      'text': "1.5 Ltr",
+      'iconName': 'assets/icons/1lbottle.png',
+      'count': '2',
+    },
+  ];
+
+  List<Map<String, String>> accessoriesCards = [
+    {
+      'text': "Hot & Coll Dispenser",
+      'iconName': 'assets/hot&Cool Dispenser.png',
+      'count': '2',
+    },
+    {
+      'text': "Bottle Rak",
+      'iconName': "assets/images/bottle rak.png",
+      'count': '2',
+    },
+    {
+      'text': "Mini Water Dispenser",
+      'iconName': "assets/miniwaterdispenser.png",
+      'count': '2',
+    },
+    {
+      'text': "Manual Pump",
+      'iconName': "assets/manual pump.png",
+      'count': '2',
+    },
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -174,34 +222,24 @@ class CurrentStatusScreen extends StatelessWidget {
                 fontSize: font14,
                 fontweight: wt600,
               ),
-              SizedBox(
-                height: 13,
+              ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount:
+                    petbottleCards.length, // Use the length of the data list
+                separatorBuilder: (context, index) =>
+                    SizedBox(height: 13), // Separator widget
+                itemBuilder: (context, index) {
+                  final cardData = petbottleCards[
+                      index]; // Get the data for the current index
+                  return StatusCard(
+                    text: cardData['text']!,
+                    iconName: cardData['iconName']!,
+                    count:
+                        int.parse(cardData['count']!), // Convert count to int
+                  );
+                },
               ),
-              StatusCard(
-                  text: "Rivier Cup 200 ml",
-                  iconName: 'assets/icons/bottleCup.png',
-                  count: 2),
-              SizedBox(
-                height: 13,
-              ),
-              StatusCard(
-                  text: "Rivier 300 ml",
-                  iconName: 'assets/icons/smalBottle.png',
-                  count: 2),
-              SizedBox(
-                height: 13,
-              ),
-              StatusCard(
-                  text: "Rivier 500 ml",
-                  iconName: 'assets/icons/mediumBottle.png',
-                  count: 2),
-              SizedBox(
-                height: 13,
-              ),
-              StatusCard(
-                  text: "Rivier 1.5 Ltr",
-                  iconName: 'assets/icons/1lbottle.png',
-                  count: 2),
               SizedBox(
                 height: 13,
               ),
@@ -213,39 +251,32 @@ class CurrentStatusScreen extends StatelessWidget {
               SizedBox(
                 height: 13,
               ),
-              StatusCard(
-                  text: "Dispenser",
-                  iconName: 'assets/dispenser_Img.png',
-                  count: 2),
+              ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount:
+                    accessoriesCards.length, // Use the length of the data list
+                separatorBuilder: (context, index) =>
+                    SizedBox(height: 13), // Separator widget
+                itemBuilder: (context, index) {
+                  final cardData = accessoriesCards[
+                      index]; // Get the data for the current index
+                  return StatusCard(
+                    text: cardData['text']!,
+                    iconName: cardData['iconName']!,
+                    count:
+                        int.parse(cardData['count']!), // Convert count to int
+                  );
+                },
+              ),
               SizedBox(
                 height: 13,
               ),
-              StatusCard(
-                  text: "Cooler",
-                  iconName: 'assets/icons/cooler.png',
-                  count: 2),
+              if (_showSpecialOrderSection) SpecialOrderSection(),
               SizedBox(
                 height: 13,
               ),
-              StatusCard(
-                  text: "Bottle Rak",
-                  iconName: 'assets/icons/bottleRak.png',
-                  count: 2),
-              SizedBox(
-                height: 13,
-              ),
-              StatusCard(
-                  text: "Cup Older",
-                  iconName: 'assets/icons/cupOlder.png',
-                  count: 2),
-              SizedBox(
-                height: 13,
-              ),
-              SpecialOrderSection(),
-              SizedBox(
-                height: 13,
-              ),
-              ShortageOrderSection(),
+              if (_showShortageOrderSection) ShortageOrderSection(),
               SizedBox(
                 height: 13,
               ),
@@ -278,7 +309,15 @@ class CurrentStatusScreen extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog1(),
+          content: CustomAlertDialog1(
+            onSubmit: () {
+              setState(() {
+                // Update the state to show the special order section
+                _showSpecialOrderSection =
+                    true; // Assuming this variable controls visibility
+              });
+            },
+          ),
         );
       },
     );
@@ -294,7 +333,11 @@ class CurrentStatusScreen extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog2(),
+          content: CustomAlertDialog2(onSubmit: () {
+            setState(() {
+              _showShortageOrderSection = true;
+            });
+          }),
         );
       },
     );
@@ -374,7 +417,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-      height: 71,
+      height: 65,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
       child: Row(
@@ -408,9 +451,8 @@ class SpecialOrderStatusCard extends StatelessWidget {
           ),
           Spacer(),
           Container(
-            width: 100,
             padding: EdgeInsets.symmetric(horizontal: 10),
-            height: 43,
+            height: 40,
             decoration: BoxDecoration(
                 color: greyF4F5, borderRadius: BorderRadius.circular(6)),
             child: Row(
@@ -429,8 +471,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
                   fontSize: 15,
                   fontweight: FontWeight.w600,
                 ),
-                Spacer(),
-                Text(' ')
+                Text('     ')
               ],
             ),
           ),
