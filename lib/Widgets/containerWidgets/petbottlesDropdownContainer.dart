@@ -54,6 +54,7 @@ class petbottlesDropdownContainer extends StatelessWidget {
             child: ListView.builder(
                 itemCount: 3,
                 shrinkWrap: true,
+                physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (BuildContext context, int index) {
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 15),
