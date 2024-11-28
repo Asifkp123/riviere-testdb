@@ -154,7 +154,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                       Container(
                         // margin:  EdgeInsets.only(top: 5,left: 16,right: 16),
                         height: height / 7,
-                        width: width / 2.5,
+                        width: width / 2.35,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14),
@@ -192,7 +192,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 ),
                               ),
                               Container(
-                                margin: EdgeInsets.only(left: 390, top: 1),
+                                margin: EdgeInsets.only(left: 420, top: 1),
                                 width: width / 17,
                                 height: height / 27,
                                 decoration: BoxDecoration(
@@ -231,7 +231,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -250,10 +250,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 backgroundColor:
                                                     blue66FF.withAlpha(10),
                                                 child: Center(
-                                                    child: Icon(
-                                                  Icons.check_box_outline_blank,
-                                                  color: blue66FF,
-                                                  size: 20,
+                                                    child: Image.asset(
+                                                  "assets/phonorder.png",
+                                                  scale: 5.5,
                                                 )),
 
                                                 // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
@@ -290,7 +289,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -354,7 +353,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -373,10 +372,9 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                 backgroundColor:
                                                     blue0DED.withAlpha(8),
                                                 child: Center(
-                                                    child: Icon(
-                                                  Icons.compare_arrows_sharp,
-                                                  color: blue0DED,
-                                                  size: 20,
+                                                    child: Image.asset(
+                                                  "assets/icons/splitAc.png",
+                                                  scale: 5.5,
                                                 )),
 
                                                 // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
@@ -413,7 +411,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -478,7 +476,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -535,7 +533,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                   },
                                   child: Container(
                                     height: height / 14,
-                                    width: width / 5.3,
+                                    width: width / 5,
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         borderRadius:
@@ -584,7 +582,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                             sizedBoxHT20,
                             //4th Row
                             Padding(
-                              padding: const EdgeInsets.only(right: 250),
+                              padding: const EdgeInsets.only(right: 265),
                               child: InkWell(
                                 onTap: () {
                                   showDialog(
@@ -596,7 +594,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                 },
                                 child: Container(
                                   height: height / 14,
-                                  width: width / 5.3,
+                                  width: width / 5,
                                   decoration: BoxDecoration(
                                       color: whiteFFFF,
                                       borderRadius: BorderRadius.circular(30)),
@@ -663,7 +661,8 @@ class ExistingCustomer_Details extends StatelessWidget {
 
                 // 2nd column
                 // next column start product details
-                sizedBoxWT80,
+                // sizedBoxWT80,
+                sizedBoxWT25,
                 Column(
                   children: [
                     sizedBoxHT20,

@@ -1,24 +1,19 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
-
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
-
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:intl/intl.dart';
 import '../../Providers/MainProvider.dart';
 
 
-class LeftCalendarTextfield_Widget extends StatelessWidget {
+class LeftCalendarTextFieldWidget extends StatelessWidget {
   final String? label;
   final Color? iconColor;
   final bool isFromDate;
 
-  const LeftCalendarTextfield_Widget({
+  const LeftCalendarTextFieldWidget({
     super.key,
     this.label,
     this.iconColor,
@@ -40,6 +35,13 @@ class LeftCalendarTextfield_Widget extends StatelessWidget {
 
     return Center(
       child: TextField(
+        onTap: (){
+          if (isFromDate) {
+            context.read<MainProvider>().openFromDatePicker(context);
+          } else {
+            context.read<MainProvider>().openToDatePicker(context);
+          }
+        },
         keyboardType: TextInputType.none,
         style: GoogleFonts.poppins(
           textStyle: TextStyle(

@@ -28,7 +28,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.info,
                     color: whiteFFFF,
                   ),
@@ -90,7 +90,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     height: 29,
                   ),
                   Padding(
@@ -348,7 +348,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 15),
+                    padding: const EdgeInsets.symmetric(vertical: 15),
                     decoration: BoxDecoration(
                       color: blue3F9D,
                       borderRadius: BorderRadius.circular(25),
@@ -368,17 +368,22 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
               ),
               Expanded(
                 child: Container(
-                  padding: EdgeInsets.symmetric(vertical: 15),
+                  padding: const EdgeInsets.symmetric(vertical: 15),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(25),
                   ),
                   child: Center(
-                      child: Text_Widget(
-                    text: "View More",
-                    fontSize: font14,
-                    fontweight: wt600,
-                    color: blue3F9D,
+                      child: Row(
+                    children: [
+                      // SwitchDemo(),
+                      Text_Widget(
+                        text: "View More",
+                        fontSize: font14,
+                        fontweight: wt600,
+                        color: blue3F9D,
+                      ),
+                    ],
                   )),
                 ),
               ),

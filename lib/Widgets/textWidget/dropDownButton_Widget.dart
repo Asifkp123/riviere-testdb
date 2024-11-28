@@ -3,82 +3,224 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 
+// class DropDownButton_Widget extends StatefulWidget {
+//   final List<String> items;
+//   final double? fontSize;
+//   final String? label;
+//   final Color? textColor;
+//   final String? title;
+//
+//   final FontWeight? fontWeight;
+//
+//   const DropDownButton_Widget({
+//     super.key,
+//     required this.items,
+//     this.fontSize,
+//     this.label,
+//     this.title,
+//     this.textColor,
+//     this.fontWeight,
+//   });
+//
+//   @override
+//   State<DropDownButton_Widget> createState() => DropDownButton_WidgetState();
+// }
+//
+// class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
+//   String? selectedBuilding;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Column(
+//       children: [
+//         Align(
+//           alignment: const Alignment(-0.88, 0),
+//           child: Text(
+//             widget.title!,
+//             style: GoogleFonts.poppins(
+//                 textStyle: TextStyle(
+//                     color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+//           ),
+//         ),
+//         const SizedBox(
+//           height: 2,
+//         ),
+//         DropdownButtonFormField<String>(
+//           decoration: InputDecoration(
+//             hintStyle: TextStyle(
+//               color: grey9B9B,
+//               fontSize: font14,
+//               fontWeight: FontWeight.w400,
+//             ),
+//             filled: true,
+//             fillColor: Colors.white,
+//             contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
+//             enabledBorder: OutlineInputBorder(
+//               borderSide: const BorderSide(color: Colors.transparent),
+//               borderRadius: BorderRadius.circular(15),
+//             ),
+//             focusedBorder: OutlineInputBorder(
+//               borderSide: BorderSide.none,
+//               borderRadius: BorderRadius.circular(15),
+//             ),
+//           ),
+//           hint: Align(
+//             alignment: Alignment.centerLeft,
+//             child: Text(
+//               widget.label ?? "",
+//               style: TextStyle(
+//                 color: widget.textColor ?? grey9B9B,
+//                 fontSize: widget.fontSize ?? font14,
+//                 fontWeight: widget.fontWeight ?? FontWeight.w400,
+//               ),
+//             ),
+//           ),
+//           value: selectedBuilding,
+//           isExpanded: true,
+//           icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
+//           iconSize: 24,
+//           style: GoogleFonts.poppins(
+//             textStyle: TextStyle(color: black0000, fontSize: font12),
+//           ),
+//           onChanged: (String? newValue) {
+//             setState(() {
+//               selectedBuilding = newValue!;
+//             });
+//           },
+//           items: widget.items.map<DropdownMenuItem<String>>((String value) {
+//             return DropdownMenuItem<String>(
+//               value: value,
+//               child: Text(value),
+//             );
+//           }).toList(),
+//         ),
+//       ],
+//     );
+//   }
+// }
 class DropDownButton_Widget extends StatefulWidget {
   final List<String> items;
   final double? fontSize;
   final String? label;
   final Color? textColor;
-
+  final String? title;
   final FontWeight? fontWeight;
+  final String? initialValue;
+  final Function(String?)? onChanged;
+  final Alignment? titleAlignment;
+  final TextStyle? itemStyle;
 
   const DropDownButton_Widget({
     super.key,
     required this.items,
     this.fontSize,
     this.label,
+    this.title,
     this.textColor,
     this.fontWeight,
+    this.initialValue,
+    this.onChanged,
+    this.titleAlignment,
+    this.itemStyle,
   });
 
   @override
-  State<DropDownButton_Widget> createState() => DropDownButton_WidgetState();
+  State<DropDownButton_Widget> createState() => _DropDownButton_WidgetState();
 }
 
-class DropDownButton_WidgetState extends State<DropDownButton_Widget> {
+class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
   String? selectedBuilding;
 
   @override
+  void initState() {
+    super.initState();
+    selectedBuilding = widget.initialValue;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      decoration: InputDecoration(
-        hintStyle: TextStyle(
-          color: grey9B9B,
-          fontSize: font14,
-          fontWeight: FontWeight.w400,
-        ),
-        filled: true,
-        fillColor: Colors.white,
-        contentPadding: const EdgeInsets.symmetric(vertical: 5, horizontal: 15),
-        enabledBorder: OutlineInputBorder(
-          borderSide: const BorderSide(color: Colors.transparent),
-          borderRadius: BorderRadius.circular(15),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderSide: BorderSide.none,
-          borderRadius: BorderRadius.circular(15),
-        ),
-      ),
-      hint: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          widget.label ?? "",
-          style: TextStyle(
-            color: widget.textColor ?? grey9B9B,
-            fontSize: widget.fontSize ?? font14,
-            fontWeight: widget.fontWeight ?? FontWeight.w400,
+    return Column(
+      children: [
+        if (widget.title != null)
+          Align(
+            alignment: widget.titleAlignment ?? const Alignment(-0.88, 0),
+            child: Text(
+              widget.title!,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: grey9B9B,
+                  fontSize: font12,
+                  fontWeight: wt400,
+                ),
+              ),
+            ),
           ),
+        const SizedBox(
+          height: 2,
         ),
-      ),
-      value: selectedBuilding,
-      isExpanded: true,
-      icon: const Icon(Icons.keyboard_arrow_down_outlined, color: Colors.black),
-      iconSize: 24,
-      style: GoogleFonts.poppins(
-        textStyle: TextStyle(color: black0000, fontSize: font12),
-      ),
-      onChanged: (String? newValue) {
-        setState(() {
-          selectedBuilding = newValue!;
-        });
-      },
-      items: widget.items.map<DropdownMenuItem<String>>((String value) {
-        return DropdownMenuItem<String>(
-          value: value,
-          child: Text(value),
-        );
-      }).toList(),
+        DropdownButtonFormField<String>(
+          decoration: InputDecoration(
+            hintStyle: TextStyle(
+              color: grey9B9B,
+              fontSize: font14,
+              fontWeight: FontWeight.w400,
+            ),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 5,
+              horizontal: 15,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: const BorderSide(color: Colors.transparent),
+              borderRadius: BorderRadius.circular(15),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide.none,
+              borderRadius: BorderRadius.circular(15),
+            ),
+          ),
+          hint: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              widget.label ?? "",
+              style: TextStyle(
+                color: widget.textColor ?? grey9B9B,
+                fontSize: widget.fontSize ?? font14,
+                fontWeight: widget.fontWeight ?? FontWeight.w400,
+              ),
+            ),
+          ),
+          value: selectedBuilding,
+          isExpanded: true,
+          icon: const Icon(
+            Icons.keyboard_arrow_down_outlined,
+            color: Colors.black,
+          ),
+          iconSize: 24,
+          style: widget.itemStyle ??
+              GoogleFonts.poppins(
+                textStyle: TextStyle(color: black0000, fontSize: font12),
+              ),
+          onChanged: (String? newValue) {
+            setState(() {
+              selectedBuilding = newValue;
+            });
+            if (widget.onChanged != null) {
+              widget.onChanged!(newValue);
+            }
+          },
+          items: widget.items.map<DropdownMenuItem<String>>((String value) {
+            return DropdownMenuItem<String>(
+              value: value,
+              child: Text(value),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 }

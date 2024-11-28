@@ -24,7 +24,7 @@ class StockTransferPending_storeManager extends StatelessWidget {
           ListView.builder(
               itemCount: 2,
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (BuildContext context, int index) {
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),

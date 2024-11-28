@@ -1,3 +1,4 @@
+
 buildscript {
     repositories {
         google()
@@ -7,10 +8,19 @@ buildscript {
         classpath 'com.android.tools.build:gradle:8.1.1'
     }
 }
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
 rootProject.buildDir = "../build"
 subprojects {
     project.buildDir = "${rootProject.buildDir}/${project.name}"
 }
+
 subprojects {
     project.evaluationDependsOn(":app")
 }

@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -10,19 +8,13 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/storeManagerProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
-import '../../../../../Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Store Operator/stockTransfer3_ForStoreOperator.dart';
-
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import '../../../widgets/loadingUnloading_DropdownContainers.dart';
 import '../../Inventory/widgets/inventorywidgets.dart';
-import '../../Inventory/widgets/petbottlesDropdownContainer_sm.dart';
-import '../../stockTransferScreen/view/stockTranscferWithContinue2_ForStoreManager.dart';
 import '../../stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
 
+// ignore: camel_case_types
 class Route_ForStoreManager extends StatelessWidget {
   const Route_ForStoreManager({super.key});
 
@@ -30,7 +22,17 @@ class Route_ForStoreManager extends StatelessWidget {
   Widget build(BuildContext context) {
     final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+
+    List<Map<String, String>> petBottlesData = [
+      {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': '330 ml'},
+      {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': '500 ml'},
+      {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': '1.5 Ltr'},
+    ];
+    List<Map<String, String>> accessoriesData = [
+      {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': 'Dispenser'},
+      {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Cooler'},
+      {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': 'Bottle Rak'},
+    ];
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -49,9 +51,9 @@ class Route_ForStoreManager extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
                     decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
                       color: whiteFFFF,
                     ),
                     child: Text_Widget(
@@ -75,14 +77,6 @@ class Route_ForStoreManager extends StatelessWidget {
 
                 ],
               ),
-              // fileed_emptyGallonBottlesWithBox_Widget(
-              //   backgroundColor: greenFFBA,
-              //   data1: '200',
-              //   data2: 'filledGallonBottle.png',
-              //   data3: '200',
-              //   smallContainerColour: greenFFD9,
-              //   imageicon_1: 'package-sent.png',
-              // ),
               sizedBoxHT10,
               const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
               sizedBoxHT10,
@@ -117,10 +111,46 @@ class Route_ForStoreManager extends StatelessWidget {
                 ],
               ),
               if (storeManagerProvider.isDropdownVisible)
-
-                const petbottlesDropdownContainer_sm(
-                  data1: '2',
-                  imageicon_1: 'assets/icons/package-sent.png', bgcolor: greenFFBA,
+                Column(
+                  children: [
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: petBottlesData.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = petBottlesData[index];
+                      return  Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LoadingAndUnloadingDropdownContainerSM(
+                          isLoading: true,
+                          data1: item['data1']!,
+                          imageIcon_1: item['icon']!, bgColor: greenFFBA,
+                          productName: item['productName']!,
+                        ),
+                      );
+                    },),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                        child: Text_Widget(text: 'Accessories', fontSize: 16,fontweight: wt400,)),
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: accessoriesData.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = accessoriesData[index];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: LoadingAndUnloadingDropdownContainerSM(
+                            isLoading: true,
+                            data1: item['data1']!,
+                            imageIcon_1: item['icon']!, bgColor: greenFFBA,
+                            productName: item['productName']!,
+                          ),
+                        );
+                      },),
+                  ],
                 ),
               sizedBoxHT15,
               Row(
@@ -133,6 +163,7 @@ class Route_ForStoreManager extends StatelessWidget {
                   ),
                 ],
               ),
+              sizedBoxHT10,
               const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
               sizedBoxHT10,
               const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/emptyGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
@@ -165,15 +196,52 @@ class Route_ForStoreManager extends StatelessWidget {
                 ],
               ),
               if (storeManagerProvider.isDropdownVisible2)
-                const petbottlesDropdownContainer_sm(
-                  data1: '2',
-                  imageicon_1: 'assets/icons/package-sent.png', bgcolor: greenFFBA,
+                Column(
+                  children: [
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: petBottlesData.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = petBottlesData[index];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: LoadingAndUnloadingDropdownContainerSM(
+                            isLoading: false,
+                            data1: item['data1']!,
+                            imageIcon_1: item['icon']!, bgColor: redD0CA,
+                            productName: item['productName']!,
+                          ),
+                        );
+                      },),
+                    Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text_Widget(text: 'Accessories', fontSize: 16,fontweight: wt400,)),
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: accessoriesData.length,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final item = accessoriesData[index];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: LoadingAndUnloadingDropdownContainerSM(
+                             isLoading: false,
+                            data1: item['data1']!,
+                            imageIcon_1: item['icon']!, bgColor: redD0CA,
+                            productName: item['productName']!,
+                          ),
+                        );
+                      },),
+                  ],
                 ),
               sizedBoxHT25,
               PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  // callNext(stockTransfer3_ForStoreManager(), context);
+                  callNext(const stockTransfer3_ForStoreManager(), context);
                 },
                 height: height / 18,
                 width: 365,

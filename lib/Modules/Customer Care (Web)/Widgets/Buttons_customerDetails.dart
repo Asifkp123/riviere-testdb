@@ -35,7 +35,7 @@ class Buttons_customerDetails extends StatelessWidget {
                 },
                 child: Container(
                   height: height / 14,
-                  width: width / 5.3,
+                  width: width / 5,
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(30)),
@@ -50,10 +50,9 @@ class Buttons_customerDetails extends StatelessWidget {
                               radius: 18,
                               backgroundColor: blue66FF.withAlpha(10),
                               child: Center(
-                                  child: Icon(
-                                Icons.check_box_outline_blank,
-                                color: blue66FF,
-                                size: 20,
+                                  child: Image.asset(
+                                "assets/phonorder.png",
+                                scale: 5.5,
                               )),
 
                               // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
@@ -90,7 +89,7 @@ class Buttons_customerDetails extends StatelessWidget {
                 },
                 child: Container(
                   height: height / 14,
-                  width: width / 5.3,
+                  width: width / 5,
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(30)),
@@ -150,7 +149,7 @@ class Buttons_customerDetails extends StatelessWidget {
                 },
                 child: Container(
                   height: height / 14,
-                  width: width / 5.3,
+                  width: width / 5,
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(30)),
@@ -165,10 +164,9 @@ class Buttons_customerDetails extends StatelessWidget {
                               radius: 18,
                               backgroundColor: blue0DED.withAlpha(8),
                               child: Center(
-                                  child: Icon(
-                                Icons.compare_arrows_sharp,
-                                color: blue0DED,
-                                size: 20,
+                                  child: Image.asset(
+                                "assets/icons/splitA:c.png",
+                                scale: 5.8,
                               )),
 
                               // Center(child: Image.asset("assets/icons/order.png",scale: 1,),),
@@ -205,7 +203,7 @@ class Buttons_customerDetails extends StatelessWidget {
                 },
                 child: Container(
                   height: height / 14,
-                  width: width / 5.3,
+                  width: width / 5,
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(30)),
@@ -266,7 +264,7 @@ class Buttons_customerDetails extends StatelessWidget {
                 },
                 child: Container(
                   height: height / 14,
-                  width: width / 5.3,
+                  width: width / 5,
                   decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(30)),

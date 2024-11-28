@@ -9,23 +9,20 @@ class AccessoriesWidget extends StatelessWidget {
   AccessoriesWidget({super.key});
 
   List<String> PetBottlesImages = [
-    "assets/dispenser_Img.png",
-    "assets/cooler.png",
+
     "assets/bottleRak.png",
-    "assets/cupOlder.png",
+    "assets/dispenser_Img.png",
+    "assets/hot&Cool Dispenser.png",
+    "assets/manual pump.png",
   ];
   List PetNames = [
-    "Dispenser",
-    "Cooler",
+
     "Bottle Rak",
-    "Cup Older",
+    "Mini Water Dispenser",
+    "Hot&Cool Dispenser",
+    "Manual Pump"
   ];
-  List count = [
-    "5",
-    "4",
-    "20",
-    '20',
-  ];
+  List count = [ "4", "20", '20', "28"];
 
   @override
   Widget build(BuildContext context) {

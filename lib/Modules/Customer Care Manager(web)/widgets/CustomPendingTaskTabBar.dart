@@ -116,12 +116,13 @@ class CustomPendingTaskTabs extends StatelessWidget {
               ),
               if (pendingTasksFrom == true)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 3),
+                 width: 31,
+                  height: 22,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(18),
                     color: selectedCategory == category ? whiteFFFF : whiteEBEB,
                   ),
-                  child: const Text("10"),
+                  child: Center(child: const Text("10")),
                 ),
             ],
           ),

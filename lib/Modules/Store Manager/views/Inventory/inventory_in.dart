@@ -1,12 +1,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/storeManagerProvider.dart';
+import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -14,6 +16,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class InventoryIn extends StatelessWidget {
   const InventoryIn({super.key});
+
 
   Widget _buildInventoryDropdown(BuildContext context, StoreManagerProvider provider) {
     return Container(
@@ -40,7 +43,7 @@ class InventoryIn extends StatelessWidget {
               value: value,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value),
+                child: Text(value,style: TextStyle(color: black1111,fontSize: font14,fontWeight: wt400),),
               ),
             );
           }).toList(),
@@ -138,18 +141,21 @@ class InventoryIn extends StatelessWidget {
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: 4,
+            itemCount: provider.selectedUnit == "Purchase" ? 3 : 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              return const Padding(
-                padding: EdgeInsets.only(bottom: 10),
+              List<String> productNames = provider.selectedUnit == "Purchase"
+                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
+                  : ['330 ml', '500 ml', '1.5 Ltr'];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
                   iconData: Icons.arrow_downward_sharp,
                   productColor: greenFFBA,
                   backgroundColor: Colors.white,
                   quantityBoxColor: whiteF7F7,
-                  bottleText: 'Dispenser',
+                  bottleText: productNames[index],
                   packageImagePath: 'assets/icons/package-received.png',
                 ),
               );
@@ -176,7 +182,12 @@ class InventoryIn extends StatelessWidget {
             text: 'Submit',
             fontSize: font14,
             onPressed: () {
-              // Handle submit action
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,);
+                },
+              );
             },
           ),
         ),
