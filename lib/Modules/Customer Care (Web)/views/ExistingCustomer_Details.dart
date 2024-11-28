@@ -373,7 +373,7 @@ class ExistingCustomer_Details extends StatelessWidget {
                                                     blue0DED.withAlpha(8),
                                                 child: Center(
                                                     child: Image.asset(
-                                                  "assets/icons/splitA:c.png",
+                                                  "assets/icons/splitAc.png",
                                                   scale: 5.5,
                                                 )),
 

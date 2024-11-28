@@ -9,7 +9,6 @@ class PetBottlesWidget extends StatelessWidget {
   PetBottlesWidget({super.key});
 
   List<String> PetBottlesImages = [
-
     "assets/petBottles/b330ml.png",
     "assets/petBottles/b500ml.png",
     "assets/petBottles/b1.5l.png",
@@ -20,7 +19,6 @@ class PetBottlesWidget extends StatelessWidget {
     "1.5 Ltr",
   ];
   List count = [
-
     "40",
     "50",
     '80',
