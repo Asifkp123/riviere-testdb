@@ -88,7 +88,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const CustomersHomeScreen(),
+        home: const NavBar_storeOparator(),
       ),
     );
   }
