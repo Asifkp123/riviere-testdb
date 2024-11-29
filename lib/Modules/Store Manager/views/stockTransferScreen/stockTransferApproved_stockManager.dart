@@ -21,26 +21,28 @@ class StockTransferApproved_storeManager extends StatelessWidget {
       child: Column(
         children: [
           sizedBoxHT10,
-          Container(
-            padding: const EdgeInsets.all(8),
-            margin: const EdgeInsets.symmetric(horizontal: 5,),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              borderRadius: BorderRadius.circular(22),
-              boxShadow: [
-                BoxShadow(
-                  color:grey.withOpacity(0.1),
-                  spreadRadius: 0,
-                  blurRadius: 2,
-                  offset: const Offset(0, 0),
-                ),
-              ],
+          Padding(
+            padding: const EdgeInsets.all(10),
+            child: Container(
+              padding: const EdgeInsets.all(10),
+              margin: const EdgeInsets.symmetric(horizontal: 5,),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color:grey.withOpacity(0.1),
+                    spreadRadius: 0,
+                    blurRadius: 2,
+                    offset: const Offset(0, 0),
+                  ),
+                ],
+              ),
+              child:const HorizontalCalendar(
+
+              ) ,
             ),
-            child:const HorizontalCalendar(
-      
-            ) ,
           ),
-          sizedBoxHT16,
           ListView.builder(
               itemCount: 2,
               shrinkWrap: true,
@@ -114,8 +116,8 @@ class StockTransferApproved_storeManager extends StatelessWidget {
                           emptyCount: 20,
                           backgroundColor: greenFFBA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
                             {'label': '330 ml Bottle', 'count': '100'},
                           ],
@@ -127,8 +129,8 @@ class StockTransferApproved_storeManager extends StatelessWidget {
                         emptyCount: 20,
                         backgroundColor: redFD0CA,
                         items: [
-                          {'label': 'Cooler', 'count': '3'},
-                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                          {'label': 'Mini Water Dispenser', 'count': '4'},
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],

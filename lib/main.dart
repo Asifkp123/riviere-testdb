@@ -25,7 +25,7 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'dart:io' show Platform;
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
-import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
+import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Providers/MainProvider.dart';
 

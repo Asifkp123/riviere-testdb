@@ -18,7 +18,7 @@ class NavBarStoreManager extends StatelessWidget {
     const RouteScreen(),
     const StockTransferScreen_StoreManager(),
     const InventoryHome(),
-    const CurrentSatusScreen_StoreManager(),
+    const CurrentStatusScreenStoreManager(),
     const StoreOperators(),
   ];
 

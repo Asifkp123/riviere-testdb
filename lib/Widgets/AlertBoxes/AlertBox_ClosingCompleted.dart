@@ -7,7 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
+import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import '../../Modules/Store Operator/Route_ForStoreOperator.dart';
 import '../textWidget/texts_Widget.dart';
 

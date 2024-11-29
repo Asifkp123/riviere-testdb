@@ -1,15 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Manager/views/Inventory%20ReportHome/inventory_reporthome.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Modules/Store Manager/views/Inventory/inventoryHome.dart';
-import '../../Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
-import '../buttonWidgets/primaryButton_Widget.dart';
+import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import '../textWidget/texts_Widget.dart';
 
 class AlertBox_ProcessCompleted extends StatelessWidget {

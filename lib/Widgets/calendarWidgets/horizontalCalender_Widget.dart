@@ -35,7 +35,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
       children: [
         // Month and Year Header with Arrows
         Padding(
-          padding: const EdgeInsets.symmetric(vertical:6),
+          padding: const EdgeInsets.symmetric(vertical:5),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -71,7 +71,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
         // Horizontal Date List
         SizedBox(
-          height: 80,
+          height: 60,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: dateList.length,
