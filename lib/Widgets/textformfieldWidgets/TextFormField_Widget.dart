@@ -44,7 +44,7 @@ class TextFormField_Widget extends StatelessWidget {
               title!,
               style: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                      color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                      color: grey5454, fontSize: font12, fontWeight: wt400)),
             ),
           ),
           const SizedBox(
