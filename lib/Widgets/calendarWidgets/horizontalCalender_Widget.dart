@@ -6,8 +6,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/myColors.dart';
 
-
-
 class HorizontalCalendar extends StatefulWidget {
   const HorizontalCalendar({super.key});
 
@@ -29,6 +27,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(
@@ -81,62 +81,71 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   date.month == selectedDate.month &&
                   date.year == selectedDate.year;
 
-              return GestureDetector(
-                onTap: () {
-                  setState(() {
-                    selectedDate = date;
-                  });
-                },
-                child: Container(
-                  width: 60,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      selectedDate = date;
+                    });
+                  },
+                  child: Container(
+                    width: 60,
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    decoration: BoxDecoration(
                       gradient: LinearGradient(
-                         colors: isSelected ? [
-                           blueE9FF, blueFAFC,whiteFFFF,]
-                             : [
-                               transparent,transparent,],
-                         begin: FractionalOffset.bottomCenter,
-                         end: FractionalOffset.topCenter,
-              ),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        DateFormat.d().format(date),
-                        style: TextStyle(
-                          fontSize: font16,
-                          color: isSelected ? blue3F9D : Colors.black,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                        ),
+                        colors: isSelected
+                            ? [
+                                blueE9FF,
+                                blueFAFC,
+                                whiteFFFF,
+                              ]
+                            : [
+                                transparent,
+                                transparent,
+                              ],
+                        begin: FractionalOffset.bottomCenter,
+                        end: FractionalOffset.topCenter,
                       ),
-                      Text(
-                        DateFormat.E().format(date),
-                        style: TextStyle(
-                          fontSize: font16,
-                          color: isSelected ? blue3F9D : Colors.black,
-                        ),
-                      ),
-                      if (isSelected)
-                        Container(
-                          margin: const EdgeInsets.only(top: 4),
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: blue3F9D,
-                            shape: BoxShape.circle,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          DateFormat.d().format(date),
+                          style: TextStyle(
+                            fontSize: font16,
+                            color: isSelected ? blue3F9D : Colors.black,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
                           ),
                         ),
-                    ],
+                        Text(
+                          DateFormat.E().format(date),
+                          style: TextStyle(
+                            fontSize: font16,
+                            color: isSelected ? blue3F9D : Colors.black,
+                          ),
+                        ),
+                        if (isSelected)
+                          Container(
+                            margin: const EdgeInsets.only(top: 4),
+                            width: width / 73,
+                            height: height / 113,
+                            decoration: const BoxDecoration(
+                              color: blue3F9D,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+
   }
 }

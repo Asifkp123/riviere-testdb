@@ -1,8 +1,13 @@
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Store%20Manager/widgets/search_DropdownWidgets.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/searchndSelectDropDown.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer1_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -25,6 +30,34 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatefulWidget {
 
 class _stockTranscferWithContinue2_ForStoreOperatorState
     extends State<stockTranscferWithContinue2_ForStoreOperator> {
+  // List of routes
+  final List<String> routes = [for (int i = 105; i <= 118; i++) 'Route-$i'];
+
+  String? selectedRoute; // Stores the selected value
+  bool isRouteSelected = false;
+  List<String> filteredRoutes = []; // To store filtered routes for searching
+  TextEditingController searchController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    // filteredRoutes = routes;
+    filteredRoutes = List.from(routes);
+    searchController.addListener(_filterRoutes); // Initialize with all routes
+  }
+
+// Method to filter routes based on the search query
+  void _filterRoutes() {
+    setState(() {
+      filteredRoutes = routes
+          .where((route) =>
+              route.toLowerCase().contains(searchController.text.toLowerCase()))
+          .toList();
+    });
+  }
+
+  // Default selected route
+  // String selectedRoute = 'Route-105';
   bool _isDropdownVisible = false;
 
   void _toggleDropdown() {
@@ -59,37 +92,69 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.only(left: 20, top: 10),
-              child: Row(
-                children: [
-                  Text_Widget(
-                    text: 'Route',
-                    fontSize: font12,
-                    fontweight: wt400,
-                    color: grey5454,
-                  ),
-                ],
-              ),
-            ),
-            sizedBoxHT5,
+            sizedBoxHT8,
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 10),
-              height: height / 20,
-              width: width,
-              decoration: const BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(15)),
+              height: MediaQuery.of(context).size.height / 18,
+              width: MediaQuery.of(context).size.width,
+              decoration: BoxDecoration(
+                borderRadius: const BorderRadius.all(Radius.circular(15)),
                 color: whiteFFFF,
               ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                child: Text_Widget(
-                  text: 'Route-105',
-                  fontSize: font14,
-                  fontweight: wt400,
-                  color: black1111,
+              child: DropdownSearch<String>(
+                popupProps: PopupProps.menu(
+                  showSearchBox: true,
+                  searchFieldProps: TextFieldProps(
+                    decoration: InputDecoration(
+                      contentPadding: EdgeInsets.fromLTRB(12, 12, 8, 0),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(8),
+                        borderSide: BorderSide(color: blue3F9D),
+                      ),
+                      hintText: 'Search Routes',
+                      hintStyle: TextStyle(fontSize: font12),
+                      prefixIcon: Icon(Icons.search, color: grey5454),
+                    ),
+                  ),
+                  searchDelay:
+                      Duration(milliseconds: 300), // Add a slight delay
+
+                  menuProps: MenuProps(
+                    backgroundColor: whiteFFFF,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
+                dropdownDecoratorProps: DropDownDecoratorProps(
+                  baseStyle: TextStyle(
+                    color: black1111,
+                    fontSize: font14,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  textAlignVertical: TextAlignVertical.center,
+                  dropdownSearchDecoration: InputDecoration(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    labelText: 'Select Route',
+                    labelStyle: TextStyle(color: black1111, fontSize: font14),
+                    prefixIcon: const Icon(Icons.search, color: grey5454),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(8),
+                      borderSide: BorderSide.none,
+                    ),
+                    fillColor: whiteFFFF,
+                    filled: true,
+                  ),
+                ),
+                items: [...routes],
+                selectedItem: selectedRoute,
+                onChanged: (String? newValue) {
+                  setState(() {
+                    selectedRoute = newValue;
+                    isRouteSelected = true; // Enable other sections
+                  });
+                },
+                filterFn: (route, filter) =>
+                    route.toLowerCase().contains(filter.toLowerCase()),
               ),
             ),
             sizedBoxHT15,
@@ -101,7 +166,7 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                     text: 'Loading',
                     fontSize: font22,
                     fontweight: wt500,
-                    color: black1111,
+                    color: isRouteSelected ? black1111 : greyF3F3,
                   ),
                 ),
               ],
@@ -109,11 +174,11 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: greenFFBA,
+                backgroundColor: isRouteSelected ? greenFFBA : greyF3F3,
                 data1: '200',
                 data2: 'filledGallonBottleNew.png',
                 data3: '200',
-                smallContainerColour: greenFFD9,
+                smallContainerColour: isRouteSelected ? greenFFD9 : whiteFFFF,
                 imageicon_1: 'package-sent.png',
               ),
             ),
@@ -121,11 +186,11 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: greenFFBA,
+                backgroundColor: isRouteSelected ? greenFFBA : greyF3F3,
                 data1: '200',
                 data2: 'emptyGallonBottleNew.png',
                 data3: '30',
-                smallContainerColour: greenFFD9,
+                smallContainerColour: isRouteSelected ? greenFFD9 : whiteFFFF,
                 imageicon_1: 'package-sent.png',
               ),
             ),
@@ -139,10 +204,10 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                     text: "Pet Bottles",
                     fontSize: font16,
                     fontweight: wt400,
-                    color: black1111,
+                    color: isRouteSelected ? black1111 : greyF3F3,
                   ),
                   InkWell(
-                    onTap: _toggleDropdown,
+                    onTap: isRouteSelected ? _toggleDropdown : null,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
@@ -175,7 +240,7 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                     text: 'Unloading',
                     fontSize: font22,
                     fontweight: wt500,
-                    color: black1111,
+                    color: isRouteSelected ? black1111 : greyF3F3,
                   ),
                 ),
               ],
@@ -183,11 +248,11 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: redD0CA,
+                backgroundColor: isRouteSelected ? redD0CA : greyF3F3,
                 data1: '200',
                 data2: 'filledGallonBottleNew.png',
                 data3: '200',
-                smallContainerColour: redDFDB,
+                smallContainerColour: isRouteSelected ? redDFDB : whiteFFFF,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -195,11 +260,11 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: redD0CA,
+                backgroundColor: isRouteSelected ? redD0CA : greyF3F3,
                 data1: '30',
                 data2: 'emptyGallonBottleNew.png',
                 data3: '30',
-                smallContainerColour: redDFDB,
+                smallContainerColour: isRouteSelected ? redDFDB : whiteFFFF,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -213,10 +278,10 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                     text: "Pet Bottles",
                     fontSize: font16,
                     fontweight: wt400,
-                    color: black1111,
+                    color: isRouteSelected ? black1111 : greyF3F3,
                   ),
                   InkWell(
-                    onTap: _toggleDropdown1,
+                    onTap: isRouteSelected ? _toggleDropdown : null,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
@@ -241,16 +306,34 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                 icon: Icons.arrow_downward,
               ),
             sizedBoxHT25,
-            PrimaryButton_Widget(
-              text: 'Continue',
-              onPressed: () {
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => stockTransfer3_ForStoreOperator()));
-              },
-              height: height / 18,
-              width: 365,
+            SizedBox(
+              height: height / 15,
+              width: width / 1.1,
+              child: ElevatedButton(
+                onPressed: isRouteSelected
+                    ? () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                stockTransfer3_ForStoreOperator(),
+                          ),
+                        );
+                      }
+                    : null, // Disabled when no route is selected
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: isRouteSelected
+                      ? blue3F9D // Bright color when enabled
+                      : greyF3F3, // Disabled color
+                  minimumSize: const Size(double.infinity, 50),
+                ),
+                child: Text_Widget(
+                  text: "Continue",
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: whiteFFFF,
+                ),
+              ),
             ),
             sizedBoxWT40,
           ],
