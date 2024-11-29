@@ -116,43 +116,53 @@ class RouteScreen extends StatelessWidget {
               ),
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: 10,
+                itemCount: 16,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
+
+                  final routeNumber = 101 + index;
+
+                  final status = index % 2 == 0 ? "Closed" : "Pending";
+                  final statusColor = index % 2 == 0 ? greenB315 : orange9500;
+
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
-                      onTap:  () {
+                      onTap: () {
                         callNext(const RouteScreenStoreManager(), context);
                       },
                       child: Container(
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12)),
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: const Color(0x26008ED0),
-                              child: Image.asset(
-                                "assets/icons/routeIcon.png",color: blue3F9D,
-                                scale: 2.5,
-                              ),
+                          leading: CircleAvatar(
+                            backgroundColor: const Color(0x26008ED0),
+                            child: Image.asset(
+                              "assets/icons/routeIcon.png",
+                              color: blue3F9D,
+                              scale: 2.5,
                             ),
-                            title: Text_Widget(
-                              text: 'Route -105',
-                              fontSize: font14,
-                              fontweight: FontWeight.w500,
-                            ),
-                            trailing: Text_Widget(
-                              text: index % 2 == 0 ? "Closed" : "",
-                              fontSize: font14,
-                              fontweight: FontWeight.w600,
-                              color: greenB315,
-                            )),
+                          ),
+                          title: Text_Widget(
+                            text: 'Route - $routeNumber',
+                            fontSize: font14,
+                            fontweight: FontWeight.w500,
+                          ),
+                          trailing: Text_Widget(
+                            text: status,
+                            fontSize: font14,
+                            fontweight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
                       ),
                     ),
                   );
                 },
-              )
+              ),
+
             ],
           ),
         ),

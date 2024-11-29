@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
@@ -7,6 +7,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/storeManagerProvider.dart';
+import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -57,52 +58,59 @@ class InventoryOut extends StatelessWidget {
 
     return Column(
       children: [
-        if (provider.selectedOutUnit != "Scrap" &&
-            provider.outInventoryItems.containsKey(provider.selectedOutUnit)) ...[
-          ...provider.outInventoryItems[provider.selectedOutUnit]!.map((item) {
+
+        if (provider.outInventoryItems.containsKey(provider.selectedOutUnit)) ...[
+          ...(provider.outInventoryItems[provider.selectedOutUnit] ?? [])
+              .map((item) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: BottleInputWidget(
                 backgroundColor: item['bgColor'] ?? Colors.white,
-                bottleImagePath: item['bottleImgPath'],
+                bottleImagePath: item['bottleImgPath'] ?? 'default_bottle.png',
                 quantityBoxColor: item['insideContainerColor'] ?? Colors.white,
-                bottleText: item['bottleText'],
-                packageImagePath: item['packageImg'],
+                bottleText: item['bottleText'] ?? 'Default Bottle',
+                packageImagePath: item['packageImg'] ?? 'default_package.png',
                 controller: provider.getOutController(item['controllerId']),
-                onChanged: (value) {},
+                onChanged: (value) {
+                  // Handle value change
+                },
               ),
             );
-          }),
+          }).toList(),
         ],
 
         if (provider.selectedOutUnit == "Production Unit DXB" ||
             provider.selectedOutUnit == "Production Unit AUH" ||
+            provider.selectedOutUnit == "Bottle Manufacturing Unit" ||
             provider.selectedOutUnit == "Scrap") ...[
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Text_Widget(
-                  text: 'Products',
-                  fontSize: font14,
-                  fontweight: FontWeight.w400
+                text: 'Products',
+                fontSize: font14,
+                fontweight: FontWeight.w400,
               ),
             ],
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: 4,
+            itemCount: 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              return const Padding(
+              List<String> productNames = provider.selectedUnit == "Scrap"
+                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
+                  : ['330 ml', '500 ml', '1.5 Ltr'];
+              return  Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
                   iconData: Icons.arrow_upward_sharp,
                   productColor: redD0CA,
                   backgroundColor: Colors.white,
                   quantityBoxColor: whiteF7F7,
-                  bottleText: 'Riviere Cup 200 ml',
+                  bottleText: productNames[index],
                   packageImagePath: 'assets/icons/package-received.png',
                 ),
               );
@@ -110,6 +118,7 @@ class InventoryOut extends StatelessWidget {
           ),
         ],
 
+        // Remarks and Submit Button
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
@@ -129,7 +138,12 @@ class InventoryOut extends StatelessWidget {
             text: 'Submit',
             fontSize: font14,
             onPressed: () {
-              // Handle submit action
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,);
+                },
+              );
             },
           ),
         ),
@@ -137,6 +151,7 @@ class InventoryOut extends StatelessWidget {
       ],
     );
   }
+
 
   @override
   Widget build(BuildContext context) {

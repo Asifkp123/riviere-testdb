@@ -77,7 +77,7 @@ class NavBarStoreManager extends StatelessWidget {
                 'assets/icons/navStockTransStoreOperator.png',
               ),
             ),
-            label: '  Stock\nTransfer',
+            label: 'Stock Transfer',
           ),
           BottomNavigationBarItem(
             icon: Container(
@@ -89,7 +89,7 @@ class NavBarStoreManager extends StatelessWidget {
               child: Image.asset(
                 color: navigationProvider.selectedIndex == 2 ? whiteFFFF : black0000,
                 scale: 4,
-                'assets/icons/inventoryNavIcon.png',
+                'assets/icons/inventoryIcon.png',
               ),
             ),
             label: 'Inventory',
@@ -122,7 +122,7 @@ class NavBarStoreManager extends StatelessWidget {
                 'assets/icons/storeOperators.png',
               ),
             ),
-            label: '   Store\nOperators',
+            label: 'Store Operators',
           ),
         ],
       ),
