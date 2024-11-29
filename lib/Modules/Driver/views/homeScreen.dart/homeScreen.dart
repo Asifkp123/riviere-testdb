@@ -16,6 +16,8 @@ class HomeScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: Padding(
@@ -31,19 +33,17 @@ class HomeScreen_Driver extends StatelessWidget {
                     ));
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 0),
-                width: 144,
-                height: 48,
+                width: width / 3,
+                height: height / 18,
                 decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 0, 142, 208),
-                    borderRadius: BorderRadius.circular(49)),
+                    color: blue8ED0, borderRadius: BorderRadius.circular(49)),
                 child: Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.phone_outlined,
-                        size: 16,
+                        size: 18,
                         color: whiteFFFF,
                       ),
                       SizedBox(
@@ -61,16 +61,15 @@ class HomeScreen_Driver extends StatelessWidget {
               ),
             ),
             Positioned(
-                top: 0,
                 right: 0,
                 child: CircleAvatar(
                   backgroundColor: redF575A,
-                  radius: 10,
+                  radius: 12,
                   child: Center(
                     child: Text_Widget(
                       color: whiteFFFF,
-                      text: "1",
-                      fontSize: 10,
+                      text: "3",
+                      fontSize: font12,
                     ),
                   ),
                 )),

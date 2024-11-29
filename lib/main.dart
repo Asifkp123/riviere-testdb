@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_tick
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/ExistingCustomerManager.dart';
 import 'package:riviere/Modules/Driver/HomeScreen.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
@@ -25,7 +26,7 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'dart:io' show Platform;
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
-import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Providers/MainProvider.dart';
 
@@ -88,9 +89,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: NavBarStoreManager(),
+        home: NavBarScreen_Driver(),
       ),
     );
   }
 }
-
