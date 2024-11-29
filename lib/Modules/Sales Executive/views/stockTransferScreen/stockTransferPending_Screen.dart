@@ -62,7 +62,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                 sizedBoxWT10,
                 Expanded(
                   child: Container(
-                    height: height / 20.4,
+                    //height: height / 20.4,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
                       color: whiteFFFF,

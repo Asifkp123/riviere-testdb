@@ -21,86 +21,6 @@ class StockTransferScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80),
-        child: Column(
-          children: [
-            AppBar(
-              backgroundColor: whiteFFFF,
-              toolbarHeight: height / 22,
-              elevation: 0,
-              leading: const CircleAvatar(
-                radius: 0.1,
-                backgroundColor: whiteFFFF,
-                child: CircleAvatar(
-                  radius: 15,
-                  backgroundColor: whiteFFFF,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-              ),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: 'Muhammed Naushad Para...',
-                    fontSize: font14,
-                    color: blue3F9D,
-                    fontweight: wt600,
-                  ),
-                  Text_Widget(
-                    text: '+971 2-8765432',
-                    fontSize: font14,
-                    color: grey5454,
-                    fontweight: wt600,
-                  ),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const Information_Screen()),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.info_outline,
-                    color: blue3F9D,
-                    size: 24,
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              height: height / 18,
-              width: width,
-              color: whiteFFFF,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return ListView.builder(
-                      itemCount: 4,
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(23),
-                            color: greyF4F5,
-                          ),
-                          child: Text_Widget(text: '108', fontSize: font14),
-                        );
-                      });
-                }),
-              ),
-            ),
-          ],
-        ),
-      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -121,16 +41,16 @@ class StockTransferScreen extends StatelessWidget {
                         InkWell(
                           child: Text_Widget(
                             text: 'Pending',
-                            fontSize: value.currentItem == 'Pending'
+                            fontSize: value.currentStockTransferTab == 'Pending'
                                 ? font22
                                 : font14,
                             fontweight: wt500,
                           ),
                           onTap: () {
-                            value.updateString('Pending');
+                            value.updateStockTransferTab('Pending');
                           },
                         ),
-                        if (value.currentItem == 'Pending')
+                        if (value.currentStockTransferTab == 'Pending')
                           Container(
                             margin: const EdgeInsets.only(top: 4),
                             height: 3,
@@ -146,14 +66,15 @@ class StockTransferScreen extends StatelessWidget {
                           child: Text_Widget(
                               text: 'Approved',
                               fontweight: wt500,
-                              fontSize: value.currentItem == 'Approved'
-                                  ? font22
-                                  : font14),
+                              fontSize:
+                                  value.currentStockTransferTab == 'Approved'
+                                      ? font22
+                                      : font14),
                           onTap: () {
-                            value.updateString('Approved');
+                            value.updateStockTransferTab('Approved');
                           },
                         ),
-                        if (value.currentItem == 'Approved')
+                        if (value.currentStockTransferTab == 'Approved')
                           Container(
                             margin: const EdgeInsets.only(top: 4),
                             height: 3,
@@ -168,7 +89,7 @@ class StockTransferScreen extends StatelessWidget {
             }),
             sizedBoxHT20,
             Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentItem == 'Pending'
+              return value.currentStockTransferTab == 'Pending'
                   ? const StockTransferPending_Screen()
                   : const StockTransferApproved_Screen();
             }),

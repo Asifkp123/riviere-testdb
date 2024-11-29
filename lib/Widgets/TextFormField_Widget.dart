@@ -59,6 +59,7 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
         const SizedBox(height: 2),
         // Container for TextFormField
         Container(
+          padding: EdgeInsets.only(bottom: 10),
           height: height / 18.7,
           width: widget.length ?? width,
           decoration: BoxDecoration(
@@ -109,8 +110,3 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
     );
   }
 }
-
-
-
-
-

@@ -42,7 +42,7 @@ class BasicButton_Widget extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 10),
+        padding: EdgeInsets.symmetric(horizontal: 15),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
@@ -54,38 +54,37 @@ class BasicButton_Widget extends StatelessWidget {
             children: [
               val.currentItem == text
                   ? Row(
-                children: [
-                  Text_Widget(
-                    text: text,
-                    fontSize: fontSize ?? font13,
-                    fontweight: fontweight,
-                    color: textColor,
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.all(3),
-                    child: CircleAvatar(
-                      backgroundColor: white24,
-                      radius: radius,
-                      child: Text_Widget(
-                        text: text1,
-                        fontSize: fontSize ?? font13,
-                        color: textColor,
-                      ),
-                    ),
-                  )
-                ],
-              )
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font13,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font13,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
+                    )
                   : Text_Widget(
-                text: text,
-                fontSize: fontSize ?? font13,
-                fontweight: fontweight,
-                color: textColor,
-              ),
+                      text: text,
+                      fontSize: fontSize ?? font13,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
             ],
           );
         }),
       ),
     );
   }
-
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/cancelledOrderCard_salesExecutive.dart';
@@ -43,7 +44,7 @@ class PhoneOrder2Screen extends StatelessWidget {
                 Container(
                   height: height / 16.86,
                   width: width / 1.03,
-                  padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     border: Border.all(color: whiteE6E6, width: 0.5),
                     color: whiteFFFF,
@@ -53,47 +54,59 @@ class PhoneOrder2Screen extends StatelessWidget {
                       Consumer<MainProvider>(builder: (context, value, child) {
                     return Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        BasicButton_Widget(
-                            text: 'Pending',
-                            text1: '10',
-                            radius: 13,
-                            backgroundColor: value.currentItem == 'Pending'
-                                ? blue3F9D
-                                : greyF3F3,
-                            textColor: value.currentItem == 'Pending'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updateString('Pending');
-                            }),
-                        BasicButton_Widget(
-                            text: 'Delivered',
-                            text1: '2',
-                            radius: 13,
-                            backgroundColor: value.currentItem == 'Delivered'
-                                ? blue3F9D
-                                : greyF3F3,
-                            textColor: value.currentItem == 'Delivered'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updateString('Delivered');
-                            }),
-                        BasicButton_Widget(
-                            text: 'Cancelled',
-                            text1: '2',
-                            radius: 13,
-                            backgroundColor: value.currentItem == 'Cancelled'
-                                ? blue3F9D
-                                : greyF3F3,
-                            textColor: value.currentItem == 'Cancelled'
-                                ? whiteFFFF
-                                : black0000,
-                            onPressed: () {
-                              value.updateString('Cancelled');
-                            }),
+                        Flexible(
+                          child: BasicButton_Widget(
+                              text: 'Pending',
+                              text1: '10',
+                              radius: 13,
+                              backgroundColor:
+                                  value.currentPhoneOrderTab == 'Pending'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor: value.currentPhoneOrderTab == 'Pending'
+                                  ? whiteFFFF
+                                  : black0000,
+                              onPressed: () {
+                                value.updatePhoneOrderTab('Pending');
+                              }),
+                        ),
+                        sizedBoxWT10,
+                        Flexible(
+                          child: BasicButton_Widget(
+                              text: 'Delivered',
+                              text1: '2',
+                              radius: 13,
+                              backgroundColor:
+                                  value.currentPhoneOrderTab == 'Delivered'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor:
+                                  value.currentPhoneOrderTab == 'Delivered'
+                                      ? whiteFFFF
+                                      : black0000,
+                              onPressed: () {
+                                value.updatePhoneOrderTab('Delivered');
+                              }),
+                        ),
+                        sizedBoxWT10,
+                        Flexible(
+                          child: BasicButton_Widget(
+                              text: 'Cancelled',
+                              text1: '2',
+                              radius: 13,
+                              backgroundColor:
+                                  value.currentPhoneOrderTab == 'Cancelled'
+                                      ? blue3F9D
+                                      : greyF3F3,
+                              textColor:
+                                  value.currentPhoneOrderTab == 'Cancelled'
+                                      ? whiteFFFF
+                                      : black0000,
+                              onPressed: () {
+                                value.updatePhoneOrderTab('Cancelled');
+                              }),
+                        ),
                       ],
                     );
                   }),
@@ -106,9 +119,9 @@ class PhoneOrder2Screen extends StatelessWidget {
                   ),
                 ),
                 Consumer<MainProvider>(builder: (context, value, child) {
-                  return value.currentItem == 'Pending'
+                  return value.currentPhoneOrderTab == 'Pending'
                       ? const PendingOrdersList_salesExecutive()
-                      : value.currentItem == 'Delivered'
+                      : value.currentPhoneOrderTab == 'Delivered'
                           ? const DeliveredOrdersList_salesExecutive()
                           : CancelledOrderCard_salesExecutive();
                 }),

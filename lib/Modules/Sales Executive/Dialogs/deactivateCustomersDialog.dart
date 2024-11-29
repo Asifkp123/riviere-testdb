@@ -62,7 +62,7 @@ void showDeactivateCustomersDialog(BuildContext context) {
                 height: 2,
               ),
               Container(
-                height: height / 18.7,
+                // height: height / 18.7,
                 width: width / 1.2,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
@@ -127,7 +127,9 @@ void showDeactivateCustomersDialog(BuildContext context) {
                     child: SecondaryButton_Widget(
                       text: 'Cancel',
                       fontSize: font12,
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
                   ),
                   SizedBox(
@@ -136,7 +138,9 @@ void showDeactivateCustomersDialog(BuildContext context) {
                   Expanded(
                     child: ContainerButton_Widget(
                       label: 'Deactivation Request',
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                     ),
                   ),
                 ],

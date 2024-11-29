@@ -20,7 +20,7 @@ class CustomerAddEnquiryScreen extends StatefulWidget {
 
 class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
   List<String> buttonName = [
-    " Normal Customer",
+    " Residence Customer",
     " Watchman",
     " Corporate Customer",
     " Shop",
@@ -46,6 +46,7 @@ class _CustomerAddEnquiryScreenState extends State<CustomerAddEnquiryScreen> {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         leading: IconButton(
             onPressed: () {
               Navigator.pop(context);
@@ -162,7 +163,7 @@ class ButtonContainer extends StatelessWidget {
               scale: 2,
               color: IconColor,
             ),
-            sizedBoxWT10,
+            sizedBoxWT5,
             Text_Widget(
               color: TextColor,
               text: buttonName,

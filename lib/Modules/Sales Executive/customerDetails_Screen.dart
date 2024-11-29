@@ -31,10 +31,7 @@ class CustomerDetailsScreen extends StatelessWidget {
       appBar: Appbar_Widget(
         title: 'Customer Details',
         onBackPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (context) => BottomNavigation()),
-          );
+          Navigator.pop(context);
         },
         height: height / 12.7,
       ),
@@ -448,9 +445,15 @@ class CustomerDetailsScreen extends StatelessWidget {
                             children: [
                               value.isExpanded
                                   ? Image.asset(
-                                      'assets/icons/compactModeIcon.png')
+                                      'assets/icons/compactModeIcon.png',
+                                      scale: 3,
+                                      color: blue3F9D,
+                                    )
                                   : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png'),
+                                      'assets/icons/ExpandModeIcon.png',
+                                      scale: 3,
+                                      color: blue3F9D,
+                                    ),
                               sizedBoxWT5,
                               Text_Widget(
                                 text: value.isExpanded ? 'Compact' : 'Expand',

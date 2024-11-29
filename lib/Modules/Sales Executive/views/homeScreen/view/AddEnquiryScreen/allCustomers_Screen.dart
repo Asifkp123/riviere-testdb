@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/filter_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -112,7 +113,13 @@ class AllCustomersScreen extends StatelessWidget {
                   height: height / 24.7,
                   width: width / 2.9,
                   backgroundColor: blue8ED0,
-                  onPressed: () {})
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PhoneOrder2Screen(),
+                        ));
+                  })
             ],
           ),
         ),
