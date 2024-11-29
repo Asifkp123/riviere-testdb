@@ -129,7 +129,7 @@ class RouteScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap: () {
-                        callNext(const RouteScreenStoreManager(), context);
+                        callNext(RouteScreenStoreManager(routeName: routeNumber.toString(),), context);
                       },
                       child: Container(
                         decoration: BoxDecoration(

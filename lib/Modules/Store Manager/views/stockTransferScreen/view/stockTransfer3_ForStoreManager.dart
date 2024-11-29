@@ -16,7 +16,31 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 // ignore: camel_case_types
 class stockTransfer3_ForStoreManager extends StatelessWidget {
-  const stockTransfer3_ForStoreManager({super.key});
+  stockTransfer3_ForStoreManager({super.key});
+
+  final List<Map<String, dynamic>> accessoriesData = [
+    {
+      "image": 'assets/icons/miniwaterdispenser.png',
+      "text": 'Mini Water Dispenser',
+      "count": '5'
+    },
+    {
+      "image": 'assets/hot&Cool Dispenser.png',
+      "text": 'Hot & Cool Dispenser',
+      "count": '5'
+    },
+    {
+      "image": 'assets/manual pump.png',
+      "text": 'Manual Pump',
+      "count": '4'
+    },
+    {
+      "image": 'assets/bottleRak.png',
+      "text": 'Bottle Rak',
+      "count": '15'
+    },
+
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -39,8 +63,9 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                       emptyCount: 20,
                       backgroundColor: green80FFBA,
                       items: [
-                        {'label': 'Cooler', 'count': '3'},
-                        {'label': 'Dispenser', 'count': '4'},
+                        {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                        {'label': 'Mini Water Dispenser', 'count': '4'},
+                        {'label': 'Manual Pump', 'count': '4'},
                         {'label': 'Bottle Rak', 'count': '4'},
                         {'label': '330 ml Bottle', 'count': '100'},
                       ],
@@ -72,9 +97,10 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                     ],
                   ),
                   ListView.builder(
-                      itemCount: 4,
+                      itemCount: accessoriesData.length,
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
+                        final accessoriesItems = accessoriesData[index];
                         return Container(
                             padding: const EdgeInsets.only(top: 10,left: 10,right: 10,),
                             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
@@ -101,15 +127,14 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                                     ),] ,
                                     color:whiteFFFF,
                                   ),
-                                  child: const Image(image: AssetImage(
-                                      'assets/dispenser_Img.png'),fit: BoxFit.cover,),
+                                  child:  Image.asset( accessoriesItems['image'],fit: BoxFit.contain,),
 
                                 ),
 
-                                Text_Widget(text: 'Dispenser',
+                                Text_Widget(text: accessoriesItems['text'],
                                   fontSize: font14,),
                                 const Spacer(),
-                                Text_Widget(text: '2',
+                                Text_Widget(text: accessoriesItems['count'],
                                   fontSize: font16,
                                   fontweight: wt600,)
                               ],
@@ -131,7 +156,7 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (BuildContext context) {
-                    return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,);
+                    return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,fromStoreManagerStockTransfer: true,);
                   },
                 );
               },

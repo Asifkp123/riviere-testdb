@@ -20,9 +20,10 @@ class StockTransferApproved_storeManager extends StatelessWidget {
     return SingleChildScrollView(
       child: Column(
         children: [
+          sizedBoxHT10,
           Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16,),
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+            padding: const EdgeInsets.all(8),
+            margin: const EdgeInsets.symmetric(horizontal: 5,),
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(22),

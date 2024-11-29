@@ -185,7 +185,7 @@ class InventoryIn extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,);
+                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,fromStoreManagerStockTransfer: false,);
                 },
               );
             },

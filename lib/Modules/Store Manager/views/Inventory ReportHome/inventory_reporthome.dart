@@ -1,19 +1,29 @@
 
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../widgets/search_DropdownWidgets.dart';
 
 // ignore: must_be_immutable
 class InventoryReport extends StatelessWidget {
   InventoryReport({super.key});
+
+  List<String> _generateRoutes() {
+    return List.generate(
+      55, // Routes from 101 to 155
+          (index) => 'Route-${101 + index}',
+    );
+  }
 
   List<String> allColumns = ['Date', 'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
   List<List<String>> allRows = [
@@ -54,6 +64,10 @@ class InventoryReport extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
   ];
 
+  List<List<String>> _filterRouteRows(String selectedRoute) {
+    if (selectedRoute == 'All') return routeRows;
+    return routeRows.where((row) => row[2] == selectedRoute).toList();
+  }
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
     return rowData.map((row) {
@@ -281,12 +295,17 @@ class InventoryReport extends StatelessWidget {
                     if (filterProvider.selectedFilter == 'Route')
                       Column(
                         children: [
-                          DropDownButton_Widget(
-                            label: 'All',
-                            textColor: black1111,
-                            fontSize: font14,
-                            fontWeight: FontWeight.w500,
-                            items: const ['All','Route A', 'Route B', 'Route C'],
+                          Consumer<StoreManagerProvider>(
+                            builder: (context, routeProvider, child) {
+                              return SearchableRouteDropdown(
+                                routes: SearchableRouteDropdown.generateRoutes(),
+                                selectedRoute: routeProvider.selectedRoute,
+                                onRouteSelected: (route) {
+                                  routeProvider.setSelectedRoute(route ?? 'All');
+
+                                },
+                              );
+                            },
                           ),
                           sizedBoxHT10,
                         ],
