@@ -27,6 +27,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(

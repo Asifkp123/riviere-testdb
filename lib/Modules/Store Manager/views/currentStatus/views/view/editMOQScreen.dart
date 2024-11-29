@@ -25,6 +25,48 @@ class EditMoqScreen_storeManager extends StatelessWidget {
 
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    final List<Map<String, dynamic>> petBottlesData = [
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '330 ml',
+        "count": '80'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '500 ml',
+        "count": '60'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr',
+        "count": '40'
+      },
+    ];
+    final List<Map<String, dynamic>> accessoriesData = [
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/hot&Cool Dispenser.png',
+        "text": 'Hot & Cool Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
+        "count": '4'
+      },
+      {
+        "image": 'assets/bottleRak.png',
+        "text": 'Bottle Rak',
+        "count": '15'
+      },
+
+    ];
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar:Appbar_Widget(title: 'Edit MOQ', 
@@ -68,14 +110,13 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                           color:whiteFFFF,
                         ),
                         child: const Image(image: AssetImage(
-                            'assets/bottle_Img.png'),fit: BoxFit.cover,),
-
+                            'assets/bottle_Img.png'),fit: BoxFit.contain,),
                       ),
 
                       Text_Widget(text: '5 Gallon Bottle',
                         fontSize: font14,),
                       const Spacer(),
-                      EditMcqFormfield_Widget(),
+                      const EditMcqFormfield_Widget(),
                     ],
                   )
 
@@ -87,10 +128,11 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: petBottlesData.length,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final petBottleItems = petBottlesData[index];
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
@@ -100,12 +142,9 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                           borderRadius: BorderRadius.circular(15),
                           color: whiteFFFF,
                         ),
-
                         child:
                         Row(
-
                           children: [
-
                             Container(
                               height:height/19,
                               width: width/8,
@@ -120,12 +159,11 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                                 ),] ,
                                 color:whiteFFFF,
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/bottle_Img.png'),fit: BoxFit.cover,),
+                              child: Image.asset(petBottleItems['image']),
 
                             ),
 
-                            Text_Widget(text: 'Riviere Cup 200 ml',
+                            Text_Widget(text: petBottleItems['text'],
                               fontSize: font14,),
                             const Spacer(),
                             EditMcqFormfield_Widget(),
@@ -142,10 +180,11 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: accessoriesData.length,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final accessoriesItems = accessoriesData[index];
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
@@ -155,7 +194,6 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                           borderRadius: BorderRadius.circular(15),
                           color: whiteFFFF,
                         ),
-
                         child:
                         Row(
                           children: [
@@ -173,12 +211,11 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                                 ),] ,
                                 color:whiteFFFF,
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/dispenser_Img.png'),fit: BoxFit.cover,),
+                              child:  Image.asset(accessoriesItems['image'])
 
                             ),
 
-                            Text_Widget(text: 'Dispenser',
+                            Text_Widget(text: accessoriesItems['text'],
                               fontSize: font14,),
                             const Spacer(),
                             EditMcqFormfield_Widget(),
@@ -188,23 +225,22 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                     );
                   }
               ),
-
-
-
-
             ],
           ),
         ),
       ),
 
-      bottomNavigationBar: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
-          PrimaryButton_Widget(text: 'Save', onPressed: () {
-           back(context);
-          }),
-        ],
+      bottomNavigationBar: Container(
+        padding: const EdgeInsets.all(10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
+            PrimaryButton_Widget(text: 'Save', onPressed: () {
+             back(context);
+            }),
+          ],
+        ),
       ),
 
 

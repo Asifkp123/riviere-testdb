@@ -3,17 +3,32 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../widgets/loadingUnloading_DropdownContainers.dart';
 import '../Inventory/widgets/inventorywidgets.dart';
 
 class InventoryTransferWarehouse extends StatelessWidget {
   InventoryTransferWarehouse({super.key});
 
   final List<String> warehouseUnits = ['Dubai', 'Sharjah', 'Al Ain'];
+
+  List<Map<String, String>> petBottlesData = [
+    {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': '330 ml'},
+    {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': '500 ml'},
+    {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': '1.5 Ltr'},
+  ];
+  List<Map<String, String>> accessoriesData = [
+    {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': 'Hot & Cool Dispenser'},
+    {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Mini Water Dispenser'},
+    {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Manual Pump'},
+    {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': 'Bottle Rak'},
+  ];
 
   Widget _buildInventoryDropdown() {
     return Consumer<MainProvider>(
@@ -57,7 +72,8 @@ class InventoryTransferWarehouse extends StatelessWidget {
     );
   }
 
-  Widget _buildWarehouseContent(String? selectedUnit) {
+  Widget _buildWarehouseContent(String? selectedUnit,BuildContext context) {
+    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     switch (selectedUnit) {
       case 'Dubai':
         return Column(
@@ -73,16 +89,67 @@ class InventoryTransferWarehouse extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(text: 'Pet Bottles', fontSize: font16,fontweight: wt400,),
-                Container(
-                 decoration: BoxDecoration(
-                   shape: BoxShape.circle,
-                   color: whiteFFFF,
-                   border: Border.all(color: grey5454)
-                 ),
-                  child: const Center(child: Icon(Icons.keyboard_arrow_down)),
-                )
+                InkWell(
+                    onTap: storeManagerProvider.toggleDropdown,
+                    child: storeManagerProvider.isDropdownVisible
+                        ? Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: grey5454),
+                      ),
+                      child: const Icon(Icons.keyboard_arrow_up_rounded, color: black1111),
+                    ):Container(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        border: Border.all(color: grey5454),
+                      ),
+                      child: const Icon(Icons.keyboard_arrow_down, color: black1111),
+                    )
+                ),
               ],
             ),
+            if (storeManagerProvider.isDropdownVisible)
+              Column(
+                children: [
+                  sizedBoxHT10,
+                  ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: petBottlesData.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final item = petBottlesData[index];
+                      return  Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LoadingAndUnloadingDropdownContainerSM(
+                          isLoading: true,
+                          data1: item['data1']!,
+                          imageIcon_1: item['icon']!, bgColor: greenFFBA,
+                          productName: item['productName']!,
+                        ),
+                      );
+                    },),
+                  Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(text: 'Accessories', fontSize: 16,fontweight: wt400,)),
+                  sizedBoxHT10,
+                  ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: accessoriesData.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final item = accessoriesData[index];
+                      return  Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LoadingAndUnloadingDropdownContainerSM(
+                          isLoading: true,
+                          data1: item['data1']!,
+                          imageIcon_1: item['icon']!, bgColor: greenFFBA,
+                          productName: item['productName']!,
+                        ),
+                      );
+                    },),
+                ],
+              ),
             sizedBoxHT20,
             Text_Widget(text: 'UnLoading', fontSize: font22,fontweight: wt500,),
             sizedBoxHT10,
@@ -94,16 +161,66 @@ class InventoryTransferWarehouse extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text_Widget(text: 'Pet Bottles', fontSize: font16,fontweight: wt400,),
-                Container(
-                  decoration: BoxDecoration(
+                InkWell(
+                  onTap: storeManagerProvider.toggleDropdown2,
+                  child:  storeManagerProvider.isDropdownVisible2 ? Container(
+                    decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: whiteFFFF,
-                      border: Border.all(color: grey5454)
+                      border: Border.all(color: grey5454),
+                    ),
+                    child: const Icon(Icons.keyboard_arrow_up_rounded, color: black1111),
+                  ):Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: grey5454),
+                    ),
+                    child: const Icon(Icons.keyboard_arrow_down, color: black1111),
                   ),
-                  child: const Center(child: Icon(Icons.keyboard_arrow_down)),
-                )
+                ),
               ],
             ),
+            if (storeManagerProvider.isDropdownVisible2)
+              Column(
+                children: [
+                  sizedBoxHT10,
+                  ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: petBottlesData.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final item = petBottlesData[index];
+                      return  Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LoadingAndUnloadingDropdownContainerSM(
+                          isLoading: false,
+                          data1: item['data1']!,
+                          imageIcon_1: item['icon']!, bgColor: redD0CA,
+                          productName: item['productName']!,
+                        ),
+                      );
+                    },),
+                  Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(text: 'Accessories', fontSize: 16,fontweight: wt400,)),
+                  sizedBoxHT10,
+                  ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: accessoriesData.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) {
+                      final item = accessoriesData[index];
+                      return  Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: LoadingAndUnloadingDropdownContainerSM(
+                          isLoading: false,
+                          data1: item['data1']!,
+                          imageIcon_1: item['icon']!, bgColor: redD0CA,
+                          productName: item['productName']!,
+                        ),
+                      );
+                    },),
+                ],
+              ),
             sizedBoxHT10,
             TextFormField_Widget(
               title: "Remarks",
@@ -122,7 +239,12 @@ class InventoryTransferWarehouse extends StatelessWidget {
                 text: 'Submit',
                 fontSize: font14,
                 onPressed: () {
-                  // Handle submit action
+                  showDialog(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,fromStoreManagerStockTransfer: false,);
+                    },
+                  );
                 },
               ),
             ),
@@ -160,7 +282,7 @@ class InventoryTransferWarehouse extends StatelessWidget {
               const SizedBox(height: 10),
               _buildInventoryDropdown(),
               const SizedBox(height: 10),
-              _buildWarehouseContent(val1.selectedUnit),
+              _buildWarehouseContent(val1.selectedUnit,context),
             ],
           ),
         );

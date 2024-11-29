@@ -11,6 +11,7 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'package:provider/provider.dart';
 import '../../../widgets/loadingUnloading_DropdownContainers.dart';
+import '../../../widgets/search_DropdownWidgets.dart';
 import '../../Inventory/widgets/inventorywidgets.dart';
 import '../../stockTransferScreen/view/stockTransfer3_ForStoreManager.dart';
 
@@ -29,8 +30,9 @@ class Route_ForStoreManager extends StatelessWidget {
       {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': '1.5 Ltr'},
     ];
     List<Map<String, String>> accessoriesData = [
-      {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': 'Dispenser'},
-      {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Cooler'},
+      {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': 'Hot & Cool Dispenser'},
+      {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Mini Water Dispenser'},
+      {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': 'Manual Pump'},
       {'data1': '50', 'icon': 'assets/icons/package-sent.png','productName': 'Bottle Rak'},
     ];
 
@@ -48,22 +50,17 @@ class Route_ForStoreManager extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           child: Column(
             children: [
-              Row(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(8)),
-                      color: whiteFFFF,
-                    ),
-                    child: Text_Widget(
-                      text: 'Route-105',
-                      fontSize: font16,
-                      fontweight: wt600,
-                      color: black1111,
-                    ),
-                  ),
-                ],
+              Consumer<StoreManagerProvider>(
+                builder: (context, routeProvider, child) {
+                  return SearchableRouteDropdown(
+                    routes: SearchableRouteDropdown.generateRoutes(),
+                    selectedRoute: routeProvider.selectedRoute,
+                    onRouteSelected: (route) {
+                      routeProvider.setSelectedRoute(route ?? 'All');
+
+                    },
+                  );
+                },
               ),
               sizedBoxHT15,
               Row(
@@ -241,7 +238,7 @@ class Route_ForStoreManager extends StatelessWidget {
               PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  callNext(const stockTransfer3_ForStoreManager(), context);
+                  callNext( stockTransfer3_ForStoreManager(), context);
                 },
                 height: height / 18,
                 width: 365,

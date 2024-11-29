@@ -47,8 +47,12 @@ const blue96E3 = Color(0xff4196E3);
 const blueC6E1 = Color(0xff00C6E1);
 const blueAFC2 = Color(0xff00AFC2);
 const blueECFF = Color(0xffC3ECFF);
+const blue008E = Color(0xff008ED0);
+const blue2C3F = Color(0xff2C3F9D);
+
 
 const blueDDF3 = Color(0xffAFDDF3);
+const blueDBF3 = Color(0xffDBF3FF);
 const blueE9FF = Color(0xffBBE9FF);
 const blueF1F5 = Color(0xffD1F1F5);
 const blueEDFF = Color(0xffC6EDFF);
@@ -73,9 +77,11 @@ const greenF0CC = Color(0xffDEF0CC);
 const greenFCE6 = Color(0xffE9FCE6);
 const greenF1E9 = Color(0xffE8F1E9);
 const yellowB500 = Color(0xffB5B500);
+
 const yellowD200 = Color(0xffDBD200);
 const yellowE700 = Color(0xffFEE700);
 const yellowD300 = Color(0xffDBD300);
+const yellowFBFF = Color(0xffFBFFC1);
 const yellowFFC1 = Color(0xffFBFFC1);
 const yellowFBE6 = Color(0xffFCFBE6);
 const yellowF0CC = Color(0xffDEF0CC);

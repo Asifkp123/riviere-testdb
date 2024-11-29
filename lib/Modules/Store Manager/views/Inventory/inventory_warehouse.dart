@@ -3,6 +3,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/AlertBoxes/alertBox_Approved.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -196,8 +197,8 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
               filledCount: 50,
               emptyCount: 20,
               items: [
-                {'label': 'Cooler', 'count': '3'},
-                {'label': 'Dispenser', 'count': '4'},
+                {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                {'label': 'Mini Water Dispenser', 'count': '4'},
                 {'label': 'Bottle Rak', 'count': '4'},
                 {'label': '330 ml Bottle', 'count': '100'},
               ],
@@ -208,7 +209,15 @@ class _InventoryWarehouseState extends State<InventoryWarehouse> with SingleTick
               text: 'Approve',
               backgroundColor: blue8ED0,
               width: width,
-              onPressed: () {},
+              onPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (BuildContext context) {
+                    // return AlertBox_ProcessCompleted();
+                    return const AlertBoxApprove();
+                  },
+                );
+              },
             ),
           ],
         ),
