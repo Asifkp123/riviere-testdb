@@ -567,4 +567,19 @@ class MainProvider with ChangeNotifier {
     _selectedCustomerCategory = category;
     notifyListeners();
   }
+
+
+
+  String _selectedDriverCategory = "Active";
+  String get selectedDriverCategory => _selectedDriverCategory;
+
+
+  final int _selectedDriverPageIndex = 0;
+  int get selectedDriverPageIndex => _selectedDriverPageIndex;
+
+  // Update the selected category
+  void setDriverCategory(String category) {
+    _selectedDriverCategory = category;
+    notifyListeners();
+  }
 }
