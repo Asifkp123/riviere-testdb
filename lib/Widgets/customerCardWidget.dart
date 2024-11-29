@@ -70,8 +70,9 @@ class CustomerCardWidget extends StatelessWidget {
                     children: [
                       Image.asset(
                         "assets/icons/water_bottle.png",
-                        scale: 5,
+                        scale: 3.8,
                       ),
+                      sizedBoxWT5,
                       Text_Widget(
                         text: '5',
                         fontSize: font14,
