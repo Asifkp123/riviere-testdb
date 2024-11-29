@@ -177,8 +177,7 @@ class HomeScreen_Driver extends StatelessWidget {
                   image: const DecorationImage(
                     image: AssetImage('assets/bottleStatusBG_Img.png'),
                     fit: BoxFit.cover,
-                  )
-              ),
+                  )),
               child: Column(
                 children: [
                   Text_Widget(
@@ -393,7 +392,9 @@ class HomeScreen_Driver extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog1(),
+          content: CustomAlertDialog1(
+            onSubmit: () {},
+          ),
         );
       },
     );
@@ -409,7 +410,9 @@ class HomeScreen_Driver extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog2(),
+          content: CustomAlertDialog2(
+            onSubmit: () {},
+          ),
         );
       },
     );
@@ -585,7 +588,7 @@ class SpecialOrderSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset("assets/icons/package-sent.png",scale: 7),
+            Image.asset("assets/icons/package-sent.png", scale: 7),
             Text_Widget(
               text: "Special Orders",
               fontSize: 13,

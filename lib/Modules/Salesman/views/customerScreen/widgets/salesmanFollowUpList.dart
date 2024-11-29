@@ -16,7 +16,7 @@ class Salesmanfollowuplist extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return ListView(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -105,15 +105,19 @@ class Salesmanfollowuplist extends StatelessWidget {
         ListView.separated(
             shrinkWrap: true,
             physics: NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => InkWell(onTap: (){ Navigator.push(
+            itemBuilder: (context, index) => InkWell(
+                  onTap: () {
+                    Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (context) =>
                               CustomerDetailsScreenForSalesman(),
-                        ));},
-              child: Salesmanorderscard(
-                  showRedGreenIcon: false, customerType: customerType[index]),
-            ),
+                        ));
+                  },
+                  child: Salesmanorderscard(
+                      showRedGreenIcon: false,
+                      customerType: customerType[index]),
+                ),
             separatorBuilder: (context, index) => SizedBox(
                   height: 14,
                 ),

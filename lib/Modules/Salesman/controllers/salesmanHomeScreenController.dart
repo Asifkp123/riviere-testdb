@@ -93,6 +93,28 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
+  DateTime? _selectedSalesDetailsFromDate; // Default to current date
+
+  // Getter
+  DateTime? get selectedSalesDetailsFromDate => _selectedSalesDetailsFromDate;
+
+  // Method to update the date
+  void salesDetailsFromDate(DateTime? date) {
+    _selectedSalesDetailsFromDate = date;
+    notifyListeners();
+  }
+
+  DateTime? _selectedSalesDetailsToDate; // Default to current date
+
+  // Getter
+  DateTime? get selectedSalesDetailsToDate => _selectedSalesDetailsToDate;
+
+  // Method to update the date
+  void salesDetailsToDate(DateTime? date) {
+    _selectedSalesDetailsToDate = date;
+    notifyListeners();
+  }
+
   DateTime? _selectedfromDate; // Default to current date
 
   // Getter

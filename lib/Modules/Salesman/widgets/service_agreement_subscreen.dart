@@ -15,69 +15,67 @@ class ServiceAgreementSubscreen extends StatefulWidget {
   const ServiceAgreementSubscreen({super.key});
 
   @override
-  State<ServiceAgreementSubscreen> createState() => _ServiceAgreementSubscreenState();
+  State<ServiceAgreementSubscreen> createState() =>
+      _ServiceAgreementSubscreenState();
 }
 
 class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
-
   String selectedCategory = "Extra";
 
   void onCategorySelected(String category) {
     setState(() {
       selectedCategory = category;
-    }
-    );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
-      body: Padding(
-        padding: const EdgeInsets.all(12.0),
-        child: ListView(
-          shrinkWrap: true,
-          children: [
-            SubserviceScreenTabbar(
-              onCategorySelected: onCategorySelected,
-            ),
-            sizedBoxHT10,
-            getContentForSelectedCategory(selectedCategory),
-          ],
-        ),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: SecondaryButton_Widget(
-                text: 'Cancel',
-                fontSize: font14,
-                onPressed: () {},
+        backgroundColor: whiteF7F7,
+        appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
+        body: Padding(
+          padding: const EdgeInsets.all(12.0),
+          child: ListView(
+            shrinkWrap: true,
+            children: [
+              SubserviceScreenTabbar(
+                onCategorySelected: onCategorySelected,
               ),
-            ),
-            const SizedBox(width: 5),
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: 'Submit',
-                fontSize: font14,
-                onPressed: () {
-                  // Validate the form before sending request
-                  // if (_formKey.currentState?.validate() ?? false) {
-                  //   callNext(StoreOperators(), context);
-                  // }
-                },
-              ),
-            ),
-          ],
+              sizedBoxHT10,
+              getContentForSelectedCategory(selectedCategory),
+            ],
+          ),
         ),
-      )
-    );
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+        floatingActionButton: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: SecondaryButton_Widget(
+                  text: 'Cancel',
+                  fontSize: font14,
+                  onPressed: () {},
+                ),
+              ),
+              const SizedBox(width: 5),
+              Expanded(
+                child: PrimaryButton_Widget(
+                  text: 'Submit',
+                  fontSize: font14,
+                  onPressed: () {
+                    // Validate the form before sending request
+                    // if (_formKey.currentState?.validate() ?? false) {
+                    //   callNext(StoreOperators(), context);
+                    // }
+                  },
+                ),
+              ),
+            ],
+          ),
+        ));
   }
 
   Widget getContentForSelectedCategory(String category) {

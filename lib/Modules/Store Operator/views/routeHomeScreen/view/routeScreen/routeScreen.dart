@@ -23,7 +23,11 @@ import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
 import '../../routeHomeScreen_storeOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
-  const RouteScreen_StoreOperator({super.key});
+  final String routeName;
+  const RouteScreen_StoreOperator({
+    super.key,
+    required this.routeName,
+  });
   @override
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> items = [
@@ -36,7 +40,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-          title: 'Route',
+          title: routeName,
           onBackPressed: () {
             Navigator.push(
               context,
@@ -58,10 +62,20 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,
                 ),
-                child: Text_Widget(
-                  text: 'Route -105',
-                  fontSize: font16,
-                  fontweight: wt600,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: 'Muhammed Naushad Para...',
+                      fontSize: font12,
+                      fontweight: wt600,
+                    ),
+                    Text_Widget(
+                      text: '+971 2-8765432',
+                      fontSize: font11,
+                      fontweight: wt600,
+                    ),
+                  ],
                 ),
               ),
               sizedBoxHT10,
@@ -97,13 +111,15 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                     text: 'Shortage',
                     fontSize: font14,
                     fontweight: wt600,
+                    // color: red30000,
                   ),
                 ],
               ),
               Container(
                 width: width,
-                height: height/13.5,
-                padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+                height: height / 13.5,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -113,8 +129,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                   spacing: 6.5, // Horizontal spacing between containers
                   children: items.map((item) {
                     return Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(8),
@@ -142,8 +157,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                           return AlertBox_ClosingCompleted();
                         },
                       );
-                    }
-                ),
+                    }),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -155,8 +169,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) =>
-                                Route_ForStoreOperator(),
+                            builder: (context) => Route_ForStoreOperator(),
                           ));
                     }),
               ),

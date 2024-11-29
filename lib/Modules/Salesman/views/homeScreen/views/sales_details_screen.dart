@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -19,8 +20,8 @@ import '../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
-  const SalesDetailsScreen({super.key});
-
+   SalesDetailsScreen({super.key});
+ 
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
@@ -292,14 +293,23 @@ class SalesDetailsScreen extends StatelessWidget {
                       onPressed: () {
                         showAddOtherProductDialog(context);
                       }),
-                  PrimaryButtonWithIcon_Widget(
-                      text: 'Service Agreements',
-                      image: 'assets/icons/serviceAgreement_Icon.png',
-                      backgroundColor: blue8ED0,
-                      fontSize: font11,
-                      fontweight: wt400,
-                      width: width / 2.15,
-                      onPressed: () {}),
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => ServiceAgreementSubscreen(),
+                          ));
+                    },
+                    child: PrimaryButtonWithIcon_Widget(
+                        text: 'Service Agreements',
+                        image: 'assets/icons/serviceAgreement_Icon.png',
+                        backgroundColor: blue8ED0,
+                        fontSize: font11,
+                        fontweight: wt400,
+                        width: width / 2.15,
+                        onPressed: () {}),
+                  ),
                 ],
               ),
               CoupenRedeemedContainerWidget(),

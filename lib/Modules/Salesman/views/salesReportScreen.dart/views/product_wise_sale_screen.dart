@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -10,9 +13,23 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ProductWiseSaleScreen extends StatelessWidget {
   const ProductWiseSaleScreen({super.key});
+  Future<void> _selectDate(BuildContext context) async {
+    final dateProvider =
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedSalesReportFromDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedSalesReportFromDate) {
+      dateProvider.salesReportFromDate(picked); // Update the date via provider
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -29,23 +46,35 @@ class ProductWiseSaleScreen extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.only(
-                    left: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: CalendarTextfield_Widget(
-                    label: 'From Date',
-                    iconColor: black0000,
+                InkWell(
+                  onTap: () => _selectDate(context),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 10, horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        homeProvider.selectedSalesReportFromDate != null
+                            ? Text(DateFormat('dd/MM/yyyy').format(
+                                homeProvider.selectedSalesReportFromDate!))
+                            : Text("From Date"),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.calendar_month,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 SizedBox(height: 10),
                 OrderStatusCard1(
                     text: "5 Gallon Bottle",
-                    iconName: 'assets/icons/bottleCup.png',
+                    iconName: 'assets/bottle_Img.png',
                     count: 0),
                 SizedBox(height: 10),
                 Padding(
@@ -75,22 +104,22 @@ class ProductWiseSaleScreen extends StatelessWidget {
                 SizedBox(height: 10),
                 OrderStatusCard1(
                     text: "Dispencer",
-                    iconName: 'assets/dispenser_Img.png',
+                    iconName: 'assets/hot&Cool Dispenser.png',
                     count: 0),
                 SizedBox(height: 10),
                 OrderStatusCard1(
-                    text: "Cooler",
-                    iconName: 'assets/icons/cooler.png',
+                    text: "Bottle Rak",
+                    iconName: "assets/images/bottle rak.png",
                     count: 0),
                 SizedBox(height: 10),
                 OrderStatusCard1(
-                    text: "BottleRak",
-                    iconName: 'assets/icons/bottleRak.png',
+                    text: "Mini Water Dispenser",
+                    iconName: "assets/miniwaterdispenser.png",
                     count: 0),
                 SizedBox(height: 10),
                 OrderStatusCard1(
-                    text: "Cup Older",
-                    iconName: 'assets/icons/cupOlder.png',
+                    text: "Manual Pump",
+                    iconName: "assets/manual pump.png",
                     count: 0),
               ],
             ),

@@ -7,6 +7,9 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 class CustomAlertDialog1 extends StatefulWidget {
+  final VoidCallback onSubmit; // Callback function
+
+  CustomAlertDialog1({required this.onSubmit});
   @override
   _CustomAlertDialog1State createState() => _CustomAlertDialog1State();
 }
@@ -25,9 +28,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SpecialOrderStatusCard(
-              text: "5 Gallon Bottle",
-              iconName: 'assets/icons/bottleCup.png',
-              count: 0),
+              text: "5 Gallon Bottle", iconName: 'assets/Bottle.png', count: 0),
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10.0),
@@ -53,21 +54,23 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
           ),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Dispencer",
-              iconName: 'assets/dispenser_Img.png',
+              text: "Hot & Cool Dispenser",
+              iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
-          SizedBox(height: 10),
-          SpecialOrderStatusCard(
-              text: "Cooler", iconName: 'assets/icons/cooler.png', count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "BottleRak",
-              iconName: 'assets/icons/bottleRak.png',
+              iconName: "assets/images/bottle rak.png",
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Cup Older",
-              iconName: 'assets/icons/cupOlder.png',
+              text: "Mini Water Dispenser",
+              iconName: "assets/miniwaterdispenser.png",
+              count: 0),
+          SizedBox(height: 10),
+          SpecialOrderStatusCard(
+              text: "Manual Pump",
+              iconName: "assets/manual pump.png",
               count: 0),
           SizedBox(height: 10),
           SizedBox(height: 20),
@@ -87,7 +90,10 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               Expanded(
                 child: PrimaryButton_Widget(
                   text: "Submit",
-                  onPressed: () {},
+                  onPressed: () {
+                    widget.onSubmit();
+                    Navigator.of(context).pop();
+                  },
                   textColor: whiteFFFF,
                   backgroundColor: blue3F9D,
                   fontSize: 13,

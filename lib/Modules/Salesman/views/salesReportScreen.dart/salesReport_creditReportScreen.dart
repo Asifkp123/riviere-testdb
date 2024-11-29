@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/settledScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -118,7 +119,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
             ],
           ),
         ),
-        Consumer<MainProvider>(builder: (context, value, child) {
+        Consumer<SaleReportScreenController>(builder: (context, value, child) {
           return Padding(
             padding: const EdgeInsets.only(left: 40, top: 16),
             child: Row(
@@ -133,7 +134,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                         fontweight: wt500,
                       ),
                       onTap: () {
-                        value.updateString('Creditors');
+                        value.creditReportScreenTabString('Creditors');
                       },
                     ),
                     if (value.currentItem == 'Creditors')
@@ -155,7 +156,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
                           fontSize:
                               value.currentItem == 'Settled' ? font22 : font14),
                       onTap: () {
-                        value.updateString('Settled');
+                        value.creditReportScreenTabString('Settled');
                       },
                     ),
                     if (value.currentItem == 'Settled')
