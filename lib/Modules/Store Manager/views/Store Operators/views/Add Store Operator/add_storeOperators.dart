@@ -18,7 +18,8 @@ import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 
 
 class AddStoreOperators extends StatelessWidget {
-   AddStoreOperators({super.key});
+  String from;
+   AddStoreOperators({super.key,required this.from});
   final _formKey = GlobalKey<FormState>();
 
   @override
@@ -27,7 +28,7 @@ class AddStoreOperators extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-        title: 'Add Store Operator',
+        title: from == 'Edit' ? 'Edit Store Operator' : 'Add Store Operator',
         height: height / 13,
         showBackButton: true,
       ),
@@ -74,7 +75,7 @@ class AddStoreOperators extends StatelessWidget {
                         child: Text_Widget(
                           text: 'Employee ID',
                           fontSize: font12,
-                          color: grey9B9B,
+                          color: grey5454,
                           fontweight: FontWeight.w400,
                         ),
                       ),
@@ -91,7 +92,7 @@ class AddStoreOperators extends StatelessWidget {
                       const SizedBox(height: 10),
                       TextFormField_Widget(
                         title: "Sales Executive Name ",
-                        titleColor: grey9B9B,
+                        titleColor: grey5454,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter Sales Executive Name';
@@ -101,6 +102,7 @@ class AddStoreOperators extends StatelessWidget {
                       ),
                       const SizedBox(height: 10),
                       TextFormField_Widget(
+                        titleColor: grey5454,
                         title: "Mobile Number",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
@@ -154,6 +156,7 @@ class AddStoreOperators extends StatelessWidget {
                         },
                       ),
                       TextFormField_Widget(
+                        titleColor: grey5454,
                         title: "WhatsApp Number",
                         keyboardType: TextInputType.phone,
                         inputFormatters: [
@@ -172,7 +175,7 @@ class AddStoreOperators extends StatelessWidget {
                       const SizedBox(height: 10),
                       TextFormField_Widget(
                         title: "Emirates ID",
-                        titleColor: grey9B9B,
+                        titleColor: grey5454,
                         validator: (value) {
                           if (value == null || value.isEmpty) {
                             return 'Please enter Emirates ID';

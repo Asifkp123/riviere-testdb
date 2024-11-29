@@ -24,6 +24,8 @@ class IconTextButton_Widget extends StatelessWidget {
 
   bool? isSelected;
 
+  final Color? borderColor;
+
   IconTextButton_Widget({super.key,
     required this.image,
     required this.label,
@@ -38,7 +40,7 @@ class IconTextButton_Widget extends StatelessWidget {
     this.borderRadius,
     this.scale,
     this.isSelected,
-
+    this.borderColor,
   });
 
   @override
@@ -55,6 +57,7 @@ class IconTextButton_Widget extends StatelessWidget {
             color: backgroundColor,
             // color: isSelected! ? blue8ED0 : whiteFFFF ,
             borderRadius:BorderRadius.circular(borderRadius??16),
+              border: Border.all(color: borderColor ?? Colors.transparent)
 
           ),
 

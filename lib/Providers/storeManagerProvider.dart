@@ -266,4 +266,15 @@ class StoreManagerProvider with ChangeNotifier {
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();
   }
+
+
+  String _selectedRoute = 'All';
+
+  String get selectedRoute => _selectedRoute;
+
+  void setSelectedRoute(String route) {
+    _selectedRoute = route;
+    notifyListeners();
+  }
+
 }

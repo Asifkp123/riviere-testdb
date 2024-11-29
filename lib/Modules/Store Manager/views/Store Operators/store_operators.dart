@@ -32,19 +32,19 @@ class StoreOperators extends StatelessWidget {
                   Text_Widget(text: 'Store Operators', fontSize: font14,fontweight: FontWeight.w500,),
                   InkWell(
                     onTap: (){
-                      callNext( AddStoreOperators(), context);
+                      callNext( AddStoreOperators(from: '',), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                       decoration: BoxDecoration(
-                        color: blue3F9D,
+                        border: Border.all(color: blue3F9D),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,),
+                          const Icon(Icons.add_circle_outline_outlined,color: blue3F9D,),
                           const SizedBox(width: 5,),
-                          Text_Widget(text: 'ADD Store Operator', fontSize: font14,fontweight: FontWeight.w500,color: whiteFFFF,),
+                          Text_Widget(text: 'ADD Store Operator', fontSize: font14,fontweight: FontWeight.w500,color: blue3F9D,),
                         ],
                       ),
                     ),
@@ -158,11 +158,11 @@ class StoreOperators extends StatelessWidget {
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                                    decoration: const BoxDecoration(
+                                    decoration:  BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: blue3F9D,
+                                      border: Border.all(color: blue3F9D)
                                     ),
-                                    child: const Icon(Icons.edit, color: whiteFFFF,size: 17,),
+                                    child: const Icon(Icons.edit, color: blue3F9D,size: 17,),
                                   ),
                                   const SizedBox(height: 20,),
                                   Row(

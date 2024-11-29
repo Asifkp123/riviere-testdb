@@ -117,7 +117,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     context: context,
                     builder: (BuildContext context) {
                       // return AlertBox_ProcessCompleted();
-                      return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,);
+                      return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,fromStoreManagerStockTransfer: true,);
                     },
                   );
                 }),

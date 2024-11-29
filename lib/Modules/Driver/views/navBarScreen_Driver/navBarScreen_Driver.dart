@@ -42,8 +42,8 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: DriverAppBarWidget(
-        title: 'Driver Name',
-        subtitle: '+971 0-0000000',
+        title: 'Muhammed Naushad Para...',
+        subtitle: '+971 2-8765432',
         height: 66,
       ),
       body: _pages[_selectedIndex], // Display the selected page

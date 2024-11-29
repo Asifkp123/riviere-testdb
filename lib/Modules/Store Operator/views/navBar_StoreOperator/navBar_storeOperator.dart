@@ -44,8 +44,8 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
       ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
-        width: width/1,
-        height: height/8,
+        width: width / 1,
+        height: height / 8,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -75,7 +75,11 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                 decoration: BoxDecoration(
                     color: _selectedIndex == 0 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
-                child: Image.asset(scale: 2.5, 'assets/icons/routeIcon.png', color: _selectedIndex == 0 ? whiteFFFF : black0000,),
+                child: Image.asset(
+                  scale: 2.5,
+                  'assets/icons/routeIcon.png',
+                  color: _selectedIndex == 0 ? whiteFFFF : black0000,
+                ),
               ),
               label: 'Route',
             ),
@@ -88,7 +92,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
                   alignment: Alignment.center,
-                    scale: 2.5, 'assets/icons/stockTransferSO_Icon.png', color: _selectedIndex == 0 ? black0000 : whiteFFFF,),
+                  scale: 2.5,
+                  'assets/icons/stockTransferSO_Icon.png',
+                  color: _selectedIndex == 0 ? black0000 : whiteFFFF,
+                ),
               ),
               label: '  Stock\nTransfer',
             ),

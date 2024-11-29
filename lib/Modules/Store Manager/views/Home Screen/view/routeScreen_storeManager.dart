@@ -5,6 +5,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -15,8 +16,9 @@ import 'Route_ForStoreManager.dart';
 
 
 class RouteScreenStoreManager extends StatelessWidget {
+  final String routeName;
 
-  const RouteScreenStoreManager({super.key});
+  const RouteScreenStoreManager({super.key,required this.routeName});
   @override
   Widget build(BuildContext context) {
 
@@ -43,13 +45,18 @@ class RouteScreenStoreManager extends StatelessWidget {
     ];
     final List<Map<String, dynamic>> accessoriesData = [
       {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '5'
+      },
+      {
         "image": 'assets/hot&Cool Dispenser.png',
         "text": 'Hot & Cool Dispenser',
         "count": '5'
       },
       {
-        "image": 'assets/cooler.png',
-        "text": 'Cooler',
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
         "count": '4'
       },
       {
@@ -64,7 +71,7 @@ class RouteScreenStoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(title: 'Route',
+      appBar: Appbar_Widget(title: 'Route - $routeName',
           onBackPressed: (){
             back(context);
           },
@@ -83,9 +90,16 @@ class RouteScreenStoreManager extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,
                 ),
-                child: Text_Widget(text: 'Route -105',
-                  fontSize: font16,
-                  fontweight: wt600,),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(text: 'Mohammed Noushad',
+                      fontSize: font16,
+                      fontweight: wt600,),
+                    Text_Widget(text: '+91 2323 2432 78', fontSize: font12)
+                  ],
+                ),
               ),
               const Bottlestatus_Widget(
                   title: '5 Gallon Bottles - 50',
@@ -187,7 +201,7 @@ class RouteScreenStoreManager extends StatelessWidget {
                                   ),] ,
                                   color:whiteFFFF,
                                 ),
-                                child:  Image.asset( accessoriesItems['image'],fit: BoxFit.cover,),),
+                                child:  Image.asset( accessoriesItems['image'],fit: BoxFit.contain,),),
                               Text_Widget(text: accessoriesItems['text'],
                                 fontSize: font14,),
                               const Spacer(),
@@ -249,7 +263,15 @@ class RouteScreenStoreManager extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: PrimaryButton_Widget(text: 'Daily Closing',width: width/1.1,
                     height: height/16,
-                    onPressed: (){}),
+                    onPressed: (){
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          // return AlertBox_ProcessCompleted();
+                          return const AlertBox_ClosingCompleted(fromRouteScreen: true,);
+                        },
+                      );
+                    }),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),

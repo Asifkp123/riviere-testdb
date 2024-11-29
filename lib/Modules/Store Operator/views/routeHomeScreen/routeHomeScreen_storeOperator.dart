@@ -162,6 +162,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                               fontSize: font14,
                               fontweight: FontWeight.w600,
                               color: greenB315,
+                            ),
+                            Text_Widget(
+                              text: index % 2 != 0 ? "Pending" : "",
+                              fontSize: font14,
+                              fontweight: FontWeight.w600,
+                              color: orange9500,
                             )
                           ],
                         ),

@@ -17,7 +17,6 @@ import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Store Manager/views/navBar_storeOparator/navBar_StoreManager.dart';
 import '../../../../Route_ForStoreOperator.dart';
 import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
 import '../../routeHomeScreen_storeOperator.dart';
@@ -154,7 +153,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context) {
                           // return AlertBox_ProcessCompleted();
-                          return AlertBox_ClosingCompleted();
+                          return AlertBox_ClosingCompleted(fromRouteScreen: false,);
                         },
                       );
                     }),

@@ -21,6 +21,48 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
 
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    final List<Map<String, dynamic>> petBottlesData = [
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '330 ml',
+        "count": '80'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '500 ml',
+        "count": '60'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr',
+        "count": '40'
+      },
+    ];
+    final List<Map<String, dynamic>> accessoriesData = [
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/hot&Cool Dispenser.png',
+        "text": 'Hot & Cool Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
+        "count": '4'
+      },
+      {
+        "image": 'assets/bottleRak.png',
+        "text": 'Bottle Rak',
+        "count": '15'
+      },
+
+    ];
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar:Appbar_Widget(title: 'Minimum Order Quantity', onBackPressed: (){
@@ -41,12 +83,15 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                   child: IconTextButton_Widget(
                       image: 'assets/icons/edit_Icon.png',
                       label: 'Edit MOQ',
+                      iconColor: blue3F9D,
+                      labelColor: blue3F9D,
                       scale: 1.5,
                       borderRadius: 30,
                       width: 150,
-                      backgroundColor: blue3F9D,
+                      // backgroundColor: blue3F9D,
+                      borderColor: blue3F9D,
                       onPressed: (){
-                        callNext(EditMoqScreen_storeManager(), context);
+                        callNext(const EditMoqScreen_storeManager(), context);
                       }),
                 ),
               ),
@@ -79,7 +124,7 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                         color:whiteFFFF,
                       ),
                       child: const Image(image: AssetImage(
-                          'assets/bottle_Img.png'),fit: BoxFit.cover,),
+                          'assets/bottle_Img.png'),fit: BoxFit.contain,),
 
                     ),
 
@@ -100,10 +145,11 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: petBottlesData.length,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final petBottleItems = petBottlesData[index];
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
@@ -113,12 +159,9 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                           borderRadius: BorderRadius.circular(15),
                           color: whiteFFFF,
                         ),
-
                         child:
                         Row(
-
                           children: [
-
                             Container(
                               height:height/19,
                               width: width/8,
@@ -133,15 +176,14 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                                 ),] ,
                                 color:whiteFFFF,
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/bottle_Img.png'),fit: BoxFit.cover,),
+                              child: Image.asset(petBottleItems['image']),
 
                             ),
 
-                            Text_Widget(text: 'Riviere Cup 200 ml',
+                            Text_Widget(text: petBottleItems['text'],
                               fontSize: font14,),
                             const Spacer(),
-                            Text_Widget(text: '20',
+                            Text_Widget(text: petBottleItems['count'],
                               fontSize: font16,
                               fontweight: wt600,)
                           ],
@@ -157,10 +199,11 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: accessoriesData.length,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final accessoriesItems = accessoriesData[index];
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
@@ -188,15 +231,14 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
                                 ),] ,
                                 color:whiteFFFF,
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/dispenser_Img.png'),fit: BoxFit.cover,),
+                              child:  Image.asset(accessoriesItems['image']),
 
                             ),
 
-                            Text_Widget(text: 'Dispenser',
+                            Text_Widget(text: accessoriesItems['text'],
                               fontSize: font14,),
                             const Spacer(),
-                            Text_Widget(text: '2',
+                            Text_Widget(text: accessoriesItems['count'],
                               fontSize: font16,
                               fontweight: wt600,)
                           ],
