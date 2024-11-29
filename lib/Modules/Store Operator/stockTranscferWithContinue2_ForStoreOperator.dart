@@ -281,7 +281,7 @@ class _stockTranscferWithContinue2_ForStoreOperatorState
                     color: isRouteSelected ? black1111 : greyF3F3,
                   ),
                   InkWell(
-                    onTap: isRouteSelected ? _toggleDropdown : null,
+                    onTap: isRouteSelected ? _toggleDropdown1 : null,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
