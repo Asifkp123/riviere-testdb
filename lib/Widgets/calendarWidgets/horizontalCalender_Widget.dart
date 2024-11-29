@@ -145,7 +145,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
             ),
           ),
         ],
-      ),
-    );
+      );
+
   }
 }
