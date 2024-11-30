@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
@@ -19,10 +20,12 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class salesDetailsScreen extends StatelessWidget {
-  const salesDetailsScreen({super.key});
+  salesDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final countProvider =
+        Provider.of<SalesExecutiveHomeScreenController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -87,27 +90,37 @@ class salesDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.minus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.decrementDeposit();
+                              },
+                              child: CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.minus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                             Text_Widget(
-                              text: '4',
+                              text: countProvider.depositCount.toString(),
                               fontSize: font22,
                               fontweight: wt500,
                             ),
-                            const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.plus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.incrementDeposit();
+                              },
+                              child: const CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.plus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ],
@@ -142,27 +155,37 @@ class salesDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.minus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.decrementFacility();
+                              },
+                              child: const CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.minus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                             Text_Widget(
-                              text: '1',
+                              text: countProvider.facilityCount.toString(),
                               fontSize: font22,
                               fontweight: wt500,
                             ),
-                            const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.plus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.incrementFacility();
+                              },
+                              child: const CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.plus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ],
@@ -248,27 +271,37 @@ class salesDetailsScreen extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.minus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.decrementSale();
+                              },
+                              child: const CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.minus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                             Text_Widget(
-                              text: '1',
+                              text: countProvider.saleCount.toString(),
                               fontSize: font22,
                               fontweight: wt500,
                             ),
-                            const CircleAvatar(
-                              radius: 15,
-                              backgroundColor: blueF3FF,
-                              child: Icon(
-                                CupertinoIcons.plus,
-                                color: blue3F9D,
-                                size: 18,
+                            InkWell(
+                              onTap: () {
+                                countProvider.incrementSale();
+                              },
+                              child: const CircleAvatar(
+                                radius: 15,
+                                backgroundColor: blueF3FF,
+                                child: Icon(
+                                  CupertinoIcons.plus,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
                               ),
                             ),
                           ],
@@ -365,6 +398,7 @@ class salesDetailsScreen extends StatelessWidget {
                     ],
                   ),
                   GridView.builder(
+                    physics: NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
                     itemCount: 4,
                     gridDelegate:
@@ -760,21 +794,23 @@ class _CustomAlertDialog_AddProductState
             ),
             SizedBox(height: 10),
             OrderStatusCard(
-                text: "Dispencer",
-                iconName: 'assets/dispenser_Img.png',
+                text: "Hot & Coll Dispenser",
+                iconName: 'assets/hot&Cool Dispenser.png',
                 amount: 0),
             SizedBox(height: 10),
             OrderStatusCard(
-                text: "Cooler", iconName: 'assets/icons/cooler.png', amount: 0),
-            SizedBox(height: 10),
-            OrderStatusCard(
-                text: "BottleRak",
-                iconName: 'assets/icons/bottleRak.png',
+                text: "Bottle Rak",
+                iconName: "assets/images/bottle rak.png",
                 amount: 0),
             SizedBox(height: 10),
             OrderStatusCard(
-                text: "Cup Older",
-                iconName: 'assets/icons/cupOlder.png',
+                text: "Mini Water Dispenser",
+                iconName: "assets/miniwaterdispenser.png",
+                amount: 0),
+            SizedBox(height: 10),
+            OrderStatusCard(
+                text: "Manual Pump",
+                iconName: "assets/manual pump.png",
                 amount: 0),
           ],
         ),

@@ -144,7 +144,7 @@ class _AddwhatchmanenquirydetailscreenState
             "Location",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -200,7 +200,7 @@ class _AddwhatchmanenquirydetailscreenState
             'Building Name',
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -208,7 +208,7 @@ class _AddwhatchmanenquirydetailscreenState
         ),
 
         Container(
-          height: height / 18.7,
+          // height: height / 18.7,
           width: width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -311,7 +311,7 @@ class _AddwhatchmanenquirydetailscreenState
             "Current Supplier",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -319,7 +319,7 @@ class _AddwhatchmanenquirydetailscreenState
         ),
 
         Container(
-          height: height / 18.7,
+          // height: height / 18.7,
           width: width / 1.1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -397,7 +397,7 @@ class _AddwhatchmanenquirydetailscreenState
             "Follow Up Date",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(

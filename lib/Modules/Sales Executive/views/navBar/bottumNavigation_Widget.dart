@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
@@ -42,7 +45,90 @@ class _BottomNavigationState extends State<BottomNavigation> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(74.7),
+        child: Column(
+          children: [
+            AppBar(
+              scrolledUnderElevation: 0,
+              backgroundColor: whiteFFFF,
+              toolbarHeight: height / 22,
+              elevation: 0,
+              leading: const CircleAvatar(
+                radius: 0.1,
+                backgroundColor: whiteFFFF,
+                child: CircleAvatar(
+                  radius: 15,
+                  backgroundColor: whiteFFFF,
+                  backgroundImage: AssetImage('assets/person.png'),
+                ),
+              ),
+              title: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text_Widget(
+                    text: 'Muhammed Naushad Para...',
+                    fontSize: font14,
+                    color: blue3F9D,
+                    fontweight: wt600,
+                  ),
+                  Text_Widget(
+                    text: '+971 2-8765432',
+                    fontSize: font14,
+                    color: grey5454,
+                    fontweight: wt600,
+                  ),
+                ],
+              ),
+              actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => const Information_Screen()),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.info_outline,
+                    color: blue3F9D,
+                    size: 24,
+                  ),
+                ),
+              ],
+            ),
+            Container(
+              height: height / 18,
+              width: width,
+              color: whiteFFFF,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Consumer<MainProvider>(builder: (context, value, child) {
+                  return ListView.builder(
+                      itemCount: 4,
+                      shrinkWrap: true,
+                      scrollDirection: Axis.horizontal,
+                      itemBuilder: (BuildContext context, int index) {
+                        return Container(
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(23),
+                            color: greyF4F5,
+                          ),
+                          child: Text_Widget(text: '108', fontSize: font14),
+                        );
+                      });
+                }),
+              ),
+            ),
+          ],
+        ),
+      ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: 410,

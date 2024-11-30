@@ -5,7 +5,12 @@ import 'package:intl/intl.dart';
 class MainProvider with ChangeNotifier {
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
-  String currentItem ="";
+  String? count;
+  String currentItem = "";
+  String currentStockTransferTab = "Pending";
+  String currentTabHome = "Enquiries";
+  String currentCustomersScreenTabItem = "Customers";
+  String currentPhoneOrderTab = "Pending";
   String selectedPage = "All"; // Default to "All"
 
   // Function to change selected page
@@ -13,6 +18,7 @@ class MainProvider with ChangeNotifier {
     selectedPage = page;
     notifyListeners(); // Notify listeners to update the UI
   }
+
   Widget currentNewPage = Center(child: Text("wertyu"));
 
   Widget get currentnewPage => currentNewPage;
@@ -20,17 +26,39 @@ class MainProvider with ChangeNotifier {
     currentNewPage = page;
     notifyListeners();
   }
-   clickAddButton(String page) {
+
+  clickAddButton(String page) {
     changeScreenWidgets.value = page;
     notifyListeners();
-    }
+  }
+
   void updateIndex(int index) {
     currentIndex = index;
     notifyListeners();
   }
 
+  void updateCustomersScreenTab(String item) {
+    currentCustomersScreenTabItem = item;
+    notifyListeners();
+  }
+
+  void updateStockTransferTab(String item) {
+    currentStockTransferTab = item;
+    notifyListeners();
+  }
+
   void updateString(String item) {
     currentItem = item;
+    notifyListeners();
+  }
+
+  void updateTabHome(String item) {
+    currentTabHome = item;
+    notifyListeners();
+  }
+
+  void updatePhoneOrderTab(String item) {
+    currentPhoneOrderTab = item;
     notifyListeners();
   }
 
@@ -51,7 +79,6 @@ class MainProvider with ChangeNotifier {
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
     notifyListeners();
   }
-
 
   bool isExpanded = false;
   void toggle() {
@@ -111,19 +138,18 @@ class MainProvider with ChangeNotifier {
     _toDate = null;
     notifyListeners();
   }
+
   bool IsExpanded = false;
 
-  void salesexpanding (){
+  void salesexpanding() {
     IsExpanded = !IsExpanded;
-      notifyListeners();
+    notifyListeners();
   }
-
 
   /// filter chip for store manager
   String _selectedFilter = 'All';
 
   String get selectedFilter => _selectedFilter;
-
 
   void setSelectedFilter(String filter) {
     _selectedFilter = filter;
@@ -133,7 +159,6 @@ class MainProvider with ChangeNotifier {
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
-
 
   int _selectedPageIndex = 0;
   int get selectedPageIndex => _selectedPageIndex;
@@ -179,56 +204,58 @@ class MainProvider with ChangeNotifier {
   int facilityQuantity = 0;
   int saleCount = 0;
   int paidBottlesFOC = 0;
-  bool isclicked= false;
+  bool isclicked = false;
   int visibleContainerCount = 0;
 
   void incrementPaidBottlesFOC() {
-      paidBottlesFOC++;
-      notifyListeners();
+    paidBottlesFOC++;
+    notifyListeners();
   }
+
   void decrementPaidBottlesFOC() {
     if (paidBottlesFOC > 0) {
-        paidBottlesFOC--;
-        notifyListeners();
+      paidBottlesFOC--;
+      notifyListeners();
     }
   }
+
   void incrementDeposit() {
-      depositQuantity++;
-      notifyListeners();
+    depositQuantity++;
+    notifyListeners();
   }
 
   void decrementDeposit() {
     if (depositQuantity > 0) {
-        depositQuantity--;
-        notifyListeners();
+      depositQuantity--;
+      notifyListeners();
     }
   }
 
   void incrementFacility() {
-      facilityQuantity++;
-      notifyListeners();
-
+    facilityQuantity++;
+    notifyListeners();
   }
 
   void decrementFacility() {
     if (facilityQuantity > 0) {
-        facilityQuantity--;
-        notifyListeners();
+      facilityQuantity--;
+      notifyListeners();
     }
   }
 
   void incrementSale() {
-      saleCount++;
-      notifyListeners();
+    saleCount++;
+    notifyListeners();
   }
 
   void decrementSale() {
     if (saleCount > 0) {
-        saleCount--;
-        notifyListeners();
+      saleCount--;
+      notifyListeners();
     }
   }
-/// tabbar for salesman/salesman assigned
+
+  /// tabbar for salesman/salesman assigned
   String _selectedSalesmanCategory = "Pending";
 
   String get selectedSalesmanCategory => _selectedSalesmanCategory;
@@ -242,10 +269,9 @@ class MainProvider with ChangeNotifier {
 
   String selectedMode = "Expand";
   void onModeSelected(String mode) {
-      selectedMode = mode;
-   notifyListeners();
+    selectedMode = mode;
+    notifyListeners();
   }
-
 
   int currentPage = 1;
   int totalPages = 10;
@@ -264,20 +290,17 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-
   ///----------- customer care manager(web)----------
-/// drop down
+  /// drop down
   final selectedRegionNotifier = ValueNotifier<String?>(null);
   final selectedRouteNotifier = ValueNotifier<String?>(null);
   final selectedStatusNotifier = ValueNotifier<String?>(null);
   final selectedProductNotifier = ValueNotifier<String?>(null);
   final ScrollController _scrollController = ScrollController();
 
-/// date picker for new customers
+  /// date picker for new customers
   DateTime? _selectedFromDate;
   DateTime? _selectedFollowUpDate;
-
 
   DateTime? get selectedEnquiryDate => _selectedFromDate;
   DateTime? get selectedFollowUpDate => _selectedFollowUpDate;
@@ -310,14 +333,12 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   String get formattedEnquiryDate {
     if (_selectedFromDate != null) {
       return DateFormat('dd/MM/yyyy').format(_selectedFromDate!);
     }
     return 'Enquiry Date';
   }
-
 
   String get formattedFollowUpDate {
     if (_selectedFollowUpDate != null) {
@@ -326,7 +347,7 @@ class MainProvider with ChangeNotifier {
     return 'Follow Up Date';
   }
 
-  void rePlay(){
+  void rePlay() {
     _selectedFromDate = null;
     _selectedFollowUpDate = null;
 
@@ -334,13 +355,11 @@ class MainProvider with ChangeNotifier {
     selectedRouteNotifier.value = null;
     selectedStatusNotifier.value = null;
 
-
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
 
     notifyListeners();
-
   }
 
   ///date picker for customers on vacation
@@ -349,7 +368,6 @@ class MainProvider with ChangeNotifier {
   DateTime? _selectedCusToDate;
   DateTime? _selectedCusWeek;
   DateTime? _selectedCusMonth;
-
 
   DateTime? get selectedFromDate => _selectedCusFromDate;
   DateTime? get selectedCusToDate => _selectedCusToDate;
@@ -412,15 +430,12 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   String get formattedCusFromDate {
     if (_selectedCusFromDate != null) {
       return DateFormat('dd/MM/yyyy').format(_selectedCusFromDate!);
-
     }
     return 'From Date';
   }
-
 
   String get formattedCusToDate {
     if (_selectedCusToDate != null) {
@@ -435,6 +450,7 @@ class MainProvider with ChangeNotifier {
     }
     return 'Select Week';
   }
+
   String get formattedCusMonth {
     if (_selectedCusMonth != null) {
       return DateFormat('dd/MM/yyyy').format(_selectedCusMonth!);
@@ -442,7 +458,7 @@ class MainProvider with ChangeNotifier {
     return 'Select Month';
   }
 
-  void rePlayCus(){
+  void rePlayCus() {
     _selectedCusFromDate = null;
     _selectedCusToDate = null;
     _selectedCusWeek = null;
@@ -451,16 +467,14 @@ class MainProvider with ChangeNotifier {
     selectedRegionNotifier.value = null;
     selectedRouteNotifier.value = null;
 
-
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
 
     notifyListeners();
-
   }
 
-  void rePlayPhone(){
+  void rePlayPhone() {
     _selectedCusFromDate = null;
     _selectedCusToDate = null;
     _selectedCusWeek = null;
@@ -470,13 +484,11 @@ class MainProvider with ChangeNotifier {
     selectedRouteNotifier.value = null;
     selectedProductNotifier.value = null;
 
-
     if (_scrollController.hasClients) {
       _scrollController.jumpTo(0);
     }
 
     notifyListeners();
-
   }
 
   /// Selected category for pending task
@@ -506,8 +518,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
   ///provider for customers in SalesManager
 
   bool _isWhatsAppSame = false;
@@ -524,7 +534,6 @@ class MainProvider with ChangeNotifier {
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
 
-
   Future<void> pickDate(BuildContext context, bool isFromDate) async {
     DateTime initialDate = DateTime.now();
     DateTime firstDate = DateTime(2000);
@@ -532,19 +541,20 @@ class MainProvider with ChangeNotifier {
 
     final DateTime? selectedDate = await showDatePicker(
       context: context,
-      initialDate: isFromDate ? fromDateCustomer ?? initialDate : toDateCustomer ?? initialDate,
+      initialDate: isFromDate
+          ? fromDateCustomer ?? initialDate
+          : toDateCustomer ?? initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
     );
 
     if (selectedDate != null) {
-
-        if (isFromDate) {
-          fromDateCustomer = selectedDate;
-        } else {
-          toDateCustomer = selectedDate;
-        }
-        notifyListeners();
+      if (isFromDate) {
+        fromDateCustomer = selectedDate;
+      } else {
+        toDateCustomer = selectedDate;
+      }
+      notifyListeners();
     }
   }
 
@@ -558,28 +568,12 @@ class MainProvider with ChangeNotifier {
   String _selectedCustomerCategory = "Active Customers";
   String get selectedCustomerCategory => _selectedCustomerCategory;
 
-
   final int _selectedCustomerPageIndex = 0;
   int get selectedCustomerPageIndex => _selectedCustomerPageIndex;
 
   // Update the selected category
   void setCustomerCategory(String category) {
     _selectedCustomerCategory = category;
-    notifyListeners();
-  }
-
-
-
-  String _selectedDriverCategory = "Active";
-  String get selectedDriverCategory => _selectedDriverCategory;
-
-
-  final int _selectedDriverPageIndex = 0;
-  int get selectedDriverPageIndex => _selectedDriverPageIndex;
-
-  // Update the selected category
-  void setDriverCategory(String category) {
-    _selectedDriverCategory = category;
     notifyListeners();
   }
 }

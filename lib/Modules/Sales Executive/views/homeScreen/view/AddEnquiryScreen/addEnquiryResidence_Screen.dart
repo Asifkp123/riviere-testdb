@@ -130,8 +130,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Location',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -177,8 +177,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Building Name',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -280,8 +280,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Current Supplier ',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -402,7 +402,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,
             ),
-            child: const CalendarTextfield_Widget()),
+            child: const CalendarTextfield_WidgetToDate()),
         TextFormField_Widget(
           title: "Remarks",
           validator: (value) {
@@ -420,11 +420,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               child: SecondaryButton_Widget(
                   text: 'Save as Enquiry',
                   onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                HomeScreenForSalesExecutive()));
+                    Navigator.pop(context);
                   }),
             ),
             SizedBox(

@@ -13,6 +13,15 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedPhoneOrderCategory = "Pending";
+
+  String get selectedPhoneOrderCategory => _selectedPhoneOrderCategory;
+
+  void selectPhoneOrderCategory(String category) {
+    _selectedPhoneOrderCategory = category;
+    notifyListeners();
+  }
+
   void selectMode(String mode) {
     _selectedMode = mode;
     notifyListeners();

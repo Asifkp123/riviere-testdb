@@ -19,20 +19,23 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
 
   @override
   Widget build(BuildContext context) {
-    return
-          Transform.scale(
-            scale: 0.5,
-            child: Switch(
-              value: isSwitched,
-              onChanged: toggleSwitch,
-              //activeColor: blue3F9D,
-              focusColor: grey9F9F,
-              trackColor: WidgetStateProperty.all(blue3F9D),
-              thumbColor: WidgetStateProperty.all(whiteFFFF),
-
-
-
-                ),
-          );
+    return Transform.scale(
+      scale: 0.5,
+      child: Switch(
+        value: isSwitched,
+        onChanged: toggleSwitch,
+        activeColor: whiteFFFF, // Color when the switch is on
+        inactiveThumbColor: whiteFFFF, // Color of the thumb when off
+        inactiveTrackColor: grey9F9F, // Color of the track when off
+        trackColor: WidgetStateProperty.resolveWith<Color?>(
+          (Set<WidgetState> states) {
+            if (states.contains(WidgetState.selected)) {
+              return blue3F9D; // Color of the track when on
+            }
+            return grey9F9F; // Color of the track when off
+          },
+        ),
+      ),
+    );
   }
 }

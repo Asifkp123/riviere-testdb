@@ -24,7 +24,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
           margin: const EdgeInsets.symmetric(
             horizontal: 16,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(22),
@@ -82,7 +82,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
               sizedBoxWT10,
               Expanded(
                 child: Container(
-                  height: height / 20.4,
+                  //  height: height / 20.4,
                   width: width / 2.8,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),

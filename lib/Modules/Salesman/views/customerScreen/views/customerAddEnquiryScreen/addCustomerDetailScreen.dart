@@ -142,7 +142,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
             "Location",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -198,7 +198,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
             "Building Name",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -206,7 +206,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         ),
 
         Container(
-          height: height / 18.7,
+          // height: height / 18.7,
           width: width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -309,7 +309,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
             "Current Supplier",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -317,7 +317,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         ),
 
         Container(
-          height: height / 18.7,
+          //height: height / 18.7,
           width: width / 1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -428,7 +428,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
             "Follow Up Date",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(

@@ -188,7 +188,7 @@ class _AddshopenquirydetailscreenState
             "Location",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -244,7 +244,7 @@ class _AddshopenquirydetailscreenState
             'Building Name',
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -252,7 +252,7 @@ class _AddshopenquirydetailscreenState
         ),
 
         Container(
-          height: height / 18.7,
+          //height: height / 18.7,
           width: width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -355,7 +355,7 @@ class _AddshopenquirydetailscreenState
             "Current Supplier",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(
@@ -363,7 +363,7 @@ class _AddshopenquirydetailscreenState
         ),
 
         Container(
-          height: height / 18.7,
+          // height: height / 18.7,
           width: width / 1,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
@@ -474,7 +474,7 @@ class _AddshopenquirydetailscreenState
             "Follow Up Date",
             style: GoogleFonts.poppins(
                 textStyle: TextStyle(
-                    color: grey9B9B, fontSize: font12, fontWeight: wt400)),
+                    color: grey5454, fontSize: font13, fontWeight: wt400)),
           ),
         ),
         const SizedBox(

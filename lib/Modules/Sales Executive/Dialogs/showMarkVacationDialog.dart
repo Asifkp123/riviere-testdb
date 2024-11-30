@@ -119,7 +119,9 @@ void showMarkVacationDialog(BuildContext context) {
                     child: SecondaryButton_Widget(
                       text: 'Cancel',
                       fontSize: font14,
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                       width: width / 3,
                     ),
                   ),
@@ -128,7 +130,9 @@ void showMarkVacationDialog(BuildContext context) {
                     child: PrimaryButton_Widget(
                       text: 'Submit',
                       fontSize: font14,
-                      onPressed: () {},
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
                       width: width / 3,
                     ),
                   )
