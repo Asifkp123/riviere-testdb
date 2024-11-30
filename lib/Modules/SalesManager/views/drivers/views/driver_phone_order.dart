@@ -267,12 +267,7 @@ sizedBoxHT5,
 
                                             ],
                                           ),
-                                          Text_Widget(
-                                            text: '6.5 AED',
-                                            fontSize: font16,
-                                            fontweight: wt600,
-                                            color: blue3F9D,
-                                          ),
+                                          Icon(Icons.arrow_forward_ios_rounded,color: blue2C3F,size: 15,)
                                         ],
                                       )
                                     ],
