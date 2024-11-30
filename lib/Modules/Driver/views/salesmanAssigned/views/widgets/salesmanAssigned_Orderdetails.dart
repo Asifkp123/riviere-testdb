@@ -10,7 +10,6 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../roomClipper.dart';
 import '../../../homeScreen.dart/views/phoneOrderScreen/view/salesDetailseScreen_ForDrivers.dart';
 
-
 class SalesmanAssignedOrderDetails extends StatelessWidget {
   final bool isCancelled;
   const SalesmanAssignedOrderDetails({super.key, required this.isCancelled});
@@ -30,21 +29,39 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
               borderRadius: BorderRadius.circular(15),
               color: whiteFFFF,
             ),
-            child: Stack(
-              alignment: Alignment.center,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Icon(Icons.layers_outlined, color: blue3F9D),
+                Row(
+                  children: [
+                    Icon(Icons.layers_outlined, color: blue3F9D),
+                    Text(
+                      "Floor 01",
+                      style: TextStyle(
+                        fontSize: font14,
+                        fontWeight: FontWeight.w500,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
                 ),
-                Text(
-                  "Floor 01",
-                  style: TextStyle(
-                    fontSize: font14,
-                    fontWeight: FontWeight.w500,
-                    color: blue3F9D,
-                  ),
-                ),
+                Row(
+                  children: [
+                    Image.asset(
+                      "assets/icons/waterBottleIcon.png",
+                      color: blue3F9D,
+                    ),
+                    sizedBoxWT8,
+                    Text(
+                      "30",
+                      style: TextStyle(
+                        fontSize: font14,
+                        fontWeight: FontWeight.w500,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                )
               ],
             ),
           ),
@@ -171,6 +188,5 @@ class SalesmanAssignedOrderDetails extends StatelessWidget {
         ],
       ),
     );
-
   }
 }

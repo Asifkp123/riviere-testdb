@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 class CustomAlertDialog1 extends StatefulWidget {
@@ -28,7 +30,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SpecialOrderStatusCard(
-              text: "5 Gallon Bottle", iconName: 'assets/Bottle.png', count: 0),
+              text: "5 Gallon Bottle", iconName:  'assets/bottleFilled_Img.png', count: 0),
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10.0),
@@ -37,16 +39,16 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "350 Ml",
-              iconName: 'assets/icons/smalBottle.png',
+              iconName: 'assets/petBottles/b330ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "500 Ml",
-              iconName: 'assets/icons/mediumBottle.png',
+              iconName: 'assets/petBottles/b500ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "1L", iconName: 'assets/icons/1lbottle.png', count: 0),
+              text: "1L", iconName: 'assets/petBottles/b1.5l.png', count: 0),
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10.0),
@@ -54,18 +56,18 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
           ),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Hot & Cool Dispenser",
-              iconName: 'assets/hot&Cool Dispenser.png',
-              count: 0),
-          SizedBox(height: 10),
-          SpecialOrderStatusCard(
-              text: "BottleRak",
-              iconName: "assets/images/bottle rak.png",
+              text: "Bottle Rak",
+              iconName: 'assets/bottleRak.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Mini Water Dispenser",
-              iconName: "assets/miniwaterdispenser.png",
+              iconName: "assets/dispenser_Img.png",
+              count: 0),
+          SizedBox(height: 10),
+          SpecialOrderStatusCard(
+              text: "Hot&Cool Dispenser",
+              iconName: "assets/hot&Cool Dispenser.png",
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(

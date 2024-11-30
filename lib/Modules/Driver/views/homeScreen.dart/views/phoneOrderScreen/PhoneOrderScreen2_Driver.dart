@@ -38,6 +38,8 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
 
   @override
   Widget build(BuildContext context) {
+    var height =MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -59,9 +61,7 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                       height: 14,
                     ),
                 itemCount: 1),
-            SizedBox(
-              height: 14,
-            ),
+
             Row(
               children: [
                 Expanded(
@@ -79,8 +79,8 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                   child: SelectDateTimeContainer(
                       text: 'Delivery Time',
                       icon: Icon(
-                        Icons.keyboard_arrow_down,
-                        size: 20,
+                        Icons.lock_clock,
+                        size: 18,
                       )),
                 )
               ],
@@ -189,24 +189,42 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                 return null;
               },
             ),
-            Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                    child: SecondaryButton_Widget(
-                        text: 'Cancel', onPressed: () {})),
-                sizedBoxWT10,
-                Expanded(
-                  child: PrimaryButton_Widget(
-                    text: "Create Order",
-                    onPressed: () {
+            sizedBoxHT87,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5.8),
+              child: Row(
+                children: [
+                  Container(
+                    width: width/2.25,
+                    height: height/20,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(23),
+                      border: Border.all( // Add this for the border
+                        color: blue3F9D, // Set your desired border color
+                        width: 1, // Border width
+                      ),
+                    ),
+                    child: Center(child: Text_Widget(text: "Cancel", fontSize: font14,color: blue3F9D,fontweight: wt600,)),
+                  ),
+                  sizedBoxWT5,
+                  InkWell(
+                    onTap: () {
                       showConfirmationDialog(context);
                     },
+                    child: Container(
+                      width: width/2.25,
+                      height: height/20,
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(23),
+                          color: blue3F9D
+                      ),
+                      child: Center(child: Text_Widget(text: "Submit", fontSize: font14,color: whiteFFFF,fontweight: wt600,)),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
+
           ],
         ),
       ),

@@ -28,12 +28,14 @@ class StockTransferScreenForDriver extends StatelessWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SearchBar_Widget(
-                      length: width / 1.7,
+                      length: width / 1.58,
+                      label: "Search",
                     ),
                     InkWell(
                       onTap: () {
