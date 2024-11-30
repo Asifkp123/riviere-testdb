@@ -1,6 +1,6 @@
 
 import 'package:flutter/material.dart';
-
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
@@ -9,6 +9,7 @@ import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../addCustomer.dart';
 import 'CustomerDetails_Activity.dart';
+import 'Phone Orders/phoneOrders_Customers.dart';
 
 class ActiveCustomerDetails extends StatelessWidget {
   const ActiveCustomerDetails({super.key});
@@ -220,46 +221,56 @@ class ActiveCustomerDetails extends StatelessWidget {
                     ),
                   )),
                   sizedBoxWT10,
-                  Expanded(child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(14)
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Text_Widget(text: 'Sales', fontSize: 14,fontweight: wt400,),
-                        const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
-                      ],
+                  Expanded(child: InkWell(
+                    onTap: (){
+                      callNext(const CustomerDetailsSales(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(text: 'Sales', fontSize: 14,fontweight: wt400,),
+                          const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
+                        ],
+                      ),
                     ),
                   ))
                 ],
               ),
               sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14)
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width:40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1A0066FF),
+              InkWell(
+                onTap: (){
+                  callNext(const PhoneOrdersForCustomer(), context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width:40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A0066FF),
 
+                        ),
+                        child: Center(child: Image.asset('assets/images/phoneordericon.png',color: blue66FF,scale:2.8,)),
                       ),
-                      child: Center(child: Image.asset('assets/images/phoneordericon.png',color: blue66FF,scale:2.8,)),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(text: 'Phone Order', fontSize: 14,fontweight: wt400,color: black0000,),
-                    const Spacer(),
-                    const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Phone Order', fontSize: 14,fontweight: wt400,color: black0000,),
+                      const Spacer(),
+                      const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,

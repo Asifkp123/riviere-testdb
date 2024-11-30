@@ -102,6 +102,7 @@ class AddCustomer extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         TextFormField2_Widget(
+                          titleColor: grey5454,
                           title: "Floor",
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -111,6 +112,7 @@ class AddCustomer extends StatelessWidget {
                           },
                         ),
                         TextFormField2_Widget(
+                          titleColor: grey5454,
                           title: "Room Number",
                           validator: (value) {
                             if (value == null || value.isEmpty) {
@@ -127,7 +129,7 @@ class AddCustomer extends StatelessWidget {
                       child: Text(
                         "Follow Up Date",
                         style: GoogleFonts.poppins(
-                          textStyle: TextStyle(color: grey9B9B, fontSize: font12, fontWeight: wt400),
+                          textStyle: TextStyle(color: grey5454, fontSize: font12, fontWeight: wt400),
                         ),
                       ),
                     ),
