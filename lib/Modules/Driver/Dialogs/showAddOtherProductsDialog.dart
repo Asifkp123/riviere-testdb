@@ -26,7 +26,6 @@ void showAddOtherProductDialog(BuildContext context) {
   ];
   List<String> productename = [
     "Hot & Cool Dispenser",
-    "Cooler",
     "Bottle Rak",
     "Mini Water Dispenser",
     "Manual Pump"
