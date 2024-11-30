@@ -12,6 +12,21 @@ class MainProvider with ChangeNotifier {
   String currentCustomersScreenTabItem = "Customers";
   String currentPhoneOrderTab = "Pending";
   String selectedPage = "All"; // Default to "All"
+  int _selectedIndexOfExNav = 0; // No item selected initially
+
+  int get selectedIndexOfExNav => _selectedIndexOfExNav;
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
+  void setLoading(bool loading) {
+    _isLoading = loading;
+    notifyListeners();
+  }
+
+  void selectIndex(int index) {
+    _selectedIndexOfExNav = index;
+    notifyListeners(); // Notify listeners to rebuild
+  }
 
   // Function to change selected page
   void changePage(String page) {
@@ -577,7 +592,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String _selectedDriverCategory = "Active ";
   String get selectedDriverCategory => _selectedDriverCategory;
 
@@ -589,10 +603,4 @@ class MainProvider with ChangeNotifier {
     _selectedDriverCategory = category;
     notifyListeners();
   }
-
-
-
-
-
-
 }

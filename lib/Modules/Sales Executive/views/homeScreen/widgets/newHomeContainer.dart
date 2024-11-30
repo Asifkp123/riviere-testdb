@@ -106,7 +106,7 @@ class NewHomeContainer_Widget extends StatelessWidget {
                 )
               ],
             ),
-            sizedBoxHT15,
+
             CustomerCardWidget()
 
             // Row(

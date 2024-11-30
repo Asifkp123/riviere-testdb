@@ -703,70 +703,75 @@ class InventoryScreen extends StatelessWidget {
                 );
               }),
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: height / 20.4,
-                      width: width / 2.2,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        color: whiteFFFF,
-                      ),
-                      child: const DropDownButton_Widget(
-                        label: "Route", fontSize: 14,
-                        textColor: black0000,
-                        fontWeight: FontWeight.w500,
-                        items: ['Route 103', 'B', 'C'],
-                        // hint:'Rainbow Water LLC' ,
-                      ),
-                    ),
-                  ),
-                  SizedBox(
-                    width: 8,
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: height / 20.4,
-                      width: width / 2.2,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(6),
-                        color: whiteFFFF,
-                      ),
-                      child: const DropDownButton_Widget(
-                        label: "Filled 5 Gallon", fontSize: 14,
-                        textColor: black0000,
-                        fontWeight: FontWeight.w500,
-                        items: ['Filled 5 Gallon Bottle ', 'B', 'C'],
-                        // hint:'Rainbow Water LLC' ,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
                 return Column(
                   children: [
                     if (filterProvider.selectedFilter == 'Route')
-                      Column(
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          DropDownButton_Widget(
-                            label: 'All',
-                            textColor: black1111,
-                            fontSize: font14,
-                            fontWeight: FontWeight.w500,
-                            items: const [
-                              'All',
-                              'Route A',
-                              'Route B',
-                              'Route C'
-                            ],
+                          Container(
+                            //height: height / 20.4,
+                            width: width / 2.5,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(6),
+                              color: whiteFFFF,
+                            ),
+                            child: const DropDownButton_Widget(
+                              label: "Rout", fontSize: 14,
+                              textColor: black0000,
+                              fontWeight: FontWeight.w500,
+                              items: ['Route 103', 'Route 104', 'Route 105'],
+                              // hint:'Rainbow Water LLC' ,
+                            ),
                           ),
-                          sizedBoxHT10,
+                          SizedBox(
+                            width: 8,
+                          ),
+                          Expanded(
+                            child: Container(
+                              //height: height / 20.4,
+                              width: width / 2.2,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(6),
+                                color: whiteFFFF,
+                              ),
+                              child: const DropDownButton_Widget(
+                                label: "Filled 5 Gallon", fontSize: 14,
+                                textColor: black0000,
+                                fontWeight: FontWeight.w500,
+                                items: [
+                                  'Filled 5 Gallon Bottle ',
+                                  '330 Ml',
+                                  '500 Ml',
+                                ],
+                                // hint:'Rainbow Water LLC' ,
+                              ),
+                            ),
+                          ),
                         ],
+                      )
+                    else
+                      Container(
+                        //height: height / 20.4,
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(6),
+                          color: whiteFFFF,
+                        ),
+                        child: const DropDownButton_Widget(
+                          label: "Filled 5 Gallon", fontSize: 14,
+                          textColor: black0000,
+                          fontWeight: FontWeight.w500,
+                          items: [
+                            'Filled 5 Gallon Bottle ',
+                            '330 Ml',
+                            '500 Ml',
+                          ],
+                          // hint:'Rainbow Water LLC' ,
+                        ),
                       ),
+                    sizedBoxHT10,
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 10),

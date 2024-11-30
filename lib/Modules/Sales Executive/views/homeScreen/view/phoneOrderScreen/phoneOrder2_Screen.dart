@@ -44,7 +44,7 @@ class PhoneOrder2Screen extends StatelessWidget {
                 Container(
                   height: height / 16.86,
                   width: width / 1.03,
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(
                     border: Border.all(color: whiteE6E6, width: 0.5),
                     color: whiteFFFF,
@@ -53,60 +53,53 @@ class PhoneOrder2Screen extends StatelessWidget {
                   child:
                       Consumer<MainProvider>(builder: (context, value, child) {
                     return Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        Flexible(
-                          child: BasicButton_Widget(
-                              text: 'Pending',
-                              text1: '10',
-                              radius: 13,
-                              backgroundColor:
-                                  value.currentPhoneOrderTab == 'Pending'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor: value.currentPhoneOrderTab == 'Pending'
-                                  ? whiteFFFF
-                                  : black0000,
-                              onPressed: () {
-                                value.updatePhoneOrderTab('Pending');
-                              }),
-                        ),
-                        sizedBoxWT10,
-                        Flexible(
-                          child: BasicButton_Widget(
-                              text: 'Delivered',
-                              text1: '2',
-                              radius: 13,
-                              backgroundColor:
-                                  value.currentPhoneOrderTab == 'Delivered'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor:
-                                  value.currentPhoneOrderTab == 'Delivered'
-                                      ? whiteFFFF
-                                      : black0000,
-                              onPressed: () {
-                                value.updatePhoneOrderTab('Delivered');
-                              }),
-                        ),
-                        sizedBoxWT10,
-                        Flexible(
-                          child: BasicButton_Widget(
-                              text: 'Cancelled',
-                              text1: '2',
-                              radius: 13,
-                              backgroundColor:
-                                  value.currentPhoneOrderTab == 'Cancelled'
-                                      ? blue3F9D
-                                      : greyF3F3,
-                              textColor:
-                                  value.currentPhoneOrderTab == 'Cancelled'
-                                      ? whiteFFFF
-                                      : black0000,
-                              onPressed: () {
-                                value.updatePhoneOrderTab('Cancelled');
-                              }),
-                        ),
+                        CustomButtonForPhoneOrderTab(
+                            text: 'Pending',
+                            text1: '10',
+                            radius: 13,
+                            backgroundColor:
+                                value.currentPhoneOrderTab == 'Pending'
+                                    ? blue3F9D
+                                    : greyF3F3,
+                            textColor: value.currentPhoneOrderTab == 'Pending'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updatePhoneOrderTab('Pending');
+                            }),
+                        // sizedBoxWT5,
+                        CustomButtonForPhoneOrderTab(
+                            text: 'Delivered',
+                            text1: '2',
+                            radius: 13,
+                            backgroundColor:
+                                value.currentPhoneOrderTab == 'Delivered'
+                                    ? blue3F9D
+                                    : greyF3F3,
+                            textColor: value.currentPhoneOrderTab == 'Delivered'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updatePhoneOrderTab('Delivered');
+                            }),
+                        // sizedBoxWT5,
+                        CustomButtonForPhoneOrderTab(
+                            text: 'Cancelled',
+                            text1: '2',
+                            radius: 13,
+                            backgroundColor:
+                                value.currentPhoneOrderTab == 'Cancelled'
+                                    ? blue3F9D
+                                    : greyF3F3,
+                            textColor: value.currentPhoneOrderTab == 'Cancelled'
+                                ? whiteFFFF
+                                : black0000,
+                            onPressed: () {
+                              value.updatePhoneOrderTab('Cancelled');
+                            }),
                       ],
                     );
                   }),
@@ -115,6 +108,7 @@ class PhoneOrder2Screen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   child: SearchBar_Widget(
                     label: 'Search',
+                    textColor: grey,
                     length: width / 1.1,
                   ),
                 ),
@@ -151,5 +145,85 @@ class PhoneOrder2Screen extends StatelessWidget {
             ),
           ),
         ));
+  }
+}
+
+class CustomButtonForPhoneOrderTab extends StatelessWidget {
+  final String text;
+  final FontWeight? fontweight;
+  final String text1;
+  final double radius;
+  final Color backgroundColor;
+  final Color textColor;
+  final VoidCallback onPressed;
+  double? width;
+  double? height;
+  double? fontSize;
+
+  CustomButtonForPhoneOrderTab({
+    Key? key,
+    required this.text,
+    required this.text1,
+    required this.radius,
+    required this.backgroundColor,
+    required this.textColor,
+    required this.onPressed,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.fontweight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 15),
+        height: height ?? 35,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
+        ),
+        child: Consumer<MainProvider>(builder: (context1, val, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              val.currentPhoneOrderTab == text
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font13,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding:
+                              const EdgeInsets.only(top: 3, bottom: 3, left: 3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font12,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
+                    )
+                  : Text_Widget(
+                      text: text,
+                      fontSize: fontSize ?? font13,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
+            ],
+          );
+        }),
+      ),
+    );
   }
 }

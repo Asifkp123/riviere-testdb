@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -173,7 +174,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                   text: 'Approve',
                   backgroundColor: blue8ED0,
                   width: width / 1.25,
-                  onPressed: () {})
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertBoxApprove();
+                      },
+                    );
+                  })
             ],
           ),
         ),
@@ -266,7 +274,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                   text: 'Approve',
                   backgroundColor: blue8ED0,
                   width: width / 1.25,
-                  onPressed: () {})
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertBoxApprove();
+                      },
+                    );
+                  })
             ],
           ),
         ),

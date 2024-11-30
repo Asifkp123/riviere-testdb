@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -189,11 +190,16 @@ class StockTransferApproved_Screen extends StatelessWidget {
                 icon: CupertinoIcons.arrow_down_circle_fill,
               ),
               sizedBoxHT5,
-              PrimaryButton_Widget(
-                  text: 'Approve',
-                  backgroundColor: blue8ED0,
-                  width: width / 1.25,
-                  onPressed: () {})
+              // PrimaryButton_Widget(
+              //     text: 'Approve',
+              //     backgroundColor: blue8ED0,
+              //     width: width / 1.25,
+              //     onPressed: () {
+              //       showDialog(
+              //         context: context,
+              //         builder: (context) => AlertBoxApprove(),
+              //       );
+              //     })
             ],
           ),
         ),
