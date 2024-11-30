@@ -75,7 +75,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                sizedBoxHT10,
+                sizedBoxHT20,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -56,10 +56,8 @@ class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
                 builder: (context, routeProvider, child) {
                   return SearchableRouteDropdown(
                     routes: SearchableRouteDropdown.generateRoutes(),
-                    selectedRoute: routeProvider.selectedRoute,
                     onRouteSelected: (route) {
-                      routeProvider.setSelectedRoute(route ?? 'All');
-
+                      print('Selected Route: $route');
                     },
                   );
                 },

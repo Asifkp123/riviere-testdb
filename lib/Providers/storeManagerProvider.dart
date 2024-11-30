@@ -268,7 +268,7 @@ class StoreManagerProvider with ChangeNotifier {
   }
 
 
-  String _selectedRoute = 'All';
+  String _selectedRoute = 'Select Route';
 
   String get selectedRoute => _selectedRoute;
 
