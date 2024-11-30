@@ -53,7 +53,9 @@ dependencies:
   flutter_neumorphic: ^3.2.0
   table_calendar: ^3.0.9
   url_launcher: ^6.3.1
-  dropdown_search: ^5.0.0
+  dropdown_search: ^5.0.1
+  flutter_searchable_dropdown: ^2.0.0
+
 
 
 dev_dependencies:

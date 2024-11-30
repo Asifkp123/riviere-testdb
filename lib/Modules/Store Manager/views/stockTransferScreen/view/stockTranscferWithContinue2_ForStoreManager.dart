@@ -26,6 +26,13 @@ class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
 
+    List<String> generateRoutes() {
+      return List.generate(
+        55,
+            (index) => 'Route-${101 + index}',
+      );
+    }
+
     List<Map<String, String>> petBottlesData = [
       {'data1': '0', 'icon': 'assets/icons/package-sent.png','productName': '330 ml'},
       {'data1': '30', 'icon': 'assets/icons/package-sent.png','productName': '500 ml'},
@@ -52,17 +59,120 @@ class StockTransferWithContinue2_ForStoreManager extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           child: Column(
             children: [
-              Consumer<StoreManagerProvider>(
-                builder: (context, routeProvider, child) {
-                  return SearchableRouteDropdown(
-                    routes: SearchableRouteDropdown.generateRoutes(),
-                    onRouteSelected: (route) {
-                      print('Selected Route: $route');
-                    },
-                  );
-                },
-              ),
+              // Consumer<StoreManagerProvider>(
+              //   builder: (context, routeProvider, child) {
+              //     return SearchableRouteDropdown(
+              //       routes: SearchableRouteDropdown.generateRoutes(),
+              //       onRouteSelected: (route) {
+              //         print('Selected Route: $route');
+              //       },
+              //     );
+              //   },
+              // ),
               sizedBoxHT10,
+
+            Container(
+            color: whiteFFFF,
+            child: Autocomplete<String>(
+              optionsBuilder: (TextEditingValue textEditingValue) {
+                return generateRoutes().where((String route) =>
+                    route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                    .toList();
+              },
+              displayStringForOption: (String option) => option,
+              fieldViewBuilder: (BuildContext context,
+                  TextEditingController fieldTextEditingController,
+                  FocusNode fieldFocusNode,
+                  VoidCallback onFieldSubmitted) {
+                return TextField(
+                  textAlign: TextAlign.left,
+                  focusNode: fieldFocusNode,
+                  controller: fieldTextEditingController,
+                  decoration: InputDecoration(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                    ),
+                    focusedBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                    ),
+                    enabledBorder: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                    ),
+                    hintText: "Select Routes",
+                    hintStyle: TextStyle(
+                      color: grey5454,
+                      fontSize: 14,
+                      fontFamily: 'Poppins',
+                      fontWeight: wt500,
+                      height: 0,
+                    ),
+                    suffixIcon: GestureDetector(
+                      onTap: () {
+                        fieldFocusNode.requestFocus();
+                      },
+                      child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                    ),
+                  ),
+                  style: TextStyle(fontWeight: wt400, fontSize: 14),
+                );
+              },
+              onSelected: (String selection) {
+
+                print("Selected route: $selection");
+              },
+              optionsViewBuilder: (BuildContext context,
+                  AutocompleteOnSelected<String> onSelected,
+                  Iterable<String> options) {
+                return Align(
+                  alignment: Alignment.topLeft,
+                  child: Material(
+                    child: Container(
+                      width: width - 30,
+                      height: 200,
+                      color: Colors.white,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.all(10.0),
+                        itemCount: options.length,
+                        itemBuilder: (BuildContext context, int index) {
+                          final String option = options.elementAt(index);
+
+                          return GestureDetector(
+                            onTap: () {
+                              onSelected(option);
+                            },
+                            child: Container(
+                              color: Colors.white,
+                              height: 50,
+                              width: width - 30,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(option, style: TextStyle(fontWeight: wt500,color: grey5454)),
+                                  const SizedBox(height: 10),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+
+
+
+
+
+
+
+            sizedBoxHT10,
               _sectionHeader('Loading'),
               sizedBoxHT10,
               const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
