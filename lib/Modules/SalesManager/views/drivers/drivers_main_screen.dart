@@ -23,6 +23,8 @@ class DriversMainScreen extends StatelessWidget {
         appBar: Appbar_Widget(title: "Drivers"),
       body: Consumer<MainProvider>(
         builder: (context,value,child) {
+
+
           String selected = value.selectedDriverCategory;
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
