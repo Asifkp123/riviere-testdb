@@ -157,15 +157,26 @@ void showShiftLocationDialog(BuildContext context) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      SecondaryButton_Widget(
-                        text: 'Cancel',
-                        onPressed: () {},
-                        width: width / 3.1,
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: 'Cancel',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          width: width / 3.1,
+                        ),
                       ),
-                      PrimaryButton_Widget(
-                        text: 'Submit',
-                        onPressed: () {},
-                        width: width / 3.1,
+                      SizedBox(
+                        width: 10,
+                      ),
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: 'Submit',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                          width: width / 3.1,
+                        ),
                       )
                     ],
                   )

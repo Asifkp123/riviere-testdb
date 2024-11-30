@@ -8,7 +8,6 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 
 class TextFormField2_Widget extends StatelessWidget {
-
   final TextEditingController? controller;
   // final String hintText;
   final String? Function(String?) validator;
@@ -18,10 +17,9 @@ class TextFormField2_Widget extends StatelessWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
-
-  const TextFormField2_Widget({super.key,
-
-     this.controller,
+  const TextFormField2_Widget({
+    super.key,
+    this.controller,
     // required this.hintText,
     required this.validator,
     this.keyboardType,
@@ -29,58 +27,50 @@ class TextFormField2_Widget extends StatelessWidget {
     required this.title,
     this.inputFormatters,
     this.onChanged,
-
   });
 
   @override
   Widget build(BuildContext context) {
-
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    return  Column(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 10),
         Row(
           children: [
-            const SizedBox(width: 14,),
-            Text(title,
-              style:
-              GoogleFonts.poppins(
+            const SizedBox(
+              width: 14,
+            ),
+            Text(
+              title,
+              style: GoogleFonts.poppins(
                   textStyle: TextStyle(
-                      color: grey9B9B,
-                      fontSize: font12,
-                      fontWeight: wt400
-                  )
-              )
-              ,
+                      color: grey5454, fontSize: font13, fontWeight: wt400)),
             ),
           ],
         ),
-
-        const SizedBox(height: 2,),
-
+        const SizedBox(
+          height: 2,
+        ),
         Container(
-
-          height:height/18.7,
-          width:length?? width/2.25,
-
+          height: height / 18.7,
+          width: length ?? width / 2.25,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            color:whiteFFFF,
-
+            color: whiteFFFF,
           ),
-
           child: TextFormField(
             controller: controller,
-            keyboardType: keyboardType??TextInputType.name,
+            keyboardType: keyboardType ?? TextInputType.name,
             decoration: InputDecoration(
+              contentPadding: EdgeInsets.only(bottom: 10, left: 10),
               // hintText: hintText,
               labelStyle: GoogleFonts.poppins(
                 textStyle: TextStyle(
                   fontSize: font14,
-                  color:black0000,
+                  color: black0000,
                 ),
               ),
               floatingLabelBehavior: FloatingLabelBehavior.always,
@@ -94,7 +84,6 @@ class TextFormField2_Widget extends StatelessWidget {
             onChanged: onChanged,
           ),
         ),
-
       ],
     );
   }

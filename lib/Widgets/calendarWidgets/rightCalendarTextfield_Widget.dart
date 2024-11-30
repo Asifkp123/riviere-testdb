@@ -5,31 +5,33 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/fontSize.dart';
 
-
 class CalendarTextfield_Widget extends StatelessWidget {
   final String? label;
   final Color? iconColor;
-  const CalendarTextfield_Widget({super.key,
-  this.label,
-  this.iconColor,
+  const CalendarTextfield_Widget({
+    super.key,
+    this.label,
+    this.iconColor,
   });
 
   @override
   Widget build(BuildContext context) {
-
-
     return Center(
       child: TextField(
-
+        onTap: () {
+          onTapFunction(context);
+        },
         keyboardType: const TextInputType.numberWithOptions(),
-        style: GoogleFonts.poppins(textStyle:  TextStyle(
-          fontSize: font14,
-          color:black0000,
-        ),),
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            fontSize: font14,
+            color: black0000,
+          ),
+        ),
         controller: datePickerController,
-        //readOnly: true,
+        readOnly: true,
         decoration: InputDecoration(
-          hintText:label,
+          hintText: label,
           // label:Text(label!,
           //     style: GoogleFonts.poppins(
           //       textStyle:  TextStyle(
@@ -41,17 +43,15 @@ class CalendarTextfield_Widget extends StatelessWidget {
           errorBorder: InputBorder.none,
           disabledBorder: InputBorder.none,
           suffixIcon: IconButton(
-            icon: Icon(Icons.calendar_month_outlined,
-            color: iconColor?? blue3F9D,
+            icon: Icon(
+              Icons.calendar_month_outlined,
+              color: iconColor ?? blue3F9D,
             ),
-            onPressed: () {
-              onTapFunction(context);
-            },
+            onPressed: () {},
           ),
         ),
       ),
     );
-
   }
 }
 
@@ -70,4 +70,67 @@ void onTapFunction(BuildContext context) async {
   }
 }
 
+class CalendarTextfield_WidgetToDate extends StatelessWidget {
+  final String? label;
+  final Color? iconColor;
+  const CalendarTextfield_WidgetToDate({
+    super.key,
+    this.label,
+    this.iconColor,
+  });
 
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: TextField(
+        onTap: () {
+          onTapFunctionForToDate(context);
+        },
+        keyboardType: const TextInputType.numberWithOptions(),
+        style: GoogleFonts.poppins(
+          textStyle: TextStyle(
+            fontSize: font14,
+            color: black0000,
+          ),
+        ),
+        controller: todatePickerController,
+        readOnly: true,
+        decoration: InputDecoration(
+          hintText: label,
+          // label:Text(label!,
+          //     style: GoogleFonts.poppins(
+          //       textStyle:  TextStyle(
+          // fontSize: font14,
+          //   color:grey5454,
+          // ),), ),
+          focusedBorder: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          suffixIcon: IconButton(
+            icon: Icon(
+              Icons.calendar_month_outlined,
+              color: iconColor ?? blue3F9D,
+            ),
+            onPressed: () {},
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+TextEditingController todatePickerController = TextEditingController();
+
+void onTapFunctionForToDate(BuildContext context) async {
+  DateTime? pickedDate = await showDatePicker(
+    context: context,
+    lastDate: DateTime.now(),
+    firstDate: DateTime(2015),
+    initialDate: DateTime.now(),
+  );
+
+  if (pickedDate != null) {
+    todatePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+  }
+}

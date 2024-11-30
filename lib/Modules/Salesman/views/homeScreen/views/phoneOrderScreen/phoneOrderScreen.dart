@@ -88,7 +88,7 @@ class PhoneOrderScreen extends StatelessWidget {
       case "Cancelled":
         return CancelledOrdersList();
       default:
-        return const Center(child: Text("No Orders Available"));
+        return PendingOrdersList();
     }
   }
 }

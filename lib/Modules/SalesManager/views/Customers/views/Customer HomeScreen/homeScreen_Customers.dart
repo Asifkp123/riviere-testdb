@@ -50,7 +50,7 @@ class CustomersHomeScreen extends StatelessWidget {
                         Text_Widget(text: "Customers", fontSize: 14,fontweight: wt500,),
                         GestureDetector(
                           onTap: (){
-                            callNext( AddCustomer(from: '',), context);
+                            callNext(AddCustomer(from: '',), context);
                           },
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),

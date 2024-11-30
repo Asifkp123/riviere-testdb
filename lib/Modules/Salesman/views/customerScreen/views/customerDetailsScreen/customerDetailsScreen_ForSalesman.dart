@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
+import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
@@ -31,6 +33,39 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    var container = Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        children: [
+          const CircleAvatar(
+            backgroundColor: yellowFBE6,
+            child: ImageIcon(AssetImage('assets/icons/markVacation_Img.png'),
+                color: yellowD300, size: 20),
+          ),
+          sizedBoxWT10,
+          Text_Widget(
+            text: "Mark Vacation",
+            fontSize: font14,
+          ),
+          const Spacer(),
+          IconButton(
+            onPressed: () {
+              showMarkVacationDialog(context);
+            }
+            //  => showMarkVacationDialog(context)
+            ,
+            icon: Icon(
+              Icons.navigate_next_outlined,
+            ),
+          ),
+        ],
+      ),
+    );
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -557,172 +592,171 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ],
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: blueF0FF,
-                    child: ImageIcon(AssetImage('assets/icons/order.png'),
-                        color: blue66FF, size: 23),
-                  ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: "Phone Order",
-                    fontSize: font14,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => PhoneOrderScreen()),
-                      );
-                    },
-                    icon: Icon(
-                      Icons.navigate_next_outlined,
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => PhoneOrderScreen()),
+                );
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: blueF0FF,
+                      child: ImageIcon(AssetImage('assets/icons/order.png'),
+                          color: blue66FF, size: 23),
                     ),
-                  ),
-                ],
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Phone Order",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => PhoneOrderScreen()),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: blueFAFC,
-                    child: ImageIcon(
-                        AssetImage('assets/icons/shiftCustomer_Icon.png'),
-                        color: blueC6E1,
-                        size: 20),
-                  ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: "Shift Customer",
-                    fontSize: font14,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {
-                      showShiftLocationDialog(context);
-                    },
-                    icon: Icon(
-                      Icons.navigate_next_outlined,
+            InkWell(
+              onTap: () {
+                showShiftLocationDialog(context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: blueFAFC,
+                      child: ImageIcon(
+                          AssetImage('assets/icons/shiftCustomer_Icon.png'),
+                          color: blueC6E1,
+                          size: 20),
                     ),
-                  ),
-                ],
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Shift Customer",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: redDE6E6,
-                    child: ImageIcon(
-                        AssetImage('assets/icons/deactivateCustomer_Icon.png'),
-                        color: red70000,
-                        size: 20),
-                  ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: "Deactivate Customer",
-                    fontSize: font14,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () => showDeactivateCustomersDialog(context),
-                    icon: Icon(
-                      Icons.navigate_next_outlined,
+            InkWell(
+              onTap: () => showDeactivateCustomersDialog(context),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: redDE6E6,
+                      child: ImageIcon(
+                          AssetImage(
+                              'assets/icons/deactivateCustomer_Icon.png'),
+                          color: red70000,
+                          size: 20),
                     ),
-                  ),
-                ],
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Deactivate Customer",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => showDeactivateCustomersDialog(context),
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: yellowFBE6,
-                    child: ImageIcon(
-                        AssetImage('assets/icons/markVacation_Img.png'),
-                        color: yellowD300,
-                        size: 20),
-                  ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: "Mark Vacation",
-                    fontSize: font14,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {}
-                    //  => showMarkVacationDialog(context)
-                    ,
-                    icon: Icon(
-                      Icons.navigate_next_outlined,
+            InkWell(
+                onTap: () {
+                  showMarkVacationDialog(context);
+                },
+                child: container),
+            InkWell(
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => ServiceAgreementsScreen()),
+                );
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: greenFCE6,
+                      child: ImageIcon(
+                          AssetImage('assets/icons/serviceAgreements_Icon.png'),
+                          color: greenE100,
+                          size: 20),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Row(
-                children: [
-                  const CircleAvatar(
-                    backgroundColor: greenFCE6,
-                    child: ImageIcon(
-                        AssetImage('assets/icons/serviceAgreements_Icon.png'),
-                        color: greenE100,
-                        size: 20),
-                  ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: "Service Agreements",
-                    fontSize: font14,
-                  ),
-                  const Spacer(),
-                  IconButton(
-                    onPressed: () {
-                      // Navigator.push(
-                      //   context,
-                      //   MaterialPageRoute(builder: (context) =>ServiceAgreementsScreen()),
-                      // );
-                    },
-                    icon: Icon(
-                      Icons.navigate_next_outlined,
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Service Agreements",
+                      fontSize: font14,
                     ),
-                  ),
-                ],
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => ServiceAgreementsScreen()),
+                        );
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             )
           ],
