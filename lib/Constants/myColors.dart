@@ -15,6 +15,8 @@ const whiteF7F7 = Color(0xffF7F7F7);
 const whiteEEEE = Color(0xffEEEEEE);
 const whiteE6E6 = Color(0xffE6E6E6);
 const whiteEBEB = Color(0xffEBEBEB);
+
+const whiteF9F9 = Color(0xffF9F9FA);
 const greyEAED = Color(0xffE8EAED);
 const white24 = Colors.white24;
 const grey5A5A = Color(0xff5A5A5A);
@@ -68,8 +70,10 @@ const greenCF08 = Color(0xff00CF08);
 const greenC500 = Color(0xff2BC500);
 const greenC759 = Color(0xff34C759);
 const greenA140 = Color(0xff00A140);
+
 const greenB315 = Color(0xff00B315);
 const greenFF95 = Color(0xffACFF95);
+const green00CF = Color(0xff00CF08);
 const green80FFBA = Color(0x80BAFFBA);
 const greenFFD9 = Color(0xffD9FFD9);
 const greenFFDD = Color(0xffDDFFDD);
@@ -89,9 +93,11 @@ const red30000 = Color(0xffE30000);
 const redB0004 = Color(0xffEB0004);
 const red70000 = Color(0xffE70000);
 const red3B30 = Color(0xffFF3B30);
+
 const redF0303 = Color(0xffFF0303);
 const redF0000 = Color(0xffC20000);
 const redF1818 = Color(0xffFF1818);
+const redE3000 = Color(0xffE30000);
 //const redF0000=Color(0xffFF0000);
 const redF575A = Color(0xffFF575A);
 const redFCFCF = Color(0xffFFCFCF);

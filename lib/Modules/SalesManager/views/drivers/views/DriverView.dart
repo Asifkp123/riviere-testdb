@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/salesman_assigned.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/stock_transfer.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/inventoryHome.dart';
 import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
@@ -12,6 +13,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'driverInventory.dart';
+import 'driver_phone_order.dart';
 class Driverview extends StatelessWidget {
   const Driverview({super.key});
 
@@ -184,24 +186,29 @@ class Driverview extends StatelessWidget {
                           Stack(
                             children: [
 
-                              Container(
-                                padding: EdgeInsets.only(right: 5,top: 5),
+                              InkWell(
+                                onTap: (){
+                                  callNext(DriverPhoneOrder(), context);
+                                },
                                 child: Container(
-                                  height: 50,
-                                  width: width / 8,
-                                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    color: blue008E,
-                                  ),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.phone,
-                                        color: whiteFFFF,
-                                      ),
-                                    ],
+                                  padding: EdgeInsets.only(right: 5,top: 5),
+                                  child: Container(
+                                    height: 50,
+                                    width: width / 8,
+                                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(12),
+                                      color: blue008E,
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.phone,
+                                          color: whiteFFFF,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -223,18 +230,23 @@ class Driverview extends StatelessWidget {
                       ),
                       Column(
                         children: [
-                          Container(
-                            height: 50,
-                            width: width/8,
-                            padding: EdgeInsets.symmetric(horizontal: 8,vertical: 6),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: blue008E,
-                            ),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset("assets/icons/user-switch.png",scale: 3,),
-                              ],
+                          InkWell(
+                            onTap: (){
+                              callNext(SalesmanAssigned(), context);
+                            },
+                            child: Container(
+                              height: 50,
+                              width: width/8,
+                              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 6),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: blue008E,
+                              ),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset("assets/icons/user-switch.png",scale: 3,),
+                                ],
+                              ),
                             ),
                           ),
                           sizedBoxHT5,

@@ -5,6 +5,7 @@ import 'package:riviere/Constants/myColors.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class PhoneOrders extends StatelessWidget {
@@ -16,12 +17,14 @@ class PhoneOrders extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
+      appBar: Appbar_Widget(title: 'Phone Orders',),
+
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
           child: Column(
             children: [
-              SizedBox(height: height/4,),
+              SizedBox(height: height/6,),
               Center(child: Image.asset("assets/images/OBJECTS.png",scale: 5,)),
               sizedBoxHT15,
               TextField(
