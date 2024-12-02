@@ -608,6 +608,19 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+///tabs for routehomeScreen in SalesManager
 
+  /// customer home screen tabs
+  String _selectedRouteCategory = "Normal View";
+  String get selectedRouteCategory => _selectedRouteCategory;
+
+  final int _selectedRoutePageIndex = 0;
+  int get selectedRoutePageIndex => _selectedRoutePageIndex;
+
+
+  void setRouteCategory(String category) {
+    _selectedRouteCategory = category;
+    notifyListeners();
+  }
 
 }
