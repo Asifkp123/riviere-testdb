@@ -15,7 +15,6 @@ import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Route_ForStoreOperator.dart';
 
-
 class StockTransferScreen_StoreOprator extends StatelessWidget {
   const StockTransferScreen_StoreOprator({super.key});
 
@@ -32,14 +31,15 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
           preferredSize: const Size.fromHeight(50),
           child: Container(
             color: whiteF7F7,
-            child:  Align(
+            child: Align(
               alignment: Alignment.centerLeft,
               child: TabBar(
                 indicatorColor: blue8ED0,
                 labelColor: black1111,
                 unselectedLabelColor: black1111,
                 labelStyle: TextStyle(fontSize: font22, fontWeight: wt500),
-                unselectedLabelStyle: TextStyle(fontSize: font14, fontWeight:wt400),
+                unselectedLabelStyle:
+                    TextStyle(fontSize: font14, fontWeight: wt400),
                 dividerColor: Colors.transparent,
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
@@ -65,7 +65,8 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
             width: width / 1.1,
             height: height / 17,
             onPressed: () {
-              callNext(const stockTranscferWithContinue2_ForStoreOperator(), context);
+              callNext(const stockTranscferWithContinue2_ForStoreOperator(),
+                  context);
             },
           ),
         ),
@@ -73,12 +74,6 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
     );
   }
 }
-
-
-
-
-
-
 
 //
 // import 'package:flutter/cupertino.dart';

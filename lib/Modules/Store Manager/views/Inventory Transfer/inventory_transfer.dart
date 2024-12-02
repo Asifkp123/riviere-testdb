@@ -94,7 +94,7 @@ class InventoryTransfer extends StatelessWidget {
     print("Current Category: $category");
     switch (category) {
       case "Inventory In":
-        return const InventoryIn();
+        return  InventoryIn();
       case "Inventory Out":
         return const InventoryOut();
       case "Warehouse":

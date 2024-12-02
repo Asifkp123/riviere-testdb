@@ -808,7 +808,7 @@ class InventoryScreen extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         color: whiteFFFF,
       ),
-      child: LeftCalendarTextfield_Widget(
+      child: LeftCalendarTextFieldWidget(
         label: label,
         iconColor: blue3F9D,
         isFromDate: isFromDate,

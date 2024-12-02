@@ -35,7 +35,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context,) {
+  Widget build(
+    BuildContext context,
+  ) {
     // final mainProvider = Provider.of<MainProvider>(context);
 
     var height = MediaQuery.of(context).size.height;
@@ -82,9 +84,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                           const SliverGridDelegateWithFixedCrossAxisCount(
                               childAspectRatio: 1,
                               mainAxisExtent: 40,
-                              crossAxisSpacing: 10,
+                              crossAxisSpacing: 8,
                               crossAxisCount: 2,
-                              mainAxisSpacing: 10),
+                              mainAxisSpacing: 8),
                       physics: const NeverScrollableScrollPhysics(),
                       padding: EdgeInsets.zero,
                       itemCount: 4,
@@ -121,7 +123,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                             : const AddEnquiryShop_Screen();
               }),
 
-              
               SizedBox(
                 height: height / 50,
               ),

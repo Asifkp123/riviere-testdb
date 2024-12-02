@@ -90,7 +90,7 @@ class Offers_TransparentContainer extends StatelessWidget {
                   ],
                 ),
               ),
-              // sizedBoxWT5,
+              sizedBoxWT5,
               Container(
                 width: width / 10,
                 height: height / 26,
@@ -116,6 +116,7 @@ class Offers_TransparentContainer extends StatelessWidget {
                   ],
                 ),
               ),
+              sizedBoxWT5,
               Container(
                 width: width / 10,
                 height: height / 26,
@@ -141,6 +142,7 @@ class Offers_TransparentContainer extends StatelessWidget {
                   ],
                 ),
               ),
+              sizedBoxWT5,
               Container(
                 width: width / 10,
                 height: height / 26,
@@ -166,6 +168,7 @@ class Offers_TransparentContainer extends StatelessWidget {
                   ],
                 ),
               ),
+              sizedBoxWT5,
               Container(
                 width: width / 10,
                 height: height / 26,
@@ -194,29 +197,42 @@ class Offers_TransparentContainer extends StatelessWidget {
             ],
           ),
           sizedBoxHT10,
-          // GridView.builder(
-          //   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-          //     crossAxisCount: 3, // Number of items per row
-          //     crossAxisSpacing: 10.0, // Horizontal spacing
-          //     mainAxisSpacing: 10.0, // Vertical spacing
-          //   ),
-          //   itemCount: imgList.length,
-          //   itemBuilder: (BuildContext context, int index) {
-          //     return Container(
-          //       decoration: BoxDecoration(
-          //         borderRadius: BorderRadius.circular(10),
-          //         border: Border.all(color: Colors.grey, width: 1.0),
-          //       ),
-          //       child: ClipRRect(
-          //         borderRadius: BorderRadius.circular(10),
-          //         child: Image.network(
-          //           imgList[index],
-          //           fit: BoxFit.cover, // Makes the image cover the container
-          //         ),
-          //       ),
-          //     );
-          //   },
-          // ),
+          Column(
+            children: [
+              Row(
+                children: [
+                  Image.asset(
+                    "assets/offers_10Gallon.png",
+                    scale: 7,
+                  ),
+                  Image.asset(
+                    "assets/offers_8Gallon.png",
+                    scale: 7,
+                  ),
+                  Image.asset(
+                    "assets/offers_5Gallon.png",
+                    scale: 7,
+                  )
+                ],
+              ),
+              Row(
+                children: [
+                  Image.asset(
+                    "assets/offers_10Gallon.png",
+                    scale: 7,
+                  ),
+                  Image.asset(
+                    "assets/offers_8Gallon.png",
+                    scale: 7,
+                  ),
+                  Image.asset(
+                    "assets/offers_5Gallon.png",
+                    scale: 7,
+                  )
+                ],
+              )
+            ],
+          )
         ],
       ),
     );

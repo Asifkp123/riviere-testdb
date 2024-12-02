@@ -27,7 +27,7 @@ class InventoryHome extends StatelessWidget {
     final selectedCategory = storeManagerProvider.selectedCategory;
 
     return Scaffold(
-      backgroundColor: whiteF7F7,
+      backgroundColor: whiteF4F4,
       body: Column(
         children: [
           Expanded(
@@ -36,6 +36,7 @@ class InventoryHome extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 child: Column(
                   children: [
+                    sizedBoxHT5,
                     InkWell(
                       onTap: () {
                         callNext(InventoryReport(), context);

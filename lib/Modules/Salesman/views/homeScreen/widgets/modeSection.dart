@@ -1,61 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 
-class Modesection extends StatefulWidget {
-  final Function(String) onModeSelected;
-
-  const Modesection({super.key, required this.onModeSelected});
-
-  @override
-  _ModesectionState createState() => _ModesectionState();
-}
-
-class _ModesectionState extends State<Modesection> {
-  String selectedMode = "Expand";
-
-  void selectMode(String mode) {
-    setState(() {
-      selectedMode = mode;
-    });
-    widget.onModeSelected(mode);
-  }
-
+class Modesection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final modeModel = Provider.of<Salesmanhomescreencontroller>(context);
+
     return Row(
       children: [
-        Expanded(
-          child: IconTextButton_Widget(
-            image: 'assets/icons/ExpandModeIcon.png',
-            iconColor: selectedMode == "Expand" ? Colors.white : blue3F9D,
-            borderRadius: 10,
-            backgroundColor: selectedMode == "Expand" ? blue3F9D : whiteFFFF,
-            labelColor: selectedMode == "Expand" ? Colors.white : blue3F9D,
-            fontSize: 12.73,
-            label: "Expand Mode",
-            height: 40,
-            scale: 1,
-            onPressed: () => selectMode("Expand"),
-          ),
-        ),
-        const SizedBox(
-          width: 6.36,
-        ),
-        Expanded(
-          child: IconTextButton_Widget(
-            image: 'assets/icons/compactModeIcon.png',
-            borderRadius: 10,
-            backgroundColor: selectedMode == "Compact" ? blue3F9D : whiteFFFF,
-            labelColor: selectedMode == "Compact" ? Colors.white : blue3F9D,
-            iconColor: selectedMode == "Compact" ? Colors.white : blue3F9D,
-            fontSize: 12.73,
-            label: "Compact Mode",
-            height: 40,
-            scale: 1,
-            onPressed: () => selectMode("Compact"),
-          ),
-        ),
+        InkWell(
+          onTap: () {
+            modeModel.toggleMode(); // Toggle the mode when tapped
+          },
+          child: Container(
+              decoration: BoxDecoration(
+                  color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              child: modeModel.selectedMode == "Expand"
+                  ? Image.asset(
+                      'assets/icons/compactModeIcon.png',
+                      scale: 2.5,
+                      color: grey5454,
+                    )
+                  : Image.asset(
+                      'assets/icons/ExpandModeIcon.png',
+                      scale: 2.5,
+                      color: grey5454,
+                    )),
+        )
       ],
     );
   }

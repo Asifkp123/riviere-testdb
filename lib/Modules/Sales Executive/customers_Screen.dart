@@ -20,97 +20,123 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
 
-      appBar:
-      Appbar_Widget(
-        title: 'Customers',
-        onBackPressed: (){},
-        height: height/12.7,),
+      // appBar:
+      // Appbar_Widget(
+      //   title: 'Customers',
+      //   onBackPressed: (){},
+      //   height: height/12.7,),
 
-
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
-            Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Container(
-                      height:height/16.86 ,
-                      width: width/1.06,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(16),),
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: [
-                              IconTextButton_Widget(onPressed: (){
-                                value.updateString('Customers');
-                              },
-                               image: 'assets/icons/customers_Icon.png',
-                                scale: 3,
-                              label: 'Customers',
-                                iconColor:value.currentItem=='Customers'?whiteFFFF:blue3F9D ,
-
-                              borderRadius: 8,
-                                backgroundColor: value.currentItem=='Customers'?blue3F9D:greyF4F5,
-                                labelColor: value.currentItem=='Customers'?whiteFFFF:blue3F9D ,
-                              width:width/3.3,
-                              height: height/28.1,),
-                              sizedBoxWT10,
-                              IconTextButton_Widget(onPressed: (){
-                                value.updateString('Customer Refused');
-                              },
-                                image: 'assets/icons/refused_Icon.png',
-                                scale: 1.8,
-                                iconColor:value.currentItem=='Customer Refused'?whiteFFFF:blue3F9D  ,
-                                label: 'Customer Refused',
-                                borderRadius: 8,
-                                backgroundColor: value.currentItem=='Customer Refused'?blue3F9D:greyF4F5,
-                                labelColor: value.currentItem=='Customer Refused'?whiteFFFF:blue3F9D ,
-                                width:width/2.3 ,
-                                height: height/28.1,),
-                              sizedBoxWT10,
-                              IconTextButton_Widget(onPressed: (){
-                                value.updateString('Customer Not Reachable');
-                              },
-                                image: 'assets/icons/notRefused_Icon.png',
-                                iconColor:value.currentItem=='Customer Not Reachable'?whiteFFFF:blue3F9D  ,
-                                label: 'Customer Not Reachable',
-                                scale: 1.8,
-                                borderRadius: 8,
-                                backgroundColor: value.currentItem=='Customer Not Reachable'?blue3F9D:greyF4F5,
-                                labelColor: value.currentItem=='Customer Not Reachable'?whiteFFFF:blue3F9D  ,
-                                width:width/1.8,
-                                height: height/28.1,),
-
-
-                            ],
-                          ),
-                      ),
+            Consumer<MainProvider>(builder: (context, value, child) {
+              return Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Container(
+                  height: height / 16.86,
+                  width: width / 1.06,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        IconTextButton_Widget(
+                          onPressed: () {
+                            value.updateCustomersScreenTab('Customers');
+                          },
+                          image: 'assets/icons/customers_Icon.png',
+                          scale: 3,
+                          label: 'Customers',
+                          iconColor:
+                              value.currentCustomersScreenTabItem == 'Customers'
+                                  ? whiteFFFF
+                                  : blue3F9D,
+                          borderRadius: 8,
+                          backgroundColor:
+                              value.currentCustomersScreenTabItem == 'Customers'
+                                  ? blue3F9D
+                                  : greyF4F5,
+                          labelColor:
+                              value.currentCustomersScreenTabItem == 'Customers'
+                                  ? whiteFFFF
+                                  : blue3F9D,
+                          width: width / 3.3,
+                          height: height / 28.1,
+                        ),
+                        sizedBoxWT10,
+                        IconTextButton_Widget(
+                          onPressed: () {
+                            value.updateCustomersScreenTab('Customer Refused');
+                          },
+                          image: 'assets/icons/refused_Icon.png',
+                          scale: 1.8,
+                          iconColor: value.currentCustomersScreenTabItem ==
+                                  'Customer Refused'
+                              ? whiteFFFF
+                              : blue3F9D,
+                          label: 'Customer Refused',
+                          borderRadius: 8,
+                          backgroundColor:
+                              value.currentCustomersScreenTabItem ==
+                                      'Customer Refused'
+                                  ? blue3F9D
+                                  : greyF4F5,
+                          labelColor: value.currentCustomersScreenTabItem ==
+                                  'Customer Refused'
+                              ? whiteFFFF
+                              : blue3F9D,
+                          width: width / 2.3,
+                          height: height / 28.1,
+                        ),
+                        sizedBoxWT10,
+                        IconTextButton_Widget(
+                          onPressed: () {
+                            value.updateCustomersScreenTab(
+                                'Customer Not Reachable');
+                          },
+                          image: 'assets/icons/notRefused_Icon.png',
+                          iconColor: value.currentCustomersScreenTabItem ==
+                                  'Customer Not Reachable'
+                              ? whiteFFFF
+                              : blue3F9D,
+                          label: 'Customer Not Reachable',
+                          scale: 1.8,
+                          borderRadius: 8,
+                          backgroundColor:
+                              value.currentCustomersScreenTabItem ==
+                                      'Customer Not Reachable'
+                                  ? blue3F9D
+                                  : greyF4F5,
+                          labelColor: value.currentCustomersScreenTabItem ==
+                                  'Customer Not Reachable'
+                              ? whiteFFFF
+                              : blue3F9D,
+                          width: width / 1.8,
+                          height: height / 28.1,
+                        ),
+                      ],
                     ),
-                  );
-
-                }
-            ),
-
-            Consumer<MainProvider>(
-                builder: (context,value,child) {
-                  return value.currentItem=='Customers'?
-                  AllCustomersScreen():value.currentItem=='Customer Refused'?
-                  CustomerRefused_Screen():CustomerNotReacheble_Screen();
-                  
-
-                }
-            ),
+                  ),
+                ),
+              );
+            }),
+            Consumer<MainProvider>(builder: (context, value, child) {
+              return value.currentCustomersScreenTabItem == 'Customers'
+                  ? AllCustomersScreen()
+                  : value.currentCustomersScreenTabItem == 'Customer Refused'
+                      ? CustomerRefused_Screen()
+                      : CustomerNotReacheble_Screen();
+            }),
           ],
         ),
       ),

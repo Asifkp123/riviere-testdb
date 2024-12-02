@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
@@ -57,24 +58,17 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
               children: [
                 const Text_Widget(
                   text: "Name",
-                  fontSize: 12.73,
+                  fontSize: 14,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,
                 ),
                 Row(
                   children: [
                     const Text_Widget(
-                        text: "Root No :101 A",
-                        fontSize: 12.73,
+                        text: "Sales Manager",
+                        fontSize: 14,
                         fontweight: FontWeight.w600,
                         color: grey5454),
-                    InkWell(
-                      onTap: () {},
-                      child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: blue3F9D,
-                      ),
-                    )
                   ],
                 ),
               ],
@@ -82,37 +76,16 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           ],
         ),
         actions: [
-          IconButton(
-            onPressed: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NotificationScreen(),
-                  ));
-            },
-            icon: const Icon(
-              Icons.notifications_outlined,
-              color: blue3F9D,
-            ),
+          Image.asset(
+            "assets/rivier_new.png",
+            scale: 9,
           ),
-          IconButton(
-              onPressed: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => Information_Screen(),
-                    ));
-              },
-              icon: const Icon(
-                Icons.info_outline,
-                color: blue3F9D,
-              ))
+          sizedBoxWT15,
         ],
       ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
-        width: 410,
-        height: 95,
+        height: 85,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -127,11 +100,11 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
           onTap: _onItemTapped,
-          backgroundColor: blue3F9D,
+          backgroundColor: whiteFFFF,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
-          unselectedItemColor: whiteFFFF,
-          selectedItemColor: whiteFFFF,
+          unselectedItemColor: black0000,
+          selectedItemColor: blue3F9D,
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
@@ -139,10 +112,19 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
               icon: Container(
                 height: 29,
                 width: 29,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 0 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                child: _selectedIndex == 0
+                    ? Image.asset(
+                        scale: 2.5,
+                        'assets/icons/home-03 (1).png',
+                        color: _selectedIndex == 0 ? blue3F9D : grey5454,
+                      )
+                    : Image.asset(
+                        scale: 2.5,
+                        'assets/icons/home-03.png',
+                        color: _selectedIndex == 0 ? blue3F9D : grey5454,
+                      ),
               ),
               label: 'Home',
             ),
@@ -150,49 +132,83 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
               icon: Container(
                 height: 29,
                 width: 29,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 1 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/salesReport_Icon.png'),
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                child: _selectedIndex == 1
+                    ? Image.asset(
+                        scale: 2.5,
+                        'assets/route-03.png',
+                        color: blue3F9D,
+                      )
+                    : Image.asset(
+                        scale: 2.5,
+                        'assets/icons/routeIcon.png',
+                        color: grey5454,
+                      ),
               ),
-              label: 'Sales Report',
+              label: 'Routs',
             ),
             BottomNavigationBarItem(
               icon: Container(
                 height: 29,
                 width: 29,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 2 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                child: _selectedIndex == 2
+                    ? Image.asset(
+                        scale: 2.5,
+                        'assets/manager.png',
+                        color: blue3F9D,
+                      )
+                    : Image.asset(
+                        scale: 2.6,
+                        'assets/manager (1).png',
+                        color: grey5454,
+                      ),
               ),
-              label: 'Current Status',
+              label: '   Sales\nExecutive',
             ),
             BottomNavigationBarItem(
               icon: Container(
                 height: 29,
                 width: 29,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 3 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child: Image.asset(
-                    scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                child: _selectedIndex == 3
+                    ? Image.asset(
+                        'assets/user (1).png',
+                        color: blue3F9D,
+                        scale: 2.5,
+                      )
+                    : Image.asset(
+                        'assets/user.png',
+                        color: grey5454,
+                        scale: 2.5,
+                      ),
               ),
-              label: 'Service Agreements',
+              label: 'Sales Man',
             ),
             BottomNavigationBarItem(
               icon: Container(
                 height: 29,
                 width: 29,
-                decoration: BoxDecoration(
-                    color: _selectedIndex == 4 ? blue8ED0 : null,
-                    borderRadius: BorderRadius.circular(9)),
-                child:
-                    Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
+                decoration:
+                    BoxDecoration(borderRadius: BorderRadius.circular(9)),
+                child: _selectedIndex == 4
+                    ? Image.asset(
+                        scale: 2.5,
+                        'assets/squareMenuIcon2.png',
+                        color: blue3F9D
+                        // color: _selectedIndex == 4 ? blue8ED0 : null,
+                        )
+                    : Image.asset(
+                        scale: 2.5,
+                        'assets/icons/squareMenuIcon.png',
+                        color: grey5454
+                        // color: _selectedIndex == 4 ? blue8ED0 : null,
+                        ),
               ),
-              label: 'Customers',
+              label: 'Menu',
             ),
           ],
         ),

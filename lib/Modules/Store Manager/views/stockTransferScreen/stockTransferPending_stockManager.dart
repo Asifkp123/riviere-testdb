@@ -24,7 +24,7 @@ class StockTransferPending_storeManager extends StatelessWidget {
           ListView.builder(
               itemCount: 2,
               shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
+              physics: const NeverScrollableScrollPhysics(),
               itemBuilder: (BuildContext context, int index) {
                 return Container(
                   padding: const EdgeInsets.symmetric(vertical: 16,horizontal: 8),
@@ -94,8 +94,9 @@ class StockTransferPending_storeManager extends StatelessWidget {
                           emptyCount: 20,
                           backgroundColor: greenFFBA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
+                            {'label': 'Manual Pump', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
                             {'label': '330 ml Bottle', 'count': '100'},
                           ],
@@ -107,8 +108,9 @@ class StockTransferPending_storeManager extends StatelessWidget {
                         emptyCount: 20,
                         backgroundColor: redFD0CA,
                         items: [
-                          {'label': 'Cooler', 'count': '3'},
-                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                          {'label': 'Mini Water Dispenser', 'count': '4'},
+                          {'label': 'Manual Pump', 'count': '4'},
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],

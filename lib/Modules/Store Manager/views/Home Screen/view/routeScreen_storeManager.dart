@@ -5,6 +5,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -14,22 +15,63 @@ import '../../Inventory ReportHome/inventory_reporthome.dart';
 import 'Route_ForStoreManager.dart';
 
 
-class RouteScreen_StoreManager extends StatelessWidget {
+class RouteScreenStoreManager extends StatelessWidget {
+  final String routeName;
 
-  const RouteScreen_StoreManager({super.key});
+  const RouteScreenStoreManager({super.key,required this.routeName});
   @override
   Widget build(BuildContext context) {
 
     final List<Map<String, dynamic>> items = [
       {"label": "5 Gallon Bottle", "count": 3},
-      {"label": "Dispenser", "count": 1},
       {"label": "330 ml", "count": 5},
     ];
+    final List<Map<String, dynamic>> petBottlesData = [
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '330 ml',
+        "count": '80'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '500 ml',
+        "count": '60'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr',
+        "count": '40'
+      },
+    ];
+    final List<Map<String, dynamic>> accessoriesData = [
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/hot&Cool Dispenser.png',
+        "text": 'Hot & Cool Dispenser',
+        "count": '5'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
+        "count": '4'
+      },
+      {
+        "image": 'assets/bottleRak.png',
+        "text": 'Bottle Rak',
+        "count": '15'
+      },
+
+    ];
+
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(title: 'Route',
+      appBar: Appbar_Widget(title: 'Route - $routeName',
           onBackPressed: (){
             back(context);
           },
@@ -48,9 +90,16 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,
                 ),
-                child: Text_Widget(text: 'Route -105',
-                  fontSize: font16,
-                  fontweight: wt600,),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(text: 'Mohammed Noushad',
+                      fontSize: font16,
+                      fontweight: wt600,),
+                    Text_Widget(text: '+91 2323 2432 78', fontSize: font12)
+                  ],
+                ),
               ),
               const Bottlestatus_Widget(
                   title: '5 Gallon Bottles - 50',
@@ -64,10 +113,11 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: petBottlesData.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final petBottleItems = petBottlesData[index];
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
@@ -80,9 +130,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
 
                         child:
                         Row(
-
                           children: [
-
                             Container(
                               height:height/19,
                               width: width/8,
@@ -97,15 +145,11 @@ class RouteScreen_StoreManager extends StatelessWidget {
                                 ),] ,
                                 color:whiteFFFF,
                               ),
-                              child: const Image(image: AssetImage(
-                                  'assets/bottle_Img.png'),fit: BoxFit.cover,),
-
-                            ),
-
-                            Text_Widget(text: 'Riviere Cup 200 ml',
+                              child: Image.asset(petBottleItems['image'],fit: BoxFit.contain,)),
+                            Text_Widget(text: petBottleItems['text'],
                               fontSize: font14,),
                             const Spacer(),
-                            Text_Widget(text: '20',
+                            Text_Widget(text: petBottleItems['count'],
                               fontSize: font16,
                               fontweight: wt600,)
                           ],
@@ -121,10 +165,11 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   fontweight: wt600,),
               ),
               ListView.builder(
-                  itemCount: 4,
+                  itemCount: accessoriesData.length,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
+                    final accessoriesItems = accessoriesData[index];
                     return InkWell(
                       onTap: (){
                         callNext(InventoryReport(), context);
@@ -156,15 +201,11 @@ class RouteScreen_StoreManager extends StatelessWidget {
                                   ),] ,
                                   color:whiteFFFF,
                                 ),
-                                child: const Image(image: AssetImage(
-                                    'assets/dispenser_Img.png'),fit: BoxFit.cover,),
-                      
-                              ),
-                      
-                              Text_Widget(text: 'Dispenser',
+                                child:  Image.asset( accessoriesItems['image'],fit: BoxFit.contain,),),
+                              Text_Widget(text: accessoriesItems['text'],
                                 fontSize: font14,),
                               const Spacer(),
-                              Text_Widget(text: '2',
+                              Text_Widget(text: accessoriesItems['count'],
                                 fontSize: font16,
                                 fontweight: wt600,)
                             ],
@@ -175,7 +216,7 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   }
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
                   children: [
                     const Image(image: AssetImage('assets/icons/shortege_Icon.png'),width: 20,),
@@ -196,12 +237,12 @@ class RouteScreen_StoreManager extends StatelessWidget {
                   color: redFD0CA,
                 ),
                 child: Wrap(
-                  spacing: 6.9, // Horizontal spacing between containers
+                  spacing: 6.9,
                   children: items.map((item) {
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -222,14 +263,22 @@ class RouteScreen_StoreManager extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: PrimaryButton_Widget(text: 'Daily Closing',width: width/1.1,
                     height: height/16,
-                    onPressed: (){}),
+                    onPressed: (){
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          // return AlertBox_ProcessCompleted();
+                          return const AlertBox_ClosingCompleted(fromRouteScreen: true,);
+                        },
+                      );
+                    }),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: SecondaryButton_Widget(text: 'Stock Transfer',width: width/1.1,
                     height:height/16,
                     onPressed: (){
-                  Navigator.push(context, MaterialPageRoute(builder: (context) => Route_ForStoreManager(),));
+                  Navigator.push(context, MaterialPageRoute(builder: (context) => const Route_ForStoreManager(),));
                   // callNext(Route_ForStoreManager, context);
                     }
                 ),

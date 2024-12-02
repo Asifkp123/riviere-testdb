@@ -89,6 +89,6 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
               ],
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 3);
+        itemCount: 5);
   }
 }

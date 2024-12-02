@@ -8,7 +8,9 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class HomeScreen_Driver extends StatelessWidget {
@@ -16,6 +18,8 @@ class HomeScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: Padding(
@@ -31,19 +35,17 @@ class HomeScreen_Driver extends StatelessWidget {
                     ));
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 0),
-                width: 144,
-                height: 48,
+                width: width / 2.8,
+                height: height / 18,
                 decoration: BoxDecoration(
-                    color: const Color.fromARGB(255, 0, 142, 208),
-                    borderRadius: BorderRadius.circular(49)),
+                    color: blue8ED0, borderRadius: BorderRadius.circular(49)),
                 child: Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
                         Icons.phone_outlined,
-                        size: 16,
+                        size: 18,
                         color: whiteFFFF,
                       ),
                       SizedBox(
@@ -61,16 +63,15 @@ class HomeScreen_Driver extends StatelessWidget {
               ),
             ),
             Positioned(
-                top: 0,
                 right: 0,
                 child: CircleAvatar(
                   backgroundColor: redF575A,
-                  radius: 10,
+                  radius: 12,
                   child: Center(
                     child: Text_Widget(
                       color: whiteFFFF,
-                      text: "1",
-                      fontSize: 10,
+                      text: "3",
+                      fontSize: font12,
                     ),
                   ),
                 )),
@@ -177,8 +178,7 @@ class HomeScreen_Driver extends StatelessWidget {
                   image: const DecorationImage(
                     image: AssetImage('assets/bottleStatusBG_Img.png'),
                     fit: BoxFit.cover,
-                  )
-              ),
+                  )),
               child: Column(
                 children: [
                   Text_Widget(
@@ -298,37 +298,7 @@ class HomeScreen_Driver extends StatelessWidget {
               fontSize: font14,
               fontweight: wt600,
             ),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier Cup 200 ml",
-                iconName: 'assets/icons/bottleCup.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 300 ml",
-                iconName: 'assets/icons/smalBottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 500 ml",
-                iconName: 'assets/icons/mediumBottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 1.5 Ltr",
-                iconName: 'assets/icons/1lbottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
+            PetBottlesWidget(),
             Text_Widget(
               text: 'Accessories',
               fontSize: font14,
@@ -337,32 +307,8 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 13,
             ),
-            StatusCard(
-                text: "Dispenser",
-                iconName: 'assets/dispenser_Img.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Cooler", iconName: 'assets/icons/cooler.png', count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Bottle Rak",
-                iconName: 'assets/icons/bottleRak.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Cup Older",
-                iconName: 'assets/icons/cupOlder.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
+           AccessoriesWidget(),
+            sizedBoxHT25,
             SpecialOrderSection(),
             SizedBox(
               height: 13,
@@ -393,7 +339,9 @@ class HomeScreen_Driver extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog1(),
+          content: CustomAlertDialog1(
+            onSubmit: () {},
+          ),
         );
       },
     );
@@ -409,7 +357,9 @@ class HomeScreen_Driver extends StatelessWidget {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          content: CustomAlertDialog2(),
+          content: CustomAlertDialog2(
+            onSubmit: () {},
+          ),
         );
       },
     );
@@ -585,7 +535,8 @@ class SpecialOrderSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset("assets/icons/package-sent.png",scale: 7),
+            Image.asset("assets/icons/package-sent.png", scale: 4),
+            sizedBoxWT8,
             Text_Widget(
               text: "Special Orders",
               fontSize: 13,
@@ -614,12 +565,12 @@ class SpecialOrderSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "cooler ",
+                        text: "1L Bottle ",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       ),
                       Text_Widget(
-                        text: "2",
+                        text: "10",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       )
@@ -637,7 +588,7 @@ class SpecialOrderSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "cooler ",
+                        text: "Hot & Cool Dispenser ",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -18,19 +19,22 @@ import 'Transfer.dart';
 class TransferPreviewScreen extends StatelessWidget {
   TransferPreviewScreen({super.key});
 
-
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Transfer Preview',
+      appBar: Appbar_Widget(
+        title: 'Transfer Preview',
         onBackPressed: () {
-          Navigator.pushReplacement(context, MaterialPageRoute(builder: (context) => Transfer()));
-        }, height: height/12.7,),
+          Navigator.pushReplacement(
+              context, MaterialPageRoute(builder: (context) => Transfer()));
+        },
+        height: height / 12.7,
+      ),
       body: Stack(
-        children:[
+        children: [
           SingleChildScrollView(
             child: Column(
               children: [
@@ -55,8 +59,13 @@ class TransferPreviewScreen extends StatelessWidget {
                 Row(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(left: 15,bottom: 15),
-                      child: Text_Widget(text: 'Transfer Preview', fontSize: font16,fontweight: wt600,color: black1111,),
+                      padding: const EdgeInsets.only(left: 15, bottom: 15),
+                      child: Text_Widget(
+                        text: 'Transfer Preview',
+                        fontSize: font16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
                   ],
                 ),
@@ -69,8 +78,14 @@ class TransferPreviewScreen extends StatelessWidget {
                 Row(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(left: 15,top: 5,bottom: 15),
-                      child: Text_Widget(text: 'Pet Bottles', fontSize: font16,fontweight: wt600,color: black1111,),
+                      padding:
+                          const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                      child: Text_Widget(
+                        text: 'Pet Bottles',
+                        fontSize: font16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
                   ],
                 ),
@@ -79,81 +94,41 @@ class TransferPreviewScreen extends StatelessWidget {
                 Row(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(left: 15,top: 5,bottom: 15),
-                      child: Text_Widget(text: 'Accessories', fontSize: font16,fontweight: wt600,color: black1111,),
+                      padding:
+                          const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                      child: Text_Widget(
+                        text: 'Accessories',
+                        fontSize: font16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
                     ),
                   ],
                 ),
-                ListView.builder(
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    itemBuilder: (BuildContext context, int index) {
-                      return Container(
-                          padding: const EdgeInsets.only(top: 10,left: 10,right: 10,),
-                          margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
-                          width: width / 1.1,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(15),
-                            color: whiteFFFF,
-                          ),
+                AccessoriesWidget(),
 
-                          child:
-                          Row(
-
-                            children: [
-
-                              Container(
-                                height:height/19,
-                                width: width/8,
-                                margin: EdgeInsets.only(right: 10),
-                                padding: EdgeInsets.all(6),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(10),
-                                  boxShadow: const [BoxShadow(
-                                    color:grey0D0D,
-                                    blurRadius:1,
-                                    spreadRadius: 1,
-                                  ),] ,
-                                  color:whiteFFFF,
-                                ),
-                                child: Image(image: AssetImage(
-                                    'assets/dispenser_Img.png'),fit: BoxFit.cover,),
-
-                              ),
-
-                              Text_Widget(text: 'Dispenser',
-                                fontSize: font14,),
-                              Spacer(),
-                              Text_Widget(text: '2',
-                                fontSize: font16,
-                                fontweight: wt600,)
-                            ],
-                          )
-
-                      );
-                    }
-                ),
-                sizedBoxHT25,
+                sizedBoxHT87,
               ],
             ),
           ),
           Positioned(
-            top: height/1.38,
+            top: height / 1.38,
             // top: 650,
             child: Container(
-              height: height/12,
-              width: width/1,
+              height: height / 12,
+              width: width / 1,
               decoration: BoxDecoration(
                 color: greyF4F4,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 18),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
                 child: PrimaryButton_Widget(
                   text: 'Submit',
                   onPressed: () {
                     showCustomDialog(context);
                   },
-                  width: width/12,
+                  width: width / 12,
                   // height: height/18.5,
                 ),
               ),
@@ -161,19 +136,20 @@ class TransferPreviewScreen extends StatelessWidget {
           ),
         ],
       ),
-
     );
   }
 }
+
 void showCustomDialog(BuildContext context) {
-  var width= MediaQuery.of(context).size.width;
-  var height= MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  var height = MediaQuery.of(context).size.height;
   showDialog(
     context: context,
     builder: (BuildContext context) {
-      return AlertBox_ProcessCompleted();
+      return AlertBox_ProcessCompleted(
+        fromStoreManagerInventory: false,
+        fromStoreManagerStockTransfer: false,
+      );
     },
   );
 }
-
-

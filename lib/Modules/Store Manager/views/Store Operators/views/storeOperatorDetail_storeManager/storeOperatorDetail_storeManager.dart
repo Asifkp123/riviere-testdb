@@ -12,6 +12,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../stockTransferScreen/view/StockTrandfer_StoreManager.dart';
+import '../Add Store Operator/add_storeOperators.dart';
 
 // ignore: camel_case_types
 class storeOperatorDetail_storeManager extends StatelessWidget {
@@ -99,13 +100,18 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                      Column(
                        crossAxisAlignment: CrossAxisAlignment.end,
                        children: [
-                         Container(
-                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                           decoration: const BoxDecoration(
-                             shape: BoxShape.circle,
-                             color: blue3F9D,
+                         InkWell(
+                           onTap: (){
+                             callNext( AddStoreOperators(from:  'Edit'), context);
+                           },
+                           child: Container(
+                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                             decoration: BoxDecoration(
+                               shape: BoxShape.circle,
+                              border: Border.all(color: blue3F9D)
+                             ),
+                             child: const Icon(Icons.edit, color: blue3F9D,size: 17,),
                            ),
-                           child: const Icon(Icons.edit, color: whiteFFFF,size: 17,),
                          ),
                          const SizedBox(height: 20,),
           
@@ -136,7 +142,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                      color:whiteFFFF,
                    ),
           
-                   child: const LeftCalendarTextfield_Widget(
+                   child: const LeftCalendarTextFieldWidget(
                      label: 'From Date',
                      iconColor: black0000,
                    ),
@@ -150,7 +156,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                      color:whiteFFFF,
                    ),
           
-                   child: const LeftCalendarTextfield_Widget(
+                   child: const LeftCalendarTextFieldWidget(
                      label: 'To Date',
                      iconColor: black0000,
                    ),

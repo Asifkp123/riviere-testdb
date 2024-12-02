@@ -151,8 +151,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Location',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -200,8 +200,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Building Name',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -280,8 +280,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Current Supplier ',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -354,8 +354,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Payment Mode',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -378,8 +378,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Payment Term',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -417,8 +417,8 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Follow Up Date',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(

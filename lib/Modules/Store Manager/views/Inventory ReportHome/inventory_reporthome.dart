@@ -1,19 +1,31 @@
 
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../widgets/search_DropdownWidgets.dart';
 
 // ignore: must_be_immutable
 class InventoryReport extends StatelessWidget {
   InventoryReport({super.key});
+
+
+
+  List<String> generateRoutes() {
+    return List.generate(
+      55,
+          (index) => 'Route-${101 + index}',
+    );
+  }
 
   List<String> allColumns = ['Date', 'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
   List<List<String>> allRows = [
@@ -54,6 +66,10 @@ class InventoryReport extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
   ];
 
+  List<List<String>> _filterRouteRows(String selectedRoute) {
+    if (selectedRoute == 'All') return routeRows;
+    return routeRows.where((row) => row[2] == selectedRoute).toList();
+  }
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
     return rowData.map((row) {
@@ -211,6 +227,7 @@ class InventoryReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(title: 'Inventory Report'),
@@ -224,11 +241,11 @@ class InventoryReport extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: _buildDateField('From Date', true),
+                    child: _buildDateField('From Date', true,context),
                   ),
                   sizedBoxWT10,
                   Expanded(
-                    child: _buildDateField('To Date', false),
+                    child: _buildDateField('To Date', false,context),
                   ),
                 ],
               ),
@@ -238,7 +255,7 @@ class InventoryReport extends StatelessWidget {
                 textColor: black1111,
                 fontSize: font14,
                 fontWeight: FontWeight.w500,
-                items: const ['a', 'b', 'c'],
+                items: const ['Riviere 330 ml', 'Riviere 500 ml', 'Riviere 1.5 Ltr','Dispenser','Cooler','Bottle Rak'],
               ),
               sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
@@ -281,12 +298,111 @@ class InventoryReport extends StatelessWidget {
                     if (filterProvider.selectedFilter == 'Route')
                       Column(
                         children: [
-                          DropDownButton_Widget(
-                            label: 'All',
-                            textColor: black1111,
-                            fontSize: font14,
-                            fontWeight: FontWeight.w500,
-                            items: const ['All','Route A', 'Route B', 'Route C'],
+                          // Consumer<StoreManagerProvider>(
+                          //   builder: (context, routeProvider, child) {
+                          //     return SearchableRouteDropdown(
+                          //       routes: SearchableRouteDropdown.generateRoutes(),
+                          //       selectedRoute: routeProvider.selectedRoute,
+                          //       onRouteSelected: (route) {
+                          //         routeProvider.setSelectedRoute(route ?? 'All');
+                          //
+                          //       },
+                          //     );
+                          //   },
+                          // ),
+                          Container(
+                            color: whiteFFFF,
+                            child: Autocomplete<String>(
+                              optionsBuilder: (TextEditingValue textEditingValue) {
+                                return generateRoutes().where((String route) =>
+                                    route.toLowerCase().contains(textEditingValue.text.toLowerCase()))
+                                    .toList();
+                              },
+                              displayStringForOption: (String option) => option,
+                              fieldViewBuilder: (BuildContext context,
+                                  TextEditingController fieldTextEditingController,
+                                  FocusNode fieldFocusNode,
+                                  VoidCallback onFieldSubmitted) {
+                                return TextField(
+                                  textAlign: TextAlign.left,
+                                  focusNode: fieldFocusNode,
+                                  controller: fieldTextEditingController,
+                                  decoration: InputDecoration(
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                    border: const OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                                    ),
+                                    focusedBorder: const OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                                    ),
+                                    enabledBorder: const OutlineInputBorder(
+                                      borderRadius: BorderRadius.all(Radius.circular(8)),
+                                      borderSide: BorderSide(width: 0.5, color: Color(0xFF545454)), // grey5454
+                                    ),
+                                    hintText: "Select Routes",
+                                    hintStyle: TextStyle(
+                                      color: grey5454,
+                                      fontSize: 14,
+                                      fontFamily: 'Poppins',
+                                      fontWeight: wt500,
+                                      height: 0,
+                                    ),
+                                    suffixIcon: GestureDetector(
+                                      onTap: () {
+                                        fieldFocusNode.requestFocus();
+                                      },
+                                      child: const Icon(Icons.keyboard_arrow_down, color: grey5454),
+                                    ),
+                                  ),
+                                  style: TextStyle(fontWeight: wt400, fontSize: 14),
+                                );
+                              },
+                              onSelected: (String selection) {
+
+                                print("Selected route: $selection");
+                              },
+                              optionsViewBuilder: (BuildContext context,
+                                  AutocompleteOnSelected<String> onSelected,
+                                  Iterable<String> options) {
+                                return Align(
+                                  alignment: Alignment.topLeft,
+                                  child: Material(
+                                    child: Container(
+                                      width: width - 30,
+                                      height: 200,
+                                      color: Colors.white,
+                                      child: ListView.builder(
+                                        padding: const EdgeInsets.all(10.0),
+                                        itemCount: options.length,
+                                        itemBuilder: (BuildContext context, int index) {
+                                          final String option = options.elementAt(index);
+
+                                          return GestureDetector(
+                                            onTap: () {
+                                              onSelected(option);
+                                            },
+                                            child: Container(
+                                              color: Colors.white,
+                                              height: 50,
+                                              width: width - 30,
+                                              child: Column(
+                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                children: [
+                                                  Text(option, style: TextStyle(fontWeight: wt500,color: grey5454)),
+                                                  const SizedBox(height: 10),
+                                                ],
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                           sizedBoxHT10,
                         ],
@@ -309,7 +425,11 @@ class InventoryReport extends StatelessWidget {
                         ],
                       ),
                     ),
-                    sizedBoxHT10,
+                    sizedBoxHT20,
+                    Container(
+                      height: 0.8,
+                      color: const Color(0xFFE6E6E6),
+                    ),
                     _buildSection(filterProvider.selectedFilter),
                   ],
                 );
@@ -322,17 +442,22 @@ class InventoryReport extends StatelessWidget {
   }
 
 
-  // Reusable date field widget
-  Widget _buildDateField(String label, bool isFromDate) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        color: whiteFFFF,
-      ),
-      child: LeftCalendarTextfield_Widget(
-        label: label,
-        iconColor: blue3F9D,
-        isFromDate: isFromDate,
+
+  Widget _buildDateField(String label, bool isFromDate,BuildContext context) {
+    return GestureDetector(
+      onTap: (){
+
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: whiteFFFF,
+        ),
+        child: LeftCalendarTextFieldWidget(
+          label: label,
+          iconColor: blue3F9D,
+          isFromDate: isFromDate,
+        ),
       ),
     );
   }

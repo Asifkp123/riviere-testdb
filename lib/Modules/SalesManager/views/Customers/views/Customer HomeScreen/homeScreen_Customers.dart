@@ -1,0 +1,93 @@
+
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/addCustomer.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/searchBar_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../widgets/CustomCustomersTabBar.dart';
+import 'active_Customers.dart';
+import 'inactive_Customers.dart';
+
+class CustomersHomeScreen extends StatelessWidget {
+  const CustomersHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+
+    return  Scaffold(
+      backgroundColor: whiteF4F4,
+        appBar: const Appbar_Widget(title: "Customers",fontSize: 16,fontWeight: FontWeight.w500,),
+        body: Consumer<MainProvider>(
+          builder: (context,value,child) {
+            String selectedCategory = value.selectedCustomerCategory;
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    sizedBoxHT10,
+                    CustomCustomerTabBar(
+                      categories: const ["Active Customers", "Inactive Customers"],
+                      selectedCategory: selectedCategory,
+                        onCategorySelected: (category) {
+                          value.setCustomerCategory(category);
+                        },
+                      onTabIndexChanged: (index) {
+                      value.setPageIndex;
+                    },),
+                    sizedBoxHT15,
+                    const SearchBar_Widget(label: "Search Customer",textColor: grey9B9B,),
+                    sizedBoxHT15,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(text: "Customers", fontSize: 14,fontweight: wt500,),
+                        GestureDetector(
+                          onTap: (){
+                            callNext(AddCustomer(from: '',), context);
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                            decoration: BoxDecoration(
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(30)
+
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,size: 16,),
+                                sizedBoxWT5,
+                                Text_Widget(text: 'Add Customer', fontSize: 14,fontweight: wt500,color: whiteFFFF,)
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT15,
+                    _getContentForSelectedCategory(selectedCategory,context),
+                  ],
+                    ),
+              ),
+            );
+          }
+        )
+    );
+  }
+  Widget _getContentForSelectedCategory(String category,BuildContext context) {
+    switch (category) {
+      case "Active Customers":
+        return activeCustomers(context);
+      case "Inactive Customers":
+        return inactiveCustomers(context);
+      default:
+        return const Center(child: Text("No Data Available"));
+    }
+  }
+}

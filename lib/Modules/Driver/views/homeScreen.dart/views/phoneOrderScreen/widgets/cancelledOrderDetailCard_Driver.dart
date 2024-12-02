@@ -201,14 +201,17 @@ class CancelledOrderDetailCard_Driver extends StatelessWidget {
                             children: [
                               Image.asset(
                                 'assets/mapButton.png',
+                                scale: 4.5,
                               ),
+                              sizedBoxWT8,
                               Image.asset(
                                 'assets/whatsAppButton.png',
-                                scale: 2,
+                                scale: 4,
                               ),
+                              sizedBoxWT8,
                               Image.asset(
                                 'assets/callButton.png',
-                                scale: 2,
+                                scale: 4.5,
                               ),
                             ],
                           ),

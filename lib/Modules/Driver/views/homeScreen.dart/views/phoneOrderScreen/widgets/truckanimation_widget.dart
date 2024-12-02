@@ -7,7 +7,8 @@ class TruckAnimationWidget extends StatefulWidget {
   State<TruckAnimationWidget> createState() => _TruckAnimationWidgetState();
 }
 
-class _TruckAnimationWidgetState extends State<TruckAnimationWidget> with SingleTickerProviderStateMixin {
+class _TruckAnimationWidgetState extends State<TruckAnimationWidget>
+    with SingleTickerProviderStateMixin {
   bool _showAvatars = false;
   late AnimationController _animationController;
   bool _isDisposed = false;
@@ -46,8 +47,13 @@ class _TruckAnimationWidgetState extends State<TruckAnimationWidget> with Single
   void didChangeDependencies() {
     super.didChangeDependencies();
     // Ensure images are precached
-    precacheImage(const AssetImage("assets/images/truck_gif-ezgif.com-loop-count.gif"), context);
-    precacheImage(const AssetImage("assets/images/riveratruckcount_1-ezgif.com-loop-count.gif"), context);
+    precacheImage(
+        const AssetImage("assets/images/truck_gif-ezgif.com-loop-count.gif"),
+        context);
+    precacheImage(
+        const AssetImage(
+            "assets/images/riveratruckcount_1-ezgif.com-loop-count.gif"),
+        context);
   }
 
   Widget _buildAvatarItem() {
@@ -92,13 +98,13 @@ class _TruckAnimationWidgetState extends State<TruckAnimationWidget> with Single
           ),
           if (_showAvatars)
             Positioned(
-              bottom: 70,
-              left: 1,
+              bottom: 88,
+              left: 18,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: List.generate(
                   4,
-                      (index) => _buildAvatarItem(),
+                  (index) => _buildAvatarItem(),
                 ),
               ),
             ),

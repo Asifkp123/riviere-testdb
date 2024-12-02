@@ -6,8 +6,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/myColors.dart';
 
-
-
 class HorizontalCalendar extends StatefulWidget {
   const HorizontalCalendar({super.key});
 
@@ -29,18 +27,23 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     List<DateTime> dateList = generateDateList(currentMonth);
 
     return Column(
       children: [
         // Month and Year Header with Arrows
         Padding(
-          padding: const EdgeInsets.symmetric(vertical:6),
+          padding: const EdgeInsets.symmetric(vertical: 0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               IconButton(
-                icon: const Icon(Icons.arrow_back_ios,size: 12,),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  size: 12,
+                ),
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(
@@ -50,12 +53,16 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                   });
                 },
               ),
-              Text_Widget(text:
-                DateFormat.yMMMM().format(currentMonth),
-               fontSize: font14,fontweight: wt600,
+              Text_Widget(
+                text: DateFormat.yMMMM().format(currentMonth),
+                fontSize: font14,
+                fontweight: wt600,
               ),
               IconButton(
-                icon: const Icon(Icons.arrow_forward_ios,size: 12,),
+                icon: const Icon(
+                  Icons.arrow_forward_ios,
+                  size: 12,
+                ),
                 onPressed: () {
                   setState(() {
                     currentMonth = DateTime(
@@ -71,7 +78,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
         // Horizontal Date List
         SizedBox(
-          height: 80,
+          height: 55,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: dateList.length,
@@ -89,16 +96,22 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                 },
                 child: Container(
                   width: 60,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
+                  margin: const EdgeInsets.symmetric(horizontal: 0),
                   decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                         colors: isSelected ? [
-                           blueE9FF, blueFAFC,whiteFFFF,]
-                             : [
-                               transparent,transparent,],
-                         begin: FractionalOffset.bottomCenter,
-                         end: FractionalOffset.topCenter,
-              ),
+                    gradient: LinearGradient(
+                      colors: isSelected
+                          ? [
+                              blueE9FF,
+                              blueFAFC,
+                              whiteFFFF,
+                            ]
+                          : [
+                              transparent,
+                              transparent,
+                            ],
+                      begin: FractionalOffset.bottomCenter,
+                      end: FractionalOffset.topCenter,
+                    ),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(
@@ -109,7 +122,8 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                         style: TextStyle(
                           fontSize: font16,
                           color: isSelected ? blue3F9D : Colors.black,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight:
+                              isSelected ? FontWeight.bold : FontWeight.normal,
                         ),
                       ),
                       Text(

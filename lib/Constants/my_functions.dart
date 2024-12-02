@@ -13,3 +13,6 @@ callNextReplacement(var className, var context){
 back(var context) {
   Navigator.pop(context);
 }
+void finish(context) {
+  Navigator.pop(context);
+}

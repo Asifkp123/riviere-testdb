@@ -19,7 +19,6 @@ class PendingOrderDetailCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height / 3.6,
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
@@ -27,6 +26,7 @@ class PendingOrderDetailCard extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(

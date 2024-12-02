@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Dialogs/showAddOtherProductsDialog.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
@@ -559,7 +560,9 @@ class _SalesDetailsScreen_salesmanState
                   height: 41,
                   width: width / 1.1,
                   fontweight: wt400,
-                  onPressed: () {}),
+                  onPressed: () {
+                    showAddOtherProductDialog(context);
+                  }),
             ),
             Container(
               margin: const EdgeInsets.only(right: 16, left: 16, top: 16),

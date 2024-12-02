@@ -70,7 +70,7 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
             children: [
               CustomTabBar(onCategorySelected: onCategorySelected),
               sizedBoxHT10,
-              const SearchBar_Widget(),
+              const SearchBar_Widget(label: 'Search',textColor: black1111,),
               sizedBoxHT10,
               Center(
                 child: getContentForSelectedCategory(selectedCategory),
@@ -86,7 +86,7 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
     switch (category) {
       case "Pending":
         return PendingOrdersList_Driver();
-      case "Delivered":
+      case "Completed":
         return CompletedOrdersList_Driver();
       case "Cancelled":
         return CancelledOrdersList_Driver();

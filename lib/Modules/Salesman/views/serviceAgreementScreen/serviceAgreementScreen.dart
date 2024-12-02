@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+// Import the provider
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_cancel.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_extra.dart';
 import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/service_agreement_lost.dart';
@@ -12,21 +15,8 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../customerScreen/views/customerAddEnquiryScreen/customerAddEnquiryScreen.dart';
 import '../customerScreen/widgets/customerScreenTabBar.dart';
 
-class ServiceAgrimetScreen extends StatefulWidget {
+class ServiceAgrimetScreen extends StatelessWidget {
   const ServiceAgrimetScreen({super.key});
-
-  @override
-  State<ServiceAgrimetScreen> createState() => _ServiceAgrimetScreenState();
-}
-
-class _ServiceAgrimetScreenState extends State<ServiceAgrimetScreen> {
-  String selectedCategory = "New";
-
-  void onCategorySelected(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -34,19 +24,28 @@ class _ServiceAgrimetScreenState extends State<ServiceAgrimetScreen> {
       backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(12.0),
-        child: ListView(
-          children: [
-            ServiceScreenTabbar(
-              onCategorySelected: onCategorySelected,
-              ServiceNew: 1,
-              SerivceExtra: 6,
-              ServiceReturn: 5,
-              ServiceLost: 2,
-              ServiceCancel: 3,
-            ),
-            sizedBoxHT10,
-            getContentForSelectedCategory(selectedCategory),
-          ],
+        child: Consumer<ServiceAgreementController>(
+          builder: (context, categoryProvider, child) {
+            return Column(
+              children: [
+                ServiceScreenTabbar(
+                  onCategorySelected: (category) {
+                    categoryProvider.setSelectedCategory(category);
+                  },
+                  ServiceNew: 1,
+                  SerivceExtra: 6,
+                  ServiceReturn: 5,
+                  ServiceLost: 2,
+                  ServiceCancel: 3,
+                ),
+                sizedBoxHT10,
+                Expanded(
+                  child: getContentForSelectedCategory(
+                      categoryProvider.selectedCategory),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -63,10 +62,9 @@ class _ServiceAgrimetScreenState extends State<ServiceAgrimetScreen> {
       case "Lost":
         return ServiceAgrementLost();
       case "Cancel":
-        return ServiceAgrementCancel();// Replace with your actual widget for Cancelled orders
+        return ServiceAgrementCancel(); // Replace with your actual widget for Cancelled orders
       default:
         return ServiceAgrementsNew(); // Fallback content
     }
   }
 }
-

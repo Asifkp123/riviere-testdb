@@ -115,9 +115,10 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
               ),
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: 10,
+                itemCount: 14,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
+                  final routeName = 'Route -${105 + index}';
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
@@ -125,7 +126,9 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                         Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => RouteScreen_StoreOperator(),
+                              builder: (context) => RouteScreen_StoreOperator(
+                                routeName: routeName,
+                              ),
                             ));
                       },
                       child: Container(
@@ -142,14 +145,14 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                               radius: 14,
                               backgroundColor: const Color(0x26008ED0),
                               child: Image.asset(
-                                "assets/icons/route-03.png",
-                                scale: 1,
+                                "assets/icons/route-03New.png",
+                                scale: 4,
                                 color: black0000,
                               ),
                             ),
                             SizedBox(width: 8),
                             Text_Widget(
-                              text: 'Route -105',
+                              text: routeName,
                               fontSize: font14,
                               fontweight: FontWeight.w500,
                             ),
@@ -159,6 +162,12 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                               fontSize: font14,
                               fontweight: FontWeight.w600,
                               color: greenB315,
+                            ),
+                            Text_Widget(
+                              text: index % 2 != 0 ? "Pending" : "",
+                              fontSize: font14,
+                              fontweight: FontWeight.w600,
+                              color: orange9500,
                             )
                           ],
                         ),

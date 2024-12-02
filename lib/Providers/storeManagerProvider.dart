@@ -112,6 +112,7 @@ class StoreManagerProvider with ChangeNotifier {
         'packageImg': 'assets/icons/package-received.png',
         'controllerId': 'dxb_two_gallon',
       },
+
     ],
     'Production Unit AUH': [
       {
@@ -204,7 +205,16 @@ class StoreManagerProvider with ChangeNotifier {
         'controllerId': 'auh_two_gallon_out',
       },
     ],
-    'Scrap': [],
+    'Scrap': [
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Empty Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon_out',
+      },
+    ],
   };
 
 
@@ -256,4 +266,15 @@ class StoreManagerProvider with ChangeNotifier {
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();
   }
+
+
+  String _selectedRoute = 'Select Route';
+
+  String get selectedRoute => _selectedRoute;
+
+  void setSelectedRoute(String route) {
+    _selectedRoute = route;
+    notifyListeners();
+  }
+
 }

@@ -7,150 +7,170 @@ import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 void showAddOtherProductDialog(BuildContext context) {
+  List<String> productimage = [
+    'assets/hot&Cool Dispenser.png',
+    "assets/images/cooler.png",
+    "assets/images/bottle rak.png",
+    "assets/miniwaterdispenser.png",
+    "assets/manual pump.png"
+  ];
+  List<String> petbottleimage = [
+    'assets/petBottles/b330ml.png',
+    "assets/petBottles/b500ml.png",
+    "assets/petBottles/b1.5l.png",
+  ];
+  List<String> bottlename = [
+    '350 Ml',
+    "500 Ml",
+    "1 L",
+  ];
+  List<String> productename = [
+    "Hot & Cool Dispenser",
+    "Bottle Rak",
+    "Mini Water Dispenser",
+    "Manual Pump"
+  ];
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   showDialog(
       context: context,
-      builder: (BuildContext context){
+      builder: (BuildContext context) {
         return Dialog(
-          backgroundColor:whiteF7F7,
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
           ),
           child: Container(
-            // width: width*0.9,
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 16),
+            width: 500,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
             decoration: BoxDecoration(
               color: whiteF7F7,
               borderRadius: BorderRadius.circular(20.0),
             ),
-            child:
-            SingleChildScrollView(
+            child: SingleChildScrollView(
               child: Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text_Widget(text: 'Accessories',
-                        fontSize: font12, color: grey5454,),
+                      child: Text_Widget(
+                        text: 'Accessories',
+                        fontSize: font12,
+                        color: grey5454,
+                      ),
                     ),
                   ),
                   ListView.builder(
-                      itemCount: 4,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemCount: productename.length,
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
                         return Container(
                             padding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
-                            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                            margin: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 5),
                             width: width / 1.1,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               color: whiteFFFF,
                             ),
-
-                            child:
-                            Row(
+                            child: Row(
                               children: [
                                 Container(
-                                  height:height/19,
-                                  width: width/8,
-                                  margin: EdgeInsets.only(right: 10),
-                                  padding: EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: const [BoxShadow(
-                                      color:grey0D0D,
-                                      blurRadius:1,
-                                      spreadRadius: 1,
-                                    ),] ,
-                                    color:whiteFFFF,
-                                  ),
-                                  child: Image(image: AssetImage(
-                                      'assets/dispenser_Img.png'),fit: BoxFit.cover,),
-
-                                ),
-
-                                Text_Widget(text: 'Dispenser',
+                                    height: height / 19,
+                                    width: width / 8,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Image.asset(productimage[index])),
+                                Text_Widget(
+                                  text: productename[index],
                                   fontSize: font12,
                                 ),
                                 Spacer(),
-                                Text_Widget(text: '0000 AED',
-                                  fontSize: font12,)
+                                Text_Widget(
+                                  text: '0000 AED',
+                                  fontSize: font12,
+                                )
                               ],
-                            )
-
-                        );
-                      }
-                  ),
+                            ));
+                      }),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
                     child: Align(
                       alignment: Alignment.centerLeft,
-                      child: Text_Widget(text: 'Pet Bottles',
+                      child: Text_Widget(
+                        text: 'Pet Bottles',
                         fontSize: font12,
                         color: grey5454,
-                        ),
+                      ),
                     ),
                   ),
                   ListView.builder(
-                      itemCount: 2,
+                      itemCount: bottlename.length,
                       shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
                       itemBuilder: (BuildContext context, int index) {
                         return Container(
                             padding: const EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
-                            margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                            margin: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 5),
                             width: width / 1.1,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               color: whiteFFFF,
                             ),
-
-                            child:
-                            Row(
-
+                            child: Row(
                               children: [
                                 Container(
-                                  height:height/19,
-                                  width: width/8,
-                                  margin: EdgeInsets.only(right: 10),
-                                  padding: EdgeInsets.all(6),
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(10),
-                                    boxShadow: const [BoxShadow(
-                                      color:grey0D0D,
-                                      blurRadius:1,
-                                      spreadRadius: 1,
-                                    ),] ,
-                                    color:whiteFFFF,
-                                  ),
-                                  child: Image(image: AssetImage(
-                                      'assets/bottle_Img.png'),fit: BoxFit.cover,),
-
+                                    height: height / 19,
+                                    width: width / 8,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Image.asset(petbottleimage[index])),
+                                Text_Widget(
+                                  text: bottlename[index],
+                                  fontSize: font12,
                                 ),
-
-                                Text_Widget(text: ' 200 ml',
-                                  fontSize: font12,),
                                 Spacer(),
-                                Text_Widget(text: '0000 AED',
-                                  fontSize: font12,)
+                                Text_Widget(
+                                  text: '0000 AED',
+                                  fontSize: font12,
+                                )
                               ],
-                            )
-
-                        );
-                      }
-                  ),
-
-
+                            ));
+                      }),
                 ],
               ),
             ),
           ),
-
         );
-      }
-
-  );
+      });
 }

@@ -35,93 +35,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(80),
-        child: Column(
-          children: [
-            AppBar(
-              backgroundColor: whiteFFFF,
-              toolbarHeight: height / 22,
-              elevation: 0,
-              leading: const CircleAvatar(
-                radius: 0.1,
-                backgroundColor: whiteFFFF,
-                child: CircleAvatar(
-                  radius: 15,
-                  backgroundColor: whiteFFFF,
-                  backgroundImage: AssetImage('assets/person.png'),
-                ),
-              ),
-              title: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: 'Muhammed Naushad Para...',
-                    fontSize: font14,
-                    color: blue3F9D,
-                    fontweight: wt600,
-                  ),
-                  Text_Widget(
-                    text: '+971 2-8765432',
-                    fontSize: font14,
-                    color: grey5454,
-                    fontweight: wt600,
-                  ),
-                ],
-              ),
-              actions: [
-                IconButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (context) => const Information_Screen()),
-                    );
-                  },
-                  icon: const Icon(
-                    Icons.info_outline,
-                    color: blue3F9D,
-                    size: 24,
-                  ),
-                ),
-              ],
-            ),
-            Container(
-              height: height / 18,
-              width: width,
-              color: whiteFFFF,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return ListView.builder(
-                      itemCount: 4,
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(23),
-                            color: greyF4F5,
-                          ),
-                          child: Text_Widget(text: '108', fontSize: font14),
-                        );
-                      });
-                }),
-              ),
-            ),
-          ],
-        ),
-      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
               height: height / 16.86,
               width: width / 1.03,
-              padding: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
+              padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
               decoration: BoxDecoration(
                 border: Border.all(color: whiteE6E6, width: 0.5),
@@ -131,45 +51,53 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               child: Consumer<MainProvider>(builder: (context, value, child) {
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
-                    BasicButton_Widget(
-                        text: 'Enquiries',
-                        text1: '15',
-                        radius: 13,
-                        backgroundColor: value.currentItem == 'Enquiries'
-                            ? blue3F9D
-                            : greyF3F3,
-                        textColor: value.currentItem == 'Enquiries'
-                            ? whiteFFFF
-                            : black0000,
-                        onPressed: () {
-                          value.updateString('Enquiries');
-                        }),
-                    BasicButton_Widget(
-                        text: 'Sales',
-                        text1: '4',
-                        radius: 13,
-                        backgroundColor:
-                            value.currentItem == 'Sales' ? blue3F9D : greyF3F3,
-                        textColor: value.currentItem == 'Sales'
-                            ? whiteFFFF
-                            : black0000,
-                        onPressed: () {
-                          value.updateString('Sales');
-                        }),
+                    CustomButton(
+                      height: 35,
+                      text: 'Enquiries',
+                      text1: '15',
+                      radius: 13,
+                      backgroundColor: value.currentTabHome == 'Enquiries'
+                          ? blue3F9D
+                          : greyF3F3,
+                      textColor: value.currentTabHome == 'Enquiries'
+                          ? whiteFFFF
+                          : black0000,
+                      onPressed: () {
+                        value.updateTabHome('Enquiries');
+                      },
+                    ),
+                    sizedBoxWT10,
+                    Flexible(
+                      child: BasicButton_Widget(
+                          text: 'Sales',
+                          height: 35,
+                          text1: '4',
+                          radius: 13,
+                          backgroundColor: value.currentTabHome == 'Sales'
+                              ? blue3F9D
+                              : greyF3F3,
+                          textColor: value.currentTabHome == 'Sales'
+                              ? whiteFFFF
+                              : black0000,
+                          onPressed: () {
+                            value.updateTabHome('Sales');
+                          }),
+                    ),
+                    sizedBoxWT10,
                     BasicButton_Widget(
                         text: 'Follow-Up',
                         text1: '16',
                         radius: 13,
-                        backgroundColor: value.currentItem == 'Follow-Up'
+                        height: 35,
+                        backgroundColor: value.currentTabHome == 'Follow-Up'
                             ? blue3F9D
                             : greyF3F3,
-                        textColor: value.currentItem == 'Follow-Up'
+                        textColor: value.currentTabHome == 'Follow-Up'
                             ? whiteFFFF
                             : black0000,
                         onPressed: () {
-                          value.updateString('Follow-Up');
+                          value.updateTabHome('Follow-Up');
                         }),
                   ],
                 );
@@ -278,9 +206,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               ),
             ),
             Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentItem == 'Enquiries'
+              return value.currentTabHome == 'Enquiries'
                   ? const EnquiryHomeScreen_salesExecutive()
-                  : value.currentItem == 'Sales'
+                  : value.currentTabHome == 'Sales'
                       ? const SalesHomeScreen_salesExecutive()
                       : FollowUpHomeScreen_salesExecutive();
             }),
@@ -289,7 +217,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.miniEndFloat,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 40.0, right: 10),
+        padding: const EdgeInsets.only(bottom: 10.0, right: 10),
         child: FloatingActionButton(
           shape: CircleBorder(),
           backgroundColor: blue3F9D,
@@ -304,6 +232,84 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             color: whiteFFFF,
           ),
         ),
+      ),
+    );
+  }
+}
+
+class CustomButton extends StatelessWidget {
+  final String text;
+  final FontWeight? fontweight;
+  final String text1;
+  final double radius;
+  final Color backgroundColor;
+  final Color textColor;
+  final VoidCallback onPressed;
+  double? width;
+  double? height;
+  double? fontSize;
+
+  CustomButton({
+    Key? key,
+    required this.text,
+    required this.text1,
+    required this.radius,
+    required this.backgroundColor,
+    required this.textColor,
+    required this.onPressed,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.fontweight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 15),
+        height: height ?? 30,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
+        ),
+        child: Consumer<MainProvider>(builder: (context1, val, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              val.currentItem == text
+                  ? Row(
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font13,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: CircleAvatar(
+                            backgroundColor: white24,
+                            radius: radius,
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font13,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
+                    )
+                  : Text_Widget(
+                      text: text,
+                      fontSize: fontSize ?? font13,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
+            ],
+          );
+        }),
       ),
     );
   }

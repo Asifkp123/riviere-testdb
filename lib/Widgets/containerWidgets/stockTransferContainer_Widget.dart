@@ -125,11 +125,11 @@ class StockTransferContainer_Widget extends StatelessWidget {
           ),
           sizedBoxHT10,
           Wrap(
-            spacing: 7, // Horizontal spacing between items
+            spacing: 5, // Horizontal spacing between items
             runSpacing: 5,// Vertical spacing between rows
           children: items.map((item) {
             return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(8),
                 color: whiteFFFF,

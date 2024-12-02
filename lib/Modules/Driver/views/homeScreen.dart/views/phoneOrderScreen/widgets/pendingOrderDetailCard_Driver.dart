@@ -180,16 +180,17 @@ class PendingOrderDetailCard_Driver extends StatelessWidget {
                             children: [
                               Image.asset(
                                 'assets/mapButton.png',
+                                scale: 4.5,
                               ),
                               sizedBoxWT5,
                               Image.asset(
                                 'assets/whatsAppButton.png',
-                                scale: 2,
+                                scale: 4,
                               ),
                               sizedBoxWT5,
                               Image.asset(
                                 'assets/callButton.png',
-                                scale: 2,
+                                scale: 4.5,
                               ),
                             ],
                           ),
@@ -252,7 +253,7 @@ class PendingOrderDetailCard_Driver extends StatelessWidget {
                       width: 2,
                     ),
                     Text_Widget(
-                      text: '1025',
+                      text: '01',
                       fontSize: font14,
                       fontweight: wt500,
                     ),
@@ -286,7 +287,7 @@ class PendingOrderDetailCard_Driver extends StatelessWidget {
               const Spacer(),
               Text_Widget(
                 text: '6.5 AED',
-                fontSize: font16,
+                fontSize: font18,
                 fontweight: wt600,
                 color: blue3F9D,
               )

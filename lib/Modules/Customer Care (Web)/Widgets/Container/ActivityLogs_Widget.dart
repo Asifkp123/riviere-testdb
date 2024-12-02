@@ -3,6 +3,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CancelOrder_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Reschedule_ShowDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/followUpCall_showDialogue.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_custom_tab_web_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_ticketraised_tab_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ActivityLogs_Widget extends StatelessWidget {
@@ -16,7 +21,7 @@ class ActivityLogs_Widget extends StatelessWidget {
       children: [
         Container(
           // height: height / 2,
-          width: width / 2.5,
+          width: width / 2.35,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(20),
@@ -36,21 +41,24 @@ class ActivityLogs_Widget extends StatelessWidget {
                       fontweight: wt600,
                       color: black1111,
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text_Widget(
-                          text: "View More",
-                          fontSize: font11,
-                          fontweight: wt500,
-                          color: blue3F9D,
-                        ),
-                        Icon(
-                          Icons.arrow_forward_ios,
-                          color: blue3F9D,
-                          size: 11,
-                        )
-                      ],
+                    InkWell(
+                      // onTap: ActivityLogsCustomTabWebScreen(),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text_Widget(
+                            text: "View More",
+                            fontSize: font11,
+                            fontweight: wt500,
+                            color: blue3F9D,
+                          ),
+                          Icon(
+                            Icons.arrow_forward_ios,
+                            color: blue3F9D,
+                            size: 11,
+                          )
+                        ],
+                      ),
                     )
                   ],
                 ),
@@ -95,11 +103,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           child: Center(
                               child: Text_Widget(
-                                text: "Pending",
-                                fontSize: font10,
-                                color: orange9500,
-                                fontweight: wt600,
-                              )),
+                            text: "Pending",
+                            fontSize: font10,
+                            color: orange9500,
+                            fontweight: wt600,
+                          )),
                         ),
                       ],
                     ),
@@ -178,10 +186,10 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(10)),
                             child: Padding(
                               padding:
-                              const EdgeInsets.symmetric(horizontal: 10),
+                                  const EdgeInsets.symmetric(horizontal: 10),
                               child: Row(
                                 mainAxisAlignment:
-                                MainAxisAlignment.spaceBetween,
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: "Upload Transaction Document",
@@ -211,11 +219,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                                 ),
                                 child: Center(
                                     child: Text_Widget(
-                                      text: "Transaction Verified",
-                                      fontSize: font10,
-                                      color: greenC759,
-                                      fontweight: wt600,
-                                    )),
+                                  text: "Transaction Verified",
+                                  fontSize: font10,
+                                  color: greenC759,
+                                  fontweight: wt600,
+                                )),
                               ),
                               sizedBoxHT3,
                               Text_Widget(
@@ -236,79 +244,109 @@ class ActivityLogs_Widget extends StatelessWidget {
                       child: Row(
                         children: [
                           // Follow Up Call Button
-                          Container(
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              width: width / 9,
-                              height: height / 25,
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: blue3F9D),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.phone,
-                                    color: blue3F9D,
-                                    size: 19,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Follow Up Call",
-                                    fontSize: font12,
-                                    fontweight: wt500,
-                                    color: blue3F9D,
-                                  ),
-                                ],
-                              )),
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return followUpCall_showDialogue();
+                                },
+                              );
+                            },
+                            child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 5),
+                                width: width / 9,
+                                height: height / 25,
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: blue3F9D),
+                                    borderRadius: BorderRadius.circular(15)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.phone,
+                                      color: blue3F9D,
+                                      size: 19,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: "Follow Up Call",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: blue3F9D,
+                                    ),
+                                  ],
+                                )),
+                          ),
                           sizedBoxWT5, // Spacing between buttons
                           // Reschedule Button
-                          Container(
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              width: width / 10,
-                              height: height / 25,
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: blue3F9D),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.calendar_today,
-                                    color: blue3F9D,
-                                    size: 19,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Reschedule",
-                                    fontSize: font12,
-                                    fontweight: wt500,
-                                    color: blue3F9D,
-                                  ),
-                                ],
-                              )),
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return Reschedule_ShowDialog();
+                                },
+                              );
+                            },
+                            child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 5),
+                                width: width / 10,
+                                height: height / 25,
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: blue3F9D),
+                                    borderRadius: BorderRadius.circular(15)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_today,
+                                      color: blue3F9D,
+                                      size: 19,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: "Reschedule",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: blue3F9D,
+                                    ),
+                                  ],
+                                )),
+                          ),
                           sizedBoxWT5, // Spacing between buttons
 
-                          Container(
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              width: width / 10,
-                              height: height / 25,
-                              decoration: BoxDecoration(
-                                  border: Border.all(color: red3B30),
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.cancel,
-                                    color: red3B30,
-                                    size: 21,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: "Cancel Order",
-                                    fontSize: font12,
-                                    fontweight: wt500,
-                                    color: red3B30,
-                                  ),
-                                ],
-                              )),
+                          InkWell(
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) {
+                                  return CancelOrder_showDialogue();
+                                },
+                              );
+                            },
+                            child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 5),
+                                width: width / 10,
+                                height: height / 25,
+                                decoration: BoxDecoration(
+                                    border: Border.all(color: red3B30),
+                                    borderRadius: BorderRadius.circular(15)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.cancel,
+                                      color: red3B30,
+                                      size: 21,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: "Cancel Order",
+                                      fontSize: font12,
+                                      fontweight: wt500,
+                                      color: red3B30,
+                                    ),
+                                  ],
+                                )),
+                          ),
 
                           // Cancel Order Button
                         ],
@@ -356,11 +394,11 @@ class ActivityLogs_Widget extends StatelessWidget {
                           ),
                           child: Center(
                               child: Text_Widget(
-                                text: "Resolved",
-                                fontSize: font10,
-                                color: greenC759,
-                                fontweight: wt600,
-                              )),
+                            text: "Resolved",
+                            fontSize: font10,
+                            color: greenC759,
+                            fontweight: wt600,
+                          )),
                         ),
                       ],
                     ),

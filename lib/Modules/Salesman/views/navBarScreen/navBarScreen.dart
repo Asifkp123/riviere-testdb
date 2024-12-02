@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
@@ -20,11 +22,11 @@ class NavBarScreen extends StatefulWidget {
 
 class _NavBarScreenState extends State<NavBarScreen> {
   int _selectedIndex = 0;
-
+  final List<String> options = ["Option 1", "Option 2", "Option 3"];
   final List<Widget> _pages = [
     HomeScreen(),
     const SalesReportScreen(),
-    const CurrentStatusScreen(),
+    CurrentStatusScreen(),
     const ServiceAgrimetScreen(),
     const CustomersScreen(),
   ];
@@ -38,6 +40,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
     return Scaffold(
       appBar: AppBar(
         scrolledUnderElevation: 0,
@@ -61,22 +64,25 @@ class _NavBarScreenState extends State<NavBarScreen> {
                   fontweight: FontWeight.w600,
                   color: blue3F9D,
                 ),
-                Row(
-                  children: [
-                    const Text_Widget(
-                        text: "Root No :101 A",
-                        fontSize: 12.73,
-                        fontweight: FontWeight.w600,
-                        color: grey5454),
-                    InkWell(
-                      onTap: () {},
-                      child: const Icon(
-                        Icons.keyboard_arrow_down,
-                        color: blue3F9D,
+                InkWell(
+                  onTap: () {
+                    _showDropdownMenu(context, homeProvider);
+                  },
+                  child: Row(
+                    children: [
+                      Text(
+                        homeProvider.selectedValue,
+                        style: const TextStyle(
+                          fontSize: 12.73,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF545454),
+                        ),
                       ),
-                    )
-                  ],
-                ),
+                      const Icon(Icons.keyboard_arrow_down,
+                          size: 18, color: blue3F9D),
+                    ],
+                  ),
+                )
               ],
             ),
           ],
@@ -198,5 +204,28 @@ class _NavBarScreenState extends State<NavBarScreen> {
         ),
       ),
     );
+  }
+
+  void _showDropdownMenu(BuildContext context, homeProvider) {
+    showMenu(
+      color: whiteFFFF,
+      context: context,
+      position:
+          const RelativeRect.fromLTRB(35, 75, 100, 100), // Adjust as needed
+      items: [
+        PopupMenuItem(
+          value: "Root No :101 A",
+          child: const Text("Root No :101 A"),
+        ),
+        PopupMenuItem(
+          value: "Root No :102 B",
+          child: const Text("Root No :102 B"),
+        ),
+      ],
+    ).then((value) {
+      if (value != null) {
+        homeProvider.setSelectedValue(value); // Update via Provider
+      }
+    });
   }
 }

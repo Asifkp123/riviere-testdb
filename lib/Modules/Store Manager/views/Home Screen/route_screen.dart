@@ -1,13 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/Route_ForStoreManager.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/routeScreen_storeManager.dart';
-
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 
 class RouteScreen extends StatelessWidget {
@@ -15,7 +11,6 @@ class RouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF7F7,
 
@@ -121,44 +116,53 @@ class RouteScreen extends StatelessWidget {
               ),
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: 10,
+                itemCount: 16,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
+
+                  final routeNumber = 101 + index;
+
+                  final status = index % 2 == 0 ? "Closed" : "Pending";
+                  final statusColor = index % 2 == 0 ? greenB315 : orange9500;
+
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
-                      onTap:  () {
-                        callNext(RouteScreen_StoreManager(), context);
+                      onTap: () {
+                        callNext(RouteScreenStoreManager(routeName: routeNumber.toString(),), context);
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(12)),
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: const Color(0x26008ED0),
-                              child: Image.asset(
-                                "assets/icons/routeIcon.png",color: blue3F9D,
-                                scale: 2.5,
-                              ),
+                          leading: CircleAvatar(
+                            backgroundColor: const Color(0x26008ED0),
+                            child: Image.asset(
+                              "assets/icons/routeIcon.png",
+                              color: blue3F9D,
+                              scale: 2.5,
                             ),
-                            title: Text_Widget(
-                              text: 'Route -105',
-                              fontSize: font14,
-                              fontweight: FontWeight.w500,
-                            ),
-                            trailing: Text_Widget(
-                              text: index % 2 == 0 ? "Closed" : "",
-                              fontSize: font14,
-                              fontweight: FontWeight.w600,
-                              color: greenB315,
-                            )),
+                          ),
+                          title: Text_Widget(
+                            text: 'Route - $routeNumber',
+                            fontSize: font14,
+                            fontweight: FontWeight.w500,
+                          ),
+                          trailing: Text_Widget(
+                            text: status,
+                            fontSize: font14,
+                            fontweight: FontWeight.w600,
+                            color: statusColor,
+                          ),
+                        ),
                       ),
                     ),
                   );
                 },
-              )
+              ),
+
             ],
           ),
         ),

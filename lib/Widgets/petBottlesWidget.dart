@@ -9,19 +9,16 @@ class PetBottlesWidget extends StatelessWidget {
   PetBottlesWidget({super.key});
 
   List<String> PetBottlesImages = [
-    "assets/petBottles/cup200ml.png",
     "assets/petBottles/b330ml.png",
     "assets/petBottles/b500ml.png",
     "assets/petBottles/b1.5l.png",
   ];
   List PetNames = [
-    "Riviere Cup 200 ml",
-    "Riviere 330 ml",
-    "Riviere 500 ml",
-    "Riviere 1.5 Ltr",
+    "330 ml",
+    "500 ml",
+    "1.5 Ltr",
   ];
   List count = [
-    "20",
     "40",
     "50",
     '80',
@@ -33,8 +30,8 @@ class PetBottlesWidget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return ListView.builder(
-      physics: NeverScrollableScrollPhysics(),
-      itemCount: 4,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: 3,
       shrinkWrap: true,
       itemBuilder: (BuildContext context, int index) {
         return Container(

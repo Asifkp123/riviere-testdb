@@ -3,8 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 
-class CompactModeDeliveryCardList extends StatelessWidget {
-  const CompactModeDeliveryCardList({super.key});
+class CompactModePendingDeliveryCardList extends StatelessWidget {
+  const CompactModePendingDeliveryCardList({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -18,6 +18,6 @@ class CompactModeDeliveryCardList extends StatelessWidget {
               locationName: '109 A - SHADIYA STC BUILDING',
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 3);
+        itemCount: 5);
   }
 }
