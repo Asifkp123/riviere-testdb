@@ -6,6 +6,7 @@ import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/SalesManager/views/drivers/drivers_main_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -14,7 +15,6 @@ void main() {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
@@ -40,7 +40,7 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        home: SalesManagerNavBarScreen(),
+        home: DriversMainScreen(),
       ),
     );
   }
