@@ -15,12 +15,15 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_tick
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/ExistingCustomerManager.dart';
 import 'package:riviere/Modules/Driver/HomeScreen.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/Phone%20Orders/create_phoneOrders.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/Phone%20Orders/phoneOrders_Customers.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/active_CustomerDeatails.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/CustomerDetails_salesmanSalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/CustomersSalesman_salesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/PhoneOrderWithSearch.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/PhoneOrdersWithCreateOrderbtn.dart';
@@ -38,6 +41,9 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/stockTranscferWithContinue2_ForStoreManager.dart';
+import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
+import 'package:riviere/Modules/Store%20Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
@@ -86,6 +92,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => Customerdetailscreencontroller(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => Driver_provider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreOperator_provider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -109,7 +121,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: SalesmanWithThreeTab(),
+        // home: NavBarScreen_Driver(),
+        home: stockTranscferWithContinue2_ForStoreOperator(),
       ),
     );
   }

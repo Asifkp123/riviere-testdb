@@ -64,7 +64,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   child: Row(
                     children: [
                       CircleAvatar(
-                        backgroundColor: yellowFFC1,
+                        backgroundColor: yellowFFEB,
                         radius: 7,
                       ),
                       sizedBoxWT5,
@@ -119,7 +119,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: yellowFFEB,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -185,6 +185,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   ],
                   icon: CupertinoIcons.arrow_up_circle_fill,
                   color: greenA140,
+                  backgroundColor: greenFFCC,
                 ),
                 StockTransferContainer_Widget(
                   title: 'Unloaded',
@@ -197,6 +198,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                     {'label': '330 ml Bottle', 'count': '100'},
                   ],
                   icon: CupertinoIcons.arrow_down_circle_fill,
+                  backgroundColor: redE4E0,
                 ),
                 sizedBoxHT5,
                 // PrimaryButton_Widget(

@@ -1,73 +1,32 @@
-import 'package:dropdown_search/dropdown_search.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/TransferPreviewScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
+import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../Constants/SizedBox.dart';
-import '../../Constants/fontSize.dart';
-import '../../Constants/fontWeights.dart';
-import '../../Constants/myColors.dart';
-import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
-import '../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
-import '../../Widgets/textWidget/texts_Widget.dart';
-import 'TransferPreviewScreen.dart';
-
-class Transfer extends StatefulWidget {
+class Transfer extends StatelessWidget {
   const Transfer({super.key});
 
   @override
-  State<Transfer> createState() => _TransferState();
-}
-
-class _TransferState extends State<Transfer> {
-  // List of routes
-  final List<String> routes = [for (int i = 105; i <= 118; i++) 'Route-$i'];
-
-  String? selectedRoute; // Stores the selected value
-  bool isRouteSelected = false;
-  List<String> filteredRoutes = []; // To store filtered routes for searching
-  TextEditingController searchController = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    // filteredRoutes = routes;
-    filteredRoutes = List.from(routes);
-    searchController.addListener(_filterRoutes); // Initialize with all routes
-  }
-
-// Method to filter routes based on the search query
-  void _filterRoutes() {
-    setState(() {
-      filteredRoutes = routes
-          .where((route) =>
-              route.toLowerCase().contains(searchController.text.toLowerCase()))
-          .toList();
-    });
-  }
-
-  bool _isDropdownVisible = false;
-
-  void _toggleDropdown() {
-    setState(() {
-      _isDropdownVisible = !_isDropdownVisible;
-    });
-  }
-
-  bool _isDropdownVisible2 = false;
-
-  void _toggleDropdown1() {
-    setState(() {
-      _isDropdownVisible2 = !_isDropdownVisible2;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final DriverProvider = Provider.of<Driver_provider>(context);
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+
+    List<String> generateRoutes() {
+      return List.generate(
+        55,
+        (index) => 'Route-${101 + index}',
+      );
+    }
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -154,68 +113,114 @@ class _TransferState extends State<Transfer> {
               ],
             ),
             sizedBoxHT18,
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10),
-              height: MediaQuery.of(context).size.height / 18,
-              width: MediaQuery.of(context).size.width,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(15)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Container(
                 color: whiteFFFF,
-              ),
-              child: DropdownSearch<String>(
-                popupProps: PopupProps.menu(
-                  showSearchBox: true,
-                  searchFieldProps: TextFieldProps(
-                    decoration: InputDecoration(
-                      contentPadding: EdgeInsets.fromLTRB(12, 12, 8, 0),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                        borderSide: BorderSide(color: blue3F9D),
+                child: Autocomplete<String>(
+                  optionsBuilder: (TextEditingValue textEditingValue) {
+                    return generateRoutes()
+                        .where((String route) => route
+                            .toLowerCase()
+                            .contains(textEditingValue.text.toLowerCase()))
+                        .toList();
+                  },
+                  displayStringForOption: (String option) => option,
+                  fieldViewBuilder: (BuildContext context,
+                      TextEditingController fieldTextEditingController,
+                      FocusNode fieldFocusNode,
+                      VoidCallback onFieldSubmitted) {
+                    return TextField(
+                      textAlign: TextAlign.left,
+                      focusNode: fieldFocusNode,
+                      controller: fieldTextEditingController,
+                      decoration: InputDecoration(
+                        contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 12),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderSide: BorderSide(
+                              width: 0.5, color: Color(0xFF545454)), // grey5454
+                        ),
+                        focusedBorder: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderSide: BorderSide(
+                              width: 0.5, color: Color(0xFF545454)), // grey5454
+                        ),
+                        enabledBorder: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderSide: BorderSide(
+                              width: 0.5, color: Color(0xFF545454)), // grey5454
+                        ),
+                        hintText: "Select Routes",
+                        hintStyle: TextStyle(
+                          color: grey5454,
+                          fontSize: 14,
+                          fontFamily: 'Poppins',
+                          fontWeight: wt500,
+                          height: 0,
+                        ),
+                        suffixIcon: GestureDetector(
+                          onTap: () {
+                            fieldFocusNode.requestFocus();
+                          },
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: grey5454),
+                        ),
                       ),
-                      hintText: 'Search Routes',
-                      hintStyle: TextStyle(fontSize: font12),
-                      prefixIcon: Icon(Icons.search, color: grey5454),
-                    ),
-                  ),
-                  searchDelay:
-                      Duration(milliseconds: 300), // Add a slight delay
+                      style: TextStyle(fontWeight: wt400, fontSize: 14),
+                    );
+                  },
+                  onSelected: (String selection) {
+                    print("Selected route: $selection");
+                    DriverProvider.setSelectedRoute(selection);
+                    DriverProvider.setRouteSelection(
+                        true); // Enable other components
+                  },
+                  optionsViewBuilder: (BuildContext context,
+                      AutocompleteOnSelected<String> onSelected,
+                      Iterable<String> options) {
+                    return Align(
+                      alignment: Alignment.topLeft,
+                      child: Material(
+                        child: Container(
+                          width: width - 30,
+                          height: 200,
+                          color: Colors.white,
+                          child: ListView.builder(
+                            padding: const EdgeInsets.all(10.0),
+                            itemCount: options.length,
+                            itemBuilder: (BuildContext context, int index) {
+                              final String option = options.elementAt(index);
 
-                  menuProps: MenuProps(
-                    backgroundColor: whiteFFFF,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
+                              return GestureDetector(
+                                onTap: () {
+                                  onSelected(option);
+                                },
+                                child: Container(
+                                  color: Colors.white,
+                                  height: 50,
+                                  width: width - 30,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(option,
+                                          style: TextStyle(
+                                              fontWeight: wt500,
+                                              color: grey5454)),
+                                      const SizedBox(height: 10),
+                                    ],
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  },
                 ),
-                dropdownDecoratorProps: DropDownDecoratorProps(
-                  baseStyle: TextStyle(
-                    color: black1111,
-                    fontSize: font14,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  textAlignVertical: TextAlignVertical.center,
-                  dropdownSearchDecoration: InputDecoration(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    labelText: 'Select Route',
-                    labelStyle: TextStyle(color: black1111, fontSize: font14),
-                    prefixIcon: const Icon(Icons.search, color: grey5454),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(8),
-                      borderSide: BorderSide.none,
-                    ),
-                    fillColor: whiteFFFF,
-                    filled: true,
-                  ),
-                ),
-                items: [...routes],
-                selectedItem: selectedRoute,
-                onChanged: (String? newValue) {
-                  setState(() {
-                    selectedRoute = newValue;
-                    isRouteSelected = true; // Enable other sections
-                  });
-                },
-                filterFn: (route, filter) =>
-                    route.toLowerCase().contains(filter.toLowerCase()),
               ),
             ),
             sizedBoxHT15,
@@ -227,19 +232,21 @@ class _TransferState extends State<Transfer> {
                     text: 'Transfer To : Route 102',
                     fontSize: font22,
                     fontweight: wt500,
-                    color: isRouteSelected ? black1111 : greyF3F3,
+                    color: black1111,
                   ),
                 ),
               ],
             ),
             fileed_emptyGallonBottles_Widget(
-              backgroundColor: isRouteSelected ? greenFFBA : greyF3F3,
+              backgroundColor:
+                  DriverProvider.isRouteSelected ? greenFFBA : greyF3F3,
               data1: '20',
               data2: 'filledGallonBottle.png',
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
-                backgroundColor: isRouteSelected ? greenFFBA : greyF3F3,
+                backgroundColor:
+                    DriverProvider.isRouteSelected ? greenFFBA : greyF3F3,
                 data1: '0',
                 data2: 'emptyGallonBottle.png'),
             Padding(
@@ -254,13 +261,15 @@ class _TransferState extends State<Transfer> {
                     color: black1111,
                   ),
                   InkWell(
-                    onTap: isRouteSelected ? _toggleDropdown : null,
+                    onTap: DriverProvider.isRouteSelected
+                        ? DriverProvider.toggleDropdown
+                        : null,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
                       child: Center(
                         child: Icon(
-                          _isDropdownVisible
+                          DriverProvider.isDropdownVisible
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: black1111,
@@ -272,7 +281,7 @@ class _TransferState extends State<Transfer> {
                 ],
               ),
             ),
-            if (_isDropdownVisible)
+            if (DriverProvider.isDropdownVisible)
               petbottlesDropdownContainerTransfer(
                 data1: '2',
                 imageicon_1: 'package-sent.png',
@@ -286,19 +295,22 @@ class _TransferState extends State<Transfer> {
                     text: 'Transfer From : Route 102',
                     fontSize: font22,
                     fontweight: wt500,
-                    color: isRouteSelected ? black1111 : greyF3F3,
+                    color:
+                        DriverProvider.isRouteSelected ? black1111 : greyF3F3,
                   ),
                 ),
               ],
             ),
             fileed_emptyGallonBottles_Widget(
-              backgroundColor: isRouteSelected ? redD0CA : greyF3F3,
+              backgroundColor:
+                  DriverProvider.isRouteSelected ? redD0CA : greyF3F3,
               data1: '0',
               data2: 'filledGallonBottle.png',
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
-                backgroundColor: isRouteSelected ? redD0CA : greyF3F3,
+                backgroundColor:
+                    DriverProvider.isRouteSelected ? redD0CA : greyF3F3,
                 data1: '20',
                 data2: 'emptyGallonBottle.png'),
             Padding(
@@ -313,13 +325,15 @@ class _TransferState extends State<Transfer> {
                     color: black1111,
                   ),
                   InkWell(
-                    onTap: isRouteSelected ? _toggleDropdown1 : null,
+                    onTap: DriverProvider.isRouteSelected
+                        ? DriverProvider.toggleDropdown2
+                        : null,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
                       child: Center(
                         child: Icon(
-                          _isDropdownVisible2
+                          DriverProvider.isDropdownVisible2
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: black1111,
@@ -331,7 +345,7 @@ class _TransferState extends State<Transfer> {
                 ],
               ),
             ),
-            if (_isDropdownVisible2)
+            if (DriverProvider.isDropdownVisible2)
               petbottlesDropdownContainerTransfer(
                   data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
@@ -339,7 +353,7 @@ class _TransferState extends State<Transfer> {
               height: height / 15,
               width: width / 1.1,
               child: ElevatedButton(
-                onPressed: isRouteSelected
+                onPressed: DriverProvider.isRouteSelected
                     ? () {
                         Navigator.pushReplacement(
                           context,
@@ -350,9 +364,7 @@ class _TransferState extends State<Transfer> {
                       }
                     : null, // Disabled when no route is selected
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: isRouteSelected
-                      ? blue3F9D // Bright color when enabled
-                      : greyF3F3, // Disabled color
+                  backgroundColor: blue3F9D,
                   minimumSize: const Size(double.infinity, 50),
                 ),
                 child: Text_Widget(
