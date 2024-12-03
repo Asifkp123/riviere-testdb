@@ -48,6 +48,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
   bool isExpanded = false;
   bool isclicked = false;
   int visibleContainerCount = 0;
+  bool isDialogVisible = false;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -312,7 +313,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
             ],
           ),
         ),
-        sizedBoxHT20,
+
+        // sizedBoxHT10,
         if (visibleContainerCount > 0)
           Visibility(
             visible: visibleContainerCount >= 1,
@@ -494,7 +496,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                 ],
               ),
             ),
-          ),
+          )else
+            SizedBox.shrink(),
         sizedBoxHT20,
         if (visibleContainerCount > 1)
           Visibility(
@@ -673,7 +676,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                 ],
               ),
             ),
-          ),
+          )else
+            SizedBox.shrink(),
         sizedBoxHT20,
         if (visibleContainerCount > 2)
           Visibility(
@@ -849,7 +853,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                 }
               ),
             ),
-          ),
+          )else
+            SizedBox.shrink(),
         sizedBoxHT20,
         if (visibleContainerCount > 3)
           Visibility(
@@ -1025,7 +1030,8 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                   }
               ),
             ),
-          ),
+          )else
+            SizedBox.shrink(),
         sizedBoxHT20,
         if (visibleContainerCount > 4)
           Visibility(
@@ -1203,116 +1209,118 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
             ),
           )else
             SizedBox.shrink(),
-        sizedBoxHT20,
 
         PrimaryButton_Widget(
-            text: 'Add Products +',
-            backgroundColor: blueF3FF,
-            textColor: blue3F9D,
-            height: 41,
-            width: width / 1.1,
-            fontweight: wt400,
-            onPressed: () {
-              showDialog(
-                  context: context,
-                  builder: (BuildContext context) {
-                    return Dialog(
-                      insetPadding: EdgeInsets.symmetric(horizontal: 10),
-                      backgroundColor: whiteF7F7,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20.0),
-                      ),
-                      child: Container(
-                        width: width,
-                        decoration: BoxDecoration(
-                          color: whiteF7F7,
-                          borderRadius: BorderRadius.circular(20.0),
-                        ),
-                        child: SingleChildScrollView(
-                          child: Column(
-                            children: [
-                              Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text_Widget(
-                                    text: 'Accessories',
-                                    fontSize: font12,
-                                    color: grey5454,
-                                    fontweight: FontWeight.w400,
+          text: 'Add Products +',
+          backgroundColor: blueF3FF,
+          textColor: blue3F9D,
+          width: width / 1.1,
+          fontweight: wt400,
+          onPressed: () {
+            setState(() {
+              isDialogVisible = true; // Set dialog visibility to true
+            });
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return Dialog(
+                  insetPadding: EdgeInsets.symmetric(horizontal: 10),
+                  backgroundColor: whiteF7F7,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(20.0),
+                  ),
+                  child: Container(
+                    width: width,
+                    decoration: BoxDecoration(
+                      color: whiteF7F7,
+                      borderRadius: BorderRadius.circular(20.0),
+                    ),
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: 'Accessories',
+                                fontSize: font12,
+                                color: grey5454,
+                                fontweight: FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                          ListView.builder(
+                            itemCount: serviceimage.length,
+                            shrinkWrap: true,
+                            itemBuilder: (BuildContext context, int index) {
+                              return InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    isDialogVisible = false; // Hide dialog visibility
+                                    if (visibleContainerCount < 5) {
+                                      visibleContainerCount++;
+                                    }
+                                  });
+                                  Navigator.pop(context);
+                                },
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                                  margin: EdgeInsets.symmetric(horizontal: 19, vertical: 9),
+                                  width: width / 1.1,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(15),
+                                    color: whiteFFFF,
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Container(
+                                        height: height / 19,
+                                        width: width / 8,
+                                        margin: EdgeInsets.only(right: 10),
+                                        padding: EdgeInsets.all(6),
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(10),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: grey0D0D,
+                                              blurRadius: 1,
+                                              spreadRadius: 1,
+                                            ),
+                                          ],
+                                          color: whiteFFFF,
+                                        ),
+                                        child: Image.asset(serviceimage[index]),
+                                      ),
+                                      Text_Widget(
+                                        text: servicename[index],
+                                        fontSize: font12,
+                                      ),
+                                      Spacer(),
+                                      Text_Widget(
+                                        text: serviceprice[index],
+                                        fontSize: font12,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                              ),
-                              ListView.builder(
-                                  itemCount: serviceimage.length,
-                                  shrinkWrap: true,
-                                  itemBuilder:
-                                      (BuildContext context, int index) {
-                                    return InkWell(
-                                      onTap: () {
-                                        setState(() {
-                                          if (visibleContainerCount < 5) {
-                                            visibleContainerCount++;
-                                          }
-                                        });
-                                        Navigator.pop(context);
-                                      },
-                                      child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 10, horizontal: 10),
-                                          margin: EdgeInsets.symmetric(
-                                              horizontal: 19, vertical: 9),
-                                          width: width / 1.1,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(15),
-                                            color: whiteFFFF,
-                                          ),
-                                          child: Row(
-                                            children: [
-                                              Container(
-                                                  height: height / 19,
-                                                  width: width / 8,
-                                                  margin: EdgeInsets.only(
-                                                      right: 10),
-                                                  padding: EdgeInsets.all(6),
-                                                  decoration: BoxDecoration(
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                    boxShadow: const [
-                                                      BoxShadow(
-                                                        color: grey0D0D,
-                                                        blurRadius: 1,
-                                                        spreadRadius: 1,
-                                                      ),
-                                                    ],
-                                                    color: whiteFFFF,
-                                                  ),
-                                                  child: Image.asset(
-                                                      serviceimage[index])
-                                                  ),
-                                              Text_Widget(
-                                                text: servicename[index],
-                                                fontSize: font12,
-                                              ),
-                                              Spacer(),
-                                              Text_Widget(
-                                                text: serviceprice[index],
-                                                fontSize: font12,
-                                              )
-                                            ],
-                                          )),
-                                    );
-                                  }),
-                            ],
+                              );
+                            },
                           ),
-                        ),
+                        ],
                       ),
-                    );
-                  });
-            }),
+                    ),
+                  ),
+                );
+              },
+            ).then((_) {
+              // Ensure the button returns to its normal state when the dialog is dismissed
+              setState(() {
+                isDialogVisible = false;
+              });
+            });
+          },
+        ),
         sizedBoxHT10,
         // Container(
         //   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),

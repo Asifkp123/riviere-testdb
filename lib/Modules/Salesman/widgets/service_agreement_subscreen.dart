@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/otpVerification_Screen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/otpVerification_Salesman.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_cancel.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_extra.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_lost.dart';
@@ -66,6 +69,7 @@ class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
                   text: 'Submit',
                   fontSize: font14,
                   onPressed: () {
+                    callNext(OtpVerificationSalesManScreen(), context);
                     // Validate the form before sending request
                     // if (_formKey.currentState?.validate() ?? false) {
                     //   callNext(StoreOperators(), context);
