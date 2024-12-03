@@ -95,7 +95,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               Image.asset(
                                 'assets/icons/water_bottle.png',
                                 color: whiteFFFF,
-                                scale: 3.5,
+                                scale: 3,
                               ),
                               const SizedBox(width: 5),
                               Text(
@@ -120,7 +120,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                                       borderRadius: 10,
                                       fontSize: 15,
                                       height: 31,
-                                      width: 120,
+                                      width: 130,
                                       scale: 4,
                                       iconColor: blue3F9D,
                                       labelColor: blue3F9D,

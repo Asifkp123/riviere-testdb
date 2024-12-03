@@ -55,7 +55,7 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
         Row(
           children: [
             const SizedBox(
-              width: 15,
+              width: 0,
             ),
             Transform.scale(
               scale: 0.9,

@@ -65,8 +65,9 @@ class ReportDashboard_Screen extends StatelessWidget {
                 ),
                 controller: datePickerController,
                 readOnly: true,
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.only(bottom: 10),
+                decoration: InputDecoration(
+                  hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                  contentPadding: const EdgeInsets.only(bottom: 10),
                   focusedBorder: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   errorBorder: InputBorder.none,
@@ -111,7 +112,8 @@ class ReportDashboard_Screen extends StatelessWidget {
                 children: [
                   Text_Widget(text: 'Store Status : ', fontSize: font14),
                   Text_Widget(
-                    text: 'Pending',
+                    text: 'Closed',
+                    color: greenB315,
                     fontSize: font14,
                     fontweight: wt600,
                   ),

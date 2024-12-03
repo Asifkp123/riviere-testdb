@@ -76,23 +76,23 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
-                            value.updateCustomersScreenTab('Customer Refused');
+                            value.updateCustomersScreenTab('My Referrals');
                           },
-                          image: 'assets/icons/refused_Icon.png',
-                          scale: 1.8,
+                          image: 'assets/refferal.png',
+                          scale: 3,
                           iconColor: value.currentCustomersScreenTabItem ==
-                                  'Customer Refused'
+                                  'My Referrals'
                               ? whiteFFFF
                               : blue3F9D,
-                          label: 'Customer Refused',
+                          label: 'My Referrals',
                           borderRadius: 8,
                           backgroundColor:
                               value.currentCustomersScreenTabItem ==
-                                      'Customer Refused'
+                                      'My Referrals'
                                   ? blue3F9D
                                   : greyF4F5,
                           labelColor: value.currentCustomersScreenTabItem ==
-                                  'Customer Refused'
+                                  'My Referrals'
                               ? whiteFFFF
                               : blue3F9D,
                           width: width / 2.3,
@@ -101,27 +101,25 @@ class CustomersScreen extends StatelessWidget {
                         sizedBoxWT10,
                         IconTextButton_Widget(
                           onPressed: () {
-                            value.updateCustomersScreenTab(
-                                'Customer Not Reachable');
+                            value.updateCustomersScreenTab('Inactive');
                           },
                           image: 'assets/icons/notRefused_Icon.png',
-                          iconColor: value.currentCustomersScreenTabItem ==
-                                  'Customer Not Reachable'
-                              ? whiteFFFF
-                              : blue3F9D,
-                          label: 'Customer Not Reachable',
+                          iconColor:
+                              value.currentCustomersScreenTabItem == 'Inactive'
+                                  ? whiteFFFF
+                                  : blue3F9D,
+                          label: 'Inactive',
                           scale: 1.8,
                           borderRadius: 8,
                           backgroundColor:
-                              value.currentCustomersScreenTabItem ==
-                                      'Customer Not Reachable'
+                              value.currentCustomersScreenTabItem == 'Inactive'
                                   ? blue3F9D
                                   : greyF4F5,
-                          labelColor: value.currentCustomersScreenTabItem ==
-                                  'Customer Not Reachable'
-                              ? whiteFFFF
-                              : blue3F9D,
-                          width: width / 1.8,
+                          labelColor:
+                              value.currentCustomersScreenTabItem == 'Inactive'
+                                  ? whiteFFFF
+                                  : blue3F9D,
+                          width: width / 2.5,
                           height: height / 28.1,
                         ),
                       ],
@@ -133,7 +131,7 @@ class CustomersScreen extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, value, child) {
               return value.currentCustomersScreenTabItem == 'Customers'
                   ? AllCustomersScreen()
-                  : value.currentCustomersScreenTabItem == 'Customer Refused'
+                  : value.currentCustomersScreenTabItem == 'My Referrals'
                       ? CustomerRefused_Screen()
                       : CustomerNotReacheble_Screen();
             }),

@@ -58,7 +58,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
         Row(
           children: [
             const SizedBox(
-              width: 15,
+              width: 0,
             ),
             Transform.scale(
               scale: 0.9,
@@ -396,11 +396,9 @@ class AddEnquiryShop_Screen extends StatelessWidget {
               child: SecondaryButton_Widget(
                   text: 'Save as Enquiry',
                   onPressed: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                HomeScreenForSalesExecutive()));
+                    Navigator.pop(
+                      context,
+                    );
                   }),
             ),
             SizedBox(
@@ -408,7 +406,7 @@ class AddEnquiryShop_Screen extends StatelessWidget {
             ),
             Expanded(
               child: PrimaryButton_Widget(
-                text: 'Next',
+                text: 'Continue',
                 onPressed: () {
                   Navigator.push(
                       context,

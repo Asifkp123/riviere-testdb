@@ -1,14 +1,22 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/rescheduleDeliveryButton.dart';
+import 'package:riviere/Widgets/customerCardWidget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ExpandedModeCancelDeliveryList extends StatelessWidget {
-  const ExpandedModeCancelDeliveryList({
+  ExpandedModeCancelDeliveryList({
     super.key,
   });
-
+  List<String> customerType = ["Residence Customer", "Corporate Customer"];
+  List<String> customerType2 = ["Shop", "WatchMan"];
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
@@ -22,61 +30,151 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                     locationName: "name",
                     bottleCount: '100'),
                 sizedBoxHT10,
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10),
-                  height: 35,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(10),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.2),
-                        spreadRadius: 2,
-                        blurRadius: 13.5,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Icon(Icons.layers_outlined, color: blue3F9D),
-                      sizedBoxWT10,
-                      const Text(
-                        '1',
-                        style: TextStyle(
-                            fontWeight: FontWeight.bold, color: blue3F9D),
-                      ),
-                      //sizedBoxWT20,
-                      const Spacer(),
-                      Image.asset(
-                        'assets/icons/waterBottleIcon.png',
-                        color: blue3F9D,
-                      ),
-                      const SizedBox(width: 5),
-                      const Text(
-                        '60',
-                        style: TextStyle(
-                          color: blue3F9D,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
-                        ),
-                      ),
-                      //Spacer(),
-                      // InkWell(
-                      //     onTap: () {},
-                      //     child: Icon(Icons.expand_more_outlined,
-                      //         color: blue3F9D)),
-                      // OrderToggleButton(
-                      //     isVisible: _isOrderListVisible,
-                      //     onToggle: _toggleOrderList)
-                    ],
-                  ),
-                ),
+                FloorCard(floorCount: "1", bottleCount: "60"),
                 sizedBoxHT10,
-                CancelledOrdersList()
+                ListView.separated(
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) => CancelledOrderDetailCard2(
+                          customerType: customerType[index],
+                        ),
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                    itemCount: 2),
+                sizedBoxHT10,
+                FloorCard(floorCount: "1", bottleCount: "60"),
+                sizedBoxHT10,
+                ListView.separated(
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) => CancelledOrderDetailCard2(
+                          customerType: customerType2[index],
+                        ),
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                    itemCount: 2),
               ],
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 2);
+        itemCount: 3);
+  }
+}
+
+class CancelledOrderDetailCard2 extends StatelessWidget {
+  const CancelledOrderDetailCard2({super.key, required this.customerType});
+  final String customerType;
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      width: width / 1.08,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: "Cancelled Reason",
+              fontSize: 9,
+              fontweight: FontWeight.w400,
+              color: grey5454,
+            ),
+          ),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: "The product failed quality check before dispatch",
+              fontSize: 9,
+              fontweight: FontWeight.w400,
+              color: redF0303,
+            ),
+          ),
+          sizedBoxHT5,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 3),
+                      child: Icon(
+                        CupertinoIcons.person,
+                        color: blue3F9D,
+                        size: 13,
+                      ),
+                    ),
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: customerType,
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Stack(
+                children: [
+                  SizedBox(
+                    width: 30,
+                    child: Icon(
+                      Icons.circle,
+                      size: 14,
+                      color: greenCF08,
+                    ),
+                  ),
+                  Positioned(
+                    right: 0,
+                    child: Icon(
+                      Icons.remove_circle,
+                      size: 14,
+                      color: red30000,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
+            ],
+          ),
+          CustomerCardWidget()
+        ],
+      ),
+    );
   }
 }

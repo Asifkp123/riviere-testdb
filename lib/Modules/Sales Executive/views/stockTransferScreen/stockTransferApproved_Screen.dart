@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -109,7 +110,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: Color.fromARGB(255, 254, 255, 235),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -178,6 +179,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
               ),
               const StockTransferContainer_Widget(
                 title: 'Unloaded',
+                backgroundColor: Color.fromARGB(255, 255, 228, 224),
                 items: [
                   {'label': 'Cooler', 'count': '3'},
                   {'label': 'Dispenser', 'count': '4'},
@@ -189,11 +191,16 @@ class StockTransferApproved_Screen extends StatelessWidget {
                 icon: CupertinoIcons.arrow_down_circle_fill,
               ),
               sizedBoxHT5,
-              PrimaryButton_Widget(
-                  text: 'Approve',
-                  backgroundColor: blue8ED0,
-                  width: width / 1.25,
-                  onPressed: () {})
+              // PrimaryButton_Widget(
+              //     text: 'Approve',
+              //     backgroundColor: blue8ED0,
+              //     width: width / 1.25,
+              //     onPressed: () {
+              //       showDialog(
+              //         context: context,
+              //         builder: (context) => AlertBoxApprove(),
+              //       );
+              //     })
             ],
           ),
         ),
@@ -201,7 +208,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: blueF3FF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -279,7 +286,7 @@ class StockTransferApproved_Screen extends StatelessWidget {
                   {'label': 'Bottle Rak', 'count': '4'},
                   {'label': '330 ml Bottle', 'count': '100'},
                 ],
-                backgroundColor: blueF3FF,
+                // backgroundColor: blueF3FF,
               ),
             ],
           ),

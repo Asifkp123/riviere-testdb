@@ -10,6 +10,7 @@ class SearchBar_Widget extends StatelessWidget {
   final double? length;
   final Color? iconColor;
   final String? label;
+  final String? hintText;
   final Color? textColor;
   const SearchBar_Widget({
     super.key,
@@ -17,6 +18,7 @@ class SearchBar_Widget extends StatelessWidget {
     this.iconColor,
     this.label,
     this.textColor,
+    this.hintText,
   });
 
   @override

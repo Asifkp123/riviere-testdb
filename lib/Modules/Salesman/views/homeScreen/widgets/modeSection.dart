@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 
@@ -16,19 +17,27 @@ class Modesection extends StatelessWidget {
           },
           child: Container(
               decoration: BoxDecoration(
-                  color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+                  border: Border.all(color: blue3F9D, width: 0.5),
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(13)),
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-              child: modeModel.selectedMode == "Expand"
-                  ? Image.asset(
-                      'assets/icons/compactModeIcon.png',
-                      scale: 2.5,
-                      color: grey5454,
-                    )
-                  : Image.asset(
-                      'assets/icons/ExpandModeIcon.png',
-                      scale: 2.5,
-                      color: grey5454,
-                    )),
+              child: Row(
+                children: [
+                  modeModel.selectedMode == "Expand"
+                      ? Image.asset('assets/icons/compactModeIcon.png',
+                          scale: 2.5, color: blue3F9D)
+                      : Image.asset('assets/icons/ExpandModeIcon.png',
+                          scale: 2.5, color: blue3F9D),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  Text(
+                    modeModel.selectedMode == "Expand" ? "Compact" : "Expanded",
+                    style: TextStyle(
+                        color: blue3F9D, fontSize: 13, fontWeight: wt400),
+                  )
+                ],
+              )),
         )
       ],
     );

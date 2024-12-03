@@ -70,11 +70,11 @@ class CustomerCardWidget extends StatelessWidget {
                     children: [
                       Image.asset(
                         "assets/icons/water_bottle.png",
-                        scale: 3.8,
+                        scale: 3.7,
                       ),
                       sizedBoxWT5,
                       Text_Widget(
-                        text: '5',
+                        text: ' 5',
                         fontSize: font14,
                         color: whiteFFFF,
                         fontweight: wt500,
@@ -125,42 +125,42 @@ class CustomerCardWidget extends StatelessWidget {
                               ),
                             ],
                           ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('map Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 2.9,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('whatapp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 2.9,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 2.9,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+                          // Expanded(
+                          //   child: Row(
+                          //     mainAxisAlignment: MainAxisAlignment.end,
+                          //     children: [
+                          //       InkWell(
+                          //         onTap: () {
+                          //           print('map Button clicked');
+                          //         },
+                          //         child: Image.asset(
+                          //           'assets/mapButton.png',
+                          //           scale: 2.9,
+                          //         ),
+                          //       ),
+                          //       sizedBoxWT10,
+                          //       InkWell(
+                          //         onTap: () {
+                          //           print('whatapp Button clicked');
+                          //         },
+                          //         child: Image.asset(
+                          //           'assets/whatsAppButton.png',
+                          //           scale: 2.9,
+                          //         ),
+                          //       ),
+                          //       sizedBoxWT10,
+                          //       InkWell(
+                          //         onTap: () {
+                          //           print('call Button clicked');
+                          //         },
+                          //         child: Image.asset(
+                          //           'assets/callButton.png',
+                          //           scale: 2.9,
+                          //         ),
+                          //       ),
+                          //     ],
+                          //   ),
+                          // ),
                         ],
                       ),
                     ],

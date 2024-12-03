@@ -43,6 +43,17 @@ class _BottomNavigationState extends State<BottomNavigation> {
     });
   }
 
+  Future<void> _refreshData() async {
+    MainProvider mainProvider =
+        Provider.of<MainProvider>(context, listen: false);
+    mainProvider.setLoading(true); // Set loading state to true
+
+    // Simulate a network call or data refresh
+    await Future.delayed(Duration(seconds: 1));
+
+    mainProvider.setLoading(false); // Reset loading state to false
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -103,36 +114,69 @@ class _BottomNavigationState extends State<BottomNavigation> {
             Container(
               height: height / 18,
               width: width,
-              color: whiteFFFF,
+              color:
+                  Colors.white, // Replace with your color variable (whiteFFFF)
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Consumer<MainProvider>(builder: (context, value, child) {
                   return ListView.builder(
-                      itemCount: 4,
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
+                    itemCount: 4,
+                    shrinkWrap: true,
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (BuildContext context, int index) {
+                      // Check if the current index is the selected index
+                      bool isSelected = value.selectedIndexOfExNav == index;
+
+                      return GestureDetector(
+                        onTap: () {
+                          // Update the selected index when tapped
+                          value.selectIndex(index);
+                          _refreshData();
+                        },
+                        child: Container(
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 5),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(23),
-                            color: greyF4F5,
+                            color: isSelected
+                                ? blue8ED0
+                                : Colors.grey[
+                                    200], // Change color based on selection
                           ),
-                          child: Text_Widget(text: '108', fontSize: font14),
-                        );
-                      });
+                          child: Text(
+                            (108 + index)
+                                .toString(), // Replace with your Text_Widget
+                            style: TextStyle(
+                                color: isSelected ? whiteFFFF : black0000,
+                                fontSize: 14), // Replace with your font14
+                          ),
+                        ),
+                      );
+                    },
+                  );
                 }),
               ),
             ),
           ],
         ),
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: Consumer<MainProvider>(
+        builder: (context, mainProvider, child) {
+          return mainProvider.isLoading
+              ? Container(
+                  color: whiteF7F7,
+                  child: Center(
+                      child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 10,
+                  )))
+              : _pages[_selectedIndex];
+        },
+      ), // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
-        height: 95,
+        height: 70,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [

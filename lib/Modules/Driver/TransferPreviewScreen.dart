@@ -148,7 +148,7 @@ void showCustomDialog(BuildContext context) {
     builder: (BuildContext context) {
       return AlertBox_ProcessCompleted(
         fromStoreManagerInventory: false,
-        fromStoreManagerStockTransfer: false,
+        fromStoreManagerStockTransfer: false, stockTransfer3_ForStoreOperator: false,
       );
     },
   );

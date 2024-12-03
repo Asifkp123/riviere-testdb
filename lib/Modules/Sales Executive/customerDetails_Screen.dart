@@ -427,41 +427,51 @@ class CustomerDetailsScreen extends StatelessWidget {
                         ],
                       ),
 
-                    InkWell(
-                      onTap: () {
-                        value.toggle(); // Toggle function from provider
-                      },
-                      child: Container(
-                          margin: EdgeInsets.symmetric(vertical: 8),
-                          padding: const EdgeInsets.all(5),
-                          width: width / 1.2,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: greyF4F5,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                          onTap: () {
+                            value.toggle(); // Toggle function from provider
+                          },
+                          child: Text_Widget(
+                            text: value.isExpanded ? "Show Less" : "Show More",
+                            fontSize: 16,
+                            color: blue3F9D,
+                            fontweight: wt500,
+                          )
+
+                          // Container(
+                          //     margin: EdgeInsets.symmetric(vertical: 8),
+                          //     padding: const EdgeInsets.all(5),
+                          //     width: width / 1.2,
+                          //     alignment: Alignment.center,
+                          //     decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(8),
+                          //       color: greyF4F5,
+                          //     ),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       children: [
+                          //         value.isExpanded
+                          //             ? Image.asset(
+                          //                 'assets/icons/compactModeIcon.png',
+                          //                 scale: 3,
+                          //                 color: blue3F9D,
+                          //               )
+                          //             : Image.asset(
+                          //                 'assets/icons/ExpandModeIcon.png',
+                          //                 scale: 3,
+                          //                 color: blue3F9D,
+                          //               ),
+                          //         sizedBoxWT5,
+                          //         Text_Widget(
+                          //           text: value.isExpanded ? 'Compact' : 'Expand',
+                          //           fontSize: font16,
+                          //           color: blue3F9D,
+                          //         ),
+                          //       ],
+                          //     )),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              value.isExpanded
-                                  ? Image.asset(
-                                      'assets/icons/compactModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    )
-                                  : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: value.isExpanded ? 'Compact' : 'Expand',
-                                fontSize: font16,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          )),
                     ),
                   ],
                 ),
