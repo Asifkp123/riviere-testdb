@@ -219,41 +219,112 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  // void incrementDeposit() {
+  //   depositQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementDeposit() {
+  //   if (depositQuantity > 0) {
+  //     depositQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // void incrementFacility() {
+  //   facilityQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementFacility() {
+  //   if (facilityQuantity > 0) {
+  //     facilityQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+
+  /// service agreement in salesman
+
+
+  final double depositPrice = 26.5;
+  final double facilityPrice = 6.5;
+
+  double totalPrice = 0.0;
+
   void incrementDeposit() {
     depositQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementDeposit() {
     if (depositQuantity > 0) {
       depositQuantity--;
+      calculateTotalPrice();
       notifyListeners();
     }
   }
 
   void incrementFacility() {
     facilityQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementFacility() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
+      calculateTotalPrice();
+      notifyListeners();
+    }
+  }
+
+  void calculateTotalPrice() {
+    totalPrice = (depositQuantity * depositPrice) +
+        (facilityQuantity * facilityPrice);
+  }
+
+
+  // void incrementSale() {
+  //   saleCount++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementSale() {
+  //   if (saleCount > 0) {
+  //     saleCount--;
+  //     notifyListeners();
+  //   }
+  // }
+
+
+
+  String _selectedValue = 'Facility';
+  int _saleCount = 0;
+
+  String get selectedServiceValue => _selectedValue;
+  int get saleserviceCount => _saleCount;
+
+  void setSelectedServiceValue(String? value) {
+    if (value != null) {
+      _selectedValue = value;
       notifyListeners();
     }
   }
 
   void incrementSale() {
-    saleCount++;
+    _saleCount++;
     notifyListeners();
   }
 
   void decrementSale() {
-    if (saleCount > 0) {
-      saleCount--;
+    if (_saleCount > 0) {
+      _saleCount--;
       notifyListeners();
     }
   }
+
+
 
   /// tabbar for salesman/salesman assigned
   String _selectedSalesmanCategory = "Pending";
