@@ -18,8 +18,8 @@ import '../../../../Constants/myColors.dart';
 class OtpVerificationSalesManScreen extends StatelessWidget {
   OtpVerificationSalesManScreen({super.key});
 
-  // Set the OTP value here
-  TextEditingController otpController = TextEditingController(text: '13489');
+
+  TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
   Widget build(BuildContext context) {

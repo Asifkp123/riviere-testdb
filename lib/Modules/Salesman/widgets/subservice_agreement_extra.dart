@@ -288,7 +288,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
               sizedBoxHT20,
               const Divider(
                 color: grey9B9B,
-                thickness: 1,
+                thickness: 0.45,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1474,7 +1474,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
               sizedBoxHT5,
               const Divider(
                 color: grey9B9B,
-                thickness: 1,
+                thickness: 0.45,
               ),
               sizedBoxHT3,
               Row(

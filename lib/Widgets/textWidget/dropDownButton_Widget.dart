@@ -162,8 +162,8 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
           height: 2,
         ),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 10),
-          height: 35,
+          padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          // height: 35,
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               hintStyle: TextStyle(
