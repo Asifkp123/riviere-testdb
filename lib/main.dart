@@ -122,7 +122,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home: NavBarScreen_Driver(),
-        home: stockTranscferWithContinue2_ForStoreOperator(),
+        home: NavBar_storeOparator(),
       ),
     );
   }
