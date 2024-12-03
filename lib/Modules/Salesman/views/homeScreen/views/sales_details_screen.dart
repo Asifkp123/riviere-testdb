@@ -18,6 +18,7 @@ import '../../../../../Widgets/coupenRedeemedContainer_widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/widget/salesDetailsContainer_Widget.dart';
+import '../../../widgets/orderCancellation_ForSalesman.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
    SalesDetailsScreen({super.key});
@@ -533,7 +534,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Total ',
+                          text: 'Total',
                           fontSize: font14,
                           fontweight: wt600,
                         ),
@@ -563,7 +564,9 @@ class SalesDetailsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SecondaryButton_Widget(
-                      width: width / 2.2, text: 'Cancel', onPressed: () {}),
+                      width: width / 2.2, text: 'Cancel Order', onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (context) => orderCancellation_ForSalesman(),));
+                  }),
                   PrimaryButton_Widget(
                       text: 'Submit',
                       width: width / 2.2,

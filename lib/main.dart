@@ -13,6 +13,11 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'dart:io' show Platform;
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
+import 'Modules/SalesManager/views/drivers/views/DriverView.dart';
+import 'Modules/SalesManager/views/drivers/views/stock_transfer.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/inventory_screen.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Providers/MainProvider.dart';
@@ -61,11 +66,10 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
         theme: ThemeData(
-
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:  NavBarStoreManager(),
+        home:NavBarScreen(),
       ),
     );
   }

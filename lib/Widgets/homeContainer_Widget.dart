@@ -183,8 +183,6 @@ class HomeContainer_Widget extends StatelessWidget {
                   ],
                 ),
               ),
-
-
             ],
           ),
           Row(

@@ -7,7 +7,6 @@ const black1111 = Color(0xff111111);
 const black40FF = Color(0xff040FF);
 const black2129 = Color(0xff2B2129);
 const black454F = Color(0xff49454F);
-
 const whiteFFFF = Colors.white;
 const whiteF1F1 = Color(0xffF1F1F1);
 const whiteF4F4 = Color(0xffF4F4F4);
@@ -15,7 +14,6 @@ const whiteF7F7 = Color(0xffF7F7F7);
 const whiteEEEE = Color(0xffEEEEEE);
 const whiteE6E6 = Color(0xffE6E6E6);
 const whiteEBEB = Color(0xffEBEBEB);
-
 const whiteF9F9 = Color(0xffF9F9FA);
 const greyEAED = Color(0xffE8EAED);
 const white24 = Colors.white24;
@@ -51,8 +49,6 @@ const blueAFC2 = Color(0xff00AFC2);
 const blueECFF = Color(0xffC3ECFF);
 const blue008E = Color(0xff008ED0);
 const blue2C3F = Color(0xff2C3F9D);
-
-
 const blueDDF3 = Color(0xffAFDDF3);
 const blueDBF3 = Color(0xffDBF3FF);
 const blueE9FF = Color(0xffBBE9FF);
@@ -70,7 +66,6 @@ const greenCF08 = Color(0xff00CF08);
 const greenC500 = Color(0xff2BC500);
 const greenC759 = Color(0xff34C759);
 const greenA140 = Color(0xff00A140);
-
 const greenB315 = Color(0xff00B315);
 const greenFF95 = Color(0xffACFF95);
 const green00CF = Color(0xff00CF08);
@@ -81,7 +76,6 @@ const greenF0CC = Color(0xffDEF0CC);
 const greenFCE6 = Color(0xffE9FCE6);
 const greenF1E9 = Color(0xffE8F1E9);
 const yellowB500 = Color(0xffB5B500);
-
 const yellowD200 = Color(0xffDBD200);
 const yellowE700 = Color(0xffFEE700);
 const yellowD300 = Color(0xffDBD300);
@@ -93,7 +87,6 @@ const red30000 = Color(0xffE30000);
 const redB0004 = Color(0xffEB0004);
 const red70000 = Color(0xffE70000);
 const red3B30 = Color(0xffFF3B30);
-
 const redF0303 = Color(0xffFF0303);
 const redF0000 = Color(0xffC20000);
 const redF1818 = Color(0xffFF1818);
@@ -119,10 +112,13 @@ const violet60a8 = Color(0xff4260a8);
 const greenf8c9 = Color(0xffCCF8C9);
 const pink1fF9F = Color(0xffB11F9F);
 const pink1fFA0 = Color(0xffB11FA0);
-
 const greenFFC7 = Color(0xffB4FFC7);
-
 const redCBC8 = Color(0xffFFCBC8);
 const tableblue = Color(0xffAFDDF3);
 const webBC8 = Color(0xffFFCBC8);
 const webFC7 = Color(0xffB4FFC7);
+const yellowEB = Color(0xffFEFFEB);
+const greenCC = Color(0xffCCFFCC);
+const peechFE4E0 = Color(0xffFFE4E0);
+const stockblue = Color(0xffF5FCFF);
+

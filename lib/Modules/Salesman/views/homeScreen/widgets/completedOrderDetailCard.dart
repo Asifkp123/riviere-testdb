@@ -16,7 +16,6 @@ class CompletedOrderDetailCard extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
     return Container(
       width: width / 1.08,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),

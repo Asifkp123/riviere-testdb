@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/transfer_staus.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/transfer_status.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
