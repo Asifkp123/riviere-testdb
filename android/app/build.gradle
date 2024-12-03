@@ -65,6 +65,33 @@ android {
             signingConfig = signingConfigs.debug
         }
     }
+
+
+
+    flavorDimensions "app"
+
+    productFlavors {
+        salesexecutive{
+            dimension "app"
+            resValue "string","app_name","SALES EXECUTIVE"
+            applicationId "com.spine.salesexecutive"
+        }
+        salesman{
+            dimension "app"
+            resValue "string","app_name","SALESMAN"
+            applicationId "com.spine.salesman"
+        }
+        Driver{
+            dimension "app"
+            resValue "string","app_name","DRIVER"
+            applicationId "com.spine.driver"
+        }
+
+
+    }
+
+
+
 }
 
 flutter {
