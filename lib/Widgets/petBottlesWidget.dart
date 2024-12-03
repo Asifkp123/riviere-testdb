@@ -9,19 +9,22 @@ class PetBottlesWidget extends StatelessWidget {
   PetBottlesWidget({super.key});
 
   List<String> PetBottlesImages = [
+    "assets/petBottles/220ml.png",
     "assets/petBottles/b330ml.png",
     "assets/petBottles/b500ml.png",
     "assets/petBottles/b1.5l.png",
   ];
   List PetNames = [
-    "330 ml",
-    "500 ml",
-    "1.5 Ltr",
+    "220 ml x 1 Carton",
+    "330 ml x 24 Pcs",
+    "500 ml x 24 Pcs",
+    "1.5 Ltr x 12 Pcs",
   ];
   List count = [
     "40",
+    "40",
     "50",
-    '80',
+    '60',
   ];
 
   @override
@@ -31,7 +34,7 @@ class PetBottlesWidget extends StatelessWidget {
 
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: 3,
+      itemCount: 4,
       shrinkWrap: true,
       itemBuilder: (BuildContext context, int index) {
         return Container(

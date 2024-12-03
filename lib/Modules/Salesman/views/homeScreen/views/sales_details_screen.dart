@@ -21,8 +21,8 @@ import '../../../../Driver/views/homeScreen.dart/views/phoneOrderScreen/view/wid
 import '../../../widgets/orderCancellation_ForSalesman.dart';
 
 class SalesDetailsScreen extends StatelessWidget {
-   SalesDetailsScreen({super.key});
- 
+  SalesDetailsScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
@@ -172,15 +172,15 @@ class SalesDetailsScreen extends StatelessWidget {
                         SizedBox(
                           width: width / 3.7,
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Icon(
                                 CupertinoIcons.tag,
                                 size: 24,
                                 color: black0000,
                               ),
+                              sizedBoxWT20,
                               Text_Widget(
-                                text: 'Deposit',
+                                text: 'Sale',
                                 fontSize: font16,
                                 fontweight: wt600,
                               ),
@@ -211,7 +211,7 @@ class SalesDetailsScreen extends StatelessWidget {
                             ),
                             sizedBoxWT20,
                             Text_Widget(
-                              text: 'Facility',
+                              text: 'Return',
                               fontSize: font16,
                               fontweight: wt600,
                             ),

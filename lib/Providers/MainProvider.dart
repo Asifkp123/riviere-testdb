@@ -12,6 +12,21 @@ class MainProvider with ChangeNotifier {
   String currentCustomersScreenTabItem = "Customers";
   String currentPhoneOrderTab = "Pending";
   String selectedPage = "All"; // Default to "All"
+  int _selectedIndexOfExNav = 0; // No item selected initially
+
+  int get selectedIndexOfExNav => _selectedIndexOfExNav;
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
+  void setLoading(bool loading) {
+    _isLoading = loading;
+    notifyListeners();
+  }
+
+  void selectIndex(int index) {
+    _selectedIndexOfExNav = index;
+    notifyListeners(); // Notify listeners to rebuild
+  }
 
   // Function to change selected page
   void changePage(String page) {
@@ -219,41 +234,112 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  // void incrementDeposit() {
+  //   depositQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementDeposit() {
+  //   if (depositQuantity > 0) {
+  //     depositQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // void incrementFacility() {
+  //   facilityQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementFacility() {
+  //   if (facilityQuantity > 0) {
+  //     facilityQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+
+  /// service agreement in salesman
+
+
+  final double depositPrice = 26.5;
+  final double facilityPrice = 6.5;
+
+  double totalPrice = 0.0;
+
   void incrementDeposit() {
     depositQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementDeposit() {
     if (depositQuantity > 0) {
       depositQuantity--;
+      calculateTotalPrice();
       notifyListeners();
     }
   }
 
   void incrementFacility() {
     facilityQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementFacility() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
+      calculateTotalPrice();
+      notifyListeners();
+    }
+  }
+
+  void calculateTotalPrice() {
+    totalPrice = (depositQuantity * depositPrice) +
+        (facilityQuantity * facilityPrice);
+  }
+
+
+  // void incrementSale() {
+  //   saleCount++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementSale() {
+  //   if (saleCount > 0) {
+  //     saleCount--;
+  //     notifyListeners();
+  //   }
+  // }
+
+
+
+  String _selectedValue = 'Facility';
+  int _saleCount = 0;
+
+  String get selectedServiceValue => _selectedValue;
+  int get saleserviceCount => _saleCount;
+
+  void setSelectedServiceValue(String? value) {
+    if (value != null) {
+      _selectedValue = value;
       notifyListeners();
     }
   }
 
   void incrementSale() {
-    saleCount++;
+    _saleCount++;
     notifyListeners();
   }
 
   void decrementSale() {
-    if (saleCount > 0) {
-      saleCount--;
+    if (_saleCount > 0) {
+      _saleCount--;
       notifyListeners();
     }
   }
+
+
 
   /// tabbar for salesman/salesman assigned
   String _selectedSalesmanCategory = "Pending";
@@ -577,7 +663,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String _selectedDriverCategory = "Active ";
   String get selectedDriverCategory => _selectedDriverCategory;
 
@@ -608,6 +693,19 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+///tabs for routehomeScreen in SalesManager
 
+  /// customer home screen tabs
+  String _selectedRouteCategory = "Normal View";
+  String get selectedRouteCategory => _selectedRouteCategory;
+
+  final int _selectedRoutePageIndex = 0;
+  int get selectedRoutePageIndex => _selectedRoutePageIndex;
+
+
+  void setRouteCategory(String category) {
+    _selectedRouteCategory = category;
+    notifyListeners();
+  }
 
 }

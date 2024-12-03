@@ -59,7 +59,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text_Widget(
-                  text: "Name",
+                  text: "SalesMan Name",
                   fontSize: 12.73,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,
@@ -68,19 +68,25 @@ class _NavBarScreenState extends State<NavBarScreen> {
                   onTap: () {
                     _showDropdownMenu(context, homeProvider);
                   },
-                  child: Row(
-                    children: [
-                      Text(
-                        homeProvider.selectedValue,
-                        style: const TextStyle(
-                          fontSize: 12.73,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF545454),
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(4)),
+                    child: Row(
+                      children: [
+                        Text(
+                          homeProvider.selectedValue,
+                          style: const TextStyle(
+                            fontSize: 12.73,
+                            fontWeight: FontWeight.w600,
+                            color: blue3F9D,
+                          ),
                         ),
-                      ),
-                      const Icon(Icons.keyboard_arrow_down,
-                          size: 18, color: blue3F9D),
-                    ],
+                        const Icon(Icons.keyboard_arrow_down,
+                            size: 18, color: blue3F9D),
+                      ],
+                    ),
                   ),
                 )
               ],
@@ -118,7 +124,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
-        height: 95,
+        height: 65,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -211,7 +217,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
       color: whiteFFFF,
       context: context,
       position:
-          const RelativeRect.fromLTRB(35, 75, 100, 100), // Adjust as needed
+          const RelativeRect.fromLTRB(45, 75, 100, 100), // Adjust as needed
       items: [
         PopupMenuItem(
           value: "Root No :101 A",

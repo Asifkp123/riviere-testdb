@@ -54,7 +54,7 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residency Customer',
+                          text: 'Residence Customer',
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -62,18 +62,18 @@ class FollowUpHomeContainer_Widget extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(
-                  height: 24,
-                  width: 43,
-                  child: ContainerButton_Widget(
-                    label: 'Edit',
-                    backgroundColor: blue3F9D,
-                    fontSize: font10,
+                // SizedBox(
+                //   height: 24,
+                //   width: 43,
+                //   child: ContainerButton_Widget(
+                //     label: 'Edit',
+                //     backgroundColor: blue3F9D,
+                //     fontSize: font10,
 
-                    onPressed: onPressed ?? () {},
-                    // width: width/5.5,
-                  ),
-                )
+                //     onPressed: onPressed ?? () {},
+                //     // width: width/5.5,
+                //   ),
+                // )
                 // height: height/100,)
               ],
             ),

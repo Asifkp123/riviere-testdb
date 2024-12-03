@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -63,9 +64,9 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           builder: (context, value, child) {
             return Row(
               children: [
-                const SizedBox(
-                  width: 15,
-                ),
+                // const SizedBox(
+                //   width: 15,
+                // ),
                 Transform.scale(
                   scale: 0.9,
                   child: Radio(
@@ -319,7 +320,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             TextFormField2_Widget(
-              title: "Weekly Consumption ",
+              title: "Required Bottles",
               validator: (value) {
                 if (value == null || value.isEmpty) {
                   return 'Please enter your Region';
@@ -377,7 +378,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              EnableSwitch_Widget(),
+              EnableSwitch_Widget1(),
             ],
           ),
         ),
@@ -388,8 +389,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
           alignment: const Alignment(-0.88, 0),
           child: Text_Widget(
             text: 'Follow Up Date',
-            fontSize: font12,
-            color: grey9B9B,
+            fontSize: font13,
+            color: grey5454,
           ),
         ),
         const SizedBox(
@@ -428,7 +429,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
             ),
             Expanded(
               child: PrimaryButton_Widget(
-                text: 'Next',
+                text: 'Continue',
                 onPressed: () {
                   Navigator.push(
                       context,

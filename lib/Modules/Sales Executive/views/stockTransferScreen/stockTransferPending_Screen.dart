@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -89,7 +90,7 @@ class StockTransferPending_Screen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: Color.fromARGB(255, 254, 255, 235),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -160,6 +161,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                 title: 'Unloaded',
                 filledCount: 10,
                 emptyCount: 20,
+                backgroundColor: Color.fromARGB(255, 255, 228, 224),
                 items: [
                   {'label': 'Cooler', 'count': '3'},
                   {'label': 'Dispenser', 'count': '4'},
@@ -173,7 +175,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                   text: 'Approve',
                   backgroundColor: blue8ED0,
                   width: width / 1.25,
-                  onPressed: () {})
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertBoxApprove();
+                      },
+                    );
+                  })
             ],
           ),
         ),
@@ -181,7 +190,7 @@ class StockTransferPending_Screen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
           margin: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: blueF3FF,
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
@@ -251,7 +260,7 @@ class StockTransferPending_Screen extends StatelessWidget {
                 ],
               ),
               const StockTransferContainer_Widget(
-                backgroundColor: blueF3FF,
+                backgroundColor: Color.fromARGB(255, 204, 255, 204),
                 filledCount: 10,
                 emptyCount: 20,
                 items: [
@@ -266,7 +275,14 @@ class StockTransferPending_Screen extends StatelessWidget {
                   text: 'Approve',
                   backgroundColor: blue8ED0,
                   width: width / 1.25,
-                  onPressed: () {})
+                  onPressed: () {
+                    showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertBoxApprove();
+                      },
+                    );
+                  })
             ],
           ),
         ),

@@ -15,7 +15,7 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -43,7 +43,10 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset("assets/icons/SearchObject.png",scale: 4,),
+              Image.asset(
+                "assets/icons/SearchObject.png",
+                scale: 4,
+              ),
               const SizedBox(
                 height: 51,
               ),
@@ -57,8 +60,8 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
                         child: TextFormField(
                           decoration: InputDecoration(
                             hintText: "Search Mobile Number or Customer ID",
-
-                            hintStyle: const TextStyle(color: grey5454,fontSize: 12),
+                            hintStyle:
+                                const TextStyle(color: grey5454, fontSize: 12),
                             filled: true,
                             fillColor: whiteFFFF,
                             contentPadding: const EdgeInsets.symmetric(
@@ -103,7 +106,7 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
                       ));
                 },
                 child: Container(
-                  width: width/3,
+                  width: width / 3,
                   child: Column(
                     children: [
                       const Text_Widget(

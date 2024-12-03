@@ -1,63 +1,49 @@
 import 'package:flutter/material.dart';
 
-class StoreOperatorProvider with ChangeNotifier {
-  final List<String> routes = [for (int i = 105; i <= 118; i++) 'Route-$i'];
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
-  String? selectedRoute;
-  bool isRouteSelected = false;
-  List<String> filteredRoutes = [];
-  TextEditingController searchController = TextEditingController();
+class StoreOperator_provider with ChangeNotifier {
+  ///navigation
+  int _selectedIndex = 0;
+  int get selectedIndex => _selectedIndex;
 
-  bool _isDropdownVisible = false;
-  bool _isDropdownVisible2 = false;
-
-  // Initialize filtered routes and add listener for search
-  void initState() {
-    filteredRoutes = List.from(routes);
-    searchController.addListener(_filterRoutes);
-  }
-
-  void _filterRoutes() {
-    filteredRoutes = routes
-        .where((route) =>
-            route.toLowerCase().contains(searchController.text.toLowerCase()))
-        .toList();
+  void setSelectedIndex(int index) {
+    _selectedIndex = index;
     notifyListeners();
   }
 
-  // Method to toggle visibility of the first dropdown (route selection)
-  void toggleDropdown() {
-    _isDropdownVisible = !_isDropdownVisible;
-    notifyListeners(); // Notify listeners when dropdown visibility changes
-  }
+  /// Route_ForStoreManager Page dropdown
+  bool _isDropdownVisible = false;
+  bool _isDropdownVisible2 = false;
 
-  // Method to toggle visibility of the second dropdown (stock transfer)
-  void toggleDropdown2() {
-    _isDropdownVisible2 = !_isDropdownVisible2;
-    notifyListeners(); // Notify listeners when dropdown visibility changes
-  }
-
-  // Getter methods for dropdown visibility
   bool get isDropdownVisible => _isDropdownVisible;
   bool get isDropdownVisible2 => _isDropdownVisible2;
 
-  // Getter for filtered routes
-  List<String> get getFilteredRoutes => filteredRoutes;
-
-  // Getter for the selected route
-  String? get getSelectedRoute => selectedRoute;
-
-  // Setter for selected route
-  set setSelectedRoute(String? route) {
-    selectedRoute = route;
-    isRouteSelected = route != null;
-    notifyListeners(); // Notify listeners when route selection changes
+  void toggleDropdown() {
+    _isDropdownVisible = !_isDropdownVisible;
+    notifyListeners();
   }
 
-  // Dispose method to clean up the controller when it's no longer needed
-  @override
-  void dispose() {
-    searchController.dispose();
-    super.dispose();
+  void toggleDropdown2() {
+    _isDropdownVisible2 = !_isDropdownVisible2;
+    notifyListeners();
+  }
+
+  String _selectedRoute = 'Select Route';
+
+  String get selectedRoute => _selectedRoute;
+
+  void setSelectedRoute(String route) {
+    _selectedRoute = route;
+    notifyListeners();
+  }
+
+  bool _isRouteSelected = false;
+  bool get isRouteSelected => _isRouteSelected;
+
+  void setRouteSelection(bool isSelected) {
+    _isRouteSelected = isSelected;
+    notifyListeners();
   }
 }

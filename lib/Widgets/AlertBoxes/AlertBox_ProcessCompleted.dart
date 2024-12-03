@@ -12,7 +12,8 @@ import '../textWidget/texts_Widget.dart';
 class AlertBox_ProcessCompleted extends StatelessWidget {
   bool fromStoreManagerInventory;
   bool fromStoreManagerStockTransfer;
-   AlertBox_ProcessCompleted({super.key,required this.fromStoreManagerInventory,required this.fromStoreManagerStockTransfer});
+  bool stockTransfer3_ForStoreOperator;
+   AlertBox_ProcessCompleted({super.key,required this.fromStoreManagerInventory,required this.fromStoreManagerStockTransfer,required this.stockTransfer3_ForStoreOperator});
 
   @override
   Widget build(BuildContext context) {

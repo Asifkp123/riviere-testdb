@@ -57,7 +57,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
         Row(
           children: [
             const SizedBox(
-              width: 15,
+              width: 0,
             ),
             Transform.scale(
               scale: 0.9,
@@ -382,11 +382,9 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
               child: SecondaryButton_Widget(
                   text: 'Save as Enquiry',
                   onPressed: () {
-                    Navigator.push(
+                    Navigator.pop(
                         context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                HomeScreenForSalesExecutive()));
+                       );
                   }),
             ),
             SizedBox(
@@ -394,7 +392,7 @@ class AddEnquiryWatchman_Screen extends StatelessWidget {
             ),
             Expanded(
               child: PrimaryButton_Widget(
-                text: 'Next',
+                text: 'Continue',
                 onPressed: () {
                   Navigator.push(
                       context,

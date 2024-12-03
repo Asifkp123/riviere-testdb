@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -14,9 +15,15 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 // import 'provider/phone_order_provider.dart';
 
-class PhoneOrderScreen2 extends StatelessWidget {
+class PhoneOrderScreen2 extends StatefulWidget {
   const PhoneOrderScreen2({super.key});
 
+  @override
+  State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
+}
+
+class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
+  String? selectedDate;
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
@@ -33,7 +40,7 @@ class PhoneOrderScreen2 extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Column(
+        child: ListView(
           children: [
             ListView.separated(
               shrinkWrap: true,
@@ -48,11 +55,30 @@ class PhoneOrderScreen2 extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: SelectDateTimeContainer(
-                    text: 'Select Date',
-                    icon: const Icon(
-                      Icons.calendar_month_outlined,
-                      size: 18,
+                  child: InkWell(
+                    onTap: () async {
+                      final DateTime? pickedDate = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate:
+                            DateTime(2000), // Earliest date the user can pick
+                        lastDate:
+                            DateTime(2100), // Latest date the user can pick
+                      );
+
+                      if (pickedDate != null) {
+                        setState(() {
+                          selectedDate =
+                              DateFormat('yyyy-MM-dd').format(pickedDate);
+                        });
+                      }
+                    },
+                    child: SelectDateTimeContainer(
+                      text: 'Select Date',
+                      icon: const Icon(
+                        Icons.calendar_month_outlined,
+                        size: 18,
+                      ),
                     ),
                   ),
                 ),
@@ -165,26 +191,29 @@ class PhoneOrderScreen2 extends StatelessWidget {
                 return null;
               },
             ),
-            const Spacer(),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: SecondaryButton_Widget(
-                    text: 'Cancel',
-                    onPressed: () {},
-                  ),
-                ),
-                sizedBoxWT10,
-                Expanded(
-                  child: PrimaryButton_Widget(
-                    text: "Create Order",
-                    onPressed: () {
-                      showConfirmationDialog(context);
-                    },
-                  ),
-                ),
-              ],
+            // const Spacer(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: SecondaryButton_Widget(
+                text: 'Cancel',
+                onPressed: () {},
+              ),
+            ),
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: "Create Order",
+                onPressed: () {
+                  showConfirmationDialog(context);
+                },
+              ),
             ),
           ],
         ),
@@ -238,37 +267,51 @@ class PhoneOrderScreen2 extends StatelessWidget {
     );
   }
 }
+// For date formatting
 
-class SelectDateTimeContainer extends StatelessWidget {
+class SelectDateTimeContainer extends StatefulWidget {
   const SelectDateTimeContainer({
     super.key,
     required this.text,
     required this.icon,
   });
+
   final String text;
   final Icon icon;
 
   @override
+  State<SelectDateTimeContainer> createState() =>
+      _SelectDateTimeContainerState();
+}
+
+class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
+  String? selectedDate;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        children: [
-          Text_Widget(
-            text: text,
-            color: grey5454,
-            fontSize: 13,
-            fontweight: FontWeight.w400,
-          ),
-          Spacer(),
-          icon
-        ],
+    return GestureDetector(
+      child: Container(
+        height: 44,
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Row(
+          children: [
+            Text(
+              selectedDate ?? widget.text, // Display date or placeholder text
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const Spacer(),
+            widget.icon,
+          ],
+        ),
       ),
     );
   }

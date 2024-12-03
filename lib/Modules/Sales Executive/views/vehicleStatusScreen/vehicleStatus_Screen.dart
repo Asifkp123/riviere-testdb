@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/Inventory_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -12,8 +13,46 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
-  const VehicleStatusScreen({super.key});
-
+  VehicleStatusScreen({super.key});
+  List<Map<String, String>> petbottleCards = [
+    {
+      'text': "330 ml",
+      'iconName': 'assets/icons/smalBottle.png',
+      'count': '2',
+    },
+    {
+      'text': "500 ml",
+      'iconName': 'assets/icons/mediumBottle.png',
+      'count': '2',
+    },
+    {
+      'text': "1.5 Ltr",
+      'iconName': 'assets/icons/1lbottle.png',
+      'count': '2',
+    },
+  ];
+  List<Map<String, String>> accessoriesCards = [
+    {
+      'text': "Hot & Coll Dispenser",
+      'iconName': 'assets/hot&Cool Dispenser.png',
+      'count': '2',
+    },
+    {
+      'text': "Bottle Rak",
+      'iconName': "assets/images/bottle rak.png",
+      'count': '2',
+    },
+    {
+      'text': "Mini Water Dispenser",
+      'iconName': "assets/miniwaterdispenser.png",
+      'count': '2',
+    },
+    {
+      'text': "Manual Pump",
+      'iconName': "assets/manual pump.png",
+      'count': '2',
+    },
+  ];
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -52,112 +91,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
               ),
               Bottlestatus_Widget(
+                  showDamagedSection: false,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
-                  damagedCount: '0'),
-              // Container(
-              //   width: width / 1.1,
-              //   padding: const EdgeInsets.symmetric(vertical: 16,horizontal:10 ),
-              //   margin: const EdgeInsets.symmetric(horizontal: 16,),
-              //   decoration: BoxDecoration(
-              //     color: blue4E9E,
-              //     borderRadius: BorderRadius.circular(17),
-              //     image: const DecorationImage(image: AssetImage('assets/bottleStatusBG_Img.png'),
-              //         fit: BoxFit.cover,
-              //
-              //     )
-              //   ),
-              //   child: Column(
-              //     children: [
-              //       Text_Widget(text: '5 Gallon Bottles - 50',
-              //         color: whiteFFFF,
-              //         fontSize: font14,
-              //         fontweight: wt600,),
-              //       sizedBoxHT10,
-              //       Row(
-              //         mainAxisAlignment: MainAxisAlignment.spaceAround,
-              //         children: [
-              //           SizedBox(
-              //             child:
-              //             Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleFilled_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '30',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Filled',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //           SizedBox(
-              //             child: Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleEmpty_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '20',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Empty',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //           SizedBox(
-              //             child:Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleDamage_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '0',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Damaged',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //         ],
-              //       )
-              //     ],
-              //
-              //   ),
-              //
-              // ),
+                  damagedCount: ''),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -166,116 +104,55 @@ class VehicleStatusScreen extends StatelessWidget {
                   fontweight: wt600,
                 ),
               ),
-              ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/bottle_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Riviere Cup 200 ml',
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            Text_Widget(
-                              text: '20',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            )
-                          ],
-                        ));
-                  }),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Text_Widget(
-                  text: 'Accessories',
-                  fontSize: font14,
-                  fontweight: wt600,
-                ),
+              ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount:
+                    petbottleCards.length, // Use the length of the data list
+                separatorBuilder: (context, index) =>
+                    SizedBox(height: 13), // Separator widget
+                itemBuilder: (context, index) {
+                  final cardData = petbottleCards[
+                      index]; // Get the data for the current index
+                  return StatusCard(
+                    text: cardData['text']!,
+                    iconName: cardData['iconName']!,
+                    count:
+                        int.parse(cardData['count']!), // Convert count to int
+                  );
+                },
               ),
-              ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
-                  shrinkWrap: true,
-                  itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 10, horizontal: 10),
-                        margin: const EdgeInsets.symmetric(vertical: 5),
-                        width: width / 1.1,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(15),
-                          color: whiteFFFF,
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
-                            Text_Widget(
-                              text: 'Dispenser',
-                              fontSize: font14,
-                            ),
-                            const Spacer(),
-                            Text_Widget(
-                              text: '2',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            )
-                          ],
-                        ));
-                  }),
               SizedBox(
-                height: 10,
+                height: 13,
+              ),
+              Text_Widget(
+                text: 'Accessories',
+                fontSize: font14,
+                fontweight: wt600,
+              ),
+              SizedBox(
+                height: 13,
+              ),
+              ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemCount:
+                    accessoriesCards.length, // Use the length of the data list
+                separatorBuilder: (context, index) =>
+                    SizedBox(height: 13), // Separator widget
+                itemBuilder: (context, index) {
+                  final cardData = accessoriesCards[
+                      index]; // Get the data for the current index
+                  return StatusCard(
+                    text: cardData['text']!,
+                    iconName: cardData['iconName']!,
+                    count:
+                        int.parse(cardData['count']!), // Convert count to int
+                  );
+                },
+              ),
+              SizedBox(
+                height: 13,
               ),
               InkWell(
                 onTap: () {

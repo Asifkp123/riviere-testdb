@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
@@ -65,15 +66,16 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               Row(
                 children: [
                   const SizedBox(
-                    width: 31,
+                    width: 10,
                   ),
                   Text_Widget(
                     text: 'Select Customer Category',
-                    fontSize: font12,
-                    color: grey9B9B,
+                    fontSize: font13,
+                    color: grey5454,
                   ),
                 ],
               ),
+              SizedBox(height: 10),
 
               Container(
                   padding: const EdgeInsets.only(bottom: 24),
@@ -93,22 +95,23 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
                         bool isSelected = value.currentIndex == index;
-                        return IconTextButton_Widget(
-                            isSelected: isSelected,
-                            image: demoImage[index],
-                            iconColor: value.currentIndex == index
-                                ? whiteFFFF
+                        return GestureDetector(
+                          onTap: () =>
+                              value.updateIndex(index), // Handle button press
+                          child: ButtonContainer(
+                            IconColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
                                 : grey5454,
-                            labelColor: value.currentIndex == index
-                                ? whiteFFFF
+                            TextColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
                                 : grey5454,
+                            IconImage: demoImage[index],
+                            buttonName: buttonName[index],
                             backgroundColor: value.currentIndex == index
-                                ? blue8ED0
-                                : whiteFFFF,
-                            label: buttonName[index],
-                            onPressed: () {
-                              value.updateIndex(index);
-                            });
+                                ? blue8ED0 // Change color when selected
+                                : whiteFFFF, // Default color
+                          ),
+                        );
                       },
                     );
                   })),
@@ -129,6 +132,53 @@ class EnquiryButtonTabScreen extends StatelessWidget {
               // Custom TabBar not in AppBar
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class ButtonContainer extends StatelessWidget {
+  const ButtonContainer({
+    super.key,
+    required this.IconImage,
+    required this.buttonName,
+    required this.backgroundColor,
+    required this.IconColor,
+    required this.TextColor, // Add background color parameter
+  });
+
+  final String IconImage;
+  final String buttonName;
+  final Color backgroundColor; // Background color variable
+  final Color IconColor; // Background color variable
+  final Color TextColor; // Background color variable
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: backgroundColor, // Use the passed background color
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              IconImage,
+              scale: 2,
+              color: IconColor,
+            ),
+            sizedBoxWT5,
+            Text_Widget(
+              color: TextColor,
+              text: buttonName,
+              fontSize: 13,
+              fontweight: FontWeight.w400,
+            )
+          ],
         ),
       ),
     );

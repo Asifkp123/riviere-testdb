@@ -63,14 +63,8 @@ class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
                       ),
                       sizedBoxWT10,
                       FloatingActionButton(
-                        onPressed: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PhoneOrderScreen2(),
-                              ));
-                        },
                         backgroundColor: blue3F9D,
+                        onPressed: () {},
                         shape: const CircleBorder(),
                         child: Icon(
                           Icons.search,

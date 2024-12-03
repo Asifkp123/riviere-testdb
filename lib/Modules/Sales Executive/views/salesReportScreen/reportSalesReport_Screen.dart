@@ -45,6 +45,8 @@ class ReportSalesReport_Screen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               SearchBar_Widget(
+                hintText: "Search",
+                textColor: grey,
                 length: width / 1.3,
               ),
               Filter_Widget(onPressed: () {})
@@ -76,8 +78,9 @@ class ReportSalesReport_Screen extends StatelessWidget {
                   ),
                   controller: datePickerController,
                   readOnly: true,
-                  decoration: const InputDecoration(
-                    contentPadding: EdgeInsets.only(bottom: 10),
+                  decoration: InputDecoration(
+                    hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                    contentPadding: const EdgeInsets.only(bottom: 10),
                     focusedBorder: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     errorBorder: InputBorder.none,
