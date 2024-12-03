@@ -20,7 +20,7 @@ class CreatePhoneOrderScreen extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => NavBarScreen(),
+                    builder: (context) => const NavBarScreen(),
                   ));
             },
             icon: const Icon(Icons.keyboard_arrow_left)),

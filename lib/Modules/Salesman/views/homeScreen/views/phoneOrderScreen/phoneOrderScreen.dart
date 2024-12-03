@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../widgets/service_request_orderlist.dart';
+
 class PhoneOrderScreen extends StatelessWidget {
   const PhoneOrderScreen({super.key});
 
@@ -17,10 +19,9 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final phoneOrderProvider =
         Provider.of<Salesmanhomescreencontroller>(context);
-
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: phoneOrderProvider.selectedCategory=="Pending"? FloatingActionButton(
         onPressed: () {
           Navigator.pushReplacement(
             context,
@@ -35,7 +36,7 @@ class PhoneOrderScreen extends StatelessWidget {
           Icons.add,
           color: whiteFFFF,
         ),
-      ),
+      ):SizedBox.shrink(),
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -59,18 +60,16 @@ class PhoneOrderScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomTabBar(
+              CustomTabBar(showServiceTab: true,
                 onCategorySelected: (category) {
                   phoneOrderProvider.selectCategory(category);
                 },
               ),
               sizedBoxHT10,
-              const SearchBar_Widget(),
+              const SearchBar_Widget(label: "Search",),
               sizedBoxHT10,
-              Center(
-                child: getContentForSelectedCategory(
-                  phoneOrderProvider.selectedCategory,
-                ),
+              getContentForSelectedCategory(
+                phoneOrderProvider.selectedCategory,
               ),
             ],
           ),
@@ -83,10 +82,12 @@ class PhoneOrderScreen extends StatelessWidget {
     switch (category) {
       case "Pending":
         return PendingOrdersList();
-      case "Completed":
-        return CompletedOrdersList();
+      case "Service Requests":
+        return IssueListScreen();
       case "Cancelled":
         return CancelledOrdersList();
+      case "Completed":
+        return CompletedOrdersList();
       default:
         return PendingOrdersList();
     }

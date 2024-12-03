@@ -66,7 +66,6 @@ class DriverPhoneOrder extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
                       onTap: (){
-        
                       },
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
@@ -83,7 +82,7 @@ class DriverPhoneOrder extends StatelessWidget {
                                 Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
                               ],
                             ),
-sizedBoxHT5,
+                            sizedBoxHT5,
                             Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 Container(

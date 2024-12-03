@@ -134,7 +134,7 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              CustomTabBar(onCategorySelected: homeProvider.selectCategory),
+              CustomTabBar(onCategorySelected: homeProvider.selectCategory,showServiceTab: false,),
               sizedBoxHT10,
               SizedBox(
                 height: 43,

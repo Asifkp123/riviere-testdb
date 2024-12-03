@@ -78,7 +78,7 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
         // Horizontal Date List
         SizedBox(
-          height: height / 12,
+          height: 65,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: dateList.length,

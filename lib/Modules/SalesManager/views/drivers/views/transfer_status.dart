@@ -56,7 +56,7 @@ class TransferStatus extends StatelessWidget {
                     children: [
                       Padding(
                         padding: const EdgeInsets.only(left: 15,top: 5,bottom: 15),
-                        child: Text_Widget(text: ' Extra Products', fontSize: font16,fontweight: wt600,color: black1111,),
+                        child: Text_Widget(text: 'Extra Products', fontSize: font16,fontweight: wt600,color: black1111,),
                       ),
                     ],
                   ),
