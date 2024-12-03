@@ -147,7 +147,8 @@ class HomeScreen extends StatelessWidget {
                             borderSide: BorderSide.none,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          hintText: "Search",
+                          hintText: "Search Customer",
+                          contentPadding: EdgeInsets.only(top: 5),
                           hintStyle: TextStyle(
                               color: grey5454, fontWeight: FontWeight.w400),
                           fillColor: whiteFFFF,

@@ -23,7 +23,7 @@ class HomeScreen_Driver extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 63.0),
+        padding: const EdgeInsets.only(bottom: 25),
         child: Stack(
           children: [
             InkWell(
@@ -307,7 +307,7 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 13,
             ),
-           AccessoriesWidget(),
+            AccessoriesWidget(),
             sizedBoxHT25,
             SpecialOrderSection(),
             SizedBox(
