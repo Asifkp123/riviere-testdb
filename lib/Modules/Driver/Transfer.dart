@@ -5,24 +5,22 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/TransferPreviewScreen.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import 'Provider/Driver_provider.dart';
 
 class Transfer extends StatelessWidget {
   const Transfer({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final DriverProvider = Provider.of<Driver_provider>(context);
+    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
-
     List<String> generateRoutes() {
       return List.generate(
         55,
@@ -114,9 +112,9 @@ class Transfer extends StatelessWidget {
                 ),
               ],
             ),
-            sizedBoxHT18,
+            sizedBoxHT10,
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 18),
+              padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Container(
                 color: whiteFFFF,
                 child: Autocomplete<String>(
@@ -175,9 +173,6 @@ class Transfer extends StatelessWidget {
                   },
                   onSelected: (String selection) {
                     print("Selected route: $selection");
-                    DriverProvider.setSelectedRoute(selection);
-                    DriverProvider.setRouteSelection(
-                        true); // Enable other components
                   },
                   optionsViewBuilder: (BuildContext context,
                       AutocompleteOnSelected<String> onSelected,
@@ -225,7 +220,7 @@ class Transfer extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT15,
+            sizedBoxHT18,
             Row(
               children: [
                 Padding(
@@ -239,16 +234,15 @@ class Transfer extends StatelessWidget {
                 ),
               ],
             ),
+            sizedBoxHT3,
             fileed_emptyGallonBottles_Widget(
-              backgroundColor:
-                  DriverProvider.isRouteSelected ? greenFFBA : greyF3F3,
+              backgroundColor: greenFFBA,
               data1: '20',
               data2: 'filledGallonBottle.png',
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
-                backgroundColor:
-                    DriverProvider.isRouteSelected ? greenFFBA : greyF3F3,
+                backgroundColor: greenFFBA,
                 data1: '0',
                 data2: 'emptyGallonBottle.png'),
             Padding(
@@ -263,15 +257,13 @@ class Transfer extends StatelessWidget {
                     color: black1111,
                   ),
                   InkWell(
-                    onTap: DriverProvider.isRouteSelected
-                        ? DriverProvider.toggleDropdown
-                        : null,
+                    onTap: storeManagerProvider.toggleDropdown,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
                       child: Center(
                         child: Icon(
-                          DriverProvider.isDropdownVisible
+                          storeManagerProvider.isDropdownVisible
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: black1111,
@@ -283,7 +275,7 @@ class Transfer extends StatelessWidget {
                 ],
               ),
             ),
-            if (DriverProvider.isDropdownVisible)
+            if (storeManagerProvider.isDropdownVisible)
               petbottlesDropdownContainerTransfer(
                 data1: '2',
                 imageicon_1: 'package-sent.png',
@@ -297,22 +289,19 @@ class Transfer extends StatelessWidget {
                     text: 'Transfer From : Route 102',
                     fontSize: font22,
                     fontweight: wt500,
-                    color:
-                        DriverProvider.isRouteSelected ? black1111 : greyF3F3,
+                    color: black1111,
                   ),
                 ),
               ],
             ),
             fileed_emptyGallonBottles_Widget(
-              backgroundColor:
-                  DriverProvider.isRouteSelected ? redD0CA : greyF3F3,
+              backgroundColor: redD0CA,
               data1: '0',
               data2: 'filledGallonBottle.png',
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
-                backgroundColor:
-                    DriverProvider.isRouteSelected ? redD0CA : greyF3F3,
+                backgroundColor: redD0CA,
                 data1: '20',
                 data2: 'emptyGallonBottle.png'),
             Padding(
@@ -327,15 +316,13 @@ class Transfer extends StatelessWidget {
                     color: black1111,
                   ),
                   InkWell(
-                    onTap: DriverProvider.isRouteSelected
-                        ? DriverProvider.toggleDropdown2
-                        : null,
+                    onTap: storeManagerProvider.toggleDropdown2,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
                       child: Center(
                         child: Icon(
-                          DriverProvider.isDropdownVisible2
+                          storeManagerProvider.isDropdownVisible2
                               ? Icons.keyboard_arrow_up
                               : Icons.keyboard_arrow_down,
                           color: black1111,
@@ -347,7 +334,7 @@ class Transfer extends StatelessWidget {
                 ],
               ),
             ),
-            if (DriverProvider.isDropdownVisible2)
+            if (storeManagerProvider.isDropdownVisible2)
               petbottlesDropdownContainerTransfer(
                   data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
@@ -355,16 +342,14 @@ class Transfer extends StatelessWidget {
               height: height / 15,
               width: width / 1.1,
               child: ElevatedButton(
-                onPressed: DriverProvider.isRouteSelected
-                    ? () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => TransferPreviewScreen(),
-                          ),
-                        );
-                      }
-                    : null, // Disabled when no route is selected
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => TransferPreviewScreen(),
+                    ),
+                  );
+                },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: blue3F9D,
                   minimumSize: const Size(double.infinity, 50),

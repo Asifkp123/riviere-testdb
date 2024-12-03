@@ -13,11 +13,13 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Providers/storeOperatorProvider.dart';
 import 'dart:io' show Platform;
+import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/Routes/homeScreen/routes_homeScreen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/Store Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
 import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Providers/MainProvider.dart';
 
@@ -29,7 +31,6 @@ void main() async {
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -67,14 +68,12 @@ class MyApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
         theme: ThemeData(
-
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home: NavBarScreen_Driver(),
-        home: SplashScreen(),
+        // home: stockTranscferWithContinue2_ForStoreOperator(),
+        home: NavBarScreen_Driver(),
       ),
     );
   }
 }
-
