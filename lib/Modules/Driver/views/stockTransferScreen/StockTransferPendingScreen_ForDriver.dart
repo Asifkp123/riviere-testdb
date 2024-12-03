@@ -43,7 +43,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   child: Row(
                     children: [
                       CircleAvatar(
-                        backgroundColor: yellowFFC1,
+                        backgroundColor: yellowFFEB,
                         radius: 7,
                       ),
                       sizedBoxWT5,
@@ -97,7 +97,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             margin: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: yellowFFEB,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -163,6 +163,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                   icon: CupertinoIcons.arrow_up_circle_fill,
                   color: greenA140,
+                  backgroundColor: greenFFCC,
                 ),
                 StockTransferContainer_Widget(
                   title: 'Unloaded',
@@ -175,6 +176,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     {'label': '33 Bottle', 'count': '10'},
                   ],
                   icon: CupertinoIcons.arrow_down_circle_fill,
+                  backgroundColor: redE4E0,
                 ),
                 sizedBoxHT10,
                 PrimaryButton_Widget(

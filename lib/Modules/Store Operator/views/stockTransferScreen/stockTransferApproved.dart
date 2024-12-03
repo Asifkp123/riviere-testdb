@@ -50,7 +50,7 @@ class StockTransferApproved_storeOperator extends StatelessWidget {
                   margin:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: whiteFFFF,
+                    color: yellowFFEB,
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(

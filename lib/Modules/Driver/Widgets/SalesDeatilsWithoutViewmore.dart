@@ -29,7 +29,7 @@ class _SalesDetailsWithoutViewMoreState
   TextEditingController toDateController = TextEditingController();
   Future<void> _selectFromDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsFromDate,
@@ -43,7 +43,7 @@ class _SalesDetailsWithoutViewMoreState
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-    Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesDetailsToDate,
@@ -100,7 +100,7 @@ class _SalesDetailsWithoutViewMoreState
                       ),
                       Padding(
                         padding:
-                        const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                            const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
                           text: 'Residency Customer',
                           fontSize: font11,
@@ -111,27 +111,38 @@ class _SalesDetailsWithoutViewMoreState
                   ),
                 ),
                 Container(
-                  width: width/3.5,
-                  height: height/25,
+                  width: width / 3.5,
+                  height: height / 25,
                   decoration: BoxDecoration(
-                    color: blueDDF3,
-                    borderRadius: BorderRadius.circular(15)
-                  ),
+                      color: blueDDF3, borderRadius: BorderRadius.circular(15)),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Image.asset("assets/icons/updatedeliveryIcon.png",scale: 4,),
-                        Text_Widget(text: "12:30 PM", fontSize: font10, color: black1111,fontweight: wt400,),
+                        Image.asset(
+                          "assets/icons/updatedeliveryIcon.png",
+                          scale: 4,
+                        ),
+                        Text_Widget(
+                          text: "12:30 PM",
+                          fontSize: font10,
+                          color: black1111,
+                          fontweight: wt400,
+                        ),
                         Container(
-                          width: width/10,
-                          height: height/33,
+                          width: width / 10,
+                          height: height / 33,
                           decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(15)
-                          ),
-                          child: Center(child: Text_Widget(text: "Edit", fontSize: font10,fontweight: wt400,color: whiteFFFF,)),
+                              color: blue3F9D,
+                              borderRadius: BorderRadius.circular(15)),
+                          child: Center(
+                              child: Text_Widget(
+                            text: "Edit",
+                            fontSize: font10,
+                            fontweight: wt400,
+                            color: whiteFFFF,
+                          )),
                         )
                       ],
                     ),
@@ -168,7 +179,7 @@ class _SalesDetailsWithoutViewMoreState
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),
                       padding:
-                      EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -218,7 +229,7 @@ class _SalesDetailsWithoutViewMoreState
                                         horizontal: 8, vertical: 5),
                                     decoration: BoxDecoration(
                                       color:
-                                      isExpanded ? Colors.white : blue3F9D,
+                                          isExpanded ? Colors.white : blue3F9D,
                                       border: isExpanded
                                           ? Border.all(color: Colors.black)
                                           : Border(),
@@ -275,23 +286,23 @@ class _SalesDetailsWithoutViewMoreState
                                       onTap: () {
                                         _selectFromDate(context);
                                         fromDateController.text = DateFormat(
-                                            'dd/MM/yyyy')
+                                                'dd/MM/yyyy')
                                             .format(homeProvider
-                                            .selectedSalesDetailsFromDate!);
+                                                .selectedSalesDetailsFromDate!);
                                       },
                                       controller: fromDateController,
                                       readOnly: true,
                                       decoration: InputDecoration(
                                         hintText: 'From Date',
                                         hintStyle:
-                                        TextStyle(color: Colors.black38),
+                                            TextStyle(color: Colors.black38),
                                         contentPadding: EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 1),
                                         filled: true,
                                         fillColor: Colors.white,
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                          BorderRadius.circular(15),
+                                              BorderRadius.circular(15),
                                           borderSide: BorderSide.none,
                                         ),
                                         suffixIcon: Icon(
@@ -340,14 +351,14 @@ class _SalesDetailsWithoutViewMoreState
                                       decoration: InputDecoration(
                                         hintText: 'To Date',
                                         hintStyle:
-                                        TextStyle(color: Colors.black38),
+                                            TextStyle(color: Colors.black38),
                                         contentPadding: EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 1),
                                         filled: true,
                                         fillColor: Colors.white,
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                          BorderRadius.circular(15),
+                                              BorderRadius.circular(15),
                                           borderSide: BorderSide.none,
                                         ),
                                         suffixIcon: Icon(
@@ -377,9 +388,9 @@ class _SalesDetailsWithoutViewMoreState
                                       onTap: () {
                                         _selectToDate(context);
                                         toDateController.text = DateFormat(
-                                            'dd/MM/yyyy')
+                                                'dd/MM/yyyy')
                                             .format(homeProvider
-                                            .selectedSalesDetailsToDate!);
+                                                .selectedSalesDetailsToDate!);
                                       },
                                     ),
                                   ),
@@ -403,14 +414,14 @@ class _SalesDetailsWithoutViewMoreState
                                       decoration: InputDecoration(
                                         labelText: 'Remarks',
                                         labelStyle:
-                                        TextStyle(color: Colors.black38),
+                                            TextStyle(color: Colors.black38),
                                         contentPadding: EdgeInsets.symmetric(
                                             horizontal: 8, vertical: 1),
                                         filled: true,
                                         fillColor: Colors.white,
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                          BorderRadius.circular(15),
+                                              BorderRadius.circular(15),
                                           borderSide: BorderSide.none,
                                         ),
                                         //   enabledBorder: OutlineInputBorder(
@@ -438,7 +449,7 @@ class _SalesDetailsWithoutViewMoreState
                                   sizedBoxHT10,
                                   Row(
                                     mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Expanded(
                                         child: Container(
@@ -446,7 +457,7 @@ class _SalesDetailsWithoutViewMoreState
                                           decoration: BoxDecoration(
                                               color: Colors.white24,
                                               borderRadius:
-                                              BorderRadius.circular(30),
+                                                  BorderRadius.circular(30),
                                               border: Border.all(
                                                   color: Colors.black)),
                                           child: Center(
@@ -461,14 +472,14 @@ class _SalesDetailsWithoutViewMoreState
                                           decoration: BoxDecoration(
                                             color: blue8ED0,
                                             borderRadius:
-                                            BorderRadius.circular(30),
+                                                BorderRadius.circular(30),
                                           ),
                                           child: Center(
                                               child: Text_Widget(
-                                                text: "Confirm",
-                                                fontSize: 12,
-                                                color: Colors.white,
-                                              )),
+                                            text: "Confirm",
+                                            fontSize: 12,
+                                            color: Colors.white,
+                                          )),
                                         ),
                                       )
                                     ],
@@ -535,7 +546,6 @@ class _SalesDetailsWithoutViewMoreState
                   ),
                 ],
               ),
-
           ],
         ),
       );
