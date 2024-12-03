@@ -17,11 +17,10 @@ import 'addEnqCorporate_Screen.dart';
 import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 class EnquiryButtonTabScreen extends StatelessWidget {
   EnquiryButtonTabScreen({super.key});
-  final ValueNotifier<int> currentIndexNotifier = ValueNotifier<int>(0);
+
   List<String> buttonName = [
     " Residence Customer",
     " Watchman",
@@ -82,43 +81,36 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 24),
                   child:
                       Consumer<MainProvider>(builder: (context, value, child) {
-                    return ValueListenableBuilder<int>(
-                      valueListenable: currentIndexNotifier,
-                      builder: (context, currentIndex, child) {
-                        return Column(
-                          children: [
-                            // First Row
-                            Row(
-                              // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                    flex: 5,
-                                    child:
-                                        _buildIconTextButton(0, currentIndex)),
-                                sizedBoxWT10,
-                                Expanded(
-                                    flex: 4,
-                                    child:
-                                        _buildIconTextButton(1, currentIndex)),
-                              ],
-                            ),
-                            SizedBox(height: 8), // Add spacing between rows
-                            // Second Row
-                            Row(
-                              //mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                    flex: 5,
-                                    child:
-                                        _buildIconTextButton(2, currentIndex)),
-                                sizedBoxWT10,
-                                Expanded(
-                                    flex: 4,
-                                    child:
-                                        _buildIconTextButton(3, currentIndex)),
-                              ],
-                            ),
-                          ],
+                    return GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              childAspectRatio: 1,
+                              mainAxisExtent: 40,
+                              crossAxisSpacing: 8,
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 8),
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: 4,
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        bool isSelected = value.currentIndex == index;
+                        return GestureDetector(
+                          onTap: () =>
+                              value.updateIndex(index), // Handle button press
+                          child: ButtonContainer(
+                            IconColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
+                                : grey5454,
+                            TextColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
+                                : grey5454,
+                            IconImage: demoImage[index],
+                            buttonName: buttonName[index],
+                            backgroundColor: value.currentIndex == index
+                                ? blue8ED0 // Change color when selected
+                                : whiteFFFF, // Default color
+                          ),
                         );
                       },
                     );
@@ -144,91 +136,51 @@ class EnquiryButtonTabScreen extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildIconTextButton(int index, int currentIndex) {
-    bool isSelected = currentIndex == index;
-    return IconTextButton_Widget(
-      isSelected: isSelected,
-      image: demoImage[index],
-      iconColor: isSelected ? Colors.white : Colors.grey,
-      labelColor: isSelected ? Colors.white : Colors.grey,
-      backgroundColor: isSelected ? Colors.blue : Colors.white,
-      label: buttonName[index],
-      onPressed: () {
-        currentIndexNotifier.value = index; // Update the current index
-      },
+class ButtonContainer extends StatelessWidget {
+  const ButtonContainer({
+    super.key,
+    required this.IconImage,
+    required this.buttonName,
+    required this.backgroundColor,
+    required this.IconColor,
+    required this.TextColor, // Add background color parameter
+  });
+
+  final String IconImage;
+  final String buttonName;
+  final Color backgroundColor; // Background color variable
+  final Color IconColor; // Background color variable
+  final Color TextColor; // Background color variable
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: backgroundColor, // Use the passed background color
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              IconImage,
+              scale: 2,
+              color: IconColor,
+            ),
+            sizedBoxWT5,
+            Text_Widget(
+              color: TextColor,
+              text: buttonName,
+              fontSize: 13,
+              fontweight: FontWeight.w400,
+            )
+          ],
+        ),
+      ),
     );
   }
 }
-// import 'package:flutter/material.dart';
-// import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-
-// class EnquiryButtonTabScreen extends StatelessWidget {
-//  @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       appBar: AppBar(title: Text("Grid with Different Width Containers")),
-//       body: Padding(
-//         padding: const EdgeInsets.all(8.0),
-//         child: StaggeredGrid.count(
-//           crossAxisCount: 4, // Number of columns in the grid
-//           mainAxisSpacing: 8, // Vertical spacing
-//           crossAxisSpacing: 8, // Horizontal spacing
-//           children: [
-//             // Containers with varying width spans
-//             StaggeredGridTile.count(
-//               crossAxisCellCount: 2, // Width spans 2 columns
-//               mainAxisCellCount: 1, // Height spans 1 row
-//               child: Container(
-//                 color: Colors.red,
-//                 child: Center(
-//                   child: Text("2x1", style: TextStyle(color: Colors.white)),
-//                 ),
-//               ),
-//             ),
-//             StaggeredGridTile.count(
-//               crossAxisCellCount: 1, // Width spans 1 column
-//               mainAxisCellCount: 1, // Height spans 1 row
-//               child: Container(
-//                 color: Colors.blue,
-//                 child: Center(
-//                   child: Text("1x1", style: TextStyle(color: Colors.white)),
-//                 ),
-//               ),
-//             ),
-//             StaggeredGridTile.count(
-//               crossAxisCellCount: 3, // Width spans 3 columns
-//               mainAxisCellCount: 1, // Height spans 1 row
-//               child: Container(
-//                 color: Colors.green,
-//                 child: Center(
-//                   child: Text("3x1", style: TextStyle(color: Colors.white)),
-//                 ),
-//               ),
-//             ),
-//             StaggeredGridTile.count(
-//               crossAxisCellCount: 2, // Width spans 2 columns
-//               mainAxisCellCount: 2, // Height spans 2 rows
-//               child: Container(
-//                 color: Colors.orange,
-//                 child: Center(
-//                   child: Text("2x2", style: TextStyle(color: Colors.white)),
-//                 ),
-//               ),
-//             ),
-//             StaggeredGridTile.count(
-//               crossAxisCellCount: 1, // Width spans 1 column
-//               mainAxisCellCount: 2, // Height spans 2 rows
-//               child: Container(
-//                 color: Colors.purple,
-//                 child: Center(
-//                   child: Text("1x2", style: TextStyle(color: Colors.white)),
-//                 ),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }

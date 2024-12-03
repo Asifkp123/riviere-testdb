@@ -22,7 +22,7 @@ class SplashScreenState extends State<SplashScreen> {
     return AnimatedSplashScreen(
       duration: 3000,
       splash: "assets/riviere.png",
-      nextScreen: BottomNavigation(),
+      nextScreen: NavBarScreen(),
       splashTransition: SplashTransition.fadeTransition,
       // pageTransitionType: PageTransitionType.scale,
       backgroundColor: whiteFFFF,

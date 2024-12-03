@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/advancedCreatePhoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
@@ -11,6 +13,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'Modules/SalesManager/views/drivers/drivers_main_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() {
@@ -51,6 +54,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesExecutiveHomeScreenController(),
         ),
+          ChangeNotifierProvider(
+          create: (context) => Createphoneorderscreencontroller(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -59,7 +65,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: NavBarScreen_Driver(),
+        home: SplashScreen(),
       ),
     );
   }

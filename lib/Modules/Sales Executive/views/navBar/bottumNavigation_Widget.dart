@@ -176,7 +176,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
       ), // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
-        height: 95,
+        height: 70,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [

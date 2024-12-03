@@ -91,10 +91,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
               ),
               Bottlestatus_Widget(
+                  showDamagedSection: false,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
-                  damagedCount: '0'),
+                  damagedCount: ''),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(

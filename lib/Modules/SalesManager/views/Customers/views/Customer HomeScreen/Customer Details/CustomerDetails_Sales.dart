@@ -14,7 +14,7 @@ class CustomerDetailsSales extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const Appbar_Widget(title: "Activity",fontSize: 16,fontWeight: FontWeight.w500,),
+      appBar: const Appbar_Widget(title: "Sales",fontSize: 16,fontWeight: FontWeight.w500,),
       backgroundColor: whiteF4F4,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
@@ -110,7 +110,7 @@ class CustomerDetailsSales extends StatelessWidget {
                           text: TextSpan(
                             children: [
                               TextSpan(
-                                text: '1 Dispenser\n',
+                                text: '1 Mini Water Dispenser\n',
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: wt500,

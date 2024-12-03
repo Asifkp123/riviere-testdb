@@ -12,7 +12,7 @@ class SearchableRouteDropdown extends StatelessWidget {
     Key? key,
     required this.routes,
     required this.onRouteSelected,
-    this.selectedRoute = 'All',
+    this.selectedRoute = 'Select Route',
   }) : super(key: key);
 
   @override
@@ -65,7 +65,7 @@ class SearchableRouteDropdown extends StatelessWidget {
             filled: true,
           ),
         ),
-        items: ['All', ...routes],
+        items: [...routes],
         selectedItem: selectedRoute,
         onChanged: onRouteSelected,
         filterFn: (route, filter) =>
@@ -80,3 +80,12 @@ class SearchableRouteDropdown extends StatelessWidget {
     );
   }
 }
+
+
+
+
+
+
+
+
+

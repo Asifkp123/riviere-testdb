@@ -56,7 +56,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     CustomButton(
                       height: 35,
                       text: 'Enquiries',
-                      text1: '15',
+                      text1: '',
                       radius: 13,
                       backgroundColor: value.currentTabHome == 'Enquiries'
                           ? blue3F9D
@@ -73,7 +73,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       child: CustomButton(
                         text: 'Sales',
                         height: 35,
-                        text1: '4',
+                        text1: '',
                         radius: 13,
                         backgroundColor: value.currentTabHome == 'Sales'
                             ? blue3F9D
@@ -89,7 +89,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     sizedBoxWT10,
                     CustomButton(
                       text: 'Follow-Up',
-                      text1: '16',
+                      text1: '',
                       radius: 13,
                       height: 35,
                       backgroundColor: value.currentTabHome == 'Follow-Up'
@@ -126,6 +126,78 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
+                  Consumer<MainProvider>(builder: (context, value, child) {
+                    return value.currentTabHome == 'Enquiries'
+                        ? Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 3),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(18)),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.list,
+                                  color: blue3F9D,
+                                  size: 20,
+                                ),
+                                Text(
+                                  "100",
+                                  style: TextStyle(
+                                      color: blue3F9D,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w500),
+                                )
+                              ],
+                            ),
+                          )
+                        : value.currentTabHome == 'Sales'
+                            ? Container(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(18)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.list,
+                                      color: blue3F9D,
+                                      size: 20,
+                                    ),
+                                    Text(
+                                      "6",
+                                      style: TextStyle(
+                                          color: blue3F9D,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500),
+                                    )
+                                  ],
+                                ),
+                              )
+                            : Container(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(18)),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.list,
+                                      color: blue3F9D,
+                                      size: 20,
+                                    ),
+                                    Text(
+                                      "7",
+                                      style: TextStyle(
+                                          color: blue3F9D,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500),
+                                    )
+                                  ],
+                                ),
+                              );
+                  }),
+                  sizedBoxWT3,
                   SizedBox(
                     child: Row(
                       children: [
@@ -143,6 +215,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       ],
                     ),
                   ),
+                  sizedBoxWT3,
                   SizedBox(
                     child: Row(
                       children: [
@@ -160,23 +233,24 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.circle,
-                          size: 12,
-                          color: greenCF08,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'New',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                      ],
-                    ),
-                  ),
+                  // SizedBox(
+                  //   child: Row(
+                  //     children: [
+                  //       const Icon(
+                  //         Icons.circle,
+                  //         size: 12,
+                  //         color: greenCF08,
+                  //       ),
+                  //       sizedBoxWT3,
+                  //       Text_Widget(
+                  //         text: 'New',
+                  //         fontSize: font12,
+                  //         color: grey8181,
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
+                  sizedBoxWT3,
                   SizedBox(
                       child: Row(
                     children: [
@@ -193,11 +267,13 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       ),
                     ],
                   )),
-                  sizedBoxWT10,
+                  Spacer(),
                   Stack(
                     children: [
                       Container(
-                        padding: EdgeInsets.only(top: 5, right: 5),
+                        padding: EdgeInsets.only(
+                          top: 5,
+                        ),
                         child: IconTextButton_Widget(
                             image: 'assets/icons/order.png',
                             label: 'Phone Orders',
@@ -315,18 +391,18 @@ class CustomButton extends StatelessWidget {
                           fontweight: fontweight,
                           color: textColor,
                         ),
-                        Padding(
-                          padding: const EdgeInsets.all(3),
-                          child: CircleAvatar(
-                            backgroundColor: white24,
-                            radius: radius,
-                            child: Text_Widget(
-                              text: text1,
-                              fontSize: fontSize ?? font13,
-                              color: textColor,
-                            ),
-                          ),
-                        )
+                        // Padding(
+                        //   padding: const EdgeInsets.all(3),
+                        //   child: CircleAvatar(
+                        //     backgroundColor: white24,
+                        //     radius: radius,
+                        //     child: Text_Widget(
+                        //       text: text1,
+                        //       fontSize: fontSize ?? font13,
+                        //       color: textColor,
+                        //     ),
+                        //   ),
+                        // )
                       ],
                     )
                   : Text_Widget(

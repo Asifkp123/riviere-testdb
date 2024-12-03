@@ -54,7 +54,7 @@ class NewHomeContainer_Widget extends StatelessWidget {
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residency Customer',
+                          text: 'Residence Customer',
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -65,24 +65,24 @@ class NewHomeContainer_Widget extends StatelessWidget {
                 SizedBox(
                   child: Row(
                     children: [
-                      Icon(
-                        Icons.circle,
-                        size: 14,
-                        color: greenCF08,
-                      ),
+                      // Icon(
+                      //   Icons.circle,
+                      //   size: 14,
+                      //   color: greenCF08,
+                      // ),
                       Icon(
                         Icons.remove_circle,
                         size: 14,
                         color: red30000,
                       ),
-                      CircleAvatar(
-                        backgroundColor: yellowD200,
-                        radius: 6,
-                        child: ImageIcon(
-                            AssetImage('assets/icons/markVacation_Img.png'),
-                            color: whiteFFFF,
-                            size: 4),
-                      ),
+                      // CircleAvatar(
+                      //   backgroundColor: yellowD200,
+                      //   radius: 6,
+                      //   child: ImageIcon(
+                      //       AssetImage('assets/icons/markVacation_Img.png'),
+                      //       color: whiteFFFF,
+                      //       size: 4),
+                      // ),
                     ],
                   ),
                 ),

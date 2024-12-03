@@ -24,7 +24,6 @@ class CustomTabBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(10.91),
         color: whiteFFFF,
       ),
-      width: double.infinity,
       child: Row(
         children: [
           Flexible(
@@ -41,7 +40,7 @@ class CustomTabBar extends StatelessWidget {
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
               textColor:
-                  selectedCategory == "Pending" ? Colors.white : Colors.black,
+              selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
           ),
           sizedBoxWT10,
@@ -77,3 +76,4 @@ class CustomTabBar extends StatelessWidget {
     );
   }
 }
+

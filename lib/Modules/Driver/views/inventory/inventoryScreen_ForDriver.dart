@@ -91,11 +91,11 @@ class InventoryReport_driver extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _buildCard('Opening Balance', '2,152'),
+                  child: _buildCard('Opening Balance', '150'),
                 ),
                 sizedBoxWT20,
                 Expanded(
-                  child: _buildCard('Closing Balance', '2,000'),
+                  child: _buildCard('Closing Balance', '80'),
                 ),
               ],
             ),
@@ -212,64 +212,93 @@ class InventoryReport_driver extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              DropDownButton_Widget(
-                label: 'Filled 5 Gallon Bottle',
-                textColor: black1111,
-                fontSize: font14,
-                fontWeight: FontWeight.w500,
-                items: const ['a', 'b', 'c'],
+              Consumer<MainProvider>(
+                builder: (context, filterProvider, child) {
+                  return Align(
+                    alignment: Alignment.centerLeft,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        mainAxisAlignment: MainAxisAlignment.start,
+
+                        children: ['All', 'Route', 'Warehouse', 'Sales Executive']
+                            .map((filter) {
+                          return Padding(
+                            padding: const EdgeInsets.only(right: 5),
+                            child: FilterChip(
+                              label: Text(
+                                filter,
+                                style: TextStyle(
+                                  fontSize: font12,
+                                  fontWeight: FontWeight.w500,
+                                  color: filterProvider.selectedFilter == filter ? whiteFFFF : grey5454,
+                                ),
+                              ),
+
+                              showCheckmark: false,
+                              backgroundColor: whiteFFFF,
+                              side: BorderSide.none,
+                              selectedColor: blue8ED0,
+                              selected: filterProvider.selectedFilter == filter,
+                              onSelected: (isSelected) {
+                                filterProvider.setSelectedFilter(isSelected ? filter : 'All');
+                              },
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  );
+                },
               ),
               sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: ['All', 'Route', 'Warehouse',"Sales Executive"]
-                        .map((filter) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 5),
-                        child: FilterChip(
-                          label: Text(
-                            filter,
-                            style: TextStyle(
-                              fontSize: font12,
-                              fontWeight: FontWeight.w500,
-                              color: filterProvider.selectedFilter == filter ? whiteFFFF : grey5454,
-                            ),
-                          ),
-                          showCheckmark: false,
-                          backgroundColor: whiteFFFF,
-                          side: BorderSide.none,
-                          selectedColor: blue8ED0,
-                          selected: filterProvider.selectedFilter == filter,
-                          onSelected: (isSelected) {
-                            filterProvider.setSelectedFilter(isSelected ? filter : 'All');
-                          },
-                          padding: EdgeInsets.zero,
-                        ),
+
+                Consumer<MainProvider>(
+                  builder: (context,filterProvider,child) {
+                    if (filterProvider.selectedFilter != 'Route') {
+                      return DropDownButton_Widget(
+                        label: 'Filled 5 Gallon Bottle',
+                        textColor: black1111,
+                        fontSize: font14,
+                        fontWeight: FontWeight.w500,
+                        items: const ['a', 'b', 'c'],
                       );
-                    }).toList(),
-                  ),
-                );
-              }),
+                    }
+                    // Return a placeholder widget if the condition is false
+                    return SizedBox.shrink(); // An empty widget
+                  },
+          ),
               sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
                 return Column(
                   children: [
                     if (filterProvider.selectedFilter == 'Route')
-                      Column(
+                      Row(
                         children: [
-                          DropDownButton_Widget(
-                            label: 'All',
-                            textColor: black1111,
-                            fontSize: font14,
-                            fontWeight: FontWeight.w500,
-                            items: const ['All','Route A', 'Route B', 'Route C'],
+                          Expanded(
+                            child: DropDownButton_Widget(
+                              label: 'All',
+                              textColor: black1111,
+                              fontSize: font14,
+                              fontWeight: FontWeight.w500,
+                              items: const ['All','Route A', 'Route B', 'Route C'],
+                            ),
                           ),
-                          sizedBoxHT10,
+                          sizedBoxWT10,
+                          Expanded(
+                            child: DropDownButton_Widget(
+                              label: 'Filled 5 Gallon Bottle',
+                              textColor: black1111,
+                              fontSize: font14,
+                              fontWeight: FontWeight.w500,
+                              items: const ['a', 'b', 'c'],
+                            ),
+                          )
                         ],
                       ),
+                    sizedBoxHT10,
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                       decoration: BoxDecoration(
@@ -285,8 +314,14 @@ class InventoryReport_driver extends StatelessWidget {
                             "Search",
                             style: TextStyle(fontSize: font16, fontWeight: FontWeight.w500, color: whiteFFFF),
                           ),
+
                         ],
                       ),
+                    ),
+                    sizedBoxHT20,
+                    Container(
+                      height: 0.8,
+                      color: const Color(0xFFE6E6E6),
                     ),
                     sizedBoxHT10,
                     _buildSection(filterProvider.selectedFilter),
