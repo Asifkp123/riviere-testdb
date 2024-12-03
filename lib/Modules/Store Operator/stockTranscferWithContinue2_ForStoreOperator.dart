@@ -5,13 +5,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'package:riviere/Providers/storeOperatorProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../Providers/storeOperatorProvider.dart';
+
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});
@@ -25,7 +28,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     List<String> generateRoutes() {
       return List.generate(
         55,
-        (index) => 'Route-${101 + index}',
+            (index) => 'Route-${101 + index}',
       );
     }
 
@@ -123,8 +126,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     return generateRoutes()
                         .where((String route) => route
-                            .toLowerCase()
-                            .contains(textEditingValue.text.toLowerCase()))
+                        .toLowerCase()
+                        .contains(textEditingValue.text.toLowerCase()))
                         .toList();
                   },
                   displayStringForOption: (String option) => option,
@@ -205,7 +208,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                   width: width - 30,
                                   child: Column(
                                     crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                                    CrossAxisAlignment.start,
                                     children: [
                                       Text(option,
                                           style: TextStyle(
@@ -333,12 +336,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
                 backgroundColor:
-                    StoreOperatorProvider.isRouteSelected ? redD0CA : greyF3F3,
+                StoreOperatorProvider.isRouteSelected ? redD0CA : greyF3F3,
                 data1: '200',
                 data2: 'filledGallonBottleNew.png',
                 data3: '200',
                 smallContainerColour:
-                    StoreOperatorProvider.isRouteSelected ? redDFDB : whiteFFFF,
+                StoreOperatorProvider.isRouteSelected ? redDFDB : whiteFFFF,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -347,12 +350,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
                 backgroundColor:
-                    StoreOperatorProvider.isRouteSelected ? redD0CA : greyF3F3,
+                StoreOperatorProvider.isRouteSelected ? redD0CA : greyF3F3,
                 data1: '30',
                 data2: 'emptyGallonBottleNew.png',
                 data3: '30',
                 smallContainerColour:
-                    StoreOperatorProvider.isRouteSelected ? redDFDB : whiteFFFF,
+                StoreOperatorProvider.isRouteSelected ? redDFDB : whiteFFFF,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -404,14 +407,14 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               child: ElevatedButton(
                 onPressed: StoreOperatorProvider.isRouteSelected
                     ? () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                stockTransfer3_ForStoreOperator(),
-                          ),
-                        );
-                      }
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          stockTransfer3_ForStoreOperator(),
+                    ),
+                  );
+                }
                     : null, // Disabled when no route is selected
                 style: ElevatedButton.styleFrom(
                   backgroundColor: StoreOperatorProvider.isRouteSelected
