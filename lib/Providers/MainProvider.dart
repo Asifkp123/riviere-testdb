@@ -603,4 +603,38 @@ class MainProvider with ChangeNotifier {
     _selectedDriverCategory = category;
     notifyListeners();
   }
+
+
+/// counter for customer in sales manager
+  int _counter = 0;
+
+  int get counter => _counter;
+
+  void increment() {
+    _counter++;
+    notifyListeners();
+  }
+
+  void decrement() {
+    if (_counter > 0) {
+      _counter--;
+    }
+    notifyListeners();
+  }
+
+///tabs for routehomeScreen in SalesManager
+
+  /// customer home screen tabs
+  String _selectedRouteCategory = "Normal View";
+  String get selectedRouteCategory => _selectedRouteCategory;
+
+  final int _selectedRoutePageIndex = 0;
+  int get selectedRoutePageIndex => _selectedRoutePageIndex;
+
+
+  void setRouteCategory(String category) {
+    _selectedRouteCategory = category;
+    notifyListeners();
+  }
+
 }

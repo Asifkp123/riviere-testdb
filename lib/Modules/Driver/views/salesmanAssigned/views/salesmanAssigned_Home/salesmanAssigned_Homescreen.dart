@@ -1,6 +1,7 @@
 // ignore: file_names
 
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -41,7 +42,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                   children: [
                     SearchBar_Widget(
                       label: 'Search',
-                      length: width / 1.5,
+                      length: width / 1.6,
                     ),
                     InkWell(
                       onTap: () {
@@ -52,6 +53,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                             ));
                       },
                       child: Container(
+                        height: height / 18.5,
+                        width: width / 3.35,
                         padding: const EdgeInsets.symmetric(
                             horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
@@ -75,7 +78,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                sizedBoxHT20,
+                sizedBoxHT28,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -129,8 +132,62 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     sizedBoxWT5,
                   ],
                 ),
-                sizedBoxHT20,
-                Modesection(),
+                sizedBoxHT28,
+                Row(
+                  children: [
+                    Container(
+                      width: width / 2.25,
+                      height: height / 18,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: blue3F9D,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/icons/ExpandModeIcon.png',
+                            scale: 2.5,
+                            color: whiteFFFF,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "Expand Mode",
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: whiteFFFF,
+                          )
+                        ],
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    Container(
+                      width: width / 2.25,
+                      height: height / 18,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        color: whiteFFFF,
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/icons/compactModeIcon.png',
+                            scale: 2.5,
+                            color: blue3F9D,
+                          ),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: "Compact Mode",
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: blue3F9D,
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
                 sizedBoxHT10,
                 const DeliveryInfoCardWidgets(
                     showFloorToggleButton: false,

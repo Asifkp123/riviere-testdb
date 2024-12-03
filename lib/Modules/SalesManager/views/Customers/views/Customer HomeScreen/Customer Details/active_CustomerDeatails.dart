@@ -1,11 +1,17 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Constants/my_functions.dart';
+import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../addCustomer.dart';
 import 'CustomerDetails_Activity.dart';
@@ -274,81 +280,96 @@ class ActiveCustomerDetails extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14)
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width:40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1A00C6E1),
+              GestureDetector(
+                onTap: (){
+                  showShiftCustomerDialog(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width:40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A00C6E1),
 
+                        ),
+                        child: Center(child: Image.asset('assets/icons/shiftCustomer_Icon.png',color: blueC6E1,scale:2.8,)),
                       ),
-                      child: Center(child: Image.asset('assets/icons/shiftCustomer_Icon.png',color: blueC6E1,scale:2.8,)),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(text: 'Shift Customer', fontSize: 14,fontweight: wt400,color: black0000,),
-                    const Spacer(),
-                    const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Shift Customer', fontSize: 14,fontweight: wt400,color: black0000,),
+                      const Spacer(),
+                      const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14)
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width:40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1AE70000),
+              GestureDetector(
+                onTap: (){
+                  showDeactivateCustomerDialog(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width:40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1AE70000),
 
+                        ),
+                        child: Center(child: Image.asset('assets/icons/deactivateCustomer_Icon.png',color: red70000,scale:2.8,)),
                       ),
-                      child: Center(child: Image.asset('assets/icons/deactivateCustomer_Icon.png',color: red70000,scale:2.8,)),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(text: 'Deactivate Customer', fontSize: 14,fontweight: wt400,color: black0000,),
-                    const Spacer(),
-                    const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Deactivate Customer', fontSize: 14,fontweight: wt400,color: black0000,),
+                      const Spacer(),
+                      const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-                decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14)
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      width:40,
-                      height: 40,
-                      decoration: const BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x1ADBD300),
+              GestureDetector(
+                onTap: (){
+                  showMarkVacationDialog(context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width:40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1ADBD300),
 
+                        ),
+                        child: Center(child: Image.asset('assets/icons/markVacation_Img.png',color: yellowD300,scale:2.8,)),
                       ),
-                      child: Center(child: Image.asset('assets/icons/markVacation_Img.png',color: yellowD300,scale:2.8,)),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(text: 'Mark Vacation', fontSize: 14,fontweight: wt400,color: black0000,),
-                    const Spacer(),
-                    const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
-                  ],
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Mark Vacation', fontSize: 14,fontweight: wt400,color: black0000,),
+                      const Spacer(),
+                      const Icon(Icons.arrow_forward_ios_sharp,size: 18,color: black454F,)
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT20,
@@ -356,6 +377,244 @@ class ActiveCustomerDetails extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+  void showShiftCustomerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible:
+      false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+               Text_Widget(text: 'Shift Location', fontSize: font14,fontweight: wt600,color: black1111,),
+                TextFormField_Widget(
+                  titleColor: grey5454,
+                  title: "Customer ID/Mobile Number",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Mobile Number';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField_Widget(
+                  titleColor: grey5454,
+                  title: "Building Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Building Name';
+                    }
+                    return null;
+                  },
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField_Widget(
+                        titleColor: grey5454,
+                        title: "Floor",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Floor Number';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: TextFormField_Widget(
+                        titleColor: grey5454,
+                        title: "Room Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Room Number';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+                      Navigator.pop(context);
+                    })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+  void showDeactivateCustomerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible:
+      false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text_Widget(text: 'Deactivate Customer', fontSize: font14,fontweight: wt600,color: redB0004,),
+                sizedBoxHT5,
+                Text_Widget(text: 'Are you sure you want to deactivate the customer?', fontSize: 11.8,fontweight: wt500,color: black1111,textAlign: TextAlign.center,),
+                Text_Widget(text: 'If deactivated, the customer will not receive water supply', fontSize: 11.8,fontweight: wt500,color: black1111,textAlign: TextAlign.start,),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+                      Navigator.pop(context);
+                    })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Deactivate",
+                        backgroundColor: redB0004,
+                        textColor: whiteFFFF,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+  void showMarkVacationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible:
+      false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text_Widget(text: 'Mark Vacation', fontSize: font14,fontweight: wt600,color: black1111,),
+                sizedBoxHT20,
+                Consumer<MainProvider>(
+                  builder: (context,value,child) {
+                    return InkWell(
+                      onTap: (){
+                        value.pickDate(context, true);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(14)
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(text:  value.fromDateCustomer != null
+                                ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                : 'From Date', fontSize: 14,fontweight: wt400,color: grey5454,),
+                            const Icon(Icons.calendar_month_outlined,color: blue8ED0,),
+                          ],
+                        ),
+                      ),
+                    );
+                  }
+                ),
+                sizedBoxHT10,
+                Consumer<MainProvider>(
+                    builder: (context,value,child) {
+                      return InkWell(
+                        onTap: (){
+                          value.pickDate(context, false);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14)
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text_Widget(text:  value.fromDateCustomer != null
+                                  ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                  : 'To Date', fontSize: 14,fontweight: wt400,color: grey5454,),
+                              const Icon(Icons.calendar_month_outlined,color: blue8ED0,),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+                      Navigator.pop(context);
+                    })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }
