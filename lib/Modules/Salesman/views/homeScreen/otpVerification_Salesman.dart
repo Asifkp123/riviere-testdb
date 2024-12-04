@@ -14,12 +14,11 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 
-
 class OtpVerificationSalesManScreen extends StatelessWidget {
-  OtpVerificationSalesManScreen({super.key});
+  final String category;
+  OtpVerificationSalesManScreen({super.key, required this.category});
 
-
-  TextEditingController otpController = TextEditingController(text: '134899');
+  final TextEditingController otpController = TextEditingController(text: '134899');
 
   @override
   Widget build(BuildContext context) {
@@ -34,23 +33,16 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
       ),
     );
 
-    final focusedPinTheme = defaultPinTheme.copyDecorationWith(
-      border: Border.all(color: const Color.fromRGBO(114, 178, 238, 1)),
-      borderRadius: BorderRadius.circular(8),
-    );
-
-    final submittedPinTheme = defaultPinTheme.copyWith(
-      decoration: defaultPinTheme.decoration?.copyWith(
-        color: const Color.fromRGBO(234, 239, 243, 1),
-      ),
-    );
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+
+    String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
+
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(50.0),
+        preferredSize: const Size.fromHeight(50.0),
         child: AppBar(
           backgroundColor: whiteFFFF,
         ),
@@ -74,12 +66,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
                   ),
                   sizedBoxHT25,
                   Text_Widget(
-                    text:
-                    "  We have sent 6-digit password on your mobile number",
-                    fontSize: font12,
-                  ),
-                  Text_Widget(
-                    text: " +91 98765 43210",
+                    text: otpMessage,
                     fontSize: font12,
                   ),
                   sizedBoxHT25,
@@ -87,7 +74,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
               ),
             ),
             Pinput(
-              controller: otpController, // This is where the OTP is set
+              controller: otpController,
               length: 6,
               defaultPinTheme: defaultPinTheme.copyWith(
                 height: 40,
@@ -106,19 +93,22 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
             ),
             sizedBoxHT25,
             TextButton(
-                onPressed: () {},
-                child: Text('Resend OTP',
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        fontWeight: wt500,
-                        color: blue8ED0,
-                        decoration: TextDecoration.underline,
-                        decorationColor: blue8ED0, // optional
-                        decorationThickness: 2, // optional
-                        decorationStyle: TextDecorationStyle.solid, // optional
-                      ),
-                    ))),
+              onPressed: () {},
+              child: Text(
+                'Resend OTP',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: font14,
+                    fontWeight: wt500,
+                    color: blue8ED0,
+                    decoration: TextDecoration.underline,
+                    decorationColor: blue8ED0,
+                    decorationThickness: 2,
+                    decorationStyle: TextDecorationStyle.solid,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -130,10 +120,102 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           width: width / 1.15,
           height: height / 17,
           onPressed: () {
-            callNext(SalesDetailsScreen(), context);
+            // Get the agreement text dynamically
+            String agreementText = getAgreementTextForCategory(category);
+            showCustomBottomSheet(context, agreementText);
           },
         ),
       ),
     );
   }
+
+
+
+
+  String getAgreementTextForCategory(String category) {
+    switch (category) {
+      case "Extra":
+        return "This agreement has been upgraded";
+      case "Return":
+        return "Return agreement Downgraded";
+      case "Lost":
+        return "Lost Agreement has been Verified";
+      case "Cancel":
+        return "The customer has been Deactivated";
+      default:
+        return "This agreement has been upgraded.";
+    }
+  }
+
+  // Custom Bottom Sheet
+  // Custom Bottom Sheet
+  void showCustomBottomSheet(BuildContext context, String agreementText) {
+    // Select GIF image based on the category
+    String gifImage = getGifForCategory(category);
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: false,
+      builder: (BuildContext context) {
+        Future.delayed(const Duration(seconds: 3), () {
+          back(context);
+          callNext(SalesDetailsScreen(), context);
+        });
+
+        return Container(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  ClipOval(
+                    child: Image.asset(
+                      gifImage,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 20),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(
+                        text: 'Agreement Updated!',
+                        fontSize: 13,
+                        fontweight: wt500,
+                        color: black0000,
+                      ),
+                      Text_Widget(
+                        text: agreementText,
+                        fontSize: 11,
+                        fontweight: wt400,
+                        color: grey5454,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+// Method to select GIF image based on the category
+  String getGifForCategory(String category) {
+    switch (category) {
+      case "Cancel":
+        return 'assets/images/cancelgif.png';
+      default:
+        return 'assets/images/Right gif.gif';
+    }
+  }
+
 }
+

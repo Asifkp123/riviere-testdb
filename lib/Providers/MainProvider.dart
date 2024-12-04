@@ -310,7 +310,7 @@ class MainProvider with ChangeNotifier {
 
   };
 
-  Map<String, double> _facilityPrices = {
+  final Map<String, double> _facilityPrices = {
     'hot_cool_dispenser': 00.0,
     'bottle_rak': 00.0,
     'mini_water_dispenser': 00.0,
@@ -362,6 +362,24 @@ class MainProvider with ChangeNotifier {
   }
 
 
+  ///cancel order in salesman radiobutton
+
+  String? _selectedReason;
+
+  String? get selectedReason => _selectedReason;
+
+  void setSelectedReason(String? reason) {
+    _selectedReason = reason;
+    notifyListeners();
+  }
+  String? _selectedCusUnavailableReason;
+
+  String? get selectedCusUnavailableReason => _selectedCusUnavailableReason;
+
+  set selectedCusUnavailableReason(String? value) {
+    _selectedCusUnavailableReason = value;
+    notifyListeners();
+  }
 
 
   /// tabbar for salesman/salesman assigned
@@ -398,6 +416,9 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
 
   ///----------- customer care manager(web)----------
   /// drop down
