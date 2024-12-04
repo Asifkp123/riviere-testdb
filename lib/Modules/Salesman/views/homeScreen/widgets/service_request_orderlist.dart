@@ -8,6 +8,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../roomClipper.dart';
+import '../views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 
 class ServiceRequestOrderlist extends StatelessWidget {
   const ServiceRequestOrderlist({super.key});
@@ -31,23 +32,28 @@ class IssueListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      scrollDirection: Axis.vertical,
-      physics: ScrollPhysics(),
-      shrinkWrap: true,
-      itemCount: issues.length,
-      itemBuilder: (context, index) {
-        final issue = issues[index];
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-          child: IssueCard(
-            status: issue['status'],
-            title: issue['title'],
-            subtitle: issue['subtitle'],
-            image: issue['image'],
-          ),
-        );
+    return InkWell(
+      onTap: () {
+        Navigator.push(context, MaterialPageRoute(builder: (context) =>ServiceScreenForPhoneOrders() ,));
       },
+      child: ListView.builder(
+        scrollDirection: Axis.vertical,
+        physics: ScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: issues.length,
+        itemBuilder: (context, index) {
+          final issue = issues[index];
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
+            child: IssueCard(
+              status: issue['status'],
+              title: issue['title'],
+              subtitle: issue['subtitle'],
+              image: issue['image'],
+            ),
+          );
+        },
+      ),
     );
   }
 }
@@ -308,7 +314,7 @@ class IssueCard extends StatelessWidget {
                   ],
                 ),
               ),
-
+    
             ],
           ),
           sizedBoxHT10,
