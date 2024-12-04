@@ -60,6 +60,9 @@ android {
 
     buildTypes {
         release {
+            shrinkResources false
+            minifyEnabled false
+            crunchPngs false
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.debug
@@ -86,8 +89,11 @@ android {
             resValue "string","app_name","DRIVER"
             applicationId "com.spine.driver"
         }
-
-
+        storeoperator{
+            dimension "app"
+            resValue "string","app_name","STORE OPERATOR"
+            applicationId "com.spine.storeoperator"
+        }
     }
 
 
