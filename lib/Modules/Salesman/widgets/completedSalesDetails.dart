@@ -159,31 +159,31 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              sizedBoxHT20,
-              PrimaryButtonWithIcon_Widget(
-                  text: 'Scan Barcode and Redeem',
-                  image: 'assets/icons/barcodeAndRedeem_Icon.png',
-                  iconColor: blue3F9D,
-                  textColor: blue3F9D,
-                  backgroundColor: blueF3FF,
-                  fontSize: font12,
-                  fontweight: wt400,
-                  width: width / 1.1,
-                  onPressed: () {}),
-              sizedBoxHT20,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  SecondaryButton_Widget(
-                      width: width / 2.2, text: 'Cancel', onPressed: () {}),
-                  PrimaryButton_Widget(
-                      text: 'Submit',
-                      width: width / 2.2,
-                      onPressed: () {
-                        showConfirmationDialog(context);
-                      }),
-                ],
-              ),
+              // sizedBoxHT20,
+              // PrimaryButtonWithIcon_Widget(
+              //     text: 'Scan Barcode and Redeem',
+              //     image: 'assets/icons/barcodeAndRedeem_Icon.png',
+              //     iconColor: blue3F9D,
+              //     textColor: blue3F9D,
+              //     backgroundColor: blueF3FF,
+              //     fontSize: font12,
+              //     fontweight: wt400,
+              //     width: width / 1.1,
+              //     onPressed: () {}),
+              // sizedBoxHT20,
+              // Row(
+              //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              //   children: [
+              //     SecondaryButton_Widget(
+              //         width: width / 2.2, text: 'Cancel', onPressed: () {}),
+              //     PrimaryButton_Widget(
+              //         text: 'Submit',
+              //         width: width / 2.2,
+              //         onPressed: () {
+              //           showConfirmationDialog(context);
+              //         }),
+              //   ],
+              // ),
             ],
           ),
         ),

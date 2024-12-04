@@ -9,8 +9,9 @@ import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 
 class CustomTabBar extends StatelessWidget {
   final Function(String) onCategorySelected;
- final bool? showServiceTab;
-   CustomTabBar({super.key, required this.onCategorySelected, this.showServiceTab});
+  final bool? showServiceTab;
+  CustomTabBar(
+      {super.key, required this.onCategorySelected, this.showServiceTab});
 
   @override
   Widget build(BuildContext context) {
@@ -39,35 +40,25 @@ class CustomTabBar extends StatelessWidget {
               backgroundColor: selectedCategory == "Pending"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Pending" ? Colors.white : Colors.black,
+              textColor:
+                  selectedCategory == "Pending" ? Colors.white : Colors.black,
             ),
             sizedBoxWT10,
-            if(showServiceTab==true)
-            BasicButton_Widget(
-              text: "Service Requests",
-              text1: '1',
-              onPressed: () {
-                categoryProvider.selectCategory("Service Requests");
-                onCategorySelected("Service Requests");
-              },
-              backgroundColor: selectedCategory == "Service Requests"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Service Requests" ? Colors.white : Colors.black,
-            ),
-            sizedBoxWT10,
-             BasicButton_Widget(
-              text: "Cancelled",
-              text1: '',
-              onPressed: () {
-                categoryProvider.selectCategory("Cancelled");
-                onCategorySelected("Cancelled");
-              },
-              backgroundColor: selectedCategory == "Cancelled"
-                  ? blue3F9D
-                  : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Cancelled" ? Colors.white : Colors.black,
-            ),
+            if (showServiceTab == true)
+              BasicButton_Widget(
+                text: "Service Requests",
+                text1: '1',
+                onPressed: () {
+                  categoryProvider.selectCategory("Service Requests");
+                  onCategorySelected("Service Requests");
+                },
+                backgroundColor: selectedCategory == "Service Requests"
+                    ? blue3F9D
+                    : const Color.fromRGBO(243, 243, 243, 1),
+                textColor: selectedCategory == "Service Requests"
+                    ? Colors.white
+                    : Colors.black,
+              ),
             sizedBoxWT10,
             BasicButton_Widget(
               text: "Completed",
@@ -79,7 +70,22 @@ class CustomTabBar extends StatelessWidget {
               backgroundColor: selectedCategory == "Completed"
                   ? blue3F9D
                   : const Color.fromRGBO(243, 243, 243, 1),
-              textColor: selectedCategory == "Completed" ? Colors.white : Colors.black,
+              textColor:
+                  selectedCategory == "Completed" ? Colors.white : Colors.black,
+            ),
+            sizedBoxWT10,
+            BasicButton_Widget(
+              text: "Cancelled",
+              text1: '',
+              onPressed: () {
+                categoryProvider.selectCategory("Cancelled");
+                onCategorySelected("Cancelled");
+              },
+              backgroundColor: selectedCategory == "Cancelled"
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor:
+                  selectedCategory == "Cancelled" ? Colors.white : Colors.black,
             ),
           ],
         ),
@@ -87,4 +93,3 @@ class CustomTabBar extends StatelessWidget {
     );
   }
 }
-

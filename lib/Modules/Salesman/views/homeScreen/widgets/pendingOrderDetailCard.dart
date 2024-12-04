@@ -1,9 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/updateDeliveryTimeButton.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 
@@ -11,8 +14,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
-  const PendingOrderDetailCard({super.key});
-
+  const PendingOrderDetailCard(
+      {super.key, this.ordersCount, this.customerName});
+  final List<String>? ordersCount;
+  final String? customerName;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -50,7 +55,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Residency Customer',
+                        text: 'Residence Customer',
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -59,7 +64,14 @@ class PendingOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Spacer(),
-              UpdateDeliveryTimeButton()
+              Consumer<Salesmanhomescreencontroller>(
+                builder: (context, ref, child) {
+                  return ref.isUpdateDeliveryTime == true &&
+                          customerName == 'Customer Name 1'
+                      ? EditDeliveryTimeButton()
+                      : UpdateDeliveryTimeButton();
+                },
+              )
             ],
           ),
           Row(
@@ -104,7 +116,9 @@ class PendingOrderDetailCard extends StatelessWidget {
               ),
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(
+            customereName: customerName,
+          )
         ],
       ),
     );

@@ -1,17 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
 
 class PendingOrdersList extends StatelessWidget {
-  const PendingOrdersList({super.key});
-
+  PendingOrdersList({super.key});
+  List<String> customerName = [
+    'Customer Name 1',
+    'Customer Name 2',
+    'Customer Name 3',
+    'Customer Name 4',
+  ];
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         shrinkWrap: true,
-        itemBuilder: (context, index) => const PendingOrderDetailCard(),
+        itemBuilder: (context, index) => InkWell(
+              onTap: () {
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => SalesDetailsScreen(),
+                    ));
+              },
+              child: PendingOrderDetailCard(
+                customerName: customerName[index],
+              ),
+            ),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 3);
+        itemCount: customerName.length);
   }
 }

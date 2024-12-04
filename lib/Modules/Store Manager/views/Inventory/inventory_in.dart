@@ -116,14 +116,24 @@ class InventoryIn extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text(
-                      'Non Electronics',
-                      style: TextStyle(
-                        fontSize: font14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
+                    TextFormField_Widget(
+                      title: "Non Electronics",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '';
+                        }
+                        return null;
+                      },
                     ),
+                    // Text(
+                    //   'Non Electronics',
+                    //   style: TextStyle(
+                    //     fontSize: font14,
+                    //     fontWeight: FontWeight.w400,
+                    //     color: Colors.black,
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -185,10 +195,11 @@ class InventoryIn extends StatelessWidget {
                 context: context,
                 builder: (BuildContext context) {
                   return AlertBox_ProcessCompleted(
-                      fromStoreManagerInventory: true,
-                      fromStoreManagerStockTransfer: false,
-                      stockTransfer3_ForStoreOperator: false,
-                      StockTransferScreenForDriver: false);
+                    fromStoreManagerInventory: true,
+                    fromStoreManagerStockTransfer: false,
+                    stockTransferScreenForDriver: false,
+                    stockTransfer3ForStoreOperator: false,
+                  );
                 },
               );
             },

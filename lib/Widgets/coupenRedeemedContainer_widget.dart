@@ -77,7 +77,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                           sizedBoxWT3,
                           Text_Widget(
                             text: '33',
-                            fontSize: font14,
+                            fontSize: font13,
                             color: greenC759,
                           ),
                         ],
@@ -111,7 +111,7 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
                           sizedBoxWT3,
                           Text_Widget(
                             text: '58',
-                            fontSize: font14,
+                            fontSize: font13,
                             color: greenC759,
                           ),
                         ],
@@ -123,6 +123,27 @@ class CoupenRedeemedContainerWidget extends StatelessWidget {
             ],
           ),
           sizedBoxHT5,
+          Row(
+            children: [
+              Image.asset(
+                'assets/couponicon1.png',
+                scale: 4,
+              ),
+              sizedBoxWT5,
+              Text_Widget(
+                text: 'Coupon Book Code : ',
+                fontSize: font11,
+                color: grey5454,
+                fontweight: wt400,
+              ),
+              Text_Widget(
+                text: 'C32001',
+                fontSize: font12,
+                color: grey5454,
+                fontweight: wt400,
+              ),
+            ],
+          )
         ],
       ),
     );

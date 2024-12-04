@@ -27,7 +27,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
 
   final List<Widget> _pages = [
     HomeScreen_Driver(),
-    StockTransferScreenForDriver(),
+    stockTransferScreenForDriver(),
     SalesmanAssignedHomeScreen(),
     InventoryReport_driver(),
   ];

@@ -7,9 +7,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
 
 class CustomerCardWidget extends StatelessWidget {
-  const CustomerCardWidget({super.key, this.roomType, this.roomNumber});
+  const CustomerCardWidget({super.key, this.roomType, this.roomNumber, this.customereName});
   final String? roomType;
   final String? roomNumber;
+  final String? customereName;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -141,7 +142,7 @@ class CustomerCardWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                          text: 'Muhammed Muflih Ibn Saidalavi',
+                          text:customereName?? 'Muhammed Muflih Ibn Saidalavi',
                           color: black0000,
                           fontweight: wt500,
                           fontSize: font13),

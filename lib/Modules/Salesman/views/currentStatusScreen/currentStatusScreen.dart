@@ -297,11 +297,13 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
                 height: 13,
               ),
               InkWell(
-                  onTap:(){
-                    callNext(CouponBookReport(), context);
+                  onTap: () {
+                    //  callNext(CouponBookReport(), context);
                   },
-                  child:
-                  ButtonContainer(ButtonName: 'Coupon Book Report',buttonColor: whiteFFFF,)),
+                  child: ButtonContainer(
+                    ButtonName: 'Coupon Book Report',
+                    buttonColor: whiteFFFF,
+                  )),
             ],
           ),
         ));
@@ -491,7 +493,8 @@ class SpecialOrderStatusCard extends StatelessWidget {
 }
 
 class ButtonContainer extends StatelessWidget {
-  const ButtonContainer({super.key, required this.ButtonName, this.buttonColor});
+  const ButtonContainer(
+      {super.key, required this.ButtonName, this.buttonColor});
 
   final String ButtonName;
   final Color? buttonColor;
@@ -501,7 +504,8 @@ class ButtonContainer extends StatelessWidget {
     return Container(
       height: 51,
       decoration: BoxDecoration(
-        color: buttonColor ?? blueF3FF, // Default color if no buttonColor is provided
+        color: buttonColor ??
+            blueF3FF, // Default color if no buttonColor is provided
         border: Border.all(color: blue3F9D),
         borderRadius: BorderRadius.circular(25),
       ),
@@ -516,7 +520,6 @@ class ButtonContainer extends StatelessWidget {
     );
   }
 }
-
 
 class SpecialOrderSection extends StatelessWidget {
   const SpecialOrderSection({super.key});

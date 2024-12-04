@@ -20,7 +20,8 @@ void showAddOtherProductDialog(
     'assets/hot&Cool Dispenser.png',
     "assets/images/bottle rak.png",
     "assets/miniwaterdispenser.png",
-    "assets/manual pump.png"
+    "assets/manual pump.png",
+    "assets/Tissue.png"
   ];
   List<String> petbottleimage = [
     'assets/petBottles/b330ml.png',
@@ -32,11 +33,13 @@ void showAddOtherProductDialog(
     "500 Ml",
     "1 L",
   ];
+  List<String> productAmount = ["350", "20", "30", "15", "9"];
   List<String> productename = [
     "Hot & Cool Dispenser",
     "Bottle Rak",
     "Mini Water Dispenser",
-    "Manual Pump"
+    "Manual Pump",
+    "Tissue 1*5 150 double ply"
   ];
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
@@ -115,7 +118,7 @@ void showAddOtherProductDialog(
                                 ),
                                 Spacer(),
                                 Text_Widget(
-                                  text: '30 AED',
+                                  text: '10 AED',
                                   fontSize: font12,
                                 )
                               ],
@@ -162,7 +165,7 @@ void showAddOtherProductDialog(
                                 ),
                                 Spacer(),
                                 Text_Widget(
-                                  text: '30 AED',
+                                  text: '10 AED',
                                   fontSize: font12,
                                 )
                               ],
@@ -210,7 +213,7 @@ void showAddOtherProductDialog(
                                 ),
                                 Spacer(),
                                 Text_Widget(
-                                  text: '30 AED',
+                                  text: '10 AED',
                                   fontSize: font12,
                                 )
                               ],
@@ -257,7 +260,7 @@ void showAddOtherProductDialog(
                                 ),
                                 Spacer(),
                                 Text_Widget(
-                                  text: '30 AED',
+                                  text: '10 AED',
                                   fontSize: font12,
                                 )
                               ],
@@ -336,7 +339,7 @@ void showAddOtherProductDialog(
                                       ),
                                       Spacer(),
                                       Text_Widget(
-                                        text: '0000 AED',
+                                        text: '${productAmount[index]} AED',
                                         fontSize: font12,
                                       )
                                     ],

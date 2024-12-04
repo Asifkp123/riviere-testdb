@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
@@ -51,9 +52,19 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                 ListView.separated(
                     physics: NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    itemBuilder: (context, index) => CancelledOrderDetailCard2(
-                          image: demoImage[index],
-                          customerType: customerType[index],
+                    itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CustomerDetailsScreenForSalesman(),
+                                ));
+                          },
+                          child: CancelledOrderDetailCard2(
+                            image: demoImage[index],
+                            customerType: customerType[index],
+                          ),
                         ),
                     separatorBuilder: (context, index) => sizedBoxHT10,
                     itemCount: 2),
@@ -63,9 +74,19 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                 ListView.separated(
                     physics: NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
-                    itemBuilder: (context, index) => CancelledOrderDetailCard2(
-                          customerType: customerType2[index],
-                          image: demoImage2[index],
+                    itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CustomerDetailsScreenForSalesman(),
+                                ));
+                          },
+                          child: CancelledOrderDetailCard2(
+                            customerType: customerType2[index],
+                            image: demoImage2[index],
+                          ),
                         ),
                     separatorBuilder: (context, index) => sizedBoxHT10,
                     itemCount: 2),
