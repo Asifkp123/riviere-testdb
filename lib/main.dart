@@ -17,6 +17,9 @@ import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/Routes/homeScreen/routes_homeScreen.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/SalesManager/views/drivers/views/DriverView.dart';
 import 'Modules/SalesManager/views/drivers/views/stock_transfer.dart';
@@ -71,12 +74,12 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
+        // title: 'Flutter Demo',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home:NavBar_storeOparator(),
+        home: NavBarScreen(),
       ),
     );
   }

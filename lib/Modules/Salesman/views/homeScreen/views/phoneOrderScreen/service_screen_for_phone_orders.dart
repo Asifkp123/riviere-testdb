@@ -6,6 +6,7 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../sales_details_screen.dart';
 
 class ServiceScreenForPhoneOrders extends StatelessWidget {
   const ServiceScreenForPhoneOrders({super.key});
@@ -32,27 +33,29 @@ class IssueListScreen extends StatelessWidget {
       appBar: Appbar_Widget(title: "Service",fontSize: 16,),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
-        child: Column(
-          children: [
-         ListView.builder(
-         scrollDirection: Axis.vertical,
-          physics: ScrollPhysics(),
-          shrinkWrap: true,
-          itemCount: issues.length,
-          itemBuilder: (context, index) {
-            final issue = issues[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-              child: IssueCard(
-                status: issue['status'],
-                title: issue['title'],
-                subtitle: issue['subtitle'],
-                image: issue['image'],
-              ),
-            );
-          },
-        )
-          ],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+           ListView.builder(
+           scrollDirection: Axis.vertical,
+            physics: ScrollPhysics(),
+            shrinkWrap: true,
+            itemCount: issues.length,
+            itemBuilder: (context, index) {
+              final issue = issues[index];
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
+                child: IssueCard(
+                  status: issue['status'],
+                  title: issue['title'],
+                  subtitle: issue['subtitle'],
+                  image: issue['image'],
+                ),
+              );
+            },
+          )
+            ],
+          ),
         ),
       ),
     );
@@ -65,15 +68,32 @@ class IssueCard extends StatelessWidget {
   final String subtitle;
   final String image;
 
-  const IssueCard({
+   IssueCard({
     required this.status,
     required this.title,
     required this.subtitle,
     required this.image,
   });
+  List <String> gridname=[
+    "Serviced",
+    "Pick up",
+    "Replace",
+    "Stand by"
+  ];
+  List <String> grindsecond=[
+    "Pick up",
+    "Stand by",
+    "Serviced"
+  ];
 
   @override
   Widget build(BuildContext context) {
+    // List<Widget> screens = [
+    //   SalesDetailsScreen(),
+    //   SalesDetailsScreen(),
+    //   SalesDetailsScreen(),
+    //   SalesDetailsScreen()
+    // ];
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
     return Container(
@@ -296,23 +316,25 @@ class IssueCard extends StatelessWidget {
             ),
             sizedBoxHT8,
             Text_Widget(text: "Riviere Product", fontSize: 12.73,color: Colors.black,fontweight: FontWeight.w500,),
-            sizedBoxHT8,
+            sizedBoxHT12,
             GridView.builder(
               shrinkWrap: true,
-              itemCount: 4,
+              itemCount: gridname.length,
               physics: NeverScrollableScrollPhysics(),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 crossAxisSpacing: 8.0,
-                mainAxisSpacing: 8.0,
-                childAspectRatio: 2.5,
+                mainAxisSpacing: 15,
+                childAspectRatio: 4,
             ), itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
-                  // Navigator.push(context, MaterialPageRoute(builder: (context) => ,))
+                  // Navigator.push(
+                  //   context,
+                  //   MaterialPageRoute(builder: (context) => screens[index]),
+                  // );
                 },
                 child: Container(
-                  height: 40,
                   decoration: BoxDecoration(
                     color:  whiteF4F4,
                     border: Border.all(color: blue3F9D),
@@ -321,14 +343,47 @@ class IssueCard extends StatelessWidget {
                   child: Center(
                     child: Text_Widget(
                       color: blue3F9D,
-                      text: "Serviced",
-                      fontSize: 13,
-                      fontweight: FontWeight.w500,
+                      text: gridname[index],
+                      fontSize: 14,
+                      fontweight: FontWeight.w600,
                     ),
                   ),
                 ),
               );
-            },)
+            },),
+            sizedBoxHT17,
+            Text_Widget(text: "Outside Brand Product", fontSize: 12.73,color: Colors.black,fontweight: FontWeight.w500,),
+            sizedBoxHT12,
+            GridView.builder(
+              shrinkWrap: true,
+              itemCount: grindsecond.length,
+              physics: NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 8.0,
+                mainAxisSpacing: 15,
+                childAspectRatio: 4,
+              ), itemBuilder: (context, index) {
+              return InkWell(
+                onTap: () {
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    color:  whiteF4F4,
+                    border: Border.all(color: blue3F9D,),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      color: blue3F9D,
+                      text: grindsecond[index],
+                      fontSize: 14,
+                      fontweight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              );
+            },),
           ],
         ),
       ),
