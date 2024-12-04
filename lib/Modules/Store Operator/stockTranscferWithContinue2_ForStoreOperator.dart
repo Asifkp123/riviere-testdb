@@ -8,9 +8,11 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Providers/storeOperatorProvider.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainer.dart';
+import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Providers/storeManagerProvider.dart';
