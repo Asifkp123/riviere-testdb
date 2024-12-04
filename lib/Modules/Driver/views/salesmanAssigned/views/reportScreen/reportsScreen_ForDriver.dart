@@ -73,9 +73,9 @@ class ReportScreenForDriver extends StatelessWidget {
               }),
             ),
             Consumer<MainProvider>(builder: (context, value, child) {
-              return value.currentItem == 'Dashboard'
-                  ? ReportDashboardScreenForDriver()
-                  : ReportsSalesReportScreenForDriver();
+              return value.currentItem == 'Sales Reports'
+                  ? ReportsSalesReportScreenForDriver()
+                  : ReportDashboardScreenForDriver();
             }),
           ],
         ),

@@ -1,5 +1,6 @@
-double font9 = 9;
+double font7 = 7;
 double font8 = 8;
+double font9 = 9;
 double font10 = 10;
 double font11 = 11;
 double font12 = 12;

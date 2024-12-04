@@ -29,28 +29,25 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
       "text": 'Hot & Cool Dispenser',
       "count": '5'
     },
-    {
-      "image": 'assets/manual pump.png',
-      "text": 'Manual Pump',
-      "count": '4'
-    },
-    {
-      "image": 'assets/bottleRak.png',
-      "text": 'Bottle Rak',
-      "count": '15'
-    },
-
+    {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '4'},
+    {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '15'},
   ];
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar:Appbar_Widget(title: 'Stock Transfer', onBackPressed: () {  back(context);}, height: height/12.7,),
+      appBar: Appbar_Widget(
+        title: 'Stock Transfer',
+        onBackPressed: () {
+          back(context);
+        },
+        height: height / 12.7,
+      ),
       body: Column(
-        children:[
+        children: [
           Expanded(
             child: SingleChildScrollView(
               child: Column(
@@ -69,16 +66,22 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                         {'label': 'Bottle Rak', 'count': '4'},
                         {'label': '330 ml Bottle', 'count': '100'},
                       ],
-                      icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
-
+                      icon: CupertinoIcons.arrow_up_circle_fill,
+                      color: greenA140,
+                    ),
                   ),
                   sizedBoxHT5,
                   // Transfer Preview text
                   Row(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(left: 15,bottom: 15),
-                        child: Text_Widget(text: 'Transfer Preview', fontSize: font16,fontweight: wt600,color: black1111,),
+                        padding: const EdgeInsets.only(left: 15, bottom: 15),
+                        child: Text_Widget(
+                          text: 'Transfer Preview',
+                          fontSize: font16,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
                       ),
                     ],
                   ),
@@ -91,8 +94,14 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                   Row(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.only(left: 15,top: 5,bottom: 15),
-                        child: Text_Widget(text: 'Products', fontSize: font16,fontweight: wt600,color: black1111,),
+                        padding:
+                            const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                        child: Text_Widget(
+                          text: 'Products',
+                          fontSize: font16,
+                          fontweight: wt600,
+                          color: black1111,
+                        ),
                       ),
                     ],
                   ),
@@ -102,47 +111,54 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                       itemBuilder: (BuildContext context, int index) {
                         final accessoriesItems = accessoriesData[index];
                         return Container(
-                            padding: const EdgeInsets.only(top: 10,left: 10,right: 10,),
-                            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                            padding: const EdgeInsets.only(
+                              top: 10,
+                              left: 10,
+                              right: 10,
+                            ),
+                            margin: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 5),
                             width: width / 1.1,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               color: whiteFFFF,
                             ),
-
-                            child:
-                            Row(
+                            child: Row(
                               children: [
                                 Container(
-                                  height:height/19,
-                                  width: width/8,
+                                  height: height / 19,
+                                  width: width / 8,
                                   margin: const EdgeInsets.only(right: 10),
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(10),
-                                    boxShadow: const [BoxShadow(
-                                      color:grey0D0D,
-                                      blurRadius:1,
-                                      spreadRadius: 1,
-                                    ),] ,
-                                    color:whiteFFFF,
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: grey0D0D,
+                                        blurRadius: 1,
+                                        spreadRadius: 1,
+                                      ),
+                                    ],
+                                    color: whiteFFFF,
                                   ),
-                                  child:  Image.asset( accessoriesItems['image'],fit: BoxFit.contain,),
-
+                                  child: Image.asset(
+                                    accessoriesItems['image'],
+                                    fit: BoxFit.contain,
+                                  ),
                                 ),
-
-                                Text_Widget(text: accessoriesItems['text'],
-                                  fontSize: font14,),
+                                Text_Widget(
+                                  text: accessoriesItems['text'],
+                                  fontSize: font14,
+                                ),
                                 const Spacer(),
-                                Text_Widget(text: accessoriesItems['count'],
+                                Text_Widget(
+                                  text: accessoriesItems['count'],
                                   fontSize: font16,
-                                  fontweight: wt600,)
+                                  fontweight: wt600,
+                                )
                               ],
-                            )
-
-                        );
-                      }
-                  ),
+                            ));
+                      }),
                   sizedBoxHT3,
                 ],
               ),
@@ -156,12 +172,17 @@ class stockTransfer3_ForStoreManager extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (BuildContext context) {
-                    return AlertBox_ProcessCompleted(fromStoreManagerInventory: false,fromStoreManagerStockTransfer: true, stockTransfer3_ForStoreOperator: false,);
+                    return AlertBox_ProcessCompleted(
+                      StockTransferScreenForDriver: false,
+                      fromStoreManagerInventory: false,
+                      fromStoreManagerStockTransfer: true,
+                      stockTransfer3_ForStoreOperator: false,
+                    );
                   },
                 );
               },
               width: width,
-              height: height/18.5,
+              height: height / 18.5,
             ),
           ),
         ],
