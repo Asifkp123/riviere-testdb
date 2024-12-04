@@ -37,7 +37,6 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-
     String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
 
     return Scaffold(
@@ -121,17 +120,83 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           width: width / 1.15,
           height: height / 17,
           onPressed: () {
-
             String agreementText = getAgreementTextForCategory(category);
-            showCustomBottomSheet(context, agreementText);
+            _showCustomBottomSheetAndNavigate(context, agreementText);
           },
         ),
       ),
     );
   }
 
+  void _showCustomBottomSheetAndNavigate(BuildContext context, String agreementText) {
+    String gifImage = getGifForCategory(category);
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: false,
+      builder: (BuildContext bottomSheetContext) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        gifImage,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'Agreement Updated!',
+                          fontSize: 13,
+                          fontweight: wt500,
+                          color: black0000,
+                        ),
+                        Text_Widget(
+                          text: agreementText,
+                          fontSize: 11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
 
 
+    Future.delayed(const Duration(seconds: 2), () {
+
+     back(context);
+
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => category == 'Cancel'
+              ? OrderCancelCompletedSalesDetailsScreen()
+              : SalesDetailsScreen(),
+        ),
+      );
+    });
+  }
 
   String getAgreementTextForCategory(String category) {
     switch (category) {
@@ -148,71 +213,6 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     }
   }
 
-  void showCustomBottomSheet(BuildContext context, String agreementText) {
-    String gifImage = getGifForCategory(category);
-
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
-      isDismissible: false,
-      builder: (BuildContext context) {
-        return Container(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  ClipOval(
-                    child: Image.asset(
-                      gifImage,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  const SizedBox(width: 20),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text_Widget(
-                        text: 'Agreement Updated!',
-                        fontSize: 13,
-                        fontweight: wt500,
-                        color: black0000,
-                      ),
-                      Text_Widget(
-                        text: agreementText,
-                        fontSize: 11,
-                        fontweight: wt400,
-                        color: grey5454,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ],
-          ),
-        );
-      },
-    ).whenComplete(() async {
-
-      await Future.delayed(const Duration(milliseconds: 300));
-
-      if (category == 'Cancel') {
-
-        callNext(OrderCancelCompletedSalesDetailsScreen(), context);
-      } else {
-
-        callNext(SalesDetailsScreen(), context);
-      }
-    });
-  }
-
-
-
   String getGifForCategory(String category) {
     switch (category) {
       case "Cancel":
@@ -221,6 +221,5 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
         return 'assets/images/Right gif.gif';
     }
   }
-
 }
 
