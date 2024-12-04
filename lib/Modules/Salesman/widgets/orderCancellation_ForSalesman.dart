@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/AlertBoxes/alertBox_OrderCancellation.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -71,8 +72,8 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
             Expanded(
               child: TabBarView(
                 children: [
-                  costomerCanceled_Widget(),
-                  customerUnavailable_Widget(),
+                  CustomerCanceledWidget(),
+                  CustomerUnavailableWidget(),
                 ],
               ),
             ),
@@ -98,7 +99,14 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
               ),
             ),
             sizedBoxWT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {},
+            PrimaryButton_Widget(text: 'Continue', onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  return const AlertBoxOrderCancellation();
+                },
+              );
+            },
               width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
           ],
         ),

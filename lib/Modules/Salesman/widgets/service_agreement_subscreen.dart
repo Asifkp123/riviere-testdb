@@ -60,16 +60,18 @@ class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
                 child: SecondaryButton_Widget(
                   text: 'Cancel',
                   fontSize: font14,
-                  onPressed: () {},
+                  onPressed: () {
+                    back(context);
+                  },
                 ),
               ),
               const SizedBox(width: 5),
               Expanded(
                 child: PrimaryButton_Widget(
-                  text: 'Submit',
+                  text: 'Get OTP',
                   fontSize: font14,
                   onPressed: () {
-                    callNext(OtpVerificationSalesManScreen(), context);
+                    callNext(OtpVerificationSalesManScreen(category: selectedCategory,), context);
                     // Validate the form before sending request
                     // if (_formKey.currentState?.validate() ?? false) {
                     //   callNext(StoreOperators(), context);
