@@ -28,6 +28,7 @@ class IssueListScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(title: "Service",fontSize: 16,),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
@@ -87,12 +88,12 @@ class IssueCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
-            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
@@ -109,31 +110,10 @@ class IssueCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 13,vertical: 6),
-                  decoration: BoxDecoration(
-                    color: status =="Pending"? redDE6E6:greenFCE6,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                          color: status == 'Pending'
-                              ? orange8000
-                              : status == 'Serviced'
-                              ? greenA140
-                              : greenA140),
-                      sizedBoxWT3,
-                      Image.asset(image,scale: 3.5,)
-                    ],
-                  ),
-                )
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
+            sizedBoxHT8,
+            Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
@@ -172,10 +152,8 @@ class IssueCard extends StatelessWidget {
                 ),
               ],
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
-            child: Container(
+            sizedBoxHT8,
+            Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: const Color.fromARGB(125, 244, 244, 245),
@@ -251,74 +229,108 @@ class IssueCard extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                padding: const EdgeInsets.symmetric(vertical: 5,
-                    horizontal: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
+            sizedBoxHT8,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5,
+                      horizontal: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.corporate_fare_outlined,
+                        color:black0000 ,
+                        size: 14,),
+                      const SizedBox(width: 2,),
+                      Text_Widget(text: '1025',
+                        fontSize: font14,
+                        fontweight: wt500,),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.corporate_fare_outlined,
-                      color:black0000 ,
-                      size: 14,),
-                    const SizedBox(width: 2,),
-                    Text_Widget(text: '1025',
-                      fontSize: font14,
-                      fontweight: wt500,),
-                  ],
+                sizedBoxWT8,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5,
+                      horizontal: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  child: Row(
+                    children: [
+                      const ImageIcon(AssetImage('assets/icons/stackIcon.png'),
+                        color:black0000 ,
+                        size: 14,),
+                      const SizedBox(width: 2,),
+                      Text_Widget(text: '5',
+                        fontSize: font14,
+                        fontweight: wt500,),
+                    ],
+                  ),
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 5,
-                    horizontal: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
+                sizedBoxWT8,
+                Container(
+                  padding: const EdgeInsets.symmetric(vertical: 5,
+                      horizontal: 8),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(42),
+                    color: greyF4F5,
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.bed_outlined,
+                        color:black0000 ,
+                        size: 16,),
+                      const SizedBox(width: 2,),
+                      Text_Widget(text: '200',
+                        fontSize: font14,
+                        fontweight: wt500,),
+                    ],
+                  ),
                 ),
-                child: Row(
-                  children: [
-                    const ImageIcon(AssetImage('assets/icons/stackIcon.png'),
-                      color:black0000 ,
-                      size: 14,),
-                    const SizedBox(width: 2,),
-                    Text_Widget(text: '5',
-                      fontSize: font14,
-                      fontweight: wt500,),
-                  ],
+              ],
+            ),
+            sizedBoxHT8,
+            Text_Widget(text: "Riviere Product", fontSize: 12.73,color: Colors.black,fontweight: FontWeight.w500,),
+            sizedBoxHT8,
+            GridView.builder(
+              shrinkWrap: true,
+              itemCount: 4,
+              physics: NeverScrollableScrollPhysics(),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 8.0,
+                mainAxisSpacing: 8.0,
+                childAspectRatio: 2.5,
+            ), itemBuilder: (context, index) {
+              return InkWell(
+                onTap: () {
+                  // Navigator.push(context, MaterialPageRoute(builder: (context) => ,))
+                },
+                child: Container(
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color:  whiteF4F4,
+                    border: Border.all(color: blue3F9D),
+                    borderRadius: BorderRadius.circular(50),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      color: blue3F9D,
+                      text: "Serviced",
+                      fontSize: 13,
+                      fontweight: FontWeight.w500,
+                    ),
+                  ),
                 ),
-              ),
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 6),
-                padding: const EdgeInsets.symmetric(vertical: 5,
-                    horizontal: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(42),
-                  color: greyF4F5,
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.bed_outlined,
-                      color:black0000 ,
-                      size: 16,),
-                    const SizedBox(width: 2,),
-                    Text_Widget(text: '200',
-                      fontSize: font14,
-                      fontweight: wt500,),
-                  ],
-                ),
-              ),
-
-            ],
-          ),
-          sizedBoxHT10,
-        ],
+              );
+            },)
+          ],
+        ),
       ),
     );
   }
