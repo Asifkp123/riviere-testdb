@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Dr
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/cancelOrderCompleted_SalesDetails.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -120,7 +121,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           width: width / 1.15,
           height: height / 17,
           onPressed: () {
-            // Get the agreement text dynamically
+
             String agreementText = getAgreementTextForCategory(category);
             showCustomBottomSheet(context, agreementText);
           },
@@ -147,10 +148,7 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
     }
   }
 
-  // Custom Bottom Sheet
-  // Custom Bottom Sheet
   void showCustomBottomSheet(BuildContext context, String agreementText) {
-    // Select GIF image based on the category
     String gifImage = getGifForCategory(category);
 
     showModalBottomSheet(
@@ -160,11 +158,6 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
       ),
       isDismissible: false,
       builder: (BuildContext context) {
-        Future.delayed(const Duration(seconds: 3), () {
-          back(context);
-          callNext(SalesDetailsScreen(), context);
-        });
-
         return Container(
           padding: const EdgeInsets.all(20),
           child: Column(
@@ -204,10 +197,22 @@ class OtpVerificationSalesManScreen extends StatelessWidget {
           ),
         );
       },
-    );
+    ).whenComplete(() async {
+
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      if (category == 'Cancel') {
+
+        callNext(OrderCancelCompletedSalesDetailsScreen(), context);
+      } else {
+
+        callNext(SalesDetailsScreen(), context);
+      }
+    });
   }
 
-// Method to select GIF image based on the category
+
+
   String getGifForCategory(String category) {
     switch (category) {
       case "Cancel":
