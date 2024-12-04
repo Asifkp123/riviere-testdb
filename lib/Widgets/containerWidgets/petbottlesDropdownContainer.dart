@@ -20,28 +20,25 @@ class petbottlesDropdownContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     List<String> items = [
-      '330 ml',
-      '500 ml',
-      '1.5 l',
+      "220 ml x 1 Carton",
+      "330 ml x 24 Pcs",
+      "500 ml x 24 Pcs",
+      "1.5 Ltr x 12 Pcs",
     ];
-    List<String> quantity = [
-      "0",
-      "30",
-      "50",
-    ];
+    List<String> quantity = ["0", "30", "40", "50"];
     List<String> accessories = [
-      "Cooler",
-      "Bottle Rak",
-      "Mini Water Dispenser",
       "Hot&Cool Dispenser",
-      "Manual Pump"
+      "Mini Water Dispenser",
+      "Manual Pump",
+      "Tissue 1x5 150 Doubly ",
+      "Bottle Rak",
     ];
     List<String> quantity2 = [
       "5",
       "4",
       "20",
       "20",
-      "28",
+      "50",
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -52,7 +49,7 @@ class petbottlesDropdownContainer extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(10),
             child: ListView.builder(
-                itemCount: 3,
+                itemCount: 4,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (BuildContext context, int index) {

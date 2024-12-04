@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -26,7 +27,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
 
   final List<Widget> _pages = [
     HomeScreen_Driver(),
-    StockTransferScreenForDriver(),
+    stockTransferScreenForDriver(),
     SalesmanAssignedHomeScreen(),
     InventoryReport_driver(),
   ];
@@ -41,7 +42,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: DriverAppBarWidget(
+      appBar: DriverAppbar_WidgetNew(
         title: 'Muhammed Naushad Para...',
         subtitle: '+971 2-8765432',
         height: 66,

@@ -210,101 +210,182 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
               ],
             ),
           ),
-          ListView.builder(
-              itemCount: 2,
-              shrinkWrap: true,
-              physics: NeverScrollableScrollPhysics(),
-              itemBuilder: (BuildContext context, int index) {
-                return Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.2),
-                        spreadRadius: 1,
-                        blurRadius: 4,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          sizedBoxHT10,
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: blueF3FF,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(
-                                      CupertinoIcons.arrow_down_circle_fill,
-                                      color: grey5D5D,
-                                      size: 18,
-                                    ),
-                                    sizedBoxWT3,
-                                    Text_Widget(
-                                      text: 'Transfer From : ',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
-                                    Text_Widget(
-                                      text: 'Route 102',
-                                      fontSize: font16,
-                                      fontweight: wt500,
-                                    ),
-                                  ],
-                                ),
-                                Text_Widget(
-                                  text: '08/12/2024',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                ),
-                              ],
-                            ),
+                          Row(
+                            children: [
+                              Icon(
+                                CupertinoIcons.arrow_up_circle_fill,
+                                color: greenA140,
+                                size: 18,
+                              ),
+                              sizedBoxWT3,
+                              Text_Widget(
+                                text: 'Transfer To : ',
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                              Text_Widget(
+                                text: 'Route 103',
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                            ],
                           ),
-                          SizedBox(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text_Widget(
-                                  text: 'Approved',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: greenB315,
-                                ),
-                                Text_Widget(
-                                  text: '10:00 AM',
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: grey5454,
-                                ),
-                              ],
-                            ),
+                          Text_Widget(
+                            text: '08/12/2024',
+                            fontSize: font14,
+                            fontweight: wt500,
                           ),
                         ],
                       ),
-                      StockTransferContainer_Widget(
-                        backgroundColor: blueF3FF,
-                        filledCount: 10,
-                        emptyCount: 20,
-                        items: [
-                          {'label': 'Cooler', 'count': '3'},
-                          {'label': 'Dispenser', 'count': '4'},
-                          {'label': 'Bottle Rak', 'count': '4'},
-                          {'label': '330 ml Bottle', 'count': '100'},
+                    ),
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text_Widget(
+                            text: 'Approved',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: greenB315,
+                          ),
+                          Text_Widget(
+                            text: '10:00 AM',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
                         ],
                       ),
-                    ],
-                  ),
-                );
-              }),
+                    ),
+                  ],
+                ),
+                StockTransferContainer_Widget(
+                  backgroundColor: greenFFCC,
+                  filledCount: 10,
+                  emptyCount: 20,
+                  items: [
+                    {'label': 'Cooler', 'count': '3'},
+                    {'label': 'Dispenser', 'count': '4'},
+                    {'label': 'Bottle Rak', 'count': '4'},
+                    {'label': '330 ml Bottle', 'count': '100'},
+                  ],
+                ),
+              ],
+            ),
+          ),
+          sizedBoxHT10,
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: blueF3FF,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: grey.withOpacity(0.2),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                CupertinoIcons.arrow_down_circle_fill,
+                                color: grey5D5D,
+                                size: 18,
+                              ),
+                              sizedBoxWT3,
+                              Text_Widget(
+                                text: 'Transfer From : ',
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                              Text_Widget(
+                                text: 'Route 102',
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                            ],
+                          ),
+                          Text_Widget(
+                            text: '08/12/2024',
+                            fontSize: font14,
+                            fontweight: wt500,
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text_Widget(
+                            text: 'Approved',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: greenB315,
+                          ),
+                          Text_Widget(
+                            text: '10:00 AM',
+                            fontSize: font14,
+                            fontweight: wt500,
+                            color: grey5454,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                StockTransferContainer_Widget(
+                  filledCount: 10,
+                  emptyCount: 20,
+                  items: [
+                    {'label': 'Cooler', 'count': '3'},
+                    {'label': 'Dispenser', 'count': '4'},
+                    {'label': 'Bottle Rak', 'count': '4'},
+                    {'label': '330 ml Bottle', 'count': '100'},
+                  ],
+                  backgroundColor: redE4E0,
+                ),
+              ],
+            ),
+          ),
           sizedBoxHT120,
         ],
       ),

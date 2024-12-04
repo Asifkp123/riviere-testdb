@@ -3,8 +3,10 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
+import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
@@ -35,8 +37,12 @@ class HomeScreen_Driver extends StatelessWidget {
                     ));
               },
               child: Container(
-                width: width / 2.8,
-                height: height / 18,
+                padding: EdgeInsets.only(
+                  right: 12,
+                  left: 10,
+                ),
+                width: width / 2.7,
+                height: height / 17,
                 decoration: BoxDecoration(
                     color: blue8ED0, borderRadius: BorderRadius.circular(49)),
                 child: Center(
@@ -49,13 +55,13 @@ class HomeScreen_Driver extends StatelessWidget {
                         color: whiteFFFF,
                       ),
                       SizedBox(
-                        width: 4,
+                        width: 3,
                       ),
                       Text_Widget(
                         color: whiteFFFF,
                         text: "Phone Orders",
-                        fontSize: 14,
-                        fontweight: FontWeight.w600,
+                        fontSize: 13,
+                        fontweight: FontWeight.w700,
                       )
                     ],
                   ),
@@ -126,39 +132,21 @@ class HomeScreen_Driver extends StatelessWidget {
                   SizedBox(
                     height: 16,
                   ),
-                  SizedBox(
-                    height: 26,
-                    child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) => Container(
-                              height: 26,
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              decoration: BoxDecoration(
-                                  color: Color.fromARGB(255, 255, 232, 229),
-                                  borderRadius: BorderRadius.circular(5)),
-                              child: Center(
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "5 Gallone Bottle",
-                                      fontSize: 13,
-                                      fontweight: FontWeight.w500,
-                                    ),
-                                    Text_Widget(
-                                      text: "2",
-                                      fontSize: 13,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                        separatorBuilder: (context, index) => SizedBox(
-                              width: 8,
-                            ),
-                        itemCount: 2),
-                  )
+                  Container(
+                    height: height / 32,
+                    width: width / 2.8,
+                    padding: EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(
+                        color: Color.fromARGB(255, 255, 232, 229),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Center(
+                      child: Text_Widget(
+                        text: "5 Gallone Bottle - 2",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -313,8 +301,11 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 13,
             ),
+            // SpecialOrderDialog
             InkWell(
-                onTap: () => SpecialOrderDialog(context),
+                onTap: () {
+                  callNext(specialOrderRequest(), context);
+                },
                 child: ButtonContainer(ButtonName: 'Special Order Request')),
 
             // InkWell(

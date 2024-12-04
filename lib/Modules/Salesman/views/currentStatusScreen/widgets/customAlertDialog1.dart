@@ -30,7 +30,9 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SpecialOrderStatusCard(
-              text: "5 Gallon Bottle", iconName:  'assets/bottleFilled_Img.png', count: 0),
+              text: "5 Gallon Bottle",
+              iconName: 'assets/bottleFilled_Img.png',
+              count: 0),
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10.0),
@@ -38,17 +40,23 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
           ),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "350 Ml",
+              text: "220 ml x 1 Carton",
+              iconName: 'assets/petBottles/220ml.png',
+              count: 0),
+          SpecialOrderStatusCard(
+              text: "330 ml x 24 Pcs",
               iconName: 'assets/petBottles/b330ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "500 Ml",
+              text: "500 ml x 24 Pcs",
               iconName: 'assets/petBottles/b500ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "1L", iconName: 'assets/petBottles/b1.5l.png', count: 0),
+              text: "1.5 Ltr x 12 Pcs",
+              iconName: 'assets/petBottles/b1.5l.png',
+              count: 0),
           SizedBox(height: 10),
           Padding(
             padding: const EdgeInsets.only(left: 10.0),
@@ -56,24 +64,26 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
           ),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Bottle Rak",
-              iconName: 'assets/bottleRak.png',
+              text: "Hot&Cool Dispenser",
+              iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
-          SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Mini Water Dispenser",
-              iconName: "assets/dispenser_Img.png",
-              count: 0),
-          SizedBox(height: 10),
-          SpecialOrderStatusCard(
-              text: "Hot&Cool Dispenser",
-              iconName: "assets/hot&Cool Dispenser.png",
+              iconName: 'assets/dispenser_Img.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Manual Pump",
               iconName: "assets/manual pump.png",
               count: 0),
+          SizedBox(height: 10),
+          SpecialOrderStatusCard(
+              text: "Tissue 1x5 150 Doubly ply",
+              iconName: "assets/Tissue.png",
+              count: 0),
+          SizedBox(height: 10),
+          SpecialOrderStatusCard(
+              text: "Bottle Rak", iconName: "assets/bottleRak.png", count: 0),
           SizedBox(height: 10),
           SizedBox(height: 20),
           Row(
@@ -104,6 +114,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               )
             ],
           ),
+          sizedBoxHT45,
         ],
       ),
     );

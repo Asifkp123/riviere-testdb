@@ -1,9 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
+import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -13,7 +16,16 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    List<String> generateRoutes() {
+      return List.generate(
+        55,
+        (index) => 'Route-${101 + index}',
+      );
+    }
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       // appBar: DriverAppBarWidget(
@@ -38,10 +50,115 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
               const SizedBox(
                 height: 5,
               ),
-              const SearchBar_Widget(
-                label: "Search Route",
-                textColor: grey9B9B,
-                iconColor: grey5454,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Container(
+                  color: whiteFFFF,
+                  child: Autocomplete<String>(
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      return generateRoutes()
+                          .where((String route) => route
+                              .toLowerCase()
+                              .contains(textEditingValue.text.toLowerCase()))
+                          .toList();
+                    },
+                    displayStringForOption: (String option) => option,
+                    fieldViewBuilder: (BuildContext context,
+                        TextEditingController fieldTextEditingController,
+                        FocusNode fieldFocusNode,
+                        VoidCallback onFieldSubmitted) {
+                      return TextField(
+                        textAlign: TextAlign.left,
+                        focusNode: fieldFocusNode,
+                        controller: fieldTextEditingController,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
+                          border: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          enabledBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          hintText: "Select Routes",
+                          hintStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: 14,
+                            fontFamily: 'Poppins',
+                            fontWeight: wt500,
+                            height: 0,
+                          ),
+                          suffixIcon: GestureDetector(
+                            onTap: () {
+                              fieldFocusNode.requestFocus();
+                            },
+                            child: const Icon(Icons.keyboard_arrow_down,
+                                color: grey5454),
+                          ),
+                        ),
+                        style: TextStyle(fontWeight: wt400, fontSize: 14),
+                      );
+                    },
+                    onSelected: (String selection) {
+                      print("Selected route: $selection");
+                    },
+                    optionsViewBuilder: (BuildContext context,
+                        AutocompleteOnSelected<String> onSelected,
+                        Iterable<String> options) {
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: Material(
+                          child: Container(
+                            width: width - 30,
+                            height: 200,
+                            color: Colors.white,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(10.0),
+                              itemCount: options.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final String option = options.elementAt(index);
+
+                                return GestureDetector(
+                                  onTap: () {
+                                    onSelected(option);
+                                  },
+                                  child: Container(
+                                    color: Colors.white,
+                                    height: 50,
+                                    width: width - 30,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(option,
+                                            style: TextStyle(
+                                                fontWeight: wt500,
+                                                color: grey5454)),
+                                        const SizedBox(height: 10),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
               sizedBoxHT20,
               Container(

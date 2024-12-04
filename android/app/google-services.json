@@ -23,6 +23,82 @@
           "other_platform_oauth_client": []
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:20e7c83a0d169305ffceac",
+        "android_client_info": {
+          "package_name": "com.spine.driver"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:f6ebedcf21e1b2eaffceac",
+        "android_client_info": {
+          "package_name": "com.spine.salesexecutive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:4d27e94a263560e6ffceac",
+        "android_client_info": {
+          "package_name": "com.spine.salesman"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:4a7f680979367fabffceac",
+        "android_client_info": {
+          "package_name": "com.spine.storeoperator"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
     }
   ],
   "configuration_version": "1"
