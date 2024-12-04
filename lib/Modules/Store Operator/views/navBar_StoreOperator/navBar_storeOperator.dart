@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -37,7 +38,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: DriverAppBarWidget(
+      appBar: DriverAppbar_WidgetNew(
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
@@ -45,7 +46,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: width / 1,
-        height: height / 8,
+        height: height / 8.4,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [

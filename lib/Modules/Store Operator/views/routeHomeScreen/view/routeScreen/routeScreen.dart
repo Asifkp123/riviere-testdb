@@ -135,7 +135,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                       ),
                       child: Text_Widget(
                         fontSize: font14,
-                        text: '${item["label"]}  ${item["count"]}',
+                        text: '${item["label"]} ${item["count"]}',
                         fontweight: wt500,
                       ),
                     );
@@ -153,7 +153,9 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context) {
                           // return AlertBox_ProcessCompleted();
-                          return AlertBox_ClosingCompleted(fromRouteScreen: false,);
+                          return AlertBox_ClosingCompleted(
+                            fromRouteScreen: false,
+                          );
                         },
                       );
                     }),
