@@ -27,7 +27,9 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Order Cancellation',
-        onBackPressed: () {},
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
         height: height / 12.7,
       ),
       body: DefaultTabController(
@@ -83,7 +85,9 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             TextButton(
-              onPressed: () { },
+              onPressed: () {
+                Navigator.pop(context);
+              },
               child: Text(
                 "Go Back",
                 style: TextStyle(
@@ -94,7 +98,8 @@ class _orderCancellation_ForSalesmanState extends State<orderCancellation_ForSal
               ),
             ),
             sizedBoxWT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {  },width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
+            PrimaryButton_Widget(text: 'Continue', onPressed: () {},
+              width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
           ],
         ),
       ),

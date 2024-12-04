@@ -298,42 +298,70 @@ class MainProvider with ChangeNotifier {
         (depositQuantity * depositPrice) + (facilityQuantity * facilityPrice);
   }
 
-  // void incrementSale() {
-  //   saleCount++;
-  //   notifyListeners();
-  // }
-  //
-  // void decrementSale() {
-  //   if (saleCount > 0) {
-  //     saleCount--;
-  //     notifyListeners();
-  //   }
-  // }
+  Map<String, int> _productCounts = {};
 
-  String _selectedValue = 'Facility';
+  final Map<String, double> _salePrices = {
+    'hot_cool_dispenser': 350.0,
+    'bottle_rak': 20.0,
+    'mini_water_dispenser': 30.0,
+    'manual_pump': 15.0,
+    'tissue': 09.0,
 
+  };
 
-  String get selectedServiceValue => _selectedValue;
-  int get saleserviceCount => _saleCount;
+  Map<String, double> _facilityPrices = {
+    'hot_cool_dispenser': 00.0,
+    'bottle_rak': 00.0,
+    'mini_water_dispenser': 00.0,
+    'manual_pump': 00.0,
+    'tissue': 00.0,
+  };
 
-  void setSelectedServiceValue(String? value) {
-    if (value != null) {
-      _selectedValue = value;
-      notifyListeners();
+  int getCount(String productId) => _productCounts[productId] ?? 0;
+
+  double getSalePrice(String productId) => _salePrices[productId] ?? 0.0;
+
+  double getFacilityPrice(String productId) => _facilityPrices[productId] ?? 0.0;
+
+  void incrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId)) {
+      _productCounts[productId] = _productCounts[productId]! + 1;
+    } else {
+      _productCounts[productId] = 1;
     }
-  }
-  int _saleCount = 1;
-  void incrementSale() {
-    _saleCount++;
     notifyListeners();
   }
 
-  void decrementSale() {
-    if (_saleCount > 0) {
-      _saleCount--;
+  void decrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId) && _productCounts[productId]! > 0) {
+      _productCounts[productId] = _productCounts[productId]! - 1;
       notifyListeners();
     }
   }
+
+  final Map<String, String> _selectedServiceValues = {};
+
+  String getSelectedValue(String productId) => _selectedServiceValues[productId] ?? '';
+
+  void setSelectedServiceValue(String productId, String value) {
+    _selectedServiceValues[productId] = value;
+    notifyListeners();
+  }
+
+  double getTotalSalePrice(String productId) {
+    int count = getCount(productId);
+    double salePrice = getSalePrice(productId);
+    return count * salePrice;
+  }
+
+  double getTotalFacilityPrice(String productId) {
+    int count = getCount(productId);
+    double facilityPrice = getFacilityPrice(productId);
+    return count * facilityPrice;
+  }
+
+
+
 
   /// tabbar for salesman/salesman assigned
   String _selectedSalesmanCategory = "Pending";

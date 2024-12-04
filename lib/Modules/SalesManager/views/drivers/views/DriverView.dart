@@ -84,14 +84,10 @@ class Driverview extends StatelessWidget {
                                 Text_Widget(text: "055 7483347", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
                                 sizedBoxWT3,
                                 Text_Widget(text: "EID 784 9876 1234567 1", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
-          
-          
                               ],
                             ),
-          
                           ],
                         ),
-          
                         sizedBoxHT10,
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [

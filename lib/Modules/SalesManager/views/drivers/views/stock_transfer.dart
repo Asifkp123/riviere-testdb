@@ -22,8 +22,6 @@ class StockTransfer extends StatelessWidget {
               const SearchBar_Widget(label: "Search",textColor: grey9B9B,),
               sizedBoxHT15,
               StockView()
-        
-        
             ],
           ),
         ),
