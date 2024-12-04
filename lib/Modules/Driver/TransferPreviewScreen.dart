@@ -147,8 +147,10 @@ void showCustomDialog(BuildContext context) {
     context: context,
     builder: (BuildContext context) {
       return AlertBox_ProcessCompleted(
+        StockTransferScreenForDriver: true,
         fromStoreManagerInventory: false,
-        fromStoreManagerStockTransfer: false, stockTransfer3_ForStoreOperator: false,
+        fromStoreManagerStockTransfer: false,
+        stockTransfer3_ForStoreOperator: false,
       );
     },
   );

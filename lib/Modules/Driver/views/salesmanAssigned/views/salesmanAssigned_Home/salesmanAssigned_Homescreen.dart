@@ -135,57 +135,25 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 sizedBoxHT28,
                 Row(
                   children: [
-                    Container(
-                      width: width / 2.25,
-                      height: height / 18,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: blue3F9D,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/icons/ExpandModeIcon.png',
-                            scale: 2.5,
-                            color: whiteFFFF,
+                    Expanded(
+                      child: TextFormField(
+                        decoration: InputDecoration(
+                          border: OutlineInputBorder(
+                            borderSide: BorderSide.none,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Expand Mode",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: whiteFFFF,
-                          )
-                        ],
+                          hintText: "Search Customer",
+                          contentPadding: EdgeInsets.only(top: 5),
+                          hintStyle: TextStyle(
+                              color: grey5454, fontWeight: FontWeight.w400),
+                          fillColor: whiteFFFF,
+                          filled: true,
+                          prefixIcon: const Icon(Icons.search),
+                        ),
                       ),
                     ),
                     sizedBoxWT10,
-                    Container(
-                      width: width / 2.25,
-                      height: height / 18,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(12),
-                        color: whiteFFFF,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            'assets/icons/compactModeIcon.png',
-                            scale: 2.5,
-                            color: blue3F9D,
-                          ),
-                          sizedBoxWT10,
-                          Text_Widget(
-                            text: "Compact Mode",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: blue3F9D,
-                          )
-                        ],
-                      ),
-                    ),
+                    Modesection(),
                   ],
                 ),
                 sizedBoxHT10,
@@ -217,11 +185,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: false,
-              ),
+            return SalesmanAssignedOrderDetails(
+              isCancelled: false,
             );
           },
         );

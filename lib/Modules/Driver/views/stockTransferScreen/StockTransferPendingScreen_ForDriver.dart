@@ -190,9 +190,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -221,12 +221,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                               ),
                               sizedBoxWT3,
                               Text_Widget(
-                                text: 'Transfer From : ',
+                                text: 'Transfer To : ',
                                 fontSize: font16,
                                 fontweight: wt500,
                               ),
                               Text_Widget(
-                                text: 'Route 102',
+                                text: 'Route 103',
                                 fontSize: font16,
                                 fontweight: wt500,
                               ),
@@ -262,18 +262,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                 ),
                 StockTransferContainer_Widget(
-                  backgroundColor: blueF3FF,
-                  filledCount: 10,
-                  emptyCount: 20,
-                  items: [
-                    {'label': 'Cooler', 'count': '3'},
-                    {'label': 'Dispenser', 'count': '4'},
-                    {'label': 'Bottle Rak', 'count': '4'},
-                    {'label': '330 ml Bottle', 'count': '100'},
-                  ],
-                ),
-                StockTransferContainer_Widget(
-                  backgroundColor: blueF3FF,
+                  backgroundColor: greenFFCC,
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
@@ -291,7 +280,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -361,7 +350,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                 ),
                 StockTransferContainer_Widget(
-                  backgroundColor: blueF3FF,
+                  backgroundColor: redE4E0,
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
@@ -386,7 +375,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: whiteFFFF,
+              color: blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -459,7 +448,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 StockTransferContainerSeparate_Widget(
                   statusText: 'Filled',
                   count: '15',
-                  backgroundColor: blueF3FF,
+                  backgroundColor: greenFFCC,
                 ),
                 sizedBoxHT16,
                 Row(
@@ -501,7 +490,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                 StockTransferContainerSeparate_Widget(
                   statusText: 'Empty',
                   count: '10',
-                  backgroundColor: blueF3FF,
+                  backgroundColor: redE4E0,
                 )
               ],
             ),

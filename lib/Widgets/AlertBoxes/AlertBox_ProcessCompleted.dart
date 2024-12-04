@@ -13,7 +13,14 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   bool fromStoreManagerInventory;
   bool fromStoreManagerStockTransfer;
   bool stockTransfer3_ForStoreOperator;
-   AlertBox_ProcessCompleted({super.key,required this.fromStoreManagerInventory,required this.fromStoreManagerStockTransfer,required this.stockTransfer3_ForStoreOperator});
+  bool StockTransferScreenForDriver;
+  AlertBox_ProcessCompleted({
+    super.key,
+    required this.fromStoreManagerInventory,
+    required this.fromStoreManagerStockTransfer,
+    required this.stockTransfer3_ForStoreOperator,
+    required this.StockTransferScreenForDriver,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -78,9 +85,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        if(fromStoreManagerInventory == true || fromStoreManagerStockTransfer == true){
-                 callNext(NavBarStoreManager(),context);
-                      }else {
+                        if (fromStoreManagerInventory == true ||
+                            fromStoreManagerStockTransfer == true) {
+                          callNext(NavBarStoreManager(), context);
+                        } else {
                           back(context);
                         }
                       });
