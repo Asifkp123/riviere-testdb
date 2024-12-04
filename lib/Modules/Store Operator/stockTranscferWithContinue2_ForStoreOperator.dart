@@ -16,7 +16,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Providers/storeManagerProvider.dart';
 import '../../Providers/storeOperatorProvider.dart';
 
-
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});
 
@@ -29,7 +28,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
     List<String> generateRoutes() {
       return List.generate(
         55,
-            (index) => 'Route-${101 + index}',
+        (index) => 'Route-${101 + index}',
       );
     }
 
@@ -47,7 +46,6 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
         child: Column(
           children: [
             sizedBoxHT15,
-
             sizedBoxHT18,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
@@ -57,8 +55,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     return generateRoutes()
                         .where((String route) => route
-                        .toLowerCase()
-                        .contains(textEditingValue.text.toLowerCase()))
+                            .toLowerCase()
+                            .contains(textEditingValue.text.toLowerCase()))
                         .toList();
                   },
                   displayStringForOption: (String option) => option,
@@ -136,7 +134,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                                   width: width - 30,
                                   child: Column(
                                     crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Text(option,
                                           style: TextStyle(
@@ -165,8 +163,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     text: 'Loading',
                     fontSize: font22,
                     fontweight: wt500,
-                    color:
-                       black1111,
+                    color: black1111,
                   ),
                 ),
               ],
@@ -174,15 +171,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor:
-                     greenFFBA
-                    ,
+                backgroundColor: greenFFBA,
                 data1: '200',
                 data2: 'filledGallonBottleNew.png',
                 data3: '200',
-                smallContainerColour:
-                     greenFFD9
-                    ,
+                smallContainerColour: greenFFD9,
                 imageicon_1: 'package-sent.png',
               ),
             ),
@@ -190,14 +183,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor:
-                     greenFFBA
-                    ,
+                backgroundColor: greenFFBA,
                 data1: '200',
                 data2: 'emptyGallonBottleNew.png',
                 data3: '30',
-                smallContainerColour: greenFFD9
-                   ,
+                smallContainerColour: greenFFD9,
                 imageicon_1: 'package-sent.png',
               ),
             ),
@@ -211,9 +201,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     text: "Pet Bottles",
                     fontSize: font16,
                     fontweight: wt400,
-                    color:
-                         black1111
-                        ,
+                    color: black1111,
                   ),
                   InkWell(
                     onTap: storeManagerProvider.toggleDropdown,
@@ -234,7 +222,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 ],
               ),
             ),
-            if ( storeManagerProvider.isDropdownVisible)
+            if (storeManagerProvider.isDropdownVisible)
               petbottlesDropdownContainer(
                 imageBox: 'package-sent.png',
                 backgroundColor: greenFFBA,
@@ -249,9 +237,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     text: 'Unloading',
                     fontSize: font22,
                     fontweight: wt500,
-                    color:
-                         black1111
-                        ,
+                    color: black1111,
                   ),
                 ),
               ],
@@ -259,13 +245,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor:
-                redD0CA ,
+                backgroundColor: redD0CA,
                 data1: '200',
                 data2: 'filledGallonBottleNew.png',
                 data3: '200',
-                smallContainerColour:
-                redDFDB ,
+                smallContainerColour: redDFDB,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -273,13 +257,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(left: 15, right: 15),
               child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor:
-                 redD0CA,
+                backgroundColor: redD0CA,
                 data1: '30',
                 data2: 'emptyGallonBottleNew.png',
                 data3: '30',
-                smallContainerColour:
-               redDFDB,
+                smallContainerColour: redDFDB,
                 imageicon_1: 'package-received.png',
               ),
             ),
@@ -293,14 +275,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     text: "Pet Bottles",
                     fontSize: font16,
                     fontweight: wt400,
-                    color:
-                         black1111
-                        ,
+                    color: black1111,
                   ),
                   InkWell(
-                    onTap:
-                        storeManagerProvider.toggleDropdown2
-                       ,
+                    onTap: storeManagerProvider.toggleDropdown2,
                     child: CircleAvatar(
                       backgroundColor: whiteFFFF,
                       radius: 15,
@@ -329,21 +307,17 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               height: height / 15,
               width: width / 1.1,
               child: ElevatedButton(
-                onPressed:
-                     () {
+                onPressed: () {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) =>
-                          stockTransfer3_ForStoreOperator(),
+                      builder: (context) => stockTransfer3_ForStoreOperator(),
                     ),
                   );
-                }
-                   , // Disabled when no route is selected
+                }, // Disabled when no route is selected
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                       blue3F9D // Bright color when enabled
-                      , // Disabled color
+                  backgroundColor: blue3F9D // Bright color when enabled
+                  , // Disabled color
                   minimumSize: const Size(double.infinity, 50),
                 ),
                 child: Text_Widget(
