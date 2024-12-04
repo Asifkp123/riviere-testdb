@@ -114,6 +114,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               )
             ],
           ),
+          sizedBoxHT45,
         ],
       ),
     );
