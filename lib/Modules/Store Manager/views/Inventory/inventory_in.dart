@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -13,12 +12,11 @@ import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class InventoryIn extends StatelessWidget {
   const InventoryIn({super.key});
 
-
-  Widget _buildInventoryDropdown(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryDropdown(
+      BuildContext context, StoreManagerProvider provider) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -43,7 +41,11 @@ class InventoryIn extends StatelessWidget {
               value: value,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value,style: TextStyle(color: black1111,fontSize: font14,fontWeight: wt400),),
+                child: Text(
+                  value,
+                  style: TextStyle(
+                      color: black1111, fontSize: font14, fontWeight: wt400),
+                ),
               ),
             );
           }).toList(),
@@ -53,7 +55,8 @@ class InventoryIn extends StatelessWidget {
     );
   }
 
-  Widget _buildInventoryItems(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryItems(
+      BuildContext context, StoreManagerProvider provider) {
     if (provider.selectedUnit == null) {
       return const SizedBox.shrink();
     }
@@ -77,7 +80,6 @@ class InventoryIn extends StatelessWidget {
             );
           }),
         ],
-
         if (provider.selectedUnit == "Production Unit DXB" ||
             provider.selectedUnit == "Production Unit AUH" ||
             provider.selectedUnit == "Purchase") ...[
@@ -127,7 +129,6 @@ class InventoryIn extends StatelessWidget {
               ),
             ),
           ],
-
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
@@ -135,8 +136,7 @@ class InventoryIn extends StatelessWidget {
               Text_Widget(
                   text: 'Products',
                   fontSize: font14,
-                  fontweight: FontWeight.w400
-              ),
+                  fontweight: FontWeight.w400),
             ],
           ),
           sizedBoxHT10,
@@ -162,7 +162,6 @@ class InventoryIn extends StatelessWidget {
             },
           ),
         ],
-
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
@@ -185,7 +184,11 @@ class InventoryIn extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,fromStoreManagerStockTransfer: false, stockTransfer3_ForStoreOperator: false,);
+                  return AlertBox_ProcessCompleted(
+                      fromStoreManagerInventory: true,
+                      fromStoreManagerStockTransfer: false,
+                      stockTransfer3_ForStoreOperator: false,
+                      StockTransferScreenForDriver: false);
                 },
               );
             },

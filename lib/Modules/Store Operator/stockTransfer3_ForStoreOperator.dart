@@ -94,7 +94,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 15,right: 15),
+                  padding: const EdgeInsets.only(left: 15, right: 15),
                   child: AccessoriesWidget(),
                 ),
                 sizedBoxHT65,
@@ -102,34 +102,39 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: height/1.38,
+            top: height / 1.38,
             // top: 650,
             child: Container(
-              height: height/12,
-              width: width/1,
+              height: height / 12,
+              width: width / 1,
               decoration: BoxDecoration(
                 color: greyF4F4,
               ),
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 18),
-                child: PrimaryButton_Widget(text: "Submit", onPressed: (){
-                  showDialog(
-                    context: context,
-                    builder: (BuildContext context) {
-                      // return AlertBox_ProcessCompleted();
-                      return AlertBox_ProcessCompleted(fromStoreManagerInventory: false, fromStoreManagerStockTransfer: false, stockTransfer3_ForStoreOperator: true,);
-                    },
-                  );
-                }),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+                child: PrimaryButton_Widget(
+                    text: "Submit",
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          // return AlertBox_ProcessCompleted();
+                          return AlertBox_ProcessCompleted(
+                            StockTransferScreenForDriver: false,
+                            fromStoreManagerInventory: false,
+                            fromStoreManagerStockTransfer: false,
+                            stockTransfer3_ForStoreOperator: true,
+                          );
+                        },
+                      );
+                    }),
                 // child: AlertBox_ProcessCompleted(),
               ),
             ),
           ),
-
         ],
       ),
     );
   }
 }
-
-
