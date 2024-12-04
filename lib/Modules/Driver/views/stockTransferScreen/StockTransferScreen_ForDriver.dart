@@ -12,8 +12,8 @@ import '../../Transfer.dart';
 import 'StockTransferApprovedScreen_ForDriver.dart';
 import 'StockTransferPendingScreen_ForDriver.dart';
 
-class StockTransferScreenForDriver extends StatelessWidget {
-  const StockTransferScreenForDriver({super.key});
+class stockTransferScreenForDriver extends StatelessWidget {
+  const stockTransferScreenForDriver({super.key});
 
   @override
   Widget build(BuildContext context) {
