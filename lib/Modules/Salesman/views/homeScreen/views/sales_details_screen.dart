@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
 import 'package:riviere/Widgets/textWidget/TextLine_widget.dart';
@@ -925,6 +926,67 @@ class SalesDetailsScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              salesDetailsProvider.showServiveAgreementUpdate == true
+                  ? Column(
+                      children: [
+                        sizedBoxHT15,
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 11, vertical: 23),
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(24)),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: "Service Agreement",
+                                    fontSize: 15,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                  ),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 11, vertical: 6),
+                                    decoration: BoxDecoration(
+                                        border: Border.all(
+                                            color: blue3F9D, width: 0.5),
+                                        borderRadius:
+                                            BorderRadius.circular(11)),
+                                    child: Row(
+                                      children: [
+                                        Image.asset(
+                                          "assets/images/pdf_Img.png",
+                                          scale: 2.3,
+                                        ),
+                                        sizedBoxWT3,
+                                        Text_Widget(
+                                          text: "Download PDF",
+                                          fontSize: 15,
+                                          color: blue3F9D,
+                                          fontweight: wt500,
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              ),
+                              Text_Widget(
+                                text: "Existing Agreement Upgraded",
+                                fontSize: 13,
+                                color: black0000,
+                                fontweight: wt400,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  : SizedBox(),
               CoupenRedeemedContainerWidget(),
               sizedBoxHT16,
               Container(
@@ -1289,14 +1351,25 @@ class SalesDetailsScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   SecondaryButton_Widget(
-                      width: width / 2.2, text: 'Cancel Order', onPressed: () {
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => orderCancellation_ForSalesman(),));
-                  }),
+                      width: width / 2.2,
+                      text: 'Cancel Order',
+                      onPressed: () {
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  orderCancellation_ForSalesman(),
+                            ));
+                      }),
                   PrimaryButton_Widget(
                       text: 'Submit',
                       width: width / 2.2,
                       onPressed: () {
-                        showConfirmationDialog(context);
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => InvoiceScreen(),
+                            ));
                       }),
                 ],
               ),

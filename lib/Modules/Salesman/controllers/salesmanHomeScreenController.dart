@@ -5,7 +5,13 @@ class Salesmanhomescreencontroller with ChangeNotifier {
   bool? is220mlselected;
   bool? is300mlselected;
   bool? is500mlselected;
+  bool? showServiveAgreementUpdate;
 
+
+  void showServiceAgreementUpdate() {
+    showServiveAgreementUpdate = true;
+    notifyListeners();
+  }
   void select200ml() {
     is220mlselected = true;
     notifyListeners();
