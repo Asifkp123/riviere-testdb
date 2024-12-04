@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -92,13 +94,132 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
                 const SizedBox(
                   width: 12,
                 ),
+                Consumer<Salesmanhomescreencontroller>(
+                  builder: (context, provider, child) {
+                    return Expanded(
+                      child: PrimaryButton_Widget(
+                          height: 37,
+                          text: "Update",
+                          onPressed: () {
+                            provider.showEditButton();
+                            Navigator.pop(context);
+                          }),
+                    );
+                  },
+                )
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class EditDeliveryTimeButton extends StatelessWidget {
+  const EditDeliveryTimeButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () {
+        showEditDeliveryTimeDialog(context);
+      },
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 8),
+        height: 30,
+        decoration: BoxDecoration(
+            color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+        child: Row(
+          children: [
+            Image.asset(
+              "assets/icons/updateTimeIcon (2).png",
+              scale: 4,
+            ),
+            sizedBoxWT5,
+            Row(
+              children: [
+                Text("12:30  "),
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10),
+                  height: 21,
+                  decoration: BoxDecoration(
+                      color: blue3F9D, borderRadius: BorderRadius.circular(11)),
+                  child: const Center(
+                    child: Text_Widget(
+                      text: "Edit",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: whiteFFFF,
+                    ),
+                  ),
+                )
+              ],
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  void showEditDeliveryTimeDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: greyF4F5,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Center(
+                  child: Text_Widget(
+                text: "Reschedule Delivery",
+                fontSize: 13,
+                fontweight: FontWeight.w600,
+              )),
+              sizedBoxHT10,
+              const Padding(
+                padding: EdgeInsets.only(left: 8.0),
+                child: Text_Widget(
+                  text: "Delivery Time",
+                  fontSize: 12,
+                  color: grey5454,
+                  fontweight: FontWeight.w400,
+                ),
+              )
+            ],
+          ),
+          content: DeliveryTimeSelector(),
+          actionsAlignment: MainAxisAlignment.center,
+          actions: <Widget>[
+            Row(
+              children: [
                 Expanded(
-                  child: PrimaryButton_Widget(
-                      height: 37,
-                      text: "Update",
-                      onPressed: () {
-                        Navigator.pop(context);
-                      }),
+                    child: SecondaryButton_Widget(
+                        height: 37,
+                        text: "Cancel",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        })),
+                const SizedBox(
+                  width: 12,
+                ),
+                Consumer<Salesmanhomescreencontroller>(
+                  builder: (context, provider, child) {
+                    return Expanded(
+                      child: PrimaryButton_Widget(
+                          height: 37,
+                          text: "Update",
+                          onPressed: () {
+                            provider.showEditButton();
+                            Navigator.pop(context);
+                          }),
+                    );
+                  },
                 )
               ],
             ),

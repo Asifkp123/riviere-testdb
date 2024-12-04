@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+//import 'package:image/image.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
@@ -975,11 +976,28 @@ class SalesDetailsScreen extends StatelessWidget {
                                   )
                                 ],
                               ),
-                              Text_Widget(
-                                text: "Existing Agreement Upgraded",
-                                fontSize: 13,
-                                color: black0000,
-                                fontweight: wt400,
+                              sizedBoxHT10,
+                              Row(
+                                children: [
+                                  Text_Widget(
+                                    text: "Existing Agreement Upgraded",
+                                    fontSize: 13,
+                                    color: black0000,
+                                    fontweight: wt400,
+                                  ),
+                                  sizedBoxWT5,
+                                  CircleAvatar(
+                                    radius: 7,
+                                    backgroundColor: greenE100,
+                                    child: Center(
+                                      child: Icon(
+                                        Icons.check,
+                                        size: 10,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  )
+                                ],
                               ),
                             ],
                           ),
@@ -1260,7 +1278,7 @@ class SalesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                         ),
                         Text_Widget(
-                          text: '112.5 AED',
+                          text: '26 AED',
                           fontSize: font14,
                         ),
                       ],
@@ -1299,7 +1317,7 @@ class SalesDetailsScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'water Dispenser',
+                          text: 'Mini Water Dispenser',
                           fontSize: font14,
                         ),
                         Text_Widget(

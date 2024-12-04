@@ -17,7 +17,7 @@ class OrderCardList extends StatelessWidget {
       separatorBuilder: (context, index) => sizedBoxHT10,
       itemCount: lenght,
       itemBuilder: (context, index) {
-        return const PendingOrderDetailCard();
+        return  PendingOrderDetailCard();
       },
     );
   }

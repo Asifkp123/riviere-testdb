@@ -21,22 +21,24 @@ class PhoneOrderScreen extends StatelessWidget {
         Provider.of<Salesmanhomescreencontroller>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: phoneOrderProvider.selectedCategory=="Pending"? FloatingActionButton(
-        onPressed: () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const CreatePhoneOrderScreen(),
-            ),
-          );
-        },
-        backgroundColor: blue3F9D,
-        shape: const CircleBorder(),
-        child: Icon(
-          Icons.add,
-          color: whiteFFFF,
-        ),
-      ):SizedBox.shrink(),
+      floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"
+          ? FloatingActionButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CreatePhoneOrderScreen(),
+                  ),
+                );
+              },
+              backgroundColor: blue3F9D,
+              shape: const CircleBorder(),
+              child: Icon(
+                Icons.add,
+                color: whiteFFFF,
+              ),
+            )
+          : SizedBox.shrink(),
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -60,13 +62,16 @@ class PhoneOrderScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomTabBar(showServiceTab: true,
+              CustomTabBar(
+                showServiceTab: true,
                 onCategorySelected: (category) {
                   phoneOrderProvider.selectCategory(category);
                 },
               ),
               sizedBoxHT10,
-              const SearchBar_Widget(label: "Search",),
+              const SearchBar_Widget(
+                label: "Search",
+              ),
               sizedBoxHT10,
               getContentForSelectedCategory(
                 phoneOrderProvider.selectedCategory,

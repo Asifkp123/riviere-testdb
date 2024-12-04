@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/orderCancellation.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -203,7 +204,13 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
             Expanded(
               child: SecondaryButton_Widget(
                 text: 'Cancel',
-                onPressed: () {},
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => OrderCancellation(),
+                      ));
+                },
               ),
             ),
             sizedBoxWT10,
@@ -239,29 +246,30 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 scale: 7,
               ),
               const Text(
-                'Confirmation',
+                'Order Successfully Created',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
                 ),
               ),
               const SizedBox(height: 10),
-              Text_Widget(
-                text: 'Please Confirm Your Phone Order',
-                fontSize: 11,
-                fontweight: FontWeight.w400,
-                color: grey5454,
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 7),
+              // Text_Widget(
+              //   text: 'Please Confirm Your Phone Order',
+              //   fontSize: 11,
+              //   fontweight: FontWeight.w400,
+              //   color: grey5454,
+              //   textAlign: TextAlign.center,
+              // ),
+              // const SizedBox(height: 7),
               PrimaryButton_Widget(
-                text: "Confirm",
+                text: "Continue",
                 onPressed: () {
                   Navigator.pop(context);
                 },
               ),
             ],
           ),
+          backgroundColor: whiteFFFF,
         );
       },
     );
