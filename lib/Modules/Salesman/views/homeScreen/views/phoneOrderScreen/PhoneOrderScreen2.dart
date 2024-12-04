@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/orderCancellation.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
+import 'package:riviere/Modules/Salesman/widgets/orderCancellation_ForSalesman.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -208,7 +209,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                   Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => OrderCancellation(),
+                        builder: (context) => orderCancellation_ForSalesman(),
                       ));
                 },
               ),
@@ -219,6 +220,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 text: "Create Order",
                 onPressed: () {
                   showConfirmationDialog(context);
+                  Navigator.pop(context);
                 },
               ),
             ),

@@ -6,7 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
-import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
+//import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
@@ -304,7 +304,7 @@ class HomeScreen_Driver extends StatelessWidget {
             // SpecialOrderDialog
             InkWell(
                 onTap: () {
-                  callNext(specialOrderRequest(), context);
+                  //  callNext(specialOrderRequest(), context);
                 },
                 child: ButtonContainer(ButtonName: 'Special Order Request')),
 
