@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
@@ -12,14 +14,14 @@ import '../textWidget/texts_Widget.dart';
 class AlertBox_ProcessCompleted extends StatelessWidget {
   bool fromStoreManagerInventory;
   bool fromStoreManagerStockTransfer;
-  bool stockTransfer3_ForStoreOperator;
-  bool StockTransferScreenForDriver;
+  bool stockTransfer3ForStoreOperator;
+  bool stockTransferScreenForDriver;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
     required this.fromStoreManagerStockTransfer,
-    required this.stockTransfer3_ForStoreOperator,
-    required this.StockTransferScreenForDriver,
+    required this.stockTransfer3ForStoreOperator,
+    required this.stockTransferScreenForDriver,
   });
 
   @override
@@ -88,6 +90,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                         if (fromStoreManagerInventory == true ||
                             fromStoreManagerStockTransfer == true) {
                           callNext(NavBarStoreManager(), context);
+                        } else if (stockTransferScreenForDriver == true) {
+                          callNext(NavBarScreen_Driver(), context);
+                        } else if (stockTransfer3ForStoreOperator == true) {
+                          callNext(NavBar_storeOparator(), context);
                         } else {
                           back(context);
                         }

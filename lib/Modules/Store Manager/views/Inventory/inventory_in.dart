@@ -195,10 +195,11 @@ class InventoryIn extends StatelessWidget {
                 context: context,
                 builder: (BuildContext context) {
                   return AlertBox_ProcessCompleted(
-                      fromStoreManagerInventory: true,
-                      fromStoreManagerStockTransfer: false,
-                      stockTransfer3_ForStoreOperator: false,
-                      StockTransferScreenForDriver: false);
+                    fromStoreManagerInventory: true,
+                    fromStoreManagerStockTransfer: false,
+                    stockTransferScreenForDriver: false,
+                    stockTransfer3ForStoreOperator: false,
+                  );
                 },
               );
             },

@@ -333,10 +333,10 @@ class InventoryTransferWarehouse extends StatelessWidget {
                     context: context,
                     builder: (BuildContext context) {
                       return AlertBox_ProcessCompleted(
-                        StockTransferScreenForDriver: false,
+                        stockTransferScreenForDriver: false,
                         fromStoreManagerInventory: true,
                         fromStoreManagerStockTransfer: false,
-                        stockTransfer3_ForStoreOperator: false,
+                        stockTransfer3ForStoreOperator: false,
                       );
                     },
                   );
