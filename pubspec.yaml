@@ -60,7 +60,14 @@ dependencies:
   firebase_auth: ^5.3.3
   cloud_firestore: ^5.5.0
   firebase_storage: ^12.3.6
+  flutter_launcher_icons: ^0.13.1
 
+
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/Riviere_App_icon.png"
 dev_dependencies:
   flutter_test:
     sdk: flutter

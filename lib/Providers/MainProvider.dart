@@ -260,7 +260,6 @@ class MainProvider with ChangeNotifier {
 
   /// service agreement in salesman
 
-
   final double depositPrice = 26.5;
   final double facilityPrice = 6.5;
 
@@ -295,50 +294,91 @@ class MainProvider with ChangeNotifier {
   }
 
   void calculateTotalPrice() {
-    totalPrice = (depositQuantity * depositPrice) +
-        (facilityQuantity * facilityPrice);
+    totalPrice =
+        (depositQuantity * depositPrice) + (facilityQuantity * facilityPrice);
   }
 
+  Map<String, int> _productCounts = {};
 
-  // void incrementSale() {
-  //   saleCount++;
-  //   notifyListeners();
-  // }
-  //
-  // void decrementSale() {
-  //   if (saleCount > 0) {
-  //     saleCount--;
-  //     notifyListeners();
-  //   }
-  // }
+  final Map<String, double> _salePrices = {
+    'hot_cool_dispenser': 350.0,
+    'bottle_rak': 20.0,
+    'mini_water_dispenser': 30.0,
+    'manual_pump': 15.0,
+    'tissue': 09.0,
 
+  };
 
+  final Map<String, double> _facilityPrices = {
+    'hot_cool_dispenser': 00.0,
+    'bottle_rak': 00.0,
+    'mini_water_dispenser': 00.0,
+    'manual_pump': 00.0,
+    'tissue': 00.0,
+  };
 
-  String _selectedValue = 'Facility';
-  int _saleCount = 0;
+  int getCount(String productId) => _productCounts[productId] ?? 0;
 
-  String get selectedServiceValue => _selectedValue;
-  int get saleserviceCount => _saleCount;
+  double getSalePrice(String productId) => _salePrices[productId] ?? 0.0;
 
-  void setSelectedServiceValue(String? value) {
-    if (value != null) {
-      _selectedValue = value;
-      notifyListeners();
+  double getFacilityPrice(String productId) => _facilityPrices[productId] ?? 0.0;
+
+  void incrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId)) {
+      _productCounts[productId] = _productCounts[productId]! + 1;
+    } else {
+      _productCounts[productId] = 1;
     }
-  }
-
-  void incrementSale() {
-    _saleCount++;
     notifyListeners();
   }
 
-  void decrementSale() {
-    if (_saleCount > 0) {
-      _saleCount--;
+  void decrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId) && _productCounts[productId]! > 0) {
+      _productCounts[productId] = _productCounts[productId]! - 1;
       notifyListeners();
     }
   }
 
+  final Map<String, String> _selectedServiceValues = {};
+
+  String getSelectedValue(String productId) => _selectedServiceValues[productId] ?? '';
+
+  void setSelectedServiceValue(String productId, String value) {
+    _selectedServiceValues[productId] = value;
+    notifyListeners();
+  }
+
+  double getTotalSalePrice(String productId) {
+    int count = getCount(productId);
+    double salePrice = getSalePrice(productId);
+    return count * salePrice;
+  }
+
+  double getTotalFacilityPrice(String productId) {
+    int count = getCount(productId);
+    double facilityPrice = getFacilityPrice(productId);
+    return count * facilityPrice;
+  }
+
+
+  ///cancel order in salesman radiobutton
+
+  String? _selectedReason;
+
+  String? get selectedReason => _selectedReason;
+
+  void setSelectedReason(String? reason) {
+    _selectedReason = reason;
+    notifyListeners();
+  }
+  String? _selectedCusUnavailableReason;
+
+  String? get selectedCusUnavailableReason => _selectedCusUnavailableReason;
+
+  set selectedCusUnavailableReason(String? value) {
+    _selectedCusUnavailableReason = value;
+    notifyListeners();
+  }
 
 
   /// tabbar for salesman/salesman assigned
@@ -375,6 +415,9 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
 
   ///----------- customer care manager(web)----------
   /// drop down
@@ -675,8 +718,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-/// counter for customer in sales manager
+  /// counter for customer in sales manager
   int _counter = 0;
 
   int get counter => _counter;
@@ -693,7 +735,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-///tabs for routehomeScreen in SalesManager
+  ///tabs for routehomeScreen in SalesManager
 
   /// customer home screen tabs
   String _selectedRouteCategory = "Normal View";
@@ -702,10 +744,8 @@ class MainProvider with ChangeNotifier {
   final int _selectedRoutePageIndex = 0;
   int get selectedRoutePageIndex => _selectedRoutePageIndex;
 
-
   void setRouteCategory(String category) {
     _selectedRouteCategory = category;
     notifyListeners();
   }
-
 }

@@ -3,12 +3,15 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'couponBookReport.dart';
 
 class CurrentStatusScreen extends StatefulWidget {
   CurrentStatusScreen({super.key});
@@ -293,6 +296,12 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 13,
               ),
+              InkWell(
+                  onTap:(){
+                    callNext(CouponBookReport(), context);
+                  },
+                  child:
+                  ButtonContainer(ButtonName: 'Coupon Book Report',buttonColor: whiteFFFF,)),
             ],
           ),
         ));
@@ -482,26 +491,32 @@ class SpecialOrderStatusCard extends StatelessWidget {
 }
 
 class ButtonContainer extends StatelessWidget {
-  const ButtonContainer({super.key, required this.ButtonName});
+  const ButtonContainer({super.key, required this.ButtonName, this.buttonColor});
+
   final String ButtonName;
+  final Color? buttonColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-        height: 51,
-        decoration: BoxDecoration(
-            color: blueF3FF,
-            border: Border.all(color: blue3F9D),
-            borderRadius: BorderRadius.circular(25)),
-        child: Center(
-            child: Text_Widget(
+      height: 51,
+      decoration: BoxDecoration(
+        color: buttonColor ?? blueF3FF, // Default color if no buttonColor is provided
+        border: Border.all(color: blue3F9D),
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Center(
+        child: Text_Widget(
           color: blue3F9D,
           text: ButtonName,
           fontSize: 13,
           fontweight: FontWeight.w500,
-        )));
+        ),
+      ),
+    );
   }
 }
+
 
 class SpecialOrderSection extends StatelessWidget {
   const SpecialOrderSection({super.key});

@@ -42,133 +42,137 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14.55),
-          child: Column(
-            children: [
-              Stack(
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Column(
+          children: [
+            Stack(
+              children: [
+                Container(
+                  padding: EdgeInsets.only(top: 5, right: 5),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => _selectDate(context),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: [
+                                Text(DateFormat('MM/dd/yyyy')
+                                    .format(homeProvider.selectedDate)),
+                                const SizedBox(width: 8),
+                                const Icon(
+                                  Icons.calendar_month,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 10,
+                      ),
+                      Expanded(
+                        child: InkWell(
+                          onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => PhoneOrderScreen())),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                              color: blue8ED0,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/order.png',
+                                  scale: 1.5,
+                                ),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: "Phone Orders",
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: whiteFFFF,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                showPhoneOrderCount == true
+                    ? Positioned(
+                        right: 1,
+                        top: 1,
+                        child: CircleAvatar(
+                          backgroundColor:
+                              const Color.fromARGB(255, 250, 78, 78),
+                          radius: 9,
+                          child: Text(
+                            phoneOrderCount.toString(),
+                            style:
+                                const TextStyle(color: whiteFFFF, fontSize: 10),
+                          ),
+                        ),
+                      )
+                    : SizedBox()
+              ],
+            ),
+            sizedBoxHT10,
+            CustomTabBar(onCategorySelected: homeProvider.selectCategory),
+            Expanded(
+              child: ListView(
+                shrinkWrap: true,
                 children: [
-                  Container(
-                    padding: EdgeInsets.only(top: 5, right: 5),
+                  sizedBoxHT10,
+                  SizedBox(
+                    height: 43,
                     child: Row(
                       children: [
                         Expanded(
-                          child: InkWell(
-                            onTap: () => _selectDate(context),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: whiteFFFF,
+                          child: TextFormField(
+                            decoration: InputDecoration(
+                              border: OutlineInputBorder(
+                                borderSide: BorderSide.none,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  Text(DateFormat('MM/dd/yyyy')
-                                      .format(homeProvider.selectedDate)),
-                                  const SizedBox(width: 8),
-                                  const Icon(
-                                    Icons.calendar_month,
-                                    color: grey5454,
-                                  ),
-                                ],
-                              ),
+                              hintText: "Search Customer",
+                              contentPadding: EdgeInsets.only(top: 5),
+                              hintStyle: TextStyle(
+                                  color: grey5454, fontWeight: FontWeight.w400),
+                              fillColor: whiteFFFF,
+                              filled: true,
+                              prefixIcon: const Icon(Icons.search),
                             ),
                           ),
                         ),
-                        SizedBox(
-                          width: 10,
-                        ),
-                        Expanded(
-                          child: InkWell(
-                            onTap: () => Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                    builder: (context) => PhoneOrderScreen())),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blue8ED0,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/icons/order.png',
-                                    scale: 1.5,
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: "Phone Orders",
-                                    fontSize: 14,
-                                    fontweight: wt400,
-                                    color: whiteFFFF,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        sizedBoxWT10,
+                        Modesection(),
                       ],
                     ),
                   ),
-                  showPhoneOrderCount == true
-                      ? Positioned(
-                          right: 1,
-                          top: 1,
-                          child: CircleAvatar(
-                            backgroundColor:
-                                const Color.fromARGB(255, 250, 78, 78),
-                            radius: 9,
-                            child: Text(
-                              phoneOrderCount.toString(),
-                              style: const TextStyle(
-                                  color: whiteFFFF, fontSize: 10),
-                            ),
-                          ),
-                        )
-                      : SizedBox()
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: PhoneordersheadersectionWidgets(),
+                  ),
+                  getContentForSelectedCategory(homeProvider),
                 ],
               ),
-              sizedBoxHT10,
-              CustomTabBar(onCategorySelected: homeProvider.selectCategory,showServiceTab: false,),
-              sizedBoxHT10,
-              SizedBox(
-                height: 43,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          hintText: "Search Customer",
-                          contentPadding: EdgeInsets.only(top: 5),
-                          hintStyle: TextStyle(
-                              color: grey5454, fontWeight: FontWeight.w400),
-                          fillColor: whiteFFFF,
-                          filled: true,
-                          prefixIcon: const Icon(Icons.search),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Modesection(),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: 8.0),
-                child: PhoneordersheadersectionWidgets(),
-              ),
-              getContentForSelectedCategory(homeProvider),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

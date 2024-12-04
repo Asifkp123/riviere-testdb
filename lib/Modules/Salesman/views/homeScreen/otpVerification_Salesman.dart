@@ -1,0 +1,225 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:pinput/pinput.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/widget/cancelOrderCompleted_SalesDetails.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/myColors.dart';
+
+class OtpVerificationSalesManScreen extends StatelessWidget {
+  final String category;
+  OtpVerificationSalesManScreen({super.key, required this.category});
+
+  final TextEditingController otpController = TextEditingController(text: '134899');
+
+  @override
+  Widget build(BuildContext context) {
+    final defaultPinTheme = PinTheme(
+      width: 56,
+      height: 56,
+      textStyle:
+      TextStyle(fontSize: font16, color: black0000, fontWeight: wt400),
+      decoration: BoxDecoration(
+        border: Border.all(color: const Color.fromRGBO(234, 239, 243, 1)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+    );
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    String otpMessage = 'We have sent a 6-digit password on your mobile number +91 98765 43210';
+
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(50.0),
+        child: AppBar(
+          backgroundColor: whiteFFFF,
+        ),
+      ),
+      body: Container(
+        width: width,
+        height: height,
+        color: whiteFFFF,
+        child: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          children: [
+            sizedBoxHT35,
+            Container(
+              padding: EdgeInsets.symmetric(horizontal: width / 30),
+              child: Column(
+                children: [
+                  Text_Widget(
+                    text: "Detecting OTP (29 s)",
+                    fontSize: font14,
+                    fontweight: wt500,
+                  ),
+                  sizedBoxHT25,
+                  Text_Widget(
+                    text: otpMessage,
+                    fontSize: font12,
+                  ),
+                  sizedBoxHT25,
+                ],
+              ),
+            ),
+            Pinput(
+              controller: otpController,
+              length: 6,
+              defaultPinTheme: defaultPinTheme.copyWith(
+                height: 40,
+                width: 40,
+                decoration: BoxDecoration(
+                  color: whiteEEEE,
+                  borderRadius: BorderRadius.circular(50),
+                ),
+              ),
+              focusedPinTheme: defaultPinTheme.copyWith(
+                  decoration: const BoxDecoration(
+                    color: whiteFFFF,
+                  )),
+              pinputAutovalidateMode: PinputAutovalidateMode.onSubmit,
+              showCursor: true,
+            ),
+            sizedBoxHT25,
+            TextButton(
+              onPressed: () {},
+              child: Text(
+                'Resend OTP',
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: font14,
+                    fontWeight: wt500,
+                    color: blue8ED0,
+                    decoration: TextDecoration.underline,
+                    decorationColor: blue8ED0,
+                    decorationThickness: 2,
+                    decorationStyle: TextDecorationStyle.solid,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 43.0, left: 25, right: 25),
+        child: PrimaryButton_Widget(
+          text: "Verify",
+          fontSize: 16,
+          width: width / 1.15,
+          height: height / 17,
+          onPressed: () {
+            String agreementText = getAgreementTextForCategory(category);
+            _showCustomBottomSheetAndNavigate(context, agreementText);
+          },
+        ),
+      ),
+    );
+  }
+
+  void _showCustomBottomSheetAndNavigate(BuildContext context, String agreementText) {
+    String gifImage = getGifForCategory(category);
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: false,
+      builder: (BuildContext bottomSheetContext) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        gifImage,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'Agreement Updated!',
+                          fontSize: 13,
+                          fontweight: wt500,
+                          color: black0000,
+                        ),
+                        Text_Widget(
+                          text: agreementText,
+                          fontSize: 11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+
+    Future.delayed(const Duration(seconds: 2), () {
+
+     back(context);
+
+
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute(
+          builder: (_) => category == 'Cancel'
+              ? OrderCancelCompletedSalesDetailsScreen()
+              : SalesDetailsScreen(),
+        ),
+      );
+    });
+  }
+
+  String getAgreementTextForCategory(String category) {
+    switch (category) {
+      case "Extra":
+        return "This agreement has been upgraded";
+      case "Return":
+        return "Return agreement Downgraded";
+      case "Lost":
+        return "Lost Agreement has been Verified";
+      case "Cancel":
+        return "The customer has been Deactivated";
+      default:
+        return "This agreement has been upgraded.";
+    }
+  }
+
+  String getGifForCategory(String category) {
+    switch (category) {
+      case "Cancel":
+        return 'assets/images/cancelgif.png';
+      default:
+        return 'assets/images/Right gif.gif';
+    }
+  }
+}
+

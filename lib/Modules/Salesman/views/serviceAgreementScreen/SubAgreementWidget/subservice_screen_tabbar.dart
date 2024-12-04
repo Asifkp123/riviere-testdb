@@ -37,12 +37,16 @@ class _SubserviceScreenTabbarState extends State<SubserviceScreenTabbar> {
       width: double.infinity,
       child: Padding(
         padding: const EdgeInsets.all(8.0),
-        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
-            buildTab("Extra"),
-            buildTab("Return"),
-            buildTab("Lost"),
-            buildTab("Cancel"),
+            Expanded(child: buildTab("Extra")),
+            const SizedBox(width: 5),
+            Expanded(child: buildTab("Return")),
+            const SizedBox(width: 5),
+            Expanded(child: buildTab("Lost")),
+            const SizedBox(width: 5),
+            Expanded(child: buildTab("Cancel")),
           ],
         ),
       ),
@@ -53,7 +57,7 @@ class _SubserviceScreenTabbarState extends State<SubserviceScreenTabbar> {
     return InkWell(
       onTap: () => selectCategory(category),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15),
+        padding: const EdgeInsets.symmetric(horizontal: 10), // Reduced horizontal padding
         height: 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
@@ -71,3 +75,5 @@ class _SubserviceScreenTabbarState extends State<SubserviceScreenTabbar> {
     );
   }
 }
+
+
