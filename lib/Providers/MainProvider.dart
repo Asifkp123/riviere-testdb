@@ -260,7 +260,6 @@ class MainProvider with ChangeNotifier {
 
   /// service agreement in salesman
 
-
   final double depositPrice = 26.5;
   final double facilityPrice = 6.5;
 
@@ -295,10 +294,9 @@ class MainProvider with ChangeNotifier {
   }
 
   void calculateTotalPrice() {
-    totalPrice = (depositQuantity * depositPrice) +
-        (facilityQuantity * facilityPrice);
+    totalPrice =
+        (depositQuantity * depositPrice) + (facilityQuantity * facilityPrice);
   }
-
 
   // void incrementSale() {
   //   saleCount++;
@@ -312,10 +310,8 @@ class MainProvider with ChangeNotifier {
   //   }
   // }
 
-
-
   String _selectedValue = 'Facility';
-  int _saleCount = 0;
+
 
   String get selectedServiceValue => _selectedValue;
   int get saleserviceCount => _saleCount;
@@ -326,7 +322,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
+  int _saleCount = 1;
   void incrementSale() {
     _saleCount++;
     notifyListeners();
@@ -338,8 +334,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
-
 
   /// tabbar for salesman/salesman assigned
   String _selectedSalesmanCategory = "Pending";
@@ -675,8 +669,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-/// counter for customer in sales manager
+  /// counter for customer in sales manager
   int _counter = 0;
 
   int get counter => _counter;
@@ -693,7 +686,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-///tabs for routehomeScreen in SalesManager
+  ///tabs for routehomeScreen in SalesManager
 
   /// customer home screen tabs
   String _selectedRouteCategory = "Normal View";
@@ -702,10 +695,8 @@ class MainProvider with ChangeNotifier {
   final int _selectedRoutePageIndex = 0;
   int get selectedRoutePageIndex => _selectedRoutePageIndex;
 
-
   void setRouteCategory(String category) {
     _selectedRouteCategory = category;
     notifyListeners();
   }
-
 }

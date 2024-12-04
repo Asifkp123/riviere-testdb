@@ -17,6 +17,22 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
   });
   List<String> customerType = ["Residence Customer", "Corporate Customer"];
   List<String> customerType2 = ["Shop", "WatchMan"];
+  final List<String> demoImage = [
+    'assets/icons/person.png',
+    'assets/icons/corporate.png',
+  ];
+  final List<String> demoImage2 = [
+    'assets/icons/shop.png',
+    'assets/icons/watchman.png',
+  ];
+  final List<String> buildingNames = [
+    'Building Name 1',
+    'Building Name 2',
+    'Building Name 3',
+    'Building Name 4',
+    'Building Name 5',
+  ];
+
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
@@ -26,8 +42,8 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
               children: [
                 DeliveryInfoCardWidgets(
                     showFloorToggleButton: false,
-                    showDeliveryButton: true,
-                    locationName: "name",
+                    showDeliveryButton: false,
+                    locationName: buildingNames[index],
                     bottleCount: '100'),
                 sizedBoxHT10,
                 FloorCard(floorCount: "1", bottleCount: "60"),
@@ -36,6 +52,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                     physics: NeverScrollableScrollPhysics(),
                     shrinkWrap: true,
                     itemBuilder: (context, index) => CancelledOrderDetailCard2(
+                          image: demoImage[index],
                           customerType: customerType[index],
                         ),
                     separatorBuilder: (context, index) => sizedBoxHT10,
@@ -48,6 +65,7 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
                     shrinkWrap: true,
                     itemBuilder: (context, index) => CancelledOrderDetailCard2(
                           customerType: customerType2[index],
+                          image: demoImage2[index],
                         ),
                     separatorBuilder: (context, index) => sizedBoxHT10,
                     itemCount: 2),
@@ -59,8 +77,10 @@ class ExpandedModeCancelDeliveryList extends StatelessWidget {
 }
 
 class CancelledOrderDetailCard2 extends StatelessWidget {
-  const CancelledOrderDetailCard2({super.key, required this.customerType});
+  const CancelledOrderDetailCard2(
+      {super.key, required this.customerType, required this.image});
   final String customerType;
+  final String image;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -108,13 +128,10 @@ class CancelledOrderDetailCard2 extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+                    Image.asset(
+                      image,
+                      scale: 2.5,
+                      color: blue3F9D,
                     ),
                     Padding(
                       padding:

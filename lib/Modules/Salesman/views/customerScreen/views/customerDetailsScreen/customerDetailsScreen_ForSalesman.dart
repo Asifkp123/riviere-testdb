@@ -143,7 +143,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: 'Normal Customer',
+                                      text: 'Residence Customer',
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),
@@ -168,30 +168,34 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
 
                     Row(
                       children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 16),
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 11, horizontal: 30),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: greyF4F5,
-                          ),
-                          child: Column(
-                            children: [
-                              Text_Widget(
-                                  text: 'Customer Status', fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: 'Active',
-                                fontSize: font16,
-                                fontweight: wt700,
-                                color: greenCB00,
-                              )
-                            ],
+                        Expanded(
+                          flex: 5,
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 11, horizontal: 20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: greyF4F5,
+                            ),
+                            child: Column(
+                              children: [
+                                Text_Widget(
+                                    text: 'Customer Status', fontSize: font10),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: 'Active',
+                                  fontSize: font16,
+                                  fontweight: wt700,
+                                  color: greenCB00,
+                                )
+                              ],
+                            ),
                           ),
                         ),
                         sizedBoxWT5,
                         Expanded(
+                          flex: 6,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
@@ -218,6 +222,59 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ],
                     ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Five Gallon Bottle Prize",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(text: "6.5 AED", fontSize: font14),
+                          ],
+                        ),
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  print('map Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  print('whatapp Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
                     sizedBoxHT10,
                     Text_Widget(
                         text: "Building Name",
@@ -290,14 +347,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-
-                    Text_Widget(
-                        text: "Five Gallon Bottle Prize",
-                        color: grey9B9B,
-                        fontSize: font12),
-                    sizedBoxHT5,
-
-                    Text_Widget(text: "6.5 AED", fontSize: font14),
 
                     // Expanded content
                     if (value.isExpanded)
@@ -483,19 +532,10 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              value.isExpanded
-                                  ? Image.asset(
-                                      'assets/icons/compactModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    )
-                                  : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png',
-                                      scale: 3,
-                                    ),
-                              sizedBoxWT5,
                               Text_Widget(
-                                text: value.isExpanded ? 'Compact' : 'Expand',
+                                text: value.isExpanded
+                                    ? 'View Less'
+                                    : 'View More',
                                 fontSize: font16,
                                 color: blue3F9D,
                               ),
