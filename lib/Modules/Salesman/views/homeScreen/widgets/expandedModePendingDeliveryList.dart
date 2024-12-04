@@ -17,18 +17,42 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
   ExpandedModePendingDeliveryList({
     super.key,
   });
+  final List<String> demoImage = [
+    'assets/icons/person.png',
+    'assets/icons/corporate.png',
+  ];
+  final List<String> demoImage2 = [
+    'assets/icons/shop.png',
+    'assets/icons/watchman.png',
+  ];
+  final List<String> buildingNames = [
+    'Building Name 1',
+    'Building Name 2',
+    'Building Name 3',
+    'Building Name 4',
+    'Building Name 5',
+  ];
+
   List<String> customerType = ["Residence Customer", "Corporate Customer"];
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) => Column(
               children: [
-                const DeliveryInfoCardWidgets(
+                DeliveryInfoCardWidgets(
+                    sharetoDrivebuttonIconColor:
+                        index == 1 ? whiteFFFF : blue3F9D,
+                    sharetoDrivebuttonColor:
+                        index == 1 ? orange9500 : whiteFFFF,
+                    sharetoDrivebuttontextColor:
+                        index == 1 ? whiteFFFF : blue3F9D,
+                    sharetoDrivebuttonName:
+                        index == 1 ? "Shared to Driver" : "Share to Driver",
                     showFloorToggleButton: false,
                     showDeliveryButton: true,
-                    locationName: "Building Name",
+                    locationName: buildingNames[index],
                     bottleCount: '100'),
                 sizedBoxHT10,
                 FloorCard(floorCount: '1', bottleCount: '60'),
@@ -45,6 +69,7 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                               ));
                         },
                         child: PendingOrderDetailCard2(
+                            image: demoImage[index],
                             customerType: customerType[index])),
                     separatorBuilder: (context, index) => sizedBoxHT10,
                     itemCount: 2),
@@ -60,8 +85,9 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                             builder: (context) => SalesDetailsScreen(),
                           ));
                     },
-                    child: const PendingOrderDetailCard2(
+                    child: PendingOrderDetailCard2(
                       customerType: "Shop",
+                      image: demoImage2[0],
                     )),
                 sizedBoxHT10,
                 InkWell(
@@ -72,7 +98,8 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
                             builder: (context) => SalesDetailsScreen(),
                           ));
                     },
-                    child: const PendingOrderDetailCard2(
+                    child: PendingOrderDetailCard2(
+                      image: demoImage2[1],
                       customerType: "WatchMan",
                     )),
                 sizedBoxHT10,
@@ -144,9 +171,10 @@ class FloorCard extends StatelessWidget {
 }
 
 class PendingOrderDetailCard2 extends StatelessWidget {
-  const PendingOrderDetailCard2({super.key, required this.customerType});
+  const PendingOrderDetailCard2(
+      {super.key, required this.customerType, required this.image});
   final String customerType;
-
+  final String image;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -175,10 +203,10 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      CupertinoIcons.person,
+                    Image.asset(
+                      image,
+                      scale: 2.5,
                       color: blue3F9D,
-                      size: 13,
                     ),
                     Padding(
                       padding:
@@ -193,6 +221,30 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                 ),
               ),
               Spacer(),
+              customerType == 'Corporate Customer'
+                  ? Container(
+                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
+                      decoration: BoxDecoration(
+                          color: const Color.fromARGB(30, 255, 58, 48),
+                          borderRadius: BorderRadius.circular(18)),
+                      child: Row(
+                        children: [
+                          Text_Widget(
+                            fontSize: 12,
+                            fontweight: wt400,
+                            text: 'Overdue : ',
+                            color: red3B30,
+                          ),
+                          Text_Widget(
+                            fontSize: 12,
+                            fontweight: wt400,
+                            text: '2 Months',
+                            color: red3B30,
+                          )
+                        ],
+                      ),
+                    )
+                  : SizedBox.shrink(),
               Stack(
                 children: [
                   const SizedBox(
@@ -252,7 +304,14 @@ class PendingOrderDetailCard2 extends StatelessWidget {
               Spacer(),
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(
+            roomNumber: customerType == "Residence Customer"
+                ? "300"
+                : customerType == "Corporate Customer"
+                    ? '2'
+                    : "1",
+            roomType: customerType == "Residence Customer" ? "Room" : "Floor",
+          )
         ],
       ),
     );

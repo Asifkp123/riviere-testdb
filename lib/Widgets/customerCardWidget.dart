@@ -7,8 +7,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/roomClipper.dart';
 
 class CustomerCardWidget extends StatelessWidget {
-  const CustomerCardWidget({super.key});
-
+  const CustomerCardWidget({super.key, this.roomType, this.roomNumber});
+  final String? roomType;
+  final String? roomNumber;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -20,68 +21,105 @@ class CustomerCardWidget extends StatelessWidget {
         children: [
           Column(
             children: [
-              ClipPath(
-                clipper: RoomClipper(),
-                child: Container(
-                  height: height / 13,
-                  width: width / 6,
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(15),
-                      topRight: Radius.circular(15),
+              Stack(
+                children: [
+                  Container(
+                    height: height / 13,
+                    width: width / 5.5,
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        topLeft: Radius.circular(10),
+                        topRight: Radius.circular(10),
+                      ),
+                      color: blue8ED0,
                     ),
-                    color: blue8ED0,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text_Widget(
+                          text: roomType ?? 'Room',
+                          fontSize: font14,
+                          color: whiteFFFF,
+                          fontweight: wt500,
+                        ),
+                        Text_Widget(
+                          text: roomNumber ?? '306',
+                          fontSize: 20,
+                          fontweight: wt700,
+                          color: whiteFFFF,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text_Widget(
-                        text: 'Room',
-                        fontSize: font14,
-                        color: whiteFFFF,
+                  Positioned(
+                    top: -2,
+                    left: 20,
+                    right: 20,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(2),
+                          bottomRight: Radius.circular(2)),
+                      child: Container(
+                        height: 4,
+                        width: 15,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                        ),
                       ),
-                      Text_Widget(
-                        text: '306',
-                        fontSize: 20,
-                        fontweight: wt700,
-                        color: whiteFFFF,
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  )
+                ],
               ),
               SizedBox(
                 height: 10,
               ),
-              ClipPath(
-                clipper: BottomCenterCurveClipper(),
-                child: Container(
-                  height: height / 30,
-                  width: width / 6,
-                  decoration: const BoxDecoration(
-                    borderRadius: BorderRadius.only(
-                      bottomLeft: Radius.circular(15),
-                      bottomRight: Radius.circular(15),
+              Stack(
+                children: [
+                  Container(
+                    height: height / 30,
+                    width: width / 5.5,
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.only(
+                        bottomLeft: Radius.circular(10),
+                        bottomRight: Radius.circular(10),
+                      ),
+                      color: blue8ED0,
                     ),
-                    color: blue8ED0,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Image.asset(
+                          "assets/icons/water_bottle.png",
+                          scale: 3.5,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(
+                          text: ' 5',
+                          fontSize: font16,
+                          color: whiteFFFF,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Image.asset(
-                        "assets/icons/water_bottle.png",
-                        scale: 3.7,
+                  Positioned(
+                    bottom: -2,
+                    left: 15,
+                    right: 15,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.only(
+                          topLeft: Radius.circular(2),
+                          topRight: Radius.circular(2)),
+                      child: Container(
+                        height: 4,
+                        width: 20,
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                        ),
                       ),
-                      sizedBoxWT5,
-                      Text_Widget(
-                        text: ' 5',
-                        fontSize: font14,
-                        color: whiteFFFF,
-                        fontweight: wt500,
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  )
+                ],
               ),
             ],
           ),
