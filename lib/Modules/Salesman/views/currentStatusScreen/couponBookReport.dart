@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -35,9 +36,11 @@ class CouponBookReport extends StatelessWidget {
               Row(
                 children: [
                   const Expanded(child: DropDownButton_Widget(
+                    showPrefixIcon: true,
                       items: ['All','Coupon 1','Coupon 2'],
                     label: 'All',
                   )),
+                  sizedBoxWT10,
                   Expanded(child: Consumer<MainProvider>(
                     builder: (context,value,child) {
                       return GestureDetector(

@@ -112,6 +112,7 @@ class DropDownButton_Widget extends StatefulWidget {
   final Function(String?)? onChanged;
   final Alignment? titleAlignment;
   final TextStyle? itemStyle;
+  final bool showPrefixIcon;
 
   const DropDownButton_Widget({
     super.key,
@@ -125,6 +126,7 @@ class DropDownButton_Widget extends StatefulWidget {
     this.onChanged,
     this.titleAlignment,
     this.itemStyle,
+    this.showPrefixIcon = false,
   });
 
   @override
@@ -162,10 +164,14 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
           height: 2,
         ),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-          // height: 35,
+          // padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+           height: 45,
           child: DropdownButtonFormField<String>(
+            
             decoration: InputDecoration(
+              prefixIcon: widget.showPrefixIcon
+                  ? Image.asset('assets/icons/coupan.png', scale: 4)
+                  : null,
               hintStyle: TextStyle(
                 color: grey9B9B,
                 fontSize: font14,

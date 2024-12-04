@@ -114,14 +114,24 @@ class InventoryIn extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Text(
-                      'Non Electronics',
-                      style: TextStyle(
-                        fontSize: font14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
+                    TextFormField_Widget(
+                      title: "Non Electronics",
+                      titleColor: grey5454,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return '';
+                        }
+                        return null;
+                      },
                     ),
+                    // Text(
+                    //   'Non Electronics',
+                    //   style: TextStyle(
+                    //     fontSize: font14,
+                    //     fontWeight: FontWeight.w400,
+                    //     color: Colors.black,
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
