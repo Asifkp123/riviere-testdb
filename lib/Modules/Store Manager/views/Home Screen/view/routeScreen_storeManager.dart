@@ -29,40 +29,50 @@ class RouteScreenStoreManager extends StatelessWidget {
     final List<Map<String, dynamic>> petBottlesData = [
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '330 ml',
+        "text": '220 ml x 1 Carton',
         "count": '80'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '500 ml',
+        "text": '330 ml x 24 Pcs',
         "count": '60'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '1.5 Ltr',
+        "text": '500 ml x 24 Pcs',
         "count": '40'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr x 12 Pcs',
+        "count": '10'
       },
     ];
     final List<Map<String, dynamic>> accessoriesData = [
       {
-        "image": 'assets/icons/miniwaterdispenser.png',
-        "text": 'Mini Water Dispenser',
-        "count": '5'
-      },
-      {
         "image": 'assets/hot&Cool Dispenser.png',
         "text": 'Hot & Cool Dispenser',
-        "count": '5'
-      },
-      {
-        "image": 'assets/manual pump.png',
-        "text": 'Manual Pump',
-        "count": '4'
+        "count": '350'
       },
       {
         "image": 'assets/bottleRak.png',
         "text": 'Bottle Rak',
+        "count": '20'
+      },
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '30'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
         "count": '15'
+      },
+      {
+        "image": 'assets/Tissue.png',
+        "text": 'Tissue 1*5 150 double ply',
+        "count": '9'
       },
 
     ];
@@ -71,7 +81,7 @@ class RouteScreenStoreManager extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(title: 'Route - $routeName',
+      appBar: Appbar_Widget(title: ' $routeName',
           onBackPressed: (){
             back(context);
           },
@@ -101,7 +111,7 @@ class RouteScreenStoreManager extends StatelessWidget {
                   ],
                 ),
               ),
-              const Bottlestatus_Widget(
+              const Bottlestatus_Widget(showDamagedSection: true,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
@@ -257,8 +267,6 @@ class RouteScreenStoreManager extends StatelessWidget {
                   }).toList(),
                 ),
               ),
-
-
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: PrimaryButton_Widget(text: 'Daily Closing',width: width/1.1,
@@ -284,7 +292,6 @@ class RouteScreenStoreManager extends StatelessWidget {
                 ),
               ),
               sizedBoxHT20,
-
             ],
           ),
         ),
