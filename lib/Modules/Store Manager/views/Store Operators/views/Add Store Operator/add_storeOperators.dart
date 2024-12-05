@@ -15,6 +15,7 @@ import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../navBar_storeManager/navBar_StoreManager.dart';
 
 
 class AddStoreOperators extends StatelessWidget {
@@ -94,10 +95,7 @@ class AddStoreOperators extends StatelessWidget {
                         title: "Sales Executive Name ",
                         titleColor: grey5454,
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Sales Executive Name';
-                          }
-                          return null;
+
                         },
                       ),
                       const SizedBox(height: 10),
@@ -110,12 +108,7 @@ class AddStoreOperators extends StatelessWidget {
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your Phone Number';
-                          } else if (value.length != 10) {
-                            return 'Company Phone Number must be 10 digits long';
-                          }
-                          return null;
+
                         },
                       ),
                       Consumer<MainProvider>(
@@ -164,12 +157,7 @@ class AddStoreOperators extends StatelessWidget {
                           LengthLimitingTextInputFormatter(10),
                         ],
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter your WhatsApp Number';
-                          } else if (value.length != 10) {
-                            return 'Company Phone Number must be 10 digits long';
-                          }
-                          return null;
+
                         },
                       ),
                       const SizedBox(height: 10),
@@ -177,10 +165,6 @@ class AddStoreOperators extends StatelessWidget {
                         title: "Emirates ID",
                         titleColor: grey5454,
                         validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Please enter Emirates ID';
-                          }
-                          return null;
                         },
                       ),
                       const SizedBox(height: 10),
@@ -208,7 +192,7 @@ class AddStoreOperators extends StatelessWidget {
                         onPressed: () {
                           // Validate the form before sending request
                           if (_formKey.currentState?.validate() ?? false) {
-                           callNext(StoreOperators(), context);
+                           callNext(NavBarStoreManager(), context);
                           }
                         },
                       ),
