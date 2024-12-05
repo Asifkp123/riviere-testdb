@@ -46,43 +46,44 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  height: height / 18,
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.1),
-                        spreadRadius: 0,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: yellowFFEB,
-                        radius: 7,
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(text: 'Warehouse', fontSize: font12),
-                      sizedBoxWT20,
-                      CircleAvatar(
-                        backgroundColor: blueF3FF,
-                        radius: 7,
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(text: 'Route', fontSize: font12),
-                      sizedBoxWT40,
-                    ],
+                Expanded(
+                  child: Container(
+                    height: height / 18,
+                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: yellowFFEB,
+                          radius: 7,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(text: 'Warehouse', fontSize: font12),
+                        sizedBoxWT20,
+                        CircleAvatar(
+                          backgroundColor: blueF3FF,
+                          radius: 7,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(text: 'Route', fontSize: font12),
+                      ],
+                    ),
                   ),
                 ),
                 sizedBoxWT10,
                 Container(
-                    height: height / 18,
+
                     width: width / 3,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
@@ -96,20 +97,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: "All",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          Icon(Icons.keyboard_arrow_down)
-                        ],
-                      ),
+                    child: const DropDownButton_Widget(
+                      items: ["All",'Warehouse','Route'],
+                      label: 'All',
                     )),
               ],
             ),

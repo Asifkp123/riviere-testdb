@@ -25,43 +25,45 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Row(
               children: [
-                Container(
-                  height: height / 18,
-                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.1),
-                        spreadRadius: 0,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: yellowFFEB,
-                        radius: 7,
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(text: 'Warehouse', fontSize: font12),
-                      sizedBoxWT20,
-                      CircleAvatar(
-                        backgroundColor: blueF3FF,
-                        radius: 7,
-                      ),
-                      sizedBoxWT5,
-                      Text_Widget(text: 'Route', fontSize: font12),
-                      sizedBoxWT40,
-                    ],
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: yellowFFEB,
+                          radius: 7,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(text: 'Warehouse', fontSize: font12),
+                        sizedBoxWT20,
+                        const CircleAvatar(
+                          backgroundColor: blueF3FF,
+                          radius: 7,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(text: 'Route', fontSize: font12),
+                      ],
+                    ),
                   ),
                 ),
                 sizedBoxWT10,
+
                 Container(
-                    height: height / 18,
+                    // padding: EdgeInsets.symmetric(vertical: 0),
                     width: width / 3,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
@@ -75,21 +77,11 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text_Widget(
-                            text: "All",
-                            fontSize: font14,
-                            fontweight: wt400,
-                            color: black1111,
-                          ),
-                          Icon(Icons.keyboard_arrow_down)
-                        ],
-                      ),
-                    )),
+                    child:  const DropDownButton_Widget(
+                        items: ["All",'Warehouse','Route'],
+                      label: 'All',
+                    )
+                ),
               ],
             ),
           ),
@@ -151,7 +143,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                StockTransferContainer_Widget(
+                const StockTransferContainer_Widget(
                   title: 'Loaded',
                   filledCount: 10,
                   emptyCount: 20,
@@ -165,7 +157,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   color: greenA140,
                   backgroundColor: greenFFCC,
                 ),
-                StockTransferContainer_Widget(
+                const StockTransferContainer_Widget(
                   title: 'Unloaded',
                   filledCount: 10,
                   emptyCount: 20,
@@ -214,7 +206,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.arrow_up_circle_fill,
                                 color: greenA140,
                                 size: 18,
@@ -261,7 +253,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                StockTransferContainer_Widget(
+                const StockTransferContainer_Widget(
                   backgroundColor: greenFFCC,
                   filledCount: 10,
                   emptyCount: 20,
@@ -302,7 +294,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.arrow_down_circle_fill,
                                 color: grey5D5D,
                                 size: 18,
@@ -349,7 +341,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                StockTransferContainer_Widget(
+                const StockTransferContainer_Widget(
                   backgroundColor: redE4E0,
                   filledCount: 10,
                   emptyCount: 20,
@@ -397,7 +389,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Icon(
+                              const Icon(
                                 CupertinoIcons.arrow_up_circle_fill,
                                 color: greenA140,
                                 size: 18,
@@ -445,7 +437,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT16,
-                StockTransferContainerSeparate_Widget(
+                const StockTransferContainerSeparate_Widget(
                   statusText: 'Filled',
                   count: '15',
                   backgroundColor: greenFFCC,
@@ -457,7 +449,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     SizedBox(
                       child: Row(
                         children: [
-                          Icon(
+                          const Icon(
                             CupertinoIcons.arrow_down_circle_fill,
                             color: grey5D5D,
                             size: 18,
@@ -487,7 +479,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT16,
-                StockTransferContainerSeparate_Widget(
+                const StockTransferContainerSeparate_Widget(
                   statusText: 'Empty',
                   count: '10',
                   backgroundColor: redE4E0,
