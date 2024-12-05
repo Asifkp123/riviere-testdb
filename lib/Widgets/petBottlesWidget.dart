@@ -21,10 +21,10 @@ class PetBottlesWidget extends StatelessWidget {
     "1.5 Ltr x 12 Pcs",
   ];
   List count = [
-    "40",
-    "40",
-    "50",
-    '60',
+    "4",
+    "3",
+    '20',
+    "10",
   ];
 
   @override

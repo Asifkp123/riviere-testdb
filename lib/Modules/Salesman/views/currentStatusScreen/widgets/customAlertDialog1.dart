@@ -6,11 +6,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
-import 'package:riviere/Widgets/AccessoriesWidget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import 'package:riviere/Widgets/petBottlesWidget.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomAlertDialog1 extends StatefulWidget {
@@ -230,7 +227,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               )
             ],
           ),
-          sizedBoxHT45,
+          // sizedBoxHT45,
         ],
       ),
     );
