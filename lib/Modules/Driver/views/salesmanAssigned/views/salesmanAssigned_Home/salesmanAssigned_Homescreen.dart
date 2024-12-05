@@ -1,23 +1,19 @@
 // ignore: file_names
 
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/fontWeights.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/expandedModeCancelledList.dart';
 import 'package:riviere/Modules/Driver/expandedModeCompletedListForDriver.dart';
 import 'package:riviere/Modules/Driver/expandedModependingListForDriver.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
-import 'package:provider/provider.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/modeSection.dart';
 import '../reportScreen/reportsScreen_ForDriver.dart';
-import '../widgets/salesmanAssigned_Orderdetails.dart';
 
 class SalesmanAssignedHomeScreen extends StatelessWidget {
   const SalesmanAssignedHomeScreen({super.key});
@@ -35,16 +31,14 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 sizedBoxHT10,
-                Container(
-                  child: CustomTabBar(
-                    onCategorySelected: (category) {
-                      val.setSelectedSalesmanCategory(category);
-                    },
-                  ),
+                CustomTabBar(
+                  onCategorySelected: (category) {
+                    val.setSelectedSalesmanCategory(category);
+                  },
                 ),
                 sizedBoxHT10,
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     SearchBar_Widget(
                       label: 'Search',
@@ -71,10 +65,10 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                           children: [
                             Image.asset("assets/icons/inventory_Icon.png",
                                 scale: 3),
-                            sizedBoxWT10,
+                            sizedBoxWT8,
                             const Text_Widget(
-                              text: "Reports",
-                              fontSize: 14,
+                              text: "Sales Reports",
+                              fontSize: 13,
                               fontweight: FontWeight.w500,
                               color: Colors.white,
                             ),
