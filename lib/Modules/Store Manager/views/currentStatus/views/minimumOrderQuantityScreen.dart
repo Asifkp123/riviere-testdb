@@ -13,9 +13,10 @@ import '../../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
-class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
+// ignore: camel_case_types
+class MinimumOrderQuantityScreenForStoreManager extends StatelessWidget {
 
-  const minimumOrderQuantityScreen_StoreManager({super.key});
+  const MinimumOrderQuantityScreenForStoreManager({super.key});
   @override
   Widget build(BuildContext context) {
 
@@ -25,40 +26,50 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
     final List<Map<String, dynamic>> petBottlesData = [
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '330 ml',
+        "text": '220 ml x 1 Carton',
         "count": '80'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '500 ml',
+        "text": '330 ml x 24 Pcs',
         "count": '60'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '1.5 Ltr',
+        "text": '500 ml x 24 Pcs',
         "count": '40'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr x 12 Pcs',
+        "count": '10'
       },
     ];
     final List<Map<String, dynamic>> accessoriesData = [
       {
-        "image": 'assets/icons/miniwaterdispenser.png',
-        "text": 'Mini Water Dispenser',
-        "count": '5'
-      },
-      {
         "image": 'assets/hot&Cool Dispenser.png',
         "text": 'Hot & Cool Dispenser',
-        "count": '5'
-      },
-      {
-        "image": 'assets/manual pump.png',
-        "text": 'Manual Pump',
-        "count": '4'
+        "count": '350'
       },
       {
         "image": 'assets/bottleRak.png',
         "text": 'Bottle Rak',
+        "count": '20'
+      },
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '30'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
         "count": '15'
+      },
+      {
+        "image": 'assets/Tissue.png',
+        "text": 'Tissue 1*5 150 double ply',
+        "count": '9'
       },
 
     ];
@@ -128,7 +139,7 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
 
                     ),
 
-                    Text_Widget(text: '5 Gallon Bottle',
+                    Text_Widget(text: 'Five Gallon Bottle',
                       fontSize: font14,),
                     const Spacer(),
                     Text_Widget(text: '1000',
@@ -201,7 +212,7 @@ class minimumOrderQuantityScreen_StoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: accessoriesData.length,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     final accessoriesItems = accessoriesData[index];
                     return Container(

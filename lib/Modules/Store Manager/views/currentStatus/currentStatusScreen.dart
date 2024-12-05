@@ -26,41 +26,53 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
     final List<Map<String, dynamic>> petBottlesData = [
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '330 ml',
+        "text": '220 ml x 1 Carton',
         "count": '80'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '500 ml',
+        "text": '330 ml x 24 Pcs',
         "count": '60'
       },
       {
         "image": 'assets/petBottles/petBottle.png',
-        "text": '1.5 Ltr',
+        "text": '500 ml x 24 Pcs',
+        "count": '40'
+      },
+      {
+        "image": 'assets/petBottles/petBottle.png',
+        "text": '1.5 Ltr x 12 Pcs',
         "count": '40'
       },
     ];
     final List<Map<String, dynamic>> accessoriesData = [
-      {
-        "image": 'assets/icons/miniwaterdispenser.png',
-        "text": 'Mini Water Dispenser',
-        "count": '5'
-      },
+
       {
         "image": 'assets/hot&Cool Dispenser.png',
         "text": 'Hot & Cool Dispenser',
-        "count": '5'
-      },
-      {
-        "image": 'assets/manual pump.png',
-        "text": 'Manual Pump',
-        "count": '4'
+        "count": '350'
       },
       {
         "image": 'assets/bottleRak.png',
         "text": 'Bottle Rak',
+        "count": '20'
+      },
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '30'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
         "count": '15'
       },
+      {
+        "image": 'assets/Tissue.png',
+        "text": 'Tissue 1*5 150 double ply',
+        "count": '9'
+      },
+
 
     ];
 
@@ -153,7 +165,7 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
               ListView.builder(
                   itemCount: accessoriesData.length,
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemBuilder: (BuildContext context, int index) {
                     final accessoriesItems = accessoriesData[index];
                     return Container(
@@ -199,7 +211,7 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
 
               InkWell(
                 onTap: (){
-                  callNext(minimumOrderQuantityScreen_StoreManager(), context);
+                  callNext(const MinimumOrderQuantityScreenForStoreManager(), context);
                 },
                 child: Container(
                   margin: const EdgeInsets.symmetric(vertical: 8),
@@ -210,7 +222,7 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      Image(image:AssetImage('assets/icons/order2.png'),width: 20, color: blue3F9D,),
+                      const Image(image:AssetImage('assets/icons/order2.png'),width: 20, color: blue3F9D,),
                       sizedBoxWT10,
                       Text_Widget(text: "Minimum Order Quantity",
                         color: blue3F9D,
@@ -218,10 +230,10 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
                       const Spacer(),
                       IconButton(
                         onPressed: () {
-                          callNext(minimumOrderQuantityScreen_StoreManager(), context);
+                          callNext(const MinimumOrderQuantityScreenForStoreManager(), context);
                         },
 
-                        icon: Icon(Icons.navigate_next_outlined,color: blue3F9D,),
+                        icon: const Icon(Icons.navigate_next_outlined,color: blue3F9D,),
                       ),
                     ],
                   ),
