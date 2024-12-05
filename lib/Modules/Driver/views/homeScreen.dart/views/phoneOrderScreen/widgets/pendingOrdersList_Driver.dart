@@ -14,9 +14,13 @@ class PendingOrdersList_Driver extends StatelessWidget {
         physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
         itemBuilder: (context, index) => InkWell(
-          onTap: () {
-            Navigator.push(context, MaterialPageRoute(builder: (context) => salesDetailsScreenForDrivers(),));
-          },
+            onTap: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => salesDetailsScreenForDrivers(),
+                  ));
+            },
             child: const PendingOrderDetailCard_Driver()),
         separatorBuilder: (context, index) => sizedBoxHT10,
         itemCount: 3);

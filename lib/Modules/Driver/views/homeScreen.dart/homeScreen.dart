@@ -6,6 +6,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
+import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 //import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
@@ -24,66 +25,6 @@ class HomeScreen_Driver extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 25),
-        child: Stack(
-          children: [
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PhoneOrderScreen_Driver(),
-                    ));
-              },
-              child: Container(
-                padding: EdgeInsets.only(
-                  right: 12,
-                  left: 10,
-                ),
-                width: width / 2.7,
-                height: height / 17,
-                decoration: BoxDecoration(
-                    color: blue8ED0, borderRadius: BorderRadius.circular(49)),
-                child: Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.phone_outlined,
-                        size: 18,
-                        color: whiteFFFF,
-                      ),
-                      SizedBox(
-                        width: 3,
-                      ),
-                      Text_Widget(
-                        color: whiteFFFF,
-                        text: "Phone Orders",
-                        fontSize: 13,
-                        fontweight: FontWeight.w700,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-                right: 0,
-                child: CircleAvatar(
-                  backgroundColor: redF575A,
-                  radius: 12,
-                  child: Center(
-                    child: Text_Widget(
-                      color: whiteFFFF,
-                      text: "3",
-                      fontSize: font12,
-                    ),
-                  ),
-                )),
-          ],
-        ),
-      ),
       body: Padding(
         padding: const EdgeInsets.all(14.55),
         child: ListView(
@@ -109,7 +50,45 @@ class HomeScreen_Driver extends StatelessWidget {
                         fontSize: 14,
                         color: orange9500,
                         fontweight: FontWeight.w400,
-                      )
+                      ),
+                      sizedBoxWT8,
+                      InkWell(
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PhoneOrderScreen_Driver(),
+                              ));
+                        },
+                        child: Container(
+                          width: width / 3,
+                          height: height / 20,
+                          decoration: BoxDecoration(
+                              color: blue8ED0,
+                              borderRadius: BorderRadius.circular(12)),
+                          child: Center(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.phone_outlined,
+                                  size: 18,
+                                  color: whiteFFFF,
+                                ),
+                                SizedBox(
+                                  width: 3,
+                                ),
+                                Text_Widget(
+                                  color: whiteFFFF,
+                                  text: "Phone Orders",
+                                  fontSize: 13,
+                                  fontweight: FontWeight.w700,
+                                )
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                   SizedBox(
@@ -277,7 +256,8 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-            TruckAnimationWidget(),
+            Image.asset("assets/gif/truck.gif"),
+            // TruckAnimationWidget(),
             SizedBox(
               height: 10,
             ),
@@ -304,7 +284,7 @@ class HomeScreen_Driver extends StatelessWidget {
             // SpecialOrderDialog
             InkWell(
                 onTap: () {
-                  //  callNext(specialOrderRequest(), context);
+                  callNext(specialOrderRequest(), context);
                 },
                 child: ButtonContainer(ButtonName: 'Special Order Request')),
 
@@ -320,23 +300,23 @@ class HomeScreen_Driver extends StatelessWidget {
     );
   }
 
-  void SpecialOrderDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: CustomAlertDialog1(
-            onSubmit: () {},
-          ),
-        );
-      },
-    );
-  }
+  // void SpecialOrderDialog(BuildContext context) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return AlertDialog(
+  //         backgroundColor: greyF3F3,
+  //         insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+  //         shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(20),
+  //         ),
+  //         content: CustomAlertDialog1(
+  //           onSubmit: () {},
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   void markStorageDialog(BuildContext context) {
     showDialog(
