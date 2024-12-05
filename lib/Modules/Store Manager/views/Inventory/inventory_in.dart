@@ -84,60 +84,31 @@ class InventoryIn extends StatelessWidget {
             provider.selectedUnit == "Production Unit AUH" ||
             provider.selectedUnit == "Purchase") ...[
           if (provider.selectedUnit == "Purchase") ...[
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 15),
-                  child: Text(
-                    'Purchased From',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: grey5454,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
+            TextFormField_Widget(
+              title: "Purchased From",
+              titleColor: grey5454,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return '';
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none
                 ),
-              ],
-            ),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: () {
-                  // Your onPressed functionality here
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    TextFormField_Widget(
-                      title: "Non Electronics",
-                      titleColor: grey5454,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return '';
-                        }
-                        return null;
-                      },
-                    ),
-                    // Text(
-                    //   'Non Electronics',
-                    //   style: TextStyle(
-                    //     fontSize: font14,
-                    //     fontWeight: FontWeight.w400,
-                    //     color: Colors.black,
-                    //   ),
-                    // ),
-                  ],
-                ),
+                hintText:  'Non Electronics',
+               hintStyle: TextStyle(
+                 color: grey5454,
+                 fontSize: 15,
+                 fontWeight: FontWeight.w400,
+               ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
+                  alignLabelWithHint: true,
               ),
             ),
+
           ],
           sizedBoxHT10,
           Row(
@@ -151,13 +122,13 @@ class InventoryIn extends StatelessWidget {
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: provider.selectedUnit == "Purchase" ? 5 : 4,
+            itemCount: provider.selectedUnit == "Purchase" ? 3 : 3,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               List<String> productNames = provider.selectedUnit == "Purchase"
-                  ? ['Hot & Cool Dispenser', 'Bottle Rak','Mini Water Dispenser', 'Manual Pump','Tissue 1*5 150 double ply']
-                  : ['220 ml x 1 Carton','330 ml x 24 Pcs','500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
+                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
+                  : ['330 ml', '500 ml', '1.5 Ltr'];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
