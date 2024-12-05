@@ -33,108 +33,97 @@ class TransferPreviewScreen extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            child: Column(
+      bottomNavigationBar: Container(
+        height: height / 12,
+        width: width / 1,
+        decoration: BoxDecoration(
+          color: greyF4F4,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+          child: PrimaryButton_Widget(
+            text: 'Submit',
+            onPressed: () {
+              showCustomDialog(context);
+            },
+            width: width / 12,
+            // height: height/18.5,
+          ),
+        ),
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: StockTransferContainer_Widget(
+                title: 'Loaded',
+                icon: CupertinoIcons.arrow_up_circle_fill,
+                color: greenA140,
+                filledCount: 12,
+                emptyCount: 23,
+                items: [
+                  {'label': 'Cooler', 'count': '3'},
+                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml Bottle', 'count': '100'},
+                ],
+              ),
+            ),
+            sizedBoxHT5,
+            // Transfer Preview text
+            Row(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(10),
-                  child: StockTransferContainer_Widget(
-                    title: 'Loaded',
-                    icon: CupertinoIcons.arrow_up_circle_fill,
-                    color: greenA140,
-                    filledCount: 12,
-                    emptyCount: 23,
-                    items: [
-                      {'label': 'Cooler', 'count': '3'},
-                      {'label': 'Dispenser', 'count': '4'},
-                      {'label': 'Bottle Rak', 'count': '4'},
-                      {'label': '330 ml Bottle', 'count': '100'},
-                    ],
+                  padding: const EdgeInsets.only(left: 15, bottom: 15),
+                  child: Text_Widget(
+                    text: 'Transfer Preview',
+                    fontSize: font16,
+                    fontweight: wt600,
+                    color: black1111,
                   ),
                 ),
-                sizedBoxHT5,
-                // Transfer Preview text
-                Row(
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.only(left: 15, bottom: 15),
-                      child: Text_Widget(
-                        text: 'Transfer Preview',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                  ],
-                ),
-                Capacuty100_Container(
-                  backgroundColor: whiteFFFF,
-                ),
-                TransferpreviewchartWidget(),
-                sizedBoxHT10,
-                // petBottles text
-                Row(
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 15, top: 5, bottom: 15),
-                      child: Text_Widget(
-                        text: 'Pet Bottles',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                  ],
-                ),
-                PetBottlesWidget(),
-                // Accessories
-                Row(
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 15, top: 5, bottom: 15),
-                      child: Text_Widget(
-                        text: 'Accessories',
-                        fontSize: font16,
-                        fontweight: wt600,
-                        color: black1111,
-                      ),
-                    ),
-                  ],
-                ),
-                AccessoriesWidget(),
-
-                sizedBoxHT87,
               ],
             ),
-          ),
-          Positioned(
-            top: height / 1.38,
-            // top: 650,
-            child: Container(
-              height: height / 12,
-              width: width / 1,
-              decoration: BoxDecoration(
-                color: greyF4F4,
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
-                child: PrimaryButton_Widget(
-                  text: 'Submit',
-                  onPressed: () {
-                    showCustomDialog(context);
-                  },
-                  width: width / 12,
-                  // height: height/18.5,
-                ),
-              ),
+            Capacuty100_Container(
+              backgroundColor: whiteFFFF,
             ),
-          ),
-        ],
+            TransferpreviewchartWidget(),
+            sizedBoxHT10,
+            // petBottles text
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                  child: Text_Widget(
+                    text: 'Pet Bottles',
+                    fontSize: font16,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                ),
+              ],
+            ),
+            PetBottlesWidget(),
+            // Accessories
+            Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                  child: Text_Widget(
+                    text: 'Accessories',
+                    fontSize: font16,
+                    fontweight: wt600,
+                    color: black1111,
+                  ),
+                ),
+              ],
+            ),
+            AccessoriesWidget(),
+
+            sizedBoxHT87,
+          ],
+        ),
       ),
     );
   }
