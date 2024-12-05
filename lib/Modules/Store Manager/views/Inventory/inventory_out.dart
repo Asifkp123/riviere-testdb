@@ -117,8 +117,6 @@ class InventoryOut extends StatelessWidget {
             },
           ),
         ],
-
-        // Remarks and Submit Button
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
