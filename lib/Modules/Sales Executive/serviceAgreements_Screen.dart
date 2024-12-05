@@ -345,8 +345,25 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 // }
 
 
-class ServiceAgreementsScreen extends StatelessWidget {
-  const ServiceAgreementsScreen({super.key});
+class ServiceAgreementsScreen extends StatefulWidget {
+  const ServiceAgreementsScreen({Key? key}) : super(key: key);
+
+  @override
+  _ServiceAgreementsScreenState createState() =>
+      _ServiceAgreementsScreenState();
+}
+
+class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
+  @override
+  void initState() {
+    super.initState();
+
+    // Ensure initial state is set immediately when the screen loads
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final provider = Provider.of<MainProvider>(context, listen: false);
+      provider.updateServiceItem('New');
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -358,19 +375,25 @@ class ServiceAgreementsScreen extends StatelessWidget {
         height: MediaQuery.of(context).size.height / 12.7,
       ),
       body: Consumer<MainProvider>(
-        builder: (context, provider, _) => Column(
-          children: [
-            _buildCategorySelector(context, provider),
-            _buildDatePicker(context),
-            _buildContentSection(context, provider),
-          ],
-        ),
+        builder: (context, provider, _) {
+          // Force initial state to 'New' if it is empty
+          if (provider.currentServiceItem.isEmpty) {
+            provider.updateServiceItem('New');
+          }
+
+          return Column(
+            children: [
+              _buildCategorySelector(context, provider),
+              _buildDatePicker(context),
+              _buildContentSection(context, provider),
+            ],
+          );
+        },
       ),
     );
   }
 
   Widget _buildCategorySelector(BuildContext context, MainProvider provider) {
-
     final categories = ['New', 'Extra', 'Return', 'Lost', 'Cancel'];
 
     return Container(
@@ -398,9 +421,16 @@ class ServiceAgreementsScreen extends StatelessWidget {
               text1: '1',
               radius: 13,
               width: _calculateButtonWidth(context, category),
-              backgroundColor: provider.currentItem == category ? blue3F9D : greyF3F3,
-              textColor: provider.currentItem == category ? whiteFFFF : grey5454,
-              onPressed: () => provider.updateString(category),
+              backgroundColor: provider.currentServiceItem == category
+                  ? blue3F9D // Active tab color
+                  : greyF3F3, // Inactive tab color
+              textColor: provider.currentServiceItem == category
+                  ? whiteFFFF // Active text color
+                  : grey5454, // Inactive text color
+              onPressed: () {
+                provider.updateServiceItem(category);
+                print('Selected category: $category');
+              },
             ),
           );
         },
@@ -446,15 +476,23 @@ class ServiceAgreementsScreen extends StatelessWidget {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
-    if (provider.currentItem == 'Extra') {
-      return Column(
-        children: [
-          _buildFiveGallonContainer(width, height, provider.currentItem, isFirstContainer: true),
-          _buildFiveGallonContainer(width, height, provider.currentItem, isFirstContainer: false),
-        ],
-      );
+    switch (provider.currentServiceItem) {
+      case 'Extra':
+        return Column(
+          children: [
+            _buildFiveGallonContainer(
+                width, height, 'Extra', isFirstContainer: true),
+            _buildFiveGallonContainer(
+                width, height, 'Extra', isFirstContainer: false),
+          ],
+        );
+      case 'New':
+      case 'Return':
+      case 'Lost':
+      case 'Cancel':
+      default:
+        return _buildFiveGallonContainer(width, height, provider.currentServiceItem);
     }
-    return _buildFiveGallonContainer(width, height, provider.currentItem);
   }
 
   Widget _buildAlignedRow(String leftText, String rightText, {bool isRed = false}) {
@@ -481,7 +519,8 @@ class ServiceAgreementsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildFiveGallonContainer(double width, double height, String itemType, {bool isFirstContainer = true}) {
+  Widget _buildFiveGallonContainer(double width, double height, String itemType,
+      {bool isFirstContainer = true}) {
     final subtitle = _getSubtitle(itemType, isFirstContainer);
     final detailRows = _getDetailRows(itemType, subtitle);
 
@@ -606,50 +645,62 @@ class ServiceAgreementsScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text_Widget(
-          text: '20 AED / Bottle',
-          fontSize: font16,
-          fontweight: wt500,
-          color: blue3F9D,
+          text: '20 AED',
+          fontSize: font15,
+          fontweight: wt600,
         ),
         sizedBoxHT10,
-        Column(children: detailRows),
-        itemType == 'New' ? const SizedBox(height: 10) : const SizedBox(height: 15),
-        Text_Widget(
-          text: '08/06/2024',
-          fontSize: font13,
-          fontweight: wt400,
-          color: grey5454,
-        ),
+        ...detailRows,
       ],
     );
   }
 
   Widget _buildPdfButton(double width, double height) {
+    return CustomButton_Widget(
+      height: height / 19.7,
+      width: width / 2.1,
+      borderColor: blue3F9D,
+      text: 'View PDF',
+      fontSize: font14,
+      fontweight: wt500,
+    );
+  }
+}
+
+class CustomButton_Widget extends StatelessWidget {
+  final double height;
+  final double width;
+  final Color borderColor;
+  final String text;
+  final double fontSize;
+  final FontWeight fontweight;
+
+  CustomButton_Widget({
+    required this.height,
+    required this.width,
+    required this.borderColor,
+    required this.text,
+    required this.fontSize,
+    required this.fontweight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.only(left: 12, top: 2),
-      height: height / 18.7,
-      width: width / 1.1,
+      height: height,
+      width: width,
       decoration: BoxDecoration(
-        border: Border.all(color: grey5454, strokeAlign: 0.27),
-        borderRadius: BorderRadius.circular(14),
-        color: whiteFFFF,
+        border: Border.all(color: borderColor),
+        borderRadius: BorderRadius.circular(12),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/images/pdf_Img.png',
-            width: 14,
-            height: 16,
-          ),
-          sizedBoxWT5,
-          Text_Widget(
-            text: 'Agreement PDF',
-            fontSize: font14,
-            fontweight: wt500,
-          ),
-        ],
+      child: Center(
+        child: Text(
+          text,
+          style: TextStyle(fontSize: fontSize, fontWeight: fontweight),
+        ),
       ),
     );
   }
 }
+
+

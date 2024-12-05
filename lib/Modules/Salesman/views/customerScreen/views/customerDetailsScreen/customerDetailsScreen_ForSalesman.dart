@@ -632,51 +632,56 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ],
               ),
             ),
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ServiceAgreementsScreen()),
+            Consumer<MainProvider>(
+              builder: (context,value,child) {
+                return InkWell(
+                  onTap: () {
+                    // value.updateServiceItem('Extra');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          builder: (context) => ServiceAgreementsScreen()),
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(8),
+                      color: whiteFFFF,
+                    ),
+                    child: Row(
+                      children: [
+                        const CircleAvatar(
+                          backgroundColor: greenFCE6,
+                          child: ImageIcon(
+                              AssetImage('assets/icons/serviceAgreements_Icon.png'),
+                              color: greenE100,
+                              size: 20),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Service Agreements",
+                          fontSize: font14,
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) => ServiceAgreementsScreen()),
+                            );
+                          },
+                          icon: Icon(
+                            Icons.navigate_next_outlined,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 );
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: greenFCE6,
-                      child: ImageIcon(
-                          AssetImage('assets/icons/serviceAgreements_Icon.png'),
-                          color: greenE100,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Service Agreements",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ServiceAgreementsScreen()),
-                        );
-                      },
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              }
             ),
             InkWell(
               onTap: () {
