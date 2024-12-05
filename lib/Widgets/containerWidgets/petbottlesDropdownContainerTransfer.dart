@@ -19,10 +19,10 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     List<String> items = [
-      'Riviere  200 ml',
-      'Riviere 330 ml',
-      'Riviere 500 ml',
-      'Riviere 1.5 l',
+      '220 ml x 1 Carton',
+      '330 ml x 24 Pcs',
+      '500 ml x 24 Pcs',
+      '1.5 Ltr x 12 Pcs',
     ];
     List<String> quantity = [
       "40",
@@ -31,10 +31,11 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
       "50",
     ];
     List<String> accessories = [
-      "Dispenser",
-      "Cooler",
+      "Hot & Cool Dispenser",
       "Bottle Rak",
-      "Cup Holder",
+      "Mini Water Dispenser",
+      "Manual Pump",
+      "Tissue 1*5 150 double ply",
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -78,7 +79,7 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                               sizedBoxWT10,
                               Text_Widget(
                                 text: items[index],
-                                fontSize: font16,
+                                fontSize: font15,
                                 fontweight: wt600,
                                 color: black1111,
                               ),
@@ -96,14 +97,14 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                                   color: blue96E3,
                                 )),
                               ),
-                              sizedBoxWT20,
+                              sizedBoxWT10,
                               Text_Widget(
                                 text: data1,
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
                               ),
-                              sizedBoxWT20,
+                              sizedBoxWT10,
                               CircleAvatar(
                                 radius: 12,
                                 backgroundColor: blueE9FF,
@@ -137,7 +138,7 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.all(8.0),
             child: ListView.builder(
-                itemCount: 4,
+                itemCount: accessories.length,
                 shrinkWrap: true,
                 physics: NeverScrollableScrollPhysics(),
                 itemBuilder: (BuildContext context, int index) {
@@ -170,9 +171,11 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                               sizedBoxWT10,
                               Text_Widget(
                                 text: accessories[index],
-                                fontSize: font16,
+                                fontSize: font15,
                                 fontweight: wt600,
                                 color: black1111,
+                                textOverflow: TextOverflow.ellipsis,
+
                               ),
                             ],
                           ),
@@ -188,14 +191,14 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                                   color: blue96E3,
                                 )),
                               ),
-                              sizedBoxWT20,
+                              sizedBoxWT10,
                               Text_Widget(
                                 text: data1,
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
                               ),
-                              sizedBoxWT20,
+                              sizedBoxWT10,
                               CircleAvatar(
                                 radius: 12,
                                 backgroundColor: blueE9FF,

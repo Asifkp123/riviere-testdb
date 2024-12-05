@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/createPhoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/cancelledOrdersList_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/completedOrderList_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/pendingOrdersList_Driver.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/createPhoneOrderScreen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrdersList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/completedOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
+
+import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 
 class PhoneOrderScreen_Driver extends StatefulWidget {
   const PhoneOrderScreen_Driver({super.key});
@@ -31,23 +30,28 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
 
   @override
   Widget build(BuildContext context) {
+    final phoneOrderProvider =
+        Provider.of<Salesmanhomescreencontroller>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (context) => const CreatePhoneOrderScreen_Driver(),
-              ));
-        },
-        backgroundColor: blue3F9D,
-        shape: const CircleBorder(),
-        child: Icon(
-          Icons.add,
-          color: whiteFFFF,
-        ),
-      ),
+      floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"
+          ? FloatingActionButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CreatePhoneOrderScreen_Driver(),
+                  ),
+                );
+              },
+              backgroundColor: blue3F9D,
+              shape: const CircleBorder(),
+              child: Icon(
+                Icons.add,
+                color: whiteFFFF,
+              ),
+            )
+          : SizedBox.shrink(),
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -59,7 +63,10 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
         title: const Text(
           "Phone Orders",
           style: TextStyle(
-              color: Colors.black, fontSize: 15, fontWeight: FontWeight.w600),
+            color: Colors.black,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+          ),
         ),
         centerTitle: true,
       ),
@@ -68,12 +75,19 @@ class _PhoneOrderScreen_DriverState extends State<PhoneOrderScreen_Driver> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomTabBar(onCategorySelected: onCategorySelected),
+              CustomTabBar(
+                showServiceTab: false,
+                onCategorySelected: (category) {
+                  phoneOrderProvider.selectCategory(category);
+                },
+              ),
               sizedBoxHT10,
-              const SearchBar_Widget(label: 'Search',textColor: black1111,),
+              const SearchBar_Widget(
+                label: "Search",
+              ),
               sizedBoxHT10,
-              Center(
-                child: getContentForSelectedCategory(selectedCategory),
+              getContentForSelectedCategory(
+                phoneOrderProvider.selectedCategory,
               ),
             ],
           ),

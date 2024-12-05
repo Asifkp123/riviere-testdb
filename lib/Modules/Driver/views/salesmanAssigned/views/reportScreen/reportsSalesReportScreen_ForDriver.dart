@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -144,7 +143,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Text_Widget(
-                                text: 'Residency Customer',
+                                text: 'Residence Customer',
                                 fontSize: font11,
                                 color: blue3F9D,
                               ),
