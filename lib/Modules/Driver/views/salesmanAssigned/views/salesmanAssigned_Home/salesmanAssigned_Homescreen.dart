@@ -40,39 +40,46 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 Row(
                   // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SearchBar_Widget(
-                      label: 'Search',
-                      length: width / 1.6,
+                    Expanded(
+                      flex: 7,
+                      child: SearchBar_Widget(
+                        label: 'Search',
+                        length: width / 1.6,
+                      ),
                     ),
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ReportScreenForDriver(),
-                            ));
-                      },
-                      child: Container(
-                        height: height / 18.5,
-                        width: width / 3.35,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: blue8ED0,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset("assets/icons/inventory_Icon.png",
-                                scale: 3),
-                            sizedBoxWT8,
-                            const Text_Widget(
-                              text: "Sales Reports",
-                              fontSize: 13,
-                              fontweight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
-                          ],
+                    sizedBoxWT5,
+                    Expanded(
+                      flex: 4,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ReportScreenForDriver(),
+                              ));
+                        },
+                        child: Container(
+                          height: height / 18.5,
+                          width: width / 3.35,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset("assets/icons/inventory_Icon.png",
+                                  scale: 3),
+                              sizedBoxWT8,
+                              const Text_Widget(
+                                text: "Sales Reports",
+                                fontSize: 13,
+                                fontweight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
