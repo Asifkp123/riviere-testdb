@@ -169,6 +169,7 @@ class Transfer extends StatelessWidget {
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
+              text: 'Empty Five Gallon Bottle',
                 backgroundColor: greenFFBA,
                 data1: '0',
                 data2: 'emptyGallonBottle.png'),
@@ -228,6 +229,7 @@ class Transfer extends StatelessWidget {
             ),
             sizedBoxHT10,
             fileed_emptyGallonBottles_Widget(
+                text: 'Empty Five Gallon Bottle',
                 backgroundColor: redD0CA,
                 data1: '20',
                 data2: 'emptyGallonBottle.png'),
@@ -289,7 +291,7 @@ class Transfer extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT110,
+           sizedBoxHT10
           ],
         ),
       ),
