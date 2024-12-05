@@ -52,43 +52,6 @@ class HomeScreen_Driver extends StatelessWidget {
                         fontweight: FontWeight.w400,
                       ),
                       sizedBoxWT8,
-                      InkWell(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => PhoneOrderScreen_Driver(),
-                              ));
-                        },
-                        child: Container(
-                          width: width / 3,
-                          height: height / 20,
-                          decoration: BoxDecoration(
-                              color: blue8ED0,
-                              borderRadius: BorderRadius.circular(12)),
-                          child: Center(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.phone_outlined,
-                                  size: 18,
-                                  color: whiteFFFF,
-                                ),
-                                SizedBox(
-                                  width: 3,
-                                ),
-                                Text_Widget(
-                                  color: whiteFFFF,
-                                  text: "Phone Orders",
-                                  fontSize: 13,
-                                  fontweight: FontWeight.w700,
-                                )
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                   SizedBox(
@@ -132,6 +95,61 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 24,
             ),
+            Stack(
+              children: [
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PhoneOrderScreen_Driver(),
+                        ));
+                  },
+                  child: Container(
+                    width: width / 1,
+                    height: height / 20,
+                    decoration: BoxDecoration(
+                        color: blue8ED0,
+                        borderRadius: BorderRadius.circular(12)),
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.phone_outlined,
+                            size: 18,
+                            color: whiteFFFF,
+                          ),
+                          SizedBox(
+                            width: 3,
+                          ),
+                          Text_Widget(
+                            color: whiteFFFF,
+                            text: "Phone Orders",
+                            fontSize: 13,
+                            fontweight: FontWeight.w700,
+                          )
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 2.8,
+                  bottom: 27,
+                  child: CircleAvatar(
+                      backgroundColor: const Color.fromARGB(255, 250, 78, 78),
+                      radius: 9,
+                      child: Text_Widget(
+                        text: "3",
+                        fontSize: font10,
+                        fontweight: wt400,
+                        color: whiteFFFF,
+                      )),
+                )
+              ],
+            ),
+            sizedBoxHT10,
             Container(
               height: 108,
               width: double.infinity,
