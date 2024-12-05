@@ -151,13 +151,13 @@ class InventoryIn extends StatelessWidget {
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: provider.selectedUnit == "Purchase" ? 3 : 3,
+            itemCount: provider.selectedUnit == "Purchase" ? 5 : 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               List<String> productNames = provider.selectedUnit == "Purchase"
-                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
-                  : ['330 ml', '500 ml', '1.5 Ltr'];
+                  ? ['Hot & Cool Dispenser', 'Bottle Rak','Mini Water Dispenser', 'Manual Pump','Tissue 1*5 150 double ply']
+                  : ['220 ml x 1 Carton','330 ml x 24 Pcs','500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(

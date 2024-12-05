@@ -67,6 +67,7 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
             color: whiteFFFF,
           ),
           child: TextFormField(
+
             controller: widget.controller,
             keyboardType: widget.keyboardType ?? TextInputType.name,
             decoration: InputDecoration(

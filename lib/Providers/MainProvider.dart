@@ -769,4 +769,40 @@ class MainProvider with ChangeNotifier {
     _selectedRouteCategory = category;
     notifyListeners();
   }
+
+
+
+
+  ///validation Error
+  final Map<String, String?> _errorMessages = {};
+
+  String? getErrorMessage(String fieldKey) => _errorMessages[fieldKey];
+
+  void updateErrorMessage(
+      String fieldKey, String? Function(String?) validator, String value) {
+    final errorMessage = validator(value);
+    if (_errorMessages[fieldKey] != errorMessage) {
+      _errorMessages[fieldKey] = errorMessage;
+      notifyListeners();
+    }
+  }
+
+  bool validateAllFields(List<String> fieldKeys) {
+    bool isValid = true;
+    for (var key in fieldKeys) {
+      if (_errorMessages[key] != null) {
+        isValid = false;
+        break;
+      }
+    }
+    return isValid;
+  }
+
+  void clearAllErrors() {
+    _errorMessages.clear();
+    notifyListeners();
+  }
 }
+
+
+

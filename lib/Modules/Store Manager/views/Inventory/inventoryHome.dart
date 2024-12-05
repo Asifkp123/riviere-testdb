@@ -68,7 +68,9 @@ class InventoryHome extends StatelessWidget {
                             ),
                             const Spacer(),
                             IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                callNext(InventoryReport(), context);
+                              },
                               icon: const Icon(Icons.navigate_next_outlined,
                                   color: whiteFFFF, size: 15),
                             ),

@@ -2,20 +2,37 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Home%20Screen/view/routeScreen_storeManager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
+import '../../../Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 
 class RouteScreen extends StatelessWidget {
   const RouteScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    List<String> generateRoutes() {
+      return List.generate(
+        55,
+            (index) => 'Route-${101 + index}',
+      );
+    }
+
     return Scaffold(
       backgroundColor: whiteF7F7,
-
+      // appBar: DriverAppBarWidget(
+      //   title: 'Store Operator',
+      //   subtitle: 'Abu Dhabi',
+      //   height: height / 13,
+      // ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -31,21 +48,126 @@ class RouteScreen extends StatelessWidget {
               const SizedBox(
                 height: 5,
               ),
-              const SearchBar_Widget(
-                label: "Search Route",
-                textColor: grey9B9B,
-                iconColor: grey5454,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Container(
+                  color: whiteFFFF,
+                  child: Autocomplete<String>(
+                    optionsBuilder: (TextEditingValue textEditingValue) {
+                      return generateRoutes()
+                          .where((String route) => route
+                          .toLowerCase()
+                          .contains(textEditingValue.text.toLowerCase()))
+                          .toList();
+                    },
+                    displayStringForOption: (String option) => option,
+                    fieldViewBuilder: (BuildContext context,
+                        TextEditingController fieldTextEditingController,
+                        FocusNode fieldFocusNode,
+                        VoidCallback onFieldSubmitted) {
+                      return TextField(
+                        textAlign: TextAlign.left,
+                        focusNode: fieldFocusNode,
+                        controller: fieldTextEditingController,
+                        decoration: InputDecoration(
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
+                          border: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          focusedBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          enabledBorder: const OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderSide: BorderSide(
+                                width: 0.5,
+                                color: Color(0xFF545454)), // grey5454
+                          ),
+                          hintText: "Select Routes",
+                          hintStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: 14,
+                            fontFamily: 'Poppins',
+                            fontWeight: wt500,
+                            height: 0,
+                          ),
+                          suffixIcon: GestureDetector(
+                            onTap: () {
+                              fieldFocusNode.requestFocus();
+                            },
+                            child: const Icon(Icons.keyboard_arrow_down,
+                                color: grey5454),
+                          ),
+                        ),
+                        style: TextStyle(fontWeight: wt400, fontSize: 14),
+                      );
+                    },
+                    onSelected: (String selection) {
+                      print("Selected route: $selection");
+                    },
+                    optionsViewBuilder: (BuildContext context,
+                        AutocompleteOnSelected<String> onSelected,
+                        Iterable<String> options) {
+                      return Align(
+                        alignment: Alignment.topLeft,
+                        child: Material(
+                          child: Container(
+                            width: width - 30,
+                            height: 200,
+                            color: Colors.white,
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(10.0),
+                              itemCount: options.length,
+                              itemBuilder: (BuildContext context, int index) {
+                                final String option = options.elementAt(index);
+
+                                return GestureDetector(
+                                  onTap: () {
+                                    onSelected(option);
+                                  },
+                                  child: Container(
+                                    color: Colors.white,
+                                    height: 50,
+                                    width: width - 30,
+                                    child: Column(
+                                      crossAxisAlignment:
+                                      CrossAxisAlignment.start,
+                                      children: [
+                                        Text(option,
+                                            style: TextStyle(
+                                                fontWeight: wt500,
+                                                color: grey5454)),
+                                        const SizedBox(height: 10),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
               ),
-              const SizedBox(
-                height: 10,
-              ),
+              sizedBoxHT20,
               Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   image: const DecorationImage(
-                      image: AssetImage('assets/images/routesBG.png'),
+                      image: AssetImage(
+                        'assets/images/routesBG.png',
+                      ),
                       fit: BoxFit.cover),
                   color: Colors.white,
                 ),
@@ -60,18 +182,14 @@ class RouteScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "Closed",
                           fontSize: font14,
                           color: greenB315,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "Pending",
                           fontSize: font14,
@@ -88,18 +206,14 @@ class RouteScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "40",
                           fontSize: font14,
                           color: greenB315,
                           fontweight: FontWeight.w500,
                         ),
-                        const SizedBox(
-                          height: 2,
-                        ),
+                        sizedBoxHT10,
                         Text_Widget(
                           text: "22",
                           fontSize: font14,
@@ -116,53 +230,64 @@ class RouteScreen extends StatelessWidget {
               ),
               ListView.builder(
                 shrinkWrap: true,
-                itemCount: 16,
+                itemCount: 14,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-
-                  final routeNumber = 101 + index;
-
-                  final status = index % 2 == 0 ? "Closed" : "Pending";
-                  final statusColor = index % 2 == 0 ? greenB315 : orange9500;
-
+                  final routeName = 'Route -${105 + index}';
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap: () {
-                        callNext(RouteScreenStoreManager(routeName: routeNumber.toString(),), context);
+                        Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>RouteScreenStoreManager(routeName: routeName)));
                       },
                       child: Container(
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
                         ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: const Color(0x26008ED0),
-                            child: Image.asset(
-                              "assets/icons/routeIcon.png",
-                              color: blue3F9D,
-                              scale: 2.5,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(12)),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 14,
+                              backgroundColor: const Color(0x26008ED0),
+                              child: Image.asset(
+                                "assets/icons/route-03New.png",
+                                scale: 4,
+                                color: black0000,
+                              ),
                             ),
-                          ),
-                          title: Text_Widget(
-                            text: 'Route - $routeNumber',
-                            fontSize: font14,
-                            fontweight: FontWeight.w500,
-                          ),
-                          trailing: Text_Widget(
-                            text: status,
-                            fontSize: font14,
-                            fontweight: FontWeight.w600,
-                            color: statusColor,
-                          ),
+                            SizedBox(width: 8),
+                            Text_Widget(
+                              text: routeName,
+                              fontSize: font14,
+                              fontweight: FontWeight.w500,
+                            ),
+                            Spacer(),
+                            Text_Widget(
+                              text: index % 2 == 0 ? "Closed" : "",
+                              fontSize: font14,
+                              fontweight: FontWeight.w600,
+                              color: greenB315,
+                            ),
+                            Text_Widget(
+                              text: index % 2 != 0 ? "Pending" : "",
+                              fontSize: font14,
+                              fontweight: FontWeight.w600,
+                              color: orange9500,
+                            )
+                          ],
                         ),
                       ),
                     ),
                   );
                 },
-              ),
-
+              )
             ],
           ),
         ),

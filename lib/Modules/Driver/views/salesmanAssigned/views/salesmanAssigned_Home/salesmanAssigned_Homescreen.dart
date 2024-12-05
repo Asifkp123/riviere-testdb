@@ -162,14 +162,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 //     // Modesection(),
                 //   ],
                 // ),
-                sizedBoxHT10,
 
                 // const DeliveryInfoCardWidgets(
                 //     showFloorToggleButton: false,
                 //     showDeliveryButton: false,
                 //     locationName: "109 A - SHADIYA STC BUILDING",
                 //     bottleCount: '100'),
-                sizedBoxHT10,
+                // sizedBoxHT10,
 
                 Consumer<MainProvider>(
                   builder: (context, categoryProvider, child) {

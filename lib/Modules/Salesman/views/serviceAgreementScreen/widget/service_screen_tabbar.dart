@@ -210,7 +210,7 @@ class _ServiceScreenTabbarState extends State<ServiceScreenTabbar> {
                                 fontweight: FontWeight.w400,
                                 color: selectedCategory == "Return"
                                     ? Colors
-                                        .white // Change to your desired selected text color
+                                        .white
                                     : Colors.black,
                               ),
                             ),

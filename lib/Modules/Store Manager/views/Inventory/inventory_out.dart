@@ -101,8 +101,8 @@ class InventoryOut extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               List<String> productNames = provider.selectedUnit == "Scrap"
-                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
-                  : ['330 ml', '500 ml', '1.5 Ltr'];
+                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak','330 ml', '500 ml', '1.5 Ltr']
+                  : ['330 ml', '500 ml', '1.5 Ltr','Hot & Cool Dispenser', 'Cooler', 'Bottle Rak'];
               return Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
