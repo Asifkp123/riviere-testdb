@@ -2,9 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class Salesmanhomescreencontroller with ChangeNotifier {
+  bool? isUpdateDeliveryTime;
   bool? is220mlselected;
   bool? is300mlselected;
   bool? is500mlselected;
+  bool? showServiveAgreementUpdate;
+  bool? isShowSearchList;
+  void showSearchList() {
+    isShowSearchList = true;
+    notifyListeners();
+  }
+
+  void showEditButton() {
+    isUpdateDeliveryTime = true;
+    notifyListeners();
+  }
+
+  void showServiceAgreementUpdate() {
+    showServiveAgreementUpdate = true;
+    notifyListeners();
+  }
 
   void select200ml() {
     is220mlselected = true;

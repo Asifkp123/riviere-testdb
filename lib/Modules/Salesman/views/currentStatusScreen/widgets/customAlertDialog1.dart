@@ -9,7 +9,7 @@ import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 class CustomAlertDialog1 extends StatefulWidget {
-  final VoidCallback onSubmit; // Callback function
+  final VoidCallback onSubmit;
 
   CustomAlertDialog1({required this.onSubmit});
   @override
@@ -114,6 +114,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               )
             ],
           ),
+          sizedBoxHT45,
         ],
       ),
     );
