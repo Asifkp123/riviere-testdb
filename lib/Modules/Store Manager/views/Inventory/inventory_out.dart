@@ -124,6 +124,7 @@ class InventoryOut extends StatelessWidget {
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
+
           titleColor: grey9B9B,
           validator: (value) {
             if (value == null || value.isEmpty) {

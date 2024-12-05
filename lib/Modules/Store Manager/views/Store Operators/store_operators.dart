@@ -97,6 +97,7 @@ class StoreOperators extends StatelessWidget {
                           child:Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+
                               Container(
                                 height: 80,
                                 width: 80,
