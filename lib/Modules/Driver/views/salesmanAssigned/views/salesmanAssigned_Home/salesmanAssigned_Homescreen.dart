@@ -3,6 +3,10 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/expandedModeCancelledList.dart';
+import 'package:riviere/Modules/Driver/expandedModeCompletedListForDriver.dart';
+import 'package:riviere/Modules/Driver/expandedModependingListForDriver.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/SizedBox.dart';
@@ -159,12 +163,14 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 //   ],
                 // ),
                 sizedBoxHT10,
-                const DeliveryInfoCardWidgets(
-                    showFloorToggleButton: false,
-                    showDeliveryButton: false,
-                    locationName: "109 A - SHADIYA STC BUILDING",
-                    bottleCount: '100'),
+
+                // const DeliveryInfoCardWidgets(
+                //     showFloorToggleButton: false,
+                //     showDeliveryButton: false,
+                //     locationName: "109 A - SHADIYA STC BUILDING",
+                //     bottleCount: '100'),
                 sizedBoxHT10,
+
                 Consumer<MainProvider>(
                   builder: (context, categoryProvider, child) {
                     return getContentForSelectedCategory(
@@ -187,9 +193,10 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return SalesmanAssignedOrderDetails(
-              isCancelled: false,
-            );
+            return expandedModependingListForDriver();
+            // return SalesmanAssignedOrderDetails(
+            //   isCancelled: false,
+            // );
           },
         );
       case "Completed":
@@ -198,12 +205,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: false,
-              ),
-            );
+            return expandedModeCompletedListForDriver();
+            // return const Padding(
+            //   padding: EdgeInsets.only(bottom: 10),
+            //   child: SalesmanAssignedOrderDetails(
+            //     isCancelled: false,
+            //   ),
+            // );
           },
         );
       case "Cancelled":
@@ -212,12 +220,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: true,
-              ),
-            );
+            return expandedModeCancelledList();
+            // return const Padding(
+            //   padding: EdgeInsets.only(bottom: 10),
+            //   child: SalesmanAssignedOrderDetails(
+            //     isCancelled: true,
+            //   ),
+            // );
           },
         );
       default:
