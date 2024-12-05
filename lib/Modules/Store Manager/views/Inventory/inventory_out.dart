@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -35,12 +36,15 @@ class InventoryOut extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
+          dropdownColor: Colors.white,
+          itemHeight: 50,
           items: provider.outProductionUnits.map((String value) {
             return DropdownMenuItem<String>(
+
               value: value,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value),
+                child: Text(value,style: TextStyle(fontSize: font14,fontWeight: wt400,color: black1111),),
               ),
             );
           }).toList(),
@@ -96,13 +100,13 @@ class InventoryOut extends StatelessWidget {
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: 3,
+           itemCount: provider.selectedOutUnit == "Scrap" ? 8 : 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              List<String> productNames = provider.selectedUnit == "Scrap"
-                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak','330 ml', '500 ml', '1.5 Ltr']
-                  : ['330 ml', '500 ml', '1.5 Ltr','Hot & Cool Dispenser', 'Cooler', 'Bottle Rak'];
+              List<String> productNames = provider.selectedOutUnit == "Scrap"
+                  ? ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply','220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs']
+                  : ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
               return Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
