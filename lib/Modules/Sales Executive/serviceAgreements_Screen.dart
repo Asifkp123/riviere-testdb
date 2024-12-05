@@ -345,25 +345,9 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 // }
 
 
-class ServiceAgreementsScreen extends StatefulWidget {
+
+class ServiceAgreementsScreen extends StatelessWidget {
   const ServiceAgreementsScreen({super.key});
-
-  @override
-  _ServiceAgreementsScreenState createState() =>
-      _ServiceAgreementsScreenState();
-}
-
-class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
-  @override
-  void initState() {
-    super.initState();
-
-    // Ensure initial state is set immediately when the screen loads
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final provider = Provider.of<MainProvider>(context, listen: false);
-      provider.updateServiceItem('New');
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -375,33 +359,33 @@ class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
         height: MediaQuery.of(context).size.height / 12.7,
       ),
       body: Consumer<MainProvider>(
-        builder: (context, provider, _) {
-          // Force initial state to 'New' if it is empty
-          if (provider.currentServiceItem.isEmpty) {
-            provider.updateServiceItem('New');
-          }
-
-          return Column(
-            children: [
-              _buildCategorySelector(context, provider),
-              _buildDatePicker(context),
-              _buildContentSection(context, provider),
-            ],
-          );
-        },
+        builder: (context, provider, _) => Column(
+          children: [
+            _buildCategorySelector(context, provider),
+            _buildDatePicker(context),
+            _buildContentSection(context, provider),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildCategorySelector(BuildContext context, MainProvider provider) {
+    final width = MediaQuery.of(context).size.width;
     final categories = ['New', 'Extra', 'Return', 'Lost', 'Cancel'];
+
+
+    String getCategoryCount(String category) {
+      if (category == 'Cancel') return '15';
+      return '1';
+    }
 
     return Container(
       height: MediaQuery.of(context).size.height / 16.86,
       margin: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: whiteFFFF,
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(16),
       ),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
@@ -409,34 +393,31 @@ class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
         separatorBuilder: (_, __) => sizedBoxWT10,
         itemBuilder: (context, index) {
           final category = categories[index];
+          final count = getCategoryCount(category);
+
           return Padding(
             padding: EdgeInsets.only(
               left: index == 0 ? 10 : 0,
               right: index == categories.length - 1 ? 10 : 0,
-              top: 8,
-              bottom: 8,
+              top: 10,
+              bottom: 10,
             ),
-            child: BasicButton_Widget(
+            child: BasicButton1_Widget(
               text: category,
-              text1: '1',
+              text1: count,
               radius: 13,
               width: _calculateButtonWidth(context, category),
-              backgroundColor: provider.currentServiceItem == category
-                  ? blue3F9D // Active tab color
-                  : greyF3F3, // Inactive tab color
-              textColor: provider.currentServiceItem == category
-                  ? whiteFFFF // Active text color
-                  : grey5454, // Inactive text color
-              onPressed: () {
-                provider.updateServiceItem(category);
-                print('Selected category: $category');
-              },
+              backgroundColor: provider.currentServiceItem == category ? blue3F9D : greyF3F3,
+              textColor: provider.currentServiceItem == category ? whiteFFFF : grey5454,
+              onPressed: () => provider.updateServiceString(category),
             ),
           );
         },
       ),
     );
   }
+
+
 
   double _calculateButtonWidth(BuildContext context, String category) {
     final width = MediaQuery.of(context).size.width;
@@ -476,23 +457,15 @@ class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
     final width = MediaQuery.of(context).size.width;
     final height = MediaQuery.of(context).size.height;
 
-    switch (provider.currentServiceItem) {
-      case 'Extra':
-        return Column(
-          children: [
-            _buildFiveGallonContainer(
-                width, height, 'Extra', isFirstContainer: true),
-            _buildFiveGallonContainer(
-                width, height, 'Extra', isFirstContainer: false),
-          ],
-        );
-      case 'New':
-      case 'Return':
-      case 'Lost':
-      case 'Cancel':
-      default:
-        return _buildFiveGallonContainer(width, height, provider.currentServiceItem);
+    if (provider.currentServiceItem == 'Extra') {
+      return Column(
+        children: [
+          _buildFiveGallonContainer(width, height, provider.currentServiceItem, isFirstContainer: true),
+          _buildFiveGallonContainer(width, height, provider.currentServiceItem, isFirstContainer: false),
+        ],
+      );
     }
+    return _buildFiveGallonContainer(width, height, provider.currentServiceItem);
   }
 
   Widget _buildAlignedRow(String leftText, String rightText, {bool isRed = false}) {
@@ -519,8 +492,7 @@ class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
     );
   }
 
-  Widget _buildFiveGallonContainer(double width, double height, String itemType,
-      {bool isFirstContainer = true}) {
+  Widget _buildFiveGallonContainer(double width, double height, String itemType, {bool isFirstContainer = true}) {
     final subtitle = _getSubtitle(itemType, isFirstContainer);
     final detailRows = _getDetailRows(itemType, subtitle);
 
@@ -645,62 +617,135 @@ class _ServiceAgreementsScreenState extends State<ServiceAgreementsScreen> {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text_Widget(
-          text: '20 AED',
-          fontSize: font15,
-          fontweight: wt600,
+          text: '20 AED / Bottle',
+          fontSize: font16,
+          fontweight: wt500,
+          color: blue3F9D,
         ),
         sizedBoxHT10,
-        ...detailRows,
+        Column(children: detailRows),
+        itemType == 'New' ? const SizedBox(height: 10) : const SizedBox(height: 15),
+        Text_Widget(
+          text: '08/06/2024',
+          fontSize: font13,
+          fontweight: wt400,
+          color: grey5454,
+        ),
       ],
     );
   }
 
   Widget _buildPdfButton(double width, double height) {
-    return CustomButton_Widget(
-      height: height / 19.7,
-      width: width / 2.1,
-      borderColor: blue3F9D,
-      text: 'View PDF',
-      fontSize: font14,
-      fontweight: wt500,
+    return Container(
+      padding: const EdgeInsets.only(left: 12, top: 2),
+      height: height / 18.7,
+      width: width / 1.1,
+      decoration: BoxDecoration(
+        border: Border.all(color: grey5454, strokeAlign: 0.27),
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/images/pdf_Img.png',
+            width: 14,
+            height: 16,
+          ),
+          sizedBoxWT5,
+          Text_Widget(
+            text: 'Agreement PDF',
+            fontSize: font14,
+            fontweight: wt500,
+          ),
+        ],
+      ),
     );
   }
+
 }
 
-class CustomButton_Widget extends StatelessWidget {
-  final double height;
-  final double width;
-  final Color borderColor;
+class BasicButton1_Widget extends StatelessWidget {
   final String text;
-  final double fontSize;
-  final FontWeight fontweight;
+  final String text1;
+  final String? numberText;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  //final OutlinedBorder? shapeBorder;
+  final FontWeight? fontweight;
+  final Color? textColor;
 
-  CustomButton_Widget({
-    required this.height,
-    required this.width,
-    required this.borderColor,
+  double? width;
+  double? height;
+  double? fontSize;
+  double? radius;
+
+  BasicButton1_Widget({
+    super.key,
     required this.text,
-    required this.fontSize,
-    required this.fontweight,
+    required this.text1,
+    this.numberText,
+    required this.onPressed,
+    this.backgroundColor,
+    // this.shapeBorder,
+    this.fontweight,
+    this.textColor,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.radius,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      width: width,
-      decoration: BoxDecoration(
-        border: Border.all(color: borderColor),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Center(
-        child: Text(
-          text,
-          style: TextStyle(fontSize: fontSize, fontWeight: fontweight),
+    return InkWell(
+      onTap: onPressed,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 15),
+        height: height ?? 30,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
         ),
+        child: Consumer<MainProvider>(builder: (context1, val, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              val.currentServiceItem == text
+                  ? Row(
+                children: [
+                  Text_Widget(
+                    text: text,
+                    fontSize: fontSize ?? font13,
+                    fontweight: fontweight,
+                    color: textColor,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(3),
+                    child: CircleAvatar(
+                      backgroundColor: white24,
+                      radius: radius,
+                      child: Text_Widget(
+                        text: text1,
+                        fontSize: fontSize ?? font13,
+                        color: textColor,
+                      ),
+                    ),
+                  )
+                ],
+              )
+                  : Text_Widget(
+                text: text,
+                fontSize: fontSize ?? font13,
+                fontweight: fontweight,
+                color: textColor,
+              ),
+            ],
+          );
+        }),
       ),
     );
   }
 }
-
 

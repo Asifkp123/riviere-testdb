@@ -367,15 +367,16 @@ class MainProvider with ChangeNotifier {
 
   String get currentServiceItem => _currentServiceItem;
 
-  MainProvider() {
-    // Ensure initial state in constructor
-    _currentServiceItem = 'New';
+  void updateServiceString(String newString) {
+    if (_currentServiceItem != newString) {
+      _currentServiceItem = newString;
+      notifyListeners();  // Make sure this triggers a rebuild
+    }
   }
 
-  void updateServiceItem(String item) {
-    if (_currentServiceItem != item) {
-      _currentServiceItem = item;
-      print('🔄 Service item updated to: $_currentServiceItem');
+  void initializeCurrentItem() {
+    if (_currentServiceItem.isEmpty) {
+      _currentServiceItem = 'New';
       notifyListeners();
     }
   }
