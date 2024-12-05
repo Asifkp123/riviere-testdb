@@ -11,6 +11,7 @@ class Text_Widget extends StatelessWidget {
   final FontWeight? fontweight;
   final double fontSize;
   final TextAlign? textAlign;
+  final TextOverflow? textOverflow;
 
 
   const Text_Widget( {super.key,
@@ -18,7 +19,8 @@ class Text_Widget extends StatelessWidget {
     this.color,
     this.fontweight,
     required this.fontSize,
-    this.textAlign
+    this.textAlign,
+    this.textOverflow
   });
 
   @override
@@ -29,6 +31,7 @@ class Text_Widget extends StatelessWidget {
           color: color??black0000,
           fontWeight:fontweight??wt400,
           fontSize: fontSize,
+          overflow: textOverflow
         ),
     ),textAlign: textAlign,
     );
