@@ -1,10 +1,12 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/orderCancelationForDriver.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -12,34 +14,23 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
+import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
+
 class PhoneOrderScreen2_Driver extends StatefulWidget {
   PhoneOrderScreen2_Driver({super.key});
 
   @override
-  State<PhoneOrderScreen2_Driver> createState() => _PhoneOrderScreen2_DriverState();
+  State<PhoneOrderScreen2_Driver> createState() =>
+      _PhoneOrderScreen2_DriverState();
 }
 
 class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
-  int saleCount = 0;
-
-  void incrementSale() {
-    setState(() {
-      saleCount++;
-    });
-  }
-
-  void decrementSale() {
-    if (saleCount > 0) {
-      setState(() {
-        saleCount--;
-      });
-    }
-  }
-
+  String? selectedDate;
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final phoneOrderProvider =
+        Provider.of<Salesmanhomescreencontroller>(context);
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -51,43 +42,61 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
       ),
       body: Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Column(
+        child: ListView(
           children: [
             ListView.separated(
-                shrinkWrap: true,
-                physics: NeverScrollableScrollPhysics(),
-                itemBuilder: (context, index) => SalesManCustomerDetailCard(),
-                separatorBuilder: (context, index) => SizedBox(
-                      height: 14,
-                    ),
-                itemCount: 1),
-
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemBuilder: (context, index) => SalesManCustomerDetailCard(),
+              separatorBuilder: (context, index) => const SizedBox(
+                height: 14,
+              ),
+              itemCount: 1,
+            ),
+            const SizedBox(height: 14),
             Row(
               children: [
                 Expanded(
-                  child: SelectDateTimeContainer(
+                  child: InkWell(
+                    onTap: () async {
+                      final DateTime? pickedDate = await showDatePicker(
+                        context: context,
+                        initialDate: DateTime.now(),
+                        firstDate:
+                            DateTime(2000), // Earliest date the user can pick
+                        lastDate:
+                            DateTime(2100), // Latest date the user can pick
+                      );
+
+                      if (pickedDate != null) {
+                        setState(() {
+                          selectedDate =
+                              DateFormat('yyyy-MM-dd').format(pickedDate);
+                        });
+                      }
+                    },
+                    child: SelectDateTimeContainer(
                       text: 'Select Date',
-                      icon: Icon(
+                      icon: const Icon(
                         Icons.calendar_month_outlined,
                         size: 18,
-                      )),
+                      ),
+                    ),
+                  ),
                 ),
-                SizedBox(
-                  width: 6,
-                ),
+                const SizedBox(width: 6),
                 Expanded(
                   child: SelectDateTimeContainer(
-                      text: 'Delivery Time',
-                      icon: Icon(
-                        Icons.lock_clock,
-                        size: 18,
-                      )),
-                )
+                    text: 'Delivery Time',
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down,
+                      size: 20,
+                    ),
+                  ),
+                ),
               ],
             ),
-            SizedBox(
-              height: 15,
-            ),
+            const SizedBox(height: 15),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 24),
               decoration: BoxDecoration(
@@ -117,23 +126,20 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      SizedBox(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Icon(
-                              CupertinoIcons.tag,
-                              size: 24,
-                              color: black0000,
-                            ),
-                            sizedBoxWT20,
-                            Text_Widget(
-                              text: 'Sales',
-                              fontSize: font16,
-                              fontweight: wt600,
-                            ),
-                          ],
-                        ),
+                      Row(
+                        children: [
+                          const Icon(
+                            CupertinoIcons.tag,
+                            size: 24,
+                            color: black0000,
+                          ),
+                          sizedBoxWT20,
+                          Text_Widget(
+                            text: 'Sales',
+                            fontSize: font16,
+                            fontweight: wt600,
+                          ),
+                        ],
                       ),
                       SizedBox(
                         width: 107,
@@ -141,7 +147,7 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             InkWell(
-                              onTap: decrementSale,
+                              onTap: phoneOrderProvider.decrementSale,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -153,12 +159,12 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                               ),
                             ),
                             Text_Widget(
-                              text: '$saleCount',
+                              text: '${phoneOrderProvider.saleCount}',
                               fontSize: font22,
                               fontweight: wt500,
                             ),
                             InkWell(
-                              onTap: incrementSale,
+                              onTap: phoneOrderProvider.incrementSale,
                               child: const CircleAvatar(
                                 radius: 15,
                                 backgroundColor: blueF3FF,
@@ -177,9 +183,7 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                 ],
               ),
             ),
-            SizedBox(
-              height: 6,
-            ),
+            const SizedBox(height: 6),
             TextFormField_Widget(
               title: "Remarks",
               validator: (value) {
@@ -189,42 +193,37 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
                 return null;
               },
             ),
-            sizedBoxHT87,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5.8),
-              child: Row(
-                children: [
-                  Container(
-                    width: width/2.25,
-                    height: height/20,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(23),
-                      border: Border.all( // Add this for the border
-                        color: blue3F9D, // Set your desired border color
-                        width: 1, // Border width
-                      ),
-                    ),
-                    child: Center(child: Text_Widget(text: "Cancel", fontSize: font14,color: blue3F9D,fontweight: wt600,)),
-                  ),
-                  sizedBoxWT5,
-                  InkWell(
-                    onTap: () {
-                      showConfirmationDialog(context);
-                    },
-                    child: Container(
-                      width: width/2.25,
-                      height: height/20,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(23),
-                          color: blue3F9D
-                      ),
-                      child: Center(child: Text_Widget(text: "Submit", fontSize: font14,color: whiteFFFF,fontweight: wt600,)),
-                    ),
-                  ),
-                ],
+            // const Spacer(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.only(bottom: 10, left: 10, right: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: SecondaryButton_Widget(
+                text: 'Cancel',
+                onPressed: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => OrderCancellation_ForDriver(),
+                      ));
+                },
               ),
             ),
-
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: "Create Order",
+                onPressed: () {
+                  showConfirmationDialog(context);
+                  //Navigator.pop(context);
+                },
+              ),
+            ),
           ],
         ),
       ),
@@ -234,85 +233,95 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
   void showConfirmationDialog(BuildContext context) {
     showDialog(
       context: context,
-      barrierDismissible:
-          false, // Prevents closing the dialog by tapping outside
+      barrierDismissible: false,
       builder: (BuildContext context) {
         return AlertDialog(
-          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
-          content: Container(
-            width: 400,
-            padding: EdgeInsets.symmetric(vertical: 1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  "assets/images/Comfirm_Successfull.gif",
-                  scale: 7,
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/Comfirm_Successfull.gif",
+                scale: 7,
+              ),
+              const Text(
+                'Order Successfully Created',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
                 ),
-                Text(
-                  'Confirmation',
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    fontSize: 15,
-                  ),
-                ),
-                SizedBox(height: 10),
-                Text_Widget(
-                  text: 'Please Confirm Your Phone Order',
-                  fontSize: 11,
-                  fontweight: FontWeight.w400,
-                  color: grey5454,
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(height: 7),
-                PrimaryButton_Widget(
-                  text: "Confirm",
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(height: 10),
+              // Text_Widget(
+              //   text: 'Please Confirm Your Phone Order',
+              //   fontSize: 11,
+              //   fontweight: FontWeight.w400,
+              //   color: grey5454,
+              //   textAlign: TextAlign.center,
+              // ),
+              // const SizedBox(height: 7),
+              PrimaryButton_Widget(
+                text: "Continue",
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ],
           ),
+          backgroundColor: whiteFFFF,
         );
       },
     );
   }
 }
+// For date formatting
 
-class SelectDateTimeContainer extends StatelessWidget {
+class SelectDateTimeContainer extends StatefulWidget {
   const SelectDateTimeContainer({
     super.key,
     required this.text,
     required this.icon,
   });
+
   final String text;
   final Icon icon;
 
   @override
+  State<SelectDateTimeContainer> createState() =>
+      _SelectDateTimeContainerState();
+}
+
+class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
+  String? selectedDate;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 44,
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-      decoration: BoxDecoration(
-        color: whiteFFFF,
-        borderRadius: BorderRadius.circular(13),
-      ),
-      child: Row(
-        children: [
-          Text_Widget(
-            text: text,
-            color: grey5454,
-            fontSize: 13,
-            fontweight: FontWeight.w400,
-          ),
-          Spacer(),
-          icon
-        ],
+    return GestureDetector(
+      child: Container(
+        height: 44,
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Row(
+          children: [
+            Text(
+              selectedDate ?? widget.text, // Display date or placeholder text
+              style: const TextStyle(
+                color: Colors.grey,
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+            const Spacer(),
+            widget.icon,
+          ],
+        ),
       ),
     );
   }
