@@ -220,7 +220,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                 text: "Create Order",
                 onPressed: () {
                   showConfirmationDialog(context);
-                  Navigator.pop(context);
+                  //Navigator.pop(context);
                 },
               ),
             ),
