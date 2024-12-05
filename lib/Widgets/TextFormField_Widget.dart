@@ -14,6 +14,7 @@ class TextFormField_Widget extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
   final Color? titleColor;
+  final InputDecoration? decoration;
 
   const TextFormField_Widget({
     super.key,
@@ -24,6 +25,7 @@ class TextFormField_Widget extends StatefulWidget {
     this.title,
     this.inputFormatters,
     this.onChanged,
+    this.decoration,
     this.titleColor,
   });
 
@@ -70,7 +72,7 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
 
             controller: widget.controller,
             keyboardType: widget.keyboardType ?? TextInputType.name,
-            decoration: InputDecoration(
+            decoration:  widget.decoration ?? InputDecoration(
               labelStyle: GoogleFonts.poppins(
                 textStyle: TextStyle(
                   fontSize: font14,

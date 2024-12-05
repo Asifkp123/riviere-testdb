@@ -231,7 +231,7 @@ class StoreManagerProvider with ChangeNotifier {
       }
     });
 
-    outInventoryItems.forEach((unit, items) {
+    outInventoryItems.forEach((unit,  items) {
       for (var item in items) {
         if (item['controllerId'] != null) {
           _outControllers[item['controllerId']] = TextEditingController();
