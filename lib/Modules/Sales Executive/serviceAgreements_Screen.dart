@@ -346,7 +346,7 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 
 
 class ServiceAgreementsScreen extends StatefulWidget {
-  const ServiceAgreementsScreen({Key? key}) : super(key: key);
+  const ServiceAgreementsScreen({super.key});
 
   @override
   _ServiceAgreementsScreenState createState() =>
