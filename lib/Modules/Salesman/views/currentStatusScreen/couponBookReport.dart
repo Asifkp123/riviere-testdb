@@ -16,15 +16,25 @@ class CouponBookReport extends StatelessWidget {
   Widget build(BuildContext context) {
 
     var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+
 
 
     List<String> couponColumns = ['Coupon Books', 'Allocated Coupon Books', 'In Hand'];
-    List<List<String>> couponRows = [
-      ['Coupon 375 AED', '10:30 AM', '5', ],
-      ['Coupon 375 AED', '10:30 AM', '5', ],
-      ['Coupon 375 AED', '10:30 AM', '5', ],
-      ['Coupon 375 AED', '10:30 AM', '5', ],
+    List<List<dynamic>> couponRows = [
+      ['Coupon 375 AED', ['c32001', 'c34002', 'c32003'], '5'],
+      ['Coupon 320 AED', ['c32001', 'c34002'], '3'],
+      ['Coupon 160 AED', ['c32001', 'c34002', 'c32003','c32004'], '8'],
+      ['Coupon 65 AED', ['c32001', 'c34002', 'c32003'], '2'],
+      ['Total Coupons','', '13'],
+    ];
+
+    List<String> couponColumns2 = ['Coupon Books', 'Collected Coupons ', 'Collected'];
+    List<List<dynamic>> couponRows2 = [
+      ['Coupon 375 AED', ['C31001 - 3', 'C31002 - 10', 'C31003 - 4'], '17'],
+      ['Coupon 320 AED', ['A1001 - 5', 'B2002 - 1'], '6'],
+      ['Coupon 160 AED', ['E5005 - 10', 'F6006 - 8', 'G7007 - 8','G7007 - 4'], '26'],
+      ['Coupon 65 AED', ['I9009 - 4', 'J1010 - 10',], '14'],
+      ['Total Coupons','', '48'],
     ];
 
     return Scaffold(
@@ -78,40 +88,94 @@ class CouponBookReport extends StatelessWidget {
                 ],
               ),
             sizedBoxHT10,
-            _buildDataTable(couponColumns, couponRows),
+            _buildDataTable(couponColumns, couponRows,false),
+            sizedBoxHT20,
+            _buildDataTable(couponColumns2, couponRows2,true),
           ],
         ),
       ),
     );
   }
-  Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+  Widget _buildDataTable(List<String> columns, List<List<dynamic>> rows, bool isCouponRow2) {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: DataTable(
-        dividerThickness: 0,
-        border: TableBorder.all(color: whiteF7F7),
+        dividerThickness: 0.2,
+        border: const TableBorder(
+          top: BorderSide.none,
+          bottom: BorderSide.none,
+          left: BorderSide(
+            color: Color(0xffDADADA),
+            width: 0.5,
+            style: BorderStyle.solid,
+          ),
+          right: BorderSide(
+            color: Color(0xffDADADA),
+            width: 0.5,
+            style: BorderStyle.solid,
+          ),
+          horizontalInside: BorderSide.none,
+          verticalInside: BorderSide(
+            color: Color(0xffDADADA),
+            width: 0.5,
+            style: BorderStyle.solid,
+          ),
+        ),
         columns: buildDataColumns(columns),
-        rows: buildDataRows(rows),
+        rows: buildDataRows(rows, isCouponRow2),
         headingRowColor: WidgetStateProperty.resolveWith((states) => blueF3FF),
         dataRowColor: WidgetStateProperty.resolveWith((states) => whiteFFFF),
       ),
     );
   }
 
-  List<DataRow> buildDataRows(List<List<String>> rowData) {
+
+
+  List<DataRow> buildDataRows(List<List<dynamic>> rowData, bool isCouponRow2) {
     return rowData.map((row) {
       return DataRow(
         cells: row.map((cellData) {
-          return DataCell(
-            Text_Widget(
-              text: cellData,
-              fontSize: font14,
-            ),
-          );
+
+          if (cellData is List) {
+
+            return DataCell(
+              Row(
+                children: (cellData as List<String>).map((couponCode) {
+                  return Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: isCouponRow2 ? const Color(0xFFFFE2E0) : const Color(0xFFD7F4DE),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                    child: Text_Widget(
+                      text: couponCode,
+                      fontSize: font12,
+                      fontweight: wt500,
+                      color: black1111,
+                    ),
+                  );
+                }).toList(),
+              ),
+            );
+          } else {
+
+            return DataCell(
+              Text_Widget(
+                text: cellData.toString(),
+                fontSize: font12,
+                fontweight: wt500,
+                color: black1111,
+              ),
+            );
+          }
         }).toList(),
       );
     }).toList();
   }
+
+
+
 
   List<DataColumn> buildDataColumns(List<String> columnLabels) {
     return columnLabels.map((label) {

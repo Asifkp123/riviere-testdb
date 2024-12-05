@@ -82,7 +82,8 @@ class CurrentStatusScreenStoreManager extends StatelessWidget {
                     title: '5 Gallon Bottles - 50',
                     filledCount: '30',
                     emptyCount: '20',
-                    damagedCount: '0'),
+                    damagedCount: '0',
+                showDamagedSection: true,),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),

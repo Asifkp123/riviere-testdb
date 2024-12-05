@@ -298,7 +298,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               ),
               InkWell(
                   onTap: () {
-                    //  callNext(CouponBookReport(), context);
+                      callNext(CouponBookReport(), context);
                   },
                   child: ButtonContainer(
                     ButtonName: 'Coupon Book Report',
