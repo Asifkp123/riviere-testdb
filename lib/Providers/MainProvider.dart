@@ -361,6 +361,26 @@ class MainProvider with ChangeNotifier {
   }
 
 
+  ///Service Agreement Tabs for SalesMan
+
+  String _currentServiceItem = 'New';
+
+  String get currentServiceItem => _currentServiceItem;
+
+  MainProvider() {
+    // Ensure initial state in constructor
+    _currentServiceItem = 'New';
+  }
+
+  void updateServiceItem(String item) {
+    if (_currentServiceItem != item) {
+      _currentServiceItem = item;
+      print('🔄 Service item updated to: $_currentServiceItem');
+      notifyListeners();
+    }
+  }
+
+
   ///cancel order in salesman radiobutton
 
   String? _selectedReason;
