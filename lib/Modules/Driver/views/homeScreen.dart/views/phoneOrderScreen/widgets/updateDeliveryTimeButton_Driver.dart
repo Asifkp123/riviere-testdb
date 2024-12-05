@@ -21,7 +21,10 @@ class UpdateDeliveryTimeButton_Driver extends StatelessWidget {
             color: blueF3FF, borderRadius: BorderRadius.circular(13)),
         child: Row(
           children: [
-            Image.asset("assets/icons/updatedeliveryIcon.png",scale: 4,),
+            Image.asset(
+              "assets/icons/updatedeliveryIcon.png",
+              scale: 4,
+            ),
             sizedBoxWT5,
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
@@ -58,7 +61,7 @@ class UpdateDeliveryTimeButton_Driver extends StatelessWidget {
             children: [
               const Center(
                   child: Text_Widget(
-                text: "Reschedule Delivery",
+                text: "Update Delivery Time",
                 fontSize: 13,
                 fontweight: FontWeight.w600,
               )),
@@ -75,7 +78,6 @@ class UpdateDeliveryTimeButton_Driver extends StatelessWidget {
             ],
           ),
           content: DeliveryTimeSelector(),
-
           actionsAlignment: MainAxisAlignment.center,
           actions: <Widget>[
             Row(

@@ -45,24 +45,29 @@ class EditMoqScreen_storeManager extends StatelessWidget {
     ];
     final List<Map<String, dynamic>> accessoriesData = [
       {
-        "image": 'assets/icons/miniwaterdispenser.png',
-        "text": 'Mini Water Dispenser',
-        "count": '5'
-      },
-      {
         "image": 'assets/hot&Cool Dispenser.png',
         "text": 'Hot & Cool Dispenser',
-        "count": '5'
-      },
-      {
-        "image": 'assets/manual pump.png',
-        "text": 'Manual Pump',
-        "count": '4'
+        "count": '350'
       },
       {
         "image": 'assets/bottleRak.png',
         "text": 'Bottle Rak',
+        "count": '20'
+      },
+      {
+        "image": 'assets/icons/miniwaterdispenser.png',
+        "text": 'Mini Water Dispenser',
+        "count": '30'
+      },
+      {
+        "image": 'assets/manual pump.png',
+        "text": 'Manual Pump',
         "count": '15'
+      },
+      {
+        "image": 'assets/Tissue.png',
+        "text": 'Tissue 1*5 150 double ply',
+        "count": '9'
       },
 
     ];
@@ -113,7 +118,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                             'assets/bottle_Img.png'),fit: BoxFit.contain,),
                       ),
 
-                      Text_Widget(text: '5 Gallon Bottle',
+                      Text_Widget(text: 'Five Gallon Bottle',
                         fontSize: font14,),
                       const Spacer(),
                       const EditMcqFormfield_Widget(),
@@ -198,29 +203,37 @@ class EditMoqScreen_storeManager extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              height:height/19,
-                              width: width/8,
+                              height: height / 19,
+                              width: width / 8,
                               margin: const EdgeInsets.only(right: 10),
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [BoxShadow(
-                                  color:grey0D0D,
-                                  blurRadius:1,
-                                  spreadRadius: 1,
-                                ),] ,
-                                color:whiteFFFF,
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: grey0D0D,
+                                    blurRadius: 1,
+                                    spreadRadius: 1,
+                                  ),
+                                ],
+                                color: whiteFFFF,
                               ),
-                              child:  Image.asset(accessoriesItems['image'])
-
+                              child:  Image(
+                                image: AssetImage(accessoriesItems['image']),
+                                fit: BoxFit.contain,
+                              ),
                             ),
-
-                            Text_Widget(text: accessoriesItems['text'],
-                              fontSize: font14,),
+                            Expanded(
+                              child: Text_Widget(
+                                text: accessoriesItems['text'],
+                                fontSize: font14,
+                              ),
+                            ),
                             const Spacer(),
-                            EditMcqFormfield_Widget(),
+                            const EditMcqFormfield_Widget(),
                           ],
                         )
+
 
                     );
                   }

@@ -367,15 +367,16 @@ class MainProvider with ChangeNotifier {
 
   String get currentServiceItem => _currentServiceItem;
 
-  MainProvider() {
-    // Ensure initial state in constructor
-    _currentServiceItem = 'New';
+  void updateServiceString(String newString) {
+    if (_currentServiceItem != newString) {
+      _currentServiceItem = newString;
+      notifyListeners();  // Make sure this triggers a rebuild
+    }
   }
 
-  void updateServiceItem(String item) {
-    if (_currentServiceItem != item) {
-      _currentServiceItem = item;
-      print('🔄 Service item updated to: $_currentServiceItem');
+  void initializeCurrentItem() {
+    if (_currentServiceItem.isEmpty) {
+      _currentServiceItem = 'New';
       notifyListeners();
     }
   }
@@ -768,4 +769,40 @@ class MainProvider with ChangeNotifier {
     _selectedRouteCategory = category;
     notifyListeners();
   }
+
+
+
+
+  ///validation Error
+  final Map<String, String?> _errorMessages = {};
+
+  String? getErrorMessage(String fieldKey) => _errorMessages[fieldKey];
+
+  void updateErrorMessage(
+      String fieldKey, String? Function(String?) validator, String value) {
+    final errorMessage = validator(value);
+    if (_errorMessages[fieldKey] != errorMessage) {
+      _errorMessages[fieldKey] = errorMessage;
+      notifyListeners();
+    }
+  }
+
+  bool validateAllFields(List<String> fieldKeys) {
+    bool isValid = true;
+    for (var key in fieldKeys) {
+      if (_errorMessages[key] != null) {
+        isValid = false;
+        break;
+      }
+    }
+    return isValid;
+  }
+
+  void clearAllErrors() {
+    _errorMessages.clear();
+    notifyListeners();
+  }
 }
+
+
+
