@@ -101,41 +101,28 @@ class InventoryIn extends StatelessWidget {
               ],
             ),
             SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  TextFormField_Widget(
+
+                    titleColor: grey5454,
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '';
+                      }
+                      return null;
+                    },
                   ),
-                ),
-                onPressed: () {
-                  // Your onPressed functionality here
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    TextFormField_Widget(
-                      title: "Non Electronics",
-                      titleColor: grey5454,
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return '';
-                        }
-                        return null;
-                      },
-                    ),
-                    // Text(
-                    //   'Non Electronics',
-                    //   style: TextStyle(
-                    //     fontSize: font14,
-                    //     fontWeight: FontWeight.w400,
-                    //     color: Colors.black,
-                    //   ),
-                    // ),
-                  ],
-                ),
+                  // Text(
+                  //   'Non Electronics',
+                  //   style: TextStyle(
+                  //     fontSize: font14,
+                  //     fontWeight: FontWeight.w400,
+                  //     color: Colors.black,
+                  //   ),
+                  // ),
+                ],
               ),
             ),
           ],
