@@ -79,7 +79,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: NavBarStoreManager(),
+        home: NavBarScreen_Driver(),
+        // home: NavBarScreen(),
       ),
     );
   }
