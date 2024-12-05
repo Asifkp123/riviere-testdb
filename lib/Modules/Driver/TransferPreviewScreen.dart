@@ -7,7 +7,6 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
-import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
@@ -88,7 +87,7 @@ class TransferPreviewScreen extends StatelessWidget {
             Capacuty100_Container(
               backgroundColor: whiteFFFF,
             ),
-            TransferpreviewchartWidget(),
+            // TransferpreviewchartWidget(),
             sizedBoxHT10,
             // petBottles text
             Row(

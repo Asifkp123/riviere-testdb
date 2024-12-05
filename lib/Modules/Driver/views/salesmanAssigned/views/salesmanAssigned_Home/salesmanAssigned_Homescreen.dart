@@ -41,7 +41,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                   // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      flex: 7,
+                      flex: 8,
                       child: SearchBar_Widget(
                         label: 'Search',
                         length: width / 1.6,
@@ -49,7 +49,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     ),
                     sizedBoxWT5,
                     Expanded(
-                      flex: 4,
+                      flex: 5,
                       child: InkWell(
                         onTap: () {
                           Navigator.push(

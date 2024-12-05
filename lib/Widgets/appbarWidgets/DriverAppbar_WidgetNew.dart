@@ -4,7 +4,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 import '../../Modules/Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
-import '../../Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import '../textWidget/texts_Widget.dart';
 
 class DriverAppbar_WidgetNew extends StatelessWidget
@@ -97,11 +96,11 @@ class DriverAppbar_WidgetNew extends StatelessWidget
           children: [
             InkWell(
               onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => NotificationScreen(),
-                    ));
+                // Navigator.push(
+                //     context,
+                //     MaterialPageRoute(
+                //       builder: (context) => NotificationScreen(),
+                //     ));
               },
               child: const Icon(
                 Icons.notifications_outlined,

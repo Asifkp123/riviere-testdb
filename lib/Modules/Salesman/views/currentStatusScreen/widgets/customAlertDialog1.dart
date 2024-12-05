@@ -126,7 +126,12 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      Navigator.pop(context);
+                                      Navigator.pushReplacement(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                NavBarScreen_Driver(),
+                                          ));
                                     },
                                     child: Container(
                                       height: height / 23,
