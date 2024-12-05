@@ -78,7 +78,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
-              Bottlestatus_Widget(
+              const Bottlestatus_Widget(
+                showDamagedSection: true,
                   title: '5 Gallon Bottles - 100',
                   filledCount: '60',
                   emptyCount: '27',
@@ -125,7 +126,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                   color: redFD0CA,
                 ),
                 child: Wrap(
-                  spacing: 6.5, // Horizontal spacing between containers
+                  spacing: 6.5,
                   children: items.map((item) {
                     return Container(
                       padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),

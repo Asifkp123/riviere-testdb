@@ -224,16 +224,19 @@ class _Route_ForStoreOperatorState extends State<Route_ForStoreOperator> {
                 icon: Icons.arrow_downward,
               ),
             sizedBoxHT25,
-            PrimaryButton_Widget(
-              text: 'Continue',
-              onPressed: () {
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => stockTransfer3_ForStoreOperator()));
-              },
-              height: height / 18,
-              width: 365,
+            Padding(
+              padding: const EdgeInsets.only(right: 10,left: 10),
+              child: PrimaryButton_Widget(
+                text: 'Continue',
+                onPressed: () {
+                  Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                          builder: (_) => stockTransfer3_ForStoreOperator()));
+                },
+                height: height / 18,
+                width: 365,
+              ),
             ),
             sizedBoxWT40,
           ],
