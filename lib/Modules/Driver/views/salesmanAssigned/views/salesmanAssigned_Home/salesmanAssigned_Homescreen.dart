@@ -31,10 +31,12 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 sizedBoxHT10,
-                CustomTabBar(
-                  onCategorySelected: (category) {
-                    val.setSelectedSalesmanCategory(category);
-                  },
+                Container(
+                  child: CustomTabBar(
+                    onCategorySelected: (category) {
+                      val.setSelectedSalesmanCategory(category);
+                    },
+                  ),
                 ),
                 sizedBoxHT10,
                 Row(
@@ -133,29 +135,29 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT28,
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextFormField(
-                        decoration: InputDecoration(
-                          border: OutlineInputBorder(
-                            borderSide: BorderSide.none,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          hintText: "Search Customer",
-                          contentPadding: EdgeInsets.only(top: 5),
-                          hintStyle: TextStyle(
-                              color: grey5454, fontWeight: FontWeight.w400),
-                          fillColor: whiteFFFF,
-                          filled: true,
-                          prefixIcon: const Icon(Icons.search),
-                        ),
-                      ),
-                    ),
-                    sizedBoxWT10,
-                    Modesection(),
-                  ],
-                ),
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: TextFormField(
+                //         decoration: InputDecoration(
+                //           border: OutlineInputBorder(
+                //             borderSide: BorderSide.none,
+                //             borderRadius: BorderRadius.circular(12),
+                //           ),
+                //           hintText: "Search Customer",
+                //           contentPadding: EdgeInsets.only(top: 5),
+                //           hintStyle: TextStyle(
+                //               color: grey5454, fontWeight: FontWeight.w400),
+                //           fillColor: whiteFFFF,
+                //           filled: true,
+                //           prefixIcon: const Icon(Icons.search),
+                //         ),
+                //       ),
+                //     ),
+                //     sizedBoxWT10,
+                //     // Modesection(),
+                //   ],
+                // ),
                 sizedBoxHT10,
                 const DeliveryInfoCardWidgets(
                     showFloorToggleButton: false,

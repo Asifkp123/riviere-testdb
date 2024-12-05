@@ -117,7 +117,7 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                     scale: 1.2,
                     'assets/icons/salesAssigned_Icon.png'),
               ),
-              label: 'Sales Assigned',
+              label: 'Assigned',
             ),
             BottomNavigationBarItem(
               icon: Container(
