@@ -266,25 +266,21 @@ class StoreManagerProvider with ChangeNotifier {
   void dispose() {
     _controllers.forEach((_, controller) => controller.dispose());
     _outControllers.forEach((_, controller) => controller.dispose());
-    routeController.dispose();
     super.dispose();
   }
 
 
   String _selectedRoute = '';
-  final TextEditingController routeController = TextEditingController();
 
   String get selectedRoute => _selectedRoute;
 
   void setSelectedRoute(String route) {
     _selectedRoute = route;
-    routeController.text = route; // Set text in controller
     notifyListeners();
   }
 
   void clearSelectedRoute() {
     _selectedRoute = '';
-    routeController.clear(); // Clear text in controller
     notifyListeners();
   }
 
