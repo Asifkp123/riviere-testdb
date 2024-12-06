@@ -94,10 +94,10 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           emptyCount: 20,
                           backgroundColor: greenFFBA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
+                            {'label': '330 ml x 24 Pcs', 'count': '100'},
                           ],
                           icon: CupertinoIcons.arrow_up_circle_fill,
                           color: greenA140,
@@ -114,10 +114,10 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           emptyCount: 20,
                           backgroundColor: redFD0CA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
+                            {'label': '330 ml x 24 Pcs', 'count': '100'},
                           ],
                           icon: CupertinoIcons.arrow_down_circle_fill,
                         ),
@@ -175,15 +175,20 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                 ],
               ),
               ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 5,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
+
+                    List<String>accessories =[
+                      'Hot & Cool Dispenser', 'Mini Water Dispenser', 'Manual Pump','Bottle Rak','Tissue 1x5 150 Doubly ply'
+                    ];
+
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
                         margin:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                            const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
                         width: width / 1.1,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
@@ -213,7 +218,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                               ),
                             ),
                             Text_Widget(
-                              text: 'Dispenser',
+                              text: accessories[index],
                               fontSize: font14,
                             ),
                             Spacer(),
@@ -225,6 +230,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           ],
                         ));
                   }),
+              sizedBoxHT10,
             ],
           ),
         ));

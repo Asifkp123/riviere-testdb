@@ -57,19 +57,19 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
             StockTransferApproved_storeOperator(),
           ],
         ),
-        bottomNavigationBar: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
-          child: PrimaryButton_Widget(
-            text: 'Transfer',
-            backgroundColor: blue3F9D,
-            width: width / 1.1,
-            height: height / 17,
-            onPressed: () {
-              callNext(const stockTranscferWithContinue2_ForStoreOperator(),
-                  context);
-            },
-          ),
-        ),
+        // bottomNavigationBar: Padding(
+        //   padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
+        //   child: PrimaryButton_Widget(
+        //     text: 'Transfer',
+        //     backgroundColor: blue3F9D,
+        //     width: width / 1.1,
+        //     height: height / 17,
+        //     onPressed: () {
+        //       callNext(const stockTranscferWithContinue2_ForStoreOperator(),
+        //           context);
+        //     },
+        //   ),
+        // ),
       ),
     );
   }

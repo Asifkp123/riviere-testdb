@@ -19,11 +19,11 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    routeHomeScreen_storeOperator(),
-    stockTranscferWithContinue2_ForStoreOperator(),
+    const routeHomeScreen_storeOperator(),
+    const stockTranscferWithContinue2_ForStoreOperator(),
     const StockTransferScreen_StoreOprator(),
     Container(
-      child: Center(
+      child: const Center(
         child: Text('Inventry Screen'),
       ),
     )

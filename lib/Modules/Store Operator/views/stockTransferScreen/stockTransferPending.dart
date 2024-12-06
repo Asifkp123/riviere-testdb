@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -39,10 +40,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
             ),
             child: InkWell(
               onTap: () {
-                Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                        builder: (_) => stockTransfer1_ForStoreOperator()));
+               callNext(const stockTransfer1_ForStoreOperator(), context);
               },
               child: Column(
                 children: [
@@ -102,10 +100,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                     emptyCount: 20,
                     backgroundColor: greenFFBA,
                     items: [
-                      {'label': 'Cooler', 'count': '3'},
-                      {'label': 'Dispenser', 'count': '4'},
+                      {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                      {'label': 'Mini Water Dispenser', 'count': '4'},
                       {'label': 'Bottle Rak', 'count': '4'},
-                      {'label': '330 ml Bottle', 'count': '100'},
+                      {'label': '330 ml x 24 Pcs', 'count': '100'},
                     ],
                     icon: CupertinoIcons.arrow_up_circle_fill,
                     color: greenA140,
@@ -116,10 +114,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                     emptyCount: 20,
                     backgroundColor: redFD0CA,
                     items: [
-                      {'label': 'Cooler', 'count': '3'},
-                      {'label': 'Dispenser', 'count': '4'},
+                      {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                      {'label': 'Mini Water Dispenser', 'count': '4'},
                       {'label': 'Bottle Rak', 'count': '4'},
-                      {'label': '330 ml Bottle', 'count': '100'},
+                      {'label': '330 ml x 24 Pcs', 'count': '100'},
                     ],
                     icon: CupertinoIcons.arrow_down_circle_fill,
                   ),
@@ -201,10 +199,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                   emptyCount: 20,
                   backgroundColor: redFD0CA,
                   items: [
-                    {'label': 'Cooler', 'count': '3'},
-                    {'label': 'Dispenser', 'count': '4'},
+                    {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                    {'label': 'Mini Water Dispenser', 'count': '4'},
                     {'label': 'Bottle Rak', 'count': '4'},
-                    {'label': '330 ml Bottle', 'count': '100'},
+                    {'label': '330 ml x 24 Pcs', 'count': '100'},
                   ],
                   icon: CupertinoIcons.arrow_down_circle_fill,
                 ),
@@ -285,10 +283,10 @@ class StockTransferPending_storeOperator extends StatelessWidget {
                   emptyCount: 20,
                   backgroundColor: greenFFBA,
                   items: [
-                    {'label': 'Cooler', 'count': '3'},
-                    {'label': 'Dispenser', 'count': '4'},
+                    {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                    {'label': 'Mini Water Dispenser', 'count': '4'},
                     {'label': 'Bottle Rak', 'count': '4'},
-                    {'label': '330 ml Bottle', 'count': '100'},
+                    {'label': '330 ml x 24 Pcs', 'count': '100'},
                   ],
                   icon: CupertinoIcons.arrow_up_circle_fill,
                   color: greenA140,
