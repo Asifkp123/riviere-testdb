@@ -147,7 +147,10 @@ class InventoryStoreOperator extends StatelessWidget {
                   sizedBoxWT10,
                   Expanded(
                     child:  Container(
-                      color: whiteFFFF,
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(8)
+                      ),
                       child: Autocomplete<String>(
                         optionsBuilder: (TextEditingValue textEditingValue) {
                           return generateRoutes()
