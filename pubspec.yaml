@@ -62,6 +62,7 @@ dependencies:
   firebase_storage: ^12.3.6
   flutter_launcher_icons: ^0.13.1
   share_plus: ^10.1.2
+  percent_indicator: ^4.2.4
 
 
 

@@ -83,6 +83,25 @@
     },
     {
       "client_info": {
+        "mobilesdk_app_id": "1:286707382981:android:6678031a79d91e27ffceac",
+        "android_client_info": {
+          "package_name": "com.spine.salesmanager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBF5Lbjln0YHVhgVFjJXWx-JmyuWMGjoo0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:286707382981:android:c7e2753fa1cb1bfeffceac",
         "android_client_info": {
           "package_name": "com.spine.storemanager"

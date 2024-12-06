@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class MainProvider with ChangeNotifier {
+
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
@@ -802,6 +803,22 @@ class MainProvider with ChangeNotifier {
     _errorMessages.clear();
     notifyListeners();
   }
+
+  double currentPercent = 50.00;
+
+  void updatePercent(double newPercent) {
+    currentPercent = newPercent;
+    notifyListeners();
+  }
+  final int totalDeliveries = 430;
+  final int totalWeight = 2250;
+  final int completedDeliveries = 130;
+  final int completedWeight = 200;
+  final int pendingDeliveries = 300;
+  final int pendingWeight = 2050;
+
+  double get completionPercentage =>
+      (completedDeliveries / totalDeliveries) * 100;
 }
 
 
