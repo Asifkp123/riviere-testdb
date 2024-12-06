@@ -43,7 +43,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
           onBackPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => NavBar_storeOparator()),
+              MaterialPageRoute(builder: (context) => const NavBar_storeOparator()),
             );
           },
           height: height / 12.7),
@@ -102,7 +102,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               AccessoriesWidget(),
               Row(
                 children: [
-                  Image(
+                  const Image(
                     image: AssetImage('assets/icons/shortege_Icon.png'),
                     width: 20,
                   ),
@@ -131,7 +131,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -157,7 +157,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                         context: context,
                         builder: (BuildContext context) {
                           // return AlertBox_ProcessCompleted();
-                          return AlertBox_ClosingCompleted(
+                          return const AlertBox_ClosingCompleted(
                             fromRouteScreen: false,
                           );
                         },
