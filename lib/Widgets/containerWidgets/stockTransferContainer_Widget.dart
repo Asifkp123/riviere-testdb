@@ -77,13 +77,16 @@ class StockTransferContainer_Widget extends StatelessWidget {
                 ),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  Image.asset('assets/icons/filledGallonBottleNew.png',scale: 4,),
+                  sizedBoxWT5,
                   Text_Widget(
                     text: 'Filled',
                     fontSize: font22,
                     fontweight: wt500,
                   ),
+                  const Spacer(),
                   Text_Widget(
                     text: filledCount.toString(),
                     fontSize: font22,
@@ -106,13 +109,16 @@ class StockTransferContainer_Widget extends StatelessWidget {
                 ),
               ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisAlignment: MainAxisAlignment.start,
                 children: [
+                  Image.asset('assets/icons/emptyGallonBottleNew.png',scale: 4,),
+                  sizedBoxWT5,
                   Text_Widget(
                     text: 'Empty',
                     fontSize: font22,
                     fontweight: wt500,
                   ),
+                  Spacer(),
                   Text_Widget(
                     text: emptyCount.toString(),
                     fontSize: font22,

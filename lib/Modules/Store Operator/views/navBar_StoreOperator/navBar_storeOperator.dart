@@ -4,6 +4,7 @@ import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
+import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import '../stockTransferScreen/stockTransterScreen.dart';
 
@@ -19,14 +20,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    routeHomeScreen_storeOperator(),
-    stockTranscferWithContinue2_ForStoreOperator(),
+    const routeHomeScreen_storeOperator(),
+    const stockTranscferWithContinue2_ForStoreOperator(),
     const StockTransferScreen_StoreOprator(),
-    Container(
-      child: Center(
-        child: Text('Inventry Screen'),
-      ),
-    )
+    InventoryStoreOperator(),
   ];
 
   // Function to update selected index
