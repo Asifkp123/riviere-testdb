@@ -288,7 +288,13 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   ],
                 ),
-              sizedBoxHT10,
+              SizedBox(
+                height: 30,
+              ),
+              Divider(),
+              SizedBox(
+                height: 30,
+              ),
               Row(
                 children: [
                   Icon(
