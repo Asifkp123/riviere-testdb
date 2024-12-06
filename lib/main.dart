@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -10,7 +11,6 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -61,7 +61,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: NavBarScreen_Driver(),
+        home: SplashScreen(),
       ),
     );
   }

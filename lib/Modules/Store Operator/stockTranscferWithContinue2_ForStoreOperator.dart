@@ -1,22 +1,15 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'package:riviere/Providers/storeOperatorProvider.dart';
-import 'package:riviere/Widgets/AccessoriesWidget.dart';
-import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainer.dart';
-import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Providers/storeManagerProvider.dart';
-import '../../Providers/storeOperatorProvider.dart';
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});
@@ -36,19 +29,11 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Stock Transfer',
-        onBackPressed: () {
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (_) => NavBar_storeOparator()));
-        },
-        height: height / 12.7,
-      ),
       body: SingleChildScrollView(
         child: Column(
           children: [
-            sizedBoxHT15,
             sizedBoxHT18,
+            sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15),
               child: Container(
