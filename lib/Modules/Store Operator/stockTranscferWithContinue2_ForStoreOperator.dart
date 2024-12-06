@@ -1,22 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'package:riviere/Providers/storeOperatorProvider.dart';
-import 'package:riviere/Widgets/AccessoriesWidget.dart';
-import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/containerWidgets/fileed_emptyGallonBottlesWithBox_Widget.dart';
-import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainer.dart';
-import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Providers/storeManagerProvider.dart';
-import '../../Providers/storeOperatorProvider.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 
@@ -38,20 +29,22 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Stock Transfer',
-        onBackPressed: () {
-          Navigator.pushReplacement(context,
-              MaterialPageRoute(builder: (_) => const NavBar_storeOparator()));
-        },
-        height: height / 12.7,
-      ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Column(
             children: [
-              sizedBoxHT10,
+              sizedBoxHT5,
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text_Widget(
+                  text: "Routes",
+                  fontSize: 12,
+                  fontweight: wt400,
+                  color: grey5454,
+                ),
+              ),
+              sizedBoxHT8,
               Container(
                 color: whiteFFFF,
                 child: Autocomplete<String>(
@@ -74,20 +67,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
-                        border: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
+                        // border: const OutlineInputBorder(
+                        //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                        //   // borderSide: BorderSide(
+                        //   //     // width: 0.5, color: Color(0xFF545454)
+                        //   //     ), // grey5454
+                        // ),
                         focusedBorder: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
+                          // borderSide: BorderSide(
+                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
                         ),
                         enabledBorder: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(8)),
-                          borderSide: BorderSide(
-                              width: 0.5, color: Color(0xFF545454)), // grey5454
+                          // borderSide: BorderSide(
+                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
                         ),
                         hintText: "Select Routes",
                         hintStyle: TextStyle(
@@ -168,9 +162,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              const BottleInputWidget(
+                backgroundColor: greenFFBA,
+                bottleImagePath: 'assets/icons/filledGallonBottle.png',
+                quantityBoxColor: greenFFD9,
+                bottleText: 'Filled Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
               sizedBoxHT10,
-              const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/emptyGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Empty Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              const BottleInputWidget(
+                backgroundColor: greenFFBA,
+                bottleImagePath: 'assets/icons/emptyGallonBottle.png',
+                quantityBoxColor: greenFFD9,
+                bottleText: 'Empty Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
               sizedBoxHT20,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -208,8 +214,13 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: 4,
                       itemBuilder: (context, index) {
-                        List<String> productNames = ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
-                        return  Padding(
+                        List<String> productNames = [
+                          '220 ml x 1 Carton',
+                          '330 ml x 24 Pcs',
+                          '500 ml x 24 Pcs',
+                          '1.5 Ltr x 12 Pcs'
+                        ];
+                        return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
                             iconData: Icons.arrow_downward_sharp,
@@ -217,10 +228,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
                             bottleText: productNames[index],
-                            packageImagePath: 'assets/icons/package-received.png',
+                            packageImagePath:
+                                'assets/icons/package-received.png',
                           ),
                         );
-                      },),
+                      },
+                    ),
                   ],
                 ),
               sizedBoxHT10,
@@ -235,9 +248,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 ],
               ),
               sizedBoxHT10,
-              const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              const BottleInputWidget(
+                backgroundColor: redD0CA,
+                bottleImagePath: 'assets/icons/filledGallonBottle.png',
+                quantityBoxColor: redDFDB,
+                bottleText: 'Filled Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
               sizedBoxHT10,
-              const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/emptyGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Empty Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              const BottleInputWidget(
+                backgroundColor: redD0CA,
+                bottleImagePath: 'assets/icons/emptyGallonBottle.png',
+                quantityBoxColor: redDFDB,
+                bottleText: 'Empty Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
               sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -275,8 +300,14 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: 5,
                       itemBuilder: (context, index) {
-                        List<String> productNames = ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply'];
-                        return  Padding(
+                        List<String> productNames = [
+                          'Hot & Cool Dispenser',
+                          'Bottle Rak',
+                          'Mini Water Dispenser',
+                          'Manual Pump',
+                          'Tissue 1*5 150 double ply'
+                        ];
+                        return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
                             iconData: Icons.arrow_downward_sharp,
@@ -284,20 +315,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
                             bottleText: productNames[index],
-                            packageImagePath: 'assets/icons/package-received.png',
+                            packageImagePath:
+                                'assets/icons/package-received.png',
                           ),
                         );
-                      },),
+                      },
+                    ),
                   ],
                 ),
               sizedBoxHT25,
-
             ],
           ),
         ),
       ),
-      bottomNavigationBar:   Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: PrimaryButton_Widget(
           text: 'Continue',
           onPressed: () {
