@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -46,7 +47,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               ),
               sizedBoxHT8,
               Container(
-                color: whiteFFFF,
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
                 child: Autocomplete<String>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     return generateRoutes()
@@ -66,23 +68,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       controller: fieldTextEditingController,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
-                        // border: const OutlineInputBorder(
+                            horizontal: 20, vertical: 0),
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderSide: BorderSide.none, // grey5454
+                        ),
+                        // focusedBorder: const OutlineInputBorder(
                         //   borderRadius: BorderRadius.all(Radius.circular(8)),
                         //   // borderSide: BorderSide(
-                        //   //     // width: 0.5, color: Color(0xFF545454)
-                        //   //     ), // grey5454
+                        //   //     width: 0.5, color: Color(0xFF545454)), // grey5454
                         // ),
-                        focusedBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          // borderSide: BorderSide(
-                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          // borderSide: BorderSide(
-                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
+                        // enabledBorder: const OutlineInputBorder(
+                        //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                        //   // borderSide: BorderSide(
+                        //   //     width: 0.5, color: Color(0xFF545454)), // grey5454
+                        // ),
                         hintText: "Select Routes",
                         hintStyle: TextStyle(
                           color: grey5454,
@@ -112,9 +112,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       alignment: Alignment.topLeft,
                       child: Material(
                         child: Container(
-                          width: width - 30,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: Colors.white,
+                          ),
+                          width: width - 20,
                           height: 200,
-                          color: Colors.white,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(10.0),
                             itemCount: options.length,
@@ -365,7 +368,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
         child: PrimaryButton_Widget(
           text: 'Continue',
           onPressed: () {
-            Navigator.pushReplacement(
+            Navigator.push(
                 context,
                 MaterialPageRoute(
                     builder: (_) => const stockTransfer3_ForStoreOperator()));

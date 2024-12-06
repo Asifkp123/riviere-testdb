@@ -4,11 +4,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
@@ -96,11 +95,11 @@ class _NavBarScreenState extends State<NavBarScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NotificationScreen(),
-                  ));
+              // Navigator.push(
+              //     context,
+              //     MaterialPageRoute(
+              //       builder: (context) => NotificationScreen(),
+              //     ));
             },
             icon: const Icon(
               Icons.notifications_outlined,

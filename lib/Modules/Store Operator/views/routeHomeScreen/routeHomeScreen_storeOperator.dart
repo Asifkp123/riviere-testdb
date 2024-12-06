@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -7,8 +6,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
@@ -42,6 +39,75 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
               const SizedBox(
                 height: 10,
               ),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  image: const DecorationImage(
+                      image: AssetImage(
+                        'assets/images/routesBG.png',
+                      ),
+                      fit: BoxFit.cover),
+                  color: Colors.white,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "Total Routes",
+                          fontSize: font14,
+                          fontweight: FontWeight.w500,
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: "Closed",
+                          fontSize: font14,
+                          color: greenB315,
+                          fontweight: FontWeight.w500,
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: " Pending",
+                          fontSize: font14,
+                          color: orange9500,
+                          fontweight: FontWeight.w500,
+                        ),
+                      ],
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: "62",
+                          fontSize: font14,
+                          fontweight: FontWeight.w500,
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: "40",
+                          fontSize: font14,
+                          color: greenB315,
+                          fontweight: FontWeight.w500,
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: "22",
+                          fontSize: font14,
+                          color: orange9500,
+                          fontweight: FontWeight.w500,
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+              const SizedBox(
+                height: 10,
+              ),
               Text_Widget(
                 text: "Route",
                 fontSize: font12,
@@ -51,9 +117,11 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                 height: 5,
               ),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 0),
                 child: Container(
-                  color: whiteFFFF,
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
                   child: Autocomplete<String>(
                     optionsBuilder: (TextEditingValue textEditingValue) {
                       return generateRoutes()
@@ -76,22 +144,23 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                               horizontal: 20, vertical: 12),
                           border: const OutlineInputBorder(
                             borderRadius: BorderRadius.all(Radius.circular(8)),
-                            borderSide: BorderSide(
-                                width: 0.5,
-                                color: Color(0xFF545454)), // grey5454
+                            borderSide: BorderSide.none,
+                            // (
+                            //   width: 0.5,
+                            //   color: Color(0xFF545454)), // grey5454
                           ),
-                          focusedBorder: const OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            borderSide: BorderSide(
-                                width: 0.5,
-                                color: Color(0xFF545454)), // grey5454
-                          ),
-                          enabledBorder: const OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
-                            borderSide: BorderSide(
-                                width: 0.5,
-                                color: Color(0xFF545454)), // grey5454
-                          ),
+                          // focusedBorder: const OutlineInputBorder(
+                          //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                          //   borderSide: BorderSide(
+                          //       width: 0.5,
+                          //       color: Color(0xFF545454)), // grey5454
+                          // ),
+                          // enabledBorder: const OutlineInputBorder(
+                          //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                          //   borderSide: BorderSide(
+                          //       width: 0.5,
+                          //       color: Color(0xFF545454)), // grey5454
+                          // ),
                           hintText: "Select Routes",
                           hintStyle: TextStyle(
                             color: grey5454,
@@ -160,76 +229,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                   ),
                 ),
               ),
-              sizedBoxHT20,
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(
-                      image: AssetImage(
-                        'assets/images/routesBG.png',
-                      ),
-                      fit: BoxFit.cover),
-                  color: Colors.white,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "Total Routes",
-                          fontSize: font14,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "Closed",
-                          fontSize: font14,
-                          color: greenB315,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "Pending",
-                          fontSize: font14,
-                          color: orange9500,
-                          fontweight: FontWeight.w500,
-                        ),
-                      ],
-                    ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "62",
-                          fontSize: font14,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "40",
-                          fontSize: font14,
-                          color: greenB315,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "22",
-                          fontSize: font14,
-                          color: orange9500,
-                          fontweight: FontWeight.w500,
-                        ),
-                      ],
-                    )
-                  ],
-                ),
-              ),
-              const SizedBox(
-                height: 10,
-              ),
+              sizedBoxHT10,
               ListView.builder(
                 shrinkWrap: true,
                 itemCount: 14,

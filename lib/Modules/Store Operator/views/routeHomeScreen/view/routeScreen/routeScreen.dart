@@ -1,25 +1,20 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer1_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferApproved.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AccessoriesWidget.dart';
-import '../../../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
-import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Route_ForStoreOperator.dart';
+import '../../../../Widgets/dailyFinalClosingScreen.dart';
 import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
-import '../../routeHomeScreen_storeOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
   final String routeName;
@@ -43,7 +38,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
           onBackPressed: () {
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) => const NavBar_storeOparator()),
+              MaterialPageRoute(builder: (context) => NavBar_storeOparator()),
             );
           },
           height: height / 12.7),
@@ -79,7 +74,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               ),
               sizedBoxHT10,
               const Bottlestatus_Widget(
-                showDamagedSection: true,
+                  showDamagedSection: true,
                   title: '5 Gallon Bottles - 100',
                   filledCount: '60',
                   emptyCount: '27',
@@ -102,7 +97,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               AccessoriesWidget(),
               Row(
                 children: [
-                  const Image(
+                  Image(
                     image: AssetImage('assets/icons/shortege_Icon.png'),
                     width: 20,
                   ),
@@ -126,12 +121,12 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                 ),
                 child: Wrap(
                   spacing: 6.5,
-
                   children: items.map((item) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 5),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 5, vertical: 5),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(8),
@@ -148,24 +143,6 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
-                child: PrimaryButton_Widget(
-                    text: 'Daily Final Closing',
-                    width: width / 1.1,
-                    height: height / 16,
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          // return AlertBox_ProcessCompleted();
-                          return const AlertBox_ClosingCompleted(
-                            fromRouteScreen: false,
-                          );
-                        },
-                      );
-                    }),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: SecondaryButton_Widget(
                     text: 'Stock Transfer',
                     width: width / 1.1,
@@ -174,11 +151,36 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => const Route_ForStoreOperator(),
+                            builder: (context) =>
+                                const Route_ForStoreOperator(),
                           ));
                     }),
               ),
-              sizedBoxHT20,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: PrimaryButton_Widget(
+                    text: 'Daily Final Closing',
+                    width: width / 1.1,
+                    height: height / 16,
+                    onPressed: () {
+                      Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => Dailyfinalclosingscreen(),
+                              ))
+                          // showDialog(
+                          //   context: context,
+                          //   builder: (BuildContext context) {
+                          //     // return AlertBox_ProcessCompleted();
+                          //     return AlertBox_ClosingCompleted(
+                          //       fromRouteScreen: false,
+                          //     );
+                          //   },
+                          // )
+                          ;
+                    }),
+              ),
+              // sizedBoxHT20,
             ],
           ),
         ),

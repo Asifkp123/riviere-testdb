@@ -19,7 +19,7 @@ class Capacuty100_Container extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
-      height: height / 8.3,
+      height: height / 10,
       width: width / 1.1,
       margin: EdgeInsets.only(top: 5, left: 16, right: 16),
       decoration: BoxDecoration(
