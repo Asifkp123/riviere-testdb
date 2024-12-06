@@ -1,24 +1,19 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
-import 'package:riviere/Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
+import 'package:riviere/Widgets/petBottlesWidget.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
-import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../Widgets/petBottlesWidget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Store Manager/views/Home Screen/view/Route_ForStoreManager.dart';
-import 'Route_ForStoreOperator.dart';
 
 class stockTransfer3_ForStoreOperator extends StatelessWidget {
   const stockTransfer3_ForStoreOperator({super.key});
@@ -76,16 +71,16 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                 Capacuty100_Container(
                   backgroundColor: whiteFFFF,
                 ),
-                TransferpreviewchartWidget(),
+                // TransferpreviewchartWidget(),
                 sizedBoxHT10,
                 // Products
                 Row(
                   children: [
                     Padding(
                       padding:
-                          const EdgeInsets.only(left: 15, top: 5, bottom: 15),
+                          const EdgeInsets.only(left: 15, top: 5, bottom: 5),
                       child: Text_Widget(
-                        text: 'Products',
+                        text: 'Pet Bottles',
                         fontSize: font16,
                         fontweight: wt600,
                         color: black1111,
@@ -94,46 +89,57 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                   ],
                 ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 15, right: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 14.0),
+                  child: PetBottlesWidget(),
+                ),
+                Row(
+                  children: [
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(left: 15, top: 5, bottom: 5),
+                      child: Text_Widget(
+                        text: 'Accessories',
+                        fontSize: font16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                    ),
+                  ],
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: 14, right: 14),
                   child: AccessoriesWidget(),
                 ),
-                sizedBoxHT65,
+                // sizedBoxHT65,
               ],
             ),
           ),
-          Positioned(
-            top: height / 1.38,
-            // top: 650,
-            child: Container(
-              height: height / 12,
-              width: width / 1,
-              decoration: BoxDecoration(
-                color: greyF4F4,
-              ),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
-                child: PrimaryButton_Widget(
-                    text: "Submit",
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          // return AlertBox_ProcessCompleted();
-                          return AlertBox_ProcessCompleted(
-                            stockTransfer3ForStoreOperator: true,
-                            stockTransferScreenForDriver: false,
-                            fromStoreManagerInventory: false,
-                            fromStoreManagerStockTransfer: false,
-                          );
-                        },
-                      );
-                    }),
-                // child: AlertBox_ProcessCompleted(),
-              ),
-            ),
-          ),
+          // Positioned(
+          //   top: height / 1.38,
+          //   // top: 650,
+          //   child:
+          // ),
         ],
+      ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+        child: PrimaryButton_Widget(
+            text: "Submit",
+            onPressed: () {
+              showDialog(
+                context: context,
+                builder: (BuildContext context) {
+                  // return AlertBox_ProcessCompleted();
+                  return AlertBox_ProcessCompleted(
+                    stockTransfer3ForStoreOperator: true,
+                    stockTransferScreenForDriver: false,
+                    fromStoreManagerInventory: false,
+                    fromStoreManagerStockTransfer: false,
+                  );
+                },
+              );
+            }),
+        // child: AlertBox_ProcessCompleted(),
       ),
     );
   }

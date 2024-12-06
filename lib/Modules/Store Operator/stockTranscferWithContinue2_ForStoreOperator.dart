@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -46,7 +47,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               ),
               sizedBoxHT8,
               Container(
-                color: whiteFFFF,
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(14)),
                 child: Autocomplete<String>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
                     return generateRoutes()
@@ -66,7 +68,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       controller: fieldTextEditingController,
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 12),
+                            horizontal: 20, vertical: 0),
                         border: const OutlineInputBorder(
                           borderRadius: BorderRadius.all(Radius.circular(8)),
                           borderSide: BorderSide.none, // grey5454
@@ -110,9 +112,12 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       alignment: Alignment.topLeft,
                       child: Material(
                         child: Container(
-                          width: width - 30,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: Colors.white,
+                          ),
+                          width: width - 20,
                           height: 200,
-                          color: Colors.white,
                           child: ListView.builder(
                             padding: const EdgeInsets.all(10.0),
                             itemCount: options.length,
@@ -151,6 +156,10 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               sizedBoxHT10,
               Row(
                 children: [
+                  Icon(
+                    CupertinoIcons.arrow_up_circle_fill,
+                    color: Colors.green,
+                  ),
                   Text_Widget(
                     text: 'Loading',
                     fontSize: font22,
@@ -180,8 +189,8 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
-                    text: "Pet Bottles",
-                    fontSize: font16,
+                    text: "Other Products",
+                    fontSize: font20,
                     fontweight: wt400,
                     color: black1111,
                   ),
@@ -206,6 +215,15 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
               if (storeManagerProvider.isDropdownVisible)
                 Column(
                   children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: "Pet Bottles",
+                        fontSize: font16,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                    ),
                     sizedBoxHT10,
                     ListView.builder(
                       shrinkWrap: true,
@@ -232,66 +250,15 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                         );
                       },
                     ),
-                  ],
-                ),
-              sizedBoxHT10,
-              Row(
-                children: [
-                  Text_Widget(
-                    text: 'Unloading',
-                    fontSize: font22,
-                    fontweight: wt500,
-                    color: black1111,
-                  ),
-                ],
-              ),
-              sizedBoxHT10,
-              const BottleInputWidget(
-                backgroundColor: redD0CA,
-                bottleImagePath: 'assets/icons/filledGallonBottle.png',
-                quantityBoxColor: redDFDB,
-                bottleText: 'Filled Five Gallon Bottle',
-                packageImagePath: 'assets/icons/package-received.png',
-              ),
-              sizedBoxHT10,
-              const BottleInputWidget(
-                backgroundColor: redD0CA,
-                bottleImagePath: 'assets/icons/emptyGallonBottle.png',
-                quantityBoxColor: redDFDB,
-                bottleText: 'Empty Five Gallon Bottle',
-                packageImagePath: 'assets/icons/package-received.png',
-              ),
-              sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: "Pet Bottles",
-                    fontSize: font16,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  InkWell(
-                    onTap: storeManagerProvider.toggleDropdown2,
-                    child: CircleAvatar(
-                      backgroundColor: whiteFFFF,
-                      radius: 15,
-                      child: Center(
-                        child: Icon(
-                          storeManagerProvider.isDropdownVisible2
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: black1111,
-                          weight: 2,
-                        ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: "Accessories",
+                        fontSize: font16,
+                        fontweight: wt400,
+                        color: black1111,
                       ),
                     ),
-                  ),
-                ],
-              ),
-              if (storeManagerProvider.isDropdownVisible2)
-                Column(
-                  children: [
                     sizedBoxHT10,
                     ListView.builder(
                       shrinkWrap: true,
@@ -321,7 +288,140 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   ],
                 ),
-              sizedBoxHT25,
+              sizedBoxHT10,
+              Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.arrow_down_circle_fill,
+                  ),
+                  Text_Widget(
+                    text: 'Unloading',
+                    fontSize: font22,
+                    fontweight: wt500,
+                    color: black1111,
+                  ),
+                ],
+              ),
+              sizedBoxHT10,
+              const BottleInputWidget(
+                backgroundColor: redD0CA,
+                bottleImagePath: 'assets/icons/filledGallonBottle.png',
+                quantityBoxColor: redDFDB,
+                bottleText: 'Filled Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
+              sizedBoxHT10,
+              const BottleInputWidget(
+                backgroundColor: redD0CA,
+                bottleImagePath: 'assets/icons/emptyGallonBottle.png',
+                quantityBoxColor: redDFDB,
+                bottleText: 'Empty Five Gallon Bottle',
+                packageImagePath: 'assets/icons/package-received.png',
+              ),
+              sizedBoxHT10,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(
+                    text: "Other Products",
+                    fontSize: font20,
+                    fontweight: wt400,
+                    color: black1111,
+                  ),
+                  InkWell(
+                    onTap: storeManagerProvider.toggleDropdown2,
+                    child: CircleAvatar(
+                      backgroundColor: whiteFFFF,
+                      radius: 15,
+                      child: Center(
+                        child: Icon(
+                          storeManagerProvider.isDropdownVisible2
+                              ? Icons.keyboard_arrow_up
+                              : Icons.keyboard_arrow_down,
+                          color: black1111,
+                          weight: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              if (storeManagerProvider.isDropdownVisible2)
+                Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: "Pet Bottles",
+                        fontSize: font16,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 4,
+                      itemBuilder: (context, index) {
+                        List<String> productNames = [
+                          '220 ml x 1 Carton',
+                          '330 ml x 24 Pcs',
+                          '500 ml x 24 Pcs',
+                          '1.5 Ltr x 12 Pcs'
+                        ];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: greenFFBA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: productNames[index],
+                            packageImagePath:
+                                'assets/icons/package-received.png',
+                          ),
+                        );
+                      },
+                    ),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: "Accessories",
+                        fontSize: font16,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 5,
+                      itemBuilder: (context, index) {
+                        List<String> productNames = [
+                          'Hot & Cool Dispenser',
+                          'Bottle Rak',
+                          'Mini Water Dispenser',
+                          'Manual Pump',
+                          'Tissue 1*5 150 double ply'
+                        ];
+                        return Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: redD0CA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: productNames[index],
+                            packageImagePath:
+                                'assets/icons/package-received.png',
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
             ],
           ),
         ),
