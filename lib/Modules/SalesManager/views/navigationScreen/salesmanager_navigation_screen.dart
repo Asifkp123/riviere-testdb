@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
@@ -25,7 +26,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
     SalesManagerHomeScreen(),
     const SalesManagerRoutsScreen(),
     const SalesManagerSalesExecutiveScreen(),
-    const SalesManagerHomeScreen(),
+    const SalesmanHomeScreen_SalesManager(),
     const MenuScreen(),
   ];
 
@@ -185,7 +186,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         scale: 2.5,
                       ),
               ),
-              label: 'Sales Man',
+              label: 'Salesman',
             ),
             BottomNavigationBarItem(
               icon: Container(

@@ -86,8 +86,8 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10, right: 10),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 10, right: 10),
                         child: StockTransferContainer_Widget(
                           title: 'Loaded',
                           filledCount: 10,
@@ -103,8 +103,8 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           color: greenA140,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(
+                      const Padding(
+                        padding: EdgeInsets.only(
                           left: 10,
                           right: 10,
                         ),
@@ -144,7 +144,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
               Capacuty100_Container(
                 backgroundColor: whiteFFFF,
               ),
-              TransferpreviewchartWidget(),
+              // TransferpreviewchartWidget(),
               // petBottles text
               Row(
                 children: [
@@ -183,6 +183,9 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                     List<String>accessories =[
                       'Hot & Cool Dispenser', 'Mini Water Dispenser', 'Manual Pump','Bottle Rak','Tissue 1x5 150 Doubly ply'
                     ];
+                    List<String>accessoriesImage =[
+                      'assets/hot&Cool Dispenser.png', 'assets/miniwaterdispenser.png', 'assets/manual pump.png','assets/bottleRak.png','assets/Tissue.png'
+                    ];
 
                     return Container(
                         padding: const EdgeInsets.symmetric(
@@ -213,8 +216,8 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                                 color: whiteFFFF,
                               ),
                               child: Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
+                                image: AssetImage(accessoriesImage[index]),
+                                fit: BoxFit.contain,
                               ),
                             ),
                             Text_Widget(
