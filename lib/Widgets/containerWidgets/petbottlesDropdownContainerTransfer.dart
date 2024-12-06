@@ -24,12 +24,7 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
       '500 ml x 24 Pcs',
       '1.5 Ltr x 12 Pcs',
     ];
-    List<String> quantity = [
-      "40",
-      "0",
-      "30",
-      "50",
-    ];
+
     List<String> accessories = [
       "Hot & Cool Dispenser",
       "Bottle Rak",
@@ -37,8 +32,8 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
       "Manual Pump",
       "Tissue 1*5 150 double ply",
     ];
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+
+
     return Padding(
       padding: const EdgeInsets.all(13),
       child: Column(
