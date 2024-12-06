@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/VehicleStatus.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -398,17 +399,23 @@ class SalesmanWithThreeTab extends StatelessWidget {
                   ),
                   Column(
                     children: [
-                      Container(
-                          width: width / 7.5,
-                          height: height / 16,
-                          decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                              color: blue8ED0),
-                          child: Image.asset(
-                            "assets/icons/salesReport_Icon.png",
-                            scale: 2,
-                            color: whiteFFFF,
-                          )),
+                      InkWell(
+                        onTap: () {
+                          callNext(
+                              ReportForSalesman_ForSalesManager(), context);
+                        },
+                        child: Container(
+                            width: width / 7.5,
+                            height: height / 16,
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                color: blue8ED0),
+                            child: Image.asset(
+                              "assets/icons/salesReport_Icon.png",
+                              scale: 2,
+                              color: whiteFFFF,
+                            )),
+                      ),
                       sizedBoxHT5,
                       Text_Widget(
                         text: " Report",
