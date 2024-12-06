@@ -44,4 +44,16 @@ class StoreOperator_provider with ChangeNotifier {
     _isRouteSelected = isSelected;
     notifyListeners();
   }
+
+  ///count for Pending & Approved
+
+  int _selectedTabIndex = 0;
+
+  int get selectedTabIndex => _selectedTabIndex;
+
+  void updateTabIndex(int index) {
+    _selectedTabIndex = index;
+    notifyListeners();
+  }
+
 }
