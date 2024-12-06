@@ -22,7 +22,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    routeHomeScreen_storeOperator(),
+     const routeHomeScreen_storeOperator(),
     const StockTransferScreen_StoreOprator(),
   ];
 
@@ -38,12 +38,12 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: DriverAppbar_WidgetNew(
+      appBar: const DriverAppbar_WidgetNew(
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
         width: width / 1,
         height: height / 8.4,

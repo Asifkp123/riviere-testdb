@@ -30,9 +30,9 @@ class RouteScreen_StoreOperator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> items = [
-      {"label": "5 Gallon Bottle", "count": 3},
-      {"label": "Dispenser", "count": 1},
-      {"label": "330 ml", "count": 5},
+      {"label": "Mini Water Dispenser", "count": 3},
+      {"label": "Bottle Rak", "count": 1},
+      {"label": "330 ml x 24 Pcs", "count": 5},
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -117,9 +117,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               ),
               Container(
                 width: width,
-                height: height / 13.5,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -127,17 +126,21 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                 ),
                 child: Wrap(
                   spacing: 6.5,
+
                   children: items.map((item) {
-                    return Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text_Widget(
-                        fontSize: font14,
-                        text: '${item["label"]} ${item["count"]}',
-                        fontweight: wt500,
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text_Widget(
+                          fontSize: font14,
+                          text: '${item["label"]} ${item["count"]}',
+                          fontweight: wt500,
+                        ),
                       ),
                     );
                   }).toList(),
@@ -146,7 +149,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: PrimaryButton_Widget(
-                    text: 'Daily Closing',
+                    text: 'Daily Final Closing',
                     width: width / 1.1,
                     height: height / 16,
                     onPressed: () {
