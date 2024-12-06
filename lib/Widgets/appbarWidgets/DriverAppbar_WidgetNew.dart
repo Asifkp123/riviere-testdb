@@ -3,6 +3,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 
+import '../../Modules/Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import '../textWidget/texts_Widget.dart';
 
 class DriverAppbar_WidgetNew extends StatelessWidget
@@ -62,34 +63,80 @@ class DriverAppbar_WidgetNew extends StatelessWidget
         ],
       ),
       actions: [
+        // Stack(
+        //   children: [
+        //     Container(
+        //       margin: const EdgeInsets.symmetric(horizontal: 10),
+        //       height: height,
+        //       width: width / 4.8,
+        //       child: Icon(
+        //         Icons.notifications_none,
+        //         color: blue3F9D,
+        //         size: 28,
+        //       ),
+        //     ),
+        //     Positioned(
+        //       left: 50,
+        //       top: 18,
+        //       child: CircleAvatar(
+        //         radius: 8,
+        //         backgroundColor: red3B30,
+        //         child: Text_Widget(
+        //           text: "3",
+        //           fontSize: font12,
+        //           fontweight: wt400,
+        //           color: whiteFFFF,
+        //         ),
+        //       ),
+        //     )
+        //   ],
+        // )
+        //
         Stack(
           children: [
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 10),
-              height: height,
-              width: width / 4.8,
-              child: Icon(
-                Icons.notifications_none,
+            InkWell(
+              onTap: () {
+                // Navigator.push(
+                //     context,
+                //     MaterialPageRoute(
+                //       builder: (context) => NotificationScreen(),
+                //     ));
+              },
+              child: const Icon(
+                Icons.notifications_outlined,
                 color: blue3F9D,
-                size: 28,
               ),
             ),
             Positioned(
-              left: 50,
-              top: 18,
+              right: 0,
+              top: 0,
               child: CircleAvatar(
-                radius: 8,
+                radius: 7,
                 backgroundColor: red3B30,
-                child: Text_Widget(
-                  text: "3",
-                  fontSize: font12,
-                  fontweight: wt400,
-                  color: whiteFFFF,
+                child: Center(
+                  child: Text_Widget(
+                    text: "3",
+                    fontSize: font10,
+                    fontweight: wt400,
+                    color: whiteFFFF,
+                  ),
                 ),
               ),
             )
           ],
         ),
+        IconButton(
+            onPressed: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => Information_Screen(),
+                  ));
+            },
+            icon: const Icon(
+              Icons.info_outline,
+              color: blue3F9D,
+            ))
       ],
     );
   }

@@ -1,11 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../Transfer.dart';
@@ -31,22 +28,29 @@ class stockTransferScreenForDriver extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SearchBar_Widget(
-                      length: width / 1.58,
-                      label: "Search",
+                    Expanded(
+                      flex: 2,
+                      child: SearchBar_Widget(
+                        length: width / 1.58,
+                        label: "Search",
+                      ),
                     ),
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(builder: (context) => Transfer()),
-                        );
-                      },
-                      child: PrimaryButtonWithIcon_Widget(
-                        onPressed: () {},
-                        text: 'Transfer',
+                    sizedBoxWT8,
+                    Expanded(
+                      flex: 1,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(builder: (context) => Transfer()),
+                          );
+                        },
+                        child: PrimaryButtonWithIcon_Widget(
+                          onPressed: () {},
+                          text: 'Transfer',
+                        ),
                       ),
                     ),
                   ],

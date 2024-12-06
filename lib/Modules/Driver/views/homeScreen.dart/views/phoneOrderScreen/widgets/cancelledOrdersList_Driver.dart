@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/cancelledOrderDetailCard_Driver.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelledOrderDetailCard.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 
 class CancelledOrdersList_Driver extends StatelessWidget {
   const CancelledOrdersList_Driver({super.key});
@@ -11,7 +11,15 @@ class CancelledOrdersList_Driver extends StatelessWidget {
     return ListView.separated(
         physics: NeverScrollableScrollPhysics(),
         shrinkWrap: true,
-        itemBuilder: (context, index) => const CancelledOrderDetailCard_Driver(),
+        itemBuilder: (context, index) => InkWell(
+            onTap: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => CustomerDetailsScreenForSalesman(),
+                  ));
+            },
+            child: const CancelledOrderDetailCard_Driver()),
         separatorBuilder: (context, index) => sizedBoxHT10,
         itemCount: 3);
   }

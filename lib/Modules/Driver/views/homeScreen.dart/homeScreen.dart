@@ -5,14 +5,9 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
 import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
-//import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import 'package:riviere/Widgets/AccessoriesWidget.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -21,6 +16,8 @@ class HomeScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    int phoneOrderCount = 11;
+    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -93,60 +90,66 @@ class HomeScreen_Driver extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: 24,
+              height: 10,
             ),
             Stack(
               children: [
-                InkWell(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => PhoneOrderScreen_Driver(),
-                        ));
-                  },
-                  child: Container(
-                    width: width / 1,
-                    height: height / 20,
-                    decoration: BoxDecoration(
-                        color: blue8ED0,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.phone_outlined,
-                            size: 18,
-                            color: whiteFFFF,
-                          ),
-                          SizedBox(
-                            width: 3,
-                          ),
-                          Text_Widget(
-                            color: whiteFFFF,
-                            text: "Phone Orders",
-                            fontSize: 13,
-                            fontweight: FontWeight.w700,
-                          )
-                        ],
+                Container(
+                  padding: EdgeInsets.only(top: 10),
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PhoneOrderScreen_Driver(),
+                          ));
+                    },
+                    child: Container(
+                      width: width / 1,
+                      height: height / 20,
+                      decoration: BoxDecoration(
+                          color: blue8ED0,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.phone_outlined,
+                              size: 18,
+                              color: whiteFFFF,
+                            ),
+                            SizedBox(
+                              width: 3,
+                            ),
+                            Text_Widget(
+                              color: whiteFFFF,
+                              text: "Phone Orders",
+                              fontSize: 13,
+                              fontweight: FontWeight.w700,
+                            )
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
-                Positioned(
-                  right: 2.8,
-                  bottom: 27,
-                  child: CircleAvatar(
-                      backgroundColor: const Color.fromARGB(255, 250, 78, 78),
-                      radius: 9,
-                      child: Text_Widget(
-                        text: "3",
-                        fontSize: font10,
-                        fontweight: wt400,
-                        color: whiteFFFF,
-                      )),
-                )
+                showPhoneOrderCount == true
+                    ? Positioned(
+                        right: 1,
+                        top: 1,
+                        child: CircleAvatar(
+                          backgroundColor:
+                              const Color.fromARGB(255, 250, 78, 78),
+                          radius: 9,
+                          child: Text(
+                            phoneOrderCount.toString(),
+                            style:
+                                const TextStyle(color: whiteFFFF, fontSize: 10),
+                          ),
+                        ),
+                      )
+                    : SizedBox()
               ],
             ),
             sizedBoxHT10,

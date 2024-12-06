@@ -1,22 +1,21 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/floorListViewSection.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrderDetailCard.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
+import '../Salesman/views/homeScreen/widgets/expandedModePendingDeliveryList.dart';
 
 class expandedModeCancelledList extends StatelessWidget {
   expandedModeCancelledList({
     super.key,
   });
+  List<String> customerType = ["Residence Customer", "Corporate Customer"];
+  List<String> customerType2 = ["Shop", "WatchMan"];
   final List<String> demoImage = [
     'assets/icons/person.png',
     'assets/icons/corporate.png',
@@ -33,7 +32,6 @@ class expandedModeCancelledList extends StatelessWidget {
     'Building Name 5',
   ];
 
-  List<String> customerType = ["Residence Customer", "Corporate Customer"];
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
@@ -42,136 +40,63 @@ class expandedModeCancelledList extends StatelessWidget {
         itemBuilder: (context, index) => Column(
               children: [
                 DeliveryInfoCardWidgets(
-                    sharetoDrivebuttonIconColor:
-                        index == 1 ? whiteFFFF : blue3F9D,
-                    sharetoDrivebuttonColor:
-                        index == 1 ? orange9500 : whiteFFFF,
-                    sharetoDrivebuttontextColor:
-                        index == 1 ? whiteFFFF : blue3F9D,
-                    sharetoDrivebuttonName:
-                        index == 1 ? "Shared to Driver" : "Share to Driver",
                     showFloorToggleButton: false,
                     showDeliveryButton: false,
                     locationName: buildingNames[index],
                     bottleCount: '100'),
                 sizedBoxHT10,
-                FloorCard(floorCount: '1', bottleCount: '60'),
+                FloorCard(floorCount: "1", bottleCount: "60"),
                 sizedBoxHT10,
                 ListView.separated(
-                    shrinkWrap: true,
                     physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
                     itemBuilder: (context, index) => InkWell(
-                        onTap: () {
-                          Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) => SalesDetailsScreen(),
-                              ));
-                        },
-                        child: PendingOrderDetailCard2(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CustomerDetailsScreenForSalesman(),
+                                ));
+                          },
+                          child: CancelledOrderDetailCard2(
                             image: demoImage[index],
-                            customerType: customerType[index])),
+                            customerType: customerType[index],
+                          ),
+                        ),
                     separatorBuilder: (context, index) => sizedBoxHT10,
                     itemCount: 2),
                 sizedBoxHT10,
+                FloorCard(floorCount: "1", bottleCount: "60"),
                 sizedBoxHT10,
-                FloorCard(floorCount: '2', bottleCount: '60'),
-                sizedBoxHT10,
-                InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
-                          ));
-                    },
-                    child: PendingOrderDetailCard2(
-                      customerType: "Shop",
-                      image: demoImage2[0],
-                    )),
-                sizedBoxHT10,
-                InkWell(
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => SalesDetailsScreen(),
-                          ));
-                    },
-                    child: PendingOrderDetailCard2(
-                      image: demoImage2[1],
-                      customerType: "WatchMan",
-                    )),
-                sizedBoxHT10,
+                ListView.separated(
+                    physics: NeverScrollableScrollPhysics(),
+                    shrinkWrap: true,
+                    itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CustomerDetailsScreenForSalesman(),
+                                ));
+                          },
+                          child: CancelledOrderDetailCard2(
+                            customerType: customerType2[index],
+                            image: demoImage2[index],
+                          ),
+                        ),
+                    separatorBuilder: (context, index) => sizedBoxHT10,
+                    itemCount: 2),
               ],
             ),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 1);
+        itemCount: 3);
   }
 }
 
-class FloorCard extends StatelessWidget {
-  const FloorCard(
-      {super.key, required this.floorCount, required this.bottleCount});
-  final String floorCount;
-  final String bottleCount;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      height: 35,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            spreadRadius: 2,
-            blurRadius: 13.5,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.layers_outlined, color: blue3F9D),
-          sizedBoxWT10,
-          Text(
-            "Floor $floorCount",
-            style: TextStyle(fontWeight: FontWeight.bold, color: blue3F9D),
-          ),
-          //sizedBoxWT20,
-          const Spacer(),
-          Image.asset(
-            'assets/icons/waterBottleIcon.png',
-            color: blue3F9D,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            "Bottles $bottleCount",
-            style: TextStyle(
-              color: blue3F9D,
-              fontWeight: FontWeight.w600,
-              fontSize: 15,
-            ),
-          ),
-          //Spacer(),
-          // InkWell(
-          //     onTap: () {},
-          //     child: Icon(Icons.expand_more_outlined,
-          //         color: blue3F9D)),
-          // OrderToggleButton(
-          //     isVisible: _isOrderListVisible,
-          //     onToggle: _toggleOrderList)
-        ],
-      ),
-    );
-  }
-}
-
-class PendingOrderDetailCard2 extends StatelessWidget {
-  const PendingOrderDetailCard2(
+class CancelledOrderDetailCard2 extends StatelessWidget {
+  const CancelledOrderDetailCard2(
       {super.key, required this.customerType, required this.image});
   final String customerType;
   final String image;
@@ -181,7 +106,7 @@ class PendingOrderDetailCard2 extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      width: double.infinity,
+      width: width / 1.08,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(15),
@@ -191,6 +116,25 @@ class PendingOrderDetailCard2 extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: "Cancelled Reason",
+              fontSize: 9,
+              fontweight: FontWeight.w400,
+              color: grey5454,
+            ),
+          ),
+          const Align(
+            alignment: Alignment.centerLeft,
+            child: Text_Widget(
+              text: "The product failed quality check before dispatch",
+              fontSize: 9,
+              fontweight: FontWeight.w400,
+              color: redF0303,
+            ),
+          ),
+          sizedBoxHT5,
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -220,62 +164,22 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                   ],
                 ),
               ),
-              Spacer(),
-              customerType == 'Corporate Customer'
-                  ? Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 3),
-                      decoration: BoxDecoration(
-                          color: const Color.fromARGB(30, 255, 58, 48),
-                          borderRadius: BorderRadius.circular(18)),
-                      child: Row(
-                        children: [
-                          Text_Widget(
-                            fontSize: 12,
-                            fontweight: wt400,
-                            text: 'Overdue : ',
-                            color: red3B30,
-                          ),
-                          Text_Widget(
-                            fontSize: 12,
-                            fontweight: wt400,
-                            text: '2 Months',
-                            color: red3B30,
-                          )
-                        ],
-                      ),
-                    )
-                  : SizedBox.shrink(),
-              Stack(
+              const Stack(
                 children: [
-                  const SizedBox(
-                    width: 50,
+                  SizedBox(
+                    width: 30,
                     child: Icon(
                       Icons.circle,
                       size: 14,
                       color: greenCF08,
                     ),
                   ),
-                  const Positioned(
-                    right: 9,
+                  Positioned(
+                    right: 0,
                     child: Icon(
                       Icons.remove_circle,
                       size: 14,
                       color: red30000,
-                    ),
-                  ),
-                  Positioned(
-                    right: 1,
-                    top: 1,
-                    child: CircleAvatar(
-                      radius: 5.9,
-                      backgroundColor: yellowD200,
-                      child: Center(
-                        child: Image.asset(
-                          'assets/icons/markVacation_Img.png',
-                          color: whiteFFFF,
-                          scale: 8,
-                        ),
-                      ),
                     ),
                   ),
                 ],
@@ -283,6 +187,7 @@ class PendingOrderDetailCard2 extends StatelessWidget {
             ],
           ),
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
@@ -301,17 +206,9 @@ class PendingOrderDetailCard2 extends StatelessWidget {
                   )
                 ],
               ),
-              Spacer(),
             ],
           ),
-          CustomerCardWidget(
-            roomNumber: customerType == "Residence Customer"
-                ? "300"
-                : customerType == "Corporate Customer"
-                    ? '2'
-                    : "1",
-            roomType: customerType == "Residence Customer" ? "Room" : "Floor",
-          )
+          CustomerCardWidget()
         ],
       ),
     );

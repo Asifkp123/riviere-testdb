@@ -80,7 +80,7 @@ class EditMoqScreen_storeManager extends StatelessWidget {
       },
           height: height/12.7),
       body:
-      SingleChildScrollView(
+        SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           child: Column(
