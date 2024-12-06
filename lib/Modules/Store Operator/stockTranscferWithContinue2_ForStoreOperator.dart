@@ -67,22 +67,20 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       decoration: InputDecoration(
                         contentPadding: const EdgeInsets.symmetric(
                             horizontal: 20, vertical: 12),
-                        // border: const OutlineInputBorder(
+                        border: const OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderSide: BorderSide.none, // grey5454
+                        ),
+                        // focusedBorder: const OutlineInputBorder(
                         //   borderRadius: BorderRadius.all(Radius.circular(8)),
                         //   // borderSide: BorderSide(
-                        //   //     // width: 0.5, color: Color(0xFF545454)
-                        //   //     ), // grey5454
+                        //   //     width: 0.5, color: Color(0xFF545454)), // grey5454
                         // ),
-                        focusedBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          // borderSide: BorderSide(
-                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
-                        enabledBorder: const OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
-                          // borderSide: BorderSide(
-                          //     width: 0.5, color: Color(0xFF545454)), // grey5454
-                        ),
+                        // enabledBorder: const OutlineInputBorder(
+                        //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                        //   // borderSide: BorderSide(
+                        //   //     width: 0.5, color: Color(0xFF545454)), // grey5454
+                        // ),
                         hintText: "Select Routes",
                         hintStyle: TextStyle(
                           color: grey5454,
@@ -333,7 +331,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
         child: PrimaryButton_Widget(
           text: 'Continue',
           onPressed: () {
-            Navigator.pushReplacement(
+            Navigator.push(
                 context,
                 MaterialPageRoute(
                     builder: (_) => const stockTransfer3_ForStoreOperator()));
