@@ -10,6 +10,9 @@ import 'package:riviere/Widgets/containerWidgets/petbottlesDropdownContainer.dar
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Providers/storeManagerProvider.dart';
+import '../../Providers/storeOperatorProvider.dart';
+import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});
@@ -29,14 +32,21 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Stock Transfer',
+        onBackPressed: () {
+          Navigator.pushReplacement(context,
+              MaterialPageRoute(builder: (_) => const NavBar_storeOparator()));
+        },
+        height: height / 12.7,
+      ),
       body: SingleChildScrollView(
-        child: Column(
-          children: [
-            sizedBoxHT18,
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15),
-              child: Container(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          child: Column(
+            children: [
+              sizedBoxHT10,
+              Container(
                 color: whiteFFFF,
                 child: Autocomplete<String>(
                   optionsBuilder: (TextEditingValue textEditingValue) {
@@ -140,48 +150,23 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   },
                 ),
               ),
-            ),
-            sizedBoxHT15,
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 15, bottom: 15),
-                  child: Text_Widget(
+              sizedBoxHT10,
+              Row(
+                children: [
+                  Text_Widget(
                     text: 'Loading',
                     fontSize: font22,
                     fontweight: wt500,
                     color: black1111,
                   ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: greenFFBA,
-                data1: '200',
-                data2: 'filledGallonBottleNew.png',
-                data3: '200',
-                smallContainerColour: greenFFD9,
-                imageicon_1: 'package-sent.png',
+                ],
               ),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: greenFFBA,
-                data1: '200',
-                data2: 'emptyGallonBottleNew.png',
-                data3: '30',
-                smallContainerColour: greenFFD9,
-                imageicon_1: 'package-sent.png',
-              ),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(right: 20, left: 20, top: 10),
-              child: Row(
+              sizedBoxHT10,
+              const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              sizedBoxHT10,
+              const BottleInputWidget(backgroundColor: greenFFBA, bottleImagePath: 'assets/icons/emptyGallonBottle.png', quantityBoxColor: greenFFD9, bottleText: 'Empty Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              sizedBoxHT20,
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
@@ -208,54 +193,47 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-            if (storeManagerProvider.isDropdownVisible)
-              petbottlesDropdownContainer(
-                imageBox: 'package-sent.png',
-                backgroundColor: greenFFBA,
-                icon: Icons.arrow_upward,
-              ),
-            sizedBoxHT15,
-            Row(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 15, bottom: 15),
-                  child: Text_Widget(
+              if (storeManagerProvider.isDropdownVisible)
+                Column(
+                  children: [
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 4,
+                      itemBuilder: (context, index) {
+                        List<String> productNames = ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: greenFFBA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: productNames[index],
+                            packageImagePath: 'assets/icons/package-received.png',
+                          ),
+                        );
+                      },),
+                  ],
+                ),
+              sizedBoxHT10,
+              Row(
+                children: [
+                  Text_Widget(
                     text: 'Unloading',
                     fontSize: font22,
                     fontweight: wt500,
                     color: black1111,
                   ),
-                ),
-              ],
-            ),
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: redD0CA,
-                data1: '200',
-                data2: 'filledGallonBottleNew.png',
-                data3: '200',
-                smallContainerColour: redDFDB,
-                imageicon_1: 'package-received.png',
+                ],
               ),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(left: 15, right: 15),
-              child: fileed_emptyGallonBottlesWithBox_Widget(
-                backgroundColor: redD0CA,
-                data1: '30',
-                data2: 'emptyGallonBottleNew.png',
-                data3: '30',
-                smallContainerColour: redDFDB,
-                imageicon_1: 'package-received.png',
-              ),
-            ),
-            sizedBoxHT10,
-            Padding(
-              padding: const EdgeInsets.only(right: 20, left: 20, top: 10),
-              child: Row(
+              sizedBoxHT10,
+              const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/filledGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Filled Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              sizedBoxHT10,
+              const BottleInputWidget(backgroundColor: redD0CA, bottleImagePath: 'assets/icons/emptyGallonBottle.png', quantityBoxColor: redDFDB, bottleText: 'Empty Five Gallon Bottle', packageImagePath: 'assets/icons/package-received.png',),
+              sizedBoxHT10,
+              Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text_Widget(
@@ -282,41 +260,48 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-            if (storeManagerProvider.isDropdownVisible2)
-              petbottlesDropdownContainer(
-                imageBox: 'package-received.png',
-                backgroundColor: redD0CA,
-                icon: Icons.arrow_downward,
-              ),
-            sizedBoxHT25,
-            SizedBox(
-              height: height / 15,
-              width: width / 1.1,
-              child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pushReplacement(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => stockTransfer3_ForStoreOperator(),
-                    ),
-                  );
-                }, // Disabled when no route is selected
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: blue3F9D // Bright color when enabled
-                  , // Disabled color
-                  minimumSize: const Size(double.infinity, 50),
+              if (storeManagerProvider.isDropdownVisible2)
+                Column(
+                  children: [
+                    sizedBoxHT10,
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: 5,
+                      itemBuilder: (context, index) {
+                        List<String> productNames = ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply'];
+                        return  Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: ProductsWidget(
+                            iconData: Icons.arrow_downward_sharp,
+                            productColor: redD0CA,
+                            backgroundColor: Colors.white,
+                            quantityBoxColor: whiteF7F7,
+                            bottleText: productNames[index],
+                            packageImagePath: 'assets/icons/package-received.png',
+                          ),
+                        );
+                      },),
+                  ],
                 ),
-                child: Text_Widget(
-                  text: "Continue",
-                  fontSize: font14,
-                  fontweight: wt600,
-                  color: whiteFFFF,
-                ),
-              ),
-            ),
-            sizedBoxWT40,
-          ],
+              sizedBoxHT25,
+
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar:   Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        child: PrimaryButton_Widget(
+          text: 'Continue',
+          onPressed: () {
+            Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(
+                    builder: (_) => const stockTransfer3_ForStoreOperator()));
+          },
+          height: height / 18,
+          width: 365,
         ),
       ),
     );
