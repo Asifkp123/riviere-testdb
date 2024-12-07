@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/statisticsViewScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-
 import '../../../../../Constants/fontWeights.dart';
-import '../../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Customers/widgets/CustomCustomersTabBar.dart';
+import '../../../Widgets/CustomTabBar_ForRoute.dart';
+import 'createRoute.dart';
 import 'normalViewScreen.dart';
 
 
@@ -19,7 +20,6 @@ class RoutesHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: const DriverAppBarWidget(title: 'Muhammed Noushad Para...', subtitle: 'Sales Manager', height: 66,),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
         child: Consumer<MainProvider>(
@@ -27,26 +27,27 @@ class RoutesHomeScreen extends StatelessWidget {
             String selectedCategory = value.selectedRouteCategory;
             return Column(
               children: [
-                   CustomCustomerTabBar(
-                      categories: const ["Normal View", "Statistics View"],
-                      selectedCategory: selectedCategory,
-                      onCategorySelected: (category) {
-                        value.setRouteCategory(category);
-                      },
-                      onTabIndexChanged: (index) {
-                        value.setPageIndex;
-                      },),
+                CustomCustomerToggleSwitch(
+                  categories: const ['Normal View','Statistics View'],
+                  selectedCategory: selectedCategory,
+                  onCategorySelected: (category) {
+                    value.setRouteCategory(category);
+                  },
+                  onToggleIndexChanged: (index) {
+                    value.setPageIndex;
+                  },
+                ),
 
                 sizedBoxHT15,
-                const SearchBar_Widget(label: "Search Route",textColor: grey9B9B,),
+                const SearchBar_Widget(label: "Search Route",textColor: grey9B9B,iconColor: grey5454,),
                 sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text_Widget(text: "Routes", fontSize: 14,fontweight: wt500,),
+                    Text_Widget(text: selectedCategory == 'Normal View' ? 'Routes' : 'Routes & Daily Customers', fontSize: 14,fontweight: wt500,color: black1111,),
                     GestureDetector(
                       onTap: (){
-                        // callNext(AddCustomer(from: '',), context);
+                       callNext( CreateRoute(), context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -67,7 +68,11 @@ class RoutesHomeScreen extends StatelessWidget {
                   ],
                 ),
                 sizedBoxHT15,
-                _getContentForSelectedCategory(selectedCategory,context),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: _getContentForSelectedCategory(selectedCategory, context),
+                  ),
+                ),
               ],
             );
           }
@@ -80,7 +85,7 @@ class RoutesHomeScreen extends StatelessWidget {
       case "Normal View":
         return normalViewScreen();
       case "Statistics View":
-        return Text("nmklok");
+        return statisticsViewScreen();
       default:
         return const Center(child: Text("No Data Available"));
     }
