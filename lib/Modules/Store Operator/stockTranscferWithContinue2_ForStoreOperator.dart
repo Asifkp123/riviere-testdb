@@ -177,7 +177,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                           storeManagerProvider.clearSelectedRoute();
                           routeController.clear();
                         },
-                        child: Icon(Icons.clear, color: black1111),
+                        child: const Icon(Icons.clear, color: black1111),
                       )
                     ],
                   ),
