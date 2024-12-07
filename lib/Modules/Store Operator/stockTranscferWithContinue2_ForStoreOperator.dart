@@ -27,6 +27,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
         (index) => 'Route-${101 + index}',
       );
     }
+    TextEditingController routeController = TextEditingController();
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -62,6 +63,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       TextEditingController fieldTextEditingController,
                       FocusNode fieldFocusNode,
                       VoidCallback onFieldSubmitted) {
+                    routeController = fieldTextEditingController;
                     return TextField(
                       textAlign: TextAlign.left,
                       focusNode: fieldFocusNode,
@@ -151,6 +153,36 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       ),
                     );
                   },
+                ),
+              ),
+
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: 'Selected Route: ${storeManagerProvider.selectedRoute}',
+                        fontSize: font16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                      GestureDetector(
+                        onTap: () {
+
+                          storeManagerProvider.clearSelectedRoute();
+                          routeController.clear();
+                        },
+                        child: Icon(Icons.clear, color: black1111),
+                      )
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
