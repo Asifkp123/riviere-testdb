@@ -1,25 +1,20 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer1_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferApproved.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
+import 'package:riviere/Modules/Store%20Operator/Widgets/dailyFinalClosingScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/AccessoriesWidget.dart';
-import '../../../../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
-import '../../../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../../../Widgets/petBottlesWidget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Route_ForStoreOperator.dart';
+import '../../../../Widgets/dailyFinalClosingScreen.dart';
 import '../../../navBar_StoreOperator/navBar_storeOperator.dart';
-import '../../routeHomeScreen_storeOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
   final String routeName;
@@ -30,9 +25,9 @@ class RouteScreen_StoreOperator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final List<Map<String, dynamic>> items = [
-      {"label": "5 Gallon Bottle", "count": 3},
-      {"label": "Dispenser", "count": 1},
-      {"label": "330 ml", "count": 5},
+      {"label": "Mini Water Dispenser", "count": 3},
+      {"label": "Bottle Rak", "count": 1},
+      {"label": "330 ml x 24 Pcs", "count": 5},
     ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -79,7 +74,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               ),
               sizedBoxHT10,
               const Bottlestatus_Widget(
-                showDamagedSection: true,
+                  showDamagedSection: true,
                   title: '5 Gallon Bottles - 100',
                   filledCount: '60',
                   emptyCount: '27',
@@ -117,9 +112,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
               ),
               Container(
                 width: width,
-                height: height / 13.5,
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(12),
@@ -128,38 +122,24 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                 child: Wrap(
                   spacing: 6.5,
                   children: items.map((item) {
-                    return Container(
-                      padding: EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text_Widget(
-                        fontSize: font14,
-                        text: '${item["label"]} ${item["count"]}',
-                        fontweight: wt500,
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 5),
+                      child: Container(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Text_Widget(
+                          fontSize: font14,
+                          text: '${item["label"]} ${item["count"]}',
+                          fontweight: wt500,
+                        ),
                       ),
                     );
                   }).toList(),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: PrimaryButton_Widget(
-                    text: 'Daily Closing',
-                    width: width / 1.1,
-                    height: height / 16,
-                    onPressed: () {
-                      showDialog(
-                        context: context,
-                        builder: (BuildContext context) {
-                          // return AlertBox_ProcessCompleted();
-                          return AlertBox_ClosingCompleted(
-                            fromRouteScreen: false,
-                          );
-                        },
-                      );
-                    }),
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
@@ -171,11 +151,36 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                       Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) => Route_ForStoreOperator(),
+                            builder: (context) =>
+                                const Route_ForStoreOperator(),
                           ));
                     }),
               ),
-              sizedBoxHT20,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: PrimaryButton_Widget(
+                    text: 'Daily Final Closing',
+                    width: width / 1.1,
+                    height: height / 16,
+                    onPressed: () {
+                      Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => Dailyfinalclosingscreen(),
+                              ))
+                          // showDialog(
+                          //   context: context,
+                          //   builder: (BuildContext context) {
+                          //     // return AlertBox_ProcessCompleted();
+                          //     return AlertBox_ClosingCompleted(
+                          //       fromRouteScreen: false,
+                          //     );
+                          //   },
+                          // )
+                          ;
+                    }),
+              ),
+              // sizedBoxHT20,
             ],
           ),
         ),

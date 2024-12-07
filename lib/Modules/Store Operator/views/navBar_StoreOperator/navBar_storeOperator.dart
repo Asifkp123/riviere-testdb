@@ -1,12 +1,10 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
 
-import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
+import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
+import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import '../stockTransferScreen/stockTransterScreen.dart';
 
@@ -22,8 +20,10 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
 
   // List of pages to display
   final List<Widget> _pages = [
-    routeHomeScreen_storeOperator(),
+    const routeHomeScreen_storeOperator(),
+    const stockTranscferWithContinue2_ForStoreOperator(),
     const StockTransferScreen_StoreOprator(),
+    InventoryStoreOperator(),
   ];
 
   // Function to update selected index
@@ -38,12 +38,12 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: DriverAppbar_WidgetNew(
+      appBar: const DriverAppbar_WidgetNew(
         title: 'Store Operator',
         subtitle: 'Abu Dhabi',
         height: 66,
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
         width: width / 1,
         height: height / 8.4,
@@ -77,7 +77,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     color: _selectedIndex == 0 ? blue3F9D : null,
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
-                  scale: 2.5,
+                  scale: 2,
                   'assets/icons/routeIcon.png',
                   color: _selectedIndex == 0 ? whiteFFFF : black0000,
                 ),
@@ -93,12 +93,44 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
                   alignment: Alignment.center,
-                  scale: 2.5,
+                  scale: 2,
                   'assets/icons/stockTransferSO_Icon.png',
-                  color: _selectedIndex == 0 ? black0000 : whiteFFFF,
+                  color: _selectedIndex == 1 ? whiteFFFF : black0000,
                 ),
               ),
               label: '  Stock\nTransfer',
+            ),
+            BottomNavigationBarItem(
+              icon: Container(
+                height: 32,
+                width: 32,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 2 ? blue3F9D : null,
+                    borderRadius: BorderRadius.circular(12)),
+                child: Image.asset(
+                  alignment: Alignment.center,
+                  scale: 4,
+                  'assets/icons/tranferListIcon.png',
+                  color: _selectedIndex == 2 ? whiteFFFF : black0000,
+                ),
+              ),
+              label: 'Transfer Log',
+            ),
+            BottomNavigationBarItem(
+              icon: Container(
+                height: 32,
+                width: 32,
+                decoration: BoxDecoration(
+                    color: _selectedIndex == 3 ? blue3F9D : null,
+                    borderRadius: BorderRadius.circular(12)),
+                child: Image.asset(
+                  alignment: Alignment.center,
+                  scale: 4,
+                  'assets/icons/inventoryIcon.png',
+                  color: _selectedIndex == 3 ? whiteFFFF : black0000,
+                ),
+              ),
+              label: 'Inventory\n  Report',
             ),
           ],
         ),

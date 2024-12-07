@@ -2,13 +2,18 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
+import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Providers/storeOperatorProvider.dart';
@@ -21,15 +26,10 @@ import 'Modules/SalesManager/views/Routes/homeScreen/routes_homeScreen.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
+
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
-import 'Modules/SalesManager/views/drivers/views/DriverView.dart';
-import 'Modules/SalesManager/views/drivers/views/stock_transfer.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/inventory_screen.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
-import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
-import 'Modules/Store Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
-import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'Modules/Sales Executive/splash.dart';
+import 'Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -71,6 +71,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SalesExecutiveHomeScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SalesmanController_SalesManager(),
         ),
       ],
       child: MaterialApp(

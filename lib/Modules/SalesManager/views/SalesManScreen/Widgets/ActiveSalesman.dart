@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/DriverView.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -22,7 +23,7 @@ Widget ActiveSalesman(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(Driverview(), context);
+                callNext(SalesmanWithThreeTab(), context);
               },
               child: Container(
                 decoration: BoxDecoration(
@@ -37,13 +38,13 @@ Widget ActiveSalesman(BuildContext context) {
                       Row(
                         children: [
                           Container(
-                            height: 90,
-                            width: width / 3.8,
+                            height: height / 12,
+                            width: width / 5.8,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               image: DecorationImage(
                                   image: AssetImage(
-                                    "assets/images/personimg.png",
+                                    "assets/images/Rahman.png",
                                   ),
                                   fit: BoxFit.fill),
                             ),
@@ -53,15 +54,14 @@ Widget ActiveSalesman(BuildContext context) {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
-                                    text: "Ahsan Abdullah",
+                                    text: "Rahman Ali",
                                     fontSize: 14,
                                     fontweight: FontWeight.w500,
                                     color: black1111,
-                                  ),
-                                  SizedBox(
-                                    width: width / 4,
                                   ),
                                   Image.asset(
                                     "assets/images/edits.png",

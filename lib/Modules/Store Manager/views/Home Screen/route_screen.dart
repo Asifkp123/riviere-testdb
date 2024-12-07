@@ -14,7 +14,7 @@ class RouteScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     List<String> generateRoutes() {
@@ -76,7 +76,7 @@ class RouteScreen extends StatelessWidget {
                             borderRadius: BorderRadius.all(Radius.circular(8)),
                             borderSide: BorderSide(
                                 width: 0.5,
-                                color: Color(0xFF545454)), // grey5454
+                                color: Color(0xFF545454)),
                           ),
                           focusedBorder: const OutlineInputBorder(
                             borderRadius: BorderRadius.all(Radius.circular(8)),

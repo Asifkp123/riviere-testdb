@@ -68,6 +68,8 @@ class StoreManagerProvider with ChangeNotifier {
   bool _isDropdownVisible = false;
   bool _isDropdownVisible2 = false;
 
+
+
   bool get isDropdownVisible => _isDropdownVisible;
   bool get isDropdownVisible2 => _isDropdownVisible2;
 
@@ -268,12 +270,17 @@ class StoreManagerProvider with ChangeNotifier {
   }
 
 
-  String _selectedRoute = 'Select Route';
+  String _selectedRoute = '';
 
   String get selectedRoute => _selectedRoute;
 
   void setSelectedRoute(String route) {
     _selectedRoute = route;
+    notifyListeners();
+  }
+
+  void clearSelectedRoute() {
+    _selectedRoute = '';
     notifyListeners();
   }
 
