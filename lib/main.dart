@@ -17,6 +17,8 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
 import 'Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
@@ -73,8 +75,9 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+
         // home: const SplashScreen(),
-        home: const SplashScreen(),
+        home:  AssignedToMeScreen(),
       ),
     );
   }
