@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Providers/storeOperatorProvider.dart';
 import 'dart:io' show Platform;
+import 'Modules/Customer Care Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
@@ -79,7 +80,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: NavBarScreen_Driver(),
+        home:AgentOverviewScreen(),
         // home: NavBarScreen(),
       ),
     );
