@@ -48,8 +48,8 @@ class RouteScreen_StoreOperator extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                 margin: const EdgeInsets.symmetric(vertical: 8),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
@@ -58,15 +58,79 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text_Widget(
-                      text: 'Muhammed Naushad Para...',
-                      fontSize: font12,
-                      fontweight: wt600,
+                    Row(
+                      children: [
+                        Image.asset(
+                          "assets/icons/driverNew.png",
+                          scale: 4,
+                        ),
+                        Text_Widget(
+                          text: 'Muhammed Naushad',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
                     ),
-                    Text_Widget(
-                      text: '+971 2-8765432',
-                      fontSize: font11,
-                      fontweight: wt600,
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Icon(Icons.phone_outlined, size: 15),
+                        Text_Widget(
+                          text: '+971 2-8765432',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    Row(
+                      children: [
+                        Image.asset(
+                          "assets/icons/storeOperators.png",
+                          scale: 4,
+                        ),
+                        Text_Widget(
+                          text: 'Driver Name',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Icon(Icons.phone_outlined, size: 15),
+                        Text_Widget(
+                          text: '+971 2-8765432',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT20,
+                    Row(
+                      children: [
+                        Image.asset(
+                          "assets/icons/storeOperators.png",
+                          scale: 4,
+                        ),
+                        Text_Widget(
+                          text: 'SalesMan Name',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Icon(Icons.phone_outlined, size: 15),
+                        Text_Widget(
+                          text: '+971 2-8765432',
+                          fontSize: font14,
+                          fontweight: wt600,
+                        ),
+                      ],
                     ),
                   ],
                 ),

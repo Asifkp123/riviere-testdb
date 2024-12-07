@@ -185,32 +185,38 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 packageImagePath: 'assets/icons/package-received.png',
               ),
               sizedBoxHT20,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: "Other Products",
-                    fontSize: font20,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  InkWell(
-                    onTap: storeManagerProvider.toggleDropdown,
-                    child: CircleAvatar(
-                      backgroundColor: whiteFFFF,
-                      radius: 15,
-                      child: Center(
-                        child: Icon(
-                          storeManagerProvider.isDropdownVisible
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: black1111,
-                          weight: 2,
+              InkWell(
+                onTap: storeManagerProvider.toggleDropdown,
+                child: Container(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Other Products",
+                        fontSize: font20,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      InkWell(
+                        onTap: storeManagerProvider.toggleDropdown,
+                        child: CircleAvatar(
+                          backgroundColor: whiteFFFF,
+                          radius: 15,
+                          child: Center(
+                            child: Icon(
+                              storeManagerProvider.isDropdownVisible
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: black1111,
+                              weight: 2,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
               if (storeManagerProvider.isDropdownVisible)
                 Column(
@@ -288,7 +294,13 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   ],
                 ),
-              sizedBoxHT10,
+              SizedBox(
+                height: 25,
+              ),
+              Divider(),
+              SizedBox(
+                height: 25,
+              ),
               Row(
                 children: [
                   Icon(
@@ -319,32 +331,38 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                 packageImagePath: 'assets/icons/package-received.png',
               ),
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: "Other Products",
-                    fontSize: font20,
-                    fontweight: wt400,
-                    color: black1111,
-                  ),
-                  InkWell(
-                    onTap: storeManagerProvider.toggleDropdown2,
-                    child: CircleAvatar(
-                      backgroundColor: whiteFFFF,
-                      radius: 15,
-                      child: Center(
-                        child: Icon(
-                          storeManagerProvider.isDropdownVisible2
-                              ? Icons.keyboard_arrow_up
-                              : Icons.keyboard_arrow_down,
-                          color: black1111,
-                          weight: 2,
+              InkWell(
+                onTap: storeManagerProvider.toggleDropdown2,
+                child: Container(
+                  padding: EdgeInsets.only(bottom: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Other Products",
+                        fontSize: font20,
+                        fontweight: wt400,
+                        color: black1111,
+                      ),
+                      InkWell(
+                        onTap: storeManagerProvider.toggleDropdown2,
+                        child: CircleAvatar(
+                          backgroundColor: whiteFFFF,
+                          radius: 15,
+                          child: Center(
+                            child: Icon(
+                              storeManagerProvider.isDropdownVisible2
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
+                              color: black1111,
+                              weight: 2,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
               if (storeManagerProvider.isDropdownVisible2)
                 Column(
@@ -422,6 +440,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                     ),
                   ],
                 ),
+              sizedBoxHT40
             ],
           ),
         ),
