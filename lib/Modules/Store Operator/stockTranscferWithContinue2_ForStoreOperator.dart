@@ -27,6 +27,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
             (index) => 'Route-${101 + index}',
       );
     }
+    TextEditingController routeController = TextEditingController();
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -61,6 +62,7 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       TextEditingController fieldTextEditingController,
                       FocusNode fieldFocusNode,
                       VoidCallback onFieldSubmitted) {
+                    routeController = fieldTextEditingController;
                     return TextField(
                       textAlign: TextAlign.left,
                       focusNode: fieldFocusNode,
@@ -171,8 +173,9 @@ class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
                       ),
                       GestureDetector(
                         onTap: () {
-                          // Clear the selected route
+
                           storeManagerProvider.clearSelectedRoute();
+                          routeController.clear();
                         },
                         child: Icon(Icons.clear, color: black1111),
                       )
