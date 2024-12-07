@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
@@ -65,6 +66,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesmanController_SalesManager(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => RouteProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -74,7 +78,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
         // home: const SplashScreen(),
-        home: const SplashScreen(),
+        home: const SalesManagerNavBarScreen(),
       ),
     );
   }

@@ -1,76 +1,81 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 Widget normalViewScreen() {
-  return Column(
-    children: [
-      ListView.builder(
-        shrinkWrap: true,
-        itemCount: 4,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildRouteHeader(),
-                  const SizedBox(height: 10),
-                  _buildDayRow(),
-                  // SizedBox(height: 16),
-                  _buildDataRow(),
-                ],
-              ),
-            ),
-          );
-        },
+  return ListView.builder(
+    physics: const NeverScrollableScrollPhysics(),
+    shrinkWrap: true,
+    itemCount: 4,
+    itemBuilder: (context, index) {
+      return _buildRouteCard(index);
+    },
+  );
+}
 
-      ),
-    ],
+Widget _buildRouteCard(int index) {
+  return Container(
+    padding: const EdgeInsets.only(top: 14,bottom: 14,left: 16,right: 16),
+    margin: const EdgeInsets.only(bottom: 15),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+
+        _buildRouteHeader(),
+        sizedBoxHT10,
+        Column(
+          children: [
+            _buildDaysHeader(),
+            _buildDataRow(),
+          ],
+        ),
+      ],
+    ),
   );
 }
 
 Widget _buildRouteHeader() {
   return Row(
     children: [
-      CircleAvatar(
-        radius: 20,
-        backgroundColor: const Color(0x26008ED0),
-        child: Image.asset(
-          'assets/icons/route-03New.png',
-          fit: BoxFit.contain,
-          scale: 2.5,
-          color: const Color(0xFF008ED0),
+      Container(
+        padding: const EdgeInsets.all(5),
+        width: 35,
+        height: 35,
+        decoration: const BoxDecoration(
+          color: Color(0x26008ED0),
+          shape: BoxShape.circle,
         ),
+          child: Image.asset(
+                'assets/icons/route-03New.png',
+                fit: BoxFit.contain,
+                color: const Color(0xFF008ED0),
+              ),
       ),
-      const SizedBox(width: 12),
-      const Text(
-        'Route 102',
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF111111),
-        ),
+
+      const SizedBox(width: 10),
+      const Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Route 102',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: Color(0xFF111111),
+            ),
+          ),
+
+        ],
       ),
     ],
   );
 }
 
-Widget _buildDayRow() {
+Widget _buildDaysHeader() {
   return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Image.asset(
         'assets/icons/user-group.png',
@@ -81,19 +86,18 @@ Widget _buildDayRow() {
           .map((day) => Text(
         day,
         style: const TextStyle(
-          fontSize: 16,
+          fontSize: 14,
           fontWeight: FontWeight.w500,
           color: Color(0xFF545454),
         ),
       ))
-          ,
     ],
   );
 }
 
 Widget _buildDataRow() {
   return Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Image.asset(
         'assets/icons/calender.png',
