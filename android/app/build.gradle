@@ -98,6 +98,11 @@ android {
             resValue "string","app_name","STORE MANAGER"
             applicationId "com.spine.storemanager"
         }
+        salesmanager{
+            dimension "app"
+            resValue "string","app_name","SALES MANAGER"
+            applicationId "com.spine.salesmanager"
+        }
     }
 
 }
