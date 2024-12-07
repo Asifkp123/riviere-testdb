@@ -851,6 +851,19 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify the UI to update
   }
 
+  String selectedCategoryForAssignedToMe = "New";
+
+  void onCategorySelected(String category) {
+      selectedCategoryForAssignedToMe = category;
+      notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    selectedCategoryForAssignedToMe = category;
+    onCategorySelected(category);
+    notifyListeners();
+  }
+
 
 
 }
