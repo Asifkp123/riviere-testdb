@@ -2,6 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
+  //pending List Card dropdown
+  bool _isFloorListVisible1 = false;
+  bool _isOrderListVisible2 = false;
+  void _toggleOrderList() {
+    _isOrderListVisible = !_isOrderListVisible;
+  }
+
+  void _toggleFloorList() {
+    (_isFloorListVisible = !_isFloorListVisible);
+  }
+
+/********************* next ****************/
+  String selectedCategory2 = "Pending";
+
+  void onCategorySelected(String category) {
+    selectedCategory2 = category;
+  }
+
   String _selectedCategory = "Dashboard"; // Default value
 
   String get selectedCategory => _selectedCategory;

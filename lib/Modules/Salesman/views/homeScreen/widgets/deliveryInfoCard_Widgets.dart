@@ -15,7 +15,9 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
     required this.showDeliveryButton,
     required this.showFloorToggleButton,
     this.sharetoDrivebuttonName,
-    this.sharetoDrivebuttonColor, this.sharetoDrivebuttontextColor, this.sharetoDrivebuttonIconColor,
+    this.sharetoDrivebuttonColor,
+    this.sharetoDrivebuttontextColor,
+    this.sharetoDrivebuttonIconColor,
   });
   final String locationName;
   final String bottleCount;
@@ -130,8 +132,12 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                                       height: 31,
                                       width: 130,
                                       scale: 4,
-                                      iconColor:widget.sharetoDrivebuttonIconColor?? blue3F9D,
-                                      labelColor:widget.sharetoDrivebuttontextColor?? blue3F9D,
+                                      iconColor:
+                                          widget.sharetoDrivebuttonIconColor ??
+                                              blue3F9D,
+                                      labelColor:
+                                          widget.sharetoDrivebuttontextColor ??
+                                              blue3F9D,
                                       image:
                                           "assets/icons/shareDeliverIcon (2).png",
                                       label: widget.sharetoDrivebuttonName ??

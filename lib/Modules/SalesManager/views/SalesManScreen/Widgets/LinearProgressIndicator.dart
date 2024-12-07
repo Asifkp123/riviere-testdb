@@ -4,6 +4,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/DeliveryProgressIndicator.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class Linearprogressindicator extends StatelessWidget {
@@ -25,7 +27,12 @@ class Linearprogressindicator extends StatelessWidget {
                     backgroundColor: whiteFFFF,
                   ),
                   sizedBoxWT3,
-                  Text_Widget(text: "Total", fontSize: font12,fontweight: wt500,color: grey5454,)
+                  Text_Widget(
+                    text: "Total",
+                    fontSize: font12,
+                    fontweight: wt500,
+                    color: grey5454,
+                  )
                 ],
               ),
               sizedBoxWT10,
@@ -36,7 +43,12 @@ class Linearprogressindicator extends StatelessWidget {
                     backgroundColor: greenC759,
                   ),
                   sizedBoxWT3,
-                  Text_Widget(text: "Delivered", fontSize: font12,fontweight: wt500,color: grey5454,)
+                  Text_Widget(
+                    text: "Delivered",
+                    fontSize: font12,
+                    fontweight: wt500,
+                    color: grey5454,
+                  )
                 ],
               ),
               sizedBoxWT10,
@@ -47,7 +59,12 @@ class Linearprogressindicator extends StatelessWidget {
                     backgroundColor: blueADE6,
                   ),
                   sizedBoxWT3,
-                  Text_Widget(text: "Pending", fontSize: font12,fontweight: wt500,color: grey5454,)
+                  Text_Widget(
+                    text: "Pending",
+                    fontSize: font12,
+                    fontweight: wt500,
+                    color: grey5454,
+                  )
                 ],
               ),
               sizedBoxWT10,
@@ -58,7 +75,12 @@ class Linearprogressindicator extends StatelessWidget {
                     backgroundColor: red3B30,
                   ),
                   sizedBoxWT3,
-                  Text_Widget(text: "Cancelled", fontSize: font12,fontweight: wt500,color: grey5454,)
+                  Text_Widget(
+                    text: "Cancelled",
+                    fontSize: font12,
+                    fontweight: wt500,
+                    color: grey5454,
+                  )
                 ],
               ),
             ],
@@ -67,18 +89,13 @@ class Linearprogressindicator extends StatelessWidget {
           Column(
             children: [
               Container(
-                height: height/18,
+                height: height / 18,
                 decoration: BoxDecoration(
-                  color: blueEEF8,
-                  borderRadius: BorderRadius.circular(12)
-                ),
-                child: Row(
-                  children: [
-                    Column(
-                      children: [
-                    ],
-                    ),
-                  ],
+                    color: blueEEF8, borderRadius: BorderRadius.circular(12)),
+                child: DeliveryProgressIndicator(
+                  cancelledCount: 32,
+                  deliveredCount: 63,
+                  pendingCount: 5,
                 ),
               )
             ],
