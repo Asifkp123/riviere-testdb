@@ -31,7 +31,6 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
     const SalesmanHomeScreen_SalesManager(),
     const MenuScreen(),
   ];
-
   // Function to update selected index
   void _onItemTapped(int index) {
     setState(() {
@@ -85,7 +84,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           sizedBoxWT15,
         ],
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
         height: 115,
         decoration: BoxDecoration(
