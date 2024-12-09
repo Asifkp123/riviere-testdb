@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/customerDetails_Screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
-import '../Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 
 class PhoneOrderScreen extends StatelessWidget {
   const PhoneOrderScreen({super.key});
@@ -141,19 +138,19 @@ class PhoneOrderScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        const CircleAvatar(
-                          radius: 18.4,
-                          backgroundColor: grey8181,
-                          child: CircleAvatar(
-                            radius: 18,
-                            backgroundColor: whiteFFFF,
-                            child: CircleAvatar(
-                              backgroundColor: whiteFFFF,
-                              backgroundImage:
-                                  AssetImage('assets/bottle_Img.png'),
-                              radius: 12,
-                            ),
-                          ),
+                        Container(
+                          padding: EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                              border: Border.all(color: grey),
+                              color: whiteFFFF,
+                              shape: BoxShape.circle),
+                          // backgroundColor: whiteFFFF,
+                          // backgroundImage:
+                          //     AssetImage('assets/bottleFilled_Img.png'),
+
+                          // radius: 12,
+                          child: Image.asset('assets/bottleFilled_Img.png',
+                              scale: 4.5),
                         ),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

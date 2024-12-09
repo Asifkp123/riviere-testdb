@@ -3,11 +3,9 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Routes/homeScreen/routes_homeScreen.dart';
@@ -25,13 +23,12 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
 
   final List<Widget> _pages = [
     SalesManagerHomeScreen(),
-    const RoutesHomeScreen(),
-    const SalesManagerSalesExecutiveScreen(),
-    const SalesmanHomeScreen_SalesManager(),
-    const MenuScreen(),
+    RoutesHomeScreen(),
+    SalesManagerSalesExecutiveScreen(),
+    SalesmanHomeScreen_SalesManager(),
+    MenuScreen(),
   ];
 
-  // Function to update selected index
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -86,7 +83,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
       ),
       body: _pages[_selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
-        height: 115,
+        height: 90,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -127,7 +124,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         color: _selectedIndex == 0 ? blue3F9D : grey5454,
                       ),
               ),
-              label: 'Home',
+              label: 'Home\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -147,7 +144,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         color: grey5454,
                       ),
               ),
-              label: 'Routs',
+              label: 'Routs\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -187,7 +184,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         scale: 2.5,
                       ),
               ),
-              label: 'Salesman',
+              label: 'Salesman\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -209,7 +206,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         // color: _selectedIndex == 4 ? blue8ED0 : null,
                         ),
               ),
-              label: 'Menu',
+              label: 'Menu\n',
             ),
           ],
         ),
