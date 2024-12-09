@@ -9,7 +9,8 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../widgets/customtappbar_storeoperator.dart';
+
+import '../../widgets/customTabBarForStoreManager.dart';
 import '../Inventory ReportHome/inventory_reporthome.dart';
 import '../Inventory/inventory_in.dart';
 import '../Inventory/inventory_out.dart';
@@ -76,7 +77,7 @@ class InventoryTransfer extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  CustomStoreOperatorTabBar(onCategorySelected: (String ) {  },),
+                  CustomStoreManagerTabBar(onCategorySelected: (String ) {  },),
                   sizedBoxHT10,
                   Center(
                     child: getContentForSelectedCategory(context,val.selectedCategory),

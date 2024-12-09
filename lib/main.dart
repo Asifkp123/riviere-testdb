@@ -10,7 +10,20 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'dart:io' show Platform;
+import 'Modules/Customer Care Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
+import 'Modules/Driver/Transfer.dart';
+import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
+import 'Modules/SalesManager/views/Routes/homeScreen/routes_homeScreen.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
 
+import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
 import 'Providers/MainProvider.dart';
@@ -66,8 +79,12 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+
         // home: const SplashScreen(),
-        home: const SplashScreen(),
+        home:  MissingExcessAdjustmentScreen(),
+        // home: const SalesManagerNavBarScreen(),
+        // home:SalesManagerNavBarScreen(),
+        // home: NavBarScreen(),
       ),
     );
   }

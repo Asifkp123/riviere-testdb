@@ -13,7 +13,6 @@ Widget activeDrivers(BuildContext context){
   var height = MediaQuery.of(context).size.height;
   return Column(
     children: [
-
       ListView.builder(
         shrinkWrap: true,
         itemCount: 8,

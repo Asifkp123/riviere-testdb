@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+
+class RouteProvider with ChangeNotifier {
+  final List<String> _selectedItemsRoute1 = [];
+  bool _isDropdownOpenRoute1 = false;
+  final int maxSelections;
+
+  final List<String> _selectedItemsRoute2 = [];
+  bool _isDropdownOpenRoute2 = false;
+
+  RouteProvider({this.maxSelections = 4});
+
+  List<String> get selectedItemsRoute1 => _selectedItemsRoute1;
+  bool get isDropdownOpenRoute1 => _isDropdownOpenRoute1;
+
+  List<String> get selectedItemsRoute2 => _selectedItemsRoute2;
+  bool get isDropdownOpenRoute2 => _isDropdownOpenRoute2;
+
+  void toggleDropdownRoute1() {
+    _isDropdownOpenRoute1 = !_isDropdownOpenRoute1;
+    notifyListeners();
+  }
+
+  void toggleDropdownRoute2() {
+    _isDropdownOpenRoute2 = !_isDropdownOpenRoute2;
+    notifyListeners();
+  }
+
+
+  void toggleItemSelectionRoute1(String item) {
+    if (_selectedItemsRoute1.contains(item)) {
+      _selectedItemsRoute1.remove(item);
+    } else if (_selectedItemsRoute1.length < maxSelections) {
+      _selectedItemsRoute1.add(item);
+    }
+    notifyListeners();
+  }
+
+  void toggleItemSelectionRoute2(String item) {
+    if (_selectedItemsRoute2.contains(item)) {
+      _selectedItemsRoute2.remove(item);
+    } else if (_selectedItemsRoute2.length < maxSelections) {
+      _selectedItemsRoute2.add(item);
+    }
+    notifyListeners();
+  }
+
+
+  String getDisplayTextRoute1(String title) {
+    if (_selectedItemsRoute1.isEmpty) {
+      return title;
+    } else {
+      return _selectedItemsRoute1.join(', ');
+    }
+  }
+
+
+  String getDisplayTextRoute2(String title) {
+    if (_selectedItemsRoute2.isEmpty) {
+      return title;
+    } else {
+      return _selectedItemsRoute2.join(', ');
+    }
+  }
+
+}

@@ -6,10 +6,11 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScre
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/routsScreen/salesManger_routs_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../Routes/homeScreen/routes_homeScreen.dart';
 
 class SalesManagerNavBarScreen extends StatefulWidget {
   const SalesManagerNavBarScreen({super.key});
@@ -24,7 +25,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
 
   final List<Widget> _pages = [
     SalesManagerHomeScreen(),
-    const SalesManagerRoutsScreen(),
+    const RoutesHomeScreen(),
     const SalesManagerSalesExecutiveScreen(),
     const SalesmanHomeScreen_SalesManager(),
     const MenuScreen(),
@@ -57,7 +58,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text_Widget(
-                  text: "Muhammed Naushad Para...",
+                  text: "Muhammed Naushad",
                   fontSize: 14,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,

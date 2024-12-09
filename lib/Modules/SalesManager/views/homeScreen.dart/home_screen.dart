@@ -1,21 +1,29 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../Store Manager/views/Home Screen/route_screen.dart';
 
 class SalesManagerHomeScreen extends StatelessWidget {
   const SalesManagerHomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
-
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
@@ -38,7 +46,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ),
                 child: HorizontalCalendar(),
               ),
-              SizedBox(height: 16,),
+              SizedBox(
+                height: 16,
+              ),
 
               // Consumer<MainProvider>(
               //   builder: (context, provider, child) {
@@ -56,153 +66,716 @@ class SalesManagerHomeScreen extends StatelessWidget {
               //   },
               // ),
 
-              Consumer<MainProvider>(
-                builder: (context,mainPro,_) {
-                  return Container(
-                    width: 350,
-                    padding: EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      image: DecorationImage(image: AssetImage("assets/images/sales_percentage_bg.png"),fit: BoxFit.cover),
-                      borderRadius: BorderRadius.circular(16),
-                      
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        // Header
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              "Today's\nDeliveries",
-                              style: TextStyle(
-                                color: whiteFFFF,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                            ),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                Text(
-                                  "16/11/2024",
-                                  style: TextStyle(
-                                    color: whiteFFFF,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                Text(
-                                  "Tuesday",
-                                  style: TextStyle(
-                                    color: whiteFFFF,
-                                    fontSize: 14,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 16),
-                        // Gauge
-                        SizedBox(
-                          width: 150,
-                          height: 80,
-                          child: Stack(
-                            alignment: Alignment.center,
+              Consumer<MainProvider>(builder: (context, mainPro, _) {
+                return Container(
+                  width: 350,
+                  padding: EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: blue3F9D,
+                    image: DecorationImage(
+                        image:
+                            AssetImage("assets/images/sales_percentage_bg.png"),
+                        fit: BoxFit.cover),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Header
+                      InkWell(
+                        onTap:(){
+                          callNext(SalesManagerRouteScreen(), context);
+                        },
+                        child: SizedBox(
+                          height: height / 8,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              CustomPaint(
-                                size: const Size(250, 150),
-                                painter: GaugePainter(30), // 18% progress
+                              RichText(
+                                  text: TextSpan(children: [
+                                TextSpan(
+                                    text: "Today's \n",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    )),
+                                TextSpan(
+                                    text: "Deliveries",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    )),
+                              ])),
+                              SizedBox(
+                                width: width / 2.6,
+                                height: 100,
+                                child: Stack(
+                                  alignment: Alignment.bottomCenter,
+                                  children: [
+                                    CustomPaint(
+                                      size: const Size(250, 150),
+                                      painter: GaugePainter(
+                                          mainPro.currentPercent), // 18% progress
+                                    ),
+                                    Text(
+                                      "${mainPro.currentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
+                                      style: GoogleFonts.inter(
+                                        color: Colors.white,
+                                        fontSize: 25,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              // Text(
-                              //   "18%", // Dynamic percentage text
-                              //   style: const TextStyle(
-                              //     color: Colors.white,
-                              //     fontSize: 32,
-                              //     fontWeight: FontWeight.bold,
-                              //   ),
-                              // ),
+                              RichText(
+                                  text: TextSpan(children: [
+                                TextSpan(
+                                    text: "16/11/2024\n",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                    )),
+                                TextSpan(
+                                    text: "Tuesday",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    )),
+                              ])),
                             ],
                           ),
                         ),
-                        SizedBox(height: 16),
-                        // Statistics
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceAround,
-                          children: [
-                            _buildStatsColumn(
-                              context,
-                              label: "Total",
-                              count: mainPro.totalDeliveries,
-                              weight: mainPro.totalWeight,
+                      ), // Gauge
+
+                      SizedBox(height: 16),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          SizedBox(
+                            width: width / 4.4,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Column(
+                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  children: [
+                                    SizedBox(
+                                      height: 19,
+                                    ),
+                                    Image.asset(
+                                      "assets/images/user-group.png",
+                                      scale: 3.4,
+                                    ),
+                                    Image.asset(
+                                      "assets/images/water-gallon.png",
+                                      scale: 3.4,
+                                    ),
+                                  ],
+                                ),
+                                Column(
+                                  children: [
+                                    Text("Total",
+                                        style: GoogleFonts.inter(
+                                          color: greyDEDEDE,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 11,
+                                        )),
+                                    Text("430",
+                                        style: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 20,
+                                        )),
+                                    Text("2250",
+                                        style: GoogleFonts.inter(
+                                          color: whiteFFFF,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 15,
+                                        )),
+                                  ],
+                                ),
+                              ],
                             ),
-                            _buildStatsColumn(
-                              context,
-                              label: "Completed",
-                              count: mainPro.completedDeliveries,
-                              weight: mainPro.completedWeight,
+                          ),
+                          SizedBox(
+                            width: width / 4,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Completed",
+                                    style: GoogleFonts.inter(
+                                      color: greyDEDEDE,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 11,
+                                    )),
+                                Text("130",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 20,
+                                    )),
+                                Text("200",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 15,
+                                    )),
+                              ],
                             ),
-                            _buildStatsColumn(
-                              context,
-                              label: "Pending",
-                              count: mainPro.pendingDeliveries,
-                              weight: mainPro.pendingWeight,
+                          ),
+                          SizedBox(
+                            width: width / 4.5,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Pending",
+                                    style: GoogleFonts.inter(
+                                      color: greyDEDEDE,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 11,
+                                    )),
+                                Text("300",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 20,
+                                    )),
+                                Text("2050",
+                                    style: GoogleFonts.inter(
+                                      color: whiteFFFF,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 15,
+                                    )),
+                              ],
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  );
-                }
+                          ),
+                          SizedBox(
+                            width: 10,
+                          )
+                        ],
+                      ),
+
+                      // Statistics
+                    ],
+                  ),
+                );
+              }),
+
+              SizedBox(height: 16),
+
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text("Today's Overview",
+                    style: GoogleFonts.inter(
+                      color: black1111,
+                      fontWeight: FontWeight.w500,
+                      fontSize: 14,
+                    )),
               ),
 
-              SizedBox(height: 40),
-              // Buttons to update the percentage
+              SizedBox(height: 16,),
 
-          
-              Text('Home Screen'),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: 12,
+                          width: 12,
+                          decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: blueDBF3,
+                              border: Border.all(
+                                  color: black0000.withOpacity(0.04),
+                                  width: 1)),
+                        ),
+                        SizedBox(
+                          width: 3,
+                        ),
+                        Text("Total",
+                            style: GoogleFonts.inter(
+                              color: grey5454,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ))
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  SizedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: 12,
+                          width: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: green34C7,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 3,
+                        ),
+                        Text("Delivered",
+                            style: GoogleFonts.inter(
+                              color: grey5454,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ))
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  SizedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: 12,
+                          width: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: blue32AD,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 3,
+                        ),
+                        Text("Pending",
+                            style: GoogleFonts.inter(
+                              color: grey5454,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ))
+                      ],
+                    ),
+                  ),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  SizedBox(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          height: 12,
+                          width: 12,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: redFF3B30,
+                          ),
+                        ),
+                        SizedBox(
+                          width: 3,
+                        ),
+                        Text("Cancelled",
+                            style: GoogleFonts.inter(
+                              color: grey5454,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 12,
+                            ))
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: 12,),
+
+
+              Consumer<MainProvider>(
+                builder: (context, provider, _) {
+                  return SizedBox(
+                    child: ListView.separated(
+                      separatorBuilder: (BuildContext context, int index) {
+                        return SizedBox(
+                          height: 10,
+                        );
+                      },
+                      itemCount: provider.progressBars.length,
+                      shrinkWrap: true,
+                      physics: NeverScrollableScrollPhysics(),
+                      itemBuilder: (context, index) {
+                        final progressBarItem = provider.progressBars[index];
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Progress Bar for each item
+                            Container(
+                              width: width,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 10),
+                              decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(6),
+                                  color: whiteFFFF),
+                              child: Row(
+                                children: [
+                                  Column(
+                                    children: [
+                                      index == 0
+                                          ? Image.asset(
+                                              "assets/images/buildings.png",
+                                              scale: 4,
+                                            )
+                                          : index == 1
+                                              ? Image.asset(
+                                                  "assets/images/user-group.png",
+                                                  color: blue2C3F,
+                                                  scale: 3.8,
+                                                )
+                                              : index == 2
+                                                  ? Image.asset(
+                                                      "assets/images/waterbottle.png",
+                                                      scale: 4,
+                                                    )
+                                                  : index == 3
+                                                      ? Image.asset(
+                                                          "assets/images/orderbox.png",
+                                                          scale: 4,
+                                                        )
+                                                      : Image.asset(
+                                                          "assets/images/petBottle.png",
+                                                          scale: 4,
+                                                        ),
+                                      Text("Buildings",
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 9.5,
+                                          ))
+                                    ],
+                                  ),
+                                  SizedBox(
+                                    width: 5,
+                                  ),
+                                  Expanded(
+                                    child: Stack(
+                                      children: [
+                                        Container(
+                                          width: width / 1.5,
+                                          height: 22,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(4),
+                                            color: Colors.grey[300],
+                                          ),
+                                        ),
+                                        Row(
+                                          children: [
+                                            // First Section
+                                            Expanded(
+                                              flex: progressBarItem.percentage1
+                                                  .toInt(),
+                                              child: Container(
+                                                height: 22,
+                                                decoration: BoxDecoration(
+                                                  color: green34C7,
+                                                  borderRadius:
+                                                      BorderRadius.horizontal(
+                                                    left: Radius.circular(4),
+                                                    right: Radius.circular(
+                                                      progressBarItem.percentage2 ==
+                                                                  0 &&
+                                                              progressBarItem
+                                                                      .percentage3 ==
+                                                                  0
+                                                          ? 4
+                                                          : 0,
+                                                    ),
+                                                  ),
+                                                ),
+                                                child: Align(
+                                                  alignment:
+                                                  Alignment.centerLeft,
+                                                  child: progressBarItem
+                                                              .percentage1 !=
+                                                          0
+                                                      ? Padding(
+                                                    padding: const EdgeInsets.only(left: 3),
+                                                         child: Text(
+                                                            "${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                            style:
+                                                                GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight:
+                                                                  FontWeight.w600,
+                                                              fontSize: 14,
+                                                            )),
+                                                      )
+                                                      : SizedBox(),
+                                                ),
+                                              ),
+                                            ),
+                                            // Second Section
+                                            Expanded(
+                                              flex: progressBarItem.percentage2
+                                                  .toInt(),
+                                              child: Container(
+                                                height: 22,
+                                                color: redFF3B30,
+                                                child: Align(
+                                                  alignment:
+                                                  Alignment.centerLeft,
+                                                  child: progressBarItem
+                                                              .percentage2 !=
+                                                          0
+                                                      ? Padding(
+                                                    padding: const EdgeInsets.only(left: 3),
+                                                        child: Text(
+                                                            "${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                            style:
+                                                                GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight:
+                                                                  FontWeight.w600,
+                                                              fontSize: 14,
+                                                            )),
+                                                      )
+                                                      : SizedBox(),
+                                                ),
+                                              ),
+                                            ),
+                                            // Third Section
+                                            Expanded(
+                                              flex: progressBarItem.percentage3
+                                                  .toInt(),
+                                              child: Container(
+                                                height: 22,
+                                                decoration: BoxDecoration(
+                                                  color: blue32AD,
+                                                  borderRadius:
+                                                      BorderRadius.horizontal(
+                                                    right: Radius.circular(4),
+                                                    left: Radius.circular(
+                                                      progressBarItem.percentage1 ==
+                                                                  0 &&
+                                                              progressBarItem
+                                                                      .percentage2 ==
+                                                                  0
+                                                          ? 4
+                                                          : 0,
+                                                    ),
+                                                  ),
+                                                ),
+                                                child: Align(
+                                                  alignment:
+                                                      Alignment.centerLeft,
+                                                  child: progressBarItem
+                                                              .percentage3 !=
+                                                          0
+                                                      ? Padding(
+                                                    padding: const EdgeInsets.only(left: 3),
+                                                    child: Text(
+                                                            "${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                            style:
+                                                                GoogleFonts.inter(
+                                                              color: whiteFFFF,
+                                                              fontWeight:
+                                                                  FontWeight.w600,
+                                                              fontSize: 14,
+                                                            )),
+                                                      )
+                                                      : SizedBox(),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: 5,
+                                  ),
+                                  Container(
+                                    // height: 10,
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 8, vertical: 5),
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(5),
+                                        color: blueDBF3),
+                                    child: Text("180",
+                                        style: GoogleFonts.inter(
+                                          color: black1111,
+                                          fontWeight: FontWeight.w500,
+                                          fontSize: 12,
+                                        )),
+                                  )
+                                ],
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  );
+                },
+              ),
+
+              SizedBox(height: 16,),
+
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: width/2.25,
+                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10)
+                    ),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/images/notePad.png",scale: 3.6,),
+                        SizedBox(width: 5,),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("16",
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                )
+                            ),
+                            Text("Assigned to me",
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 10,
+                                )
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: width/2.25,
+                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10)
+                    ),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/images/agreement.png",scale: 3.6,),
+                        SizedBox(width: 5,),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("102",
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                )
+                            ),
+                            Text("Service Agreements",
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 10,
+                                )
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+
+                ],
+              ),
+
+              SizedBox(height: 16,),
+
+              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    width: width/2.25,
+                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10)
+                    ),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/images/playlist_add_check.png",scale: 3.6,),
+                        SizedBox(width: 5,),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("32",
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                )
+                            ),
+                            Text("Missing / Excess",
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 10,
+                                )
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                  Container(
+                    width: width/2.25,
+                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                    decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10)
+                    ),
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Image.asset("assets/images/sales_Report.png",scale: 3.6,),
+                        SizedBox(width: 5,),
+                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text("800 AED",
+                                style: GoogleFonts.inter(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                )
+                            ),
+                            Text("Product Wise Sales Report",
+                                style: GoogleFonts.inter(
+                                  color: grey5454,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 10,
+                                )
+                            ),
+                          ],
+                        )
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+
+
             ],
-          
           ),
         ),
-      ),);
+      ),
+    );
   }
 }
 
-Widget _buildStatsColumn(
-    BuildContext context, {
-      required String label,
-      required int count,
-      required int weight,
-    }) {
-  return Column(
-    children: [
-      Text(
-        label,
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-      SizedBox(height: 8),
-      Text(
-        "$count",
-        style: TextStyle(
-          color: Colors.black,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
-      SizedBox(height: 4),
-      Text(
-        "$weight",
-        style: TextStyle(
-          color: Colors.grey[600],
-          fontSize: 14,
-        ),
-      ),
-    ],
-  );
-}
