@@ -8,6 +8,8 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/Pendin
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/CustomersTab.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/CustomerNotReachable.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/Customer_Refused.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/Customtabbarforexecutive.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -57,9 +59,9 @@ class Customers_salesexecutive extends StatelessWidget {
       case "Customers":
         return CustomersTab();
       case "Customer Refused":
-        return completedSalesmenList_salesmanager();
+        return Customer_Refused();
       case "Customer Not Reachable":
-        return cancelledOrderList_salesmenSalesmanager();
+        return CustomerNotReachable();
       default:
         return const Center(child: Text("No Orders Available"));
     }

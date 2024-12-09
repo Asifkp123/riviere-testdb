@@ -75,7 +75,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
                 sizedBoxWT5,
               ],
             ),
-            sizedBoxWT15,
+            sizedBoxWT5,
 
             InkWell(
               onTap: () {
@@ -84,10 +84,12 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
               child: Stack(
                 children: [
                   Container(
-                    padding: EdgeInsets.only(top: 7),
+                    padding: EdgeInsets.only(top: 8),
                     child: Container(
-                      height: height / 23,
-                      width: width / 2.8,
+                      padding:
+                          EdgeInsets.only(top: 7, bottom: 7, left: 8, right: 8),
+                      // height: height / 25,
+                      // width: width / 2.9,
                       decoration: BoxDecoration(
                           color: blue8ED0,
                           borderRadius: BorderRadius.circular(18)),
@@ -111,7 +113,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: 122,
+                    left: 112,
                     top: 2,
                     child: CircleAvatar(
                       radius: 10,
