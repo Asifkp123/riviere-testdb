@@ -3,11 +3,10 @@ import '../../../Constants/myColors.dart';
 import '../../../Providers/MainProvider.dart';
 import 'package:provider/provider.dart';
 
-class CustomStoreOperatorTabBar extends StatelessWidget {
+class CustomStoreManagerTabBar extends StatelessWidget {
   final Function(String) onCategorySelected;
 
-
-  const CustomStoreOperatorTabBar({super.key, required this.onCategorySelected});
+  const CustomStoreManagerTabBar({super.key, required this.onCategorySelected});
 
   @override
   Widget build(BuildContext context) {

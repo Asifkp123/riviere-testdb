@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
+
 class MainProvider with ChangeNotifier {
 
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
@@ -795,6 +797,17 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedRouteCategoryForAssignedToMe = "Pending";
+  String get selectedRouteCategoryForAssignedToMe => _selectedRouteCategoryForAssignedToMe;
+
+  final int _selectedRouteForAssignedToMePageIndex = 0;
+  int get selectedRouteForAssignedToMePageIndex => _selectedRouteForAssignedToMePageIndex;
+
+  void setRouteForAssignedToMeCategory(String category) {
+    _selectedRouteCategoryForAssignedToMe = category;
+    notifyListeners();
+  }
+
 
 
 
@@ -828,21 +841,55 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  double currentPercent = 50.00;
+  double currentPercent = 18.00;
 
   void updatePercent(double newPercent) {
     currentPercent = newPercent;
     notifyListeners();
   }
-  final int totalDeliveries = 430;
-  final int totalWeight = 2250;
-  final int completedDeliveries = 130;
-  final int completedWeight = 200;
-  final int pendingDeliveries = 300;
-  final int pendingWeight = 2050;
 
-  double get completionPercentage =>
-      (completedDeliveries / totalDeliveries) * 100;
+  List<ProgressBarItem> progressBars = [
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 10.0, percentage2: 60.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 20.0, percentage2: 60.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 00.0),
+  ];
+  List<ProgressBarItem> routeProgressBars = [
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 50.0, percentage2: 00.0, percentage3: 50.0),
+    ProgressBarItem(percentage1: 20.0, percentage2: 00.0, percentage3: 80.0),
+    ProgressBarItem(percentage1: 70.0, percentage2: 40.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+  ];
+
+  // Method to update a specific progress bar item
+  void setPercentages(int index, double p1, double p2, double p3) {
+    progressBars[index].percentage1 = p1;
+    progressBars[index].percentage2 = p2;
+    progressBars[index].percentage3 = p3;
+    notifyListeners(); // Notify the UI to update
+  }
+
+  String selectedCategoryForAssignedToMe = "New";
+
+  void onCategorySelected(String category) {
+      selectedCategoryForAssignedToMe = category;
+      notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    selectedCategoryForAssignedToMe = category;
+    onCategorySelected(category);
+    notifyListeners();
+  }
+
+
+
 }
 
 
