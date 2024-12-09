@@ -10,7 +10,8 @@ import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExe
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Routes/homeScreen/routes_homeScreen.dart';
+import '../Routes/homeScreen/routes_home_Screen.dart';
+
 
 class SalesManagerNavBarScreen extends StatefulWidget {
   const SalesManagerNavBarScreen({super.key});
@@ -24,7 +25,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [
-    SalesManagerHomeScreen(),
+    const SalesManagerHomeScreen(),
     const RoutesHomeScreen(),
     const SalesManagerSalesExecutiveScreen(),
     const SalesmanHomeScreen_SalesManager(),
@@ -44,7 +45,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
       appBar: AppBar(
         scrolledUnderElevation: 0,
         backgroundColor: whiteFFFF,
-        title: Row(
+        title: const Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
@@ -57,7 +58,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text_Widget(
+                Text_Widget(
                   text: "Muhammed Naushad",
                   fontSize: 14,
                   fontweight: FontWeight.w600,
@@ -65,7 +66,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                 ),
                 Row(
                   children: [
-                    const Text_Widget(
+                    Text_Widget(
                         text: "Sales Manager",
                         fontSize: 14,
                         fontweight: FontWeight.w600,
