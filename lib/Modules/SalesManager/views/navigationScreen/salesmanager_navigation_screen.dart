@@ -58,7 +58,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text_Widget(
-                  text: "Muhammed Naushad Para...",
+                  text: "Muhammed Naushad",
                   fontSize: 14,
                   fontweight: FontWeight.w600,
                   color: blue3F9D,

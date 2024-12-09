@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_CustomerCare.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
-import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
@@ -17,10 +16,16 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+import 'dart:io' show Platform;
+import 'Modules/Customer Care Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
+import 'Modules/Driver/Transfer.dart';
+import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
+import 'Modules/SalesManager/views/Routes/homeScreen/routes_homeScreen.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
 
-import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
 import 'Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
@@ -69,9 +74,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesmanController_SalesManager(),
         ),
-        ChangeNotifierProvider(
-          create: (context) => RouteProvider(),
-        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -80,10 +82,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-
-        // home: const SplashScreen(),
-        // home:  ServiceAgreementScreen(),
-        home: const SalesManagerNavBarScreen(),
+        home:SalesManagerNavBarScreen(),
+        // home: NavBarScreen(),
       ),
     );
   }

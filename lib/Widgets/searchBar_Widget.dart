@@ -26,7 +26,7 @@ class SearchBar_Widget extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SizedBox(
-      height: height / 18.2,
+      height: height / 15,
       width: length ?? width / 1,
       child: TextField(
         decoration: InputDecoration(
