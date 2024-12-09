@@ -10,6 +10,8 @@ class SecondaryButton_Widget extends StatelessWidget {
   final String text;
   final VoidCallback onPressed;
   final Color? backgroundColor;
+  final Color? borderColor;
+  final Color? textColor;
 
 
   double? width;
@@ -24,6 +26,8 @@ class SecondaryButton_Widget extends StatelessWidget {
     this.width,
     this.height,
     this.fontSize,
+    this.borderColor,
+    this.textColor
 
   });
 
@@ -34,8 +38,8 @@ class SecondaryButton_Widget extends StatelessWidget {
 
       style: ElevatedButton.styleFrom(
         backgroundColor: Colors.white,
-        side:const BorderSide(width: 1,
-          color:blue3F9D,),
+        side:BorderSide(width: 1,
+          color:borderColor ?? blue3F9D,),
         shape:  RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(25), // Rounded corners
         ),
@@ -44,7 +48,7 @@ class SecondaryButton_Widget extends StatelessWidget {
       child:
       Text(text,style: GoogleFonts.poppins(
         textStyle: TextStyle(
-            color:blue3F9D,
+            color:textColor??blue3F9D,
             fontWeight: wt600,
             fontSize: fontSize??14),)
       ),

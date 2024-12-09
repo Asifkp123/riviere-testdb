@@ -27,7 +27,7 @@ class RoutesHomeScreen extends StatelessWidget {
             String selectedCategory = value.selectedRouteCategory;
             return Column(
               children: [
-                CustomCustomerToggleSwitch(
+                CustomToggleSwitchForRoute(
                   categories: const ['Normal View','Statistics View'],
                   selectedCategory: selectedCategory,
                   onCategorySelected: (category) {
