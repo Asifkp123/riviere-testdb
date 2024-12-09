@@ -12,7 +12,6 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../Store Manager/views/Inventory/inventory_in.dart';
 import '../../../Store Manager/views/Inventory/inventory_out.dart';
 import '../../../Store Manager/views/Inventory/inventory_warehouse.dart';
-import '../../../Store Manager/widgets/customtappbar_storeoperator.dart';
 import '../SalesManScreen/Widgets/ActiveSalesman.dart';
 import '../drivers/views/ActiveDrivers.dart';
 import '../drivers/widgets/driversTabbar.dart';

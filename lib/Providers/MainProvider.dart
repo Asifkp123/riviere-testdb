@@ -185,6 +185,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedCategoryEnquiry = "Enquiries";
+  String get selectedCategoryEnquiry => _selectedCategoryEnquiry;
+
+  void setSelectedCategoryEnquiry(String category) {
+    print("yes"+_selectedCategoryEnquiry);
+    _selectedCategoryEnquiry = category;
+    notifyListeners();
+  }
+
 
 
   ///tabbar
