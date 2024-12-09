@@ -20,7 +20,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   final Color? shareToDriveButtonIconColor;
 
   const PendingDetailsCardWidget({
-    Key? key,
+    super.key,
     required this.locationName,
     required this.bottleCount,
     required this.showDeliveryButton,
@@ -29,7 +29,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +42,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
       children: [
         // Main Card
         Container(
-         padding: EdgeInsets.only(left: 21),
+         padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
           height: 87,
           decoration: BoxDecoration(
             color: blue3F9D,
@@ -87,10 +87,10 @@ class PendingDetailsCardWidget extends StatelessWidget {
                             ),
                           ],
                         ),
-                        sizedBoxWT58,
+                      const Spacer(),
                         if (showDeliveryButton)
                           _buildDeliveryButton(width, height),
-                        sizedBoxWT8,
+                        sizedBoxWT10,
                         if (showFloorToggleButton)
                           FloorToggleButton(
                             isVisible: controller.isFloorListVisible,
@@ -117,37 +117,38 @@ class PendingDetailsCardWidget extends StatelessWidget {
         // Handle delivery button tap
       },
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        height: height / 28,
-        width: width / 3,
-        decoration: BoxDecoration(
-          color: shareToDriveButtonColor ?? whiteFFFF,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.transparent),
-        ),
-        child: Row(
-          children: [
-            Image.asset(
-              "assets/icons/shareDeliverIcon (2).png",
-              color: shareToDriveButtonIconColor ?? blue3F9D,
-              scale: 3,
-            ),
-            sizedBoxWT8,
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                shareToDriveButtonName ?? "Share to Drive",
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    color: shareToDriveButtonTextColor ?? blue3F9D,
-                    fontWeight: wt400,
-                    fontSize: font12,
+      child: Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          height: height / 28,
+          decoration: BoxDecoration(
+            color: shareToDriveButtonColor ?? whiteFFFF,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.transparent),
+          ),
+          child: Row(
+            children: [
+              Image.asset(
+                "assets/icons/shareDeliverIcon (2).png",
+                color: shareToDriveButtonIconColor ?? blue3F9D,
+                scale: 3,
+              ),
+             
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text(
+                  shareToDriveButtonName ?? "Share to Drive",
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: shareToDriveButtonTextColor ?? blue3F9D,
+                      fontWeight: wt500,
+                      fontSize: font14,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -210,7 +211,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(
+          const SizedBox(
             height: 14,
           ),
           if (controller.isOrderListVisible) OrderCardList(),
@@ -218,63 +219,6 @@ class PendingDetailsCardWidget extends StatelessWidget {
       ),
     );
 
-    // ListView.builder(
-    //   shrinkWrap: true,
-    //   physics: const NeverScrollableScrollPhysics(),
-    //   itemCount: 3, // Example count
-    //   itemBuilder: (context, index) {
-    //     return Padding(
-    //       padding: const EdgeInsets.only(top: 10),
-    //       child: Container(
-    //         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-    //         height: 42,
-    //         decoration: BoxDecoration(
-    //           color: Colors.white,
-    //           borderRadius: BorderRadius.circular(13.6),
-    //           boxShadow: [
-    //             BoxShadow(
-    //               color: Colors.grey.withOpacity(0.2),
-    //               spreadRadius: 2,
-    //               blurRadius: 13.5,
-    //               offset: const Offset(0, 3),
-    //             ),
-    //           ],
-    //         ),
-    //         child: Row(
-    //           children: [
-    //             const Icon(Icons.layers_outlined, color: blue3F9D),
-    //             sizedBoxWT10,
-    //             Text(
-    //               "Floor 01",
-    //               style: const TextStyle(
-    //                   fontWeight: FontWeight.bold, color: blue3F9D),
-    //             ),
-    //             sizedBoxWT20,
-    //             Image.asset(
-    //               'assets/icons/waterBottleIcon.png',
-    //               color: blue3F9D,
-    //             ),
-    //             const SizedBox(width: 5),
-    //             const Text(
-    //               '60',
-    //               style: TextStyle(
-    //                 color: blue3F9D,
-    //                 fontWeight: FontWeight.w600,
-    //                 fontSize: 15,
-    //               ),
-    //             ),
-    //             const Spacer(),
-    //             OrderToggleButton(
-    //               isVisible: controller.isFloorListVisible,
-    //               onToggle: controller.toggleFloorListVisibility,
-    //             ),
-    //             if (controller.isFloorListVisible) OrderCardList(),
-    //           ],
-    //         ),
-    //       ),
-    //     );
-    //   },
-    // );
   }
 }
 

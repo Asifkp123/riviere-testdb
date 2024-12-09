@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/sale_executive_for_route.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -43,7 +44,7 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT10,
               _buildRowContainers(),
               sizedBoxHT20,
-              _buildTitleHeader(textColor: blue3F9D,title: 'Sales Executives',backgroundColor: Colors.transparent,iconColor: blue3F9D),
+              _buildTitleHeader(title: 'Sales Executives',backgroundColor: Colors.transparent,),
               sizedBoxHT10,
               InkWell(
                 onTap: (){
@@ -51,13 +52,17 @@ class RouteDetailsScreen extends StatelessWidget {
                 },
                   child: _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',)),
               sizedBoxHT20,
-              _buildTitleHeader(textColor: whiteFFFF,title: 'Salesmen',backgroundColor: blue3F9D,hasBorder: false,iconColor: whiteFFFF),
+              _buildTitleHeader(title: 'Salesman',backgroundColor: blue3F9D,),
               sizedBoxHT20,
-              _buildContainersCard(context, routeNumbers: ["109-A"], personImage: 'assets/images/Rahman.png', personName: 'Rahman Ali',),
+              InkWell(
+                onTap: (){
+                  callNext(const SalesManForRoute(), context);
+                },
+                  child: _buildContainersCard(context, routeNumbers: ["109-A"], personImage: 'assets/images/Rahman.png', personName: 'Rahman Ali',)),
               sizedBoxHT10,
               _buildContainersCard(context, routeNumbers: ["109-B"], personImage: 'assets/images/rashid.png', personName: 'Rashid Rasheed',),
               sizedBoxHT20,
-              _buildTitleHeader(textColor: whiteFFFF,title: 'Driver',backgroundColor: blue3F9D,hasBorder: false,iconColor: whiteFFFF),
+              _buildTitleHeader(title: 'Driver',backgroundColor: blue3F9D,),
               sizedBoxHT20,
               _buildContainersCard(context, routeNumbers: ["109"], personImage: 'assets/images/Ahsan.png', personName: 'Ahsan Abdullah',),
               sizedBoxHT20,
@@ -375,10 +380,9 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildTitleHeader({
     required String title,
-    required Color textColor,
-    required Color iconColor,
+
     required Color backgroundColor,
-    bool hasBorder = true,
+
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -396,15 +400,15 @@ class RouteDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            border:hasBorder? Border.all(color: blue3F9D, width: 1):null,
-            color: backgroundColor,
+            border: Border.all(color: blue3F9D, width: 1),
+            color: Colors.transparent,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.add_circle_outline, color: iconColor),
+              const Icon(Icons.add_circle_outline, color: blue3F9D),
               const SizedBox(width: 3),
-              Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: textColor,),
+              Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
             ],
           ),
         ),
@@ -462,7 +466,7 @@ class RouteDetailsScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 8, vertical: 4),
                           decoration: BoxDecoration(
-                            color: blue8ED0,
+                            color: blueDBF3,
                             borderRadius: BorderRadius.circular(30),
                           ),
                           child: Row(
@@ -470,14 +474,15 @@ class RouteDetailsScreen extends StatelessWidget {
                             children: [
                               const Icon(
                                 Icons.change_circle_outlined,
-                                color: whiteFFFF,
+                                color: blue3F9D,
                                 size: 18,
                               ),
+                              sizedBoxWT3,
                               Text_Widget(
                                 text: 'Change',
                                 fontSize: 14,
                                 fontweight: wt500,
-                                color: whiteFFFF,
+                                color: blue3F9D,
                               ),
                             ],
                           ),
@@ -620,14 +625,14 @@ class RouteDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            color: blue8ED0,
+            color: blueDBF3,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-             Image.asset('assets/images/buildingSettings.png',scale: 4,),
+             Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
               const SizedBox(width: 3),
-              Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: whiteFFFF,),
+              Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
             ],
           ),
         ),
@@ -646,6 +651,7 @@ class RouteDetailsScreen extends StatelessWidget {
               showDeliveryButton: true,
               bottleCount: '100',
               locationName: '109 A - SHADIYA STC BUILDING',
+              shareToDriveButtonName: 'Change Day or Route',
             ),
             separatorBuilder: (context, index) => sizedBoxHT10,
             itemCount: 3),
