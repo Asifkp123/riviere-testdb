@@ -48,7 +48,7 @@ class DeliveryProgressIndicator extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 valueColor: AlwaysStoppedAnimation<Color>(red3B30),
                 minHeight: 23,
-                semanticsLabel: 'Cancelled items',
+                semanticsLabel: 'Cancelled',
               ),
             ),
             // Pending items (yellow)
@@ -59,7 +59,7 @@ class DeliveryProgressIndicator extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 valueColor: AlwaysStoppedAnimation<Color>(blueADE6),
                 minHeight: 23,
-                semanticsLabel: 'Pending items',
+                semanticsLabel: 'Pending',
               ),
             ),
           ],
