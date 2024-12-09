@@ -14,6 +14,12 @@ class SalesmanController_SalesManager with ChangeNotifier {
   }
 
 /********************* next ****************/
+  String selectedCategory3 = "Customers";
+
+  void onCategorySelected3(String category) {
+    selectedCategory2 = category;
+  }
+
   String selectedCategory2 = "Pending";
 
   void onCategorySelected(String category) {
