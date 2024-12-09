@@ -3,13 +3,13 @@ import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 
-class CustomCustomerToggleSwitch extends StatelessWidget {
+class CustomToggleSwitchForRoute extends StatelessWidget {
   final List<String> categories;
   final String selectedCategory;
   final Function(String) onCategorySelected;
   final Function(int) onToggleIndexChanged;
 
-  const CustomCustomerToggleSwitch({
+  const CustomToggleSwitchForRoute({
     super.key,
     required this.categories,
     required this.selectedCategory,
