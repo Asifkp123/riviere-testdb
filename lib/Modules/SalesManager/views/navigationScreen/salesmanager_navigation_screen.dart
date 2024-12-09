@@ -10,7 +10,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Routes/homeScreen/routes_home_Screen.dart';
 
-
 class SalesManagerNavBarScreen extends StatefulWidget {
   const SalesManagerNavBarScreen({super.key});
 
