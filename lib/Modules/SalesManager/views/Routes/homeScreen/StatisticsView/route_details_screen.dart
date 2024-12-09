@@ -8,6 +8,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 
 
 class RouteDetailsScreen extends StatelessWidget {
@@ -42,7 +43,11 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT20,
               _buildTitleHeader(textColor: blue3F9D,title: 'Sales Executives',backgroundColor: Colors.transparent,iconColor: blue3F9D),
               sizedBoxHT10,
-              _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',),
+              InkWell(
+                onTap: (){
+
+                },
+                  child: _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',)),
               sizedBoxHT20,
               _buildTitleHeader(textColor: whiteFFFF,title: 'Salesmen',backgroundColor: blue3F9D,hasBorder: false,iconColor: whiteFFFF),
               sizedBoxHT20,
@@ -56,6 +61,8 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT20,
               _buildBuildingTitleHeader(title: 'Buildings',),
               sizedBoxHT20,
+              _buildBuildingContainers(context),
+              sizedBoxHT10,
             ],
           ),
         ),
@@ -626,4 +633,21 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildBuildingContainers(BuildContext context) {
+    return Column(
+      children: [
+        ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) => const PendingDetailsCardWidget(
+              showFloorToggleButton: true,
+              showDeliveryButton: true,
+              bottleCount: '100',
+              locationName: '109 A - SHADIYA STC BUILDING',
+            ),
+            separatorBuilder: (context, index) => sizedBoxHT10,
+            itemCount: 3),
+      ],
+    );
+  }
 }

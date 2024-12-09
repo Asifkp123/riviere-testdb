@@ -42,7 +42,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
       children: [
         // Main Card
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 19),
+         padding: EdgeInsets.only(left: 21),
           height: 87,
           decoration: BoxDecoration(
             color: blue3F9D,

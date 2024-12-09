@@ -76,7 +76,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: Customers_salesexecutive(),
+        home: const SalesManagerNavBarScreen(),
         // home: CustomerDetails_salesmanSalesManager(),
       ),
     );
