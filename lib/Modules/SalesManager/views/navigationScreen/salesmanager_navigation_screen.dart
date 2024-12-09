@@ -30,7 +30,6 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
     const SalesmanHomeScreen_SalesManager(),
     const MenuScreen(),
   ];
-
   // Function to update selected index
   void _onItemTapped(int index) {
     setState(() {

@@ -30,7 +30,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
               children: [
                 _buildTab(
                   title: "Active",
-                  secondtext: "258",
+                  secondtext: "200",
                   isSelected: selectedCategory == "Active",
                   onTap: () {
                     onCategorySelected("Active");
@@ -41,7 +41,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                 const SizedBox(width: 10),
                 _buildTab(
                   title: "Vacation",
-                  secondtext: "258",
+                  secondtext: "398",
                   isSelected: selectedCategory == "Vacation",
                   onTap: () {
                     onCategorySelected("Vacation");
@@ -72,32 +72,40 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
     required String title,
     required bool isSelected,
     required VoidCallback onTap,
-    required secondtext,
+    required String secondtext,
   }) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
           color: isSelected ? blue3F9D : greyF3F3,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Row(
-            children: [
-             Text_Widget(text: title, fontSize: 14,color: isSelected ? Colors.white : Colors.black,),
+        child: Row(
+          children: [
+            Text_Widget(
+              text: title,
+              fontSize: 14,
+              color: isSelected ? Colors.white : Colors.black,
+            ),
+            if (isSelected) ...[
               sizedBoxWT5,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12,vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                 decoration: BoxDecoration(
-                    color: Color(0x15fffffff),
-                    borderRadius: BorderRadius.circular(18)
+                  color: const Color(0x15FFFFFF),
+                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Center(child: Text(secondtext,style: TextStyle(color: whiteFFFF),)),
-              )
+                child: Center(
+                  child: Text(
+                    secondtext,
+                    style: const TextStyle(color: whiteFFFF),
+                  ),
+                ),
+              ),
             ],
-          ),
+          ],
         ),
       ),
     );

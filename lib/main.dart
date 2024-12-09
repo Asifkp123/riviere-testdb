@@ -81,7 +81,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: const SplashScreen(),
-        home:  MissingExcessAdjustmentScreen(),
+        home:  SalesManagerNavBarScreen(),
         // home: const SalesManagerNavBarScreen(),
         // home:SalesManagerNavBarScreen(),
         // home: NavBarScreen(),
