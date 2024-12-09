@@ -8,10 +8,26 @@ import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
+import '../../../Salesman/views/customerScreen/widgets/salesmanEnqiriesList.dart';
+import '../../../Salesman/views/customerScreen/widgets/salesmanSalesList.dart';
+import 'widgets/customtabbar_for_salesenquiries.dart';
 
-class  SaleExecutiveScreenInfo extends StatelessWidget {
+class  SaleExecutiveScreenInfo extends StatefulWidget {
   const SaleExecutiveScreenInfo  ({super.key});
 
+  @override
+  State<SaleExecutiveScreenInfo> createState() => _SaleExecutiveScreenInfoState();
+}
+
+class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
+  String selectedCategory = "Customers";
+
+  void onCategorySelected(String category) {
+    setState(() {
+      selectedCategory = category;
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
@@ -21,190 +37,201 @@ class  SaleExecutiveScreenInfo extends StatelessWidget {
       appBar: Appbar_Widget(title: "Sale Executive", fontSize: 16,fontWeight: wt600,),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 15),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            height: 70,
-                            width: width/4.9,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(17),
-                              image: DecorationImage(image: AssetImage("assets/images/personimg.png",),fit: BoxFit.cover),
-                            ),
-                          ),
-                          sizedBoxWT5,
-                          Column(crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text_Widget(text: "Ahsan Abdullah", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
-                                  SizedBox(width: width/3.6,),
-                                  Row(
-                                    children: [
-                                      Image.asset("assets/images/edits.png",scale: 4,),
-                                    ],
-                                  ),
-                                ],
+        child: SingleChildScrollView(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: whiteFFFF,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 15),
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            Container(
+                              height: 70,
+                              width: width/4.9,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(17),
+                                image: DecorationImage(image: AssetImage("assets/images/personimg.png",),fit: BoxFit.cover),
                               ),
-                              RichText(
-                                text: TextSpan(
+                            ),
+                            sizedBoxWT5,
+                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
                                   children: [
-                                    TextSpan(
-                                      text: "EMP ID ",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 10,
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w400,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: "1030",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        color: blue008E,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                    Text_Widget(text: "Ahsan Abdullah", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                    SizedBox(width: width/3.6,),
+                                    Row(
+                                      children: [
+                                        Image.asset("assets/images/edits.png",scale: 4,),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(text: "055 7483347", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
-                              sizedBoxWT3,
-                              Text_Widget(text: "EID 784 9876 12345671", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
-                            ],
-                          ),
-                        ],
-                      ),
-                      sizedBoxHT10,
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
-                            decoration: const BoxDecoration(
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(26),
-                                bottomRight: Radius.circular(26),
-                              ),
-                              color: blueDBF3,
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: "EMP ID ",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: "1030",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: blue008E,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(text: "055 7483347", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
+                                sizedBoxWT3,
+                                Text_Widget(text: "EID 784 9876 12345671", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
+                              ],
                             ),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                              decoration: const BoxDecoration(
+                                borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(26),
+                                  bottomRight: Radius.circular(26),
+                                ),
+                                color: blueDBF3,
+                              ),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(text: "In charge Route", fontSize: 10,fontweight: FontWeight.w400,color: blue2C3F),
+                                  sizedBoxWT5,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(18)
+                                    ),
+                                    child: const Center(child: Text_Widget(text: "110", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                    ),
+                                  ),
+                                  sizedBoxWT5,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(18)
+                                    ),
+                                    child: Center(child: Text_Widget(text: "102", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                    ),
+                                  ),
+                                  sizedBoxWT5,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(18)
+                                    ),
+                                    child: Center(child: Text_Widget(text: "115", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Row(
                               children: [
-                                Text_Widget(text: "In charge Route", fontSize: 10,fontweight: FontWeight.w400,color: blue2C3F),
-                                sizedBoxWT5,
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
-                                  decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(18)
-                                  ),
-                                  child: const Center(child: Text_Widget(text: "110", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
-                                  ),
+                                Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 4,
                                 ),
                                 sizedBoxWT5,
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
-                                  decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(18)
-                                  ),
-                                  child: Center(child: Text_Widget(text: "102", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
-                                  ),
+                                Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 4,
                                 ),
                                 sizedBoxWT5,
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
-                                  decoration: BoxDecoration(
-                                      color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(18)
-                                  ),
-                                  child: Center(child: Text_Widget(text: "115", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
-                                  ),
+                                Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 4,
                                 ),
                               ],
                             ),
-                          ),
-                          Row(
-                            children: [
-                              Image.asset(
-                                'assets/mapButton.png',
-                                scale: 4,
-                              ),
-                              sizedBoxWT5,
-                              Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 4,
-                              ),
-                              sizedBoxWT5,
-                              Image.asset(
-                                'assets/callButton.png',
-                                scale: 4,
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            sizedBoxHT10,
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: grey.withOpacity(0.1),
-                    spreadRadius: 0,
-                    blurRadius: 2,
-                    offset: const Offset(0, 0),
-                  ),
-                ],
+              sizedBoxHT10,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [
+                    BoxShadow(
+                      color: grey.withOpacity(0.1),
+                      spreadRadius: 0,
+                      blurRadius: 2,
+                      offset: const Offset(0, 0),
+                    ),
+                  ],
+                ),
+                child: HorizontalCalendar(),
               ),
-              child: HorizontalCalendar(),
-            ),
-            sizedBoxHT10,
-      Container(
-        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
-          color: whiteFFFF,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildColumn("Customers", "assets/images/user-group.png", width / 7.5, context,
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
-            _buildColumn("Report", "assets/images/lab_profile.png", width / 7.5, context,
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
-            _buildColumn("Stock\nTransfer", "assets/images/forward.png", width / 7.5, context,
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
-            _buildColumn("Vehicle Status", "assets/images/bar_chart_4_bars.png", width / 7.5, context,
-                  () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
-          ],
-        ),
-      ),
-          ],
+              sizedBoxHT10,
+                Container(
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: whiteFFFF,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildColumn("Customers", "assets/images/user-group.png", width / 7.5, context,
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+              _buildColumn("Report", "assets/images/lab_profile.png", width / 7.5, context,
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+              _buildColumn("Stock\nTransfer", "assets/images/forward.png", width / 7.5, context,
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+              _buildColumn("Vehicle Status", "assets/images/bar_chart_4_bars.png", width / 7.5, context,
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+            ],
+          ),
+                ),
+              sizedBoxHT12,
+              CustomtabbarForSalesenquiries(onCategorySelected: onCategorySelected,
+                EnqiriesCount: 2,
+                Follow_UpCount: 4,
+                SalesCount: 5,),
+              sizedBoxHT12,
+              getContentForSelectedCategory(selectedCategory),
+          
+            ],
+          ),
         ),
       ),
     );
   }
+
   Widget _buildColumn(
       String text,
       String imagePath,
@@ -242,4 +269,17 @@ class  SaleExecutiveScreenInfo extends StatelessWidget {
       ],
     );
   }
+  Widget getContentForSelectedCategory(String category) {
+    switch (category) {
+      case "Enquiries":
+        return Salesmancustomerslist(); // Replace with your actual widget for Pending orders
+      case "Sales":
+        return Salesmanenqirieslist(); // Replace with your actual widget for Completed orders
+      case "Follow-Up":
+        return Salesmansaleslist(); // Replace with your actual widget for Cancelled orders
+      default:
+        return Salesmancustomerslist(); // Fallback content
+    }
+  }
+
 }

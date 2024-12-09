@@ -44,64 +44,283 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
-                  image: const DecorationImage(
-                      image: AssetImage(
-                        'assets/images/routesBG.png',
-                      ),
-                      fit: BoxFit.cover),
-                  color: Colors.white,
+                  gradient: LinearGradient(
+                    colors: [
+                      Color.fromRGBO(44, 63, 157, 1), // First color
+                      Color.fromRGBO(0, 127, 230, 1), // Second color
+                    ],
+                    begin: Alignment.topLeft, // Gradient starting point
+                    end: Alignment.bottomRight, // Gradient ending point
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
                   children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    Text_Widget(
+                      text: "Store Status",
+                      fontSize: 20,
+                      fontweight: wt500,
+                      color: whiteFFFF,
+                    ),
+                    Container(
+                      width: width,
+                      height: 0.5,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color.fromRGBO(255, 255, 255, 0), // Pure white
+                            Color.fromRGBO(
+                                245, 245, 245, 1), // Slightly off-white
+                            Color.fromRGBO(
+                                235, 235, 235, 0), // Light grayish-white
+                          ],
+                          stops: [
+                            0.0,
+                            0.5,
+                            1.0
+                          ], // Color stops for equal distribution
+                          begin: Alignment.topLeft, // Gradient starts here
+                          end: Alignment.bottomRight, // Gradient ends here
+                        ),
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        Text_Widget(
-                          text: "Total Routes",
-                          fontSize: font14,
-                          fontweight: FontWeight.w500,
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 18),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Column(
+                              children: [
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 5, 150, 253), // First color
+                                      Color.fromARGB(
+                                          255, 0, 127, 230), // Second color
+                                      Color.fromARGB(
+                                          255, 0, 117, 225) // Light green
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "62",
+                                    fontSize: font24,
+                                    fontweight: FontWeight.w800,
+                                  ),
+                                ),
+                                Container(
+                                  width: width,
+                                  height: 0.5,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.white, Colors.grey[300]!,
+                                        Colors.white // Light grayish-white
+                                      ],
+                                      stops: [
+                                        0.0,
+                                        0.5,
+                                        1.0
+                                      ], // Color stops for equal distribution
+                                      begin: Alignment
+                                          .topLeft, // Gradient starts here
+                                      end: Alignment
+                                          .bottomRight, // Gradient ends here
+                                    ),
+                                  ),
+                                ),
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 5, 150, 253), // First color
+                                      Color.fromARGB(
+                                          255, 0, 127, 230), // Second color
+                                      Color.fromARGB(
+                                          255, 0, 117, 225), // Light green
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "Total Routes",
+                                    fontSize: font10,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "Closed",
-                          fontSize: font14,
-                          color: greenB315,
-                          fontweight: FontWeight.w500,
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 18),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Column(
+                              children: [
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 0, 207, 117), // First color
+                                      Color.fromARGB(
+                                          255, 0, 188, 94), // Second color
+                                      Color.fromARGB(
+                                          255, 0, 158, 45), // Light green
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "40",
+                                    fontSize: font24,
+                                    fontweight: FontWeight.w800,
+                                  ),
+                                ),
+                                Container(
+                                  width: width,
+                                  height: 0.5,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.white, Colors.grey[300]!,
+                                        Colors.white // Light grayish-white
+                                      ],
+                                      stops: [
+                                        0.0,
+                                        0.5,
+                                        1.0
+                                      ], // Color stops for equal distribution
+                                      begin: Alignment
+                                          .topLeft, // Gradient starts here
+                                      end: Alignment
+                                          .bottomRight, // Gradient ends here
+                                    ),
+                                  ),
+                                ),
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 0, 207, 117), // First color
+                                      Color.fromARGB(
+                                          255, 0, 188, 94), // Second color
+                                      Color.fromARGB(
+                                          255, 0, 158, 45), // Light green
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "Closed",
+                                    fontSize: font10,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: " Pending",
-                          fontSize: font14,
-                          color: orange9500,
-                          fontweight: FontWeight.w500,
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 8, horizontal: 4),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(12)),
+                            child: Column(
+                              children: [
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 248, 186, 0), // First color
+                                      Color.fromARGB(
+                                          255, 246, 169, 0), // Second color
+                                      Color.fromARGB(
+                                          255, 242, 146, 0), // Third color
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "20",
+                                    fontSize: font24,
+                                    fontweight: FontWeight.w800,
+                                  ),
+                                ),
+                                Container(
+                                  width: width,
+                                  height: 0.5,
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      colors: [
+                                        Colors.white,
+                                        Colors.grey[300]!,
+                                        Colors.white
+                                      ],
+                                      stops: [
+                                        0.0,
+                                        0.5,
+                                        1.0
+                                      ], // Color stops for equal distribution
+                                      begin: Alignment
+                                          .topLeft, // Gradient starts here
+                                      end: Alignment
+                                          .bottomRight, // Gradient ends here
+                                    ),
+                                  ),
+                                ),
+                                ShaderMask(
+                                  shaderCallback: (bounds) => LinearGradient(
+                                    colors: [
+                                      Color.fromARGB(
+                                          255, 248, 186, 0), // First color
+                                      Color.fromARGB(
+                                          255, 246, 169, 0), // Second color
+                                      Color.fromARGB(
+                                          255, 242, 146, 0), // Third color
+                                      // Light green
+                                    ],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ).createShader(Rect.fromLTWH(
+                                      0.0, 0.0, bounds.width, bounds.height)),
+                                  blendMode: BlendMode.srcIn,
+                                  child: Text_Widget(
+                                    text: "Approval Pending",
+                                    fontSize: font10,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text_Widget(
-                          text: "62",
-                          fontSize: font14,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "40",
-                          fontSize: font14,
-                          color: greenB315,
-                          fontweight: FontWeight.w500,
-                        ),
-                        sizedBoxHT10,
-                        Text_Widget(
-                          text: "22",
-                          fontSize: font14,
-                          color: orange9500,
-                          fontweight: FontWeight.w500,
-                        ),
-                      ],
-                    )
                   ],
                 ),
               ),
@@ -281,7 +500,8 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                               color: greenB315,
                             ),
                             Text_Widget(
-                              text: index % 2 != 0 ? "Pending" : "",
+                              text:
+                                  index % 2 != 0 ? "Pending For Approval" : "",
                               fontSize: font14,
                               fontweight: FontWeight.w600,
                               color: orange9500,

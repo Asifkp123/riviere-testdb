@@ -80,7 +80,7 @@ class Bottlestatus_Widget extends StatelessWidget {
                 child: Row(
                   children: [
                     SizedBox(
-                        height: height / 14.2,
+                        height: height / 16,
                         child: const Image(
                             image: AssetImage('assets/bottleEmpty_Img.png'))),
                     sizedBoxWT10,

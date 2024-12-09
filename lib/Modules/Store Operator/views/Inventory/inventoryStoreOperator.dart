@@ -6,7 +6,6 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -15,35 +14,46 @@ class InventoryStoreOperator extends StatelessWidget {
   InventoryStoreOperator({super.key});
 
   List<String> generateRoutes() {
-    return List.generate(
+    // Generate the list of routes
+    List<String> routes = List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
+
+    // Set the first element to "All"
+    routes[0] = 'All';
+
+    return routes;
   }
 
-  List<String> allColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
-  List<List<String>> allRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200','','2420'],
-    ['30/09/2024', '05:00 AM', 'Route-121', '','200','5420'],
-    ['30/09/2024', '08:10 AM', 'Route-122', '180','','2320'],
-    ['30/09/2024', '05:10 AM', 'Route-122', '','180','5320'],
-    ['30/09/2024', '08:20 AM', 'Route-123', '150','','2420'],
-    ['30/09/2024', '05:15 AM', 'Route-123', '','150','5420'],
-    ['30/09/2024', '08:20 AM', 'Route-124', '180','','2320'],
-    ['30/09/2024', '05:15 AM', 'Route-124', '','180','5320'],
-    ['30/09/2024', '08:20 AM', 'Route-125', '210','','2320'],
-    ['30/09/2024', '05:15 AM', 'Route-125', '','150','5320'],
-    ['Total', '', '', '920','860','38,600'],
+  List<String> allColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Loaded',
+    'Unloaded',
+    // 'Balance'
   ];
-
-
+  List<List<String>> allRows = [
+    ['30/09/2024', '08:00 AM', 'Route-121', '200', ''],
+    ['30/09/2024', '08:05 AM', 'Route-121', '200', ''],
+    ['30/09/2024', '08:10 AM', 'Route-122', '180', ''],
+    ['30/09/2024', '08:15 AM', 'Route-122', '200', ''],
+    ['30/09/2024', '08:20 AM', 'Route-123', '150', ''],
+    ['30/09/2024', '08:25 AM', 'Route-123', '200', ''],
+    ['30/09/2024', '08:30 AM', 'Route-124', '180', ''],
+    ['30/09/2024', '08:35 AM', 'Route-124', '200', ''],
+    ['30/09/2024', '08:40 AM', 'Route-125', '210', ''],
+    ['30/09/2024', '08:45 AM', 'Route-125', '200', ''],
+    ['Total', '', '', '1920', ''],
+  ];
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
     return rowData.map((row) {
       bool isFooterRow = row[0] == 'Total';
       return DataRow(
         color: MaterialStateProperty.resolveWith(
-              (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
+          (states) => isFooterRow ? whiteE6E6 : whiteFFFF,
         ),
         cells: row.map((cellData) {
           return DataCell(
@@ -70,7 +80,6 @@ class InventoryStoreOperator extends StatelessWidget {
       );
     }).toList();
   }
-
 
   Widget _buildCard(String title, String value) {
     return Container(
@@ -131,32 +140,41 @@ class InventoryStoreOperator extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Expanded(
-                    child: DropDownButton_Widget(
-                      label: 'Filled 5 Gallon Bottle',
-                      textColor: black1111,
-                      fontSize: font14,
-                      fontWeight: FontWeight.w500,
-                      items: const [
-                        '220 ml x 1 Carton',
-                        '330 ml x 24 Pcs',
-                        '500 ml x 24 Pcs',
-                        '1.5 Ltr x 12 Pcs'
-                      ],
+                    flex: 3,
+                    child: Container(
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: DropDownButton_Widget(
+                        label: 'Filled 5 Gallon Bottle',
+                        textColor: black1111,
+                        fontSize: font14,
+                        fontWeight: FontWeight.w500,
+                        items: const [
+                          'Filled Five Gallon',
+                          '220 ml x 1 Carton',
+                          '330 ml x 24 Pcs',
+                          '500 ml x 24 Pcs',
+                          '1.5 Ltr x 12 Pcs'
+                        ],
+                      ),
                     ),
                   ),
                   sizedBoxWT10,
                   Expanded(
-                    child:  Container(
+                    flex: 2,
+                    child: Container(
+                      height: 46,
                       decoration: BoxDecoration(
                           color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(8)
-                      ),
+                          borderRadius: BorderRadius.circular(8)),
                       child: Autocomplete<String>(
                         optionsBuilder: (TextEditingValue textEditingValue) {
                           return generateRoutes()
                               .where((String route) => route
-                              .toLowerCase()
-                              .contains(textEditingValue.text.toLowerCase()))
+                                  .toLowerCase()
+                                  .contains(
+                                      textEditingValue.text.toLowerCase()))
                               .toList();
                         },
                         displayStringForOption: (String option) => option,
@@ -170,22 +188,25 @@ class InventoryStoreOperator extends StatelessWidget {
                             controller: fieldTextEditingController,
                             decoration: InputDecoration(
                               contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 12),
+                                  horizontal: 20, vertical: 7),
                               border: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(
-                                    width: 0.5, color: Color(0xFF545454)), // grey5454
-                              ),
-                              focusedBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(
-                                    width: 0.5, color: Color(0xFF545454)), // grey5454
-                              ),
-                              enabledBorder: const OutlineInputBorder(
-                                borderRadius: BorderRadius.all(Radius.circular(8)),
-                                borderSide: BorderSide(
-                                    width: 0.5, color: Color(0xFF545454)), // grey5454
-                              ),
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(8),
+                                  ),
+                                  borderSide: BorderSide.none
+                                  // borderSide: BorderSide(
+                                  //     width: 0.5, color: Color(0xFF545454)), // grey5454
+                                  ),
+                              // focusedBorder: const OutlineInputBorder(
+                              //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                              //   borderSide: BorderSide(
+                              //       width: 0.5, color: Color(0xFF545454)), // grey5454
+                              // ),
+                              // enabledBorder: const OutlineInputBorder(
+                              //   borderRadius: BorderRadius.all(Radius.circular(8)),
+                              //   borderSide: BorderSide(
+                              //       width: 0.5, color: Color(0xFF545454)), // grey5454
+                              // ),
                               hintText: "Select Routes",
                               hintStyle: TextStyle(
                                 color: grey5454,
@@ -221,8 +242,10 @@ class InventoryStoreOperator extends StatelessWidget {
                                 child: ListView.builder(
                                   padding: const EdgeInsets.all(10.0),
                                   itemCount: options.length,
-                                  itemBuilder: (BuildContext context, int index) {
-                                    final String option = options.elementAt(index);
+                                  itemBuilder:
+                                      (BuildContext context, int index) {
+                                    final String option =
+                                        options.elementAt(index);
 
                                     return GestureDetector(
                                       onTap: () {
@@ -234,7 +257,7 @@ class InventoryStoreOperator extends StatelessWidget {
                                         width: width - 30,
                                         child: Column(
                                           crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(option,
                                                 style: TextStyle(
@@ -261,7 +284,8 @@ class InventoryStoreOperator extends StatelessWidget {
                 return Column(
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         borderRadius: BorderRadius.circular(8),
@@ -274,24 +298,26 @@ class InventoryStoreOperator extends StatelessWidget {
                           Text(
                             "Search",
                             style: TextStyle(
-                                fontSize: font16, fontWeight: FontWeight.w500, color: whiteFFFF),
+                                fontSize: font16,
+                                fontWeight: FontWeight.w500,
+                                color: whiteFFFF),
                           ),
                         ],
                       ),
                     ),
                     sizedBoxHT20,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: _buildCard('Opening Balance', '2,152'),
-                        ),
-                        sizedBoxWT20,
-                        Expanded(
-                          child: _buildCard('Closing Balance', '2,000'),
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT20,
+                    // Row(
+                    //   children: [
+                    //     Expanded(
+                    //       child: _buildCard('Opening Balance', '2,152'),
+                    //     ),
+                    //     sizedBoxWT20,
+                    //     Expanded(
+                    //       child: _buildCard('Closing Balance', '2,000'),
+                    //     ),
+                    //   ],
+                    // ),
+
                     _buildDataTable(allColumns, allRows),
                   ],
                 );
@@ -303,14 +329,9 @@ class InventoryStoreOperator extends StatelessWidget {
     );
   }
 
-
-
-
-  Widget _buildDateField(String label, bool isFromDate,BuildContext context) {
+  Widget _buildDateField(String label, bool isFromDate, BuildContext context) {
     return GestureDetector(
-      onTap: (){
-
-      },
+      onTap: () {},
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),

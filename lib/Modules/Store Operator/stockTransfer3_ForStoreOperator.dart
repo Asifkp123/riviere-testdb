@@ -44,8 +44,8 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     emptyCount: 20,
                     backgroundColor: green80FFBA,
                     items: [
-                      {'label': 'Cooler', 'count': '3'},
-                      {'label': 'Dispenser', 'count': '4'},
+                      {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                      {'label': 'Mini Water Dispenser', 'count': '4'},
                       {'label': 'Bottle Rak', 'count': '4'},
                       {'label': '330 ml Bottle', 'count': '100'},
                     ],
