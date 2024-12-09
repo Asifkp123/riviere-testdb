@@ -6,7 +6,6 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../buttonWidgets/primaryButton_Widget.dart';
 
 // ignore: camel_case_types
 class StockTransferContainer_Widget extends StatelessWidget {
@@ -14,6 +13,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
   final Color? backgroundColor;
   final IconData? icon;
   final Color? color;
+
   final double? size;
   final int filledCount;
   final int emptyCount;
@@ -79,7 +79,10 @@ class StockTransferContainer_Widget extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Image.asset('assets/icons/filledGallonBottleNew.png',scale: 4,),
+                  Image.asset(
+                    'assets/bottleFilled_Img.png',
+                    scale: 4,
+                  ),
                   sizedBoxWT5,
                   Text_Widget(
                     text: 'Filled',
@@ -111,7 +114,10 @@ class StockTransferContainer_Widget extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Image.asset('assets/icons/emptyGallonBottleNew.png',scale: 4,),
+                  Image.asset(
+                    'assets/bottleEmpty_Img.png',
+                    scale: 4,
+                  ),
                   sizedBoxWT5,
                   Text_Widget(
                     text: 'Empty',
