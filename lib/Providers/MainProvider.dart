@@ -185,6 +185,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedCategoryEnquiry = "Enquiries";
+  String get selectedCategoryEnquiry => _selectedCategoryEnquiry;
+
+  void setSelectedCategoryEnquiry(String category) {
+    print("yes"+_selectedCategoryEnquiry);
+    _selectedCategoryEnquiry = category;
+    notifyListeners();
+  }
+
 
 
   ///tabbar
@@ -855,6 +864,17 @@ class MainProvider with ChangeNotifier {
     ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 20.0),
     ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 00.0),
   ];
+
+  /// Route
+
+  List<ProgressBarItem> progressBarsForRoute = [
+    ProgressBarItem(percentage1: 28.0, percentage2: 00.0, percentage3: 32.0),
+    ProgressBarItem(percentage1: 60.0, percentage2: 112.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 200.0, percentage2: 60.0, percentage3: 300.0),
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 122.0),
+
+  ];
+
   List<ProgressBarItem> routeProgressBars = [
     ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
     ProgressBarItem(percentage1: 50.0, percentage2: 00.0, percentage3: 50.0),

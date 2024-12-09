@@ -3,14 +3,14 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/statisticsViewScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/CustomTabBar_ForRoute.dart';
-import 'createRoute.dart';
-import 'normalViewScreen.dart';
+import 'StatisticsView/statistics_view_screen.dart';
+import 'create_route.dart';
+import 'normal_view_screen.dart';
 
 
 class RoutesHomeScreen extends StatelessWidget {
@@ -85,7 +85,7 @@ class RoutesHomeScreen extends StatelessWidget {
       case "Normal View":
         return normalViewScreen();
       case "Statistics View":
-        return statisticsViewScreen();
+        return statisticsViewScreen(context);
       default:
         return const Center(child: Text("No Data Available"));
     }

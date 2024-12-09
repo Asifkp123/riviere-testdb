@@ -3,9 +3,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/PhoneOrderScreen2_Driver.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/advancedCreatePhoneOrderScreen_Driver.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/PhoneOrdersWithCreateOrderbtn.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -82,7 +84,9 @@ class PhoneOrderWithSearch extends StatelessWidget {
                       const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
                   child: PrimaryButton_Widget(
                     text: 'Search',
-                    onPressed: () {},
+                    onPressed: () {
+                      callNext(PhoneOrdersWithCreateOrderbtn(), context);
+                    },
                     // height: height/18.5,
                   ),
                 ),

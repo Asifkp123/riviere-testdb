@@ -8,7 +8,8 @@ import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../Routes/homeScreen/routes_homeScreen.dart';
+import '../Routes/homeScreen/routes_home_Screen.dart';
+
 
 class SalesManagerNavBarScreen extends StatefulWidget {
   const SalesManagerNavBarScreen({super.key});
@@ -81,7 +82,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           sizedBoxWT15,
         ],
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
         height: 90,
         decoration: BoxDecoration(

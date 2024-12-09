@@ -17,8 +17,8 @@ class DriverPhoneOrder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+      var width = MediaQuery.of(context).size.width;
+      var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(title: 'Phone Orders',),
