@@ -84,7 +84,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           sizedBoxWT15,
         ],
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
         height: 115,
         decoration: BoxDecoration(

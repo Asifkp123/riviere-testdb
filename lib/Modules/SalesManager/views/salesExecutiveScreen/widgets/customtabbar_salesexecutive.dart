@@ -17,6 +17,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
     return Consumer<MainProvider>(
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedCategoryExecutive;
+
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Container(

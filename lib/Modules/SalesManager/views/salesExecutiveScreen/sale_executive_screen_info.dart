@@ -778,6 +778,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                           ),
                                         ],
                                       ),
+
                                       Expanded(
                                         child: Row(
                                           mainAxisAlignment: MainAxisAlignment.end,
