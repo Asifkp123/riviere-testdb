@@ -3,6 +3,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/sale_executive_for_route.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -45,7 +47,7 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT10,
               InkWell(
                 onTap: (){
-
+                  callNext(const SaleExecutiveForRoute(), context);
                 },
                   child: _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',)),
               sizedBoxHT20,
