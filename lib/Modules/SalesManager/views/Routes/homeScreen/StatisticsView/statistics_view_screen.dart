@@ -1,12 +1,13 @@
 
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/route_details_screen.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../Constants/fontSize.dart';
-import '../../../../../Constants/fontWeights.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
-
-Widget statisticsViewScreen(){
+Widget statisticsViewScreen(BuildContext context){
   List<String> allColumns = ['Route', 'Monday', 'Tuesday', 'Wednesday','Thursday','Friday','Saturday','Sunday'];
   List<List<String>> allRows = [
     ['01', '125','89', '90','80','90','80','89'],
@@ -25,7 +26,7 @@ Widget statisticsViewScreen(){
 
   return Column(
     children: [
-      _buildDataTable(allColumns, allRows),
+      _buildDataTable(allColumns, allRows,context),
     ],
   );
 }
@@ -59,7 +60,7 @@ List<DataColumn> buildDataColumns(List<String> columnLabels) {
     );
   }).toList();
 }
-Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
+Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContext context) {
   return SingleChildScrollView(
     scrollDirection: Axis.horizontal,
     child: DataTable(
@@ -72,9 +73,15 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows) {
           color: WidgetStateProperty.resolveWith((states) => rowColor),
           cells: rows[index].map((cellData) {
             return DataCell(
-              Text_Widget(
-                text: cellData,
-                fontSize: font14,
+              GestureDetector(
+                onTap: (){
+                  print('ghghhj');
+                  callNext(const RouteDetailsScreen(), context);
+                },
+                child: Text_Widget(
+                  text: cellData,
+                  fontSize: font14,
+                ),
               ),
             );
           }).toList(),

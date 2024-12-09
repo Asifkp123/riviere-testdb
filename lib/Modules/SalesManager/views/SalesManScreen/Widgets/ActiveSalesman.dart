@@ -63,6 +63,7 @@ Widget ActiveSalesman(BuildContext context) {
                                     fontweight: FontWeight.w500,
                                     color: black1111,
                                   ),
+                                  sizedBoxWT170,
                                   Image.asset(
                                     "assets/images/edits.png",
                                     scale: 4,

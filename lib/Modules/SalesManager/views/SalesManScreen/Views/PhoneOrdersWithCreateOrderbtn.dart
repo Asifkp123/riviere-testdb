@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -21,7 +22,11 @@ class PhoneOrdersWithCreateOrderbtn extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-          title: 'Phone Orders', onBackPressed: () {}, height: height / 12.7),
+          title: 'Phone Orders',
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+          height: height / 12.7),
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15),
         child: Column(
@@ -432,16 +437,67 @@ class PhoneOrdersWithCreateOrderbtn extends StatelessWidget {
                 children: [
                   SecondaryButton_Widget(text: 'Cancel', onPressed: () {}),
                   sizedBoxWT10,
-                  PrimaryButton_Widget(
-                    text: 'Create Order',
-                    onPressed: () {},
-                  )
+                  Expanded(
+                    child: PrimaryButton_Widget(
+                      text: "Create Order",
+                      onPressed: () {
+                        showConfirmationDialog(context);
+                        //Navigator.pop(context);
+                      },
+                    ),
+                  ),
                 ],
               ),
             )
           ],
         ),
       ),
+    );
+  }
+
+  void showConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Image.asset(
+                "assets/images/Comfirm_Successfull.gif",
+                scale: 7,
+              ),
+              const Text(
+                'Confirmation',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 15,
+                ),
+              ),
+              Text_Widget(
+                text: 'Please Confirm Your Phone Order',
+                fontSize: 11,
+                fontweight: FontWeight.w400,
+                color: grey5454,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 7),
+              PrimaryButton_Widget(
+                text: "Confirm",
+                onPressed: () {
+                  // callNext(className, context)
+                },
+              ),
+            ],
+          ),
+          backgroundColor: whiteFFFF,
+        );
+      },
     );
   }
 }

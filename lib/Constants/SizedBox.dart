@@ -121,6 +121,12 @@ Widget sizedBoxWT40 = const SizedBox(
 Widget sizedBoxWT50 = const SizedBox(
   width: 50,
 );
+Widget sizedBoxWT58 = const SizedBox(
+  width: 58,
+);
+Widget sizedBoxWT77 = const SizedBox(
+  width: 77,
+);
 Widget sizedBoxWT80 = const SizedBox(
   width: 80,
 );
@@ -135,6 +141,9 @@ Widget sizedBoxWT120 = const SizedBox(
 );
 Widget sizedBoxWT150 = const SizedBox(
   width: 150,
+);
+Widget sizedBoxWT170 = const SizedBox(
+  width: 170,
 );
 Widget sizedBoxWT220 = const SizedBox(
   width: 220,

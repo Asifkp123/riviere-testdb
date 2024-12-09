@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -234,7 +235,7 @@ class MultiSelectDropdown extends StatelessWidget {
               ],
             ),
           ),
-        sizedBoxHT10,
+        if (isDropdownOpen) sizedBoxHT20,
         if (isDropdownOpen) Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
@@ -250,6 +251,58 @@ class MultiSelectDropdown extends StatelessWidget {
             })
           ],
         ),
+        if (selectedItems.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(left: 12, top: 10),
+            child: Row(
+              children: [
+                Image.asset(
+                  "assets/images/corporate_fare.png",
+                  scale: 4,
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                const Text(
+                  '4',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: blue3F9D,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Image.asset(
+                  'assets/icons/user-group.png',
+                  scale: 4,
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  '4',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Image.asset(
+                  'assets/images/emptyBottle.png',
+                  scale: 4,
+                  color: blue3F9D,
+                ),
+                const SizedBox(width: 5),
+                Text(
+                  '18',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: wt500,
+                    color: blue3F9D,
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
