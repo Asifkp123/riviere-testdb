@@ -20,6 +20,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
@@ -82,8 +83,8 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: const SplashScreen(),
-        // home:  ServiceAgreementScreen(),
-        home: const SalesManagerNavBarScreen(),
+        home:  MissingExcessAdjustmentScreen(),
+        // home: const SalesManagerNavBarScreen(),
       ),
     );
   }
