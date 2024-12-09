@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
@@ -797,6 +798,17 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust => _selectedRouteCategoryForMissingOrExcessAdjust ;
+
+  final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+  int get selectedRoutePageIndexForMissingOrExcessAdjust => _selectedRoutePageIndexForMissingOrExcessAdjust;
+
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+
   String _selectedRouteCategoryForAssignedToMe = "Pending";
   String get selectedRouteCategoryForAssignedToMe => _selectedRouteCategoryForAssignedToMe;
 
@@ -889,6 +901,63 @@ class MainProvider with ChangeNotifier {
   }
 
 
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateSalesManager;
+  DateTime? selectedToDateSalesManager;
+
+  Future<void> selectFromDate(BuildContext context) async {
+    final dateProvider =
+    Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateSalesManager) {
+      dateProvider.salesManagerFromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    final dateProvider =
+    Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateSalesManager) {
+      dateProvider.salesManagerToDate(picked); // Update the date via provider
+    }
+  }
+
+  void salesManagerFromDate(DateTime? date) {
+    selectedFromDateSalesManager = date;
+    notifyListeners();
+  }
+
+  void salesManagerToDate(DateTime? date) {
+    selectedToDateSalesManager = date;
+    notifyListeners();
+  }
+
+  int bottleCount =0;
+
+  void incrementBottle(int count) {
+    bottleCount++;
+    notifyListeners();
+  }
+
+  void decrementBottle(int count) {
+    if (bottleCount > 0) {
+      bottleCount--;
+    }
+    notifyListeners();
+  }
 
 }
 
