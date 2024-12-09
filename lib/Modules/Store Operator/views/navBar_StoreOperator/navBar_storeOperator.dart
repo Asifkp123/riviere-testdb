@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
@@ -38,10 +40,120 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      appBar: const DriverAppbar_WidgetNew(
-        title: 'Store Operator',
-        subtitle: 'Abu Dhabi',
-        height: 66,
+      appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: Colors.white,
+        // toolbarHeight: height,
+        elevation: 0,
+        titleSpacing: 0,
+        leading: const CircleAvatar(
+          radius: 0.5,
+          backgroundColor: Colors.white,
+          child: CircleAvatar(
+            radius: 15,
+            backgroundColor: Colors.white,
+            backgroundImage: AssetImage('assets/person.png'),
+          ),
+        ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: "Store Operator",
+                  fontSize: font14,
+                  color: blue3F9D,
+                  fontweight: wt600,
+                ),
+                Text_Widget(
+                  text: "Abu Dhabi",
+                  fontSize: font14,
+                  color: grey5454,
+                  fontweight: wt600,
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          // Stack(
+          //   children: [
+          //     Container(
+          //       margin: const EdgeInsets.symmetric(horizontal: 10),
+          //       height: height,
+          //       width: width / 4.8,
+          //       child: Icon(
+          //         Icons.notifications_none,
+          //         color: blue3F9D,
+          //         size: 28,
+          //       ),
+          //     ),
+          //     Positioned(
+          //       left: 50,
+          //       top: 18,
+          //       child: CircleAvatar(
+          //         radius: 8,
+          //         backgroundColor: red3B30,
+          //         child: Text_Widget(
+          //           text: "3",
+          //           fontSize: font12,
+          //           fontweight: wt400,
+          //           color: whiteFFFF,
+          //         ),
+          //       ),
+          //     )
+          //   ],
+          // )
+          //
+          Stack(
+            children: [
+              InkWell(
+                onTap: () {
+                  // Navigator.push(
+                  //     context,
+                  //     MaterialPageRoute(
+                  //       builder: (context) => NotificationScreen(),
+                  //     ));
+                },
+                child: const Icon(
+                  Icons.notifications_outlined,
+                  color: blue3F9D,
+                ),
+              ),
+              Positioned(
+                right: 0,
+                top: 0,
+                child: CircleAvatar(
+                  radius: 7,
+                  backgroundColor: red3B30,
+                  child: Center(
+                    child: Text_Widget(
+                      text: "3",
+                      fontSize: font10,
+                      fontweight: wt400,
+                      color: whiteFFFF,
+                    ),
+                  ),
+                ),
+              )
+            ],
+          ),
+          // IconButton(
+          //     onPressed: () {
+          //       Navigator.push(
+          //           context,
+          //           MaterialPageRoute(
+          //             builder: (context) => Information_Screen(),
+          //           ));
+          //     },
+          //     icon: const Icon(
+          //       Icons.info_outline,
+          //       color: blue3F9D,
+          //     ))
+          sizedBoxWT8
+        ],
       ),
       body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
@@ -82,7 +194,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                   color: _selectedIndex == 0 ? whiteFFFF : black0000,
                 ),
               ),
-              label: 'Route',
+              label: 'Route\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -109,12 +221,12 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                     borderRadius: BorderRadius.circular(12)),
                 child: Image.asset(
                   alignment: Alignment.center,
-                  scale: 4,
+                  scale: 4.4,
                   'assets/icons/tranferListIcon.png',
                   color: _selectedIndex == 2 ? whiteFFFF : black0000,
                 ),
               ),
-              label: 'Transfer Log',
+              label: 'Transfer Log\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -130,7 +242,7 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
                   color: _selectedIndex == 3 ? whiteFFFF : black0000,
                 ),
               ),
-              label: 'Inventory\n  Report',
+              label: 'Transfer\n  Report',
             ),
           ],
         ),

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -7,7 +6,6 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../Constants/fontWeights.dart';
 // class CreateRoute extends StatelessWidget {
 //   const CreateRoute({super.key});
@@ -91,6 +89,7 @@ class CreateRoute extends StatelessWidget {
               const MultiSelectDropdown(
                 title: 'Select Buildings',
                 items: ['3040', '3041', '3042', '3043','3044','3045','3046','3047','3048','3049'],
+                isSecondRoute: false,
               ),
               sizedBoxHT10,
               Padding(
@@ -135,11 +134,12 @@ class CreateRoute extends StatelessWidget {
                 ),
               ),
               sizedBoxHT10,
+
               ValueListenableBuilder<bool>(
                 valueListenable: showAdditionalFields,
                 builder: (context, value, child) {
                   if (!value) {
-                    return const SizedBox.shrink(); // Hide if not shown
+                    return const SizedBox.shrink();
                   }
                   return Column(
                     children: [
@@ -181,6 +181,7 @@ class CreateRoute extends StatelessWidget {
                           '3058',
                           '3059'
                         ],
+                        isSecondRoute: true,
                       ),
                       sizedBoxHT10,
                     ],

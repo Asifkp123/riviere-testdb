@@ -9,6 +9,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/serviceAgreementScreen/SubAgreementWidget/subservice_screen_tabbar.dart';
@@ -73,24 +74,14 @@ class ServiceAgreementScreen extends StatelessWidget {
             children: [
               Container(
                 width: width/2.25,
-                padding: EdgeInsets.symmetric(vertical: 12,horizontal: 16),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
                   color: whiteFFFF,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text("Route 109",
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14,
-                        )
-                    ),
-                    Icon(Icons.keyboard_arrow_down,size: 20,color: grey5454,)
-                  ],
-                ),
+                child: const DropDownButton_Widget(
+                  items: ["Route 109",'Route 110','Route 112'],
+                  label: 'Route 109',
+                )
               ),
 
               Container(
@@ -117,7 +108,7 @@ class ServiceAgreementScreen extends StatelessWidget {
                         const SizedBox(width: 8),
                         Text("Date",
                             style: GoogleFonts.poppins(
-                              color: black1111,
+                              color: grey5454,
                               fontWeight: FontWeight.w400,
                               fontSize: 14,
                             ))
@@ -202,28 +193,29 @@ class ServiceAgreementScreen extends StatelessWidget {
             ],
           ),
 
+          SizedBox(height: 16,),
           Expanded(
-            child: getContentForSelectedCategory(
+            child: getContentForSelectedCategoryForSalesManager(
                 categoryProvider.selectedCategory,context),
           ),
                 ],
               ),
         ));
   }
-  Widget getContentForSelectedCategory(String category,BuildContext context) {
+  Widget getContentForSelectedCategoryForSalesManager(String category,BuildContext context) {
     switch (category) {
       case "New":
-        return SalesMAnagerNewServiceAgreement(context); // Replace with your actual widget for Pending orders
+        return SalesMAnagerNewServiceAgreement(context);
       case "Extra":
-        return ServiceAgrementExtra(); // Replace with your actual widget for Completed orders
+        return SalesMAnagerNewServiceAgreement2(context);
       case "Return":
-        return ServiceAgrementReturn();
+        return SalesMAnagerNewServiceAgreement3(context);
       case "Lost":
-        return ServiceAgrementLost();
+        return SalesMAnagerNewServiceAgreement4(context);
       case "Cancel":
-        return ServiceAgrementCancel(); // Replace with your actual widget for Cancelled orders
+        return SalesMAnagerNewServiceAgreement5(context);
       default:
-        return ServiceAgrementsNew(); // Fallback content
+        return SalesMAnagerNewServiceAgreement6(context);
     }
   }
 
@@ -395,6 +387,1341 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context){
                         sizedBoxHT5,
                         Row(
                           children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/Frame 15893.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/iconservice.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "5",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/bed.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "306",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT16,
+                        Container(
+                          height: height / 19,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.black, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/export.png",
+                                scale: 3,
+                              ),
+                              SizedBox(
+                                width: 7,
+                              ),
+                              Text_Widget(
+                                text: "Agrement PDF",
+                                fontSize: 13,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+Widget SalesMAnagerNewServiceAgreement2(BuildContext context){
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  return Consumer<ServiceAgreementController>(
+    builder: (context, provider, child) {
+      return ListView.builder(
+        itemCount: Servicename.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              provider.toggle(index); // Toggle the specific index
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(7),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Five Gallon Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                      Text_Widget(
+                          text: "6.5 AED / Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                            text: Servicename[index],
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: Colors.black),
+                        Row(
+                          children: [
+                            Text_Widget(
+                                text: '2',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                            const SizedBox(width: 10),
+                            const Text(" | ",
+                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: '13 AED',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Expanded content
+                  if (provider.isExpanded(index))
+                    Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user.png",
+                              scale: 4,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Rahman Ali",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        Divider(
+                          color: Colors.grey,
+                          endIndent: 3,
+                          indent: 3,
+                          thickness: 0.5,
+                        ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Muhammed Irfan",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "7896755432",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Shadiya building - 101 A",
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/waterbottle.png",
+                                  scale: 4,color: black1111,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/Frame 15893.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/iconservice.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "5",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/bed.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "306",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT16,
+                        Container(
+                          height: height / 19,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.black, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/export.png",
+                                scale: 3,
+                              ),
+                              SizedBox(
+                                width: 7,
+                              ),
+                              Text_Widget(
+                                text: "Agrement PDF",
+                                fontSize: 13,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+Widget SalesMAnagerNewServiceAgreement3(BuildContext context){
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  return Consumer<ServiceAgreementController>(
+    builder: (context, provider, child) {
+      return ListView.builder(
+        itemCount: Servicename.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              provider.toggle(index); // Toggle the specific index
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(7),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Five Gallon Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                      Text_Widget(
+                          text: "6.5 AED / Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                            text: Servicename[index],
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: Colors.black),
+                        Row(
+                          children: [
+                            Text_Widget(
+                                text: '2',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                            const SizedBox(width: 10),
+                            const Text(" | ",
+                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: '13 AED',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Expanded content
+                  if (provider.isExpanded(index))
+                    Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user.png",
+                              scale: 4,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Rahman Ali",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        Divider(
+                          color: Colors.grey,
+                          endIndent: 3,
+                          indent: 3,
+                          thickness: 0.5,
+                        ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Muhammed Irfan",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "7896755432",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Shadiya building - 101 A",
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/Frame 15893.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/iconservice.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "5",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/bed.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "306",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT16,
+                        Container(
+                          height: height / 19,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.black, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/export.png",
+                                scale: 3,
+                              ),
+                              SizedBox(
+                                width: 7,
+                              ),
+                              Text_Widget(
+                                text: "Agrement PDF",
+                                fontSize: 13,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+Widget SalesMAnagerNewServiceAgreement4(BuildContext context){
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  return Consumer<ServiceAgreementController>(
+    builder: (context, provider, child) {
+      return ListView.builder(
+        itemCount: Servicename.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              provider.toggle(index); // Toggle the specific index
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(7),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Five Gallon Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                      Text_Widget(
+                          text: "6.5 AED / Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                            text: Servicename[index],
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: Colors.black),
+                        Row(
+                          children: [
+                            Text_Widget(
+                                text: '2',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                            const SizedBox(width: 10),
+                            const Text(" | ",
+                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: '13 AED',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Expanded content
+                  if (provider.isExpanded(index))
+                    Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user.png",
+                              scale: 4,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Rahman Ali",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        Divider(
+                          color: Colors.grey,
+                          endIndent: 3,
+                          indent: 3,
+                          thickness: 0.5,
+                        ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Muhammed Irfan",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "7896755432",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Shadiya building - 101 A",
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/Frame 15893.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/iconservice.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "5",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/bed.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "306",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT16,
+                        Container(
+                          height: height / 19,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.black, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/export.png",
+                                scale: 3,
+                              ),
+                              SizedBox(
+                                width: 7,
+                              ),
+                              Text_Widget(
+                                text: "Agrement PDF",
+                                fontSize: 13,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+Widget SalesMAnagerNewServiceAgreement5(BuildContext context){
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  return Consumer<ServiceAgreementController>(
+    builder: (context, provider, child) {
+      return ListView.builder(
+        itemCount: Servicename.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              provider.toggle(index); // Toggle the specific index
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(7),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Five Gallon Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                      Text_Widget(
+                          text: "6.5 AED / Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                            text: Servicename[index],
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: Colors.black),
+                        Row(
+                          children: [
+                            Text_Widget(
+                                text: '2',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                            const SizedBox(width: 10),
+                            const Text(" | ",
+                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: '13 AED',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Expanded content
+                  if (provider.isExpanded(index))
+                    Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user.png",
+                              scale: 4,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Rahman Ali",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        Divider(
+                          color: Colors.grey,
+                          endIndent: 3,
+                          indent: 3,
+                          thickness: 0.5,
+                        ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Muhammed Irfan",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "7896755432",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Shadiya building - 101 A",
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/Frame 15893.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "109",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/iconservice.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "5",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/bed.png",
+                                  scale: 4,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "306",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT16,
+                        Container(
+                          height: height / 19,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: Colors.black, width: 0.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                "assets/images/export.png",
+                                scale: 3,
+                              ),
+                              SizedBox(
+                                width: 7,
+                              ),
+                              Text_Widget(
+                                text: "Agrement PDF",
+                                fontSize: 13,
+                                fontweight: wt500,
+                              )
+                            ],
+                          ),
+                        )
+                      ],
+                    ),
+                  sizedBoxHT10,
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+Widget SalesMAnagerNewServiceAgreement6(BuildContext context){
+  var height = MediaQuery.of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
+  return Consumer<ServiceAgreementController>(
+    builder: (context, provider, child) {
+      return ListView.builder(
+        itemCount: Servicename.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return InkWell(
+            onTap: () {
+              provider.toggle(index); // Toggle the specific index
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              padding: const EdgeInsets.symmetric(
+                  horizontal: 16, vertical: 10),
+              margin: const EdgeInsets.only(bottom: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(7),
+                boxShadow: [
+                  BoxShadow(
+                    color: grey.withOpacity(0.2),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Five Gallon Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                      Text_Widget(
+                          text: "6.5 AED / Bottle",
+                          fontSize: font14,
+                          fontweight: wt500,
+                          color: blue3F9D),
+                    ],
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text_Widget(
+                            text: Servicename[index],
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: Colors.black),
+                        Row(
+                          children: [
+                            Text_Widget(
+                                text: '2',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                            const SizedBox(width: 10),
+                            const Text(" | ",
+                                style: TextStyle(color: Colors.grey)),
+                            const SizedBox(width: 5),
+                            Text_Widget(
+                                text: '13 AED',
+                                fontSize: font14,
+                                fontweight: wt600,
+                                color: Colors.black),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  // Expanded content
+                  if (provider.isExpanded(index))
+                    Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user.png",
+                              scale: 4,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Rahman Ali",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        Divider(
+                          color: Colors.grey,
+                          endIndent: 3,
+                          indent: 3,
+                          thickness: 0.5,
+                        ),
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Muhammed Irfan",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.call_outlined,
+                              size: 18,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "7896755432",
+                              fontSize: font12,
+                              color: Colors.black,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/corporate_fare.png",
+                              scale: 3,
+                            ),
+                            SizedBox(
+                              width: 5,
+                            ),
+                            Text_Widget(
+                              text: "Shadiya building - 101 A",
+                              fontSize: font12,
+                              color: Colors.black,
+                              fontweight: wt400,
+                            )
+                          ],
+                        ),
+                        sizedBoxHT5,
+                        Row(
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/waterbottle.png",
+                                  scale: 4.7,color: black1111,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "2",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
                             Row(
                               children: [
                                 Image.asset(

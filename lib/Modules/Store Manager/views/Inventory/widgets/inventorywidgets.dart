@@ -1,15 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:riviere/Constants/myColors.dart';
-
-
 
 class BottleInputWidget extends StatelessWidget {
   final Color backgroundColor;
   final String bottleImagePath;
   final Color quantityBoxColor;
   final String bottleText;
+  final double? bottleImgScale;
   final String packageImagePath;
   final String quantityHint;
   final TextEditingController? controller;
@@ -27,12 +25,13 @@ class BottleInputWidget extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.imageScale = 4.0,
+    this.bottleImgScale,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         color: backgroundColor,
@@ -45,8 +44,9 @@ class BottleInputWidget extends StatelessWidget {
               children: [
                 Image.asset(
                   bottleImagePath,
+                  scale: 4,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 const SizedBox(width: 5),
                 Expanded(
@@ -79,7 +79,7 @@ class BottleInputWidget extends StatelessWidget {
                   packageImagePath,
                   scale: imageScale,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
@@ -118,6 +118,7 @@ class BottleInputWidget extends StatelessWidget {
     );
   }
 }
+
 class ProductsWidget extends StatelessWidget {
   final Color backgroundColor;
   final Color quantityBoxColor;
@@ -147,7 +148,7 @@ class ProductsWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: blue8ED0),
@@ -159,11 +160,11 @@ class ProductsWidget extends StatelessWidget {
           Expanded(
             child: Row(
               children: [
-              CircleAvatar(
-                backgroundColor: productColor,
-                radius: 15,
-                child:  Icon(iconData, size: 20),
-              ),
+                CircleAvatar(
+                  backgroundColor: productColor,
+                  radius: 15,
+                  child: Icon(iconData, size: 20),
+                ),
                 const SizedBox(width: 5),
                 Expanded(
                   child: Text(
@@ -195,7 +196,7 @@ class ProductsWidget extends StatelessWidget {
                   packageImagePath,
                   scale: imageScale,
                   errorBuilder: (context, error, stackTrace) =>
-                  const Icon(Icons.error),
+                      const Icon(Icons.error),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(left: 4),
