@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 class CustomStoreOperatorTabBar extends StatelessWidget {
   final Function(String) onCategorySelected;
 
+
   const CustomStoreOperatorTabBar({super.key, required this.onCategorySelected});
 
   @override

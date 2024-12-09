@@ -172,6 +172,19 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+  String _selectedCategoryExecutive = "Active";
+  String get selectedCategoryExecutive => _selectedCategoryExecutive;
+
+  void setSelectedCategoryExecutive(String category) {
+    print("yes"+_selectedCategoryExecutive);
+    _selectedCategoryExecutive = category;
+    notifyListeners();
+  }
+
+
+
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
@@ -739,6 +752,17 @@ class MainProvider with ChangeNotifier {
     _selectedDriverCategory = category;
     notifyListeners();
   }
+
+  String _selectedExecutiveCategory = "Active ";
+  String get selectedExecutiveCategory => _selectedExecutiveCategory;
+
+
+  void SetExecutiveCategory(String category) {
+    _selectedExecutiveCategory = category;
+    notifyListeners();
+  }
+
+
 
   /// counter for customer in sales manager
   int _counter = 0;

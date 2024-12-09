@@ -13,7 +13,6 @@ class Text_Widget extends StatelessWidget {
   final TextAlign? textAlign;
   final TextOverflow? textOverflow;
 
-
   const Text_Widget( {super.key,
   required this.text,
     this.color,
@@ -21,7 +20,8 @@ class Text_Widget extends StatelessWidget {
     required this.fontSize,
     this.textAlign,
     this.textOverflow
-  });
+  }
+  );
 
   @override
   Widget build(BuildContext context) {
