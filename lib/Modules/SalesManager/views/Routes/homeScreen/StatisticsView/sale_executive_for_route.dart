@@ -543,7 +543,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
           child: Container(
             height: 50,
             width: width,
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               color: blue008E,
@@ -553,11 +553,11 @@ class SaleExecutiveForRoute extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: 5),
+        sizedBoxWT5,
         Text(
           text,
           textAlign: TextAlign.center,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w400,
             color: black1111,
@@ -567,17 +567,17 @@ class SaleExecutiveForRoute extends StatelessWidget {
     );
   }
 
-  // Content selector method
+
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Enquiries":
-        return Salesmancustomerslist();
+        return const Salesmancustomerslist();
       case "Sales":
         return Salesmanenqirieslist();
       case "Follow-Up":
         return Salesmansaleslist();
       default:
-        return Salesmancustomerslist();
+        return const Salesmancustomerslist();
     }
   }
 }
