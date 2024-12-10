@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
+import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -32,6 +34,22 @@ import 'Providers/MainProvider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (kIsWeb)
+    await {
+      Firebase.initializeApp(
+          options: FirebaseOptions(
+              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+              authDomain: "riviere-a1ff4.firebaseapp.com",
+              projectId: "riviere-a1ff4",
+              storageBucket: "riviere-a1ff4.firebasestorage.app",
+              messagingSenderId: "286707382981",
+              appId: "1:286707382981:web:7298337c5f310494ffceac",
+              measurementId: "G-1QNGDN12YY"))
+    };
+  else {
+    Firebase.initializeApp();
+  }
    if(kIsWeb) {
      { Firebase.initializeApp(options: const FirebaseOptions(apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
   authDomain: "riviere-a1ff4.firebaseapp.com",
@@ -80,6 +98,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SalesmanController_SalesManager(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SalesExecutiveScreenController(),
         ),
         ChangeNotifierProvider(
           create: (context) => RouteProvider(),

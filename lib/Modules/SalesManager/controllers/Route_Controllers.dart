@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
 class RouteProvider with ChangeNotifier {
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void setSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+  //next
+
   final List<String> _selectedItemsRoute1 = [];
   bool _isDropdownOpenRoute1 = false;
   final int maxSelections;

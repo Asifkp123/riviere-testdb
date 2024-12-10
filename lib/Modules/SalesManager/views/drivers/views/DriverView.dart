@@ -228,23 +228,26 @@ class Driverview extends StatelessWidget {
                               callNext(StockTransfer(), context);
                             },
                             child: Container(
-                              height: 46,
-                              width: 46,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: blue008E,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/forward.png",
-                                    scale: 3.5,
-                                  ),
-                                ],
+                              padding: EdgeInsets.only(right: 5, top: 5),
+                              child: Container(
+                                height: 46,
+                                width: 46,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: blue008E,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/forward.png",
+                                      scale: 3.5,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -320,22 +323,25 @@ class Driverview extends StatelessWidget {
                               callNext(SalesmanAssigned(), context);
                             },
                             child: Container(
-                              height: 46,
-                              width: 46,
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 0),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: blue008E,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    "assets/icons/user-switch.png",
-                                    scale: 3.5,
-                                  ),
-                                ],
+                              padding: EdgeInsets.only(right: 5, top: 5),
+                              child: Container(
+                                height: 46,
+                                width: 46,
+                                padding: EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 0),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: blue008E,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Image.asset(
+                                      "assets/icons/user-switch.png",
+                                      scale: 3.5,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -354,23 +360,26 @@ class Driverview extends StatelessWidget {
                               callNext(DriverInventory(), context);
                             },
                             child: Container(
-                              height: 46,
-                              width: 46,
-                              padding: EdgeInsets.symmetric(
-                                horizontal: 8,
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: blue008E,
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.library_books,
-                                    color: whiteFFFF,
-                                  )
-                                ],
+                              padding: EdgeInsets.only(right: 5, top: 5),
+                              child: Container(
+                                height: 46,
+                                width: 46,
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                ),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: blue008E,
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.library_books,
+                                      color: whiteFFFF,
+                                    )
+                                  ],
+                                ),
                               ),
                             ),
                           ),
