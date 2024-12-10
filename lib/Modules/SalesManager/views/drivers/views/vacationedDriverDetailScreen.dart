@@ -152,6 +152,55 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                                     fontweight: FontWeight.w400,
                                     color: grey5454,
                                   ),
+                                  Row(
+                                    children: [
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Start : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: "01-12-2024",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      sizedBoxWT5,
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "End : ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: "04-12-2024",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 11,
+                                                color: black0000,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ],
                               ),
                             ),

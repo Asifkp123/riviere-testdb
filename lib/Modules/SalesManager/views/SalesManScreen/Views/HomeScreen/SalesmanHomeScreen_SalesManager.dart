@@ -2,12 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/CustomTabBar_ForRoute.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/ActiveDrivers.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesMan.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 class SalesmanHomeScreen_SalesManager extends StatelessWidget {
@@ -56,7 +54,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
       case "Active ":
         return ActiveSalesman(context);
       case "Vacation":
-        return ActiveSalesman(context);
+        return VacationedSalesman(context);
       default:
         return ActiveSalesman(context);
       // const Center(child: Text("No Data Available"));
