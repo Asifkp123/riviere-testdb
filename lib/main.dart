@@ -14,6 +14,7 @@ import 'dart:io' show Platform;
 import 'Modules/Customer Care Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
@@ -69,6 +70,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SalesmanController_SalesManager(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => RouteProvider(),
         ),
       ],
       child: MaterialApp(

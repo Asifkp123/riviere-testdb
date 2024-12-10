@@ -8,9 +8,13 @@ import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsV
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 
 
@@ -461,30 +465,35 @@ class RouteDetailsScreen extends StatelessWidget {
                           color: black1111,
                         ),
 
-                        Container(
-                          width: 97,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: blueDBF3,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              const Icon(
-                                Icons.change_circle_outlined,
-                                color: blue3F9D,
-                                size: 18,
-                              ),
-                              sizedBoxWT3,
-                              Text_Widget(
-                                text: 'Change',
-                                fontSize: 14,
-                                fontweight: wt500,
-                                color: blue3F9D,
-                              ),
-                            ],
+                        GestureDetector(
+                          onTap: (){
+                            showChangeRouteDialog(context);
+                          },
+                          child: Container(
+                            width: 97,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: blueDBF3,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.change_circle_outlined,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: 'Change',
+                                  fontSize: 14,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -658,4 +667,62 @@ class RouteDetailsScreen extends StatelessWidget {
       ],
     );
   }
+
+  void showChangeRouteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                Text_Widget(
+                  text: 'Change Route',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                const DropDownButton_Widget(items: ['Jumeirah','Deira','Jumeirah',' Al Barsha','Dubai'],label: 'Dubai',title: 'Region',textColor: black1111,),
+                sizedBoxHT10,
+                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',textColor: black1111,),
+                sizedBoxHT10,
+                const DropDownButton_Widget(items: ['Salesman A','Salesman B','Salesman C','Salesman D','Salesman E'],label: 'Salesman A',title: 'Building Section',textColor: black1111,),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Send Request",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 }
