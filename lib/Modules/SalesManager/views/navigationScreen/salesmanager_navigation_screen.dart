@@ -3,15 +3,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/menuScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../Routes/homeScreen/routes_home_Screen.dart';
-
 
 class SalesManagerNavBarScreen extends StatefulWidget {
   const SalesManagerNavBarScreen({super.key});
@@ -25,13 +22,13 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [
-    const SalesManagerHomeScreen(),
-    const RoutesHomeScreen(),
-    const SalesManagerSalesExecutiveScreen(),
-    const SalesmanHomeScreen_SalesManager(),
-    const MenuScreen(),
+    SalesManagerHomeScreen(),
+    RoutesHomeScreen(),
+    SalesManagerSalesExecutiveScreen(),
+    SalesmanHomeScreen_SalesManager(),
+    MenuScreen(),
   ];
-  // Function to update selected index
+
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
@@ -44,7 +41,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
       appBar: AppBar(
         scrolledUnderElevation: 0,
         backgroundColor: whiteFFFF,
-        title: const Row(
+        title: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             CircleAvatar(
@@ -57,7 +54,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text_Widget(
+                const Text_Widget(
                   text: "Muhammed Naushad",
                   fontSize: 14,
                   fontweight: FontWeight.w600,
@@ -65,7 +62,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                 ),
                 Row(
                   children: [
-                    Text_Widget(
+                    const Text_Widget(
                         text: "Sales Manager",
                         fontSize: 14,
                         fontweight: FontWeight.w600,
@@ -86,7 +83,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
       ),
       body: _pages[_selectedIndex],
       bottomNavigationBar: Container(
-        height: 115,
+        height: 90,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -127,7 +124,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         color: _selectedIndex == 0 ? blue3F9D : grey5454,
                       ),
               ),
-              label: 'Home',
+              label: 'Home\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -147,7 +144,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         color: grey5454,
                       ),
               ),
-              label: 'Routs',
+              label: 'Routs\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -187,7 +184,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         scale: 2.5,
                       ),
               ),
-              label: 'Salesman',
+              label: 'Salesman\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
@@ -209,7 +206,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         // color: _selectedIndex == 4 ? blue8ED0 : null,
                         ),
               ),
-              label: 'Menu',
+              label: 'Menu\n',
             ),
           ],
         ),
