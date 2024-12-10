@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/CustomersTab.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/CustomerNotReachable.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/Customer_Refused.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/widgets/Customtabbarforexecutive.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 class Customers_salesexecutive extends StatelessWidget {
   const Customers_salesexecutive({super.key});
@@ -63,7 +58,7 @@ class Customers_salesexecutive extends StatelessWidget {
       case "Customer Not Reachable":
         return CustomerNotReachable();
       default:
-        return const Center(child: Text("No Orders Available"));
+        return CustomersTab();
     }
   }
 }

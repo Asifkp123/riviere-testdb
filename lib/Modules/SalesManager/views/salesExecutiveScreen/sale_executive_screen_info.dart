@@ -3,8 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarBox_Widget.dart';
 
@@ -300,17 +301,15 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => ResignedExecutive(context))),
+                              builder: (_) => StockTransferexecutive())),
                     ),
                     _buildColumn(
                       "Vehicle Status",
                       "assets/images/bar_chart_4_bars.png",
                       width / 7.5,
                       context,
-                      () => Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (_) => ResignedExecutive(context))),
+                      () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => VehicleStatus())),
                     ),
                   ],
                 ),
@@ -444,8 +443,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                           ),
                         ),
                         Positioned(
-                          top: -7,
-                          left: -5,
+                          top: -6,
+                          right: 0,
                           child: CircleAvatar(
                             radius: 9,
                             backgroundColor: Colors.red,
@@ -665,9 +664,9 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   Text_Widget(
                                       text: 'Customer Name 1',
                                       color: black0000,
-                                      fontweight: wt400,
-                                      fontSize: font10),
-                                  sizedBoxHT5,
+                                      fontweight: wt500,
+                                      fontSize: font12),
+                                  //sizedBoxHT5,
                                   Row(
                                     children: [
                                       Column(

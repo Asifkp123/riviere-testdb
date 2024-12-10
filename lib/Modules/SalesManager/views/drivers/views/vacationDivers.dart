@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/vacationedDriverDetailScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import 'DriverView.dart';
 
 Widget VacationDrivers(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
@@ -21,7 +21,7 @@ Widget VacationDrivers(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(Driverview(), context);
+                callNext(VacationedDriverDetailScreen(), context);
               },
               child: Container(
                 decoration: BoxDecoration(
