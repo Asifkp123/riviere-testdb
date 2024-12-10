@@ -546,7 +546,8 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
+              routeNumbers.length > 1
+                  ? Expanded(
                 child: Container(
                   padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
                   decoration: const BoxDecoration(
@@ -565,36 +566,75 @@ class RouteDetailsScreen extends StatelessWidget {
                         color: blue2C3F,
                       ),
                       sizedBoxWT5,
+                      // Wrap only the route numbers in SingleChildScrollView
                       Expanded(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
-                            children: routeNumbers.map((route) {
-                              return Padding(
-                                padding: const EdgeInsets.only(left: 5),
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10, vertical: 4),
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: route,
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w400,
-                                      color: Colors.black,
+                            children: [
+                              // Loop through all route numbers
+                              ...routeNumbers.map((route) {
+                                return Padding(
+                                  padding: const EdgeInsets.only(left: 5),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(18),
+                                    ),
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: route,
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: Colors.black,
+                                      ),
                                     ),
                                   ),
-                                ),
-                              );
-                            }).toList(),
+                                );
+                              }),
+                            ],
                           ),
                         ),
                       ),
                     ],
                   ),
+                ),
+              )
+                  : Container(
+                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(26),
+                    bottomRight: Radius.circular(26),
+                  ),
+                  color: blueDBF3,
+                ),
+                child: Row(
+                  children: [
+                    const Text_Widget(
+                      text: "In charge Route",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: blue2C3F,
+                    ),
+                    sizedBoxWT5,
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: routeNumbers[0],
+                          fontSize: 12,
+                          fontweight: FontWeight.w400,
+                          color: Colors.black,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               sizedBoxWT5,
@@ -622,6 +662,9 @@ class RouteDetailsScreen extends StatelessWidget {
       ),
     );
   }
+
+
+
 
   Widget _buildBuildingTitleHeader({
     required String title,
