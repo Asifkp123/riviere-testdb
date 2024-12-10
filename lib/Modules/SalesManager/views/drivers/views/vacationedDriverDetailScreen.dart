@@ -280,51 +280,45 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                 sizedBoxHT15,
                 Container(
                   // width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: whiteFFFF),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              callNext(Stocktransferscreenforvacationeddriver(),
-                                  context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5, top: 5),
-                              child: Container(
-                                height: 46,
-                                width: 46,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            callNext(Stocktransferscreenforvacationeddriver(),
+                                context);
+                          },
+                          child: Container(
+                            height: 46,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: blue008E,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/icons/forward.png",
+                                  scale: 3.5,
                                 ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue008E,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Image.asset(
-                                      "assets/icons/forward.png",
-                                      scale: 3.5,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                        text: "  Stock \nTransfer",
-                                        fontSize: 11,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111),
-                                  ],
-                                ),
-                              ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                    text: "  Stock \nTransfer",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w500,
+                                    color: whiteFFFF),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                       // Column(
                       //   children: [
@@ -420,43 +414,38 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                       //         color: black1111),
                       //   ],
                       // ),
-                      Column(
-                        children: [
-                          InkWell(
-                            onTap: () {
-                              callNext(DriverInventory(), context);
-                            },
-                            child: Container(
-                              padding: EdgeInsets.only(right: 5, top: 5),
-                              child: Container(
-                                height: 46,
-                                width: 46,
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: 8,
+                      sizedBoxWT10,
+                      Expanded(
+                        child: InkWell(
+                          onTap: () {
+                            callNext(DriverInventory(), context);
+                          },
+                          child: Container(
+                            height: 46,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              color: blue008E,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.library_books,
+                                  color: whiteFFFF,
                                 ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  color: blue008E,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(
-                                      Icons.library_books,
-                                      color: whiteFFFF,
-                                    ),
-                                    sizedBoxWT5,
-                                    Text_Widget(
-                                        text: "Inventory\n  ",
-                                        fontSize: 11,
-                                        fontweight: FontWeight.w400,
-                                        color: black1111),
-                                  ],
-                                ),
-                              ),
+                                sizedBoxWT10,
+                                Text_Widget(
+                                    text: "Inventory",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w500,
+                                    color: whiteFFFF),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ],
                   ),

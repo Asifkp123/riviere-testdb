@@ -1,8 +1,5 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
@@ -11,12 +8,8 @@ import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreem
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
-import '../../../Store Manager/views/Home Screen/route_screen.dart';
 import 'assignedToMe_Screen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
 
@@ -28,6 +21,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
@@ -87,7 +81,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     children: [
                       // Header
                       InkWell(
-                        onTap:(){
+                        onTap: () {
                           callNext(SalesManagerRouteScreen(), context);
                         },
                         child: SizedBox(
@@ -97,7 +91,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               SizedBox(
-                                width: width/4.7,
+                                width: width / 4.7,
                                 child: RichText(
                                     text: TextSpan(children: [
                                   TextSpan(
@@ -124,8 +118,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   children: [
                                     CustomPaint(
                                       size: const Size(250, 150),
-                                      painter: GaugePainter(
-                                          mainPro.currentPercent), // 18% progress
+                                      painter: GaugePainter(mainPro
+                                          .currentPercent), // 18% progress
                                     ),
                                     Text(
                                       "${mainPro.currentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
@@ -139,7 +133,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 ),
                               ),
                               SizedBox(
-                                width: width/4.7,
+                                width: width / 4.7,
                                 child: RichText(
                                     text: TextSpan(children: [
                                   TextSpan(
@@ -163,7 +157,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         ),
                       ), // Gauge
                       SizedBox(height: 5),
-                      SizedBox(width: width / 2.1,
+                      SizedBox(
+                        width: width / 2.1,
                         child: Divider(
                           color: whiteF7F7,
                           height: 1,
@@ -296,7 +291,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     )),
               ),
 
-              SizedBox(height: 16,),
+              SizedBox(
+                height: 16,
+              ),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -411,8 +408,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ],
               ),
 
-              SizedBox(height: 12,),
-
+              SizedBox(
+                height: 12,
+              ),
 
               Consumer<MainProvider>(
                 builder: (context, provider, _) {
@@ -517,22 +515,27 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                 ),
                                                 child: Align(
                                                   alignment:
-                                                  Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                   child: progressBarItem
                                                               .percentage1 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                         child: Text(
-                                                            "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
                                                       : SizedBox(),
                                                 ),
                                               ),
@@ -546,22 +549,27 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                 color: redFF3B30,
                                                 child: Align(
                                                   alignment:
-                                                  Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                   child: progressBarItem
                                                               .percentage2 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                        child: Text(
-                                                            "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
                                                       : SizedBox(),
                                                 ),
                                               ),
@@ -595,17 +603,22 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                               .percentage3 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                    child: Text(
-                                                            "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
                                                       : SizedBox(),
                                                 ),
                                               ),
@@ -643,34 +656,43 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 },
               ),
 
-              SizedBox(height: 16,),
+              SizedBox(
+                height: 16,
+              ),
 
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: (){
-                     callNext( AssignedToMeScreen(), context);
+                    onTap: () {
+                      callNext(AssignedToMeScreen(), context);
                     },
                     child: Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                      width: width / 2.25,
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 16),
                       decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10)
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(crossAxisAlignment: CrossAxisAlignment.center,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Image.asset("assets/images/notePad.png",scale: 3.6,),
-                              SizedBox(width: 5,),
+                              Image.asset(
+                                "assets/images/notePad.png",
+                                scale: 3.6,
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
                               Text("16",
                                   style: GoogleFonts.inter(
                                     color: black1111,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,
-                                  )
-                              ),
+                                  )),
                             ],
                           ),
                           Text("Assigned to me",
@@ -678,39 +700,41 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 10,
-                              )
-                          ),
+                              )),
                         ],
                       ),
                     ),
                   ),
                   InkWell(
-                    onTap: (){
+                    onTap: () {
                       callNext(ServiceAgreementScreen(), context);
                     },
                     child: Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                      width: width / 2.25,
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 16),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10)
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-
-                          Row(crossAxisAlignment: CrossAxisAlignment.center,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-
-                              Image.asset("assets/images/agreement.png",scale: 3.6,),
-                              SizedBox(width: 5,),
+                              Image.asset(
+                                "assets/images/agreement.png",
+                                scale: 3.6,
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
                               Text("102",
                                   style: GoogleFonts.inter(
                                     color: black1111,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,
-                                  )
-                              ),
-
+                                  )),
                             ],
                           ),
                           Text("Service Agreements",
@@ -718,44 +742,51 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 9,
-                              )
-                          ),
+                              )),
                         ],
                       ),
                     ),
                   ),
-
                 ],
               ),
 
-              SizedBox(height: 16,),
+              SizedBox(
+                height: 16,
+              ),
 
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   InkWell(
-                    onTap: (){
+                    onTap: () {
                       callNext(MissingExcessAdjustmentScreen(), context);
                     },
                     child: Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                      width: width / 2.25,
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 16),
                       decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10)
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(crossAxisAlignment: CrossAxisAlignment.center,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Image.asset("assets/images/playlist_add_check.png",scale: 3.6,),
-                              SizedBox(width: 5,),
+                              Image.asset(
+                                "assets/images/playlist_add_check.png",
+                                scale: 3.6,
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
                               Text("32",
                                   style: GoogleFonts.inter(
                                     color: black1111,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,
-                                  )
-                              ),
+                                  )),
                             ],
                           ),
                           Text("Missing / Excess",
@@ -763,36 +794,41 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 9,
-                              )
-                          ),
+                              )),
                         ],
                       ),
                     ),
                   ),
                   InkWell(
-                    onTap: (){
+                    onTap: () {
                       callNext(ProductWiseSalesReportScreen(), context);
                     },
                     child: Container(
-                      width: width/2.25,
-                      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
+                      width: width / 2.25,
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 16),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10)
-                      ),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(crossAxisAlignment: CrossAxisAlignment.center,
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Image.asset("assets/images/sales_Report.png",scale: 3.8,),
-                              SizedBox(width: 5,),
+                              Image.asset(
+                                "assets/images/sales_Report.png",
+                                scale: 3.8,
+                              ),
+                              SizedBox(
+                                width: 5,
+                              ),
                               Text("800 AED",
                                   style: GoogleFonts.inter(
                                     color: black1111,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 16,
-                                  )
-                              ),
+                                  )),
                             ],
                           ),
                           Text("Product Wise Sales Report",
@@ -800,16 +836,13 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
                                 fontSize: 9,
-                              )
-                          ),
+                              )),
                         ],
                       ),
                     ),
                   ),
                 ],
               ),
-
-
             ],
           ),
         ),
@@ -817,4 +850,3 @@ class SalesManagerHomeScreen extends StatelessWidget {
     );
   }
 }
-
