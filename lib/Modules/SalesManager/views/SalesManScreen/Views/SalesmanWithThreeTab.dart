@@ -40,10 +40,9 @@ class SalesmanWithThreeTab extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           child: Column(
             children: [
-              sizedBoxHT10,
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
@@ -413,6 +412,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
               getContentForSelectedCategory(
                 phoneOrderProvider.selectedSalesMenCategory,
               ),
+              sizedBoxHT35,
             ],
           ),
         ),

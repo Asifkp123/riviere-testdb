@@ -184,7 +184,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         scale: 2.5,
                       ),
               ),
-              label: 'Salesman\n',
+              label: 'Salesmen\n',
             ),
             BottomNavigationBarItem(
               icon: Container(

@@ -180,7 +180,7 @@ Widget ActiveSalesman(BuildContext context) {
             ),
           );
         },
-      )
+      ),
     ],
   );
 }
