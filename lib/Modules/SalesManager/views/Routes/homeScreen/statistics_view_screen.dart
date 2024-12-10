@@ -1,11 +1,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/route_details_screen.dart';
-import '../../../../../../Constants/fontSize.dart';
-import '../../../../../../Constants/fontWeights.dart';
-import '../../../../../../Constants/myColors.dart';
-import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/route_details_screen.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 Widget statisticsViewScreen(BuildContext context){
   List<String> allColumns = ['Route', 'Monday', 'Tuesday', 'Wednesday','Thursday','Friday','Saturday','Sunday'];

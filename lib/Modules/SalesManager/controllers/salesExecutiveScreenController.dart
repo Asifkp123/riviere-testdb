@@ -17,4 +17,16 @@ class SalesExecutiveScreenController with ChangeNotifier {
     _driverScreenSelectedTab = tab;
     notifyListeners();
   }
+
+
+  String _selectedCategory = "Enquiries";
+
+  String get selectedCategory => _selectedCategory;
+
+  void onCategorySelected(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+
 }

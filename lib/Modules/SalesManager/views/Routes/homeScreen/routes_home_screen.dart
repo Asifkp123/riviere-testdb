@@ -8,7 +8,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/CustomTabBar_ForRoute.dart';
-import 'StatisticsView/statistics_view_screen.dart';
+import 'statistics_view_screen.dart';
 import 'create_route.dart';
 import 'normal_view_screen.dart';
 

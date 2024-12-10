@@ -23,7 +23,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
 
   final List<Widget> _pages = [
     SalesManagerHomeScreen(),
-    RoutesHomeScreen(),
+    const RoutesHomeScreen(),
     SalesManagerSalesExecutiveScreen(),
     SalesmanHomeScreen_SalesManager(),
     MenuScreen(),

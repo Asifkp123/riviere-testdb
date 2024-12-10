@@ -3,7 +3,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/statistics_view_screen.dart';
+
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/normal_view_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';

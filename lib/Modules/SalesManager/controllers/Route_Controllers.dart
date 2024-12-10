@@ -36,6 +36,7 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   void toggleItemSelectionRoute1(String item) {
     if (_selectedItemsRoute1.contains(item)) {
       _selectedItemsRoute1.remove(item);
@@ -54,6 +55,7 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   String getDisplayTextRoute1(String title) {
     if (_selectedItemsRoute1.isEmpty) {
       return title;
@@ -61,6 +63,7 @@ class RouteProvider with ChangeNotifier {
       return _selectedItemsRoute1.join(', ');
     }
   }
+
 
   String getDisplayTextRoute2(String title) {
     if (_selectedItemsRoute2.isEmpty) {
@@ -78,4 +81,28 @@ class RouteProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
+///show more button
+
+  int _itemCount = 4;
+  final List<String> _customers = [
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+  ];
+
+  int get itemCount => _itemCount;
+  List<String> get customers => _customers;
+
+  void loadMoreItems() {
+
+    _itemCount = _customers.length;
+    notifyListeners();
+  }
+
 }
