@@ -959,6 +959,23 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedSalesManagerCategory = "New";
+  String get selectedSalesManagerCategory => _selectedSalesManagerCategory;
+
+  int _selectedSalesManagerPageIndex = 0;
+  int get selectedSalesManagerPageIndex => _selectedSalesManagerPageIndex;
+
+  void setSalesManagerCategory(String category) {
+    _selectedSalesManagerCategory = category;
+    notifyListeners();
+  }
+
+  // Update the selected page index (for page navigation)
+  void setSalesManagerPageIndex(int index) {
+    _selectedSalesManagerPageIndex = index;
+    notifyListeners();
+  }
+
 }
 
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreements_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -11,6 +12,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Customer Care (Web)/views/serviceAgrementScreen/widgets/serviceAgrementScreenTabBar.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../../Salesman/views/serviceAgreementScreen/SubAgreementWidget/subservice_screen_tabbar.dart';
 import '../../../Salesman/views/serviceAgreementScreen/views/service_agreement_cancel.dart';
@@ -43,9 +45,9 @@ class ServiceAgreementScreen extends StatelessWidget {
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    MainProvider categoryProvider = MainProvider();
-    return Scaffold(
+    final categoryProvider = Provider.of<MainProvider>(context);
 
+    return Scaffold(
         appBar: Appbar_Widget(
           title: "Service Agreements",
           fontSize: 16,
@@ -58,9 +60,9 @@ class ServiceAgreementScreen extends StatelessWidget {
           padding: const EdgeInsets.all(16.0),
           child: Column(
                 children: [
-                  ServiceScreenTabbar(
+                  SalesManagerServiceAgreementScreenTabBar(
                     onCategorySelected: (category) {
-                      categoryProvider.setSelectedCategory(category);
+                      categoryProvider.setSalesManagerCategory(category);
                     },
                     ServiceNew: 1,
                     SerivceExtra: 6,
@@ -197,7 +199,7 @@ class ServiceAgreementScreen extends StatelessWidget {
           SizedBox(height: 16,),
           Expanded(
             child: getContentForSelectedCategoryForSalesManager(
-                categoryProvider.selectedCategory,context),
+                categoryProvider.selectedSalesManagerCategory,context),
           ),
                 ],
               ),
@@ -222,9 +224,9 @@ class ServiceAgreementScreen extends StatelessWidget {
 
 }
 List<String> Servicename = [
-  "Facilities",
   "Deposit",
   "Facilities",
+  "Deposit",
 ];
 
 Widget SalesMAnagerNewServiceAgreement(BuildContext context){
@@ -235,7 +237,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context){
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -270,7 +272,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context){
                           fontweight: wt500,
                           color: blue3F9D),
                       Text_Widget(
-                          text: "6.5 AED / Bottle",
+                          text: "20 AED / Bottle",
                           fontSize: font14,
                           fontweight: wt500,
                           color: blue3F9D),
@@ -298,7 +300,7 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context){
                                 style: TextStyle(color: Colors.grey)),
                             const SizedBox(width: 5),
                             Text_Widget(
-                                text: '13 AED',
+                                text: '40 AED',
                                 fontSize: font14,
                                 fontweight: wt600,
                                 color: Colors.black),
@@ -388,6 +390,26 @@ Widget SalesMAnagerNewServiceAgreement(BuildContext context){
                         sizedBoxHT5,
                         Row(
                           children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/waterbottle.png",
+                                  scale: 4.7,color: black1111,
+                                ),
+                                SizedBox(
+                                  width: 5,
+                                ),
+                                Text_Widget(
+                                  text: "2",
+                                  fontSize: font12,
+                                  color: Colors.black,
+                                  fontweight: wt400,
+                                )
+                              ],
+                            ),
+                            SizedBox(
+                              width: 10,
+                            ),
                             Row(
                               children: [
                                 Image.asset(
@@ -494,7 +516,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context){
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -529,7 +551,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context){
                           fontweight: wt500,
                           color: blue3F9D),
                       Text_Widget(
-                          text: "6.5 AED / Bottle",
+                          text: "20 AED / Bottle",
                           fontSize: font14,
                           fontweight: wt500,
                           color: blue3F9D),
@@ -557,7 +579,7 @@ Widget SalesMAnagerNewServiceAgreement2(BuildContext context){
                                 style: TextStyle(color: Colors.grey)),
                             const SizedBox(width: 5),
                             Text_Widget(
-                                text: '13 AED',
+                                text: '40 AED',
                                 fontSize: font14,
                                 fontweight: wt600,
                                 color: Colors.black),
@@ -771,9 +793,9 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context){
   return Consumer<ServiceAgreementController>(
     builder: (context, provider, child) {
       return ListView.builder(
-        itemCount: Servicename.length,
+        itemCount: 3,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -808,19 +830,34 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context){
                           fontweight: wt500,
                           color: blue3F9D),
                       Text_Widget(
-                          text: "6.5 AED / Bottle",
+                          text: "20 AED / Bottle",
                           fontSize: font14,
                           fontweight: wt500,
                           color: blue3F9D),
                     ],
                   ),
+                  SizedBox(height: 10,),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                          text: "Deposit Amount",
+                        fontSize: font12,
+                        color: Colors.black,),
+                      Text_Widget(
+                          text: "40 AED",
+                        fontSize: font12,
+                        color: Colors.black,),
+                    ],
+                  ),
+
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                            text: Servicename[index],
+                            text: "Return",
                             fontSize: font14,
                             fontweight: wt600,
                             color: Colors.black),
@@ -836,7 +873,7 @@ Widget SalesMAnagerNewServiceAgreement3(BuildContext context){
                                 style: TextStyle(color: Colors.grey)),
                             const SizedBox(width: 5),
                             Text_Widget(
-                                text: '13 AED',
+                                text: '0 AED',
                                 fontSize: font14,
                                 fontweight: wt600,
                                 color: Colors.black),
@@ -1032,7 +1069,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context){
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -1067,7 +1104,7 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context){
                           fontweight: wt500,
                           color: blue3F9D),
                       Text_Widget(
-                          text: "6.5 AED / Bottle",
+                          text: "40 AED / Bottle",
                           fontSize: font14,
                           fontweight: wt500,
                           color: blue3F9D),
@@ -1079,28 +1116,73 @@ Widget SalesMAnagerNewServiceAgreement4(BuildContext context){
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                            text: Servicename[index],
+                            text: "Lost",
                             fontSize: font14,
                             fontweight: wt600,
                             color: Colors.black),
-                        Row(
-                          children: [
-                            Text_Widget(
-                                text: '2',
-                                fontSize: font14,
-                                fontweight: wt600,
-                                color: Colors.black),
-                            const SizedBox(width: 10),
-                            const Text(" | ",
-                                style: TextStyle(color: Colors.grey)),
-                            const SizedBox(width: 5),
-                            Text_Widget(
-                                text: '13 AED',
-                                fontSize: font14,
-                                fontweight: wt600,
-                                color: Colors.black),
-                          ],
-                        ),
+                       index==0? RichText(
+                            text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                      text: "40 AED",
+                                      style: GoogleFonts.poppins(
+                                        color: redFF3B30,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      )
+                                  ),
+                                  TextSpan(
+                                      text: " - ",
+                                      style: GoogleFonts.poppins(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      )
+                                  ),
+                                  TextSpan(
+                                      text: "40 AED",
+                                      style: GoogleFonts.poppins(
+                                        color: green34C7,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      )
+                                  ),
+                                  TextSpan(
+                                      text: " = ",
+                                      style: GoogleFonts.poppins(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      )
+                                  ),
+                                  TextSpan(
+                                      text: "0 AED",
+                                      style: GoogleFonts.poppins(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: 13,
+                                      )
+                                  ),
+                                ]
+                            )):
+                       Row(
+                         children: [
+                           Text_Widget(
+                               text: '1',
+                               fontSize: font14,
+                               fontweight: wt600,
+                               color: Colors.black),
+                           const SizedBox(width: 10),
+                           const Text(" | ",
+                               style: TextStyle(color: Colors.grey)),
+                           const SizedBox(width: 5),
+                           Text_Widget(
+                               text: '-20 AED',
+                               fontSize: font14,
+                               fontweight: wt600,
+                               color: redFF3B30),
+                         ],
+                       ),
                       ],
                     ),
                   ),
@@ -1291,7 +1373,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context){
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {
@@ -1326,19 +1408,34 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context){
                           fontweight: wt500,
                           color: blue3F9D),
                       Text_Widget(
-                          text: "6.5 AED / Bottle",
+                          text: "20 AED / Bottle",
                           fontSize: font14,
                           fontweight: wt500,
                           color: blue3F9D),
                     ],
                   ),
+                  SizedBox(height: 10,),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text_Widget(
+                        text: "Deposit Amount",
+                        fontSize: font12,
+                        color: Colors.black,),
+                      Text_Widget(
+                        text: "40 AED",
+                        fontSize: font12,
+                        color: Colors.black,),
+                    ],
+                  ),
+
                   Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                            text: Servicename[index],
+                            text: "Return Amount",
                             fontSize: font14,
                             fontweight: wt600,
                             color: Colors.black),
@@ -1354,7 +1451,7 @@ Widget SalesMAnagerNewServiceAgreement5(BuildContext context){
                                 style: TextStyle(color: Colors.grey)),
                             const SizedBox(width: 5),
                             Text_Widget(
-                                text: '13 AED',
+                                text: '40 AED',
                                 fontSize: font14,
                                 fontweight: wt600,
                                 color: Colors.black),
@@ -1550,7 +1647,7 @@ Widget SalesMAnagerNewServiceAgreement6(BuildContext context){
       return ListView.builder(
         itemCount: Servicename.length,
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: ScrollPhysics(),
         itemBuilder: (context, index) {
           return InkWell(
             onTap: () {

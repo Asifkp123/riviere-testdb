@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../Customers/widgets/CustomCustomersTabBar.dart';
+import 'assignToRoute_Screen.dart';
 
 class AssignedToMeScreen extends StatelessWidget {
   const AssignedToMeScreen ({super.key});
@@ -16,6 +18,7 @@ class AssignedToMeScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+        backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           title: "Assigned To Me",
           fontSize: 16,
@@ -198,25 +201,30 @@ Widget pending(BuildContext context){
                   ),
                 ),
                 SizedBox(height: 16,),
-                Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                      color: blue008E,
-                      borderRadius: BorderRadius.circular(18)
-                  ),
-                  child: Center(
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/assignIcon.png",scale: 3.5,),
-                        SizedBox(width: 5,),
-                        Text("Assign to Route",
-                            style: GoogleFonts.poppins(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            )),
-                      ],
+                InkWell(
+                  onTap: (){
+                    callNext(AssignToRouteScreen(), context);
+                  },
+                  child: Container(
+                    width: width,
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                        color: blue008E,
+                        borderRadius: BorderRadius.circular(18)
+                    ),
+                    child: Center(
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/images/assignIcon.png",scale: 3.5,),
+                          SizedBox(width: 5,),
+                          Text("Assign to Route",
+                              style: GoogleFonts.poppins(
+                                color: whiteFFFF,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 14,
+                              )),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -236,7 +244,7 @@ Widget Assigned(BuildContext context){
         separatorBuilder: (BuildContext context,int index){
           return SizedBox(height: 10,);
         },
-        itemCount: 2,
+        itemCount: 3,
         itemBuilder: (BuildContext context,int index){
           return Container(
             padding: EdgeInsets.symmetric(horizontal: 16,vertical: 8),
@@ -259,7 +267,7 @@ Widget Assigned(BuildContext context){
                     children: [
                       index==0? Icon(Icons.person_outlined,color: blue2C3F,size: 20,):
                       index==1?Icon(Icons.call_outlined,color: blue2C3F,size: 18,):
-                      Icon(Icons.call_outlined,color: blue2C3F,size: 18,),
+                      Image.asset("assets/images/locationShift.png",scale: 2,),
                       index==0?Text("New Enquiry",
                           style: GoogleFonts.inter(
                             color: blue2C3F,
@@ -274,7 +282,7 @@ Widget Assigned(BuildContext context){
                             fontSize: 12,
                           )
                       ):
-                      Text("Shift Customer",
+                      Text("Location Shift",
                           style: GoogleFonts.inter(
                             color: blue2C3F,
                             fontWeight: FontWeight.w500,
@@ -370,29 +378,6 @@ Widget Assigned(BuildContext context){
                           fontWeight: FontWeight.w500,
                           fontSize: 10,
                         )),
-                  ),
-                ),
-                SizedBox(height: 16,),
-                Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                      color: blue008E,
-                      borderRadius: BorderRadius.circular(18)
-                  ),
-                  child: Center(
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/assignIcon.png",scale: 3.5,),
-                        SizedBox(width: 5,),
-                        Text("Assign to Route",
-                            style: GoogleFonts.poppins(
-                              color: whiteFFFF,
-                              fontWeight: FontWeight.w500,
-                              fontSize: 14,
-                            )),
-                      ],
-                    ),
                   ),
                 ),
 

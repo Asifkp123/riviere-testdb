@@ -52,6 +52,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
           color: black0000,
         ),
       ),
+      centerTitle: true,
     );
   }
 

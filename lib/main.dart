@@ -29,6 +29,7 @@ import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicato
 import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
@@ -88,9 +89,8 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: const SplashScreen(),
-        home:  MissingExcessAdjustmentScreen(),
         // home: const SalesManagerNavBarScreen(),
-        // home:SalesManagerNavBarScreen(),
+        home:SalesManagerNavBarScreen(),
         // home: NavBarScreen(),
       ),
     );
