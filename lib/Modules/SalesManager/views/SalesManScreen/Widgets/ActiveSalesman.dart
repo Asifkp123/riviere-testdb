@@ -177,7 +177,7 @@ Widget ActiveSalesman(BuildContext context) {
             ),
           );
         },
-      )
+      ),
     ],
   );
 }

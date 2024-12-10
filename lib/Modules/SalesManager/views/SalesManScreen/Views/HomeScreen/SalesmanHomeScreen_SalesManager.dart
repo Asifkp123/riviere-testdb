@@ -42,7 +42,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                   textColor: grey9B9B,
                 ),
                 sizedBoxHT10,
-                _getContentForSelectedCategory(selected, context)
+                _getContentForSelectedCategory(selected, context),
               ],
             ),
           ),
