@@ -1,6 +1,16 @@
 import 'package:flutter/material.dart';
 
 class RouteProvider with ChangeNotifier {
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void setSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+  //next
+
   final List<String> _selectedItemsRoute1 = [];
   bool _isDropdownOpenRoute1 = false;
   final int maxSelections;
@@ -26,7 +36,6 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void toggleItemSelectionRoute1(String item) {
     if (_selectedItemsRoute1.contains(item)) {
       _selectedItemsRoute1.remove(item);
@@ -45,7 +54,6 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String getDisplayTextRoute1(String title) {
     if (_selectedItemsRoute1.isEmpty) {
       return title;
@@ -53,7 +61,6 @@ class RouteProvider with ChangeNotifier {
       return _selectedItemsRoute1.join(', ');
     }
   }
-
 
   String getDisplayTextRoute2(String title) {
     if (_selectedItemsRoute2.isEmpty) {
@@ -71,5 +78,4 @@ class RouteProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
-
 }

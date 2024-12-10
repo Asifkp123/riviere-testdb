@@ -6,12 +6,17 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/loginScreen_Custom
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/Addsalesman_FoRoute.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomerDetails_salesmanSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/PhoneOrdersWithCreateOrderbtn.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/phoneOrderslist.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/CustomersTab.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -76,7 +81,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: loginScreen_CustomerCare(),
+        home: AddSalesmanScreen(),
         // home: CustomerDetails_salesmanSalesManager(),
       ),
     );
