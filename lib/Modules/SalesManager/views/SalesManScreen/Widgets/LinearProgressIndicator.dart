@@ -70,7 +70,6 @@ class ProgressBarListWidget extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(width: 5),
                       Expanded(
                         child: _buildProgressBar(progressBarItem),
                       ),

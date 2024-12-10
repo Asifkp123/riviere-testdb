@@ -96,7 +96,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                         fontweight: FontWeight.w500,
                                         color: black1111,
                                       ),
-                                      sizedBoxWT120,
+                                      sizedBoxWT80,
                                       Image.asset(
                                         "assets/images/edits.png",
                                         scale: 4,
@@ -214,7 +214,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
               ),
               sizedBoxHT5,
               Container(
-                height: height / 7,
+                padding: EdgeInsets.symmetric(vertical: 17),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
                 child: HorizontalCalendar(),
@@ -231,12 +231,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                 blueDBF3: Colors.blue[200]!,
                 black1111: Colors.black,
               ),
-              // Linearprogressindicator(),
-              // DeliveryProgressIndicator(
-              //   cancelledCount: 32,
-              //   deliveredCount: 63,
-              //   pendingCount: 5,
-              // ),
+
               sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/CustomTabBar_ForRoute.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/ActiveDrivers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
@@ -19,22 +20,32 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Consumer<MainProvider>(builder: (context, value, child) {
-        String selected = value.selectedDriverCategory;
+        String selected = value.selectedSalesMenCategory;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: SingleChildScrollView(
             child: Column(
               children: [
-                DriverTabBar(
-                  categories: const ["Active", "Vacation"],
+                CustomToggleSwitchForRoute(
+                  categories: const ['Normal View', 'Statistics View'],
                   selectedCategory: selected,
                   onCategorySelected: (category) {
-                    value.setDriverCategory(category);
+                    value.setRouteCategory(category);
                   },
-                  onTabIndexChanged: (index) {
+                  onToggleIndexChanged: (index) {
                     value.setPageIndex;
                   },
                 ),
+                // DriverTabBar(
+                //   categories: const ["Active", "Vacation"],
+                //   selectedCategory: selected,
+                //   onCategorySelected: (category) {
+                //     value.setDriverCategory(category);
+                //   },
+                //   onTabIndexChanged: (index) {
+                //     value.setPageIndex;
+                //   },
+                // ),
                 sizedBoxHT10,
                 const SearchBar_Widget(
                   label: "Search Name, EMP ID,",
