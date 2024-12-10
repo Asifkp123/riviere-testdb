@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -197,17 +198,22 @@ class AddSalesmanScreen extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SecondaryButton_Widget(
-              text: 'Cancel',
-              onPressed: () {
-                // Action for Cancel button
-              },
+            Expanded(
+              child: SecondaryButton_Widget(
+                text: 'Cancel',
+                onPressed: () {
+                  // Action for Cancel button
+                },
+              ),
             ),
-            PrimaryButton_Widget(
-              text: 'Send Request',
-              onPressed: () {
-                // Action for Create Order button
-              },
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Send Request',
+                onPressed: () {
+                 back(context);
+                },
+              ),
             ),
           ],
         ),

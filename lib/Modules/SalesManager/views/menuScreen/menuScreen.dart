@@ -2,9 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/homeScreen_Customers.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/drivers_main_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../Customer Care Manager(web)/views/newCustomers.dart';
+import 'new_customers.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -43,7 +47,9 @@ class MenuScreen extends StatelessWidget {
               ListContainer(
                   text: "New Customers",
                   icon: "assets/icons/user-group.png",
-                  onPressed: () {})
+                  onPressed: () {
+                    callNext(NewCustomersForSalesManager(), context);
+                  })
             ],
           ),
         ));
