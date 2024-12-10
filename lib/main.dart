@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_s
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/BuildingSettings.dart';
 import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
@@ -50,15 +51,21 @@ void main() async {
   else {
     Firebase.initializeApp();
   }
-   if(kIsWeb) {
-     { Firebase.initializeApp(options: const FirebaseOptions(apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
-  authDomain: "riviere-a1ff4.firebaseapp.com",
-  projectId: "riviere-a1ff4",
-  storageBucket: "riviere-a1ff4.firebasestorage.app",
-  messagingSenderId: "286707382981",
-  appId: "1:286707382981:web:7298337c5f310494ffceac",
-  measurementId: "G-1QNGDN12YY"));}
-   } else{Firebase.initializeApp();}
+  if (kIsWeb) {
+    {
+      Firebase.initializeApp(
+          options: const FirebaseOptions(
+              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+              authDomain: "riviere-a1ff4.firebaseapp.com",
+              projectId: "riviere-a1ff4",
+              storageBucket: "riviere-a1ff4.firebasestorage.app",
+              messagingSenderId: "286707382981",
+              appId: "1:286707382981:web:7298337c5f310494ffceac",
+              measurementId: "G-1QNGDN12YY"));
+    }
+  } else {
+    Firebase.initializeApp();
+  }
   runApp(const MyApp());
 }
 
@@ -105,7 +112,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => RouteProvider(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => SalesExecutiveScreenController(),
         ),
@@ -117,8 +123,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const SalesManagerNavBarScreen(),
-        // home: CustomerDetails_salesmanSalesManager(),
+        home: BuildingSettings(),
+        // home: BuildingSettings(),
       ),
     );
   }
