@@ -40,6 +40,7 @@ const grey0D0D = Color(0xff0c0c0d0d);
 const greyDEDEDE = Color(0xffDEDEDE);
 const grey = Colors.grey;
 const blue4E9E = Color(0xff1C4E9E);
+const blue56CF = Color(0xff3E56CF);
 const blue3598 = Color(0xff373598);
 const blue3F9D = Color(0xff2C3F9D);
 const blue66FF = Color(0xff0066FF);

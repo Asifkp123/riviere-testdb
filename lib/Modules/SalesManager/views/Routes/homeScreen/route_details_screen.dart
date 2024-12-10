@@ -16,6 +16,10 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../AddSalesexecutive.dart';
+import '../Addsalesman_FoRoute.dart';
+import '../BuildingSettings.dart';
+import '../add_driver_for_route.dart';
 import 'driver_for_route.dart';
 
 
@@ -49,7 +53,9 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT10,
               _buildRowContainers(),
               sizedBoxHT20,
-              _buildTitleHeader(title: 'Sales Executives',backgroundColor: Colors.transparent,),
+              _buildTitleHeader(title: 'Sales Executives',backgroundColor: Colors.transparent, onTap: () {
+                callNext(AddSalesexecutive(), context);
+              },),
               sizedBoxHT10,
               InkWell(
                 onTap: (){
@@ -57,7 +63,9 @@ class RouteDetailsScreen extends StatelessWidget {
                 },
                   child: _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',)),
               sizedBoxHT20,
-              _buildTitleHeader(title: 'Salesman',backgroundColor: blue3F9D,),
+              _buildTitleHeader(title: 'Salesman',backgroundColor: blue3F9D, onTap: () {
+                callNext(AddSalesmanScreen(), context);
+              },),
               sizedBoxHT20,
               InkWell(
                 onTap: (){
@@ -67,7 +75,9 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT10,
               _buildContainersCard(context, routeNumbers: ["109-B"], personImage: 'assets/images/rashid.png', personName: 'Rashid Rasheed',),
               sizedBoxHT20,
-              _buildTitleHeader(title: 'Driver',backgroundColor: blue3F9D,),
+              _buildTitleHeader(title: 'Driver',backgroundColor: blue3F9D, onTap: () {
+                callNext(AddDriverForRoute(), context);
+              },),
               sizedBoxHT20,
               InkWell(
                 onTap: (){
@@ -75,7 +85,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 },
                   child: _buildContainersCard(context, routeNumbers: ["109"], personImage: 'assets/images/Ahsan.png', personName: 'Ahsan Abdullah',)),
               sizedBoxHT20,
-              _buildBuildingTitleHeader(title: 'Buildings',),
+              _buildBuildingTitleHeader(title: 'Buildings', onTap: () { callNext(const BuildingSettings(), context); },),
               sizedBoxHT20,
               _buildBuildingContainers(context),
               sizedBoxHT10,
@@ -109,19 +119,16 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildStatusLegend() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _buildStatusItem(Colors.white, "Total"),
-           sizedBoxWT10,
-          _buildStatusItem(green34C7, "Delivered"),
-          sizedBoxWT10,
-          _buildStatusItem(blue32AD, "Pending"),
-          sizedBoxWT10,
-          _buildStatusItem(redFF3B30, "Cancelled"),
-        ],
-      ),
+    return Row(
+      children: [
+        _buildStatusItem(Colors.white, "Total"),
+         sizedBoxWT10,
+        _buildStatusItem(green34C7, "Delivered"),
+        sizedBoxWT10,
+        _buildStatusItem(blue32AD, "Pending"),
+        sizedBoxWT10,
+        _buildStatusItem(redFF3B30, "Cancelled"),
+      ],
     );
   }
 
@@ -389,6 +396,7 @@ class RouteDetailsScreen extends StatelessWidget {
 
   Widget _buildTitleHeader({
     required String title,
+    required VoidCallback onTap,
 
     required Color backgroundColor,
 
@@ -404,21 +412,24 @@ class RouteDetailsScreen extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        Container(
-          width: 90,
-          padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: blue3F9D, width: 1),
-            color: Colors.transparent,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.add_circle_outline, color: blue3F9D),
-              const SizedBox(width: 3),
-              Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
-            ],
+        InkWell(
+          onTap: onTap,
+          child: Container(
+            width: 90,
+            padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              border: Border.all(color: blue3F9D, width: 1),
+              color: Colors.transparent,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.add_circle_outline, color: blue3F9D),
+                const SizedBox(width: 3),
+                Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+              ],
+            ),
           ),
         ),
       ],
@@ -663,12 +674,9 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-
-
-
   Widget _buildBuildingTitleHeader({
     required String title,
-
+    required VoidCallback onTap,
   }) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -681,19 +689,22 @@ class RouteDetailsScreen extends StatelessWidget {
             fontSize: 16,
           ),
         ),
-        Container(
-          padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            color: blueDBF3,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-             Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
-              const SizedBox(width: 3),
-              Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
-            ],
+        InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              color: blueDBF3,
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+               Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
+                const SizedBox(width: 3),
+                Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+              ],
+            ),
           ),
         ),
       ],

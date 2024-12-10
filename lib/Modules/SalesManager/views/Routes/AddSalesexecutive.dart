@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -201,7 +202,7 @@ class AddSalesexecutive extends StatelessWidget {
                             Row(
                               children: [
                                 Container(
-                                  width: width / 1.5,
+                                  // width: width / 1.5,
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 7),
                                   decoration: BoxDecoration(
@@ -227,9 +228,7 @@ class AddSalesexecutive extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          color: provider.selectedIndex == index
-                                              ? Colors.blue.shade50
-                                              : Colors.white,
+                                          color: Colors.white,
                                         ),
                                         child: Text_Widget(
                                           text: "102",
@@ -245,9 +244,7 @@ class AddSalesexecutive extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          color: provider.selectedIndex == index
-                                              ? Colors.blue.shade50
-                                              : Colors.white,
+                                          color: Colors.white,
                                         ),
                                         child: Text_Widget(
                                           text: "110",
@@ -263,9 +260,7 @@ class AddSalesexecutive extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          color: provider.selectedIndex == index
-                                              ? Colors.blue.shade50
-                                              : Colors.white,
+                                          color: whiteFFFF,
                                         ),
                                         child: Text_Widget(
                                           text: "111",
@@ -281,9 +276,7 @@ class AddSalesexecutive extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          color: provider.selectedIndex == index
-                                              ? Colors.blue.shade50
-                                              : Colors.white,
+                                          color:  Colors.white,
                                         ),
                                         child: Text_Widget(
                                           text: "112",
@@ -324,17 +317,22 @@ class AddSalesexecutive extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SecondaryButton_Widget(
-              text: 'Cancel',
-              onPressed: () {
-                // Action for Cancel button
-              },
+            Expanded(
+              child: SecondaryButton_Widget(
+                text: 'Cancel',
+                onPressed: () {
+                  // Action for Cancel button
+                },
+              ),
             ),
-            PrimaryButton_Widget(
-              text: 'Send Request',
-              onPressed: () {
-                // Action for Create Order button
-              },
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(
+                text: 'Send Request',
+                onPressed: () {
+                back(context);
+                },
+              ),
             ),
           ],
         ),
