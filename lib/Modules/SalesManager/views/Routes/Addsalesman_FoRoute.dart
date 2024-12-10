@@ -1,25 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/normal_view_screen.dart';
+import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class AddSalesmanScreen extends StatefulWidget {
-  @override
-  _AddSalesmanScreenState createState() => _AddSalesmanScreenState();
-}
-
-class _AddSalesmanScreenState extends State<AddSalesmanScreen> {
-  int selectedIndex = -1; // Tracks selected salesman
-
-  List<Map<String, String>> salesmen = [
+class AddSalesmanScreen extends StatelessWidget {
+  final List<Map<String, String>> salesmen = [
+    {
+      'name': 'Akbar',
+      'empId': '1030',
+      'phone': '055 7483347',
+      'eid': 'EID 784 9876 1234567 1',
+    },
+    {
+      'name': 'Amir',
+      'empId': '1030',
+      'phone': '055 7483347',
+      'eid': 'EID 784 9876 1234567 1',
+    },
     {
       'name': 'Rahman Ali',
       'empId': '1030',
@@ -49,11 +54,11 @@ class _AddSalesmanScreenState extends State<AddSalesmanScreen> {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
-        title: 'Add  Salesman',
+        title: 'Add Salesman',
         fontSize: 16,
         fontWeight: FontWeight.w600,
       ),
@@ -70,103 +75,106 @@ class _AddSalesmanScreenState extends State<AddSalesmanScreen> {
             child: ListView.builder(
               itemCount: salesmen.length,
               itemBuilder: (context, index) {
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      selectedIndex = index;
-                    });
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-                    margin: EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    decoration: BoxDecoration(
-                      color: selectedIndex == index
-                          ? Colors.blue.shade50
-                          : Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: selectedIndex == index
-                            ? Colors.blue
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 0.5,
-                          blurRadius: 1,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          children: [
-                            Image.asset(
-                              "assets/images/Rahman.png",
-                              scale: 4,
+                return Consumer<RouteProvider>(
+                  builder: (context, provider, child) {
+                    return GestureDetector(
+                      onTap: () {
+                        provider.setSelectedIndex(index);
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 15, vertical: 15),
+                        margin: const EdgeInsets.symmetric(
+                            vertical: 8, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: provider.selectedIndex == index
+                              ? Colors.blue.shade50
+                              : Colors.white,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: provider.selectedIndex == index
+                                ? Colors.blue
+                                : Colors.transparent,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: grey.withOpacity(0.1),
+                              spreadRadius: 0.5,
+                              blurRadius: 1,
+                              offset: const Offset(0, 1),
                             ),
-                            sizedBoxWT10,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
                               children: [
-                                Text_Widget(
-                                  text: salesmen[index]['name']!,
-                                  fontSize: font14,
-                                  fontweight: wt500,
-                                  color: black1111,
+                                Image.asset(
+                                  "assets/images/Rahman.png",
+                                  scale: 4,
                                 ),
-                                RichText(
-                                  text: TextSpan(
-                                    text: 'EMP ID ',
-                                    style: TextStyle(
-                                        color: grey5454,
-                                        fontSize: font12,
-                                        fontWeight: wt600),
-                                    children: <TextSpan>[
-                                      TextSpan(
-                                        text: '1032',
+                                sizedBoxWT10,
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(
+                                      text: salesmen[index]['name']!,
+                                      fontSize: font14,
+                                      fontweight: wt500,
+                                      color: black1111,
+                                    ),
+                                    RichText(
+                                      text: TextSpan(
+                                        text: 'EMP ID ',
                                         style: TextStyle(
-                                            color: blue8ED0,
-                                            fontSize: font12,
-                                            fontWeight: wt600),
+                                          color: grey5454,
+                                          fontSize: font12,
+                                          fontWeight: wt600,
+                                        ),
+                                        children: <TextSpan>[
+                                          TextSpan(
+                                            text: salesmen[index]['empId']!,
+                                            style: TextStyle(
+                                              color: blue8ED0,
+                                              fontSize: font12,
+                                              fontWeight: wt600,
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                                ),
-                                Text_Widget(
-                                  text: "055 7483347",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey5454,
-                                ),
-                                Text_Widget(
-                                  text: "EID 784 9876 1234567 1",
-                                  fontSize: font10,
-                                  fontweight: wt400,
-                                  color: grey5454,
+                                    ),
+                                    Text_Widget(
+                                      text: salesmen[index]['phone']!,
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey5454,
+                                    ),
+                                    Text_Widget(
+                                      text: salesmen[index]['eid']!,
+                                      fontSize: font10,
+                                      fontweight: wt400,
+                                      color: grey5454,
+                                    ),
+                                  ],
                                 ),
                               ],
                             ),
-
                             // Radio Button
+                            Radio(
+                              value: index,
+                              groupValue: provider.selectedIndex,
+                              onChanged: (value) {
+                                provider.setSelectedIndex(value!);
+                              },
+                              activeColor: Colors.blue,
+                            ),
                           ],
                         ),
-                        Radio(
-                          value: index,
-                          groupValue: selectedIndex,
-                          onChanged: (value) {
-                            setState(() {
-                              selectedIndex = value!;
-                            });
-                          },
-                          activeColor: Colors.blue,
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -175,15 +183,14 @@ class _AddSalesmanScreenState extends State<AddSalesmanScreen> {
       ),
       // Floating Action Button with Cancel and Send Request Buttons
       bottomNavigationBar: Container(
-        // margin: EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        padding: EdgeInsets.symmetric(horizontal: 17, vertical: 18),
+        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 18),
         decoration: BoxDecoration(
           color: whiteF7F7,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.2),
               blurRadius: 6,
-              offset: Offset(0, 3), // Slight shadow effect
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -195,9 +202,9 @@ class _AddSalesmanScreenState extends State<AddSalesmanScreen> {
               onPressed: () {
                 // Action for Cancel button
               },
-            ), // Spacing between buttons
+            ),
             PrimaryButton_Widget(
-              text: 'Create Order',
+              text: 'Send Request',
               onPressed: () {
                 // Action for Create Order button
               },
