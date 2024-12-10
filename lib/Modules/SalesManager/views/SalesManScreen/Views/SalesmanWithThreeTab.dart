@@ -58,7 +58,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(Driverview(), context);
+                    // callNext(Driverview(), context);
                   },
                   child: Container(
                     decoration: BoxDecoration(
@@ -409,8 +409,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
               sizedBoxHT10,
               CustomTabBarThree(
                 showServiceTab: false,
-                onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategory(category);
+                onCategorySelected: (categoryn) {
+                  phoneOrderProvider.setSalesMenCategory(categoryn);
                 },
               ),
               sizedBoxHT10,
@@ -420,7 +420,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
               // sizedBoxHT28,
               sizedBoxHT18,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedCategory,
+                phoneOrderProvider.selectedSalesMenCategory,
               ),
             ],
           ),
@@ -429,12 +429,12 @@ class SalesmanWithThreeTab extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String categoryn) {
     // Condition to display the "Phone Order" button for specific categories
     bool showPhoneOrderButton =
-        category != "Pending" && category != "Cancelled";
+        categoryn != "Pending" && categoryn != "Cancelled";
 
-    switch (category) {
+    switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
         return PendingSalesmenList_Salesmanager();

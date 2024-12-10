@@ -26,16 +26,6 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                // CustomToggleSwitchForRoute(
-                //   categories: const ['Normal View', 'Statistics View'],
-                //   selectedCategory: selected,
-                //   onCategorySelected: (category) {
-                //     value.setRouteCategory(category);
-                //   },
-                //   onToggleIndexChanged: (index) {
-                //     value.setPageIndex;
-                //   },
-                // ),
                 DriverTabBar(
                   categories: const ["Active", "Vacation"],
                   selectedCategory: selected,
