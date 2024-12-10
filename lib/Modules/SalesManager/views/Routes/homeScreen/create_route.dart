@@ -1,49 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontWeights.dart';
-// class CreateRoute extends StatelessWidget {
-//   const CreateRoute({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final dropdownState = Provider.of<RouteProvider>(context);
-//
-//     return Scaffold(
-//       backgroundColor: whiteF4F4,
-//       appBar: const Appbar_Widget(title: 'Create Route',fontSize: 16,fontWeight: FontWeight.w600,),
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-//         child: Column(
-//           children: [
-//             DropDownButton_Widget(items: const ['101','102','103','104','105'],title: 'Select Route 1',fontSize: 12,fontWeight: wt400,textColor: grey9B9B,),
-//             sizedBoxHT10,
-//             DropDownButton_Widget(items: const ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],title: 'Select Day',fontSize: 12,fontWeight: wt400,textColor: grey9B9B,),
-//             sizedBoxHT10,
-//             MultiSelectDropdown(
-//               title: 'Select Multiple Routes',
-//               items: const ['101', '102', '103', '104', '105'],
-//               onSelectionChanged: (selectedRoutes) {
-//                 // Add logic to handle multiple route selection
-//                 dropdownState.updateSelectedMultiRoutes(selectedRoutes);
-//               },
-//               fontSize: 12,
-//               fontWeight: wt400,
-//               textColor: grey9B9B,
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
 import '../../../Widgets/MultiselectDropdown.dart';
 
 
@@ -92,49 +56,6 @@ class CreateRoute extends StatelessWidget {
                 isSecondRoute: false,
               ),
               sizedBoxHT10,
-              Padding(
-                padding: const EdgeInsets.only(left: 12),
-                child: Row(
-                  children: [
-                    Image.asset("assets/images/corporate_fare.png",
-                      scale: 4,color: blue3F9D,),
-                    const SizedBox(width: 5),
-                    const Text(
-                      '4',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: blue3F9D,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Image.asset('assets/icons/user-group.png', scale: 4,color: blue3F9D,),
-                    const SizedBox(width: 5),
-                    Text(
-                      '13',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: wt500,
-                        color: blue3F9D,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Image.asset('assets/images/emptyBottle.png',
-                      scale: 4,color: blue3F9D,),
-                    const SizedBox(width: 5),
-                    Text(
-                      '18',
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: wt500,
-                        color: blue3F9D,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              sizedBoxHT10,
-
               ValueListenableBuilder<bool>(
                 valueListenable: showAdditionalFields,
                 builder: (context, value, child) {
@@ -183,7 +104,7 @@ class CreateRoute extends StatelessWidget {
                         ],
                         isSecondRoute: true,
                       ),
-                      sizedBoxHT10,
+
                     ],
                   );
                 },
@@ -259,7 +180,7 @@ class CreateRoute extends StatelessWidget {
             }),
 
             PrimaryButton_Widget(text: 'Send Request', onPressed: (){
-
+              back(context);
             }),
 
           ],

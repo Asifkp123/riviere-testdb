@@ -1,4 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/homeScreen_Customers.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/drivers_main_screen.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class MenuScreen extends StatelessWidget {
   const MenuScreen({super.key});
@@ -6,8 +12,95 @@ class MenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Text('Menu Screen'),
+        backgroundColor: whiteF7F7,
+        body: Padding(
+          padding: const EdgeInsets.all(10.0),
+          child: Column(
+            children: [
+              ListContainer(
+                  text: "Customers",
+                  icon: "assets/icons/user-group.png",
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => CustomersHomeScreen(),
+                        ));
+                  }),
+              sizedBoxHT10,
+              ListContainer(
+                  text: "Drivers",
+                  icon: "assets/icons/driverNew.png",
+                  scale: 4.5,
+                  onPressed: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => DriversMainScreen(),
+                        ));
+                  }),
+              sizedBoxHT10,
+              ListContainer(
+                  text: "New Customers",
+                  icon: "assets/icons/user-group.png",
+                  onPressed: () {})
+            ],
+          ),
+        ));
+  }
+}
+
+class ListContainer extends StatelessWidget {
+  const ListContainer(
+      {super.key,
+      this.iconBackgroundColor,
+      this.iconColor,
+      required this.text,
+      required this.icon,
+      required this.onPressed,
+      this.scale});
+  final Color? iconBackgroundColor;
+  final Color? iconColor;
+  final String icon;
+  final String text;
+  final VoidCallback onPressed;
+  final double? scale;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onPressed,
+      child: Container(
+        padding: EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            CircleAvatar(
+                radius: 18,
+                backgroundColor:
+                    iconBackgroundColor ?? Color.fromRGBO(0, 142, 208, 0.15),
+                child: Image.asset(
+                  icon,
+                  scale: scale ?? 4,
+                  color: iconColor ?? blue8ED0,
+                )),
+            sizedBoxWT10,
+            Text_Widget(
+              text: text,
+              fontweight: wt500,
+              fontSize: 14,
+            ),
+            Spacer(),
+            Icon(
+              Icons.keyboard_arrow_right,
+              size: 20,
+              color: grey5454,
+            )
+          ],
+        ),
       ),
     );
   }

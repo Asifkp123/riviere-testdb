@@ -2,6 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
+  //pending List Card dropdown
+  bool _isFloorListVisible1 = false;
+  bool _isOrderListVisible2 = false;
+  void _toggleOrderList() {
+    _isOrderListVisible = !_isOrderListVisible;
+  }
+
+  void _toggleFloorList() {
+    (_isFloorListVisible = !_isFloorListVisible);
+  }
+
+/********************* next ****************/
+  String selectedCategory3 = "Customers";
+
+  void onCategorySelected3(String category) {
+    selectedCategory2 = category;
+  }
+
+  String selectedCategory2 = "Pending";
+
+  void onCategorySelected(String category) {
+    selectedCategory2 = category;
+  }
+
   String _selectedCategory = "Dashboard"; // Default value
 
   String get selectedCategory => _selectedCategory;
@@ -143,30 +167,7 @@ class SalesmanController_SalesManager with ChangeNotifier {
     }
   }
 
-  // String _selectedCategory = "Pending";
-  // String _selectedMode = "Expand";
-
-  // String get selectedCategory => _selectedCategory;
-  // String get selectedMode => _selectedMode;
-
-  // void selectCategory(String category) {
-  //   _selectedCategory = category;
-  //   notifyListeners();
-  // }
-
-  // String _selectedPhoneOrderCategory = "Pending";
-
-  // String get selectedPhoneOrderCategory => _selectedPhoneOrderCategory;
-
-  // void selectPhoneOrderCategory(String category) {
-  //   _selectedPhoneOrderCategory = category;
-  //   notifyListeners();
-  // }
-
-  // void selectMode(String mode) {
-  //   _selectedMode = mode;
-  //   notifyListeners();
-  // }
+  //linear progress
 
   bool _isFloorListVisible = false;
   bool _isOrderListVisible = false;
@@ -283,4 +284,47 @@ class SalesmanController_SalesManager with ChangeNotifier {
     _selectedToDate = date;
     notifyListeners();
   }
+
+  // Progress bars
+  List<ProgressBarItem> _progressBars = [
+    ProgressBarItem(percentage1: 50, percentage2: 30, percentage3: 20),
+    ProgressBarItem(percentage1: 40, percentage2: 35, percentage3: 25),
+    ProgressBarItem(percentage1: 60, percentage2: 20, percentage3: 20),
+    ProgressBarItem(percentage1: 70, percentage2: 15, percentage3: 15),
+    // ProgressBarItem(percentage1: 80, percentage2: 10, percentage3: 10),
+  ];
+
+  List<ProgressBarItem> get progressBars => _progressBars;
+
+  void updateProgressBar(int index, ProgressBarItem item) {
+    if (index >= 0 && index < _progressBars.length) {
+      _progressBars[index] = item;
+      notifyListeners();
+    }
+  }
+
+  void addProgressBar(ProgressBarItem item) {
+    _progressBars.add(item);
+    notifyListeners();
+  }
+
+  void removeProgressBar(int index) {
+    if (index >= 0 && index < _progressBars.length) {
+      _progressBars.removeAt(index);
+      notifyListeners();
+    }
+  }
+}
+
+// Progress bar item class
+class ProgressBarItem {
+  final double percentage1;
+  final double percentage2;
+  final double percentage3;
+
+  ProgressBarItem({
+    required this.percentage1,
+    required this.percentage2,
+    required this.percentage3,
+  });
 }
