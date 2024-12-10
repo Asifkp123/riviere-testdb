@@ -26,26 +26,26 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
           child: SingleChildScrollView(
             child: Column(
               children: [
-                CustomToggleSwitchForRoute(
-                  categories: const ['Normal View', 'Statistics View'],
-                  selectedCategory: selected,
-                  onCategorySelected: (category) {
-                    value.setRouteCategory(category);
-                  },
-                  onToggleIndexChanged: (index) {
-                    value.setPageIndex;
-                  },
-                ),
-                // DriverTabBar(
-                //   categories: const ["Active", "Vacation"],
+                // CustomToggleSwitchForRoute(
+                //   categories: const ['Normal View', 'Statistics View'],
                 //   selectedCategory: selected,
                 //   onCategorySelected: (category) {
-                //     value.setDriverCategory(category);
+                //     value.setRouteCategory(category);
                 //   },
-                //   onTabIndexChanged: (index) {
+                //   onToggleIndexChanged: (index) {
                 //     value.setPageIndex;
                 //   },
                 // ),
+                DriverTabBar(
+                  categories: const ["Active", "Vacation"],
+                  selectedCategory: selected,
+                  onCategorySelected: (category) {
+                    value.setSalesMenCategory(category);
+                  },
+                  onTabIndexChanged: (index) {
+                    value.setPageIndex;
+                  },
+                ),
                 sizedBoxHT10,
                 const SearchBar_Widget(
                   label: "Search Name, EMP ID,",
