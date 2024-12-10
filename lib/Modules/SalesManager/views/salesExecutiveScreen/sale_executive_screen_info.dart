@@ -4,6 +4,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarBox_Widget.dart';
 
@@ -12,6 +13,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'Customers/Customers_salesexecutive.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
 class SaleExecutiveScreenInfo extends StatefulWidget {
@@ -278,7 +280,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => ResignedExecutive(context))),
+                              builder: (_) => Customers_salesexecutive())),
                     ),
                     _buildColumn(
                       "Report",
@@ -288,7 +290,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       () => Navigator.push(
                           context,
                           MaterialPageRoute(
-                              builder: (_) => ResignedExecutive(context))),
+                              builder: (_) => SalesExecutiveReportScreen())),
                     ),
                     _buildColumn(
                       "Stock\nTransfer",

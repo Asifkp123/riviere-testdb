@@ -22,12 +22,11 @@ class stockTransferScreenForDriver extends StatelessWidget {
       child: Scaffold(
         backgroundColor: whiteF7F7,
         body: SingleChildScrollView(
-          child: Column(
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                child: Row(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            child: Column(
+              children: [
+                Row(
                   // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
@@ -55,50 +54,50 @@ class stockTransferScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
-              // TabBar Section
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TabBar(
-                  tabAlignment: TabAlignment.start,
-                  isScrollable: true,
-                  labelColor: Colors.black,
-                  unselectedLabelColor: Colors.grey,
-                  labelStyle: TextStyle(
-                    fontSize: font22,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  unselectedLabelStyle: TextStyle(
-                    fontSize: font14,
-                    fontWeight: FontWeight.w400,
-                  ),
-                  dividerColor: Colors.transparent,
-                  indicator: const BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: blue8ED0,
-                        width: 3,
+                // TabBar Section
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TabBar(
+                    tabAlignment: TabAlignment.start,
+                    isScrollable: true,
+                    labelColor: Colors.black,
+                    unselectedLabelColor: Colors.grey,
+                    labelStyle: TextStyle(
+                      fontSize: font22,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    unselectedLabelStyle: TextStyle(
+                      fontSize: font14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                    dividerColor: Colors.transparent,
+                    indicator: const BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(
+                          color: blue8ED0,
+                          width: 3,
+                        ),
                       ),
                     ),
+                    tabs: const [
+                      Tab(text: 'Pending'),
+                      Tab(text: 'Approved'),
+                    ],
                   ),
-                  tabs: const [
-                    Tab(text: 'Pending'),
-                    Tab(text: 'Approved'),
-                  ],
                 ),
-              ),
-              sizedBoxHT20,
-              // TabBarView Section
-              SizedBox(
-                height: height * 0.7,
-                child: TabBarView(
-                  children: [
-                    StockTransferPendingScreenForDriver(),
-                    StockTransferApprovedScreenForDriver(),
-                  ],
+                sizedBoxHT20,
+                // TabBarView Section
+                SizedBox(
+                  height: height * 0.7,
+                  child: TabBarView(
+                    children: [
+                      StockTransferPendingScreenForDriver(),
+                      StockTransferApprovedScreenForDriver(),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

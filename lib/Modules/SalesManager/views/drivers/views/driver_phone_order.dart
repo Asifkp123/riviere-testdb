@@ -1,122 +1,162 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/phone_orders.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/search_phone_orders.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import 'create_phone_order.dart';
 
 class DriverPhoneOrder extends StatelessWidget {
   const DriverPhoneOrder({super.key});
 
   @override
   Widget build(BuildContext context) {
-      var width = MediaQuery.of(context).size.width;
-      var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: 'Phone Orders',),
+      appBar: Appbar_Widget(
+        title: 'Phone Orders',
+      ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Column(
             children: [
-              const SearchBar_Widget(label: "Search",textColor: grey9B9B,),
-        sizedBoxHT15,
+              const SearchBar_Widget(
+                label: "Search",
+                textColor: grey9B9B,
+              ),
+              sizedBoxHT15,
               Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(text: 'Phone Orders', fontSize: font14,fontweight: wt500,),
-                    InkWell(
-                      onTap: (){
-                        callNext(CreatePhoneOrder(), context);
-        
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                        decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(30)
-        
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,size: 16,),
-                            sizedBoxWT5,
-                            Text_Widget(text: 'Create Phone Orders', fontSize: 14,fontweight: wt500,color: whiteFFFF,)
-                          ],
-                        ),
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text_Widget(
+                    text: 'Phone Orders',
+                    fontSize: font14,
+                    fontweight: wt500,
+                  ),
+                  InkWell(
+                    onTap: () {
+                      callNext(SearchPhoneOrders(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(30)),
+                      child: Row(
+                        children: [
+                          const Icon(
+                            Icons.add_circle_outline_outlined,
+                            color: whiteFFFF,
+                            size: 16,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(
+                            text: 'Create Phone Orders',
+                            fontSize: 14,
+                            fontweight: wt500,
+                            color: whiteFFFF,
+                          )
+                        ],
                       ),
                     ),
-                  ],
                   ),
+                ],
+              ),
               sizedBoxHT15,
               ListView.builder(
                 shrinkWrap: true,
                 itemCount: 8,
                 physics: const NeverScrollableScrollPhysics(),
                 itemBuilder: (context, index) {
-                  return   Padding(
+                  return Padding(
                     padding: const EdgeInsets.only(bottom: 12),
                     child: InkWell(
-                      onTap: (){
-                      },
+                      onTap: () {},
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        child:Column(crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
-                                Image.asset("assets/images/corporate_fare.png",scale: 4,),
+                                Image.asset(
+                                  "assets/images/corporate_fare.png",
+                                  scale: 4,
+                                ),
                                 sizedBoxWT5,
-                                Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                Text_Widget(
+                                  text: "Demo Building Name",
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                  color: black1111,
+                                ),
                               ],
                             ),
                             sizedBoxHT5,
-                            Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                               children: [
                                 Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 10),
                                   decoration: BoxDecoration(
-                                    color: whiteF9F9,
-                                    borderRadius: BorderRadius.only(
-                                      topRight: Radius.circular(15),
-                                      bottomRight: Radius.circular(15),
-                                    )
-                                  ),
+                                      color: whiteF9F9,
+                                      borderRadius: BorderRadius.only(
+                                        topRight: Radius.circular(15),
+                                        bottomRight: Radius.circular(15),
+                                      )),
                                   child: Column(
                                     children: [
                                       Container(
-                                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 8),
                                         decoration: BoxDecoration(
                                             color: blue008E,
-                                            borderRadius: BorderRadius.circular(15)
-                                        ),
+                                            borderRadius:
+                                                BorderRadius.circular(15)),
                                         child: Column(
                                           children: [
-                                            Text_Widget(text: "Room", fontSize: 14,fontweight: FontWeight.w500,color: blueDBF3,),
-                                            Text_Widget(text: "306", fontSize: 20,fontweight: FontWeight.w700,color: whiteFFFF,),
+                                            Text_Widget(
+                                              text: "Room",
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w500,
+                                              color: blueDBF3,
+                                            ),
+                                            Text_Widget(
+                                              text: "306",
+                                              fontSize: 20,
+                                              fontweight: FontWeight.w700,
+                                              color: whiteFFFF,
+                                            ),
                                           ],
                                         ),
-
-
                                       ),
                                       sizedBoxHT5,
                                       Row(
                                         children: [
-                                          Image.asset("assets/petBottles/bttle.png",scale: 4,),
-                                          Text_Widget(text: "15", fontSize: 16,fontweight: FontWeight.w600,color: blue2C3F,),
-
+                                          Image.asset(
+                                            "assets/petBottles/bttle.png",
+                                            scale: 4,
+                                          ),
+                                          Text_Widget(
+                                            text: "15",
+                                            fontSize: 16,
+                                            fontweight: FontWeight.w600,
+                                            color: blue2C3F,
+                                          ),
                                         ],
                                       ),
                                     ],
@@ -129,16 +169,20 @@ class DriverPhoneOrder extends StatelessWidget {
                                       Container(
                                         // width: width / 1.44,
                                         decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(12),
-                                          color: const Color.fromARGB(125, 244, 244, 245),
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          color: const Color.fromARGB(
+                                              125, 244, 244, 245),
                                         ),
-                                        padding:
-                                        const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                                        padding: const EdgeInsets.symmetric(
+                                            vertical: 7, horizontal: 13),
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
-                                                text: 'Muhammed Muflih Ibn Saidalavi',
+                                                text:
+                                                    'Muhammed Muflih Ibn Saidalavi',
                                                 color: black0000,
                                                 fontweight: wt500,
                                                 fontSize: font13),
@@ -146,7 +190,8 @@ class DriverPhoneOrder extends StatelessWidget {
                                             Row(
                                               children: [
                                                 Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text_Widget(
                                                       text: '055 7483347 ',
@@ -162,11 +207,13 @@ class DriverPhoneOrder extends StatelessWidget {
                                                 ),
                                                 Expanded(
                                                   child: Row(
-                                                    mainAxisAlignment: MainAxisAlignment.end,
+                                                    mainAxisAlignment:
+                                                        MainAxisAlignment.end,
                                                     children: [
                                                       InkWell(
                                                         onTap: () {
-                                                          print('map Button clicked');
+                                                          print(
+                                                              'map Button clicked');
                                                         },
                                                         child: Image.asset(
                                                           'assets/mapButton.png',
@@ -176,7 +223,8 @@ class DriverPhoneOrder extends StatelessWidget {
                                                       sizedBoxWT10,
                                                       InkWell(
                                                         onTap: () {
-                                                          print('whatapp Button clicked');
+                                                          print(
+                                                              'whatapp Button clicked');
                                                         },
                                                         child: Image.asset(
                                                           'assets/whatsAppButton.png',
@@ -186,7 +234,8 @@ class DriverPhoneOrder extends StatelessWidget {
                                                       sizedBoxWT10,
                                                       InkWell(
                                                         onTap: () {
-                                                          print('call Button clicked');
+                                                          print(
+                                                              'call Button clicked');
                                                         },
                                                         child: Image.asset(
                                                           'assets/callButton.png',
@@ -205,21 +254,26 @@ class DriverPhoneOrder extends StatelessWidget {
                                         height: 13,
                                       ),
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Row(
                                             children: [
                                               Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                    vertical: 5, horizontal: 6),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 5,
+                                                        horizontal: 6),
                                                 decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(42),
+                                                  borderRadius:
+                                                      BorderRadius.circular(42),
                                                   color: whiteFFFF,
                                                 ),
                                                 child: Row(
                                                   children: [
                                                     const Icon(
-                                                      Icons.corporate_fare_outlined,
+                                                      Icons
+                                                          .corporate_fare_outlined,
                                                       color: black0000,
                                                       size: 14,
                                                     ),
@@ -238,10 +292,13 @@ class DriverPhoneOrder extends StatelessWidget {
                                                 width: 5,
                                               ),
                                               Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                    vertical: 5, horizontal: 8),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        vertical: 5,
+                                                        horizontal: 8),
                                                 decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(42),
+                                                  borderRadius:
+                                                      BorderRadius.circular(42),
                                                   color: whiteFFFF,
                                                 ),
                                                 child: Row(
@@ -262,11 +319,17 @@ class DriverPhoneOrder extends StatelessWidget {
                                                 ),
                                               ),
                                               sizedBoxWT8,
-                                              Image.asset("assets/images/img1111.png",scale: 3,)
-
+                                              Image.asset(
+                                                "assets/images/img1111.png",
+                                                scale: 3,
+                                              )
                                             ],
                                           ),
-                                          Icon(Icons.arrow_forward_ios_rounded,color: blue2C3F,size: 15,)
+                                          Icon(
+                                            Icons.arrow_forward_ios_rounded,
+                                            color: blue2C3F,
+                                            size: 15,
+                                          )
                                         ],
                                       )
                                     ],
@@ -274,25 +337,17 @@ class DriverPhoneOrder extends StatelessWidget {
                                 ),
                               ],
                             )
-        
                           ],
                         ),
-        
                       ),
                     ),
                   );
-        
                 },
               )
-        
-        
-        
-        
             ],
           ),
         ),
       ),
-
     );
   }
 }
