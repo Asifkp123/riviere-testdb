@@ -36,8 +36,8 @@ Widget ActiveSalesman(BuildContext context) {
                       Row(
                         children: [
                           Container(
-                            height: height / 12,
-                            width: width / 5.8,
+                            height: height / 11,
+                            width: width / 5,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               image: DecorationImage(

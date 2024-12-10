@@ -5,30 +5,20 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/cancelledOrdersList_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/completedOrderList_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/pendingOrdersList_Driver.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/VehicleStatus.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CompletedOrderList_Widget.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeDeliveryCardList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../drivers/views/DriverView.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
 class SalesmanWithThreeTab extends StatelessWidget {
@@ -71,8 +61,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                height: height / 12,
-                                width: width / 5.8,
+                                height: height / 11,
+                                width: width / 5,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
                                   image: DecorationImage(

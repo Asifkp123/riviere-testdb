@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesManDetailsScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -21,7 +21,7 @@ Widget VacationedSalesman(BuildContext context) {
             padding: const EdgeInsets.only(bottom: 12),
             child: InkWell(
               onTap: () {
-                callNext(SalesmanWithThreeTab(), context);
+                callNext(VacationedSalesManDetailsScreen(), context);
               },
               child: Container(
                 decoration: BoxDecoration(
@@ -36,8 +36,8 @@ Widget VacationedSalesman(BuildContext context) {
                       Row(
                         children: [
                           Container(
-                            height: height / 12,
-                            width: width / 5.8,
+                            height: height / 11,
+                            width: width / 5,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(20),
                               image: DecorationImage(
