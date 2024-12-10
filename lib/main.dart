@@ -30,7 +30,14 @@ import 'Providers/MainProvider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp();
+  await
+  Firebase.initializeApp(options: FirebaseOptions(apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+      authDomain: "riviere-a1ff4.firebaseapp.com",
+      projectId: "riviere-a1ff4",
+      storageBucket: "riviere-a1ff4.firebasestorage.app",
+      messagingSenderId: "286707382981",
+      appId: "1:286707382981:web:7298337c5f310494ffceac",
+      measurementId: "G-1QNGDN12YY"));
   runApp(const MyApp());
 }
 

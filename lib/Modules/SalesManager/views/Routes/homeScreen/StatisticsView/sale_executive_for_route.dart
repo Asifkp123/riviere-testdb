@@ -292,6 +292,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
   Widget build(BuildContext context) {
 
     var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -571,7 +572,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Enquiries":
-        return const Salesmancustomerslist();
+        return const Expanded(child: Salesmancustomerslist());
       case "Sales":
         return Salesmanenqirieslist();
       case "Follow-Up":
