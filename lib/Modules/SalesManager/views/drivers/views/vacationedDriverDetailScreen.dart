@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/stock_transfer.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/stockTransferScreenForVacationedDriver.dart';
 import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -20,11 +20,13 @@ class VacationedDriverDetailScreen extends StatelessWidget {
     '500 ml x 24 Pcs',
     '1.5 Ltr x 12 Pcs',
   ];
+  List<double> petbottlesScale = [4.8, 4.6, 4, 5];
+
   List<String> petbottlesImg = [
     'assets/petBottles/220ml.png',
-    'assets/petBottles/b330ml.png',
-    'assets/petBottles/b500ml.png',
-    'assets/petBottles/b1.5l.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
   ];
   List<String> accessoriesName = [
     'Hot&Cool Dispenser',
@@ -78,73 +80,80 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                               ),
                             ),
                             sizedBoxWT5,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Ahsan Abdullah",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: black1111,
-                                    ),
-                                    SizedBox(
-                                      width: width / 4,
-                                    ),
-                                    Image.asset(
-                                      "assets/images/edits.png",
-                                      scale: 4,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    RichText(
-                                      text: TextSpan(
-                                        children: [
-                                          TextSpan(
-                                            text: "EMP ID ",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 10,
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                            ),
-                                          ),
-                                          TextSpan(
-                                            text: "1030",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: 12,
-                                              color: blue008E,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ],
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text_Widget(
+                                        text: "Ahsan Abdullah",
+                                        fontSize: 14,
+                                        fontweight: FontWeight.w500,
+                                        color: black1111,
                                       ),
-                                    ),
-                                    Text_Widget(
-                                      text: "On Vacation",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w600,
-                                      color: Colors.orange,
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "055 7483347",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "EID 784 9876 1234567 1",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                              ],
+                                      Container(
+                                        padding: EdgeInsets.symmetric(
+                                            horizontal: 5, vertical: 2),
+                                        decoration: BoxDecoration(
+                                            color: Colors.orange[100],
+                                            borderRadius:
+                                                BorderRadius.circular(12)),
+                                        child: Text_Widget(
+                                          text: "On Vacation",
+                                          fontSize: 12,
+                                          fontweight: FontWeight.w600,
+                                          color: Colors.orange[700],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "EMP ID ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: "1030",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: blue008E,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: "055 7483347",
+                                    fontSize: 10,
+                                    fontweight: FontWeight.w400,
+                                    color: grey5454,
+                                  ),
+                                  sizedBoxWT3,
+                                  Text_Widget(
+                                    text: "EID 784 9876 1234567 1",
+                                    fontSize: 10,
+                                    fontweight: FontWeight.w400,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
                             ),
                           ],
                         ),
@@ -233,7 +242,8 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () {
-                              callNext(StockTransfer(), context);
+                              callNext(Stocktransferscreenforvacationeddriver(),
+                                  context);
                             },
                             child: Container(
                               padding: EdgeInsets.only(right: 5, top: 5),
@@ -449,7 +459,10 @@ class VacationedDriverDetailScreen extends StatelessWidget {
                                     ],
                                     color: whiteFFFF,
                                   ),
-                                  child: Image.asset(petbottlesImg[index])),
+                                  child: Image.asset(
+                                    petbottlesImg[index],
+                                    //scale: petbottlesScale[index],
+                                  )),
                               Text_Widget(
                                 text: petbottlesName[index],
                                 fontSize: font14,
