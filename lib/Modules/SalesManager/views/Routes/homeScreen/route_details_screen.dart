@@ -109,19 +109,16 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildStatusLegend() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _buildStatusItem(Colors.white, "Total"),
-           sizedBoxWT10,
-          _buildStatusItem(green34C7, "Delivered"),
-          sizedBoxWT10,
-          _buildStatusItem(blue32AD, "Pending"),
-          sizedBoxWT10,
-          _buildStatusItem(redFF3B30, "Cancelled"),
-        ],
-      ),
+    return Row(
+      children: [
+        _buildStatusItem(Colors.white, "Total"),
+         sizedBoxWT10,
+        _buildStatusItem(green34C7, "Delivered"),
+        sizedBoxWT10,
+        _buildStatusItem(blue32AD, "Pending"),
+        sizedBoxWT10,
+        _buildStatusItem(redFF3B30, "Cancelled"),
+      ],
     );
   }
 
@@ -662,9 +659,6 @@ class RouteDetailsScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
 
   Widget _buildBuildingTitleHeader({
     required String title,
