@@ -75,7 +75,7 @@ Widget _buildDataTable(List<String> columns, List<List<String>> rows,BuildContex
             return DataCell(
               GestureDetector(
                 onTap: (){
-                  print('ghghhj');
+
                   callNext(const RouteDetailsScreen(), context);
                 },
                 child: Text_Widget(

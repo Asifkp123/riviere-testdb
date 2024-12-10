@@ -3,407 +3,20 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/sale_executive_for_route.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 
-// class RouteDetailsScreen extends StatelessWidget {
-//   const RouteDetailsScreen({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     var width = MediaQuery.of(context).size.width;
-//
-//     return Scaffold(
-//       backgroundColor: whiteF4F4,
-//       appBar: const Appbar_Widget(
-//         title: 'Route',
-//         fontSize: 16,
-//         fontWeight: FontWeight.w600,
-//       ),
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-//         child: Column(
-//           children: [
-//             Container(
-//               padding: const EdgeInsets.only(top: 12,left: 8,right: 8,bottom: 12),
-//               decoration: BoxDecoration(
-//                 color: whiteFFFF,
-//                 borderRadius: BorderRadius.circular(12)
-//               ),
-//                 child: const HorizontalCalendar()),
-//             sizedBoxHT10,
-//             Align(
-//               alignment: Alignment.centerLeft,
-//               child: Text("Today's Overview",
-//                   style: GoogleFonts.inter(
-//                     color: black1111,
-//                     fontWeight: FontWeight.w500,
-//                     fontSize: 14,
-//                   )),
-//             ),
-//             sizedBoxHT10,
-//             Row(
-//               mainAxisAlignment: MainAxisAlignment.start,
-//               children: [
-//                 SizedBox(
-//                   child: Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Container(
-//                         height: 12,
-//                         width: 12,
-//                         decoration: BoxDecoration(
-//                             shape: BoxShape.circle,
-//                             color: whiteFFFF,
-//                             border: Border.all(
-//                                 color: black0000.withOpacity(0.04),
-//                                 width: 1)),
-//                       ),
-//                      sizedBoxWT3,
-//                       Text("Total",
-//                           style: GoogleFonts.inter(
-//                             color: grey5454,
-//                             fontWeight: FontWeight.w500,
-//                             fontSize: 12,
-//                           ))
-//                     ],
-//                   ),
-//                 ),
-//                sizedBoxWT10,
-//                 SizedBox(
-//                   child: Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Container(
-//                         height: 12,
-//                         width: 12,
-//                         decoration: const BoxDecoration(
-//                           shape: BoxShape.circle,
-//                           color: green34C7,
-//                         ),
-//                       ),
-//                      sizedBoxWT3,
-//                       Text("Delivered",
-//                           style: GoogleFonts.inter(
-//                             color: grey5454,
-//                             fontWeight: FontWeight.w500,
-//                             fontSize: 12,
-//                           ))
-//                     ],
-//                   ),
-//                 ),
-//                sizedBoxWT10,
-//                 SizedBox(
-//                   child: Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Container(
-//                         height: 12,
-//                         width: 12,
-//                         decoration: const BoxDecoration(
-//                           shape: BoxShape.circle,
-//                           color: blue32AD,
-//                         ),
-//                       ),
-//                       sizedBoxWT3,
-//                       Text("Pending",
-//                           style: GoogleFonts.inter(
-//                             color: grey5454,
-//                             fontWeight: FontWeight.w500,
-//                             fontSize: 12,
-//                           ))
-//                     ],
-//                   ),
-//                 ),
-//                sizedBoxWT10,
-//                 SizedBox(
-//                   child: Row(
-//                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-//                     children: [
-//                       Container(
-//                         height: 12,
-//                         width: 12,
-//                         decoration: const BoxDecoration(
-//                           shape: BoxShape.circle,
-//                           color: redFF3B30,
-//                         ),
-//                       ),
-//                      sizedBoxWT3,
-//                       Text("Cancelled",
-//                           style: GoogleFonts.inter(
-//                             color: grey5454,
-//                             fontWeight: FontWeight.w500,
-//                             fontSize: 12,
-//                           ))
-//                     ],
-//                   ),
-//                 ),
-//               ],
-//             ),
-//
-//           sizedBoxHT10,
-//
-//
-//             Consumer<MainProvider>(
-//               builder: (context, provider, _) {
-//                 return SizedBox(
-//                   child: ListView.separated(
-//                     separatorBuilder: (BuildContext context, int index) {
-//                       return sizedBoxWT10;
-//                     },
-//                     itemCount: 4,
-//                     shrinkWrap: true,
-//                     physics: const NeverScrollableScrollPhysics(),
-//                     itemBuilder: (context, index) {
-//                       final progressBarItem = provider.progressBars[index];
-//                       String labelText;
-//                       int percentage1, percentage2, percentage3;
-//
-//                       if (index == 0) {
-//                         labelText = "Buildings";
-//                         percentage1 = 60;
-//                         percentage2 = 30;
-//                         percentage3 = 10;
-//                       } else if (index == 1) {
-//                         labelText = "Customers";
-//                         percentage1 = 40;
-//                         percentage2 = 50;
-//                         percentage3 = 10;
-//                       } else if (index == 2) {
-//                         labelText = "Bottles";
-//                         percentage1 = 70;
-//                         percentage2 = 20;
-//                         percentage3 = 10;
-//                       } else  {
-//                         labelText = "Phone Orders";
-//                         percentage1 = 50;
-//                         percentage2 = 40;
-//                         percentage3 = 10;
-//                       }
-//                       return Column(
-//                         crossAxisAlignment: CrossAxisAlignment.start,
-//                         children: [
-//                           Padding(
-//                             padding: const EdgeInsets.only(bottom: 10),
-//                             child: Container(
-//                               width: width,
-//                               padding: const EdgeInsets.symmetric(
-//                                   horizontal: 8, vertical: 10),
-//                               decoration: BoxDecoration(
-//                                   borderRadius: BorderRadius.circular(6),
-//                                   color: blueEEF8),
-//                               child: Row(
-//                                 children: [
-//                                   Column(
-//                                     children: [
-//                                       index == 0
-//                                           ? Image.asset(
-//                                         "assets/images/buildings.png",
-//                                         scale: 4,
-//                                       )
-//                                           : index == 1
-//                                           ? Image.asset(
-//                                         "assets/images/user-group.png",
-//                                         color: blue2C3F,
-//                                         scale: 3.8,
-//                                       )
-//                                           : index == 2
-//                                           ? Image.asset(
-//                                         "assets/images/waterbottle.png",
-//                                         scale: 4,
-//                                       ):
-//
-//                                            Image.asset(
-//                                         "assets/images/orderbox.png",
-//                                         scale: 4,
-//                                       ),
-//                                       Text(labelText,
-//                                           style: GoogleFonts.poppins(
-//                                             color: grey5454,
-//                                             fontWeight: FontWeight.w500,
-//                                             fontSize: 10,
-//                                           ))
-//                                     ],
-//                                   ),
-//                                  sizedBoxWT5,
-//                                   Expanded(
-//                                     child: Stack(
-//                                       children: [
-//                                         Container(
-//                                           width: width / 1.5,
-//                                           height: 22,
-//                                           decoration: BoxDecoration(
-//                                             borderRadius:
-//                                             BorderRadius.circular(4),
-//                                             color: Colors.grey[300],
-//                                           ),
-//                                         ),
-//                                         Row(
-//                                           children: [
-//                                             // First Section
-//                                             Expanded(
-//                                               flex: progressBarItem.percentage1
-//                                                   .toInt(),
-//                                               child: Container(
-//                                                 height: 22,
-//                                                 decoration: BoxDecoration(
-//                                                   color: green34C7,
-//                                                   borderRadius:
-//                                                   BorderRadius.horizontal(
-//                                                     left: Radius.circular(4),
-//                                                     right: Radius.circular(
-//                                                       progressBarItem.percentage2 ==
-//                                                           0 &&
-//                                                           progressBarItem
-//                                                               .percentage3 ==
-//                                                               0
-//                                                           ? 4
-//                                                           : 0,
-//                                                     ),
-//                                                   ),
-//                                                 ),
-//                                                 child: Align(
-//                                                   alignment:
-//                                                   Alignment.centerLeft,
-//                                                   child: progressBarItem
-//                                                       .percentage1 !=
-//                                                       0
-//                                                       ? Padding(
-//                                                     padding: const EdgeInsets.only(left: 3),
-//                                                     child: Text(
-//                                                         "${progressBarItem.percentage1.toStringAsFixed(0)}",
-//                                                         style:
-//                                                         GoogleFonts.inter(
-//                                                           color: whiteFFFF,
-//                                                           fontWeight:
-//                                                           FontWeight.w600,
-//                                                           fontSize: 14,
-//                                                         )),
-//                                                   )
-//                                                       : SizedBox(),
-//                                                 ),
-//                                               ),
-//                                             ),
-//                                             // Second Section
-//                                             Expanded(
-//                                               flex: progressBarItem.percentage2
-//                                                   .toInt(),
-//                                               child: Container(
-//                                                 height: 22,
-//                                                 color: redFF3B30,
-//                                                 child: Align(
-//                                                   alignment:
-//                                                   Alignment.centerLeft,
-//                                                   child: progressBarItem
-//                                                       .percentage2 !=
-//                                                       0
-//                                                       ? Padding(
-//                                                     padding: const EdgeInsets.only(left: 3),
-//                                                     child: Text(
-//                                                         "${progressBarItem.percentage2.toStringAsFixed(0)}",
-//                                                         style:
-//                                                         GoogleFonts.inter(
-//                                                           color: whiteFFFF,
-//                                                           fontWeight:
-//                                                           FontWeight.w600,
-//                                                           fontSize: 14,
-//                                                         )),
-//                                                   )
-//                                                       : SizedBox(),
-//                                                 ),
-//                                               ),
-//                                             ),
-//                                             // Third Section
-//                                             Expanded(
-//                                               flex: progressBarItem.percentage3
-//                                                   .toInt(),
-//                                               child: Container(
-//                                                 height: 22,
-//                                                 decoration: BoxDecoration(
-//                                                   color: blue32AD,
-//                                                   borderRadius:
-//                                                   BorderRadius.horizontal(
-//                                                     right: Radius.circular(4),
-//                                                     left: Radius.circular(
-//                                                       progressBarItem.percentage1 ==
-//                                                           0 &&
-//                                                           progressBarItem
-//                                                               .percentage2 ==
-//                                                               0
-//                                                           ? 4
-//                                                           : 0,
-//                                                     ),
-//                                                   ),
-//                                                 ),
-//                                                 child: Align(
-//                                                   alignment:
-//                                                   Alignment.centerLeft,
-//                                                   child: progressBarItem
-//                                                       .percentage3 !=
-//                                                       0
-//                                                       ? Padding(
-//                                                     padding: const EdgeInsets.only(left: 3),
-//                                                     child: Text(
-//                                                         "${progressBarItem.percentage3.toStringAsFixed(0)}",
-//                                                         style:
-//                                                         GoogleFonts.inter(
-//                                                           color: whiteFFFF,
-//                                                           fontWeight:
-//                                                           FontWeight.w600,
-//                                                           fontSize: 14,
-//                                                         )),
-//                                                   )
-//                                                       : SizedBox(),
-//                                                 ),
-//                                               ),
-//                                             ),
-//                                           ],
-//                                         ),
-//                                       ],
-//                                     ),
-//                                   ),
-//                                   SizedBox(
-//                                     width: 5,
-//                                   ),
-//                                   Container(
-//                                     // height: 10,
-//                                     padding: EdgeInsets.symmetric(
-//                                         horizontal: 8, vertical: 5),
-//                                     decoration: BoxDecoration(
-//                                         borderRadius: BorderRadius.circular(5),
-//                                         color: whiteFFFF),
-//                                     child: Text("180",
-//                                         style: GoogleFonts.inter(
-//                                           color: black1111,
-//                                           fontWeight: FontWeight.w500,
-//                                           fontSize: 12,
-//                                         )),
-//                                   )
-//                                 ],
-//                               ),
-//                             ),
-//                           ),
-//                         ],
-//                       );
-//                     },
-//                   ),
-//                 );
-//               },
-//             ),
-//
-//             SizedBox(height: 16,),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
-import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
-
-import '../../../../modelsScreen/percentage_Model.dart';
 
 class RouteDetailsScreen extends StatelessWidget {
   const RouteDetailsScreen({super.key});
@@ -426,12 +39,41 @@ class RouteDetailsScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildCalendarContainer(),
-              const SizedBox(height: 10),
-              _buildTodaysOverviewTitle(),
-              const SizedBox(height: 10),
+               sizedBoxHT10,
+              _buildTodayOverviewTitle(),
+              sizedBoxHT10,
               _buildStatusLegend(),
-              const SizedBox(height: 10),
+              sizedBoxHT10,
               _buildProgressBars(width),
+              sizedBoxHT10,
+              _buildRowContainers(),
+              sizedBoxHT20,
+              _buildTitleHeader(title: 'Sales Executives',backgroundColor: Colors.transparent,),
+              sizedBoxHT10,
+              InkWell(
+                onTap: (){
+                  callNext(const SaleExecutiveForRoute(), context);
+                },
+                  child: _buildContainersCard(context, routeNumbers: ["102", "110", "111",'112'], personImage: 'assets/images/personimg.png', personName: 'Arif Khan',)),
+              sizedBoxHT20,
+              _buildTitleHeader(title: 'Salesman',backgroundColor: blue3F9D,),
+              sizedBoxHT20,
+              InkWell(
+                onTap: (){
+                  callNext(const SalesManForRoute(), context);
+                },
+                  child: _buildContainersCard(context, routeNumbers: ["109-A"], personImage: 'assets/images/Rahman.png', personName: 'Rahman Ali',)),
+              sizedBoxHT10,
+              _buildContainersCard(context, routeNumbers: ["109-B"], personImage: 'assets/images/rashid.png', personName: 'Rashid Rasheed',),
+              sizedBoxHT20,
+              _buildTitleHeader(title: 'Driver',backgroundColor: blue3F9D,),
+              sizedBoxHT20,
+              _buildContainersCard(context, routeNumbers: ["109"], personImage: 'assets/images/Ahsan.png', personName: 'Ahsan Abdullah',),
+              sizedBoxHT20,
+              _buildBuildingTitleHeader(title: 'Buildings',),
+              sizedBoxHT20,
+              _buildBuildingContainers(context),
+              sizedBoxHT10,
             ],
           ),
         ),
@@ -450,7 +92,7 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTodaysOverviewTitle() {
+  Widget _buildTodayOverviewTitle() {
     return Text(
       "Today's Overview",
       style: GoogleFonts.inter(
@@ -523,9 +165,8 @@ class RouteDetailsScreen extends StatelessWidget {
   }
 
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
-    final progressDetails = _getProgressDetails(index);
     final progressBarItem = provider.progressBarsForRoute[index];
-
+    List<String> percentText = ['60','182','560','40'];
 
     return Container(
       width: width,
@@ -535,12 +176,15 @@ class RouteDetailsScreen extends StatelessWidget {
         color: blueEEF8,
       ),
       child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          _buildItemIcon(index),
+          SizedBox(
+            width: width/5,
+              child: _buildItemIcon(index)),
           const SizedBox(width: 5),
           Expanded(child: _buildProgressBar(width, progressBarItem)),
           const SizedBox(width: 5),
-          _buildTotalCountContainer(),
+          _buildTotalCountContainer(percentText[index]),
         ],
       ),
     );
@@ -666,7 +310,7 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildTotalCountContainer() {
+  Widget _buildTotalCountContainer(String percentageText) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
       decoration: BoxDecoration(
@@ -674,7 +318,7 @@ class RouteDetailsScreen extends StatelessWidget {
         color: whiteFFFF,
       ),
       child: Text(
-        "180",
+        percentageText,
         style: GoogleFonts.inter(
           color: black1111,
           fontWeight: FontWeight.w500,
@@ -684,13 +328,401 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Map<String, dynamic> _getProgressDetails(int index) {
-    final details = [
-      {"label": "Buildings", "percentage1": 28, "percentage2": 30, "percentage3": 10},
-      {"label": "Customers", "percentage1": 40, "percentage2": 50, "percentage3": 10},
-      {"label": "Bottles", "percentage1": 70, "percentage2": 20, "percentage3": 10},
-      {"label": "Phone Orders", "percentage1": 50, "percentage2": 40, "percentage3": 10},
-    ];
-    return details[index];
+  Widget _buildRowContainers(){
+    return Row(
+      children: [
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.only(top: 16,right: 15,bottom: 16,left: 15),
+            decoration: BoxDecoration(
+              color: blueEEF8,
+              borderRadius: BorderRadius.circular(10)
+            ),
+            child:Row(
+              children: [
+                Image.asset('assets/images/agreement.png',scale: 4,color: blue8ED0,),
+                sizedBoxWT10,
+                Column(
+                 crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(text: '8', fontSize: 16,fontweight: wt600,color: black1111,),
+                    Text_Widget(text: 'Service Agreements', fontSize: 10,fontweight: wt500,color: grey5454,)
+                  ],
+                )
+              ],
+            ),
+
+          ),
+        ),
+        sizedBoxWT15,
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.only(top: 16,right: 15,bottom: 16,left: 15),
+            decoration: BoxDecoration(
+                color: blueEEF8,
+                borderRadius: BorderRadius.circular(10)
+            ),
+            child:Row(
+              children: [
+                Image.asset('assets/images/playlist_add_check.png',scale: 4,color: blue8ED0,),
+                sizedBoxWT10,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(text: '1', fontSize: 16,fontweight: wt600,color: black1111,),
+                    Text_Widget(text: 'Lost Adjustments', fontSize: 10,fontweight: wt500,color: grey5454,)
+                  ],
+                )
+              ],
+            ),
+
+          ),
+        ),
+      ],
+    );
   }
+
+  Widget _buildTitleHeader({
+    required String title,
+
+    required Color backgroundColor,
+
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.inter(
+            color: black1111,
+            fontWeight: FontWeight.w400,
+            fontSize: 16,
+          ),
+        ),
+        Container(
+          width: 90,
+          padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: blue3F9D, width: 1),
+            color: Colors.transparent,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.add_circle_outline, color: blue3F9D),
+              const SizedBox(width: 3),
+              Text_Widget(text: 'Add', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContainersCard(
+      BuildContext context, {
+        required List<String> routeNumbers,
+        required String personImage,
+        required String personName,
+      }) {
+    final width = MediaQuery.of(context).size.width;
+
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                height: 70,
+                width: width / 4.9,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(17),
+                  image: DecorationImage(
+                    image: AssetImage(personImage),
+                    fit: BoxFit.cover,
+                  ),
+                ),
+              ),
+              sizedBoxWT5,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+
+                        Text_Widget(
+                          text: personName,
+                          fontSize: 14,
+                          fontweight: FontWeight.w500,
+                          color: black1111,
+                        ),
+
+                        GestureDetector(
+                          onTap: (){
+                            showChangeRouteDialog(context);
+                          },
+                          child: Container(
+                            width: 97,
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: blueDBF3,
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                const Icon(
+                                  Icons.change_circle_outlined,
+                                  color: blue3F9D,
+                                  size: 18,
+                                ),
+                                sizedBoxWT3,
+                                Text_Widget(
+                                  text: 'Change',
+                                  fontSize: 14,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    RichText(
+                      text: TextSpan(
+                        children: [
+                          TextSpan(
+                            text: "EMP ID ",
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              color: grey5454,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                          TextSpan(
+                            text: "1030",
+                            style: GoogleFonts.poppins(
+                              fontSize: 12,
+                              color: blue008E,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    sizedBoxWT3,
+                    const Text_Widget(
+                      text: "055 7483347",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: grey5454,
+                    ),
+                    sizedBoxWT3,
+                    const Text_Widget(
+                      text: "EID 784 9876 12345671",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: grey5454,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          sizedBoxHT10,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                decoration: const BoxDecoration(
+                  borderRadius: BorderRadius.only(
+                    topRight: Radius.circular(26),
+                    bottomRight: Radius.circular(26),
+                  ),
+                  color: blueDBF3,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text_Widget(
+                      text: "In charge Route",
+                      fontSize: 10,
+                      fontweight: FontWeight.w400,
+                      color: blue2C3F,
+                    ),
+                    sizedBoxWT5,
+                    ...routeNumbers.map((route) {
+                      return Padding(
+                        padding: const EdgeInsets.only(left: 5),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(18),
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: route,
+                              fontSize: 12,
+                              fontweight: FontWeight.w400,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
+                ),
+              ),
+              sizedBoxWT5,
+              Expanded(
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Image.asset(
+                      'assets/mapButton.png',
+                      scale: 4,
+                    ),
+                    sizedBoxWT5,
+                    Image.asset(
+                      'assets/whatsAppButton.png',
+                      scale: 4,
+                    ),
+                    sizedBoxWT5,
+                    Image.asset(
+                      'assets/callButton.png',
+                      scale: 4,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBuildingTitleHeader({
+    required String title,
+
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(
+          title,
+          style: GoogleFonts.inter(
+            color: black1111,
+            fontWeight: FontWeight.w400,
+            fontSize: 16,
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.only(top: 4, right: 8, bottom: 4, left: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(30),
+            color: blueDBF3,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+             Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
+              const SizedBox(width: 3),
+              Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildBuildingContainers(BuildContext context) {
+    return Column(
+      children: [
+        ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (context, index) => const PendingDetailsCardWidget(
+              showFloorToggleButton: true,
+              showDeliveryButton: true,
+              bottleCount: '100',
+              locationName: '109 A - SHADIYA STC BUILDING',
+              shareToDriveButtonName: 'Change Day or Route',
+            ),
+            separatorBuilder: (context, index) => sizedBoxHT10,
+            itemCount: 3),
+      ],
+    );
+  }
+
+  void showChangeRouteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                Text_Widget(
+                  text: 'Change Route',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                const DropDownButton_Widget(items: ['Jumeirah','Deira','Jumeirah',' Al Barsha','Dubai'],label: 'Dubai',title: 'Region',textColor: black1111,),
+                sizedBoxHT10,
+                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',textColor: black1111,),
+                sizedBoxHT10,
+                const DropDownButton_Widget(items: ['Salesman A','Salesman B','Salesman C','Salesman D','Salesman E'],label: 'Salesman A',title: 'Building Section',textColor: black1111,),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Send Request",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
 }

@@ -52,15 +52,16 @@ class RoutesHomeScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
                         decoration: BoxDecoration(
-                            color: blue3F9D,
+
+                            border: Border.all(color: blue3F9D,width: 1),
                             borderRadius: BorderRadius.circular(30)
 
                         ),
                         child: Row(
                           children: [
-                            const Icon(Icons.add_circle_outline_outlined,color: whiteFFFF,size: 16,),
+                            const Icon(Icons.add_circle_outline_outlined,color: blue3F9D,size: 16,),
                             sizedBoxWT5,
-                            Text_Widget(text: 'Create Route', fontSize: 14,fontweight: wt500,color: whiteFFFF,)
+                            Text_Widget(text: 'Create Route', fontSize: 14,fontweight: wt500,color: blue3F9D,)
                           ],
                         ),
                       ),

@@ -7,7 +7,12 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
+import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
@@ -20,7 +25,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   final Color? shareToDriveButtonIconColor;
 
   const PendingDetailsCardWidget({
-    Key? key,
+    super.key,
     required this.locationName,
     required this.bottleCount,
     required this.showDeliveryButton,
@@ -29,20 +34,26 @@ class PendingDetailsCardWidget extends StatelessWidget {
     this.shareToDriveButtonColor,
     this.shareToDriveButtonTextColor,
     this.shareToDriveButtonIconColor,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
     final controller = Provider.of<SalesmanController_SalesManager>(context);
-    final width = MediaQuery.of(context).size.width;
-    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery
+        .of(context)
+        .size
+        .width;
+    final height = MediaQuery
+        .of(context)
+        .size
+        .height;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         // Main Card
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 19),
+          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           height: 87,
           decoration: BoxDecoration(
             color: blue3F9D,
@@ -87,10 +98,10 @@ class PendingDetailsCardWidget extends StatelessWidget {
                             ),
                           ],
                         ),
-                        sizedBoxWT58,
+                        const Spacer(),
                         if (showDeliveryButton)
-                          _buildDeliveryButton(width, height),
-                        sizedBoxWT8,
+                          _buildDeliveryButton(width, height, context),
+                        sizedBoxWT10,
                         if (showFloorToggleButton)
                           FloorToggleButton(
                             isVisible: controller.isFloorListVisible,
@@ -111,43 +122,47 @@ class PendingDetailsCardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildDeliveryButton(double width, double height) {
+  Widget _buildDeliveryButton(double width, double height,
+      BuildContext context) {
     return InkWell(
       onTap: () {
-        // Handle delivery button tap
+        if (shareToDriveButtonName == "Change Day or Route") {
+          showChangeDayOrRouteDialog(context);
+        }
       },
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 5),
-        height: height / 28,
-        width: width / 3,
-        decoration: BoxDecoration(
-          color: shareToDriveButtonColor ?? whiteFFFF,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.transparent),
-        ),
-        child: Row(
-          children: [
-            Image.asset(
-              "assets/icons/shareDeliverIcon (2).png",
-              color: shareToDriveButtonIconColor ?? blue3F9D,
-              scale: 3,
-            ),
-            sizedBoxWT8,
-            Padding(
-              padding: const EdgeInsets.only(left: 4),
-              child: Text(
-                shareToDriveButtonName ?? "Share to Drive",
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    color: shareToDriveButtonTextColor ?? blue3F9D,
-                    fontWeight: wt400,
-                    fontSize: font12,
+      child: Expanded(
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          height: height / 28,
+          decoration: BoxDecoration(
+            color: shareToDriveButtonColor ?? whiteFFFF,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: Colors.transparent),
+          ),
+          child: Row(
+            children: [
+              Image.asset(
+                "assets/icons/shareDeliverIcon (2).png",
+                color: shareToDriveButtonIconColor ?? blue3F9D,
+                scale: 3,
+              ),
+
+              Padding(
+                padding: const EdgeInsets.only(left: 4),
+                child: Text(
+                  shareToDriveButtonName ?? "Share to Drive",
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: shareToDriveButtonTextColor ?? blue3F9D,
+                      fontWeight: wt500,
+                      fontSize: font14,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -155,126 +170,124 @@ class PendingDetailsCardWidget extends StatelessWidget {
 
   Widget _buildFloorList(BuildContext context) {
     final controller = context
-        .watch<SalesmanController_SalesManager>(); // Watch the controller
+        .watch<SalesmanController_SalesManager>();
 
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 3,
-      physics: NeverScrollableScrollPhysics(),
-      itemBuilder: (context, index) => Column(
-        children: [
-          sizedBoxHT10,
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            height: 42,
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(13.6),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.2),
-                  spreadRadius: 2,
-                  blurRadius: 13.5,
-                  offset: const Offset(0, 3),
+      physics: const NeverScrollableScrollPhysics(),
+      itemBuilder: (context, index) =>
+          Column(
+            children: [
+              sizedBoxHT10,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                height: 42,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(13.6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.grey.withOpacity(0.2),
+                      spreadRadius: 2,
+                      blurRadius: 13.5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.layers_outlined, color: blue3F9D),
-                sizedBoxWT10,
-                Text(
-                  "Floor 01",
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, color: blue3F9D),
+                child: Row(
+                  children: [
+                    const Icon(Icons.layers_outlined, color: blue3F9D),
+                    sizedBoxWT10,
+                    const Text(
+                      "Floor 01",
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: blue3F9D),
+                    ),
+                    sizedBoxWT20,
+                    Image.asset(
+                      'assets/icons/waterBottleIcon.png',
+                      color: blue3F9D,
+                    ),
+                    const SizedBox(width: 5),
+                    const Text(
+                      '60',
+                      style: TextStyle(
+                        color: blue3F9D,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const Spacer(),
+                    OrderToggleButton(
+                      isVisible: controller.isOrderListVisible,
+                      onToggle: controller.toggleOrderListVisibility,
+                    ),
+                  ],
                 ),
-                sizedBoxWT20,
-                Image.asset(
-                  'assets/icons/waterBottleIcon.png',
-                  color: blue3F9D,
-                ),
-                const SizedBox(width: 5),
-                const Text(
-                  '60',
-                  style: TextStyle(
-                    color: blue3F9D,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 15,
-                  ),
-                ),
-                const Spacer(),
-                OrderToggleButton(
-                  isVisible: controller.isOrderListVisible,
-                  onToggle: controller.toggleOrderListVisibility,
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(
+                height: 14,
+              ),
+              if (controller.isOrderListVisible) OrderCardList(),
+            ],
           ),
-          SizedBox(
-            height: 14,
-          ),
-          if (controller.isOrderListVisible) OrderCardList(),
-        ],
-      ),
     );
+  }
 
-    // ListView.builder(
-    //   shrinkWrap: true,
-    //   physics: const NeverScrollableScrollPhysics(),
-    //   itemCount: 3, // Example count
-    //   itemBuilder: (context, index) {
-    //     return Padding(
-    //       padding: const EdgeInsets.only(top: 10),
-    //       child: Container(
-    //         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-    //         height: 42,
-    //         decoration: BoxDecoration(
-    //           color: Colors.white,
-    //           borderRadius: BorderRadius.circular(13.6),
-    //           boxShadow: [
-    //             BoxShadow(
-    //               color: Colors.grey.withOpacity(0.2),
-    //               spreadRadius: 2,
-    //               blurRadius: 13.5,
-    //               offset: const Offset(0, 3),
-    //             ),
-    //           ],
-    //         ),
-    //         child: Row(
-    //           children: [
-    //             const Icon(Icons.layers_outlined, color: blue3F9D),
-    //             sizedBoxWT10,
-    //             Text(
-    //               "Floor 01",
-    //               style: const TextStyle(
-    //                   fontWeight: FontWeight.bold, color: blue3F9D),
-    //             ),
-    //             sizedBoxWT20,
-    //             Image.asset(
-    //               'assets/icons/waterBottleIcon.png',
-    //               color: blue3F9D,
-    //             ),
-    //             const SizedBox(width: 5),
-    //             const Text(
-    //               '60',
-    //               style: TextStyle(
-    //                 color: blue3F9D,
-    //                 fontWeight: FontWeight.w600,
-    //                 fontSize: 15,
-    //               ),
-    //             ),
-    //             const Spacer(),
-    //             OrderToggleButton(
-    //               isVisible: controller.isFloorListVisible,
-    //               onToggle: controller.toggleFloorListVisibility,
-    //             ),
-    //             if (controller.isFloorListVisible) OrderCardList(),
-    //           ],
-    //         ),
-    //       ),
-    //     );
-    //   },
-    // );
+  void showChangeDayOrRouteDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                sizedBoxHT10,
+                Text_Widget(
+                  text: 'Change Day or Route',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+               const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Category',),
+                sizedBoxHT10,
+                const DropDownButton_Widget(items: ['Route 101','Route 102','Route 103','Route 104','Route 105'],label: 'Route',title: 'Change to',),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Send Request",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 }
 
