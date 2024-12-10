@@ -50,7 +50,7 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
         fontweight: fontWeight ?? wt500,
         color: black0000,
       ),
-      centerTitle: true,
+
     );
   }
 
