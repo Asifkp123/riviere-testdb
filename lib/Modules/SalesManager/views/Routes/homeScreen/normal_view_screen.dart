@@ -17,7 +17,7 @@ Widget normalViewScreen() {
 Widget _buildRouteCard(int index,BuildContext context) {
   return InkWell(
     onTap: (){
-      callNext(const RouteDetailsScreen(), context);
+       callNext(const RouteDetailsScreen(), context);
     },
     child: Container(
       padding: const EdgeInsets.only(top: 14,bottom: 14,left: 16,right: 16),
