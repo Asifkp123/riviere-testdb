@@ -1,37 +1,45 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
+import 'StatisticsView/route_details_screen.dart';
 Widget normalViewScreen() {
   return ListView.builder(
     physics: const NeverScrollableScrollPhysics(),
     shrinkWrap: true,
     itemCount: 4,
     itemBuilder: (context, index) {
-      return _buildRouteCard(index);
+      return _buildRouteCard(index,context);
     },
   );
 }
 
-Widget _buildRouteCard(int index) {
-  return Container(
-    padding: const EdgeInsets.only(top: 14,bottom: 14,left: 16,right: 16),
-    margin: const EdgeInsets.only(bottom: 15),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+Widget _buildRouteCard(int index,BuildContext context) {
+  return InkWell(
+    onTap: (){
+      callNext(const RouteDetailsScreen(), context);
+    },
+    child: Container(
+      padding: const EdgeInsets.only(top: 14,bottom: 14,left: 16,right: 16),
+      margin: const EdgeInsets.only(bottom: 15),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
 
-        _buildRouteHeader(),
-        sizedBoxHT10,
-        Column(
-          children: [
-            _buildDaysHeader(),
-            _buildDataRow(),
-          ],
-        ),
-      ],
+          _buildRouteHeader(),
+          sizedBoxHT10,
+          Column(
+            children: [
+              _buildDaysHeader(),
+              _buildDataRow(),
+            ],
+          ),
+        ],
+      ),
     ),
   );
 }

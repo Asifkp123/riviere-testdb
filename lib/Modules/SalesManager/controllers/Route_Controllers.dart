@@ -63,4 +63,13 @@ class RouteProvider with ChangeNotifier {
     }
   }
 
+  String _selectedCategory = "Customers";
+
+  String get selectedCategory => _selectedCategory;
+
+  void onCategorySelected(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
 }
