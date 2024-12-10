@@ -4,18 +4,19 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/sale_executive_for_route.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../../../Constants/fontSize.dart';
-import '../../../../../../Constants/fontWeights.dart';
-import '../../../../../../Providers/MainProvider.dart';
-import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import 'driver_for_route.dart';
 
 
 class RouteDetailsScreen extends StatelessWidget {
@@ -68,7 +69,11 @@ class RouteDetailsScreen extends StatelessWidget {
               sizedBoxHT20,
               _buildTitleHeader(title: 'Driver',backgroundColor: blue3F9D,),
               sizedBoxHT20,
-              _buildContainersCard(context, routeNumbers: ["109"], personImage: 'assets/images/Ahsan.png', personName: 'Ahsan Abdullah',),
+              InkWell(
+                onTap: (){
+                  callNext(DriverForRoute(), context);
+                },
+                  child: _buildContainersCard(context, routeNumbers: ["109"], personImage: 'assets/images/Ahsan.png', personName: 'Ahsan Abdullah',)),
               sizedBoxHT20,
               _buildBuildingTitleHeader(title: 'Buildings',),
               sizedBoxHT20,
@@ -457,14 +462,12 @@ class RouteDetailsScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-
                         Text_Widget(
                           text: personName,
                           fontSize: 14,
                           fontweight: FontWeight.w500,
                           color: black1111,
                         ),
-
                         GestureDetector(
                           onTap: (){
                             showChangeRouteDialog(context);
@@ -543,70 +546,75 @@ class RouteDetailsScreen extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
-                decoration: const BoxDecoration(
-                  borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(26),
-                    bottomRight: Radius.circular(26),
-                  ),
-                  color: blueDBF3,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text_Widget(
-                      text: "In charge Route",
-                      fontSize: 10,
-                      fontweight: FontWeight.w400,
-                      color: blue2C3F,
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                  decoration: const BoxDecoration(
+                    borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(26),
+                      bottomRight: Radius.circular(26),
                     ),
-                    sizedBoxWT5,
-                    ...routeNumbers.map((route) {
-                      return Padding(
-                        padding: const EdgeInsets.only(left: 5),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Center(
-                            child: Text_Widget(
-                              text: route,
-                              fontSize: 12,
-                              fontweight: FontWeight.w400,
-                              color: Colors.black,
-                            ),
+                    color: blueDBF3,
+                  ),
+                  child: Row(
+                    children: [
+                      const Text_Widget(
+                        text: "In charge Route",
+                        fontSize: 10,
+                        fontweight: FontWeight.w400,
+                        color: blue2C3F,
+                      ),
+                      sizedBoxWT5,
+                      Expanded(
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: routeNumbers.map((route) {
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 5),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: route,
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w400,
+                                      color: Colors.black,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }).toList(),
                           ),
                         ),
-                      );
-                    }),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
               sizedBoxWT5,
-              Expanded(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Image.asset(
-                      'assets/mapButton.png',
-                      scale: 4,
-                    ),
-                    sizedBoxWT5,
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 4,
-                    ),
-                    sizedBoxWT5,
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 4,
-                    ),
-                  ],
-                ),
+              Row(
+                children: [
+                  Image.asset(
+                    'assets/mapButton.png',
+                    scale: 2.8,
+                  ),
+                  sizedBoxWT5,
+                  Image.asset(
+                    'assets/whatsAppButton.png',
+                    scale: 2.8,
+                  ),
+                  sizedBoxWT5,
+                  Image.asset(
+                    'assets/callButton.png',
+                    scale: 2.8,
+                  ),
+                ],
               ),
             ],
           ),

@@ -16,6 +16,7 @@ import 'Modules/Customer Care Manager(web)/views/homePage.dart/views/agent_overv
 import 'Modules/Driver/Transfer.dart';
 import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
@@ -31,14 +32,15 @@ import 'Providers/MainProvider.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-   if(kIsWeb)
-  { Firebase.initializeApp(options: const FirebaseOptions(apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+   if(kIsWeb) {
+     { Firebase.initializeApp(options: const FirebaseOptions(apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
   authDomain: "riviere-a1ff4.firebaseapp.com",
   projectId: "riviere-a1ff4",
   storageBucket: "riviere-a1ff4.firebasestorage.app",
   messagingSenderId: "286707382981",
   appId: "1:286707382981:web:7298337c5f310494ffceac",
-  measurementId: "G-1QNGDN12YY"));}else{Firebase.initializeApp();}
+  measurementId: "G-1QNGDN12YY"));}
+   } else{Firebase.initializeApp();}
   runApp(const MyApp());
 }
 
@@ -81,6 +83,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => RouteProvider(),
+        ),
+
+        ChangeNotifierProvider(
+          create: (context) => SalesExecutiveScreenController(),
         ),
       ],
       child: MaterialApp(

@@ -71,5 +71,28 @@ class RouteProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
+///show more button
+
+  int _itemCount = 4;
+  final List<String> _customers = [
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+  ];
+
+  int get itemCount => _itemCount;
+  List<String> get customers => _customers;
+
+  void loadMoreItems() {
+
+    _itemCount = _customers.length;
+    notifyListeners();
+  }
 
 }

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
-import 'StatisticsView/route_details_screen.dart';
+import 'route_details_screen.dart';
 Widget normalViewScreen() {
   return ListView.builder(
     physics: const NeverScrollableScrollPhysics(),
