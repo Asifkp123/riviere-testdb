@@ -873,6 +873,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildProgressSection({
     required int flex,
     required Color color,
@@ -889,19 +890,19 @@ class SalesManagerHomeScreen extends StatelessWidget {
         ),
         child: percentage != 0
             ? Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: const EdgeInsets.only(left: 3),
-            child: Text(
-              "${percentage.toStringAsFixed(0)}",
-              style: GoogleFonts.inter(
-                color: whiteFFFF,
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
-            ),
-          ),
-        )
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 3),
+                  child: Text(
+                    "${percentage.toStringAsFixed(0)}",
+                    style: GoogleFonts.inter(
+                      color: whiteFFFF,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              )
             : SizedBox(),
       ),
     );
