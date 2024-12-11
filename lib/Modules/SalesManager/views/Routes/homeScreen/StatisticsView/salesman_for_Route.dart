@@ -67,7 +67,7 @@ class SalesManForRoute extends StatelessWidget {
                                 width: width / 5.8,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
-                                  image: DecorationImage(
+                                  image: const DecorationImage(
                                       image: AssetImage(
                                         "assets/images/Rahman.png",
                                       ),
@@ -75,61 +75,63 @@ class SalesManForRoute extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text_Widget(
-                                        text: "Ahsan Abdullah",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      sizedBoxWT120,
-                                      Image.asset(
-                                        "assets/images/edits.png",
-                                        scale: 4,
-                                      ),
-                                    ],
-                                  ),
-                                  RichText(
-                                    text: TextSpan(
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
-                                        TextSpan(
-                                          text: "EMP ID ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
-                                          ),
+                                        const Text_Widget(
+                                          text: "Ahsan Abdullah",
+                                          fontSize: 14,
+                                          fontweight: FontWeight.w500,
+                                          color: black1111,
                                         ),
-                                        TextSpan(
-                                          text: "1030",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 12,
-                                            color: blue008E,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                        Image.asset(
+                                          "assets/images/edits.png",
+                                          scale: 4,
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  sizedBoxWT3,
-                                  Text_Widget(
-                                    text: "055 7483347",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxWT3,
-                                  Text_Widget(
-                                    text: "EID 784 9876 1234567 1",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                ],
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMP ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "1030",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: blue008E,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxWT3,
+                                    const Text_Widget(
+                                      text: "055 7483347",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxWT3,
+                                    const Text_Widget(
+                                      text: "EID 784 9876 1234567 1",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -138,9 +140,9 @@ class SalesManForRoute extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Container(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                     horizontal: 15, vertical: 6),
-                                decoration: BoxDecoration(
+                                decoration: const BoxDecoration(
                                   borderRadius: BorderRadius.only(
                                     topRight: Radius.circular(26),
                                     bottomRight: Radius.circular(26),
@@ -151,20 +153,20 @@ class SalesManForRoute extends StatelessWidget {
                                   mainAxisAlignment:
                                   MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Text_Widget(
+                                    const Text_Widget(
                                         text: "In charge Route",
                                         fontSize: 10,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F),
                                     sizedBoxWT5,
                                     Container(
-                                      padding: EdgeInsets.symmetric(
+                                      padding: const EdgeInsets.symmetric(
                                           horizontal: 10, vertical: 4),
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius:
                                           BorderRadius.circular(18)),
-                                      child: Center(
+                                      child: const Center(
                                         child: Text_Widget(
                                           text: "102",
                                           fontSize: 12,
@@ -204,10 +206,10 @@ class SalesManForRoute extends StatelessWidget {
               ),
               sizedBoxHT5,
               Container(
-                height: height / 7,
+                padding: const EdgeInsets.only(bottom: 8),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: HorizontalCalendar(),
+                child: const HorizontalCalendar(),
               ),
               sizedBoxHT10,
               ProgressBarListWidget(
@@ -232,7 +234,7 @@ class SalesManForRoute extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    padding: EdgeInsets.only(left: 18),
+                    padding: const EdgeInsets.only(left: 18),
                     height: height / 13,
                     width: width / 2.3,
                     decoration: BoxDecoration(
@@ -268,7 +270,7 @@ class SalesManForRoute extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: EdgeInsets.only(left: 18),
+                    padding: const EdgeInsets.only(left: 18),
                     height: height / 13,
                     width: width / 2.3,
                     decoration: BoxDecoration(
@@ -307,8 +309,8 @@ class SalesManForRoute extends StatelessWidget {
               ),
               sizedBoxHT18,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-                height: height / 7,
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+
                 width: width / 1,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -319,7 +321,7 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext(VehicleSatusForSalesman_ForSalesManager(),
+                            callNext(const VehicleSatusForSalesman_ForSalesManager(),
                                 context);
                           },
                           child: Container(
@@ -347,7 +349,7 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext(CustomersSalesman_salesManager(), context);
+                            callNext(const CustomersSalesman_salesManager(), context);
                           },
                           child: Container(
                               width: width / 7.5,
@@ -355,7 +357,7 @@ class SalesManForRoute extends StatelessWidget {
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: blue8ED0),
-                              child: Icon(
+                              child: const Icon(
                                 Icons.person_2_outlined,
                                 color: whiteFFFF,
                                 size: 28,
@@ -375,7 +377,7 @@ class SalesManForRoute extends StatelessWidget {
                         InkWell(
                           onTap: () {
                             callNext(
-                                ReportForSalesman_ForSalesManager(), context);
+                                const ReportForSalesman_ForSalesManager(), context);
                           },
                           child: Container(
                               width: width / 7.5,
@@ -405,7 +407,7 @@ class SalesManForRoute extends StatelessWidget {
               CustomTabBarThree(
                 showServiceTab: false,
                 onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategory(category);
+                  phoneOrderProvider.onCategorySelected(category);
                 },
               ),
               sizedBoxHT10,
@@ -415,8 +417,9 @@ class SalesManForRoute extends StatelessWidget {
               // sizedBoxHT28,
               sizedBoxHT18,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedCategory,
+                phoneOrderProvider.selectedCategory2,
               ),
+              sizedBoxHT10,
             ],
           ),
         ),
@@ -425,18 +428,17 @@ class SalesManForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category) {
-    // Condition to display the "Phone Order" button for specific categories
-    bool showPhoneOrderButton =
+
         category != "Pending" && category != "Cancelled";
 
     switch (category) {
       case "Pending":
       // return CompactModePendingDeliveryCardList();
-        return PendingSalesmenList_Salesmanager();
+        return const PendingSalesmenList_Salesmanager();
       case "Completed":
-        return completedSalesmenList_salesmanager();
+        return const completedSalesmenList_salesmanager();
       case "Cancelled":
-        return cancelledOrderList_salesmenSalesmanager();
+        return const cancelledOrderList_salesmenSalesmanager();
     // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));

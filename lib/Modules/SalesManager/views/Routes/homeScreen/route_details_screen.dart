@@ -613,59 +613,93 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildRowContainers(){
+  Widget _buildRowContainers() {
     return Row(
       children: [
         Expanded(
           child: Container(
-            padding: const EdgeInsets.only(top: 16,right: 15,bottom: 16,left: 15),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
             decoration: BoxDecoration(
-                color: blueEEF8,
-                borderRadius: BorderRadius.circular(10)
+              color: blueEEF8,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child:Row(
+            child: Row(
               children: [
-                Image.asset('assets/images/agreement.png',scale: 4,color: blue8ED0,),
+                Image.asset(
+                  'assets/images/agreement.png',
+                  scale: 4,
+                  color: blue8ED0,
+                ),
                 sizedBoxWT10,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text_Widget(text: '8', fontSize: 16,fontweight: wt600,color: black1111,),
-                    Text_Widget(text: 'Service Agreements', fontSize: 10,fontweight: wt500,color: grey5454,)
-                  ],
-                )
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text_Widget(
+                        text: '8',
+                        fontSize: 16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                      Text_Widget(
+                        text: 'Service Agreements',
+                        fontSize: 10,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-
           ),
         ),
-        sizedBoxWT15,
+        sizedBoxWT10,
         Expanded(
           child: Container(
-            padding: const EdgeInsets.only(top: 16,right: 15,bottom: 16,left: 15),
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
             decoration: BoxDecoration(
-                color: blueEEF8,
-                borderRadius: BorderRadius.circular(10)
+              color: blueEEF8,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child:Row(
+            child: Row(
               children: [
-                Image.asset('assets/images/playlist_add_check.png',scale: 4,color: blue8ED0,),
+                Image.asset(
+                  'assets/images/playlist_add_check.png',
+                  scale: 4,
+                  color: blue8ED0,
+                ),
                 sizedBoxWT10,
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text_Widget(text: '1', fontSize: 16,fontweight: wt600,color: black1111,),
-                    Text_Widget(text: 'Lost Adjustments', fontSize: 10,fontweight: wt500,color: grey5454,)
-                  ],
-                )
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text_Widget(
+                        text: '1',
+                        fontSize: 16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                      Text_Widget(
+                        text: 'Lost Adjustments',
+                        fontSize: 10,
+                        fontweight: wt500,
+                        color: grey5454,
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-
           ),
         ),
       ],
     );
   }
+
+
 
   Widget _buildProgressBarItem(double width, int index, MainProvider provider) {
     final progressBarItem = provider.progressBarsForRoute[index];

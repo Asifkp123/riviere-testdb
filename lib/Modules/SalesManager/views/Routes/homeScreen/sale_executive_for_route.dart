@@ -69,7 +69,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   width: width / 4.9,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(17),
-                                    image: DecorationImage(
+                                    image: const DecorationImage(
                                         image: AssetImage(
                                           "assets/images/personimg.png",
                                         ),
@@ -413,7 +413,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                     ));
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(
+                                padding: const EdgeInsets.symmetric(
                                     horizontal: 7, vertical: 8),
                                 decoration: BoxDecoration(
                                   color: blue8ED0,
@@ -425,7 +425,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   children: [
                                     Image.asset("assets/icons/order.png", scale: 2),
                                     sizedBoxWT5,
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "Phone Orders",
                                       fontSize: 13,
                                       color: Colors.white,
@@ -434,9 +434,9 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Positioned(
+                            const Positioned(
                               top: -7,
-                              left: -5,
+                              right: 0,
                               child: CircleAvatar(
                                 radius: 9,
                                 backgroundColor: Colors.red,
@@ -547,7 +547,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                         scale: 4,
                       ),
                       sizedBoxWT5,
-                      Text_Widget(
+                      const Text_Widget(
                         text: "Demo Building Name",
                         fontSize: 14,
                         fontweight: FontWeight.w500,

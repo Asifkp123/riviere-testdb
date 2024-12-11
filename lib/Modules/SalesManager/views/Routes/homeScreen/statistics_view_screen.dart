@@ -24,10 +24,12 @@ Widget statisticsViewScreen(BuildContext context){
     ['12', '89', '89', '89','89','89','89','89'],
   ];
 
-  return Column(
-    children: [
-      _buildDataTable(allColumns, allRows,context),
-    ],
+  return SingleChildScrollView(
+    child: Column(
+      children: [
+        _buildDataTable(allColumns, allRows,context),
+      ],
+    ),
   );
 }
 
