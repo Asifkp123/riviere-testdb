@@ -3,14 +3,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import 'route_details_screen.dart';
-Widget normalViewScreen() {
-  return ListView.builder(
-    physics: const NeverScrollableScrollPhysics(),
-    shrinkWrap: true,
-    itemCount: 4,
-    itemBuilder: (context, index) {
-      return _buildRouteCard(index,context);
-    },
+Widget normalViewScreen(BuildContext context) {
+  return SingleChildScrollView(
+    child: Column(
+      children: List.generate(4, (index) => _buildRouteCard(index, context)),
+    ),
   );
 }
 
