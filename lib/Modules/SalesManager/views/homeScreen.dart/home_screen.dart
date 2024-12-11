@@ -873,4 +873,37 @@ class SalesManagerHomeScreen extends StatelessWidget {
       ),
     );
   }
+  Widget _buildProgressSection({
+    required int flex,
+    required Color color,
+    required BorderRadius borderRadius,
+    required double percentage,
+  }) {
+    return Expanded(
+      flex: flex,
+      child: Container(
+        height: 22,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: borderRadius,
+        ),
+        child: percentage != 0
+            ? Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(left: 3),
+            child: Text(
+              "${percentage.toStringAsFixed(0)}",
+              style: GoogleFonts.inter(
+                color: whiteFFFF,
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        )
+            : SizedBox(),
+      ),
+    );
+  }
 }

@@ -86,11 +86,8 @@ class RoutesHomeScreen extends StatelessWidget {
               ),
               sizedBoxHT15,
               Expanded(
-                child: SingleChildScrollView(
-                  child:
-                      _getContentForSelectedCategory(selectedCategory, context),
-                ),
-              ),
+                child: _getContentForSelectedCategory(selectedCategory, context),
+              )
             ],
           );
         }),
@@ -101,7 +98,7 @@ class RoutesHomeScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "Normal View":
-        return normalViewScreen();
+        return normalViewScreen(context);
       case "Statistics View":
         return statisticsViewScreen(context);
       default:

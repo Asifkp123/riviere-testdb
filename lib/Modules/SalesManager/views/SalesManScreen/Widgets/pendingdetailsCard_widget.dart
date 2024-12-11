@@ -10,7 +10,6 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
@@ -54,7 +53,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
         // Main Card
         Container(
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          height: 87,
+          // height: 87,
           decoration: BoxDecoration(
             color: blue3F9D,
             borderRadius: BorderRadius.circular(20),
@@ -79,6 +78,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Row(
+
                       children: [
                         Row(
                           children: [
@@ -131,38 +131,37 @@ class PendingDetailsCardWidget extends StatelessWidget {
         }
       },
       borderRadius: BorderRadius.circular(16),
-      child: Expanded(
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 5),
-          height: height / 28,
-          decoration: BoxDecoration(
-            color: shareToDriveButtonColor ?? whiteFFFF,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: Colors.transparent),
-          ),
-          child: Row(
-            children: [
-              Image.asset(
-                "assets/icons/shareDeliverIcon (2).png",
-                color: shareToDriveButtonIconColor ?? blue3F9D,
-                scale: 3,
-              ),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 5),
+        height: height / 28,
+        decoration: BoxDecoration(
+          color: shareToDriveButtonColor ?? whiteFFFF,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.transparent),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              "assets/icons/shareDeliverIcon (2).png",
+              color: shareToDriveButtonIconColor ?? blue3F9D,
+              scale: 3,
+            ),
 
-              Padding(
-                padding: const EdgeInsets.only(left: 4),
-                child: Text(
-                  shareToDriveButtonName ?? "Share to Drive",
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      color: shareToDriveButtonTextColor ?? blue3F9D,
-                      fontWeight: wt500,
-                      fontSize: font14,
-                    ),
+            Padding(
+              padding: const EdgeInsets.only(left: 4),
+              child: Text(
+                shareToDriveButtonName ?? "Share to Drive",
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    color: shareToDriveButtonTextColor ?? blue3F9D,
+                    fontWeight: wt500,
+                    fontSize: font14,
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
