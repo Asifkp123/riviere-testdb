@@ -12,6 +12,7 @@ import '../../drivers/views/driverInventory.dart';
 import '../../drivers/views/driver_phone_order.dart';
 import '../../drivers/views/salesman_assigned.dart';
 import '../../drivers/views/stock_transfer.dart';
+import 'edit_driver_for_route.dart';
 
 
 class DriverForRoute extends StatelessWidget {
@@ -108,7 +109,7 @@ class DriverForRoute extends StatelessWidget {
             children: [
               _buildDriverImage(width),
               const SizedBox(width: 5),
-              _buildDriverDetails(width),
+              _buildDriverDetails(width,context),
             ],
           ),
           const SizedBox(height: 10),
@@ -132,7 +133,7 @@ class DriverForRoute extends StatelessWidget {
     );
   }
 
-  Widget _buildDriverDetails(double width) {
+  Widget _buildDriverDetails(double width,BuildContext context) {
     return Expanded(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -146,9 +147,14 @@ class DriverForRoute extends StatelessWidget {
                 color: black1111,
               ),
               const Spacer(),
-              Image.asset(
-                "assets/images/edits.png",
-                scale: 4,
+              InkWell(
+                onTap: (){
+                  callNext(const EditDriverForRoute(), context);
+                },
+                child: Image.asset(
+                  "assets/images/edits.png",
+                  scale: 4,
+                ),
               ),
             ],
           ),

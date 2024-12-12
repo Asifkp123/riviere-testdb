@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -20,7 +19,8 @@ import '../../../SalesManScreen/Widgets/LinearProgressIndicator.dart';
 import '../../../SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
 import '../../../SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import '../../../SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
-import '../../../drivers/views/DriverView.dart';
+import '../edit_saleman_for_route.dart';
+
 class SalesManForRoute extends StatelessWidget {
   const SalesManForRoute({super.key});
 
@@ -88,9 +88,14 @@ class SalesManForRoute extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        Image.asset(
-                                          "assets/images/edits.png",
-                                          scale: 4,
+                                        InkWell(
+                                          onTap: (){
+                                            callNext(const EditSalesManForRoute(), context);
+                                          },
+                                          child: Image.asset(
+                                            "assets/images/edits.png",
+                                            scale: 4,
+                                          ),
                                         ),
                                       ],
                                     ),

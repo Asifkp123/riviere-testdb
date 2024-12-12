@@ -133,10 +133,10 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home: const SalesManagerNavBarScreen(),
+        home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
         // home: ServiceReportScreen(),
-        home: NavBarScreen(),
+        // home: NavBarScreen(),
         // home: BuildingSettings(),
       ),
     );
