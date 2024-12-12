@@ -698,7 +698,6 @@ class MainProvider with ChangeNotifier {
   }
 
   ///date picker from/to date for Customers in Salesmanager
-
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
 
