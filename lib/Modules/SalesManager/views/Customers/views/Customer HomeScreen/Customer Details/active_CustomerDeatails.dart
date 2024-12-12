@@ -1,180 +1,869 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
+import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Constants/my_functions.dart';
+import '../../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart';
-import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
-import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart';
-import '../../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart';
+import '../addCustomer.dart';
+import 'CustomerDetails_Activity.dart';
+import 'Phone Orders/phoneOrders_Customers.dart';
 
 class ActiveCustomerDetails extends StatelessWidget {
-  ActiveCustomerDetails({super.key});
-
-  List<String> buttonName = [
-    " Residence Customer",
-    " Watchman",
-    " Corporate Customer",
-    " Shop",
-  ];
-
-  final List<String> demoImage = [
-    'assets/icons/person.png',
-    'assets/icons/watchman.png',
-    'assets/icons/corporate.png',
-    'assets/icons/shop.png',
-  ];
+  const ActiveCustomerDetails({super.key});
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    // final mainProvider = Provider.of<MainProvider>(context);
-
-    var height = MediaQuery.of(context).size.height;
-    // var width = MediaQuery.of(context).size.width;
-
-    // late TabController _tabController;
-
+  Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(
-        title: 'Add Customer',
-        onBackPressed: () {
-          Navigator.pop(context);
-        },
-        height: height / 12.7,
+      backgroundColor: whiteF4F4,
+      appBar: const Appbar_Widget(
+        title: "Customer Details",
+        fontSize: 16,
+        fontWeight: FontWeight.w500,
       ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: SingleChildScrollView(
           child: Column(
             children: [
-              const SizedBox(
-                height: 16,
+              sizedBoxHT10,
+              Container(
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset(
+                              "assets/images/user 2.png",
+                              width: 28.5,
+                              height: 28.5,
+                            ),
+                            sizedBoxWT5,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(
+                                  text: 'Muhammed Al Waris P',
+                                  fontSize: 14,
+                                  fontweight: wt600,
+                                ),
+                                Text_Widget(
+                                  text: '+0548392361',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            InkWell(
+                              onTap: () {
+                                callNext(
+                                    AddCustomer(
+                                      from: 'Edit',
+                                    ),
+                                    context);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                    color: blue8ED0,
+                                    borderRadius: BorderRadius.circular(4)),
+                                child: Row(
+                                  children: [
+                                    const Icon(
+                                      Icons.edit,
+                                      color: whiteFFFF,
+                                      size: 14.5,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Edit',
+                                      fontSize: 14,
+                                      fontweight: wt400,
+                                      color: whiteFFFF,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            )
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          children: [
+                            Expanded(
+                                flex: 2,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: whiteF4F4,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Customer Status',
+                                        fontSize: 10,
+                                        fontweight: wt400,
+                                      ),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                        text: 'Active',
+                                        fontSize: 16,
+                                        fontweight: wt700,
+                                        color: greenCB00,
+                                      )
+                                    ],
+                                  ),
+                                )),
+                            sizedBoxWT5,
+                            Expanded(
+                                flex: 3,
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 6, vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: whiteF4F4,
+                                    borderRadius: BorderRadius.circular(14),
+                                  ),
+                                  child: Column(
+                                    children: [
+                                      Text_Widget(
+                                        text: 'Weekly Average Consumption',
+                                        fontSize: 10,
+                                        fontweight: wt400,
+                                      ),
+                                      sizedBoxHT5,
+                                      Text_Widget(
+                                        text: '14',
+                                        fontSize: 16,
+                                        fontweight: wt700,
+                                        color: blue8ED0,
+                                      )
+                                    ],
+                                  ),
+                                ))
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Text_Widget(
+                          text: 'Building Name',
+                          fontSize: 12,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxHT5,
+                        Text_Widget(
+                          text: 'Shadhiya STC Building',
+                          fontSize: 14,
+                          fontweight: wt400,
+                          color: black1111,
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Column(
+                              children: [
+                                Text_Widget(
+                                  text: 'Region',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
+                                ),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: 'Dubai',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                Text_Widget(
+                                  text: 'Route',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
+                                ),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: '106',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                Text_Widget(
+                                  text: 'Floor',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
+                                ),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: '1',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                              ],
+                            ),
+                            Column(
+                              children: [
+                                Text_Widget(
+                                  text: 'Room Number',
+                                  fontSize: 12,
+                                  fontweight: wt400,
+                                  color: grey9B9B,
+                                ),
+                                sizedBoxHT5,
+                                Text_Widget(
+                                  text: '313',
+                                  fontSize: 14,
+                                  fontweight: wt400,
+                                  color: black1111,
+                                ),
+                              ],
+                            )
+                          ],
+                        ),
+                        sizedBoxHT15,
+                        Text_Widget(
+                          text: 'Five Gallon Bottle Prize',
+                          fontSize: 12,
+                          fontweight: wt400,
+                          color: grey9B9B,
+                        ),
+                        sizedBoxHT5,
+                        Text_Widget(
+                          text: '6.5 AED',
+                          fontSize: 14,
+                          fontweight: wt400,
+                          color: black1111,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               ),
+              sizedBoxHT10,
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                decoration: BoxDecoration(
+                    color: whiteFFFF, borderRadius: BorderRadius.circular(24)),
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'New Agreement',
+                            fontSize: 16,
+                            fontweight: wt500,
+                            color: blue3F9D,
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              border: Border.all(
+                                color: const Color(0xFF2C3F9D),
+                                width: 0.3,
+                              ),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              children: [
+                                Image.asset(
+                                  'assets/images/pdf_Img.png',
+                                  scale: 2,
+                                ),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: 'Download PDF',
+                                  fontSize: 14,
+                                  fontweight: wt500,
+                                  color: blue3F9D,
+                                )
+                              ],
+                            ),
+                          )
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        children: [
+                          Text_Widget(
+                            text: 'New Agreement Upgraded',
+                            fontSize: 14,
+                            fontweight: wt400,
+                          ),
+                          sizedBoxWT5,
+                          Image.asset(
+                            'assets/icons/greencheck.png',
+                            scale: 4,
+                          )
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
               Row(
                 children: [
-                  const SizedBox(
-                    width: 10,
-                  ),
-                  Text_Widget(
-                    text: 'Select Customer Category',
-                    fontSize: font13,
-                    color: grey5454,
-                  ),
+                  Expanded(
+                      child: InkWell(
+                    onTap: () {
+                      callNext(const CustomerDetailsActivity(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Activity',
+                            fontSize: 14,
+                            fontweight: wt400,
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios_sharp,
+                            size: 18,
+                            color: black454F,
+                          )
+                        ],
+                      ),
+                    ),
+                  )),
+                  sizedBoxWT10,
+                  Expanded(
+                      child: InkWell(
+                    onTap: () {
+                      callNext(const CustomerDetailsSales(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Sales',
+                            fontSize: 14,
+                            fontweight: wt400,
+                          ),
+                          const Icon(
+                            Icons.arrow_forward_ios_sharp,
+                            size: 18,
+                            color: black454F,
+                          )
+                        ],
+                      ),
+                    ),
+                  ))
                 ],
               ),
-              SizedBox(height: 10),
-
-              Container(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child:
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                    return GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              childAspectRatio: 1,
-                              mainAxisExtent: 40,
-                              crossAxisSpacing: 8,
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 8),
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
-                      itemCount: 4,
-                      shrinkWrap: true,
-                      itemBuilder: (BuildContext context, int index) {
-                        bool isSelected = value.currentIndex == index;
-                        return GestureDetector(
-                          onTap: () =>
-                              value.updateIndex(index), // Handle button press
-                          child: ButtonContainer(
-                            IconColor: value.currentIndex == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            TextColor: value.currentIndex == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            IconImage: demoImage[index],
-                            buttonName: buttonName[index],
-                            backgroundColor: value.currentIndex == index
-                                ? blue8ED0 // Change color when selected
-                                : whiteFFFF, // Default color
-                          ),
-                        );
-                      },
-                    );
-                  })),
-
-              Consumer<MainProvider>(builder: (context, value, child) {
-                return value.currentIndex == 0
-                    ? AddEnquiryResidence_Screen()
-                    : value.currentIndex == 1
-                        ? const AddEnquiryWatchman_Screen()
-                        : value.currentIndex == 2
-                            ? const AddEnquiryCorporate_Screen()
-                            : const AddEnquiryShop_Screen();
-              }),
-
-              SizedBox(
-                height: height / 50,
+              sizedBoxHT10,
+              InkWell(
+                onTap: () {
+                  callNext(const PhoneOrdersForCustomer(), context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A0066FF),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/images/phoneordericon.png',
+                          color: blue66FF,
+                          scale: 2.8,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Phone Order',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
               ),
-              // Custom TabBar not in AppBar
+              sizedBoxHT10,
+              GestureDetector(
+                onTap: () {
+                  showShiftCustomerDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1A00C6E1),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/shiftCustomer_Icon.png',
+                          color: blueC6E1,
+                          scale: 2.8,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Shift Customer',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              GestureDetector(
+                onTap: () {
+                  showDeactivateCustomerDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1AE70000),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/deactivateCustomer_Icon.png',
+                          color: red70000,
+                          scale: 2.8,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Deactivate Customer',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT10,
+              GestureDetector(
+                onTap: () {
+                  showMarkVacationDialog(context);
+                },
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(14)),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: const BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Color(0x1ADBD300),
+                        ),
+                        child: Center(
+                            child: Image.asset(
+                          'assets/icons/markVacation_Img.png',
+                          color: yellowD300,
+                          scale: 2.8,
+                        )),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Mark Vacation',
+                        fontSize: 14,
+                        fontweight: wt400,
+                        color: black0000,
+                      ),
+                      const Spacer(),
+                      const Icon(
+                        Icons.arrow_forward_ios_sharp,
+                        size: 18,
+                        color: black454F,
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT20,
             ],
           ),
         ),
       ),
     );
   }
-}
 
-class ButtonContainer extends StatelessWidget {
-  const ButtonContainer({
-    super.key,
-    required this.IconImage,
-    required this.buttonName,
-    required this.backgroundColor,
-    required this.IconColor,
-    required this.TextColor, // Add background color parameter
-  });
-
-  final String IconImage;
-  final String buttonName;
-  final Color backgroundColor; // Background color variable
-  final Color IconColor; // Background color variable
-  final Color TextColor; // Background color variable
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      height: 34,
-      decoration: BoxDecoration(
-        color: backgroundColor, // Use the passed background color
-        borderRadius: BorderRadius.circular(15),
-      ),
-      child: Center(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Image.asset(
-              IconImage,
-              scale: 2,
-              color: IconColor,
+  void showShiftCustomerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text_Widget(
+                  text: 'Shift Location',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                TextFormField_Widget(
+                  titleColor: grey5454,
+                  title: "Customer ID/Mobile Number",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Mobile Number';
+                    }
+                    return null;
+                  },
+                ),
+                TextFormField_Widget(
+                  titleColor: grey5454,
+                  title: "Building Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Building Name';
+                    }
+                    return null;
+                  },
+                ),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField_Widget(
+                        titleColor: grey5454,
+                        title: "Floor",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Floor Number';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: TextFormField_Widget(
+                        titleColor: grey5454,
+                        title: "Room Number",
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter Room Number';
+                          }
+                          return null;
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-            sizedBoxWT5,
-            Text_Widget(
-              color: TextColor,
-              text: buttonName,
-              fontSize: 13,
-              fontweight: FontWeight.w400,
-            )
-          ],
-        ),
-      ),
+          ),
+        );
+      },
+    );
+  }
+
+  void showDeactivateCustomerDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text_Widget(
+                  text: 'Deactivate Customer',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: redB0004,
+                ),
+                sizedBoxHT5,
+                Text_Widget(
+                  text: 'Are you sure you want to deactivate the customer?',
+                  fontSize: 11.8,
+                  fontweight: wt500,
+                  color: black1111,
+                  textAlign: TextAlign.center,
+                ),
+                Text_Widget(
+                  text:
+                      'If deactivated, the customer will not receive water supply',
+                  fontSize: 11.8,
+                  fontweight: wt500,
+                  color: black1111,
+                  textAlign: TextAlign.start,
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Deactivate",
+                        backgroundColor: redB0004,
+                        textColor: whiteFFFF,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void showMarkVacationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          backgroundColor: whiteF4F4,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text_Widget(
+                  text: 'Mark Vacation',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black1111,
+                ),
+                sizedBoxHT20,
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value.pickDate(context, true);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: value.fromDateCustomer != null
+                                ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                : 'From Date',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          const Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue8ED0,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+                sizedBoxHT10,
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value.pickDate(context, false);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14)),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: value.fromDateCustomer != null
+                                ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
+                                : 'To Date',
+                            fontSize: 14,
+                            fontweight: wt400,
+                            color: grey5454,
+                          ),
+                          const Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue8ED0,
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                        child: SecondaryButton_Widget(
+                            text: 'Cancel',
+                            onPressed: () {
+                              Navigator.pop(context);
+                            })),
+                    sizedBoxWT10,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: "Submit",
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

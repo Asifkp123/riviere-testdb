@@ -48,63 +48,64 @@ Widget activeDrivers(BuildContext context) {
                             ),
                           ),
                           sizedBoxWT5,
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Text_Widget(
-                                    text: "Ahsan Abdullah",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: black1111,
-                                  ),
-                                  SizedBox(
-                                    width: width / 4,
-                                  ),
-                                  Image.asset(
-                                    "assets/images/edits.png",
-                                    scale: 4,
-                                  ),
-                                ],
-                              ),
-                              RichText(
-                                text: TextSpan(
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    TextSpan(
-                                      text: "EMP ID ",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 10,
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w400,
-                                      ),
+                                    Text_Widget(
+                                      text: "Ahsan Abdullah",
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w500,
+                                      color: black1111,
                                     ),
-                                    TextSpan(
-                                      text: "1030",
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        color: blue008E,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                    Image.asset(
+                                      "assets/images/edits.png",
+                                      scale: 4,
                                     ),
                                   ],
                                 ),
-                              ),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: "055 7483347",
-                                fontSize: 10,
-                                fontweight: FontWeight.w400,
-                                color: grey5454,
-                              ),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: "EID 784 9876 1234567 1",
-                                fontSize: 10,
-                                fontweight: FontWeight.w400,
-                                color: grey5454,
-                              ),
-                            ],
+                                RichText(
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: "EMP ID ",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 10,
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w400,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: "1030",
+                                        style: GoogleFonts.poppins(
+                                          fontSize: 12,
+                                          color: blue008E,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: "055 7483347",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: "EID 784 9876 1234567 1",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
