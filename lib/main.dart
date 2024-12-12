@@ -134,8 +134,8 @@ class MyApp extends StatelessWidget {
         ),
         // home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
-        // home: ServiceReportScreen(),
-        home: SplashScreen(),
+        home: ServiceTechnicianHomeScreen(),
+        // home: SplashScreen(),
         // home: BuildingSettings(),
       ),
     );

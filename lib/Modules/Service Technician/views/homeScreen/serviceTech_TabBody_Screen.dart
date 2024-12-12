@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -22,19 +24,19 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
       Scaffold(
             body:
             SingleChildScrollView(
-              child: Consumer<MainProvider>(
+              child: Consumer<ServiceTechProvider>(
                   builder: (context,value,_) {
                     String selectedCategory = value.selectedCategoryForServiceTech;
                     return Column(
                       children: [
                          SizedBox(height: 10,),
-                        CustomCustomerTabBar2(
-                          firstTabTitle: 'Facility',
-                          secondTabTitle: 'Sale',
-                          isFirstTabSelected: value.selectedIndex == 0,
-                          isSecondTabSelected: value.selectedIndex == 1,
-                          onFirstTabTap: () => value.setSelectedIndex(0),
-                          onSecondTabTap: () => value.setSelectedIndex(1),
+                        ServiceTechTabBar2(
+                          categories: ["Facility","Sale"],
+                          selectedCategory: selectedCategory,
+                          onCategorySelected: (category) {
+                            value.setCategoryForServiceTechCategory(category);
+                          },
+
                         ),
               
                         SizedBox(height: 16,),

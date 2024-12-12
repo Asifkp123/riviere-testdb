@@ -506,3 +506,73 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
     );
   }
 }
+
+class ServiceTechTabBar2 extends StatelessWidget {
+  final List<String> categories;
+  final String selectedCategory;
+  final Function(String) onCategorySelected;
+  final Color selectedColor;
+  final Color unselectedColor;
+  final double borderRadius;
+  final double tabPadding;
+  final TextStyle? selectedTextStyle;
+  final TextStyle? unselectedTextStyle;
+
+  const ServiceTechTabBar2({
+    super.key,
+    required this.categories,
+    required this.selectedCategory,
+    required this.onCategorySelected,
+    this.selectedColor = const Color(0xFF3F9DFF),
+    this.unselectedColor = const Color(0xFFF3F3F3),
+    this.borderRadius = 8.0,
+    this.tabPadding = 12.0,
+    this.selectedTextStyle,
+    this.unselectedTextStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: categories.map((category) {
+          final bool isSelected = selectedCategory == category;
+
+          return Flexible(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              child: GestureDetector(
+                onTap: () => onCategorySelected(category),
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: tabPadding),
+                  decoration: BoxDecoration(
+                    color: isSelected ? selectedColor : unselectedColor,
+                    borderRadius: BorderRadius.circular(borderRadius),
+                  ),
+                  child: Center(
+                    child: Text(
+                      category,
+                      style: isSelected
+                          ? selectedTextStyle ??
+                          const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                          )
+                          : unselectedTextStyle ??
+                          const TextStyle(
+                            color: Colors.black,
+                            fontWeight: FontWeight.normal,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}
+

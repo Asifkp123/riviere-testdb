@@ -41,4 +41,16 @@ class ServiceTechProvider with ChangeNotifier{
     notifyListeners();
   }
 
+  String _selectedCategoryForServiceTech = "Facility";
+  String get selectedCategoryForServiceTech => _selectedCategoryForServiceTech;
+
+  final int _selectedCategoryForServiceTechPageIndex = 0;
+  int get selectedCategoryForServiceTechPageIndex => _selectedCategoryForServiceTechPageIndex;
+
+  void setCategoryForServiceTechCategory(String category) {
+    _selectedCategoryForServiceTech = category;
+    notifyListeners();
+  }
+
+
 }
