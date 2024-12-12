@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class Salesmanhomescreencontroller with ChangeNotifier {
   bool? isUpdateDeliveryTime;
@@ -8,6 +7,13 @@ class Salesmanhomescreencontroller with ChangeNotifier {
   bool? is500mlselected;
   bool? showServiveAgreementUpdate;
   bool? isShowSearchList;
+  bool? isShowContactButtons;
+
+  void showContactButtons() {
+    isShowContactButtons = true;
+    notifyListeners();
+  }
+
   void showSearchList() {
     isShowSearchList = true;
     notifyListeners();

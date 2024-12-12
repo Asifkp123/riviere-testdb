@@ -8,12 +8,13 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class CustomtabbarForSalesenquiries extends StatefulWidget {
   final Function(String) onCategorySelected;
-  final int EnqiriesCount;
+  final int EnquiriesCount;
   final int SalesCount;
   final int Follow_UpCount;
   const CustomtabbarForSalesenquiries(
-      {super.key, required this.onCategorySelected,
-        required this.EnqiriesCount,
+      {super.key,
+        required this.onCategorySelected,
+        required this.EnquiriesCount,
         required this.SalesCount,
         required this.Follow_UpCount});
 
@@ -30,16 +31,11 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
     });
     widget.onCategorySelected(category);
   }
+
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Container(
       height: 45,
       decoration: BoxDecoration(
@@ -48,181 +44,79 @@ class _CustomtabbarForSalesenquiriesState extends State<CustomtabbarForSalesenqu
         color: whiteFFFF,
       ),
       width: double.infinity,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
-            sizedBoxWT10,
-            InkWell(
-              onTap: () => selectCategory("Enquiries"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Enquiries"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Enquiries",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Enquiries"
-                              ? Colors
-                              .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: selectedCategory == "Enquiries" &&
-                              widget.EnqiriesCount > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.EnqiriesCount.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Enquiries"
-                                        ? Colors
-                                        .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          _buildTab(
+            title: "Enquiries",
+            count: widget.EnquiriesCount,
+            isSelected: selectedCategory == "Enquiries",
+            onTap: () => selectCategory("Enquiries"),
+          ),
+          sizedBoxWT10,
+          _buildTab(
+            title: "Sales",
+            count: widget.SalesCount,
+            isSelected: selectedCategory == "Sales",
+            onTap: () => selectCategory("Sales"),
+          ),
+          sizedBoxWT10,
+          _buildTab(
+            title: "Follow-Up",
+            count: widget.Follow_UpCount,
+            isSelected: selectedCategory == "Follow-Up",
+            onTap: () => selectCategory("Follow-Up"),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTab({
+    required String title,
+    required int count,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        height: 27,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(7),
+          color: isSelected ? blue3F9D : greyF3F3,
+        ),
+        child: Center(
+          child: Row(
+            children: [
+              Text_Widget(
+                text: title,
+                fontSize: 12,
+                fontweight: FontWeight.w400,
+                color: isSelected ? Colors.white : Colors.black,
               ),
-            ),
-            sizedBoxWT10,
-            InkWell(
-              onTap: () => selectCategory("Sales"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Sales"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
+              if (isSelected && count > 0) ...[
+                sizedBoxWT10,
+                Container(
+                  height: 20,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(
+                    color: const Color.fromARGB(29, 255, 255, 255),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: count.toString(),
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Sales",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Sales"
-                              ? Colors
-                              .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: selectedCategory == "Sales" &&
-                              widget.SalesCount > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.SalesCount.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Sales"
-                                        ? Colors
-                                        .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-            sizedBoxWT10,
-            InkWell(
-              onTap: () => selectCategory("Follow-Up"),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Follow-Up"
-                      ? blue3F9D // Change to your desired selected background color
-                      : greyF3F3,
-                ),
-                child: Center(
-                    child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Follow-Up",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Follow-Up"
-                              ? Colors
-                              .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible:
-                          selectedCategory == "Follow-Up" && widget.Follow_UpCount > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.Follow_UpCount.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Follow-Up"
-                                        ? Colors
-                                        .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    )),
-              ),
-            ),
-          ],
+              ],
+            ],
+          ),
         ),
       ),
     );

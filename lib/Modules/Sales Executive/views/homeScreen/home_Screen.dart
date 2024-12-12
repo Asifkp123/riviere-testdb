@@ -66,6 +66,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           : black0000,
                       onPressed: () {
                         value.updateTabHome('Enquiries');
+
                       },
                     ),
                     sizedBoxWT10,

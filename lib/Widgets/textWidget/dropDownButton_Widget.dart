@@ -202,6 +202,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
                 ),
               ),
             ),
+
             value: selectedBuilding,
             isExpanded: true,
             icon: const Icon(

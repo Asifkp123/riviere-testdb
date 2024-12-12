@@ -27,7 +27,7 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
+          padding: const EdgeInsets.symmetric(horizontal: 15),
           child: Column(
             children: [
               sizedBoxHT20,
@@ -77,13 +77,12 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
                     ),
                     sizedBoxHT10,
                     Container(
-                      padding: EdgeInsets.symmetric(vertical: 18),
-                      height: height / 5.2,
+                      //  padding: EdgeInsets.symmetric(vertical: 18),
                       width: width / 1,
                       color: whiteF7F7,
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 15, vertical: 5),
+                            horizontal: 15, vertical: 15),
                         child: Column(
                           children: [
                             Row(
@@ -157,10 +156,11 @@ class VehicleSatusForSalesman_ForSalesManager extends StatelessWidget {
               ),
               sizedBoxHT10,
               Bottlestatus_Widget(
-                  title: '5 Gallon Bottles - 35328',
-                  filledCount: '28,002',
-                  emptyCount: '7,006',
-                  damagedCount: '320'),
+                  showDamagedSection: true,
+                  title: '5 Gallon Bottles - 35',
+                  filledCount: '28',
+                  emptyCount: '7',
+                  damagedCount: '0'),
               sizedBoxHT28,
               Row(
                 children: [

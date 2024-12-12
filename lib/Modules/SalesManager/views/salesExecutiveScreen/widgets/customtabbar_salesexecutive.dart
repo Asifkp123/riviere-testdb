@@ -12,24 +12,22 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedCategoryExecutive;
 
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              border: Border.all(color: Colors.grey.shade300),
-              borderRadius: BorderRadius.circular(10.91),
-              color: Colors.white,
-            ),
-            child: Row(
-              children: [
-                _buildTab(
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade300),
+            borderRadius: BorderRadius.circular(10.91),
+            color: Colors.white,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: _buildTab(
                   title: "Active",
                   secondtext: "200",
                   isSelected: selectedCategory == "Active",
@@ -39,8 +37,10 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                     provider.setPageIndex(0);
                   },
                 ),
-                const SizedBox(width: 10),
-                _buildTab(
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _buildTab(
                   title: "Vacation",
                   secondtext: "398",
                   isSelected: selectedCategory == "Vacation",
@@ -50,25 +50,14 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
                     provider.setPageIndex(1);
                   },
                 ),
-                const SizedBox(width: 10),
-                _buildTab(
-                  title: "Resigned",
-                  secondtext: "258",
-                  isSelected: selectedCategory == "Resigned",
-                  onTap: () {
-                    onCategorySelected("Resigned");
-                    provider.setSelectedCategoryExecutive("Resigned");
-                    provider.setPageIndex(2);
-
-                  },
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
     );
   }
+
   Widget _buildTab({
     required String title,
     required bool isSelected,
@@ -84,6 +73,7 @@ class CustomtabbarSalesexecutive extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text_Widget(
               text: title,
