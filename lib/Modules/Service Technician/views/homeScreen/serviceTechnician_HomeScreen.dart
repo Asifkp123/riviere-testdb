@@ -27,11 +27,11 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
         title: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            CircleAvatar(
+            const CircleAvatar(
               radius: 16,
               backgroundImage: AssetImage('assets/images/personimg.png'),
             ),
-            SizedBox(
+            const SizedBox(
               width: 8,
             ),
             Column(
@@ -47,9 +47,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     textOverflow: TextOverflow.ellipsis,
                   ),
                 ),
-                Row(
+                const Row(
                   children: [
-                    const Text_Widget(
+                    Text_Widget(
                         text: "+971 2-8765432",
                         fontSize: 14,
                         fontweight: FontWeight.w600,
@@ -66,7 +66,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
               icon: Badge.count(
                 backgroundColor: Colors.red,
                 count: 3,
-                child: Icon(
+                child: const Icon(
                   Icons.notifications_none_rounded,size: 24,
                   color: blue2C3F,
                 ),
@@ -82,9 +82,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
                 decoration: BoxDecoration(
-                  image: DecorationImage(
+                  image: const DecorationImage(
                       image: AssetImage(
                         "assets/images/blueBgBox.png",
                       ),
@@ -106,14 +106,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       children: [
                         Container(
                           width: width / 3.6,
-                          padding: EdgeInsets.symmetric(vertical: 13),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
-                              image: DecorationImage(
+                              image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
                                   fit: BoxFit.cover)),
-                          child: Column(
+                          child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -147,14 +147,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         ),
                         Container(
                           width: width / 3.6,
-                          padding: EdgeInsets.symmetric(vertical: 13),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
-                              image: DecorationImage(
+                              image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
                                   fit: BoxFit.cover)),
-                          child: Column(
+                          child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -188,14 +188,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         ),
                         Container(
                           width: width / 3.6,
-                          padding: EdgeInsets.symmetric(vertical: 13),
+                          padding: const EdgeInsets.symmetric(vertical: 13),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
-                              image: DecorationImage(
+                              image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
                                   fit: BoxFit.cover)),
-                          child: Column(
+                          child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
@@ -232,7 +232,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(
+              const SizedBox(
                 height: 10,
               ),
               Row(
@@ -249,12 +249,12 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     },
                     child: Container(
                       padding:
-                          EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
+                          const EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
                       decoration: BoxDecoration(
                         color: whiteFFFF,
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: Center(
+                      child: const Center(
                           child: Icon(
                         Icons.calendar_month_outlined,
                         color: blue2C3F,
@@ -263,7 +263,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     ),
                   ),
                   Container(
-                    padding: EdgeInsets.symmetric(vertical: 13, horizontal: 11),
+                    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(10),
@@ -276,7 +276,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
               if (mainPro.showDateRow)
                 Column(
                   children: [
@@ -299,7 +299,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   Icons.calendar_month_outlined,
                                   color: blue2C3F,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 mainPro.selectedFromDateSalesManager != null
@@ -332,7 +332,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                   Icons.calendar_month_outlined,
                                   color: blue2C3F,
                                 ),
-                                SizedBox(
+                                const SizedBox(
                                   width: 5,
                                 ),
                                 mainPro.selectedToDateSalesManager != null
@@ -350,7 +350,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: 16,),
+                    const SizedBox(height: 16,),
                   ],
                 ),
               ServiceTechnicianTabBarScreen(
@@ -379,22 +379,22 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
 Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context) {
   switch (category) {
     case "All":
-      return ServiceTechTabBodyScreen();
+      return const ServiceTechTabBodyScreen();
     case "Picked Up":
-      return ServiceTechTabBodyScreenPickedUp();
+      return const ServiceTechTabBodyScreenPickedUp();
     case "Pending":
-      return ServiceTechTabBodyScreenPending();
+      return const ServiceTechTabBodyScreenPending();
     case "In Progress":
-      return ServiceTechTabBodyScreenInProgress();
+      return const ServiceTechTabBodyScreenInProgress();
     case "Postponed":
-      return ServiceTechTabBodyScreenInPostponed();
+      return const ServiceTechTabBodyScreenInPostponed();
     case "Serviced":
-      return ServiceTechTabBodyScreenInServiced();
+      return const ServiceTechTabBodyScreenInServiced();
     case "Return":
-      return ServiceTechTabBodyScreenInReturned();
+      return const ServiceTechTabBodyScreenInReturned();
      case "Completed":
-      return ServiceTechTabBodyScreenInCompleted();
+      return const ServiceTechTabBodyScreenInCompleted();
     default:
-      return ServiceTechTabBodyScreen();
+      return const ServiceTechTabBodyScreen();
   }
 }

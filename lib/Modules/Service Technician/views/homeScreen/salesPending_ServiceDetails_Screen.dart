@@ -39,7 +39,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                     builder: (context, provider, child) {
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(16),
                             color: whiteFFFF),
@@ -57,26 +57,26 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       "assets/images/user 2.png",
                                       scale: 1.9,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 5,
                                     ),
                                     Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: "Muhammed Al Waris P ",
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: "+0548392361",
                                           fontSize: 14,
                                           fontweight: FontWeight.w400,
                                           color: black1111,
                                         ),
                                         Container(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                               horizontal: 10, vertical: 6),
                                           decoration: BoxDecoration(
                                               borderRadius: BorderRadius.circular(20),
@@ -90,10 +90,10 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                                 scale: 5,
                                                 color: blue2C3F,
                                               ),
-                                              SizedBox(
+                                              const SizedBox(
                                                 width: 3,
                                               ),
-                                              Text_Widget(
+                                              const Text_Widget(
                                                 text: "Residence Customer",
                                                 fontSize: 10,
                                                 fontweight: FontWeight.w400,
@@ -109,7 +109,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 Image.asset("assets/images/removeButton.png",scale: 3.6,)
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
                             Row(
@@ -117,11 +117,11 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               children: [
                                 Container(
                                   width: width / 2.5,
-                                  padding: EdgeInsets.symmetric(vertical: 11),
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
                                       color: whiteF4F4),
-                                  child: Column(
+                                  child: const Column(
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
@@ -148,11 +148,11 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                                 Container(
                                   width: width / 2.5,
-                                  padding: EdgeInsets.symmetric(vertical: 11),
+                                  padding: const EdgeInsets.symmetric(vertical: 11),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(14),
                                       color: whiteF4F4),
-                                  child: Column(
+                                  child: const Column(
                                     crossAxisAlignment: CrossAxisAlignment.center,
                                     children: [
                                       Text_Widget(
@@ -172,28 +172,28 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
-                            Text_Widget(
+                            const Text_Widget(
                               text: "Building Name",
                               fontSize: 12,
                               fontweight: FontWeight.w400,
                               color: grey9B9B,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 3,
                             ),
-                            Text_Widget(
+                            const Text_Widget(
                               text: "Shadhiya STC Building",
                               fontSize: 14,
                               fontweight: FontWeight.w400,
                               color: black1111,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
-                            Row(
+                            const Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Column(
@@ -278,7 +278,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
                             Row(
@@ -289,17 +289,17 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                   children: [
                                     SizedBox(
                                       width:width/2.5,
-                                      child: Text_Widget(
+                                      child: const Text_Widget(
                                         text: "Bottle Prize",
                                         fontSize: 12,
                                         fontweight: FontWeight.w400,
                                         color: grey9B9B,
                                       ),
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 3,
                                     ),
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "6.5 AED",
                                       fontSize: 14,
                                       fontweight: FontWeight.w400,
@@ -308,7 +308,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
                                 if (provider.isExpanded(0))
-                                  Column(
+                                  const Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
@@ -328,10 +328,10 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       ),
                                     ],
                                   ),
-                                SizedBox()
+                                const SizedBox()
                               ],
                             ),
-                            SizedBox(
+                            const SizedBox(
                               height: 16,
                             ),
 
@@ -347,17 +347,17 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         children: [
                                           SizedBox(
                                             width:width/2.5,
-                                            child: Text_Widget(
+                                            child: const Text_Widget(
                                               text: "Service Day",
                                               fontSize: 12,
                                               fontweight: FontWeight.w400,
                                               color: grey9B9B,
                                             ),
                                           ),
-                                          SizedBox(
+                                          const SizedBox(
                                             height: 3,
                                           ),
-                                          Text_Widget(
+                                          const Text_Widget(
                                             text: "Wednessday",
                                             fontSize: 14,
                                             fontweight: FontWeight.w400,
@@ -366,7 +366,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ],
                                       ),
                                       if (provider.isExpanded(0))
-                                        Column(
+                                        const Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
@@ -386,106 +386,106 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                             ),
                                           ],
                                         ),
-                                      SizedBox()
+                                      const SizedBox()
                                     ],
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "WhatsApp Number",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "+0548637658",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Email ID",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "customer@gmail.com",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Location",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Location Name",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Street Name",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Street Name",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Main Road",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Road Name",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
                                   Row(
                                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Column(
+                                      const Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
@@ -506,7 +506,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ],
                                       ),
                                       if (provider.isExpanded(0))
-                                        Column(
+                                        const Column(
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
@@ -528,43 +528,43 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ),
                                     ],
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Previous Supplier",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Rainbow Water LLC",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Remarks",
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
                                     color: grey9B9B,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 3,
                                   ),
-                                  Text_Widget(
+                                  const Text_Widget(
                                     text: "Preffered Deliver Time 8 AM - 12 PM",
                                     fontSize: 14,
                                     fontweight: FontWeight.w400,
                                     color: black1111,
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     height: 16,
                                   ),
                                 ],
@@ -576,7 +576,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 provider.toggle(0);
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 7),
+                                padding: const EdgeInsets.symmetric(vertical: 7),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
                                   color: whiteF4F4,
@@ -588,10 +588,10 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       "assets/images/foldIcon.png",
                                       scale: 4,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 5,
                                     ),
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "View Less",
                                       fontSize: 16,
                                       fontweight: FontWeight.w400,
@@ -606,7 +606,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                 provider.toggle(0);
                               },
                               child: Container(
-                                padding: EdgeInsets.symmetric(vertical: 7),
+                                padding: const EdgeInsets.symmetric(vertical: 7),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(8),
                                   color: whiteF4F4,
@@ -618,10 +618,10 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       "assets/images/foldIcon.png",
                                       scale: 4,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 5,
                                     ),
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "View More",
                                       fontSize: 16,
                                       fontweight: FontWeight.w400,
@@ -635,7 +635,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                         ),
                       );
                     }),
-                SizedBox(height: 16,),
+                const SizedBox(height: 16,),
                 Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -655,14 +655,14 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               color: blue2C3F,
                               fontweight: wt600,),
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
                                 color:redDE6E6,
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
+                                  const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
                                       color: orange8000),
                                   sizedBoxWT3,
                                   Image.asset("assets/images/avg_pace.png",scale: 3.5,)
@@ -682,24 +682,24 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               width: 100,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(19),
-                                image: DecorationImage(
+                                image: const DecorationImage(
                                   image: AssetImage('assets/images/water.png'),
                                   fit: BoxFit.cover,
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8),
+                            const SizedBox(width: 8),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
+                                  const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
                                     fontSize: 16,),
-                                  Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                  const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
                                   const SizedBox(height: 4),
                                   Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
-                                  SizedBox(height: 4),
-                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  const SizedBox(height: 4),
+                                  const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                     children: [
                                       Text(
                                         '12-08-2024   12:40 PM',
@@ -791,7 +791,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         Row(
                                           children: [
                                             Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                            SizedBox(width: 2,),
+                                            const SizedBox(width: 2,),
                                             Text_Widget(
                                               text: 'Ajman',
                                               fontweight: wt400,
@@ -805,7 +805,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         Row(
                                           children: [
                                             Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                            SizedBox(width: 2,),
+                                            const SizedBox(width: 2,),
                                             Text_Widget(
                                               text: '109',
                                               fontweight: wt400,
@@ -818,7 +818,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         Row(
                                           children: [
                                             Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                            SizedBox(width: 2,),
+                                            const SizedBox(width: 2,),
                                             Text_Widget(
                                               text: 'Rahman Ali',
                                               fontweight: wt400,
@@ -844,10 +844,10 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: 16,),
+                const SizedBox(height: 16,),
 
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+                  padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(15),
@@ -856,8 +856,8 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Padding(
-                        padding: const EdgeInsets.only(left: 5),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 5),
                         child: Text_Widget(
                             text: "Service Charge Summary",
                             fontSize: 16,
@@ -865,17 +865,17 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           color: blue2C3F,
                         ),
                       ),
-                      SizedBox(height: 16,),
+                      const SizedBox(height: 16,),
                       Container(
                         width: width,
-                        padding: EdgeInsets.symmetric(vertical: 15,horizontal: 15),
+                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(42),
                           color: whiteF4F4
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
+                            const Text_Widget(
                               text: 'Change Water Reservoir',
                               fontSize: 12,
                               fontweight: FontWeight.w400,
@@ -885,7 +885,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               width: width/3.8,
                               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(
+                                  const Text_Widget(
                                       text: "3 AED",
                                       fontSize: 12,
                                     fontweight: FontWeight.w600,
@@ -898,17 +898,17 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(height: 16,),
+                      const SizedBox(height: 16,),
                       Container(
                         width: width,
-                        padding: EdgeInsets.symmetric(vertical: 15,horizontal: 15),
+                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(42),
                           color: whiteF4F4
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
+                            const Text_Widget(
                               text: 'Service Charge',
                               fontSize: 12,
                               fontweight: FontWeight.w400,
@@ -918,7 +918,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                               width: width/3.8,
                               child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(
+                                  const Text_Widget(
                                       text: "1 AED",
                                       fontSize: 12,
                                     fontweight: FontWeight.w600,
@@ -931,17 +931,17 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(height: 16,),
+                      const SizedBox(height: 16,),
                       Container(
                         width: width,
-                        padding: EdgeInsets.symmetric(vertical: 15,horizontal: 15),
+                        padding: const EdgeInsets.symmetric(vertical: 15,horizontal: 15),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(42),
                           color: whiteF4F4
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text_Widget(
+                            const Text_Widget(
                               text: 'Wiring and Connectors',
                               fontSize: 12,
                               fontweight: FontWeight.w400,
@@ -958,11 +958,11 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(10),
                                       color: whiteFFFF,
                                     ),
-                                    padding:EdgeInsets.symmetric(vertical: 6,horizontal: 9),
+                                    padding:const EdgeInsets.symmetric(vertical: 6,horizontal: 9),
                                     child: TextFormField(
 
                                       decoration: InputDecoration(
-                                        contentPadding: EdgeInsets.only(top:10),
+                                        contentPadding: const EdgeInsets.only(top:10),
                                         hintText: "Enter Amount",
                                         hintStyle: GoogleFonts.poppins(
                                           fontWeight: FontWeight.w400,
@@ -971,35 +971,35 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                                         ),
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          borderSide: BorderSide(color: Colors.transparent),
+                                          borderSide: const BorderSide(color: Colors.transparent),
                                         ),
                                         enabledBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          borderSide: BorderSide(color: Colors.transparent),
+                                          borderSide: const BorderSide(color: Colors.transparent),
                                         ),
                                         focusedBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          borderSide: BorderSide(color: Colors.transparent),
+                                          borderSide: const BorderSide(color: Colors.transparent),
                                         ),
                                         disabledBorder: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(12),
-                                          borderSide: BorderSide(color: Colors.transparent),
+                                          borderSide: const BorderSide(color: Colors.transparent),
                                         ),
                                       ),
                                     ),
                                   ),
-                                  Icon(Icons.add,size: 23,color: blue2C3F,)
+                                  const Icon(Icons.add,size: 23,color: blue2C3F,)
                                 ],
                               ),
                             )
                           ],
                         ),
                       ),
-                      SizedBox(height: 5,),
+                      const SizedBox(height: 5,),
                       Center(
                         child: Container(
                           width: width/1.35,
-                          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          child: const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
                                 text: 'Total Amount',
@@ -1017,7 +1017,7 @@ class SalesPendingServiceDetailsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(height: 16,),
+                      const SizedBox(height: 16,),
                       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           SizedBox(
