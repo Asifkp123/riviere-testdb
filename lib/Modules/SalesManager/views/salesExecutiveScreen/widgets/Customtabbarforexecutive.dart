@@ -6,6 +6,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Widgets/buttonWidgets/basicButton_Widget.dart';
 
+import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+
 class CustomtabBarExecutive extends StatelessWidget {
   final Function(String) onCategorySelected;
 
@@ -17,8 +19,8 @@ class CustomtabBarExecutive extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
-    final categoryProvider = Provider.of<Salesmanhomescreencontroller>(context);
-    String selectedCategory = categoryProvider.selectedCategory;
+    final categoryProvider = Provider.of<SalesmanController_SalesManager>(context);
+    String selectedCategory = categoryProvider.selectedForsalesExeCustCategory;
 
     return Container(
       width: width,
@@ -36,9 +38,11 @@ class CustomtabBarExecutive extends StatelessWidget {
             _buildCategoryTab(
               context,
               categoryProvider,
-              "Customers",
+              "All Customers",
               '5',
               selectedCategory,
+              "assets/CustomersNew.png",
+              3
             ),
             sizedBoxWT10,
 
@@ -46,9 +50,12 @@ class CustomtabBarExecutive extends StatelessWidget {
             _buildCategoryTab(
               context,
               categoryProvider,
-              "Customer Refused",
+              "My Referrals",
               '2',
               selectedCategory,
+              "assets/images/peopleCommunity.png",
+              3
+
             ),
             sizedBoxWT10,
 
@@ -56,9 +63,11 @@ class CustomtabBarExecutive extends StatelessWidget {
             _buildCategoryTab(
               context,
               categoryProvider,
-              "Customer Not Reachable",
+              "Inactive",
               '3',
               selectedCategory,
+              "assets/images/remove.png",
+              3
             ),
           ],
         ),
@@ -68,14 +77,16 @@ class CustomtabBarExecutive extends StatelessWidget {
 
   Widget _buildCategoryTab(
     BuildContext context,
-    Salesmanhomescreencontroller categoryProvider,
+      SalesmanController_SalesManager categoryProvider,
     String category,
     String count,
     String selectedCategory,
+      String image,
+      double scale,
   ) {
-    return BasicButton_Widget(
+    return BasicButton_WidgetWithIcon(
       text: category,
-      fontSize: font14,
+      fontSize: font12,
       fontweight: FontWeight.w400,
       text1: count,
       onPressed: () {
@@ -85,7 +96,8 @@ class CustomtabBarExecutive extends StatelessWidget {
       backgroundColor: selectedCategory == category
           ? blue3F9D
           : const Color.fromRGBO(243, 243, 243, 1),
-      textColor: selectedCategory == category ? Colors.white : Colors.black,
+      textColor: selectedCategory == category ? Colors.white : blue2C3F,
+      image: image, scale: scale, imageColor: selectedCategory == category ? Colors.white : blue2C3F,
     );
   }
 }

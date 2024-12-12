@@ -18,7 +18,6 @@ class ServiceTechProvider with ChangeNotifier{
   }
 
   String _formatDate(DateTime date) {
-    // Format the date as needed, e.g., "dd/MM/yyyy"
     return "${date.day}/${date.month}/${date.year}";
   }
 

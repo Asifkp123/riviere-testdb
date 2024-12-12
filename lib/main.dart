@@ -27,6 +27,8 @@ import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Scr
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
@@ -134,7 +136,7 @@ class MyApp extends StatelessWidget {
         ),
         // home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
-        home: ServiceTechnicianHomeScreen(),
+        home: SalesManagerNavBarScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
       ),

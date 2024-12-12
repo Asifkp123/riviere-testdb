@@ -61,7 +61,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                height: height / 11,
+                                height: height / 10.1,
                                 width: width / 5,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
@@ -75,11 +75,10 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                               sizedBoxWT5,
                               Expanded(
                                 child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                       children: [
                                         Text_Widget(
                                           text: "Ahsan Abdullah",
@@ -87,20 +86,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        Container(
-                                          padding: EdgeInsets.symmetric(
-                                              horizontal: 5, vertical: 2),
-                                          decoration: BoxDecoration(
-                                              color: Colors.orange[100],
-                                              borderRadius:
-                                                  BorderRadius.circular(12)),
-                                          child: Text_Widget(
-                                            text: "On Vacation",
-                                            fontSize: 12,
-                                            fontweight: FontWeight.w600,
-                                            color: Colors.orange[700],
-                                          ),
-                                        ),
+                                        Image.asset("assets/images/edits.png",scale: 4,),
                                       ],
                                     ),
                                     RichText(
@@ -199,41 +185,16 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                             children: [
                               Container(
                                 padding: EdgeInsets.symmetric(
-                                    horizontal: 15, vertical: 6),
+                                    horizontal: 7, vertical: 3),
                                 decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(26),
-                                    bottomRight: Radius.circular(26),
-                                  ),
-                                  color: blueDBF3,
-                                ),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text_Widget(
-                                        text: "In charge Route",
-                                        fontSize: 10,
-                                        fontweight: FontWeight.w400,
-                                        color: blue2C3F),
-                                    sizedBoxWT5,
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                          horizontal: 10, vertical: 4),
-                                      decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius:
-                                              BorderRadius.circular(18)),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: "102",
-                                          fontSize: 12,
-                                          fontweight: FontWeight.w400,
-                                          color: Colors.black,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                                    color: Colors.orange[100],
+                                    borderRadius:
+                                    BorderRadius.circular(12)),
+                                child: Text_Widget(
+                                  text: "On Vacation",
+                                  fontSize: 12,
+                                  fontweight: FontWeight.w600,
+                                  color: Colors.orange[700],
                                 ),
                               ),
                               Row(
@@ -362,15 +323,15 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
               ),
               sizedBoxHT18,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-                height: height / 7,
+                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                // height: height / 7,
                 width: width / 1,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Column(
+                    Column(mainAxisSize: MainAxisSize.min,
                       children: [
                         InkWell(
                           onTap: () {
@@ -453,6 +414,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                         )
                       ],
                     ),
+
                   ],
                 ),
               ),

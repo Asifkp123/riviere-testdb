@@ -142,7 +142,7 @@ class CustomerCardWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                          text:customereName?? 'Muhammed Muflih Ibn Saidalavi',
+                          text:customereName?? 'Customer Name',
                           color: black0000,
                           fontweight: wt500,
                           fontSize: font13),
