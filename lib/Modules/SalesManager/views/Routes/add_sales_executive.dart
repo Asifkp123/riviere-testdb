@@ -12,7 +12,7 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class AddSalesexecutive extends StatelessWidget {
+class AddSalesExecutive extends StatelessWidget {
   final List<Map<String, String>> salesmen = [
     {
       'name': 'Akbar',
@@ -51,6 +51,8 @@ class AddSalesexecutive extends StatelessWidget {
       'eid': 'EID 784 9876 1234567 1',
     },
   ];
+
+  AddSalesExecutive({super.key});
 
   @override
   Widget build(BuildContext context) {

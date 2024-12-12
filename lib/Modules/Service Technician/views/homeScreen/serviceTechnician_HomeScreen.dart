@@ -1,0 +1,400 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTech_TabBody_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/searchBar_Widget.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+
+class ServiceTechnicianHomeScreen extends StatelessWidget {
+  const ServiceTechnicianHomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    final categoryProvider = Provider.of<MainProvider>(context);
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: whiteFFFF,
+        title: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            const CircleAvatar(
+              radius: 16,
+              backgroundImage: AssetImage('assets/images/personimg.png'),
+            ),
+            const SizedBox(
+              width: 8,
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  width: width / 2.15,
+                  child: const Text_Widget(
+                    text: "Muhammed Abdullah Ibraheem",
+                    fontSize: 14,
+                    fontweight: FontWeight.w600,
+                    color: blue2C3F,
+                    textOverflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const Row(
+                  children: [
+                    Text_Widget(
+                        text: "+971 2-8765432",
+                        fontSize: 14,
+                        fontweight: FontWeight.w600,
+                        color: grey5454),
+                  ],
+                ),
+              ],
+            ),
+          ],
+        ),
+        actions: [
+          IconButton(
+              onPressed: (){},
+              icon: Badge.count(
+                backgroundColor: Colors.red,
+                count: 3,
+                child: const Icon(
+                  Icons.notifications_none_rounded,size: 24,
+                  color: blue2C3F,
+                ),
+              ),),
+
+          sizedBoxWT15,
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(10.0),
+        child: Consumer<MainProvider>(builder: (context, mainPro, _) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                decoration: BoxDecoration(
+                  image: const DecorationImage(
+                      image: AssetImage(
+                        "assets/images/blueBgBox.png",
+                      ),
+                      fit: BoxFit.fill),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      "Service Performance Overview",
+                      style: GoogleFonts.balooBhaijaan2(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: whiteFFFF),
+                    ),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: width / 3.6,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              image: const DecorationImage(
+                                  image: AssetImage(
+                                      "assets/images/whiteBgBox.png"),
+                                  fit: BoxFit.cover)),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              GradientText(
+                                text: "138",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF0596FD),
+                                    Color(0xFF007FE6),
+                                    Color(0xFF0075E1),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Total",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: blue017A,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: width / 3.6,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              image: const DecorationImage(
+                                  image: AssetImage(
+                                      "assets/images/whiteBgBox.png"),
+                                  fit: BoxFit.cover)),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "100",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFF00CF75),
+                                    Color(0xFF00BC5E),
+                                    Color(0xFF009E2D),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Completed",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: green01AD,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          width: width / 3.6,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              image: const DecorationImage(
+                                  image: AssetImage(
+                                      "assets/images/whiteBgBox.png"),
+                                  fit: BoxFit.cover)),
+                          child: const Column(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              GradientText(
+                                text: "38",
+                                style: TextStyle(
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    Color(0xFFF8BA00),
+                                    Color(0xFFF6A900),
+                                    Color(0xFFF29200),
+                                  ],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: "Pending",
+                                fontSize: 12,
+                                fontweight: FontWeight.w500,
+                                color: yellowF49D,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
+              ),
+              const SizedBox(
+                height: 10,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  SearchBar_Widget(
+                    label: "Search Serial Number , Product ",
+                    length: width / 1.5,
+                    iconColor: black1616,
+                  ),
+                  InkWell(
+                    onTap: () {
+                      mainPro.toggleDateRowVisibility();
+                    },
+                    child: Container(
+                      padding:
+                          const EdgeInsets.symmetric(vertical: 10.5, horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Center(
+                          child: Icon(
+                        Icons.calendar_month_outlined,
+                        color: blue2C3F,
+                        size: 24,
+                      )),
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Center(
+                        child: Image.asset(
+                      "assets/images/scannerIcon.png",
+                      scale: 4.7,
+                    )),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16,),
+              if (mainPro.showDateRow)
+                Column(
+                  children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap: () => mainPro.selectFromDate(context),
+                          child: Container(
+                            width: width / 2.15,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_month_outlined,
+                                  color: blue2C3F,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                mainPro.selectedFromDateSalesManager != null
+                                    ? Text(DateFormat('dd/MM/yyyy').format(
+                                        mainPro.selectedFromDateSalesManager!))
+                                    : Text("From Date",
+                                        style: GoogleFonts.poppins(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w300,
+                                          fontSize: 14,
+                                        )),
+                              ],
+                            ),
+                          ),
+                        ),
+                        InkWell(
+                          onTap: () => mainPro.selectToDate(context),
+                          child: Container(
+                            width: width / 2.15,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                const Icon(
+                                  Icons.calendar_month_outlined,
+                                  color: blue2C3F,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                mainPro.selectedToDateSalesManager != null
+                                    ? Text(DateFormat('dd/MM/yyyy').format(
+                                        mainPro.selectedToDateSalesManager!))
+                                    : Text("To Date",
+                                        style: GoogleFonts.poppins(
+                                          color: grey5454,
+                                          fontWeight: FontWeight.w300,
+                                          fontSize: 14,
+                                        )),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16,),
+                  ],
+                ),
+              ServiceTechnicianTabBarScreen(
+                onCategorySelected: (category) {
+                  categoryProvider.setServiceTechCategory(category);
+                },
+                ServiceTechAll: 138,
+                SerivceTechPickedUp: 20,
+                ServiceTechPending: 38,
+                ServiceTechInProgress: 100,
+                ServiceTechPostPoned: 10,
+                ServiceTechServiced: 138,
+                ServiceTechReturn: 45,
+                ServiceTechCompleted: 25,
+
+              ),
+              
+              Expanded(child: getContentForSelectedCategoryForServiceTechnician(categoryProvider.selectedServiceTechCategory,context))
+            ],
+          );
+        }),
+      ),
+    );
+  }
+}
+Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildContext context) {
+  switch (category) {
+    case "All":
+      return const ServiceTechTabBodyScreen();
+    case "Picked Up":
+      return const ServiceTechTabBodyScreenPickedUp();
+    case "Pending":
+      return const ServiceTechTabBodyScreenPending();
+    case "In Progress":
+      return const ServiceTechTabBodyScreenInProgress();
+    case "Postponed":
+      return const ServiceTechTabBodyScreenInPostponed();
+    case "Serviced":
+      return const ServiceTechTabBodyScreenInServiced();
+    case "Return":
+      return const ServiceTechTabBodyScreenInReturned();
+     case "Completed":
+      return const ServiceTechTabBodyScreenInCompleted();
+    default:
+      return const ServiceTechTabBodyScreen();
+  }
+}

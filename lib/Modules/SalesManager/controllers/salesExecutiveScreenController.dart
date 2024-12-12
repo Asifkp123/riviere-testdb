@@ -34,7 +34,7 @@ class SalesExecutiveScreenController with ChangeNotifier {
    int _selectedPhoneOrderCategoryPageIndex = 0;
   int get selectedPhoneOrderCategoryIndex => _selectedPhoneOrderCategoryPageIndex;
 
-  // Update the selected category
+
   void setPhoneOrderCategory(String category) {
     _selectedPhoneOrderCategory = category;
     notifyListeners();

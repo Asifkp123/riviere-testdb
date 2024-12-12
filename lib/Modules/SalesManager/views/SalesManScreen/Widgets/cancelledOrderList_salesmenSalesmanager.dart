@@ -7,6 +7,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/phoneOrderslist.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CompletedOrderList_Widget.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelled_orderList_widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -132,7 +133,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
         ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemBuilder: (context, index) => const CompletedOrderList_Widget(
+            itemBuilder: (context, index) => const CancelledOrderListWidget(
                   showFloorToggleButton: true,
                   showDeliveryButton: true,
                   bottleCount: '100',

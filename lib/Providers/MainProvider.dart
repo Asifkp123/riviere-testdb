@@ -698,7 +698,6 @@ class MainProvider with ChangeNotifier {
   }
 
   ///date picker from/to date for Customers in Salesmanager
-
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
 
@@ -834,6 +833,10 @@ class MainProvider with ChangeNotifier {
     _selectedRouteCategoryForAssignedToMe = category;
     notifyListeners();
   }
+
+
+
+
 
   ///validation Error
   final Map<String, String?> _errorMessages = {};
@@ -994,4 +997,33 @@ class MainProvider with ChangeNotifier {
     _selectedSalesManagerPageIndex = index;
     notifyListeners();
   }
+
+  bool showDateRow = false;
+
+
+
+  void toggleDateRowVisibility() {
+    showDateRow = !showDateRow;
+    notifyListeners();
+  }
+
+  String _selectedServiceTechCategory = "All";
+  String get selectedServiceTechCategory => _selectedServiceTechCategory;
+
+  int _selectedServiceTechPageIndex = 0;
+  int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
+
+  void setServiceTechCategory(String category) {
+    _selectedServiceTechCategory = category;
+    notifyListeners();
+  }
+
+  // Update the selected page index (for page navigation)
+  void setServiceTechPageIndex(int index) {
+    _selectedServiceTechPageIndex = index;
+    notifyListeners();
+  }
+
+
+
 }
