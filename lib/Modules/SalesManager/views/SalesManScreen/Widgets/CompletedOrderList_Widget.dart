@@ -9,6 +9,8 @@ import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanContro
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/orderCardLIst.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Salesman/views/homeScreen/widgets/completedOrderList.dart';
+
 class CompletedOrderList_Widget extends StatelessWidget {
   final String locationName;
   final String bottleCount;
@@ -215,7 +217,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
           SizedBox(
             height: 14,
           ),
-          if (controller.isOrderListVisible) OrderCardList(),
+          if (controller.isOrderListVisible) CompletedOrdersList(),
         ],
       ),
     );

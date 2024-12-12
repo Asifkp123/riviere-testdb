@@ -106,4 +106,23 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  ///request for create route tabs
+
+  String _selectedRouteCategory = "Requests";
+  String get selectedRouteCategory => _selectedRouteCategory;
+
+  int _selectedRouteCategoryPageIndex = 0;
+  int get selectedRouteCategoryPageIndex => _selectedRouteCategoryPageIndex;
+
+
+  void setRouteCategory(String category) {
+    _selectedRouteCategory = category;
+    notifyListeners();
+  }
+  void setPageIndex(int index) {
+    _selectedRouteCategoryPageIndex = index;
+    notifyListeners();
+  }
+
 }
