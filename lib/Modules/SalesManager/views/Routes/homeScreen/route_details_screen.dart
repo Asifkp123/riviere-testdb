@@ -6,6 +6,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/sale_executive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/StatisticsView/salesman_for_Route.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -247,12 +249,40 @@ class RouteDetailsScreen extends StatelessWidget {
             ),
             // Existing dialog content remains the same
             const DropDownButton_Widget(
-              items: ['Jumeirah','Deira','Jumeirah',' Al Barsha','Dubai'],
+              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
               label: 'Dubai',
               title: 'Region',
               textColor: black1111,
             ),
-            // Rest of the dialog content
+            const DropDownButton_Widget(
+              items: ['Fujaira','Deira','Jumeirah',' Al Barsha','Dubai'],
+              label: 'Dubai',
+              title: 'Change to',
+              textColor: black1111,
+            ),
+            const DropDownButton_Widget(
+              items: ['Section A','Section B'],
+              label: 'Section A',
+              title: 'Building Section',
+              textColor: black1111,
+            ),
+
+            sizedBoxHT10,
+            Row(
+              children: [
+                Expanded(
+                  child: SecondaryButton_Widget(text: 'Cancel', onPressed: (){
+                   back(context);
+                  }),
+                ),
+                sizedBoxWT5,
+                Expanded(
+                  child: PrimaryButton_Widget(text: 'Send Requests', onPressed: (){
+                    back(context);
+                  }),
+                )
+              ],
+            )
           ],
         ),
       ),
