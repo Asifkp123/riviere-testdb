@@ -4,6 +4,10 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer_view.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarBox_Widget.dart';
 
@@ -214,13 +218,13 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildColumn("Customers", "assets/images/user-group.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
               _buildColumn("Report", "assets/images/lab_profile.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
               _buildColumn("Stock\nTransfer", "assets/images/forward.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
               _buildColumn("Vehicle Status", "assets/images/bar_chart_4_bars.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>ResignedExecutive (context))),),
+                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>VehicleStatus())),),
             ],
           ),
                 ),

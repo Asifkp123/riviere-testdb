@@ -637,7 +637,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                     thickness: 1,
                   ),
                   Consumer<MainProvider>(builder: (context, value, child) {
-                    final productId = 'bottle_rak';
+                    const productId = 'bottle_rak';
                     return Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: <Widget>[
@@ -1266,7 +1266,7 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-                                  margin: EdgeInsets.symmetric(horizontal: 19, vertical: 9),
+                                  margin: const EdgeInsets.symmetric(horizontal: 19, vertical: 9),
                                   width: width / 1.1,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(15),
@@ -1349,7 +1349,6 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                     fontSize: font14,
                   ),
                   Consumer<MainProvider>(builder: (context, value, child) {
-
                     return Text_Widget(
                       text: '26.50 AED',
                       fontSize: font14,
@@ -1366,7 +1365,6 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                     fontSize: font14,
                   ),
                   Consumer<MainProvider>(builder: (context, value, child) {
-
                     return Text_Widget(
                       text: '6.50 AED',
                       fontSize: font14,
@@ -1379,15 +1377,15 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Consumer<MainProvider>(builder: (context, value, child) {
-                    final productId = 'hot_cool_dispenser'; // Replace with dynamic productId
-                    final selectedType = value.getSelectedValue(productId); // Get selected radio button value
+                    final productId = 'hot_cool_dispenser';
+                    final selectedType = value.getSelectedValue(productId);
                     return Text_Widget(
                       text: 'Hot & Cool Dispenser - $selectedType',
                       fontSize: font14,
                     );
                   }),
                   Consumer<MainProvider>(builder: (context, value, child) {
-                    final productId = 'hot_cool_dispenser'; // Replace with dynamic productId
+                    final productId = 'hot_cool_dispenser';
                     final totalSalePrice = value.getTotalSalePrice(productId).toStringAsFixed(2);
                     return Text_Widget(
                       text: '$totalSalePrice AED',
@@ -1426,7 +1424,6 @@ class _SubserviceAgreementExtraState extends State<SubserviceAgreementExtra> {
             ],
           ),
         ),
-
 
         const SizedBox(
           height: 50,

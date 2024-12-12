@@ -31,7 +31,7 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                 children: [
                   sizedBoxHT10,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(14),
@@ -39,10 +39,10 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                     child:Column(crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
-                          children: [
+                          children:[
                             Image.asset("assets/images/corporate_fare.png",scale: 4,),
                             sizedBoxWT5,
-                            Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                            const Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
                           ],
                         ),
                         sizedBoxHT5,
@@ -71,15 +71,12 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                                         Text_Widget(text: "306", fontSize: 20,fontweight: FontWeight.w700,color: whiteFFFF,),
                                       ],
                                     ),
-
-
                                   ),
                                   sizedBoxHT5,
                                   Row(
                                     children: [
                                       Image.asset("assets/petBottles/bttle.png",scale: 4,),
                                       Text_Widget(text: "15", fontSize: 16,fontweight: FontWeight.w600,color: blue2C3F,),
-
                                     ],
                                   ),
                                 ],
@@ -109,7 +106,7 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                                         Row(
                                           children: [
                                             Column(
-                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                             crossAxisAlignment: CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
                                                   text: '055 7483347 ',
@@ -226,7 +223,6 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                                           ),
                                           sizedBoxWT8,
                                           Image.asset("assets/images/img1111.png",scale: 3,)
-
                                         ],
                                       ),
                                       Icon(Icons.arrow_forward_ios_sharp,color: blue3F9D,size: 20,)
@@ -237,7 +233,6 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                             ),
                           ],
                         )
-
                       ],
                     ),
                   ),
@@ -314,6 +309,7 @@ class CreatePhoneOrderExecutive extends StatelessWidget {
                                           fontSize: font16,
                                           fontweight: wt600,
                                         ),
+
                                       ],
                                     ),
                                   ),

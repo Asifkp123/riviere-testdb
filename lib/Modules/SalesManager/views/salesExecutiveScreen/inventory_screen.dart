@@ -14,7 +14,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 class InventoryScreenexecutive extends StatelessWidget {
    InventoryScreenexecutive({super.key});
 
-  List<String> allColumns = ['Date', 'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
+  List<String> allColumns = ['Date',  'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
   List<List<String>> allRows = [
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],

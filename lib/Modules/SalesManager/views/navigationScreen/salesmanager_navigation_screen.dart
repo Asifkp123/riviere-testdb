@@ -110,6 +110,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
+
               icon: Container(
                 height: 29,
                 width: 29,
