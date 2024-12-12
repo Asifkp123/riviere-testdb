@@ -80,10 +80,11 @@ Widget _buildRouteHeader() {
 
 Widget _buildDaysHeader() {
   return Row(
+
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Image.asset(
-        'assets/icons/user-group.png',
+        'assets/icons/calender.png',
         fit: BoxFit.contain,
         scale: 3,
       ),
@@ -102,10 +103,11 @@ Widget _buildDaysHeader() {
 
 Widget _buildDataRow() {
   return Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
       Image.asset(
-        'assets/icons/calender.png',
+        'assets/icons/user-group.png',
         fit: BoxFit.contain,
         scale: 3,
       ),
@@ -121,6 +123,7 @@ Widget _buildDataRow() {
 
 Widget _buildDataColumn(String text) {
   return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
         text,
