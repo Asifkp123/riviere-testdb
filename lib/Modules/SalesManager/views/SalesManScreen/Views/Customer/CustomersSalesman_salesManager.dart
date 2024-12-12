@@ -136,7 +136,9 @@ class CustomersSalesman_salesManager extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT10,
-                              CustomerCardWidget()
+                              CustomerCardWidget(
+                                showContactButtons: true,
+                              )
                             ],
                           ),
                         ),
