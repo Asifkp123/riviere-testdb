@@ -19,6 +19,7 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
 class VacationedSalesManDetailsScreen extends StatelessWidget {
@@ -86,7 +87,11 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        Image.asset("assets/images/edits.png",scale: 4,),
+                                        InkWell(
+                                            onTap: (){
+                                              callNext(EditSalesManForRoute(), context);
+                                            },
+                                            child: Image.asset("assets/images/edits.png",scale: 4,)),
                                       ],
                                     ),
                                     RichText(

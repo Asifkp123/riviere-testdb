@@ -6,6 +6,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacati
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
 Widget VacationedSalesman(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
@@ -59,7 +60,12 @@ Widget VacationedSalesman(BuildContext context) {
                                     fontweight: FontWeight.w500,
                                     color: black1111,
                                   ),
-                                  Image.asset("assets/images/edits.png",scale: 4,),
+                                  InkWell(
+                                    onTap: (){
+                                      callNext(EditSalesManForRoute(), context);
+                                    },
+                                      child: Image.asset("assets/images/edits.png",scale: 4,)
+                                  ),
                                 ],
                               ),
                               Row(
