@@ -328,99 +328,114 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
               ),
               sizedBoxHT18,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                padding: EdgeInsets.symmetric(horizontal: 5, vertical: 16),
                 // height: height / 7,
                 width: width / 1,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(mainAxisSize: MainAxisSize.min,
-                      children: [
-                        InkWell(
+                child: SizedBox(
+                  height: 50,
+                  child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: InkWell(
                           onTap: () {
                             callNext(VehicleSatusForSalesman_ForSalesManager(),
                                 context);
                           },
                           child: Container(
-                            width: width / 7.5,
-                            height: height / 16,
+                            height: 50,
+                            // width: width / 7.5,
+                            // height: height / 16,
+                            padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 color: blue8ED0),
-                            child: Image.asset(
-                              "assets/icons/vehicleStatus_icon.png",
-                              scale: 2,
+                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/icons/vehicleStatus_icon.png",
+                                  scale: 2,
+                                ),
+                                Text_Widget(
+                                  text: "Vehicle\n Status",
+                                  fontSize: font12,
+                                  fontweight: wt400,
+                                  color: whiteFFFF,
+                                )
+                              ],
                             ),
                           ),
                         ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "Vehicle Status",
-                          fontSize: font13,
-                          fontweight: wt400,
-                          color: black1111,
-                        )
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        InkWell(
+                      ),
+                      SizedBox(width: 5,),
+                      Expanded(
+                        child: InkWell(
                           onTap: () {
                             callNext(CustomersSalesman_salesManager(), context);
                           },
                           child: Container(
-                              width: width / 7.5,
-                              height: height / 16,
+                            height: 50,
+                              // width: width / 7.5,
+                              // height: height / 16,
+                              padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: blue8ED0),
-                              child: Icon(
-                                Icons.person_2_outlined,
-                                color: whiteFFFF,
-                                size: 28,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(
+                                    Icons.person_2_outlined,
+                                    color: whiteFFFF,
+                                    size: 24,
+                                  ),
+                                  Text_Widget(
+                                    text: "Customers",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: whiteFFFF,
+                                  )
+                                ],
                               )),
                         ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: "Customers",
-                          fontSize: font13,
-                          fontweight: wt400,
-                          color: black1111,
-                        )
-                      ],
-                    ),
-                    Column(
-                      children: [
-                        InkWell(
+                      ),
+                      SizedBox(width: 5,),
+                      Expanded(
+                        child: InkWell(
                           onTap: () {
                             callNext(
                                 ReportForSalesman_ForSalesManager(), context);
                           },
                           child: Container(
-                              width: width / 7.5,
-                              height: height / 16,
+                            height: 50,
+                              // width: width / 7.5,
+                              // height: height / 16,
+                              padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: blue8ED0),
-                              child: Image.asset(
-                                "assets/icons/salesReport_Icon.png",
-                                scale: 2,
-                                color: whiteFFFF,
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    "assets/icons/salesReport_Icon.png",
+                                    scale: 2,
+                                    color: whiteFFFF,
+                                  ),
+                                  Text_Widget(
+                                    text: " Report",
+                                    fontSize: font12,
+                                    fontweight: wt400,
+                                    color: whiteFFFF,
+                                  )
+                                ],
                               )),
                         ),
-                        sizedBoxHT5,
-                        Text_Widget(
-                          text: " Report",
-                          fontSize: font13,
-                          fontweight: wt400,
-                          color: black1111,
-                        )
-                      ],
-                    ),
+                      ),
+                      SizedBox(width: 5,),
 
-                  ],
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT10,
