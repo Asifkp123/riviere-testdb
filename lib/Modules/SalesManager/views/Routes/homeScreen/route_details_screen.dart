@@ -14,7 +14,7 @@ import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import '../AddSalesexecutive.dart';
+import '../add_sales_executive.dart';
 import '../Addsalesman_FoRoute.dart';
 import '../BuildingSettings.dart';
 import '../add_driver_for_route.dart';
@@ -62,7 +62,7 @@ class RouteDetailsScreen extends StatelessWidget {
                 ),
                 _buildSectionWithHeader(
                   title: 'Sales Executives',
-                  onAddTap: () => callNext(AddSalesexecutive(), context),
+                  onAddTap: () => callNext(AddSalesExecutive(), context),
                   child: _buildSalesExecutiveContent(context),
                 ),
                 _buildSectionWithHeader(

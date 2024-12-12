@@ -15,9 +15,11 @@ import 'package:riviere/roomClipper.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
   const PendingOrderDetailCard(
-      {super.key, this.ordersCount, this.customerName});
+      {super.key, this.ordersCount, this.customerName,this.isFromSalesmanRoute = false});
   final List<String>? ordersCount;
   final String? customerName;
+  final bool isFromSalesmanRoute;
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -64,14 +66,36 @@ class PendingOrderDetailCard extends StatelessWidget {
                 ),
               ),
               Spacer(),
-              Consumer<Salesmanhomescreencontroller>(
-                builder: (context, ref, child) {
-                  return ref.isUpdateDeliveryTime == true &&
-                          customerName == 'Customer Name 1'
-                      ? EditDeliveryTimeButton()
-                      : UpdateDeliveryTimeButton();
-                },
-              )
+              if (isFromSalesmanRoute)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  decoration: BoxDecoration(
+                      color: blueF3FF, borderRadius: BorderRadius.circular(13)),
+                  child: Row(
+                    children: [
+                      Image.asset("assets/icons/updateTimeIcon.png"),
+                      sizedBoxWT5,
+                      Center(
+                        child: Text_Widget(
+                          text: "12.30",
+                          fontSize: 10,
+                          fontweight: FontWeight.w400,
+                        ),
+                      )
+                    ],
+                  ),
+                )
+              else
+
+                Consumer<Salesmanhomescreencontroller>(
+                  builder: (context, ref, child) {
+                    return ref.isUpdateDeliveryTime == true &&
+                        customerName == 'Customer Name 1'
+                        ? EditDeliveryTimeButton()
+                        : UpdateDeliveryTimeButton();
+                  },
+                ),
             ],
           ),
           Row(

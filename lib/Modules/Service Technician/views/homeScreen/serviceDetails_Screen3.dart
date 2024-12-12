@@ -41,7 +41,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                   },
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
-                    padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                     decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         color: whiteFFFF),
@@ -55,26 +55,26 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                               "assets/images/user 2.png",
                               scale: 1.9,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "Muhammed Al Waris P ",
                                   fontSize: 14,
                                   fontweight: FontWeight.w500,
                                   color: black1111,
                                 ),
-                                Text_Widget(
+                                const Text_Widget(
                                   text: "+0548392361",
                                   fontSize: 14,
                                   fontweight: FontWeight.w400,
                                   color: black1111,
                                 ),
                                 Container(
-                                  padding: EdgeInsets.symmetric(
+                                  padding: const EdgeInsets.symmetric(
                                       horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(20),
@@ -88,10 +88,10 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                         scale: 5,
                                         color: blue2C3F,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         width: 3,
                                       ),
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "Normal Customer",
                                         fontSize: 10,
                                         fontweight: FontWeight.w400,
@@ -104,7 +104,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             )
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 16,
                         ),
                         Row(
@@ -112,11 +112,11 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                           children: [
                             Container(
                               width: width / 2.5,
-                              padding: EdgeInsets.symmetric(vertical: 11),
+                              padding: const EdgeInsets.symmetric(vertical: 11),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: whiteF4F4),
-                              child: Column(
+                              child: const Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 mainAxisAlignment: MainAxisAlignment.start,
                                 children: [
@@ -143,11 +143,11 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             ),
                             Container(
                               width: width / 2.5,
-                              padding: EdgeInsets.symmetric(vertical: 11),
+                              padding: const EdgeInsets.symmetric(vertical: 11),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(14),
                                   color: whiteF4F4),
-                              child: Column(
+                              child: const Column(
                                 crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   Text_Widget(
@@ -167,28 +167,28 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 16,
                         ),
-                        Text_Widget(
+                        const Text_Widget(
                           text: "Building Name",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
                           color: grey9B9B,
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 3,
                         ),
-                        Text_Widget(
+                        const Text_Widget(
                           text: "Shadhiya STC Building",
                           fontSize: 14,
                           fontweight: FontWeight.w400,
                           color: black1111,
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 16,
                         ),
-                        Row(
+                        const Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Column(
@@ -273,13 +273,13 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             ),
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 16,
                         ),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Column(
+                            const Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text_Widget(
@@ -300,7 +300,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                               ],
                             ),
                             if (provider.isExpanded(0))
-                              Column(
+                              const Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
@@ -320,110 +320,110 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                   ),
                                 ],
                               ),
-                            SizedBox()
+                            const SizedBox()
                           ],
                         ),
-                        SizedBox(
+                        const SizedBox(
                           height: 16,
                         ),
                         if (provider.isExpanded(0))
                           Column(mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "WhatsApp Number",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "+0548637658",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Email ID",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "customer@gmail.com",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Location",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Location Name",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Street Name",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Street Name",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Main Road",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Road Name",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
                               Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Column(
+                                  const Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text_Widget(
@@ -444,7 +444,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                     ],
                                   ),
                                   if (provider.isExpanded(0))
-                                    Column(
+                                    const Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Text_Widget(
@@ -466,43 +466,43 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                     ),
                                 ],
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Previous Supplier",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Rainbow Water LLC",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Remarks",
                                 fontSize: 12,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 3,
                               ),
-                              Text_Widget(
+                              const Text_Widget(
                                 text: "Preffered Deliver Time 8 AM - 12 PM",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: black1111,
                               ),
-                              SizedBox(
+                              const SizedBox(
                                 height: 16,
                               ),
                             ],
@@ -514,7 +514,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                   provider.toggle(0);
                                 },
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(vertical: 7),
+                                  padding: const EdgeInsets.symmetric(vertical: 7),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
                                     color: whiteF4F4,
@@ -526,10 +526,10 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                         "assets/images/foldIcon.png",
                                         scale: 4,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         width: 5,
                                       ),
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "View Less",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
@@ -544,7 +544,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                   provider.toggle(0);
                                 },
                                 child: Container(
-                                  padding: EdgeInsets.symmetric(vertical: 7),
+                                  padding: const EdgeInsets.symmetric(vertical: 7),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
                                     color: whiteF4F4,
@@ -556,10 +556,10 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                         "assets/images/foldIcon.png",
                                         scale: 4,
                                       ),
-                                      SizedBox(
+                                      const SizedBox(
                                         width: 5,
                                       ),
-                                      Text_Widget(
+                                      const Text_Widget(
                                         text: "View More",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
@@ -574,7 +574,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                   ),
                 );
               }),
-              SizedBox(height: 16,),
+              const SizedBox(height: 16,),
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -595,14 +595,14 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             color: blue2C3F,
                             fontweight: wt600,),
                           Container(
-                            padding: EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                            padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                             decoration: BoxDecoration(
                               color:greenFCE6,
                               borderRadius: BorderRadius.circular(18),
                             ),
                             child: Row(mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                Text_Widget(text: "Serviced", fontSize: 12,fontweight: FontWeight.w400,
+                                const Text_Widget(text: "Serviced", fontSize: 12,fontweight: FontWeight.w400,
                                     color: greenA140),
                                 sizedBoxWT3,
                                 Image.asset("assets/images/power-service.png",scale: 3.5,)
@@ -622,24 +622,24 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                             width: 100,
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(19),
-                              image: DecorationImage(
+                              image: const DecorationImage(
                                 image: AssetImage('assets/images/water.png'),
                                 fit: BoxFit.cover,
                               ),
                             ),
                           ),
-                          SizedBox(width: 8),
+                          const SizedBox(width: 8),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
+                                const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
                                   fontSize: 16,),
-                                Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
                                 const SizedBox(height: 4),
                                 Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
-                                SizedBox(height: 4),
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                const SizedBox(height: 4),
+                                const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
                                     Text(
                                       '12-08-2024   12:40 PM',
@@ -731,7 +731,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                       Row(
                                         children: [
                                           Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                          SizedBox(width: 2,),
+                                          const SizedBox(width: 2,),
                                           Text_Widget(
                                             text: 'Ajman',
                                             fontweight: wt400,
@@ -745,7 +745,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                       Row(
                                         children: [
                                           Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                          SizedBox(width: 2,),
+                                          const SizedBox(width: 2,),
                                           Text_Widget(
                                             text: '109',
                                             fontweight: wt400,
@@ -758,7 +758,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
                                       Row(
                                         children: [
                                           Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                          SizedBox(width: 2,),
+                                          const SizedBox(width: 2,),
                                           Text_Widget(
                                             text: 'Rahman Ali',
                                             fontweight: wt400,

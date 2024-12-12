@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -93,9 +94,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                         ),
                                         Row(
                                           children: [
-                                            Image.asset(
-                                              "assets/images/edits.png",
-                                              scale: 4,
+                                            InkWell(
+                                              onTap: (){
+                                                callNext(const EditSalesExecutiveForRoute(), context);
+                                              },
+                                              child: Image.asset(
+                                                "assets/images/edits.png",
+                                                scale: 4,
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -409,7 +415,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                 Navigator.push(
                                     context,
                                     MaterialPageRoute(
-                                      builder: (context) => PhoneOrdersScreen(),
+                                      builder: (context) => const PhoneOrdersScreen(),
                                     ));
                               },
                               child: Container(
