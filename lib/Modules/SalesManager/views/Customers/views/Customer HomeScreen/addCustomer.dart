@@ -1,188 +1,182 @@
-
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../../Widgets/calendarTextfield_Widget.dart';
-import '../../../../../../Widgets/customizedFormField2.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnqCorporate_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryResidence_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryShop_Screen.dart';
+import '../../../../../Sales Executive/views/homeScreen/view/AddEnquiryScreen/addEnquiryWatchman_Screen.dart';
 
 // ignore: must_be_immutable
 class AddCustomer extends StatelessWidget {
   String from;
- AddCustomer({super.key,required this.from});
+  AddCustomer({super.key, required this.from});
+
+  List<String> buttonName = [
+    " Residence Customer",
+    " Watchman",
+    " Corporate Customer",
+    " Shop",
+  ];
+
+  final List<String> demoImage = [
+    'assets/icons/person.png',
+    'assets/icons/watchman.png',
+    'assets/icons/corporate.png',
+    'assets/icons/shop.png',
+  ];
 
   @override
-  Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
+  Widget build(
+    BuildContext context,
+  ) {
+    // final mainProvider = Provider.of<MainProvider>(context);
 
+    var height = MediaQuery.of(context).size.height;
+    // var width = MediaQuery.of(context).size.width;
+
+    // late TabController _tabController;
 
     return Scaffold(
-      backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: from == "Edit"? "Edit Customer": "Add Customer", fontSize: 16, fontWeight: FontWeight.w500),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                child: Column(
-                  children: [
-                    TextFormField_Widget(
-                      title: "Customer Name",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Customer Name';
-                        }
-                        return null;
-                      },
-                    ),
-                    sizedBoxHT10,
-                    TextFormField_Widget(
-                      keyboardType: TextInputType.phone,
-                      title: "Mobile Number",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Mobile Number';
-                        }
-                        return null;
-                      },
-                    ),
-                    Row(
-                      children: [
-                        Consumer<MainProvider>(
-                          builder: (context, value, child) {
-                            return Radio<bool>(
-                              toggleable: true,
-                              activeColor: blue3F9D,
-                              value: true,
-                              groupValue: value.isWhatsAppSame,
-                              onChanged: (newValue) {
-                                value.setWhatsAppSame(newValue ?? false);
-                              },
-                            );
-                          },
-                        ),
-                        Text_Widget(text: 'Same As a WhatsApp Number', fontSize: 10, fontweight: wt500),
-                      ],
-                    ),
-                    TextFormField_Widget(
-                      keyboardType: TextInputType.phone,
-                      title: "WhatsApp Number",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Mobile Number';
-                        }
-                        return null;
-                      },
-                    ),
-                    sizedBoxHT10,
-                    const DropDownButton_Widget(items: ['104', '105', '102', '103'], title: 'Route',textColor: grey5454,),
-                    TextFormField_Widget(
-                      title: "Building Name",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Building Name';
-                        }
-                        return null;
-                      },
-                    ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        TextFormField2_Widget(
-                          titleColor: grey5454,
-                          title: "Floor",
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                        TextFormField2_Widget(
-                          titleColor: grey5454,
-                          title: "Room Number",
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Route';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Align(
-                      alignment: const Alignment(-0.88, 0),
-                      child: Text(
-                        "Follow Up Date",
-                        style: GoogleFonts.poppins(
-                          textStyle: TextStyle(color: grey5454, fontSize: font12, fontWeight: wt400),
-                        ),
-                      ),
-                    ),
-                    sizedBoxHT3,
-                    Container(
-                      padding: const EdgeInsets.only(left: 12),
-                      height: height / 18.7,
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
-                        color: whiteFFFF,
-                      ),
-                      child: const CalendarTextfield_Widget(),
-                    ),
-                    TextFormField_Widget(
-                      title: "Bottle Prize",
-                      validator: (value) {
-                        if (value == null || value.isEmpty) {
-                          return 'Please enter Bottle Prize';
-                        }
-                        return null;
-                      },
-                    ),
-
-                  ],
-                ),
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: 'Add Enquiry',
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        height: height / 12.7,
+      ),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              const SizedBox(
+                height: 16,
               ),
-            ),
-            // Fixed bottom buttons
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                    child: SecondaryButton_Widget(
-                        text: 'Cancel',
-                        onPressed: () {
-                          Navigator.pop(context);
-                        })),
-                sizedBoxWT10,
-                Expanded(
-                  child: PrimaryButton_Widget(
-                    text: 'Save',
-                    onPressed: () {
-                      back(context);
-                    },
+              Row(
+                children: [
+                  const SizedBox(
+                    width: 10,
                   ),
-                ),
-              ],
-            ),
-          ],
+                  Text_Widget(
+                    text: 'Select Customer Category',
+                    fontSize: font13,
+                    color: grey5454,
+                  ),
+                ],
+              ),
+              SizedBox(height: 10),
+
+              Container(
+                  padding: const EdgeInsets.only(bottom: 24),
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return GridView.builder(
+                      gridDelegate:
+                          const SliverGridDelegateWithFixedCrossAxisCount(
+                              childAspectRatio: 1,
+                              mainAxisExtent: 40,
+                              crossAxisSpacing: 8,
+                              crossAxisCount: 2,
+                              mainAxisSpacing: 8),
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: EdgeInsets.zero,
+                      itemCount: 4,
+                      shrinkWrap: true,
+                      itemBuilder: (BuildContext context, int index) {
+                        bool isSelected = value.currentIndex == index;
+                        return GestureDetector(
+                          onTap: () =>
+                              value.updateIndex(index), // Handle button press
+                          child: ButtonContainer(
+                            IconColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
+                                : grey5454,
+                            TextColor: value.currentIndex == index
+                                ? whiteFFFF // Change color when selected
+                                : grey5454,
+                            IconImage: demoImage[index],
+                            buttonName: buttonName[index],
+                            backgroundColor: value.currentIndex == index
+                                ? blue8ED0 // Change color when selected
+                                : whiteFFFF, // Default color
+                          ),
+                        );
+                      },
+                    );
+                  })),
+
+              Consumer<MainProvider>(builder: (context, value, child) {
+                return value.currentIndex == 0
+                    ? AddEnquiryResidence_Screen()
+                    : value.currentIndex == 1
+                        ? const AddEnquiryWatchman_Screen()
+                        : value.currentIndex == 2
+                            ? const AddEnquiryCorporate_Screen()
+                            : const AddEnquiryShop_Screen();
+              }),
+
+              SizedBox(
+                height: height / 50,
+              ),
+              // Custom TabBar not in AppBar
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
+class ButtonContainer extends StatelessWidget {
+  const ButtonContainer({
+    super.key,
+    required this.IconImage,
+    required this.buttonName,
+    required this.backgroundColor,
+    required this.IconColor,
+    required this.TextColor, // Add background color parameter
+  });
+
+  final String IconImage;
+  final String buttonName;
+  final Color backgroundColor; // Background color variable
+  final Color IconColor; // Background color variable
+  final Color TextColor; // Background color variable
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 34,
+      decoration: BoxDecoration(
+        color: backgroundColor, // Use the passed background color
+        borderRadius: BorderRadius.circular(15),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(
+              IconImage,
+              scale: 2,
+              color: IconColor,
+            ),
+            sizedBoxWT5,
+            Text_Widget(
+              color: TextColor,
+              text: buttonName,
+              fontSize: 13,
+              fontweight: FontWeight.w400,
+            )
+          ],
+        ),
+      ),
+    );
+  }
+}
