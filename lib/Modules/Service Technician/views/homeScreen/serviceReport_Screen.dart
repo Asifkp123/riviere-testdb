@@ -136,7 +136,7 @@ class ServiceReportScreen extends StatelessWidget {
                               Icons.calendar_month_outlined,
                               color: blue2C3F,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             mainPro.selectedFromDateSalesManager != null
@@ -169,7 +169,7 @@ class ServiceReportScreen extends StatelessWidget {
                               Icons.calendar_month_outlined,
                               color: blue2C3F,
                             ),
-                            SizedBox(
+                            const SizedBox(
                               width: 5,
                             ),
                             mainPro.selectedToDateSalesManager != null
@@ -192,7 +192,7 @@ class ServiceReportScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Container(
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(8)),
                           color: whiteFFFF,
                         ),
@@ -292,10 +292,10 @@ class ServiceReportScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                    SizedBox(width: 10,),
+                    const SizedBox(width: 10,),
                     Expanded(
                       child: Container(
-                        decoration: BoxDecoration(
+                        decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(8)),
                           color: whiteFFFF,
                         ),

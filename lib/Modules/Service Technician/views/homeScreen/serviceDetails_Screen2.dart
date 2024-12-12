@@ -91,14 +91,14 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           color: blue2C3F,
                           fontweight: wt600,),
                         Container(
-                          padding: EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                          padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                           decoration: BoxDecoration(
                             color:redDE6E6,
                             borderRadius: BorderRadius.circular(18),
                           ),
                           child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
+                              const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
                                   color: orange8000),
                               sizedBoxWT3,
                               Image.asset("assets/images/avg_pace.png",scale: 3.5,)
@@ -118,24 +118,24 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           width: 100,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(19),
-                            image: DecorationImage(
+                            image: const DecorationImage(
                               image: AssetImage('assets/images/water.png'),
                               fit: BoxFit.cover,
                             ),
                           ),
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
+                              const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
                                 fontSize: 16,),
-                              Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                              const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
                               const SizedBox(height: 4),
                               Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
-                              SizedBox(height: 4),
-                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              const SizedBox(height: 4),
+                              const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text(
                                     '12-08-2024   12:40 PM',
@@ -227,7 +227,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     Row(
                                       children: [
                                         Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
-                                        SizedBox(width: 2,),
+                                        const SizedBox(width: 2,),
                                         Text_Widget(
                                           text: 'Ajman',
                                           fontweight: wt400,
@@ -241,7 +241,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     Row(
                                       children: [
                                         Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
-                                        SizedBox(width: 2,),
+                                        const SizedBox(width: 2,),
                                         Text_Widget(
                                           text: '109',
                                           fontweight: wt400,
@@ -254,7 +254,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     Row(
                                       children: [
                                         Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
-                                        SizedBox(width: 2,),
+                                        const SizedBox(width: 2,),
                                         Text_Widget(
                                           text: 'Rahman Ali',
                                           fontweight: wt400,
@@ -280,23 +280,23 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                 ],
               ),
                   ),
-                  SizedBox(height: 16,),
+                  const SizedBox(height: 16,),
 
                   Container(
                     width: width,
-                    padding: EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(22),
                       color: whiteFFFF
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                      Text_Widget(
+                      const Text_Widget(
                           text: "Add Estimate Date & Time", fontSize: 14,
                       fontweight: FontWeight.w600,color: black1111,),
-                      SizedBox(height: 20,),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 2),
+                      const SizedBox(height: 20,),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 2),
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text_Widget(
@@ -327,19 +327,19 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                 ),
                               ),
@@ -348,12 +348,12 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               onTap: () => _selectDate(context),
                               child: Container(
                                 padding:
-                                EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
+                                const EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
                                 decoration: BoxDecoration(
                                   color: greyEBEB,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
-                                child:  Center(
+                                child:  const Center(
                                     child: Icon(
                                       Icons.calendar_month_outlined,
                                       color: black1111,
@@ -364,9 +364,9 @@ class ServiceDetailsScreen2 extends StatelessWidget {
 
                           ],
                         ),
-                        SizedBox(height: 10,),
-                        Padding(
-                          padding: const EdgeInsets.only(left: 2),
+                        const SizedBox(height: 10,),
+                        const Padding(
+                          padding: EdgeInsets.only(left: 2),
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text_Widget(
@@ -397,19 +397,19 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                   ),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                   disabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    borderSide: BorderSide(color: Colors.transparent), // Remove border here
+                                    borderSide: const BorderSide(color: Colors.transparent), // Remove border here
                                   ),
                                 ),
                               ),
@@ -418,7 +418,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               onTap: ()=>_selectTime(context),
                               child: Container(
                                 padding:
-                                EdgeInsets.symmetric(vertical: 11, horizontal: 15),
+                                const EdgeInsets.symmetric(vertical: 11, horizontal: 15),
                                 decoration: BoxDecoration(
                                   color: greyEBEB,
                                   borderRadius: BorderRadius.circular(10),
@@ -451,13 +451,13 @@ class ServiceDetailsScreen2 extends StatelessWidget {
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       resizeToAvoidBottomInset: false,
       floatingActionButton:  Container(
-        margin: EdgeInsets.symmetric(horizontal: 16),
+        margin: const EdgeInsets.symmetric(horizontal: 16),
         height: 43,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
               width: width/2.25,
-              padding: EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(50),
                   color: whiteF4F4,
@@ -474,7 +474,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
             ),
             Container(
               width: width/2.25,
-              padding: EdgeInsets.symmetric(vertical: 10),
+              padding: const EdgeInsets.symmetric(vertical: 10),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(50),
                   color: blue2C3F
