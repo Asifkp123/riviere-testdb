@@ -58,13 +58,10 @@ class SalesManagerSalesExecutiveScreen extends StatelessWidget {
   }
   Widget _getContentForSelectedCategory(String category,BuildContext context) {
     switch (category) {
-
       case "Active":
         return activeExecutive(context);
       case "Vacation":
         return VacationExecutive(context);
-      case "Resigned":
-        return ResignedExecutive(context);
       default:
         return const Center(child: Text("Not Available"));
     }

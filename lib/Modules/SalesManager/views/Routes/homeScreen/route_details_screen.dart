@@ -24,6 +24,7 @@ class RouteDetailsScreen extends StatelessWidget {
   const RouteDetailsScreen({super.key});
 
   @override
+
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF4F4,
@@ -300,8 +301,7 @@ class RouteDetailsScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildContainersCard(
-      BuildContext context, {
+  Widget _buildContainersCard(BuildContext context, {
         required List<String> routeNumbers,
         required String personImage,
         required String personName,
