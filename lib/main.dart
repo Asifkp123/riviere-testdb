@@ -13,6 +13,7 @@ import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenControl
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -135,7 +136,7 @@ class MyApp extends StatelessWidget {
         // home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
         // home: ServiceReportScreen(),
-        home: SplashScreen(),
+        home: NavBarScreen(),
         // home: BuildingSettings(),
       ),
     );

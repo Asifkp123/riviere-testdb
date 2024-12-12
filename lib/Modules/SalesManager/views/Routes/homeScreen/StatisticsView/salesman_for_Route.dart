@@ -48,7 +48,7 @@ class SalesManForRoute extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
                   onTap: () {
-                    callNext(Driverview(), context);
+                    // callNext(Driverview(), context);
                   },
                   child: Container(
                     decoration: BoxDecoration(
