@@ -7,19 +7,47 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Sales Executive/Inventory_Screen.dart';
 import 'inventory_screen.dart';
 
 class VehicleStatus extends StatelessWidget {
-  const VehicleStatus({super.key});
-
+  VehicleStatus({super.key});
+  List<String> petbottlesName = [
+    '220 ml x 1 Carton',
+    '330 ml x 24 Pcs',
+    '500 ml x 24 Pcs',
+    '1.5 Ltr x 12 Pcs',
+  ];
+  List<double> petbottlesScale = [4.8, 4.6, 4.4, 4];
+  List<String> petbottlesImg = [
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+  ];
+  List<String> accessoriesName = [
+    'Hot&Cool Dispenser',
+    'Mini Water Dispenser',
+    'Manual Pump',
+    'Tissue 1x5 150 Doubly ply',
+    'Bottle Rak',
+  ];
+  List<String> accessoriesImg = [
+    'assets/hot&Cool Dispenser.png',
+    'assets/dispenser_Img.png',
+    'assets/manual pump.png',
+    'assets/Tissue.png',
+    'assets/bottleRak.png'
+  ];
   @override
   Widget build(BuildContext context) {
-    var height= MediaQuery.of(context).size.height;
-    var width= MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: Appbar_Widget(title: "Vehicle Status",fontSize: 16,),
+      appBar: Appbar_Widget(
+        title: "Vehicle Status",
+        fontSize: 16,
+      ),
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15.0),
@@ -28,8 +56,7 @@ class VehicleStatus extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.all(13),
-                margin:
-                const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
+                margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
                   color: whiteFFFF,
@@ -55,7 +82,6 @@ class VehicleStatus extends StatelessWidget {
                   filledCount: '30',
                   emptyCount: '20',
                   damagedCount: '0'),
-
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -81,28 +107,27 @@ class VehicleStatus extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/bottle_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                height: height / 19,
+                                width: width / 8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: Image.asset(
+                                  petbottlesImg[index],
+                                  scale: petbottlesScale[index],
+                                )),
                             Text_Widget(
-                              text: 'Riviere Cup 200 ml',
+                              text: petbottlesName[index],
                               fontSize: font14,
                             ),
                             const Spacer(),
@@ -124,7 +149,7 @@ class VehicleStatus extends StatelessWidget {
               ),
               ListView.builder(
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
+                  itemCount: accessoriesName.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
@@ -139,28 +164,24 @@ class VehicleStatus extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                height: height / 19,
+                                width: width / 8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: Image.asset(accessoriesImg[index])),
                             Text_Widget(
-                              text: 'Dispenser',
+                              text: accessoriesName[index],
                               fontSize: font14,
                             ),
                             const Spacer(),
@@ -179,7 +200,8 @@ class VehicleStatus extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => InventoryScreenexecutive()),
+                    MaterialPageRoute(
+                        builder: (context) => InventoryScreenexecutive()),
                   );
                 },
                 child: Container(

@@ -5,30 +5,20 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/cancelledOrdersList_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/completedOrderList_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/pendingOrdersList_Driver.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/VehicleStatus.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CompletedOrderList_Widget.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/salesmanScreen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/compactModeDeliveryCardList.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../drivers/views/DriverView.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
 class SalesmanWithThreeTab extends StatelessWidget {
@@ -50,16 +40,13 @@ class SalesmanWithThreeTab extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 13),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
           child: Column(
             children: [
-              sizedBoxHT10,
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: InkWell(
-                  onTap: () {
-                    callNext(Driverview(), context);
-                  },
+                  onTap: () {},
                   child: Container(
                     decoration: BoxDecoration(
                       color: whiteFFFF,
@@ -73,8 +60,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
                           Row(
                             children: [
                               Container(
-                                height: height / 12,
-                                width: width / 5.8,
+                                height: height / 11,
+                                width: width / 5,
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(20),
                                   image: DecorationImage(
@@ -85,61 +72,64 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT5,
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text_Widget(
-                                        text: "Ahsan Abdullah",
-                                        fontSize: 14,
-                                        fontweight: FontWeight.w500,
-                                        color: black1111,
-                                      ),
-                                      sizedBoxWT120,
-                                      Image.asset(
-                                        "assets/images/edits.png",
-                                        scale: 4,
-                                      ),
-                                    ],
-                                  ),
-                                  RichText(
-                                    text: TextSpan(
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        TextSpan(
-                                          text: "EMP ID ",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 10,
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w400,
-                                          ),
+                                        Text_Widget(
+                                          text: "Ahsan Abdullah",
+                                          fontSize: 14,
+                                          fontweight: FontWeight.w500,
+                                          color: black1111,
                                         ),
-                                        TextSpan(
-                                          text: "1030",
-                                          style: GoogleFonts.poppins(
-                                            fontSize: 12,
-                                            color: blue008E,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                        Image.asset(
+                                          "assets/images/edits.png",
+                                          scale: 4,
                                         ),
                                       ],
                                     ),
-                                  ),
-                                  sizedBoxWT3,
-                                  Text_Widget(
-                                    text: "055 7483347",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                  sizedBoxWT3,
-                                  Text_Widget(
-                                    text: "EID 784 9876 1234567 1",
-                                    fontSize: 10,
-                                    fontweight: FontWeight.w400,
-                                    color: grey5454,
-                                  ),
-                                ],
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "EMP ID ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
+                                          ),
+                                          TextSpan(
+                                            text: "1030",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 12,
+                                              color: blue008E,
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxWT3,
+                                    Text_Widget(
+                                      text: "055 7483347",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                    sizedBoxWT3,
+                                    Text_Widget(
+                                      text: "EID 784 9876 1234567 1",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: grey5454,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),
@@ -214,7 +204,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
               ),
               sizedBoxHT5,
               Container(
-                height: height / 7,
+                padding: EdgeInsets.symmetric(vertical: 17),
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
                 child: HorizontalCalendar(),
@@ -231,12 +221,7 @@ class SalesmanWithThreeTab extends StatelessWidget {
                 blueDBF3: Colors.blue[200]!,
                 black1111: Colors.black,
               ),
-              // Linearprogressindicator(),
-              // DeliveryProgressIndicator(
-              //   cancelledCount: 32,
-              //   deliveredCount: 63,
-              //   pendingCount: 5,
-              // ),
+
               sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -414,8 +399,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
               sizedBoxHT10,
               CustomTabBarThree(
                 showServiceTab: false,
-                onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategory(category);
+                onCategorySelected: (categoryn) {
+                  phoneOrderProvider.setSalesMenCategory(categoryn);
                 },
               ),
               sizedBoxHT10,
@@ -425,8 +410,9 @@ class SalesmanWithThreeTab extends StatelessWidget {
               // sizedBoxHT28,
               sizedBoxHT18,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedCategory,
+                phoneOrderProvider.selectedSalesMenCategory,
               ),
+              sizedBoxHT35,
             ],
           ),
         ),
@@ -434,12 +420,12 @@ class SalesmanWithThreeTab extends StatelessWidget {
     );
   }
 
-  Widget getContentForSelectedCategory(String category) {
+  Widget getContentForSelectedCategory(String categoryn) {
     // Condition to display the "Phone Order" button for specific categories
     bool showPhoneOrderButton =
-        category != "Pending" && category != "Cancelled";
+        categoryn != "Pending" && categoryn != "Cancelled";
 
-    switch (category) {
+    switch (categoryn) {
       case "Pending":
         // return CompactModePendingDeliveryCardList();
         return PendingSalesmenList_Salesmanager();

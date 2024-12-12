@@ -5,15 +5,22 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class StockTransferApprovedScreenForDriver extends StatelessWidget {
-  const StockTransferApprovedScreenForDriver({super.key});
-
+  const StockTransferApprovedScreenForDriver(
+      {super.key,
+      this.warehouseBackground,
+      this.warehouseinnerCardBackground,
+      this.routBackground,
+      this.routinnerCardBackground});
+  final Color? warehouseBackground;
+  final Color? warehouseinnerCardBackground;
+  final Color? routBackground;
+  final Color? routinnerCardBackground;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -22,10 +29,10 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            margin: EdgeInsets.symmetric(
-              horizontal: 16,
-            ),
-            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+            // margin: EdgeInsets.symmetric(
+            //   horizontal: 16,
+            // ),
+            // padding: EdgeInsets.symmetric(vertical: 16),
             decoration: BoxDecoration(
               color: whiteFFFF,
               borderRadius: BorderRadius.circular(22),
@@ -41,75 +48,79 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             child: HorizontalCalendar(),
           ),
           sizedBoxHT16,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Expanded(
-                  child: Container(
-                    height: height / 18,
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 0,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          backgroundColor: yellowFFEB,
-                          radius: 7,
-                        ),
-                        sizedBoxWT5,
-                        Text_Widget(text: 'Warehouse', fontSize: font12),
-                        sizedBoxWT20,
-                        CircleAvatar(
-                          backgroundColor: blueF3FF,
-                          radius: 7,
-                        ),
-                        sizedBoxWT5,
-                        Text_Widget(text: 'Route', fontSize: font12),
-                      ],
-                    ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Container(
+                  height: height / 16,
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 0,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: yellowFFEB,
+                            radius: 7,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(text: 'Warehouse', fontSize: font12),
+                        ],
+                      ),
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            backgroundColor: blueF3FF,
+                            radius: 7,
+                          ),
+                          sizedBoxWT5,
+                          Text_Widget(text: 'Route', fontSize: font12),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-                sizedBoxWT10,
-                Container(
-
-                    width: width / 3,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(6),
-                      color: whiteFFFF,
-                      boxShadow: [
-                        BoxShadow(
-                          color: grey.withOpacity(0.1),
-                          spreadRadius: 0,
-                          blurRadius: 2,
-                          offset: const Offset(0, 0),
-                        ),
-                      ],
-                    ),
-                    child: const DropDownButton_Widget(
-                      items: ["All",'Warehouse','Route'],
-                      label: 'All',
-                    )),
-              ],
-            ),
+              ),
+              sizedBoxWT10,
+              Container(
+                  width: width / 3,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(6),
+                    color: whiteFFFF,
+                    boxShadow: [
+                      BoxShadow(
+                        color: grey.withOpacity(0.1),
+                        spreadRadius: 0,
+                        blurRadius: 2,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: const DropDownButton_Widget(
+                    items: ["All", 'Warehouse', 'Route'],
+                    label: 'All',
+                  )),
+            ],
           ),
           sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: yellowFFEB,
+              color: warehouseBackground ?? yellowFFEB,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -175,7 +186,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   ],
                   icon: CupertinoIcons.arrow_up_circle_fill,
                   color: greenA140,
-                  backgroundColor: greenFFCC,
+                  backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
                 ),
                 StockTransferContainer_Widget(
                   title: 'Unloaded',
@@ -188,7 +199,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                     {'label': '330 ml Bottle', 'count': '100'},
                   ],
                   icon: CupertinoIcons.arrow_down_circle_fill,
-                  backgroundColor: redE4E0,
+                  backgroundColor: warehouseinnerCardBackground ?? redE4E0,
                 ),
                 sizedBoxHT5,
                 // PrimaryButton_Widget(
@@ -203,9 +214,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
           sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            // margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: blueF3FF,
+              color: routBackground ?? blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -275,7 +286,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                   ],
                 ),
                 StockTransferContainer_Widget(
-                  backgroundColor: greenFFCC,
+                  backgroundColor: routinnerCardBackground ?? greenFFCC,
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
@@ -291,9 +302,9 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
           sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: blueF3FF,
+              color: routBackground ?? blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -371,7 +382,7 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
                     {'label': 'Bottle Rak', 'count': '4'},
                     {'label': '330 ml Bottle', 'count': '100'},
                   ],
-                  backgroundColor: redE4E0,
+                  backgroundColor: routinnerCardBackground ?? redE4E0,
                 ),
               ],
             ),

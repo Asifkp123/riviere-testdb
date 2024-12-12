@@ -3,10 +3,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/ActiveSalesman.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/ActiveDrivers.dart';
+import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/vacationedSalesMan.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/widgets/driversTabbar.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 class SalesmanHomeScreen_SalesManager extends StatelessWidget {
@@ -19,7 +18,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Consumer<MainProvider>(builder: (context, value, child) {
-        String selected = value.selectedDriverCategory;
+        String selected = value.selectedSalesMenCategory;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: SingleChildScrollView(
@@ -29,7 +28,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                   categories: const ["Active", "Vacation"],
                   selectedCategory: selected,
                   onCategorySelected: (category) {
-                    value.setDriverCategory(category);
+                    value.setSalesMenCategory(category);
                   },
                   onTabIndexChanged: (index) {
                     value.setPageIndex;
@@ -41,7 +40,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
                   textColor: grey9B9B,
                 ),
                 sizedBoxHT10,
-                _getContentForSelectedCategory(selected, context)
+                _getContentForSelectedCategory(selected, context),
               ],
             ),
           ),
@@ -55,7 +54,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
       case "Active ":
         return ActiveSalesman(context);
       case "Vacation":
-        return ActiveSalesman(context);
+        return VacationedSalesman(context);
       default:
         return ActiveSalesman(context);
       // const Center(child: Text("No Data Available"));

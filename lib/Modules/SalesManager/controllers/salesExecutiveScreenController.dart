@@ -17,4 +17,30 @@ class SalesExecutiveScreenController with ChangeNotifier {
     _driverScreenSelectedTab = tab;
     notifyListeners();
   }
+
+
+  String _selectedCategory = "Enquiries";
+
+  String get selectedCategory => _selectedCategory;
+
+  void onCategorySelected(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  String _selectedPhoneOrderCategory = "Pending";
+  String get selectedPhoneOrderCategory => _selectedPhoneOrderCategory;
+
+   int _selectedPhoneOrderCategoryPageIndex = 0;
+  int get selectedPhoneOrderCategoryIndex => _selectedPhoneOrderCategoryPageIndex;
+
+  // Update the selected category
+  void setPhoneOrderCategory(String category) {
+    _selectedPhoneOrderCategory = category;
+    notifyListeners();
+  }
+  void setPageIndex(int index) {
+    _selectedPhoneOrderCategoryPageIndex = index;
+    notifyListeners();
+  }
 }

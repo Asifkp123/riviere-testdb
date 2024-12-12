@@ -23,7 +23,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
 
   final List<Widget> _pages = [
     SalesManagerHomeScreen(),
-    RoutesHomeScreen(),
+    const RoutesHomeScreen(),
     SalesManagerSalesExecutiveScreen(),
     SalesmanHomeScreen_SalesManager(),
     MenuScreen(),
@@ -184,7 +184,7 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                         scale: 2.5,
                       ),
               ),
-              label: 'Salesman\n',
+              label: 'Salesmen\n',
             ),
             BottomNavigationBarItem(
               icon: Container(
