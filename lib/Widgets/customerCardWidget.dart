@@ -177,36 +177,22 @@ class CustomerCardWidget extends StatelessWidget {
                           showContactButtons == true
                               ? Expanded(
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
                                     children: [
-                                      InkWell(
-                                        onTap: () {
-                                          print('map Button clicked');
-                                        },
-                                        child: Image.asset(
-                                          'assets/mapButton.png',
-                                          scale: 2.9,
-                                        ),
+                                      Image.asset(
+                                        'assets/mapButton.png',
+                                        scale: 2.8,
                                       ),
-                                      sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          print('whatapp Button clicked');
-                                        },
-                                        child: Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 2.9,
-                                        ),
+                                      //sizedBoxWT5,
+                                      Image.asset(
+                                        'assets/whatsAppButton.png',
+                                        scale: 2.8,
                                       ),
-                                      sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          print('call Button clicked');
-                                        },
-                                        child: Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 2.9,
-                                        ),
+                                      //sizedBoxWT5,
+                                      Image.asset(
+                                        'assets/callButton.png',
+                                        scale: 2.8,
                                       ),
                                     ],
                                   ),
