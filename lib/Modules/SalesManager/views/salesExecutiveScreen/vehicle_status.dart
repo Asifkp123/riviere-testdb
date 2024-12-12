@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -225,7 +226,9 @@ class VehicleStatus extends StatelessWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          callNext(InventoryScreenexecutive(), context);
+                        },
                         icon: Icon(Icons.navigate_next_outlined,
                             color: whiteFFFF, size: 17),
                       ),

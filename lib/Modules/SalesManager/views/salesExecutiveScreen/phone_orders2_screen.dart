@@ -20,7 +20,7 @@ class PhoneOrders2Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: 'Phone Orders',),
+      appBar: const Appbar_Widget(title:'Phone Orders'),
 
       body: SingleChildScrollView(
         child: Padding(
@@ -42,7 +42,7 @@ class PhoneOrders2Screen extends StatelessWidget {
                         fontWeight: wt400,
                         color:  grey5454),
                   ),
-                  prefixIcon: Icon(
+                  prefixIcon: const Icon(
                     Icons.search,
                     color:  grey9B9B,
                   ),
@@ -67,7 +67,6 @@ class PhoneOrders2Screen extends StatelessWidget {
                   child: Center(child: Text_Widget(text: "Search", fontSize: 13,fontweight: FontWeight.w500,color: whiteFFFF,)),
                 ),
               )
-
             ],
           ),
         ),

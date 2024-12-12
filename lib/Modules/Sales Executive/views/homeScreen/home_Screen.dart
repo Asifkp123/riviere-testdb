@@ -151,7 +151,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                               ],
                             ),
                           )
-                        : value.currentTabHome == 'Sales'
+                        :value.currentTabHome == 'Sales'
                             ? Container(
                                 padding: EdgeInsets.symmetric(horizontal: 8),
                                 decoration: BoxDecoration(

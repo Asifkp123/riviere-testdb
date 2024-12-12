@@ -698,7 +698,6 @@ class MainProvider with ChangeNotifier {
   }
 
   ///date picker from/to date for Customers in Salesmanager
-
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
 
@@ -835,16 +834,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _selectedCategoryForServiceTech = "Facility";
-  String get selectedCategoryForServiceTech => _selectedCategoryForServiceTech;
-
-  final int _selectedCategoryForServiceTechPageIndex = 0;
-  int get selectedCategoryForServiceTechPageIndex => _selectedCategoryForServiceTechPageIndex;
-
-  void setCategoryForServiceTechCategory(String category) {
-    _selectedCategoryForServiceTech = category;
-    notifyListeners();
-  }
 
 
 
