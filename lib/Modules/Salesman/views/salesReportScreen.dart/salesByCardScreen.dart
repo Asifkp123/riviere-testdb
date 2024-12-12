@@ -168,7 +168,6 @@ class salesByCardScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-
                             // Expanded content
                             if (provider.isExpanded(index))
                               Column(
@@ -254,7 +253,7 @@ class salesByCardScreen extends StatelessWidget {
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
-                                        )
+                                        ),
                                       ],
                                     ),
                                   ),

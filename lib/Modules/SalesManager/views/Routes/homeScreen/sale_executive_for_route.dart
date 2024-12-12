@@ -316,7 +316,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
                          value.onCategorySelected(category);
                     },
-                    EnqiriesCount: 2,
+                    EnquiriesCount: 2,
                     Follow_UpCount: 4,
                     SalesCount: 5,
                   ),
