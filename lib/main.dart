@@ -16,6 +16,27 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
+
+import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Sales Executive/splash.dart';
+import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
+import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/salesServiced_ServiceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen3.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen2.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceReport_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -98,6 +119,9 @@ class MyApp extends StatelessWidget {
           create: (context) => RouteProvider(),
         ),
         ChangeNotifierProvider(
+          create: (context) => ServiceTechProvider(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => SalesManagerHomeScreenController(),
         ),
       ],
@@ -108,6 +132,9 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+        // home: const SalesManagerNavBarScreen(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: ServiceReportScreen(),
         home: SplashScreen(),
         // home: BuildingSettings(),
       ),

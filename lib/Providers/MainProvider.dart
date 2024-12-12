@@ -835,6 +835,20 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedCategoryForServiceTech = "Facility";
+  String get selectedCategoryForServiceTech => _selectedCategoryForServiceTech;
+
+  final int _selectedCategoryForServiceTechPageIndex = 0;
+  int get selectedCategoryForServiceTechPageIndex => _selectedCategoryForServiceTechPageIndex;
+
+  void setCategoryForServiceTechCategory(String category) {
+    _selectedCategoryForServiceTech = category;
+    notifyListeners();
+  }
+
+
+
+
   ///validation Error
   final Map<String, String?> _errorMessages = {};
 
@@ -994,4 +1008,33 @@ class MainProvider with ChangeNotifier {
     _selectedSalesManagerPageIndex = index;
     notifyListeners();
   }
+
+  bool showDateRow = false;
+
+
+
+  void toggleDateRowVisibility() {
+    showDateRow = !showDateRow;
+    notifyListeners();
+  }
+
+  String _selectedServiceTechCategory = "All";
+  String get selectedServiceTechCategory => _selectedServiceTechCategory;
+
+  int _selectedServiceTechPageIndex = 0;
+  int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
+
+  void setServiceTechCategory(String category) {
+    _selectedServiceTechCategory = category;
+    notifyListeners();
+  }
+
+  // Update the selected page index (for page navigation)
+  void setServiceTechPageIndex(int index) {
+    _selectedServiceTechPageIndex = index;
+    notifyListeners();
+  }
+
+
+
 }
