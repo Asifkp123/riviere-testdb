@@ -15,7 +15,21 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
+import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
+
+import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'Modules/Sales Executive/splash.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
+import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Providers/MainProvider.dart';
 
@@ -104,6 +118,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesManagerHomeScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DriverProviderForSalesManager(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -114,8 +131,8 @@ class MyApp extends StatelessWidget {
         ),
         home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
-        // home: ServiceReportScreen(),
-        // home: NavBarScreen(),
+
+        // home: SplashScreen(),
         // home: BuildingSettings(),
       ),
     );

@@ -34,12 +34,12 @@ class Customers_salesexecutive extends StatelessWidget {
               sizedBoxHT10,
               CustomtabBarExecutive(
                 onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategory(category);
+                  phoneOrderProvider.selectForsalesExeCustCategory(category);
                 },
               ),
               sizedBoxHT10,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedCategory,
+                phoneOrderProvider.selectedForsalesExeCustCategory,
               ),
             ],
           ),
@@ -51,11 +51,11 @@ class Customers_salesexecutive extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     // Return different widgets based on selected category
     switch (category) {
-      case "Customers":
+      case "All Customers":
         return CustomersTab();
-      case "Customer Refused":
+      case "My Referrals":
         return Customer_Refused();
-      case "Customer Not Reachable":
+      case "Inactive":
         return CustomerNotReachable();
       default:
         return CustomersTab();
