@@ -26,6 +26,16 @@ import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Scr
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
+import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
+import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/salesServiced_ServiceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen3.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen2.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceReport_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -74,6 +84,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => RouteProvider(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => ServiceTechProvider(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -82,8 +95,9 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const SalesManagerNavBarScreen(),
-        // home: CustomerDetails_salesmanSalesManager(),
+        // home: const SalesManagerNavBarScreen(),
+        // home: ServiceTechnicianHomeScreen(),
+        home: ServiceReportScreen(),
       ),
     );
   }
