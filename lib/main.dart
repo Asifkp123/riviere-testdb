@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
@@ -124,6 +125,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SalesManagerHomeScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => DriverProviderForSalesManager(),
         ),
       ],
       child: MaterialApp(
