@@ -140,6 +140,7 @@ class VehicleStatus extends StatelessWidget {
                           ],
                         ));
                   }),
+
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(

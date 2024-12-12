@@ -30,7 +30,7 @@ class CalenderBox_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height:height/18.7,
+      height:height/15,
       width: width/7.7,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),

@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/calendarBox_Widget.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Customers/Customers_salesexecutive.dart';
@@ -36,6 +37,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
 
   @override
   Widget build(BuildContext context) {
+    List<String> routeNumbers=["232","123","345","456"];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -50,197 +52,219 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 15),
-                    child: Column(
+              Container(
+                padding: const EdgeInsets.all(8),
+                margin: EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Column(
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Container(
-                              height: 70,
-                              width: width / 4.9,
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(17),
-                                image: DecorationImage(
-                                    image: AssetImage(
-                                      "assets/images/personimg.png",
-                                    ),
-                                    fit: BoxFit.cover),
-                              ),
+                        Container(
+                          height: 80,
+                          width: width / 4.9,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(17),
+                            image: DecorationImage(
+                              image: AssetImage("assets/images/Ahsan.png"),
+                              fit: BoxFit.cover,
                             ),
-                            sizedBoxWT5,
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "Ahsan Abdullah",
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                      color: black1111,
-                                    ),
-                                    SizedBox(
-                                      width: width / 3.6,
-                                    ),
-                                    Row(
+                          ),
+                        ),
+                        sizedBoxWT5,
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text_Widget(
+                                    text: "Ahsan Abdullah",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: black1111,
+                                  ),
+                                  Image.asset("assets/images/edits.png",scale: 4,),
+                                ],
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Image.asset(
-                                          "assets/images/edits.png",
-                                          scale: 4,
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "EMP ID ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: "1030",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: blue008E,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        sizedBoxWT3,
+                                        const Text_Widget(
+                                          text: "055 7483347",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT3,
+                                        const Text_Widget(
+                                          text: "EID 784 9876 12345671",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
                                         ),
                                       ],
                                     ),
-                                  ],
-                                ),
-                                RichText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: "EMP ID ",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 10,
-                                          color: grey5454,
-                                          fontWeight: FontWeight.w400,
+                                  ),
+                                  sizedBoxHT20,
+                                  Expanded(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      children: [
+                                        Image.asset(
+                                          'assets/mapButton.png',
+                                          scale: 2.8,
                                         ),
-                                      ),
-                                      TextSpan(
-                                        text: "1030",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 12,
-                                          color: blue008E,
-                                          fontWeight: FontWeight.w600,
+                                        sizedBoxWT5,
+                                        Image.asset(
+                                          'assets/whatsAppButton.png',
+                                          scale: 2.8,
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "055 7483347",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                                sizedBoxWT3,
-                                Text_Widget(
-                                  text: "EID 784 9876 12345671",
-                                  fontSize: 10,
-                                  fontweight: FontWeight.w400,
-                                  color: grey5454,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                        sizedBoxHT10,
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 15, vertical: 6),
-                              decoration: const BoxDecoration(
-                                borderRadius: BorderRadius.only(
-                                  topRight: Radius.circular(26),
-                                  bottomRight: Radius.circular(26),
-                                ),
-                                color: blueDBF3,
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Text_Widget(
-                                      text: "In charge Route",
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: blue2C3F),
-                                  sizedBoxWT5,
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: const Center(
-                                      child: Text_Widget(
-                                        text: "110",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "102",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ),
-                                  sizedBoxWT5,
-                                  Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius:
-                                            BorderRadius.circular(18)),
-                                    child: Center(
-                                      child: Text_Widget(
-                                        text: "115",
-                                        fontSize: 12,
-                                        fontweight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
+                                        sizedBoxWT5,
+                                        Image.asset(
+                                          'assets/callButton.png',
+                                          scale: 2.8,
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ],
                               ),
-                            ),
-                            Row(
-                              children: [
-                                Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 4,
-                                ),
-                                sizedBoxWT5,
-                                Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 4,
-                                ),
-                                sizedBoxWT5,
-                                Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 4,
-                                ),
-                              ],
-                            ),
-                          ],
+
+                            ],
+                          ),
                         ),
+
                       ],
                     ),
-                  ),
+
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        routeNumbers.length > 1
+                            ? Container(
+                          padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(26),
+                              bottomRight: Radius.circular(26),
+                            ),
+                            color: blueDBF3,
+                          ),
+                          child: Row(
+                            children: [
+                              const Text_Widget(
+                                text: "In charge Route",
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: blue2C3F,
+                              ),
+                              sizedBoxWT5,
+
+                              SingleChildScrollView(
+                                scrollDirection: Axis.horizontal,
+                                child: Row(
+                                  children: [
+                                    ...routeNumbers.map((route) {
+                                      return Padding(
+                                        padding: const EdgeInsets.only(left: 5),
+                                        child: Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                          decoration: BoxDecoration(
+                                            color: whiteFFFF,
+                                            borderRadius: BorderRadius.circular(18),
+                                          ),
+                                          child: Center(
+                                            child: Text_Widget(
+                                              text: route,
+                                              fontSize: 12,
+                                              fontweight: FontWeight.w400,
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                    }),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )
+                            : Container(
+                          padding: const EdgeInsets.only(top: 1, left: 6, right: 6, bottom: 1),
+                          decoration: const BoxDecoration(
+                            borderRadius: BorderRadius.only(
+                              topRight: Radius.circular(26),
+                              bottomRight: Radius.circular(26),
+                            ),
+                            color: blueDBF3,
+                          ),
+                          child: Row(
+                            children: [
+                              const Text_Widget(
+                                text: "In charge Route",
+                                fontSize: 10,
+                                fontweight: FontWeight.w400,
+                                color: blue2C3F,
+                              ),
+                              sizedBoxWT5,
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                                child: Center(
+                                  child: Text_Widget(
+                                    text: routeNumbers[0],
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w400,
+                                    color: Colors.black,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        sizedBoxWT5,
+                      ],
+                    )
+
+                  ],
                 ),
               ),
               sizedBoxHT10,
@@ -317,7 +341,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
               sizedBoxHT12,
               CustomtabbarForSalesenquiries(
                 onCategorySelected: onCategorySelected,
-                EnqiriesCount: 2,
+                EnquiriesCount: 2,
                 Follow_UpCount: 4,
                 SalesCount: 5,
               ),
@@ -591,221 +615,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       )
                     ],
                   ),
-                  sizedBoxHT8,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                            color: whiteF9F9,
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(15),
-                              bottomRight: Radius.circular(15),
-                            )),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 8),
-                              decoration: BoxDecoration(
-                                  color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Column(
-                                children: [
-                                  Text_Widget(
-                                    text: "Room",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: blueDBF3,
-                                  ),
-                                  Text_Widget(
-                                    text: "307",
-                                    fontSize: 20,
-                                    fontweight: FontWeight.w700,
-                                    color: whiteFFFF,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Image.asset(
-                                  "assets/petBottles/bttle.png",
-                                  scale: 4,
-                                ),
-                                Text_Widget(
-                                  text: "15",
-                                  fontSize: 16,
-                                  fontweight: FontWeight.w600,
-                                  color: blue2C3F,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 7, horizontal: 13),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                      text: 'Customer Name 1',
-                                      color: black0000,
-                                      fontweight: wt500,
-                                      fontSize: font12),
-                                  //sizedBoxHT5,
-                                  Row(
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: '055 7483347 ',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                          Text_Widget(
-                                            text: 'J14602',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                        ],
-                                      ),
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            InkWell(
-                                              onTap: () {
-                                                print('map Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/mapButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('whatapp Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/whatsAppButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('call Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/callButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              height: 13,
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 6),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.corporate_fare_outlined,
-                                            color: black0000,
-                                            size: 14,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '1025',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 8),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Image.asset(
-                                            "assets/icons/stacks.png",
-                                            scale: 4,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '5',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      "assets/images/img1111.png",
-                                      scale: 3,
-                                    )
-                                  ],
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: blue2C3F,
-                                  size: 15,
-                                )
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
+                  CustomerCardWidget()
                 ],
               ),
             ),
@@ -849,221 +659,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       ),
                     ],
                   ),
-                  sizedBoxHT8,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                            color: whiteF9F9,
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(15),
-                              bottomRight: Radius.circular(15),
-                            )),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 8),
-                              decoration: BoxDecoration(
-                                  color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Column(
-                                children: [
-                                  Text_Widget(
-                                    text: "Room",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: blueDBF3,
-                                  ),
-                                  Text_Widget(
-                                    text: "307",
-                                    fontSize: 20,
-                                    fontweight: FontWeight.w700,
-                                    color: whiteFFFF,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Image.asset(
-                                  "assets/petBottles/bttle.png",
-                                  scale: 4,
-                                ),
-                                Text_Widget(
-                                  text: "15",
-                                  fontSize: 16,
-                                  fontweight: FontWeight.w600,
-                                  color: blue2C3F,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 7, horizontal: 13),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                      text: 'Customer Name 1',
-                                      color: black0000,
-                                      fontweight: wt400,
-                                      fontSize: font10),
-                                  sizedBoxHT5,
-                                  Row(
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: '055 7483347 ',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                          Text_Widget(
-                                            text: 'J14602',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                        ],
-                                      ),
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            InkWell(
-                                              onTap: () {
-                                                print('map Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/mapButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('whatapp Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/whatsAppButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('call Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/callButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              height: 13,
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 6),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.corporate_fare_outlined,
-                                            color: black0000,
-                                            size: 14,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '1025',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 8),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Image.asset(
-                                            "assets/icons/stacks.png",
-                                            scale: 4,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '5',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      "assets/images/img1111.png",
-                                      scale: 3,
-                                    )
-                                  ],
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: blue2C3F,
-                                  size: 15,
-                                )
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
+                  CustomerCardWidget()
                 ],
               ),
             ),
@@ -1141,221 +737,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       )
                     ],
                   ),
-                  sizedBoxHT8,
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Container(
-                        padding:
-                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                        decoration: BoxDecoration(
-                            color: whiteF9F9,
-                            borderRadius: BorderRadius.only(
-                              topRight: Radius.circular(15),
-                              bottomRight: Radius.circular(15),
-                            )),
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 8),
-                              decoration: BoxDecoration(
-                                  color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)),
-                              child: Column(
-                                children: [
-                                  Text_Widget(
-                                    text: "Room",
-                                    fontSize: 14,
-                                    fontweight: FontWeight.w500,
-                                    color: blueDBF3,
-                                  ),
-                                  Text_Widget(
-                                    text: "307",
-                                    fontSize: 20,
-                                    fontweight: FontWeight.w700,
-                                    color: whiteFFFF,
-                                  ),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT5,
-                            Row(
-                              children: [
-                                Image.asset(
-                                  "assets/petBottles/bttle.png",
-                                  scale: 4,
-                                ),
-                                Text_Widget(
-                                  text: "15",
-                                  fontSize: 16,
-                                  fontweight: FontWeight.w600,
-                                  color: blue2C3F,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT5,
-                      Expanded(
-                        child: Column(
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                color: const Color.fromARGB(125, 244, 244, 245),
-                              ),
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 7, horizontal: 13),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text_Widget(
-                                      text: 'Customer Name 1',
-                                      color: black0000,
-                                      fontweight: wt400,
-                                      fontSize: font10),
-                                  sizedBoxHT5,
-                                  Row(
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(
-                                            text: '055 7483347 ',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                          Text_Widget(
-                                            text: 'J14602',
-                                            fontSize: font10,
-                                            color: grey5A5A,
-                                          ),
-                                        ],
-                                      ),
-                                      Expanded(
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            InkWell(
-                                              onTap: () {
-                                                print('map Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/mapButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('whatapp Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/whatsAppButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                            sizedBoxWT10,
-                                            InkWell(
-                                              onTap: () {
-                                                print('call Button clicked');
-                                              },
-                                              child: Image.asset(
-                                                'assets/callButton.png',
-                                                scale: 2.9,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            SizedBox(
-                              height: 13,
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 6),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          const Icon(
-                                            Icons.corporate_fare_outlined,
-                                            color: black0000,
-                                            size: 14,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '1025',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    SizedBox(
-                                      width: 5,
-                                    ),
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 5, horizontal: 8),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(42),
-                                        color: whiteFFFF,
-                                      ),
-                                      child: Row(
-                                        children: [
-                                          Image.asset(
-                                            "assets/icons/stacks.png",
-                                            scale: 4,
-                                          ),
-                                          const SizedBox(
-                                            width: 2,
-                                          ),
-                                          Text_Widget(
-                                            text: '5',
-                                            fontSize: font14,
-                                            fontweight: wt500,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    sizedBoxWT8,
-                                    Image.asset(
-                                      "assets/images/img1111.png",
-                                      scale: 3,
-                                    )
-                                  ],
-                                ),
-                                Icon(
-                                  Icons.arrow_forward_ios_rounded,
-                                  color: blue2C3F,
-                                  size: 15,
-                                )
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                    ],
-                  )
+                  CustomerCardWidget()
                 ],
               ),
             ),
