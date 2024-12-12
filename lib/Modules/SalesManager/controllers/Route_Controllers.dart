@@ -1,14 +1,25 @@
 import 'package:flutter/material.dart';
 
 class RouteProvider with ChangeNotifier {
+  //Add Salesmen
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void setSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+  //next
+
   final List<String> _selectedItemsRoute1 = [];
   bool _isDropdownOpenRoute1 = false;
-  final int maxSelections;
+
 
   final List<String> _selectedItemsRoute2 = [];
   bool _isDropdownOpenRoute2 = false;
 
-  RouteProvider({this.maxSelections = 4});
+  // RouteProvider();
 
   List<String> get selectedItemsRoute1 => _selectedItemsRoute1;
   bool get isDropdownOpenRoute1 => _isDropdownOpenRoute1;
@@ -30,7 +41,7 @@ class RouteProvider with ChangeNotifier {
   void toggleItemSelectionRoute1(String item) {
     if (_selectedItemsRoute1.contains(item)) {
       _selectedItemsRoute1.remove(item);
-    } else if (_selectedItemsRoute1.length < maxSelections) {
+    } else {
       _selectedItemsRoute1.add(item);
     }
     notifyListeners();
@@ -39,7 +50,7 @@ class RouteProvider with ChangeNotifier {
   void toggleItemSelectionRoute2(String item) {
     if (_selectedItemsRoute2.contains(item)) {
       _selectedItemsRoute2.remove(item);
-    } else if (_selectedItemsRoute2.length < maxSelections) {
+    } else  {
       _selectedItemsRoute2.add(item);
     }
     notifyListeners();
@@ -61,6 +72,38 @@ class RouteProvider with ChangeNotifier {
     } else {
       return _selectedItemsRoute2.join(', ');
     }
+  }
+
+  String _selectedCategory = "Customers";
+
+  String get selectedCategory => _selectedCategory;
+
+  void onCategorySelected(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+///show more button
+
+  int _itemCount = 4;
+  final List<String> _customers = [
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+    'Muhammed Al Waris P Khamarudheen',
+  ];
+
+  int get itemCount => _itemCount;
+  List<String> get customers => _customers;
+
+  void loadMoreItems() {
+
+    _itemCount = _customers.length;
+    notifyListeners();
   }
 
 }

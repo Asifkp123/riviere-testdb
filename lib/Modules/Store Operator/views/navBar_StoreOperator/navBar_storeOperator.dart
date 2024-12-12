@@ -5,10 +5,10 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../Inventory/inventoryStoreOperator.dart';
 import '../routeHomeScreen/routeHomeScreen_storeOperator.dart';
-import '../stockTransferScreen/stockTransterScreen.dart';
+import '../stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
+import '../transferLog/stockTransterScreen.dart';
 
 class NavBar_storeOparator extends StatefulWidget {
   const NavBar_storeOparator({super.key});

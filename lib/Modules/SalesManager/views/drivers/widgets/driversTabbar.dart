@@ -1,6 +1,11 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 
+import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class DriverTabBar extends StatelessWidget {
   final List<String> categories;
@@ -22,93 +27,190 @@ class DriverTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final TabProvider = Provider.of<SalesExecutiveScreenController>(context);
+    String selectedTab = TabProvider.driverScreenSelectedTab;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        border:Border.all(
-          color: const Color(0xFFE6E6E6),
-          width: 0.5,
-        ),
+        border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
-        color: Colors.white,
+        color: whiteFFFF,
       ),
-      width: double.infinity,
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: categories.asMap().entries.map((entry) {
-          int index = entry.key;
-          String category = entry.value;
-
-          return Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5), // Adds spacing
-              child: CategoryTab(
-                title: category,
-                isSelected: selectedCategory == category,
-                selectedColor: selectedColor,
-                unselectedColor: unselectedColor,
-                onTap: () {
-                  onCategorySelected(category);
-                  onTabIndexChanged(index);
-                },
-              ),
+        children: [
+          Expanded(
+            child: MenuScreenTab(
+              text: "Active",
+              fontSize: font14,
+              fontweight: FontWeight.w400,
+              text1: '5',
+              onPressed: () {
+                TabProvider.driverScreenSelectTab("Active");
+                onCategorySelected("Active");
+              },
+              backgroundColor: selectedCategory == "Active"
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor: selectedCategory == "Active" ? whiteFFFF : black0000,
             ),
-          );
-        }).toList(),
+          ),
+          sizedBoxWT10,
+          Expanded(
+            child: MenuScreenTab(
+              text: "Vacation",
+              text1: '100',
+              onPressed: () {
+                TabProvider.driverScreenSelectTab("Vacation");
+                onCategorySelected("Vacation");
+              },
+              backgroundColor: selectedCategory == "Vacation"
+                  ? blue3F9D
+                  : const Color.fromRGBO(243, 243, 243, 1),
+              textColor: selectedCategory == "Vacation" ? whiteFFFF : black0000,
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
+//
+// class CategoryTab extends StatelessWidget {
+//   final String title;
+//   final bool isSelected;
+//   final VoidCallback onTap;
+//   final Color selectedColor;
+//   final Color unselectedColor;
+//
+//   const CategoryTab({
+//     super.key,
+//     required this.title,
+//     required this.isSelected,
+//     required this.onTap,
+//     required this.selectedColor,
+//     required this.unselectedColor,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     var width = MediaQuery.of(context).size.width;
+//     var height = MediaQuery.of(context).size.height;
+//     return GestureDetector(
+//       onTap: onTap,
+//       child: Container(
+//         padding: const EdgeInsets.all(5),
+//         decoration: BoxDecoration(
+//           color: isSelected ? selectedColor : unselectedColor,
+//           borderRadius: BorderRadius.circular(5),
+//         ),
+//         child: Row(mainAxisAlignment: MainAxisAlignment.center,
+//           children: [
+//             Text(
+//               title,
+//               textAlign: TextAlign.center,
+//               style: TextStyle(
+//                 color: isSelected ? Colors.white : Colors.black,
+//               ),
+//             ),
+//             Container(
+//              padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+//               decoration: BoxDecoration(
+//                 color: Color(0x15fffffff),
+//                 borderRadius: BorderRadius.circular(18)
+//               ),
+//               child: Center(child: Text("258",style: TextStyle(color: whiteFFFF),)),
+//             )
+//
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+// }
 
-class CategoryTab extends StatelessWidget {
-  final String title;
-  final bool isSelected;
-  final VoidCallback onTap;
-  final Color selectedColor;
-  final Color unselectedColor;
+class MenuScreenTab extends StatelessWidget {
+  final String text;
+  final String text1;
+  final String? numberText;
+  final VoidCallback onPressed;
+  final Color? backgroundColor;
+  //final OutlinedBorder? shapeBorder;
+  final FontWeight? fontweight;
+  final Color? textColor;
 
-  const CategoryTab({
+  double? width;
+  double? height;
+  double? fontSize;
+  double? radius;
+
+  MenuScreenTab({
     super.key,
-    required this.title,
-    required this.isSelected,
-    required this.onTap,
-    required this.selectedColor,
-    required this.unselectedColor,
+    required this.text,
+    required this.text1,
+    this.numberText,
+    required this.onPressed,
+    this.backgroundColor,
+    // this.shapeBorder,
+    this.fontweight,
+    this.textColor,
+    this.width,
+    this.height,
+    this.fontSize,
+    this.radius,
   });
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
-    var height = MediaQuery.of(context).size.height;
-    return GestureDetector(
-      onTap: onTap,
+    return InkWell(
+      onTap: onPressed,
       child: Container(
-        padding: const EdgeInsets.all(5),
+        padding: EdgeInsets.symmetric(horizontal: 15),
+        height: height ?? 30,
         decoration: BoxDecoration(
-          color: isSelected ? selectedColor : unselectedColor,
-          borderRadius: BorderRadius.circular(5),
+          borderRadius: BorderRadius.circular(8),
+          color: backgroundColor,
         ),
-        child: Row(mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
-              ),
-            ),
-            Container(
-             padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
-              decoration: BoxDecoration(
-                color: Color(0x15fffffff),
-                borderRadius: BorderRadius.circular(18)
-              ),
-              child: Center(child: Text("258",style: TextStyle(color: whiteFFFF),)),
-            )
-
-          ],
-        ),
+        child: Consumer<SalesExecutiveScreenController>(
+            builder: (context1, val, child) {
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              val.driverScreenSelectedTab == text
+                  ? Row(
+                      children: [
+                        Text_Widget(
+                          text: text,
+                          fontSize: fontSize ?? font14,
+                          fontweight: fontweight,
+                          color: textColor,
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(3),
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 3, horizontal: 5),
+                            decoration: BoxDecoration(
+                                color: white24,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Text_Widget(
+                              text: text1,
+                              fontSize: fontSize ?? font13,
+                              color: textColor,
+                            ),
+                          ),
+                        )
+                      ],
+                    )
+                  : Text_Widget(
+                      text: text,
+                      fontSize: fontSize ?? font14,
+                      fontweight: fontweight,
+                      color: textColor,
+                    ),
+            ],
+          );
+        }),
       ),
     );
   }

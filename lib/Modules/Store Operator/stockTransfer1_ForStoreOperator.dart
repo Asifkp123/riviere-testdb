@@ -1,13 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferPending.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
+
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -26,7 +24,8 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Stock Transfer',
           onBackPressed: () {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
+            Navigator.pushReplacement(context,
+                MaterialPageRoute(builder: (_) => NavBar_storeOparator()));
           },
           height: height / 12.7,
         ),
@@ -179,19 +178,26 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                   itemCount: 5,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
-
-                    List<String>accessories =[
-                      'Hot & Cool Dispenser', 'Mini Water Dispenser', 'Manual Pump','Bottle Rak','Tissue 1x5 150 Doubly ply'
+                    List<String> accessories = [
+                      'Hot & Cool Dispenser',
+                      'Mini Water Dispenser',
+                      'Manual Pump',
+                      'Bottle Rak',
+                      'Tissue 1x5 150 Doubly ply'
                     ];
-                    List<String>accessoriesImage =[
-                      'assets/hot&Cool Dispenser.png', 'assets/miniwaterdispenser.png', 'assets/manual pump.png','assets/bottleRak.png','assets/Tissue.png'
+                    List<String> accessoriesImage = [
+                      'assets/hot&Cool Dispenser.png',
+                      'assets/miniwaterdispenser.png',
+                      'assets/manual pump.png',
+                      'assets/bottleRak.png',
+                      'assets/Tissue.png'
                     ];
 
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
-                        margin:
-                            const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 5),
                         width: width / 1.1,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),

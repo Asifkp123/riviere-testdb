@@ -1,15 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
@@ -28,6 +25,8 @@ class SalesByCashScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
+        fontSize: 16,
+        fontWeight: wt600,
         title: 'Sales By Cash',
         onBackPressed: () {
           Navigator.pop(context);

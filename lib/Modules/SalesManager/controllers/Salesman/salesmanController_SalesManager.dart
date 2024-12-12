@@ -2,6 +2,20 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
+  //salesmen homescreen
+
+  /// customer home screen tabs
+  String _selectedSalesMenCategory = "Pending";
+  String get selectedSalesMenCategory => _selectedSalesMenCategory;
+
+  final int _selectedSalesMenPageIndex = 0;
+  int get selectedSalesMenPageIndex => _selectedSalesMenPageIndex;
+
+  void setSalesMenCategory(String categoryn) {
+    _selectedSalesMenCategory = categoryn;
+    notifyListeners();
+  }
+
   //pending List Card dropdown
   bool _isFloorListVisible1 = false;
   bool _isOrderListVisible2 = false;

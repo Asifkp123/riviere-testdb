@@ -1,20 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Store%20Operator/Provider/StoreOperator_provider.dart';
-import 'package:riviere/Modules/Store%20Operator/stockTranscferWithContinue2_ForStoreOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferApproved.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferPending.dart';
+import 'package:riviere/Modules/Store%20Operator/views/transferLog/stockTransferApproved.dart';
+import 'package:riviere/Modules/Store%20Operator/views/transferLog/stockTransferPending.dart';
 
-import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Route_ForStoreOperator.dart';
 
 // class StockTransferScreen_StoreOprator extends StatelessWidget {
 //   const StockTransferScreen_StoreOprator({super.key});
@@ -278,15 +270,15 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                   builder: (context, tabProvider, child) {
                     return TabBar(
                       onTap: (index) {
-
-                            tabProvider.updateTabIndex(index);
+                        tabProvider.updateTabIndex(index);
                       },
                       indicatorColor: blue8ED0,
                       labelColor: black1111,
                       unselectedLabelColor: black1111,
-                      labelStyle: TextStyle(fontSize: font22, fontWeight: wt500),
+                      labelStyle:
+                          TextStyle(fontSize: font22, fontWeight: wt500),
                       unselectedLabelStyle:
-                      TextStyle(fontSize: font14, fontWeight: wt400),
+                          TextStyle(fontSize: font14, fontWeight: wt400),
                       dividerColor: Colors.transparent,
                       isScrollable: true,
                       tabAlignment: TabAlignment.start,
@@ -299,31 +291,30 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                               const SizedBox(width: 8),
                               tabProvider.selectedTabIndex == 0
                                   ? Container(
-                                height: 32,
-                                width: 32,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '15',
-                                    style: TextStyle(
-                                      color: black1111,
-                                      fontSize: 18,
-                                      fontWeight: wt600,
-                                    ),
-                                  ),
-                                ),
-                              )
+                                      height: 32,
+                                      width: 32,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '15',
+                                          style: TextStyle(
+                                            color: black1111,
+                                            fontSize: 18,
+                                            fontWeight: wt600,
+                                          ),
+                                        ),
+                                      ),
+                                    )
                                   : Text(
-                                '15',
-                                style: TextStyle(
-                                  color: black1111,
-                                  fontSize: 14,
-                                  fontWeight: wt500
-                                ),
-                              ),
+                                      '15',
+                                      style: TextStyle(
+                                          color: black1111,
+                                          fontSize: 14,
+                                          fontWeight: wt500),
+                                    ),
                             ],
                           ),
                         ),
@@ -335,31 +326,30 @@ class StockTransferScreen_StoreOprator extends StatelessWidget {
                               const SizedBox(width: 8),
                               tabProvider.selectedTabIndex == 1
                                   ? Container(
-                                height: 32,
-                                width: 32,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Center(
-                                  child: Text(
-                                    '10',
-                                    style: TextStyle(
-                                      color: black1111,
-                                      fontSize: 18,
-                                      fontWeight: wt600,
-                                    ),
-                                  ),
-                                ),
-                              )
+                                      height: 32,
+                                      width: 32,
+                                      decoration: const BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Center(
+                                        child: Text(
+                                          '10',
+                                          style: TextStyle(
+                                            color: black1111,
+                                            fontSize: 18,
+                                            fontWeight: wt600,
+                                          ),
+                                        ),
+                                      ),
+                                    )
                                   : Text(
-                                '10',
-                                style: TextStyle(
-                                  color: black1111,
-                                  fontSize: 14,
-                                  fontWeight: wt500
-                                ),
-                              ),
+                                      '10',
+                                      style: TextStyle(
+                                          color: black1111,
+                                          fontSize: 14,
+                                          fontWeight: wt500),
+                                    ),
                             ],
                           ),
                         ),

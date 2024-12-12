@@ -68,8 +68,10 @@ class CompletedOrderList_Widget extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
+
                           children: [
                             Image.asset(
                               'assets/icons/water_bottle.png',
@@ -87,7 +89,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
                             ),
                           ],
                         ),
-                        sizedBoxWT58,
+                       const Spacer(),
                         if (showDeliveryButton)
                           _buildDeliveryButton(width, height),
                         sizedBoxWT8,
@@ -114,7 +116,7 @@ class CompletedOrderList_Widget extends StatelessWidget {
   Widget _buildDeliveryButton(double width, double height) {
     return InkWell(
       onTap: () {
-        // Handle delivery button tap
+
       },
       borderRadius: BorderRadius.circular(16),
       child: Container(

@@ -75,7 +75,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
                 sizedBoxWT5,
               ],
             ),
-            sizedBoxWT15,
+            sizedBoxWT5,
 
             InkWell(
               onTap: () {
@@ -86,8 +86,8 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.only(top: 7),
                     child: Container(
-                      height: height / 23,
-                      width: width / 2.8,
+                      padding:
+                          EdgeInsets.only(top: 7, bottom: 7, left: 8, right: 8),
                       decoration: BoxDecoration(
                           color: blue8ED0,
                           borderRadius: BorderRadius.circular(18)),
@@ -111,7 +111,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: 122,
+                    left: 112,
                     top: 2,
                     child: CircleAvatar(
                       radius: 10,

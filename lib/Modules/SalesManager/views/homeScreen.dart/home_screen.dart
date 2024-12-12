@@ -1,29 +1,34 @@
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
-import '../../../Store Manager/views/Home Screen/route_screen.dart';
+import 'assignedToMe_Screen.dart';
+import 'missing_excess_Adjustment_Screen.dart';
 
 class SalesManagerHomeScreen extends StatelessWidget {
-  const SalesManagerHomeScreen({super.key});
-
+  SalesManagerHomeScreen({super.key});
+  List<String> productType = [
+    'Building',
+    'Customers',
+    'Bottles',
+    'Phone Orders',
+    'PetBottles'
+  ];
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
@@ -31,7 +36,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 16),
+                padding: const EdgeInsets.only(left: 10, right: 10, bottom: 10),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(22),
@@ -44,9 +49,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: HorizontalCalendar(),
+                child: const HorizontalCalendar(),
               ),
-              SizedBox(
+              const SizedBox(
                 height: 16,
               ),
 
@@ -68,11 +73,11 @@ class SalesManagerHomeScreen extends StatelessWidget {
 
               Consumer<MainProvider>(builder: (context, mainPro, _) {
                 return Container(
-                  width: 350,
-                  padding: EdgeInsets.all(16),
+                  width: width,
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: blue3F9D,
-                    image: DecorationImage(
+                    image: const DecorationImage(
                         image:
                             AssetImage("assets/images/sales_percentage_bg.png"),
                         fit: BoxFit.cover),
@@ -83,32 +88,35 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     children: [
                       // Header
                       InkWell(
-                        onTap:(){
-                          callNext(SalesManagerRouteScreen(), context);
+                        onTap: () {
+                          callNext(const SalesManagerRouteScreen(), context);
                         },
                         child: SizedBox(
-                          height: height / 8,
+                          // height: height / 8,
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              RichText(
-                                  text: TextSpan(children: [
-                                TextSpan(
-                                    text: "Today's \n",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    )),
-                                TextSpan(
-                                    text: "Deliveries",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    )),
-                              ])),
+                              SizedBox(
+                                width: width / 4.7,
+                                child: RichText(
+                                    text: TextSpan(children: [
+                                  TextSpan(
+                                      text: "Today's \n",
+                                      style: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      )),
+                                  TextSpan(
+                                      text: "Deliveries",
+                                      style: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      )),
+                                ])),
+                              ),
                               SizedBox(
                                 width: width / 2.6,
                                 height: 100,
@@ -117,8 +125,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   children: [
                                     CustomPaint(
                                       size: const Size(250, 150),
-                                      painter: GaugePainter(
-                                          mainPro.currentPercent), // 18% progress
+                                      painter: GaugePainter(mainPro
+                                          .currentPercent), // 18% progress
                                     ),
                                     Text(
                                       "${mainPro.currentPercent.toStringAsFixed(0)}%", // Dynamic percentage text
@@ -131,29 +139,39 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              RichText(
-                                  text: TextSpan(children: [
-                                TextSpan(
-                                    text: "16/11/2024\n",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 14,
-                                    )),
-                                TextSpan(
-                                    text: "Tuesday",
-                                    style: GoogleFonts.inter(
-                                      color: whiteFFFF,
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: 14,
-                                    )),
-                              ])),
+                              SizedBox(
+                                width: width / 4.7,
+                                child: RichText(
+                                    text: TextSpan(children: [
+                                  TextSpan(
+                                      text: "16/11/2024\n",
+                                      style: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 14,
+                                      )),
+                                  TextSpan(
+                                      text: "Tuesday",
+                                      style: GoogleFonts.inter(
+                                        color: whiteFFFF,
+                                        fontWeight: FontWeight.w700,
+                                        fontSize: 14,
+                                      )),
+                                ])),
+                              ),
                             ],
                           ),
                         ),
                       ), // Gauge
-
-                      SizedBox(height: 16),
+                      const SizedBox(height: 5),
+                      SizedBox(
+                        width: width / 2.1,
+                        child: const Divider(
+                          color: whiteF7F7,
+                          height: 1,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
 
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -166,16 +184,16 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                 Column(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
-                                    SizedBox(
+                                    const SizedBox(
                                       height: 19,
                                     ),
                                     Image.asset(
                                       "assets/images/user-group.png",
-                                      scale: 3.4,
+                                      scale: 3.8,
                                     ),
                                     Image.asset(
                                       "assets/images/water-gallon.png",
-                                      scale: 3.4,
+                                      scale: 3.7,
                                     ),
                                   ],
                                 ),
@@ -256,7 +274,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                               ],
                             ),
                           ),
-                          SizedBox(
+                          const SizedBox(
                             width: 10,
                           )
                         ],
@@ -268,7 +286,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 );
               }),
 
-              SizedBox(height: 16),
+              const SizedBox(height: 16),
 
               Align(
                 alignment: Alignment.centerLeft,
@@ -280,7 +298,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                     )),
               ),
 
-              SizedBox(height: 16,),
+              const SizedBox(
+                height: 16,
+              ),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.start,
@@ -299,7 +319,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   color: black0000.withOpacity(0.04),
                                   width: 1)),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Total",
@@ -311,7 +331,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -321,12 +341,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         Container(
                           height: 12,
                           width: 12,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: green34C7,
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Delivered",
@@ -338,7 +358,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -348,12 +368,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         Container(
                           height: 12,
                           width: 12,
-                          decoration: BoxDecoration(
+                          decoration: const BoxDecoration(
                             shape: BoxShape.circle,
                             color: blue32AD,
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Pending",
@@ -365,7 +385,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
+                  const SizedBox(
                     width: 10,
                   ),
                   SizedBox(
@@ -377,10 +397,10 @@ class SalesManagerHomeScreen extends StatelessWidget {
                           width: 12,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: redFF3B30,
+                            color: Colors.red[400],
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 3,
                         ),
                         Text("Cancelled",
@@ -395,21 +415,22 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 ],
               ),
 
-              SizedBox(height: 12,),
-
+              const SizedBox(
+                height: 12,
+              ),
 
               Consumer<MainProvider>(
                 builder: (context, provider, _) {
                   return SizedBox(
                     child: ListView.separated(
                       separatorBuilder: (BuildContext context, int index) {
-                        return SizedBox(
+                        return const SizedBox(
                           height: 10,
                         );
                       },
                       itemCount: provider.progressBars.length,
                       shrinkWrap: true,
-                      physics: NeverScrollableScrollPhysics(),
+                      physics: const NeverScrollableScrollPhysics(),
                       itemBuilder: (context, index) {
                         final progressBarItem = provider.progressBars[index];
                         return Column(
@@ -425,45 +446,49 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                   color: whiteFFFF),
                               child: Row(
                                 children: [
-                                  Column(
-                                    children: [
-                                      index == 0
-                                          ? Image.asset(
-                                              "assets/images/buildings.png",
-                                              scale: 4,
-                                            )
-                                          : index == 1
-                                              ? Image.asset(
-                                                  "assets/images/user-group.png",
-                                                  color: blue2C3F,
-                                                  scale: 3.8,
-                                                )
-                                              : index == 2
-                                                  ? Image.asset(
-                                                      "assets/images/waterbottle.png",
-                                                      scale: 4,
-                                                    )
-                                                  : index == 3
-                                                      ? Image.asset(
-                                                          "assets/images/orderbox.png",
-                                                          scale: 4,
-                                                        )
-                                                      : Image.asset(
-                                                          "assets/images/petBottle.png",
-                                                          scale: 4,
-                                                        ),
-                                      Text("Buildings",
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 9.5,
-                                          ))
-                                    ],
-                                  ),
                                   SizedBox(
+                                    width: 53,
+                                    child: Column(
+                                      children: [
+                                        index == 0
+                                            ? Image.asset(
+                                                "assets/images/buildings.png",
+                                                scale: 4,
+                                              )
+                                            : index == 1
+                                                ? Image.asset(
+                                                    "assets/images/user-group.png",
+                                                    color: blue2C3F,
+                                                    scale: 3.8,
+                                                  )
+                                                : index == 2
+                                                    ? Image.asset(
+                                                        "assets/images/waterbottle.png",
+                                                        scale: 4,
+                                                      )
+                                                    : index == 3
+                                                        ? Image.asset(
+                                                            "assets/images/orderbox.png",
+                                                            scale: 4,
+                                                          )
+                                                        : Image.asset(
+                                                            "assets/images/petBottle.png",
+                                                            scale: 4,
+                                                          ),
+                                        Text(productType[index],
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 9.5,
+                                            ))
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(
                                     width: 5,
                                   ),
                                   Expanded(
+                                    flex: 78,
                                     child: Stack(
                                       children: [
                                         Container(
@@ -487,7 +512,8 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                   color: green34C7,
                                                   borderRadius:
                                                       BorderRadius.horizontal(
-                                                    left: Radius.circular(4),
+                                                    left: const Radius.circular(
+                                                        4),
                                                     right: Radius.circular(
                                                       progressBarItem.percentage2 ==
                                                                   0 &&
@@ -501,23 +527,28 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                 ),
                                                 child: Align(
                                                   alignment:
-                                                  Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                   child: progressBarItem
                                                               .percentage1 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                         child: Text(
-                                                            "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
-                                                      : SizedBox(),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
+                                                      : const SizedBox(),
                                                 ),
                                               ),
                                             ),
@@ -527,26 +558,31 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                   .toInt(),
                                               child: Container(
                                                 height: 22,
-                                                color: redFF3B30,
+                                                color: Colors.red.shade400,
                                                 child: Align(
                                                   alignment:
-                                                  Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                   child: progressBarItem
                                                               .percentage2 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                        child: Text(
-                                                            "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
-                                                      : SizedBox(),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
+                                                      : const SizedBox(),
                                                 ),
                                               ),
                                             ),
@@ -560,7 +596,9 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                   color: blue32AD,
                                                   borderRadius:
                                                       BorderRadius.horizontal(
-                                                    right: Radius.circular(4),
+                                                    right:
+                                                        const Radius.circular(
+                                                            4),
                                                     left: Radius.circular(
                                                       progressBarItem.percentage1 ==
                                                                   0 &&
@@ -579,18 +617,23 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                                               .percentage3 !=
                                                           0
                                                       ? Padding(
-                                                    padding: const EdgeInsets.only(left: 3),
-                                                    child: Text(
-                                                            "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                            style:
-                                                                GoogleFonts.inter(
-                                                              color: whiteFFFF,
-                                                              fontWeight:
-                                                                  FontWeight.w600,
-                                                              fontSize: 14,
-                                                            )),
-                                                      )
-                                                      : SizedBox(),
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(
+                                                                  left: 3),
+                                                          child: Text(
+                                                              "${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .w600,
+                                                                fontSize: 14,
+                                                              )),
+                                                        )
+                                                      : const SizedBox(),
                                                 ),
                                               ),
                                             ),
@@ -599,12 +642,12 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                  SizedBox(
+                                  const SizedBox(
                                     width: 5,
                                   ),
                                   Container(
                                     // height: 10,
-                                    padding: EdgeInsets.symmetric(
+                                    padding: const EdgeInsets.symmetric(
                                         horizontal: 8, vertical: 5),
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(5),
@@ -627,155 +670,241 @@ class SalesManagerHomeScreen extends StatelessWidget {
                 },
               ),
 
-              SizedBox(height: 16,),
+              const SizedBox(
+                height: 16,
+              ),
 
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10)
-                    ),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/notePad.png",scale: 3.6,),
-                        SizedBox(width: 5,),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(const AssignedToMeScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 12),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("16",
-                                style: GoogleFonts.inter(
-                                  color: black1111,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                )
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/notePad.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text("16",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                              ],
                             ),
                             Text("Assigned to me",
                                 style: GoogleFonts.inter(
                                   color: grey5454,
                                   fontWeight: FontWeight.w500,
                                   fontSize: 10,
-                                )
-                            ),
+                                )),
                           ],
-                        )
-                      ],
+                        ),
+                      ),
                     ),
                   ),
-                  Container(
-                    width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10)
-                    ),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/agreement.png",scale: 3.6,),
-                        SizedBox(width: 5,),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  sizedBoxWT15,
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(const ServiceAgreementScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 13),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("102",
-                                style: GoogleFonts.inter(
-                                  color: black1111,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                )
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/agreement.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text("102",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                              ],
                             ),
                             Text("Service Agreements",
                                 style: GoogleFonts.inter(
                                   color: grey5454,
                                   fontWeight: FontWeight.w500,
-                                  fontSize: 10,
-                                )
-                            ),
+                                  fontSize: 9,
+                                )),
                           ],
-                        )
-                      ],
+                        ),
+                      ),
                     ),
                   ),
-
                 ],
               ),
 
-              SizedBox(height: 16,),
+              const SizedBox(
+                height: 16,
+              ),
 
-              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10)
-                    ),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/playlist_add_check.png",scale: 3.6,),
-                        SizedBox(width: 5,),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(MissingExcessAdjustmentScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 13),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("32",
-                                style: GoogleFonts.inter(
-                                  color: black1111,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                )
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/playlist_add_check.png",
+                                  scale: 3.6,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text("32",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                              ],
                             ),
                             Text("Missing / Excess",
                                 style: GoogleFonts.inter(
                                   color: grey5454,
                                   fontWeight: FontWeight.w500,
-                                  fontSize: 10,
-                                )
-                            ),
+                                  fontSize: 9,
+                                )),
                           ],
-                        )
-                      ],
+                        ),
+                      ),
                     ),
                   ),
-                  Container(
-                    width: width/2.25,
-                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 16),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10)
-                    ),
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/images/sales_Report.png",scale: 3.6,),
-                        SizedBox(width: 5,),
-                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  sizedBoxWT15,
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(ProductWiseSalesReportScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 12),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text("800 AED",
-                                style: GoogleFonts.inter(
-                                  color: black1111,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 16,
-                                )
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  "assets/images/sales_Report.png",
+                                  scale: 3.8,
+                                ),
+                                const SizedBox(
+                                  width: 5,
+                                ),
+                                Text("800 AED",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                              ],
                             ),
                             Text("Product Wise Sales Report",
                                 style: GoogleFonts.inter(
                                   color: grey5454,
                                   fontWeight: FontWeight.w500,
-                                  fontSize: 10,
-                                )
-                            ),
+                                  fontSize: 9,
+                                )),
                           ],
-                        )
-                      ],
+                        ),
+                      ),
                     ),
                   ),
                 ],
               ),
-
-
             ],
           ),
         ),
       ),
     );
   }
-}
 
+  Widget _buildProgressSection({
+    required int flex,
+    required Color color,
+    required BorderRadius borderRadius,
+    required double percentage,
+  }) {
+    return Expanded(
+      flex: flex,
+      child: Container(
+        height: 22,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: borderRadius,
+        ),
+        child: percentage != 0
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(left: 3),
+                  child: Text(
+                    "${percentage.toStringAsFixed(0)}",
+                    style: GoogleFonts.inter(
+                      color: whiteFFFF,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+              )
+            : SizedBox(),
+      ),
+    );
+  }
+}

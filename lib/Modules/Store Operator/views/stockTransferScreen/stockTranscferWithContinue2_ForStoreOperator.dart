@@ -8,10 +8,10 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Store%20Operator/stockTransfer3_ForStoreOperator.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../Providers/storeManagerProvider.dart';
-import '../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
-import 'Widgets/specialOrderSection.dart';
+import '../../../../Providers/storeManagerProvider.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
+import '../../Widgets/specialOrderSection.dart';
 
 class stockTranscferWithContinue2_ForStoreOperator extends StatelessWidget {
   const stockTranscferWithContinue2_ForStoreOperator({super.key});

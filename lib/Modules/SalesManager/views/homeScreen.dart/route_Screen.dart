@@ -15,6 +15,7 @@ class SalesManagerRouteScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: "Route",
         fontSize: 16,

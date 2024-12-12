@@ -3,32 +3,26 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/resigned_screen_for_executive.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer_view.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarBox_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
-import '../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Sales Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
-import '../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
-import '../../../Salesman/views/customerScreen/widgets/salesmanEnqiriesList.dart';
-import '../../../Salesman/views/customerScreen/widgets/salesmanSalesList.dart';
+import 'Customers/Customers_salesexecutive.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
-class  SaleExecutiveScreenInfo extends StatefulWidget {
-  const SaleExecutiveScreenInfo  ({super.key});
+class SaleExecutiveScreenInfo extends StatefulWidget {
+  const SaleExecutiveScreenInfo({super.key});
 
   @override
-  State<SaleExecutiveScreenInfo> createState() => _SaleExecutiveScreenInfoState();
+  State<SaleExecutiveScreenInfo> createState() =>
+      _SaleExecutiveScreenInfoState();
 }
 
 class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
@@ -39,15 +33,20 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
       selectedCategory = category;
     });
   }
+
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: "Sale Executive", fontSize: 16,fontWeight: wt600,),
+      appBar: Appbar_Widget(
+        title: "Sale Executive",
+        fontSize: 16,
+        fontWeight: wt600,
+      ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -59,29 +58,45 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 15),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 15),
                     child: Column(
                       children: [
                         Row(
                           children: [
                             Container(
                               height: 70,
-                              width: width/4.9,
+                              width: width / 4.9,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(17),
-                                image: DecorationImage(image: AssetImage("assets/images/personimg.png",),fit: BoxFit.cover),
+                                image: DecorationImage(
+                                    image: AssetImage(
+                                      "assets/images/personimg.png",
+                                    ),
+                                    fit: BoxFit.cover),
                               ),
                             ),
                             sizedBoxWT5,
-                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
                                   children: [
-                                    Text_Widget(text: "Ahsan Abdullah", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
-                                    SizedBox(width: width/3.6,),
+                                    Text_Widget(
+                                      text: "Ahsan Abdullah",
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w500,
+                                      color: black1111,
+                                    ),
+                                    SizedBox(
+                                      width: width / 3.6,
+                                    ),
                                     Row(
                                       children: [
-                                        Image.asset("assets/images/edits.png",scale: 4,),
+                                        Image.asset(
+                                          "assets/images/edits.png",
+                                          scale: 4,
+                                        ),
                                       ],
                                     ),
                                   ],
@@ -109,18 +124,30 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   ),
                                 ),
                                 sizedBoxWT3,
-                                Text_Widget(text: "055 7483347", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
+                                Text_Widget(
+                                  text: "055 7483347",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
                                 sizedBoxWT3,
-                                Text_Widget(text: "EID 784 9876 12345671", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,),
+                                Text_Widget(
+                                  text: "EID 784 9876 12345671",
+                                  fontSize: 10,
+                                  fontweight: FontWeight.w400,
+                                  color: grey5454,
+                                ),
                               ],
                             ),
                           ],
                         ),
                         sizedBoxHT10,
-                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 15, vertical: 6),
                               decoration: const BoxDecoration(
                                 borderRadius: BorderRadius.only(
                                   topRight: Radius.circular(26),
@@ -128,37 +155,64 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 ),
                                 color: blueDBF3,
                               ),
-                              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Text_Widget(text: "In charge Route", fontSize: 10,fontweight: FontWeight.w400,color: blue2C3F),
+                                  Text_Widget(
+                                      text: "In charge Route",
+                                      fontSize: 10,
+                                      fontweight: FontWeight.w400,
+                                      color: blue2C3F),
                                   sizedBoxWT5,
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(18)
-                                    ),
-                                    child: const Center(child: Text_Widget(text: "110", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                        borderRadius:
+                                            BorderRadius.circular(18)),
+                                    child: const Center(
+                                      child: Text_Widget(
+                                        text: "110",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: Colors.black,
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT5,
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(18)
-                                    ),
-                                    child: Center(child: Text_Widget(text: "102", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                        borderRadius:
+                                            BorderRadius.circular(18)),
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: "102",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: Colors.black,
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT5,
                                   Container(
-                                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 4),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 4),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(18)
-                                    ),
-                                    child: Center(child: Text_Widget(text: "115", fontSize: 12,fontweight: FontWeight.w400,color: Colors.black,),
+                                        borderRadius:
+                                            BorderRadius.circular(18)),
+                                    child: Center(
+                                      child: Text_Widget(
+                                        text: "115",
+                                        fontSize: 12,
+                                        fontweight: FontWeight.w400,
+                                        color: Colors.black,
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -190,49 +244,83 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                 ),
               ),
               sizedBoxHT10,
-                selectedCategory=="Enquiries"? Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              selectedCategory == "Enquiries"
+                  ? Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 0,
+                            blurRadius: 2,
+                            offset: const Offset(0, 0),
+                          ),
+                        ],
+                      ),
+                      child: HorizontalCalendar(),
+                    )
+                  : SizedBox.shrink(),
+              sizedBoxHT10,
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
                 decoration: BoxDecoration(
-                  color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildColumn(
+                      "Customers",
+                      "assets/images/user-group.png",
+                      width / 7.5,
+                      context,
+                      () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => Customers_salesexecutive())),
+                    ),
+                    _buildColumn(
+                      "Report",
+                      "assets/images/lab_profile.png",
+                      width / 7.5,
+                      context,
+                      () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => SalesExecutiveReportScreen())),
+                    ),
+                    _buildColumn(
+                      "Stock\nTransfer",
+                      "assets/images/forward.png",
+                      width / 7.5,
+                      context,
+                      () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => StockTransferexecutive())),
+                    ),
+                    _buildColumn(
+                      "Vehicle Status",
+                      "assets/images/bar_chart_4_bars.png",
+                      width / 7.5,
+                      context,
+                      () => Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => VehicleStatus())),
                     ),
                   ],
                 ),
-                child: HorizontalCalendar(),
-              ):SizedBox.shrink(),
-              sizedBoxHT10,
-                Container(
-          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: whiteFFFF,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildColumn("Customers", "assets/images/user-group.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
-              _buildColumn("Report", "assets/images/lab_profile.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
-              _buildColumn("Stock\nTransfer", "assets/images/forward.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>StockTransferexecutive())),),
-              _buildColumn("Vehicle Status", "assets/images/bar_chart_4_bars.png", width / 7.5, context,
-                    () => Navigator.push(context, MaterialPageRoute(builder: (_) =>VehicleStatus())),),
-            ],
-          ),
-                ),
+              ),
               sizedBoxHT12,
-              CustomtabbarForSalesenquiries(onCategorySelected: onCategorySelected,
+              CustomtabbarForSalesenquiries(
+                onCategorySelected: onCategorySelected,
                 EnqiriesCount: 2,
                 Follow_UpCount: 4,
-                SalesCount: 5,),
+                SalesCount: 5,
+              ),
               sizedBoxHT10,
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -306,30 +394,35 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                     ),
                     SizedBox(
                         child: Row(
-                          children: [
-                            const Icon(
-                              Icons.remove_circle,
-                              size: 12,
-                              color: red30000,
-                            ),
-                            sizedBoxWT3,
-                            Text_Widget(
-                              text: 'DND',
-                              fontSize: font12,
-                              color: grey8181,
-                            ),
-                          ],
-                        )),
+                      children: [
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 12,
+                          color: red30000,
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: 'DND',
+                          fontSize: font12,
+                          color: grey8181,
+                        ),
+                      ],
+                    )),
                     sizedBoxWT10,
                     Stack(
                       clipBehavior: Clip.none,
                       children: [
                         InkWell(
                           onTap: () {
-                            Navigator.push(context, MaterialPageRoute(builder: (context) => PhoneOrdersScreen(),));
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PhoneOrdersScreen(),
+                                ));
                           },
                           child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 7, vertical: 8),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 7, vertical: 8),
                             decoration: BoxDecoration(
                               color: blue8ED0,
                               borderRadius: BorderRadius.circular(22),
@@ -350,8 +443,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                           ),
                         ),
                         Positioned(
-                          top: -7,
-                          left: -5,
+                          top: -6,
+                          right: 0,
                           child: CircleAvatar(
                             radius: 9,
                             backgroundColor: Colors.red,
@@ -380,12 +473,12 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   }
 
   Widget _buildColumn(
-      String text,
-      String imagePath,
-      double width,
-      BuildContext context,
-      VoidCallback onTap,
-      ) {
+    String text,
+    String imagePath,
+    double width,
+    BuildContext context,
+    VoidCallback onTap,
+  ) {
     return Column(
       children: [
         InkWell(
@@ -416,6 +509,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
       ],
     );
   }
+
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Enquiries":
@@ -429,89 +523,125 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
     }
   }
 
-  Widget EnquiriesTabView(){
+  Widget EnquiriesTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        return   Padding(
+        return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: (){
-            },
+            onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child:Column(crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Image.asset("assets/images/corporate_fare.png",scale: 4,),
+                      Image.asset(
+                        "assets/images/corporate_fare.png",
+                        scale: 4,
+                      ),
                       sizedBoxWT5,
-                      Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                      Text_Widget(
+                        text: "Demo Building Name",
+                        fontSize: 14,
+                        fontweight: FontWeight.w500,
+                        color: black1111,
+                      ),
                     ],
                   ),
                   sizedBoxHT8,
                   Row(
                     children: [
-                     Container(
-                       padding: EdgeInsets.symmetric(horizontal: 6,vertical: 4),
-                       decoration: BoxDecoration(
-                         color: whiteF9F9,
-                         borderRadius: BorderRadius.circular(18),
-                       ),
-                       child: Center(child: Text_Widget(text: "Enquiry : 05-11-2019", fontSize: 10,fontweight: wt400,)),
-                     ),
-                      sizedBoxWT15,
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6,vertical: 4),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: Center(child: Text_Widget(text: "Follow-Up : 05-11-2019", fontSize: 10,fontweight: wt400,)),
+                        child: Center(
+                            child: Text_Widget(
+                          text: "Enquiry : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
+                      ),
+                      sizedBoxWT15,
+                      Container(
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: whiteF9F9,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Center(
+                            child: Text_Widget(
+                          text: "Follow-Up : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       )
                     ],
                   ),
                   sizedBoxHT8,
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                         decoration: BoxDecoration(
                             color: whiteF9F9,
                             borderRadius: BorderRadius.only(
                               topRight: Radius.circular(15),
                               bottomRight: Radius.circular(15),
-                            )
-                        ),
+                            )),
                         child: Column(
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 8),
                               decoration: BoxDecoration(
                                   color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)
-                              ),
+                                  borderRadius: BorderRadius.circular(15)),
                               child: Column(
                                 children: [
-                                  Text_Widget(text: "Room", fontSize: 14,fontweight: FontWeight.w500,color: blueDBF3,),
-                                  Text_Widget(text: "307", fontSize: 20,fontweight: FontWeight.w700,color: whiteFFFF,),
+                                  Text_Widget(
+                                    text: "Room",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: blueDBF3,
+                                  ),
+                                  Text_Widget(
+                                    text: "307",
+                                    fontSize: 20,
+                                    fontweight: FontWeight.w700,
+                                    color: whiteFFFF,
+                                  ),
                                 ],
                               ),
-
-
                             ),
                             sizedBoxHT5,
                             Row(
                               children: [
-                                Image.asset("assets/petBottles/bttle.png",scale: 4,),
-                                Text_Widget(text: "15", fontSize: 16,fontweight: FontWeight.w600,color: blue2C3F,),
-
+                                Image.asset(
+                                  "assets/petBottles/bttle.png",
+                                  scale: 4,
+                                ),
+                                Text_Widget(
+                                  text: "15",
+                                  fontSize: 16,
+                                  fontweight: FontWeight.w600,
+                                  color: blue2C3F,
+                                ),
                               ],
                             ),
                           ],
@@ -526,21 +656,22 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 borderRadius: BorderRadius.circular(12),
                                 color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 7, horizontal: 13),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text_Widget(
                                       text: 'Customer Name 1',
                                       color: black0000,
-                                      fontweight: wt400,
-                                      fontSize: font10),
-                                  sizedBoxHT5,
+                                      fontweight: wt500,
+                                      fontSize: font12),
+                                  //sizedBoxHT5,
                                   Row(
                                     children: [
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
                                             text: '055 7483347 ',
@@ -556,7 +687,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       ),
                                       Expanded(
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
                                           children: [
                                             InkWell(
                                               onTap: () {
@@ -656,11 +788,17 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       ),
                                     ),
                                     sizedBoxWT8,
-                                    Image.asset("assets/images/img1111.png",scale: 3,)
-
+                                    Image.asset(
+                                      "assets/images/img1111.png",
+                                      scale: 3,
+                                    )
                                   ],
                                 ),
-                                Icon(Icons.arrow_forward_ios_rounded,color: blue2C3F,size: 15,)
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: blue2C3F,
+                                  size: 15,
+                                )
                               ],
                             )
                           ],
@@ -668,78 +806,100 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       ),
                     ],
                   )
-
                 ],
               ),
-
             ),
           ),
         );
-
       },
     );
   }
-  Widget SalesTabView(){
+
+  Widget SalesTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        return   Padding(
+        return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: (){
-            },
+            onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child:Column(crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Image.asset("assets/images/corporate_fare.png",scale: 4,),
+                      Image.asset(
+                        "assets/images/corporate_fare.png",
+                        scale: 4,
+                      ),
                       sizedBoxWT5,
-                      Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                      Text_Widget(
+                        text: "Demo Building Name",
+                        fontSize: 14,
+                        fontweight: FontWeight.w500,
+                        color: black1111,
+                      ),
                     ],
                   ),
                   sizedBoxHT8,
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                         decoration: BoxDecoration(
                             color: whiteF9F9,
                             borderRadius: BorderRadius.only(
                               topRight: Radius.circular(15),
                               bottomRight: Radius.circular(15),
-                            )
-                        ),
+                            )),
                         child: Column(
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 8),
                               decoration: BoxDecoration(
                                   color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)
-                              ),
+                                  borderRadius: BorderRadius.circular(15)),
                               child: Column(
                                 children: [
-                                  Text_Widget(text: "Room", fontSize: 14,fontweight: FontWeight.w500,color: blueDBF3,),
-                                  Text_Widget(text: "307", fontSize: 20,fontweight: FontWeight.w700,color: whiteFFFF,),
+                                  Text_Widget(
+                                    text: "Room",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: blueDBF3,
+                                  ),
+                                  Text_Widget(
+                                    text: "307",
+                                    fontSize: 20,
+                                    fontweight: FontWeight.w700,
+                                    color: whiteFFFF,
+                                  ),
                                 ],
                               ),
-
-
                             ),
                             sizedBoxHT5,
                             Row(
                               children: [
-                                Image.asset("assets/petBottles/bttle.png",scale: 4,),
-                                Text_Widget(text: "15", fontSize: 16,fontweight: FontWeight.w600,color: blue2C3F,),
-
+                                Image.asset(
+                                  "assets/petBottles/bttle.png",
+                                  scale: 4,
+                                ),
+                                Text_Widget(
+                                  text: "15",
+                                  fontSize: 16,
+                                  fontweight: FontWeight.w600,
+                                  color: blue2C3F,
+                                ),
                               ],
                             ),
                           ],
@@ -754,8 +914,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 borderRadius: BorderRadius.circular(12),
                                 color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 7, horizontal: 13),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -768,7 +928,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   Row(
                                     children: [
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
                                             text: '055 7483347 ',
@@ -782,10 +943,10 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                           ),
                                         ],
                                       ),
-
                                       Expanded(
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
                                           children: [
                                             InkWell(
                                               onTap: () {
@@ -885,11 +1046,17 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       ),
                                     ),
                                     sizedBoxWT8,
-                                    Image.asset("assets/images/img1111.png",scale: 3,)
-
+                                    Image.asset(
+                                      "assets/images/img1111.png",
+                                      scale: 3,
+                                    )
                                   ],
                                 ),
-                                Icon(Icons.arrow_forward_ios_rounded,color: blue2C3F,size: 15,)
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: blue2C3F,
+                                  size: 15,
+                                )
                               ],
                             )
                           ],
@@ -897,100 +1064,134 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       ),
                     ],
                   )
-
                 ],
               ),
-
             ),
           ),
         );
-
       },
     );
   }
-  Widget FollowUpTabView(){
+
+  Widget FollowUpTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
-        return   Padding(
+        return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: (){
-            },
+            onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child:Column(crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Image.asset("assets/images/corporate_fare.png",scale: 4,),
+                      Image.asset(
+                        "assets/images/corporate_fare.png",
+                        scale: 4,
+                      ),
                       sizedBoxWT5,
-                      const Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                      const Text_Widget(
+                        text: "Demo Building Name",
+                        fontSize: 14,
+                        fontweight: FontWeight.w500,
+                        color: black1111,
+                      ),
                     ],
                   ),
                   sizedBoxHT8,
                   Row(
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6,vertical: 4),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: Center(child: Text_Widget(text: "Enquiry : 05-11-2019", fontSize: 10,fontweight: wt400,)),
+                        child: Center(
+                            child: Text_Widget(
+                          text: "Enquiry : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       ),
                       sizedBoxWT15,
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 6,vertical: 4),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
-                        child: Center(child: Text_Widget(text: "Follow-Up : 05-11-2019", fontSize: 10,fontweight: wt400,)),
+                        child: Center(
+                            child: Text_Widget(
+                          text: "Follow-Up : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       )
                     ],
                   ),
                   sizedBoxHT8,
-                  Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                         decoration: BoxDecoration(
                             color: whiteF9F9,
                             borderRadius: BorderRadius.only(
                               topRight: Radius.circular(15),
                               bottomRight: Radius.circular(15),
-                            )
-                        ),
+                            )),
                         child: Column(
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 8),
                               decoration: BoxDecoration(
                                   color: blue008E,
-                                  borderRadius: BorderRadius.circular(15)
-                              ),
+                                  borderRadius: BorderRadius.circular(15)),
                               child: Column(
                                 children: [
-                                  Text_Widget(text: "Room", fontSize: 14,fontweight: FontWeight.w500,color: blueDBF3,),
-                                  Text_Widget(text: "307", fontSize: 20,fontweight: FontWeight.w700,color: whiteFFFF,),
+                                  Text_Widget(
+                                    text: "Room",
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                    color: blueDBF3,
+                                  ),
+                                  Text_Widget(
+                                    text: "307",
+                                    fontSize: 20,
+                                    fontweight: FontWeight.w700,
+                                    color: whiteFFFF,
+                                  ),
                                 ],
                               ),
-
-
                             ),
                             sizedBoxHT5,
                             Row(
                               children: [
-                                Image.asset("assets/petBottles/bttle.png",scale: 4,),
-                                Text_Widget(text: "15", fontSize: 16,fontweight: FontWeight.w600,color: blue2C3F,),
-
+                                Image.asset(
+                                  "assets/petBottles/bttle.png",
+                                  scale: 4,
+                                ),
+                                Text_Widget(
+                                  text: "15",
+                                  fontSize: 16,
+                                  fontweight: FontWeight.w600,
+                                  color: blue2C3F,
+                                ),
                               ],
                             ),
                           ],
@@ -1005,8 +1206,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 borderRadius: BorderRadius.circular(12),
                                 color: const Color.fromARGB(125, 244, 244, 245),
                               ),
-                              padding:
-                              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                              padding: const EdgeInsets.symmetric(
+                                  vertical: 7, horizontal: 13),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
@@ -1019,7 +1220,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   Row(
                                     children: [
                                       Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text_Widget(
                                             text: '055 7483347 ',
@@ -1035,7 +1237,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       ),
                                       Expanded(
                                         child: Row(
-                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.end,
                                           children: [
                                             InkWell(
                                               onTap: () {
@@ -1135,11 +1338,17 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                       ),
                                     ),
                                     sizedBoxWT8,
-                                    Image.asset("assets/images/img1111.png",scale: 3,)
-
+                                    Image.asset(
+                                      "assets/images/img1111.png",
+                                      scale: 3,
+                                    )
                                   ],
                                 ),
-                                Icon(Icons.arrow_forward_ios_rounded,color: blue2C3F,size: 15,)
+                                Icon(
+                                  Icons.arrow_forward_ios_rounded,
+                                  color: blue2C3F,
+                                  size: 15,
+                                )
                               ],
                             )
                           ],
@@ -1147,16 +1356,12 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                       ),
                     ],
                   )
-
                 ],
               ),
-
             ),
           ),
         );
-
       },
     );
   }
-
 }

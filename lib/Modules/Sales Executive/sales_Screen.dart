@@ -8,7 +8,6 @@ import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
 
 class SalesScreen extends StatelessWidget {
@@ -146,7 +145,7 @@ class SalesScreen extends StatelessWidget {
                             child: CircleAvatar(
                               backgroundColor: whiteFFFF,
                               backgroundImage:
-                                  AssetImage('assets/dispenser_Img.png'),
+                                  AssetImage('assets/hot&Cool Dispenser.png'),
                               radius: 12,
                             ),
                           ),
@@ -155,7 +154,7 @@ class SalesScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text_Widget(
-                              text: '1 Dispenser',
+                              text: 'Hot & Cool Dispenser',
                               fontSize: font14,
                               fontweight: wt500,
                             ),

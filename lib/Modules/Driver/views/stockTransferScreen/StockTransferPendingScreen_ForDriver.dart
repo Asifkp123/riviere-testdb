@@ -12,7 +12,16 @@ import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class StockTransferPendingScreenForDriver extends StatelessWidget {
-  const StockTransferPendingScreenForDriver({super.key});
+  const StockTransferPendingScreenForDriver(
+      {super.key,
+      this.warehouseBackground,
+      this.routBackground,
+      this.warehouseinnerCardBackground,
+      this.routinnerCardBackground});
+  final Color? warehouseBackground;
+  final Color? warehouseinnerCardBackground;
+  final Color? routBackground;
+  final Color? routinnerCardBackground;
 
   @override
   Widget build(BuildContext context) {
@@ -22,12 +31,13 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 0),
             child: Row(
               children: [
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 5, vertical: 15),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(6),
                       color: whiteFFFF,
@@ -61,7 +71,6 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ),
                 ),
                 sizedBoxWT10,
-
                 Container(
                     // padding: EdgeInsets.symmetric(vertical: 0),
                     width: width / 3,
@@ -77,19 +86,19 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child:  const DropDownButton_Widget(
-                        items: ["All",'Warehouse','Route'],
+                    child: const DropDownButton_Widget(
+                      items: ["All", 'Warehouse', 'Route'],
                       label: 'All',
-                    )
-                ),
+                    )),
               ],
             ),
           ),
+          sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.all(16),
+            //margin: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: yellowFFEB,
+              color: warehouseBackground ?? yellowFFEB,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -143,7 +152,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                const StockTransferContainer_Widget(
+                StockTransferContainer_Widget(
                   title: 'Loaded',
                   filledCount: 10,
                   emptyCount: 20,
@@ -155,9 +164,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                   ],
                   icon: CupertinoIcons.arrow_up_circle_fill,
                   color: greenA140,
-                  backgroundColor: greenFFCC,
+                  backgroundColor: warehouseinnerCardBackground ?? greenFFCC,
                 ),
-                const StockTransferContainer_Widget(
+                StockTransferContainer_Widget(
                   title: 'Unloaded',
                   filledCount: 10,
                   emptyCount: 20,
@@ -168,7 +177,7 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     {'label': '33 Bottle', 'count': '10'},
                   ],
                   icon: CupertinoIcons.arrow_down_circle_fill,
-                  backgroundColor: redE4E0,
+                  backgroundColor: warehouseinnerCardBackground ?? redE4E0,
                 ),
                 sizedBoxHT10,
                 PrimaryButton_Widget(
@@ -180,11 +189,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               ],
             ),
           ),
+          sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: blueF3FF,
+              color: routBackground ?? blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -253,8 +263,8 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                const StockTransferContainer_Widget(
-                  backgroundColor: greenFFCC,
+                StockTransferContainer_Widget(
+                  backgroundColor: routinnerCardBackground ?? greenFFCC,
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
@@ -267,12 +277,12 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
               ],
             ),
           ),
-          sizedBoxHT16,
+          sizedBoxHT10,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            // margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: blueF3FF,
+              color: routBackground ?? blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
@@ -341,8 +351,8 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
                     ),
                   ],
                 ),
-                const StockTransferContainer_Widget(
-                  backgroundColor: redE4E0,
+                StockTransferContainer_Widget(
+                  backgroundColor: routinnerCardBackground ?? redE4E0,
                   filledCount: 10,
                   emptyCount: 20,
                   items: [
@@ -365,9 +375,9 @@ class StockTransferPendingScreenForDriver extends StatelessWidget {
           sizedBoxHT16,
           Container(
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            margin: const EdgeInsets.symmetric(horizontal: 16),
+            // margin: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
-              color: blueF3FF,
+              color: routBackground ?? blueF3FF,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(

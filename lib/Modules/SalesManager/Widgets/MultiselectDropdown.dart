@@ -110,17 +110,7 @@ class MultiSelectDropdown extends StatelessWidget {
             ),
             child: Column(
               children: [
-                if (selectedItems.length >= provider.maxSelections)
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      'Maximum ${provider.maxSelections} selections allowed',
-                      style: const TextStyle(
-                        color: Colors.red,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
+
                 Padding(
                   padding: const EdgeInsets.only(left: 12),
                   child: Row(
@@ -239,16 +229,21 @@ class MultiSelectDropdown extends StatelessWidget {
         if (isDropdownOpen) Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            SecondaryButton_Widget(text: 'Clear', onPressed: (){
-
-            },
-              borderColor: black1111,
-              textColor: black1111,
-
+            Expanded(
+              child: SecondaryButton_Widget(text: 'Clear', onPressed: (){
+              
+              },
+                borderColor: black1111,
+                textColor: black1111,
+              
+              ),
             ),
-            PrimaryButton_Widget(backgroundColor:blue8ED0,text: 'Continue', onPressed: (){
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(backgroundColor:blue8ED0,text: 'Continue', onPressed: (){
 
-            })
+              }),
+            )
           ],
         ),
         if (selectedItems.isNotEmpty)

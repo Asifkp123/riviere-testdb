@@ -2,15 +2,12 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Store Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
-import '../../stockTranscferWithContinue2_ForStoreOperator.dart';
 import '../../stockTransfer1_ForStoreOperator.dart';
 
 class StockTransferPending_storeOperator extends StatelessWidget {
@@ -40,7 +37,7 @@ class StockTransferPending_storeOperator extends StatelessWidget {
             ),
             child: InkWell(
               onTap: () {
-               callNext(const stockTransfer1_ForStoreOperator(), context);
+                callNext(const stockTransfer1_ForStoreOperator(), context);
               },
               child: Column(
                 children: [
