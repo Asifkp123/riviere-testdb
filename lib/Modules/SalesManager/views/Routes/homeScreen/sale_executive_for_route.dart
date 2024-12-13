@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -14,13 +13,8 @@ import '../../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
-import '../../../../Salesman/views/customerScreen/widgets/salesmanEnqiriesList.dart';
-import '../../../../Salesman/views/customerScreen/widgets/salesmanSalesList.dart';
-import '../../../controllers/Route_Controllers.dart';
 import '../../../controllers/salesExecutiveScreenController.dart';
 import '../../salesExecutiveScreen/phone_orders_screen.dart';
-import '../../salesExecutiveScreen/resigned_screen_for_executive.dart';
 import '../../salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import '../../salesExecutiveScreen/widgets/customtabbar_for_salesenquiries.dart';
 import 'customers_for_route.dart';
@@ -32,7 +26,6 @@ class SaleExecutiveForRoute extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -84,7 +77,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                   children: [
                                     Row(
                                       children: [
-                                        Text_Widget(
+                                        const Text_Widget(
                                           text: "Ahsan Abdullah",
                                           fontSize: 14,
                                           fontweight: FontWeight.w500,
@@ -131,14 +124,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       ),
                                     ),
                                     sizedBoxWT3,
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "055 7483347",
                                       fontSize: 10,
                                       fontweight: FontWeight.w400,
                                       color: grey5454,
                                     ),
                                     sizedBoxWT3,
-                                    Text_Widget(
+                                    const Text_Widget(
                                       text: "EID 784 9876 12345671",
                                       fontSize: 10,
                                       fontweight: FontWeight.w400,
@@ -153,7 +146,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Container(
-                                  padding: EdgeInsets.symmetric(
+                                  padding: const EdgeInsets.symmetric(
                                       horizontal: 15, vertical: 6),
                                   decoration: const BoxDecoration(
                                     borderRadius: BorderRadius.only(
@@ -166,14 +159,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                     mainAxisAlignment:
                                     MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text_Widget(
+                                      const Text_Widget(
                                           text: "In charge Route",
                                           fontSize: 10,
                                           fontweight: FontWeight.w400,
                                           color: blue2C3F),
                                       sizedBoxWT5,
                                       Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 4),
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
@@ -190,13 +183,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       ),
                                       sizedBoxWT5,
                                       Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 4),
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
                                             borderRadius:
                                             BorderRadius.circular(18)),
-                                        child: Center(
+                                        child: const Center(
                                           child: Text_Widget(
                                             text: "102",
                                             fontSize: 12,
@@ -207,13 +200,13 @@ class SaleExecutiveForRoute extends StatelessWidget {
                                       ),
                                       sizedBoxWT5,
                                       Container(
-                                        padding: EdgeInsets.symmetric(
+                                        padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 4),
                                         decoration: BoxDecoration(
                                             color: whiteFFFF,
                                             borderRadius:
                                             BorderRadius.circular(18)),
-                                        child: Center(
+                                        child: const Center(
                                           child: Text_Widget(
                                             text: "115",
                                             fontSize: 12,
@@ -256,7 +249,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                       return provider.selectedCategory == "Enquiries"
                           ? Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(12),
@@ -269,14 +262,14 @@ class SaleExecutiveForRoute extends StatelessWidget {
                             ),
                           ],
                         ),
-                        child: HorizontalCalendar(),
+                        child: const HorizontalCalendar(),
                       )
-                          : SizedBox.shrink();
+                          : const SizedBox.shrink();
                     },
                   ),
                   sizedBoxHT10,
                   Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 18),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 18),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: whiteFFFF,
@@ -518,17 +511,17 @@ class SaleExecutiveForRoute extends StatelessWidget {
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Enquiries":
-        return EnquiriesTabView();
+        return enquiriesTabView();
       case "Sales":
-        return SalesTabView();
+        return salesTabView();
       case "Follow-Up":
-        return FollowUpTabView();
+        return followUpTabView();
       default:
-        return EnquiriesTabView();
+        return enquiriesTabView();
     }
   }
 
-  Widget EnquiriesTabView() {
+  Widget enquiriesTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
@@ -539,7 +532,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
           child: InkWell(
             onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
@@ -567,7 +560,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     children: [
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
@@ -582,7 +575,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                       sizedBoxWT15,
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
@@ -597,7 +590,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT8,
-                  CustomerCardWidget(showContactButtons: true,)
+                  const CustomerCardWidget(showContactButtons: true,)
                 ],
               ),
             ),
@@ -607,7 +600,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
     );
   }
 
-  Widget SalesTabView() {
+  Widget salesTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
@@ -618,7 +611,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
           child: InkWell(
             onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
@@ -633,7 +626,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                         scale: 4,
                       ),
                       sizedBoxWT5,
-                      Text_Widget(
+                      const Text_Widget(
                         text: "Demo Building Name",
                         fontSize: 14,
                         fontweight: FontWeight.w500,
@@ -652,7 +645,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
     );
   }
 
-  Widget FollowUpTabView() {
+  Widget followUpTabView() {
     return ListView.builder(
       shrinkWrap: true,
       itemCount: 8,
@@ -663,7 +656,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
           child: InkWell(
             onTap: () {},
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
                 color: whiteFFFF,
                 borderRadius: BorderRadius.circular(14),
@@ -691,7 +684,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     children: [
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
@@ -706,7 +699,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                       sizedBoxWT15,
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
@@ -721,7 +714,7 @@ class SaleExecutiveForRoute extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT8,
-                  CustomerCardWidget(showContactButtons: true,)
+                  const CustomerCardWidget(showContactButtons: true,)
                 ],
               ),
             ),
