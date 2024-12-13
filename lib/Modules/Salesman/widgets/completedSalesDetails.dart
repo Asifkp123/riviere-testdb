@@ -43,6 +43,7 @@ class CompletedSalesDetailsScreen extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
           child: Column(
             children: [
+
               SalesDetailsContainer_Widget(),
               sizedBoxHT10,
               Container(
