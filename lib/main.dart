@@ -32,6 +32,7 @@ import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_sale
 import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
