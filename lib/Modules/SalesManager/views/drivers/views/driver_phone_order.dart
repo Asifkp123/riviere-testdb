@@ -4,12 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'package:riviere/Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/search_phone_orders.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
-
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
@@ -184,7 +181,7 @@ Widget pendingForPhoneOrders(BuildContext context){
                       children: [
                         Image.asset("assets/images/corporate_fare.png",scale: 4,),
                         sizedBoxWT5,
-                        Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                        const Text_Widget(text: "Demo Building Name", fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
                       ],
                     ),
                     sizedBoxHT5,

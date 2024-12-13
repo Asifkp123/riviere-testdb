@@ -81,7 +81,6 @@ class settlementReports_CreditForReportScreen extends StatelessWidget {
               onTap: () => _selectFromDate(context),
               child: Container(
                 padding: const EdgeInsets.only(left: 12, top: 4),
-                height: height / 17.5,
                 width: width / 2.2,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
@@ -132,7 +131,6 @@ class settlementReports_CreditForReportScreen extends StatelessWidget {
           ],
         ),
         Container(
-          height: height / 8.3,
           width: width / 1.1,
           margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
           decoration: BoxDecoration(
@@ -167,11 +165,11 @@ class settlementReports_CreditForReportScreen extends StatelessWidget {
         ListView.builder(
           itemCount: 5,
           shrinkWrap: true,
-          physics: NeverScrollableScrollPhysics(),
+          physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
             return Container(
               padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              height: height / 9,
+
               width: width / 1.1,
               margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
               decoration: BoxDecoration(
@@ -239,6 +237,7 @@ class settlementReports_CreditForReportScreen extends StatelessWidget {
             );
           },
         ),
+        sizedBoxHT10,
       ],
     );
   }
