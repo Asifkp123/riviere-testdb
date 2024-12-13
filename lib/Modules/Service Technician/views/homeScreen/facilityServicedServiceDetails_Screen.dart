@@ -11,8 +11,8 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
-class ServiceDetailsScreen3 extends StatelessWidget {
-  const ServiceDetailsScreen3({super.key});
+class FacilityServicedServiceDetailsScreen extends StatelessWidget {
+  const FacilityServicedServiceDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +21,7 @@ class ServiceDetailsScreen3 extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
-        title: "Customer  Details",
+        title: "Service  Details",
         fontSize: 16,
         fontWeight: wt500,
         onBackPressed: () {

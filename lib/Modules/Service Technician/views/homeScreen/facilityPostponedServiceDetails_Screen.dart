@@ -7,12 +7,11 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
-class ServiceDetailsScreen extends StatelessWidget {
-  const ServiceDetailsScreen({super.key});
+class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
+  const FacilityPostponedServiceDetailsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +207,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
 
-                              
+
                               const Text_Widget(
                                 text: "Building Name",
                                 fontSize: 12,
@@ -603,7 +602,7 @@ class ServiceDetailsScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-          
+
                               provider.isExpanded(0)
                                   ? InkWell(
                                 onTap: () {
@@ -697,10 +696,10 @@ class ServiceDetailsScreen extends StatelessWidget {
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
-                                      color: orange8000),
+                                  const Text_Widget(text: "Postponed", fontSize: 12,fontweight: FontWeight.w400,
+                                      color: yellowF395),
                                   sizedBoxWT3,
-                                  Image.asset("assets/images/avg_pace.png",scale: 3.5,)
+                                  Image.asset("assets/images/postponedTime.png",scale: 3.5,)
                                 ],
                               ),
                             )
