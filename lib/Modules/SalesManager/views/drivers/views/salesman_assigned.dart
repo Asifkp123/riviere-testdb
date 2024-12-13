@@ -192,7 +192,7 @@ class SalesmanAssigned extends StatelessWidget {
                           scale: 3.5,
                         ),
                         sizedBoxWT5,
-                        Text_Widget(text: "60", fontSize: 14,fontweight: FontWeight.w500,color: blue2C3F,),
+                        const Text_Widget(text: "60", fontSize: 14,fontweight: FontWeight.w500,color: blue2C3F,),
 
 
                       ],
