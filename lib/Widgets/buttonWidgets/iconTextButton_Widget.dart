@@ -48,8 +48,7 @@ class IconTextButton_Widget extends StatelessWidget {
       onTap: onPressed,
       borderRadius: BorderRadius.circular(borderRadius ?? 16),
       child: Container(
-        height: height ?? 41,
-        width: width ?? 192,
+        padding: const EdgeInsets.only(left: 10,right: 10,top: 6,bottom: 6),
         decoration: BoxDecoration(
             color: backgroundColor,
             // color: isSelected! ? blue8ED0 : whiteFFFF ,

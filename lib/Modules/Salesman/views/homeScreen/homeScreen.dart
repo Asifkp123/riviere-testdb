@@ -30,7 +30,7 @@ class HomeScreen extends StatelessWidget {
       lastDate: DateTime.now(),
     );
     if (picked != null && picked != dateProvider.selectedDate) {
-      dateProvider.updateDate(picked); // Update the date via provider
+      dateProvider.updateDate(picked);
     }
   }
 
@@ -49,7 +49,7 @@ class HomeScreen extends StatelessWidget {
             Stack(
               children: [
                 Container(
-                  padding: EdgeInsets.only(top: 5, right: 5),
+                  padding: const EdgeInsets.only(top: 5, right: 5),
                   child: Row(
                     children: [
                       Expanded(
@@ -76,7 +76,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(
+                      const SizedBox(
                         width: 10,
                       ),
                       Expanded(

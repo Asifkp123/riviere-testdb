@@ -11,6 +11,9 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/calendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+
 class ProductWiseSaleScreen extends StatelessWidget {
   const ProductWiseSaleScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
@@ -71,22 +74,25 @@ class ProductWiseSaleScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(height: 10),
-                OrderStatusCard1(
+                sizedBoxHT10,
+                Padding(padding: EdgeInsets.only(left: 10),
+                child: Text_Widget(text: 'Five Gallon Bottle', fontSize: font13,fontweight: wt600,color: black1111,)),
+                sizedBoxHT10,
+                const OrderStatusCard1(
                     text: "5 Gallon Bottle",
                     iconName: 'assets/bottle_Img.png',
                     count: 0),
-                SizedBox(height: 10),
+                sizedBoxHT10,
                 Padding(
                   padding: const EdgeInsets.only(left: 10.0),
-                  child: Text("Pet Bottles"),
+                  child: Text("Pet Bottles",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
                 ),
-                SizedBox(height: 10),
+                sizedBoxHT10,
                 OrderStatusCard1(
                     text: "350 Ml",
                     iconName: 'assets/icons/smalBottle.png',
                     count: 0),
-                SizedBox(height: 10),
+                sizedBoxHT10,
                 OrderStatusCard1(
                     text: "500 Ml",
                     iconName: 'assets/icons/mediumBottle.png',

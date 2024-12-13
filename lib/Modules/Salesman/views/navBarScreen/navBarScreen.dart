@@ -23,7 +23,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
   int _selectedIndex = 0;
   final List<String> options = ["Option 1", "Option 2", "Option 3"];
   final List<Widget> _pages = [
-    HomeScreen(),
+    const HomeScreen(),
     const SalesReportScreen(),
     CurrentStatusScreen(),
     const ServiceAgrimetScreen(),
@@ -63,29 +63,24 @@ class _NavBarScreenState extends State<NavBarScreen> {
                   fontweight: FontWeight.w600,
                   color: blue3F9D,
                 ),
-                InkWell(
-                  onTap: () {
-                    _showDropdownMenu(context, homeProvider);
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(4)),
-                    child: Row(
-                      children: [
-                        Text(
-                          homeProvider.selectedValue,
-                          style: const TextStyle(
-                            fontSize: 12.73,
-                            fontWeight: FontWeight.w600,
-                            color: blue3F9D,
-                          ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  decoration: BoxDecoration(
+                      color: blueF3FF,
+                      borderRadius: BorderRadius.circular(4)),
+                  child: Row(
+                    children: [
+                      Text(
+                        'Root No :101 A',
+                        style: const TextStyle(
+                          fontSize: 12.73,
+                          fontWeight: FontWeight.w600,
+                          color: blue3F9D,
                         ),
-                        const Icon(Icons.keyboard_arrow_down,
-                            size: 18, color: blue3F9D),
-                      ],
-                    ),
+                      ),
+                      // const Icon(Icons.keyboard_arrow_down,
+                      //     size: 18, color: blue3F9D),
+                    ],
                   ),
                 )
               ],

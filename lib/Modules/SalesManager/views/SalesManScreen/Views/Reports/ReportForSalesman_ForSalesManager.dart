@@ -8,9 +8,6 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/salesR
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/salesmanReportDashboard.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/settlementReports_CreditForReportScreen.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_creditReportScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_dashboardScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReports_salesReportScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 
@@ -29,11 +26,11 @@ class ReportForSalesman_ForSalesManager extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
               child: Consumer<SaleReportScreenController>(
                   builder: (context, provider, child) {
                 return Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween, // Ensure even spacing
+
                   children: [
                     Expanded(
                       child: ContainerButton_Widget(

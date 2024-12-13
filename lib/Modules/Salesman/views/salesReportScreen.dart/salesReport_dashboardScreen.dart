@@ -16,6 +16,8 @@ import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'companyAdjustment.dart';
 import 'corporateCustomersScreen.dart';
+import 'coupon_book_sale_screen.dart';
+import 'maintenance_charge_screen.dart';
 
 class salesReport_dashboardScreen extends StatelessWidget {
   const salesReport_dashboardScreen({super.key});
@@ -218,13 +220,25 @@ class salesReport_dashboardScreen extends StatelessWidget {
           onTap:(){
             Navigator.push(
               context,
-              MaterialPageRoute(builder: (context) =>CorporateCustomersScreenSM()),);},
+              MaterialPageRoute(builder: (context) =>const MaintenanceChargeScreen()),);},
           child: const Container_Widget(
               backgroundColor:greenf8c9,
-              title: 'Service Charge',
+              title: 'Maintenance Charge',
               paymentData: '170 AED',
               countData: '20',
-              textColor: greenC500),
+              textColor: greenA500),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CouponBookSaleScreen()),);},
+          child: const Container_Widget(
+              backgroundColor:violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
         ),
         const SizedBox(height: 16,),
         SizedBox(
