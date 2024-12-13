@@ -18,15 +18,13 @@ class CustomersTab extends StatelessWidget {
     return Column(
       children: [
         Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SearchBar_Widget(
               length: width / 1.3,
               label: "Search Customer",
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 2, left: 10),
-              child: Filter_WidgetLarge(onPressed: () {}),
-            )
+            Filter_WidgetLarge(onPressed: () {})
           ],
         ),
         ListView.builder(
@@ -44,7 +42,8 @@ class CustomersTab extends StatelessWidget {
                 ),
                 child: Column(
                   children: [
-                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Row(
                           children: [

@@ -5,10 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/phoneOrderslist.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CompletedOrderList_Widget.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/cancelled_orderList_widget.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
@@ -76,7 +73,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
                 sizedBoxWT5,
               ],
             ),
-            sizedBoxWT5,
+            Spacer(),
 
             InkWell(
               onTap: () {
@@ -112,7 +109,7 @@ class cancelledOrderList_salesmenSalesmanager extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: 112,
+                    right: 0,
                     top: 2,
                     child: CircleAvatar(
                       radius: 10,
