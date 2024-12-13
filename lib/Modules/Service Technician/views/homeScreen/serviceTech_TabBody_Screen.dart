@@ -12,6 +12,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/Customers/widgets/CustomCustomersTabBar.dart';
+import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 
 class ServiceTechTabBodyScreen extends StatelessWidget {
   const ServiceTechTabBodyScreen({super.key});
@@ -502,30 +503,35 @@ class IssueCard extends StatelessWidget {
           ),
           status == 'Pending'?Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/pendingTime.png",scale: 3.5,),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
-                    decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12)
-                    ),
-                    child: const Text_Widget(
-                      text: 'Update Service Date & Time',
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: whiteFFFF,
-                    ),
-                  )
-                ],
+            child: InkWell(
+              onTap:(){
+                dateTimeUpdateAlertDialog(context);
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset("assets/images/pendingTime.png",scale: 3.5,),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+                      decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(12)
+                      ),
+                      child: const Text_Widget(
+                        text: 'Update Service Date & Time',
+                        fontSize: 12,
+                        fontweight: FontWeight.w400,
+                        color: whiteFFFF,
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
           ):const SizedBox(),

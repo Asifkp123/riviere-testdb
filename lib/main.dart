@@ -18,6 +18,7 @@ import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -116,7 +117,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: const SalesManagerNavBarScreen(),
+        home: ServiceTechnicianHomeScreen(),
+        // home: SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
 
         // home: SplashScreen(),

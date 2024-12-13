@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 
+import '../../../Constants/fontSize.dart';
+import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
@@ -41,7 +44,7 @@ void dateTimeUpdateAlertDialog(BuildContext context) {
       var width = MediaQuery.of(context).size.width;
       return AlertDialog(
         backgroundColor: whiteFFFF,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 12,vertical: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
         ),
@@ -49,12 +52,13 @@ void dateTimeUpdateAlertDialog(BuildContext context) {
           builder: (context,SerTechPro,_) {
             return Container(
               width: width,
-              padding: EdgeInsets.all(16),
+              // padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(22),
                   color: whiteFFFF
               ),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+              child: Column(mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text_Widget(
                     text: "Add Estimate Date & Time", fontSize: 14,
@@ -199,6 +203,48 @@ void dateTimeUpdateAlertDialog(BuildContext context) {
 
                     ],
                   ),
+                  sizedBoxHT15,
+                  Container(
+                    height: 37,
+                    child: Row(mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Container(
+                          width: width/2.6,
+                          padding: const EdgeInsets.symmetric(vertical: 10,),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(50),
+                              color: whiteF4F4,
+                              border: Border.all(color: blue2C3F,width: 1)
+                          ),
+                          child:  Center(
+                            child: Text_Widget(
+                              text: 'Cancel',
+                              fontSize: font14,
+                              color: blue2C3F,
+                              fontweight: wt600,),
+                          ),
+
+                        ),
+
+                       Container(
+                            width: width/2.6,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: blue2C3F
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: 'Update',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt600,),
+                            ),
+                          ),
+                      ],
+                    ),
+                  )
                 ],
               ),
             );

@@ -95,7 +95,7 @@ class CreateRouteRequestScreen extends StatelessWidget {
         : ['Route', 'Service Day', 'Buildings', 'Request Date', 'Approved Date']; // Include "Approved Date"
 
     return detailKeys.map((label) {
-      final value = route[label.replaceAll(' ', '').toLowerCase()] ?? 'N/A';
+      final value = route[label.replaceAll(' ','').toLowerCase()] ?? 'N/A';
       return _buildDetailRow(label, value);
     }).toList();
   }

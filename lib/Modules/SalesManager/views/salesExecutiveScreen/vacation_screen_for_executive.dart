@@ -9,6 +9,7 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
+import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 
 Widget VacationExecutive(BuildContext context){
   var width = MediaQuery.of(context).size.width;
@@ -66,7 +67,11 @@ Widget VacationExecutive(BuildContext context){
                                   fontweight: FontWeight.w500,
                                   color: black1111,
                                 ),
-                                Image.asset("assets/images/edits.png",scale: 4,),
+                                InkWell(
+                                  onTap: () {
+                                    callNext(EditSalesExecutiveForRoute(), context);
+                                  },
+                                    child: Image.asset("assets/images/edits.png",scale: 4,)),
                               ],
                             ),
                             sizedBoxHT10,
