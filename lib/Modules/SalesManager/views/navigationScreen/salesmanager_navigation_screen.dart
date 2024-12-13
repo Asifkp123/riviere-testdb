@@ -32,9 +32,9 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
-    });
+    }
+    );
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -107,7 +107,6 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
           type: BottomNavigationBarType.fixed,
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
-
               icon: Container(
                 height: 29,
                 width: 29,

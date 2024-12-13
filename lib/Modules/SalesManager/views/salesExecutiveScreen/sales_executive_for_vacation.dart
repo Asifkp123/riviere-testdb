@@ -18,6 +18,7 @@ import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'Customers/Customers_salesexecutive.dart';
 
 class SalesExecutiveForVacation extends StatefulWidget {
@@ -88,7 +89,11 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                     fontweight: FontWeight.w500,
                                     color: black1111,
                                   ),
-                                  Image.asset("assets/images/edits.png",scale: 4,),
+                                  InkWell(
+                                     onTap: () {
+                                       callNext(EditSalesExecutiveForRoute(), context);
+                                     },
+                                      child: Image.asset("assets/images/edits.png",scale: 4,)),
                                 ],
                               ),
                               sizedBoxHT10,
@@ -296,7 +301,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                               builder: (_) => StockTransferexecutive())),
                     ),
                     _buildColumn(
-                      "Vehicle Status",
+                      "Vehicle\nStatus",
                       "assets/images/bar_chart_4_bars.png",
                       width / 7.5,
                       context,

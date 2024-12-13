@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -59,7 +60,11 @@ Widget activeExecutive(BuildContext context){
                                   fontweight: FontWeight.w500,
                                   color: black1111,
                                 ),
-                                Image.asset("assets/images/edits.png",scale: 4,),
+                                InkWell(
+                                  onTap: () {
+                                    callNext(EditSalesExecutiveForRoute(), context);
+                                  },
+                                    child: Image.asset("assets/images/edits.png",scale: 4,)),
                               ],
                             ),
                             sizedBoxHT10,
