@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/showaddotherproduct_dialogue.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/serviceAgreementScreen2.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
@@ -348,20 +349,6 @@ class salesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Transform.scale(
-                          scale: 1.3,
-                          child: Radio<String>(
-                            value: 'Deposit',
-                            activeColor: blue3F9D,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
-                          ),
-                        ),
-                        Text_Widget(
-                          text: 'Deposit',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
                       ],
                     );
                   }),
@@ -377,7 +364,7 @@ class salesDetailsScreen extends StatelessWidget {
                   width: width / 1.1,
                   fontweight: wt400,
                   onPressed: () {
-                    addProductDialog(context);
+                    showAddOtherProductDialogExecutive(context);
                   }),
             ),
             Container(
