@@ -6,6 +6,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_saleman_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/VehicleStatus.dart';
@@ -86,9 +87,13 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                           fontweight: FontWeight.w500,
                                           color: black1111,
                                         ),
-                                        Image.asset(
-                                          "assets/images/edits.png",
-                                          scale: 4,
+                                        InkWell(
+                                          onTap: () => callNext(
+                                              EditSalesManForRoute(), context),
+                                          child: Image.asset(
+                                            "assets/images/edits.png",
+                                            scale: 4,
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -176,23 +181,27 @@ class SalesmanWithThreeTab extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 4,
-                                  ),
-                                ],
+                              Expanded(
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Image.asset(
+                                      'assets/mapButton.png',
+                                      scale: 2.8,
+                                    ),
+                                    //sizedBoxWT5,
+                                    Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.8,
+                                    ),
+                                    //sizedBoxWT5,
+                                    Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.6,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ],
                           ),

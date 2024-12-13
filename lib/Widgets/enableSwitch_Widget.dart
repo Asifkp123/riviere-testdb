@@ -30,7 +30,7 @@ class _EnableSwitch_WidgetState extends State<EnableSwitch_Widget> {
         trackColor: WidgetStateProperty.resolveWith<Color?>(
           (Set<WidgetState> states) {
             if (states.contains(WidgetState.selected)) {
-              return blue3F9D; // Color of the track when on
+              return redB0004; // Color of the track when on
             }
             return grey9F9F; // Color of the track when off
           },

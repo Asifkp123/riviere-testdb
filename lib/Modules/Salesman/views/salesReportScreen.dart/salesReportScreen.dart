@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_creditReportScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_dashboardScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReports_salesReportScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
@@ -17,6 +18,10 @@ class SalesReportScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      appBar: Appbar_Widget(
+        title: "Sales Report",
+        fontSize: 16,
+      ),
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
         child: Column(
