@@ -13,6 +13,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class CustomAlertDialog1 extends StatefulWidget {
   final VoidCallback onSubmit;
 
+
   CustomAlertDialog1({required this.onSubmit});
   @override
   _CustomAlertDialog1State createState() => _CustomAlertDialog1State();
@@ -23,6 +24,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
   final TextEditingController _fiveGallonController = TextEditingController();
   final TextEditingController _accessoryController = TextEditingController();
   final TextEditingController _petBottleController = TextEditingController();
+  bool showConfirmationDialog = false;
 
   @override
   Widget build(BuildContext context) {
@@ -166,63 +168,66 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                 child: PrimaryButton_Widget(
                   text: "Submit",
                   onPressed: () {
-                    // widget.onSubmit();
-                    // Navigator.of(context).pop();
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return AlertDialog(
-                          backgroundColor: whiteFFFF,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                          content: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                text: 'Submit Request',
-                                fontSize: font16,
-                                fontweight: wt500,
-                              ),
-                              Text_Widget(
-                                text:
-                                    'Are you sure you want to submit this request?',
-                                fontSize: font12,
-                                fontweight: wt400,
-                              ),
-                              sizedBoxHT10,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  InkWell(
-                                    onTap: () {
-                                      callNext(NavBarScreen_Driver(), context);
-                                    },
-                                    child: Container(
-                                      height: height / 23,
-                                      width: width / 5,
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(8),
-                                        color: blue3F9D,
-                                      ),
-                                      child: Center(
-                                        child: Text_Widget(
-                                          text: "Submit",
-                                          fontSize: font14,
-                                          fontweight: wt600,
-                                          color: whiteFFFF,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        );
+                    widget.onSubmit();
+                     Navigator.of(context).pop();
+    if (showConfirmationDialog) {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) {
+          return AlertDialog(
+            backgroundColor: whiteFFFF,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: 'Submit Request',
+                  fontSize: font16,
+                  fontweight: wt500,
+                ),
+                Text_Widget(
+                  text:
+                  'Are you sure you want to submit this request?',
+                  fontSize: font12,
+                  fontweight: wt400,
+                ),
+                sizedBoxHT10,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        // callNext(NavBarScreen_Driver(), context);
+                        back(context);
                       },
-                    );
+                      child: Container(
+                        height: height / 23,
+                        width: width / 5,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: blue3F9D,
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: "Submit",
+                            fontSize: font14,
+                            fontweight: wt600,
+                            color: whiteFFFF,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    }
                   },
                   textColor: whiteFFFF,
                   backgroundColor: blue3F9D,

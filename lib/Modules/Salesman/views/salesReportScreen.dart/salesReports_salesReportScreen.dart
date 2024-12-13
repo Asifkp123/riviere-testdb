@@ -30,7 +30,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
       lastDate: DateTime.now(),
     );
     if (picked != null && picked != dateProvider.selectedSalesReportFromDate) {
-      dateProvider.salesReportFromDate(picked); // Update the date via provider
+      dateProvider.salesReportFromDate(picked);
     }
   }
 

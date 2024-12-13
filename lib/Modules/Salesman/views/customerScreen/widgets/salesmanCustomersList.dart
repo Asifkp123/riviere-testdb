@@ -11,7 +11,7 @@ class Salesmancustomerslist extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
         shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
+        physics: const ScrollPhysics(),
         itemBuilder: (context, index) => InkWell(
             onTap: () {
               Navigator.push(
