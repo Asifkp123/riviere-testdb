@@ -61,6 +61,8 @@ class salesReports_salesReportScreen extends StatelessWidget {
           children: [
             SearchBar_Widget(
               length: width / 1.35,
+              label: 'Search',
+              textColor: Colors.black38,
             ),
             Filter_Widget(onPressed: () {})
           ],

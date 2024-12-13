@@ -154,7 +154,7 @@ class _SalesDetailsContainer_WidgetState
               ],
             ),
             sizedBoxHT15,
-            CustomerCardWidget(),
+            const CustomerCardWidget(showContactButtons: true,),
             sizedBoxHT15,
             if (value.isExpanded)
               Column(

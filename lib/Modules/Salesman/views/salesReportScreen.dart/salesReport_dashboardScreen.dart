@@ -100,7 +100,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text_Widget(text: 'Store Status : ', fontSize: font13),
-                    Text_Widget(text: 'Pending', fontSize: font13,fontweight: wt600,),
+                    Text_Widget(text: 'Closed', fontSize: font13,fontweight: wt600,color: greenB315,),
                   ],
                 ),
               ),
