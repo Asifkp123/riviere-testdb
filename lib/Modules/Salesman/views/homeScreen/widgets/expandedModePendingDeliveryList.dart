@@ -38,7 +38,7 @@ class ExpandedModePendingDeliveryList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
         shrinkWrap: true,
-        physics: NeverScrollableScrollPhysics(),
+        physics: const NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) => Column(
               children: [
                 DeliveryInfoCardWidgets(

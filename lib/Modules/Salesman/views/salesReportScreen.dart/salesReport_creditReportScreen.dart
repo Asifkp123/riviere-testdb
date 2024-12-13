@@ -55,6 +55,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
       children: [
         SearchBar_Widget(
           length: width / 1.1,
+          label: 'Search',
         ),
         Padding(
           padding: const EdgeInsets.all(16),
@@ -173,12 +174,15 @@ class salesReport_creditReportScreen extends StatelessWidget {
           );
         }),
         sizedBoxHT20,
-        Consumer<MainProvider>(builder: (context, value, child) {
+        Consumer<SaleReportScreenController>(builder: (context, value, child) {
           return value.currentItem == 'Creditors'
-              ? CreditorsScreen()
-              : SettledScreen();
+              ? const CreditorsScreen()
+              : const SettledScreen();
         }),
       ],
     );
   }
+
+
+
 }

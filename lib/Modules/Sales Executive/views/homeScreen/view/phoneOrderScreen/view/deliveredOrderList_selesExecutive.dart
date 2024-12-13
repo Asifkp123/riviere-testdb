@@ -1,8 +1,11 @@
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/deliveredOrderCard_salesExecutive.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
+import '../completedSalesDetails_PhoneOrder.dart';
 
 
 class DeliveredOrdersList_salesExecutive extends StatelessWidget {
@@ -15,8 +18,12 @@ class DeliveredOrdersList_salesExecutive extends StatelessWidget {
         shrinkWrap: true,
 
         itemBuilder: (context, index) =>
-        const DeliveredOrderCard_salesExecutive(DeliveredTime: "12:10 PM"),
+        InkWell(
+          onTap: () {
+            callNext(CompletedsalesdetailsPhoneorder(), context);
+          },
+            child: const DeliveredOrderCard_salesExecutive(DeliveredTime: "12:10 PM")),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 3);
+        itemCount: 4);
   }
 }

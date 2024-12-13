@@ -26,6 +26,7 @@ import '../../../widgets/orderCancellation_ForSalesman.dart';
 class SalesDetailsScreen extends StatelessWidget {
   SalesDetailsScreen({super.key});
 
+
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =

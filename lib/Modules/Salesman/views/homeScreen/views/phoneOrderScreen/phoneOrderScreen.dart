@@ -83,6 +83,7 @@ class PhoneOrderScreen extends StatelessWidget {
     );
   }
 
+
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":

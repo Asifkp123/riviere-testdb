@@ -20,8 +20,8 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import 'Dialogs/deactivateCustomersDialog.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  const CustomerDetailsScreen({super.key});
-
+   CustomerDetailsScreen({super.key});
+int selectedindex =0;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -61,8 +61,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                   children: [
                     sizedBoxHT10,
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Column(
                           children: [
@@ -113,7 +113,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        IconTextButton_Widget(
+                         IconTextButton_Widget(
                           image: 'assets/icons/edit_Icon.png',
                           label: 'Edit',
                           onPressed: () {},
@@ -122,7 +122,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                           width: 70,
                           height: 30,
                           borderRadius: 4,
-                        ),
+                         )
                       ],
                     ),
 
@@ -250,14 +250,6 @@ class CustomerDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-
-                    Text_Widget(
-                        text: "Five Gallon Bottle Prize",
-                        color: grey9B9B,
-                        fontSize: font12),
-                    sizedBoxHT5,
-
-                    Text_Widget(text: "6.5 AED", fontSize: font14),
 
                     // Expanded content
                     if (value.isExpanded)

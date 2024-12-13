@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -60,7 +61,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(74.7),
+        preferredSize: _selectedIndex==0? Size.fromHeight(75.7):Size.fromHeight(29.7),
         child: Column(
           children: [
             AppBar(
@@ -111,8 +112,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 ),
               ],
             ),
-            Container(
-              height: height / 18,
+            _selectedIndex==0?  Container(
+              height: height / 14,
               width: width,
               color:
                   Colors.white, // Replace with your color variable (whiteFFFF)
@@ -157,7 +158,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                   );
                 }),
               ),
-            ),
+            ):SizedBox.shrink(),
           ],
         ),
       ),

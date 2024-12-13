@@ -72,18 +72,18 @@ class PhoneOrder2Screen extends StatelessWidget {
                             }),
                         // sizedBoxWT5,
                         CustomButtonForPhoneOrderTab(
-                            text: 'Delivered',
+                            text: 'Completed',
                             text1: '2',
                             radius: 13,
                             backgroundColor:
-                                value.currentPhoneOrderTab == 'Delivered'
+                                value.currentPhoneOrderTab == 'Completed'
                                     ? blue3F9D
                                     : greyF3F3,
-                            textColor: value.currentPhoneOrderTab == 'Delivered'
+                            textColor: value.currentPhoneOrderTab == 'Completed'
                                 ? whiteFFFF
                                 : black0000,
                             onPressed: () {
-                              value.updatePhoneOrderTab('Delivered');
+                              value.updatePhoneOrderTab('Completed');
                             }),
                         // sizedBoxWT5,
                         CustomButtonForPhoneOrderTab(
@@ -115,7 +115,7 @@ class PhoneOrder2Screen extends StatelessWidget {
                 Consumer<MainProvider>(builder: (context, value, child) {
                   return value.currentPhoneOrderTab == 'Pending'
                       ? const PendingOrdersList_salesExecutive()
-                      : value.currentPhoneOrderTab == 'Delivered'
+                      : value.currentPhoneOrderTab == 'Completed'
                           ? const DeliveredOrdersList_salesExecutive()
                           : CancelledOrderCard_salesExecutive();
                 }),

@@ -25,42 +25,52 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
   bool _showShortageOrderSection = false;
   List<Map<String, String>> petbottleCards = [
     {
-      'text': "330 ml",
-      'iconName': 'assets/icons/smalBottle.png',
-      'count': '2',
+      'text': "220 ml x 1 Carton",
+      'iconName': 'assets/petBottles/b330ml.png',
+      'count': '20',
     },
     {
-      'text': "500 ml",
-      'iconName': 'assets/icons/mediumBottle.png',
-      'count': '2',
+      'text': "330 ml x 24 Pcs",
+      'iconName': 'assets/petBottles/b330ml.png',
+      'count': '40',
     },
     {
-      'text': "1.5 Ltr",
-      'iconName': 'assets/icons/1lbottle.png',
-      'count': '2',
+      'text': "500 ml x 24 Pcs",
+      'iconName': 'assets/petBottles/b500ml.png',
+      'count': '50',
+    },
+    {
+      'text': "1.5 Ltr x 12 Pcs",
+      'iconName': 'assets/petBottles/b1.5l.png',
+      'count': '80',
     },
   ];
 
   List<Map<String, String>> accessoriesCards = [
     {
-      'text': "Hot & Coll Dispenser",
+      'text': "Hot & Cool Dispenser",
       'iconName': 'assets/hot&Cool Dispenser.png',
       'count': '2',
     },
     {
       'text': "Bottle Rak",
       'iconName': "assets/images/bottle rak.png",
-      'count': '2',
+      'count': '3',
     },
     {
       'text': "Mini Water Dispenser",
       'iconName': "assets/miniwaterdispenser.png",
-      'count': '2',
+      'count': '10',
     },
     {
       'text': "Manual Pump",
       'iconName': "assets/manual pump.png",
-      'count': '2',
+      'count': '4',
+    },
+    {
+      'text': "Tissue 1x5 150 Doubly ply",
+      'iconName': "assets/Tissue.png",
+      'count': '20',
     },
   ];
 
@@ -289,13 +299,13 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 13,
               ),
-              InkWell(
-                  onTap: () => markStorageDialog(context),
-                  child:
-                      ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
-              SizedBox(
-                height: 13,
-              ),
+              // InkWell(
+              //     onTap: () => markStorageDialog(context),
+              //     child:
+              //         ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
+              // SizedBox(
+              //   height: 13,
+              // ),
               InkWell(
                   onTap: () {
                       callNext(CouponBookReport(), context);

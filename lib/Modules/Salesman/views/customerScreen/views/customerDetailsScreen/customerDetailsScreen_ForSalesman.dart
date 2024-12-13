@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 
@@ -16,6 +17,7 @@ import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/activity_Screen.dart';
 import '../../../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../../../Sales Executive/sales_Screen.dart';
+import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
   const CustomerDetailsScreenForSalesman({super.key});
@@ -93,7 +95,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                       children: [
                         Column(
                           children: [
@@ -106,6 +108,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
+                        sizedBoxWT10,
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -144,16 +147,16 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
-                        IconTextButton_Widget(
-                          image: 'assets/icons/edit_Icon.png',
-                          label: 'Edit',
-                          onPressed: () {},
-                          backgroundColor: blue8ED0,
-                          iconColor: whiteFFFF,
-                          width: 70,
-                          height: 30,
-                          borderRadius: 4,
-                        ),
+                        // IconTextButton_Widget(
+                        //   image: 'assets/icons/edit_Icon.png',
+                        //   label: 'Edit',
+                        //   onPressed: () {},
+                        //   backgroundColor: blue8ED0,
+                        //   iconColor: whiteFFFF,
+                        //   width: 70,
+                        //   height: 30,
+                        //   borderRadius: 4,
+                        // ),
                       ],
                     ),
 
@@ -831,6 +834,45 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
             ),
+            InkWell(
+              onTap: () {
+                callNext(const InHandProductForSalesman(), context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor:violet00DA,
+                      child: ImageIcon(
+                          AssetImage('assets/icons/inHandIcon.png',),
+                          color: violet100DA,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "In Hand Products",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            sizedBoxHT10,
           ],
         ),
       ),

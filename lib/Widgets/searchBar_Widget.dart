@@ -12,13 +12,19 @@ class SearchBar_Widget extends StatelessWidget {
   final String? label;
   final String? hintText;
   final Color? textColor;
-  const SearchBar_Widget({
+  final TextEditingController? controller;
+  final void Function(String)? onChanged;
+  final Widget? suffixIcon;
+
+   const SearchBar_Widget({
     super.key,
     this.length,
     this.iconColor,
     this.label,
     this.textColor,
     this.hintText,
+    this.suffixIcon, this.controller, this.onChanged,
+
   });
 
   @override
@@ -29,8 +35,10 @@ class SearchBar_Widget extends StatelessWidget {
       height: height / 15,
       width: length ?? width / 1,
       child: TextField(
+        controller: controller, // Added controller
+        onChanged: onChanged,
         decoration: InputDecoration(
-          contentPadding: EdgeInsets.only(bottom: 11),
+          contentPadding: const EdgeInsets.only(bottom: 11),
           filled: true,
           fillColor: whiteFFFF,
           hintText: label,

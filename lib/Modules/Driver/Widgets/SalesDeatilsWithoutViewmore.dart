@@ -173,13 +173,12 @@ class _SalesDetailsWithoutViewMoreState
             sizedBoxHT15,
             if (value.isExpanded)
               Column(
-                children: [
+                children:[
                   Align(
                     alignment: Alignment.centerLeft,
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
                       width: width / 1,
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -199,6 +198,7 @@ class _SalesDetailsWithoutViewMoreState
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
+
                                 Row(
                                   children: [
                                     CircleAvatar(
