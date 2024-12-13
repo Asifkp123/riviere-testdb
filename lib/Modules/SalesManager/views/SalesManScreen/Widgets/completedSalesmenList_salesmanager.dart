@@ -4,8 +4,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/phoneOrderslist.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CompletedOrderList_Widget.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class completedSalesmenList_salesmanager extends StatelessWidget {
@@ -76,7 +76,7 @@ class completedSalesmenList_salesmanager extends StatelessWidget {
             Spacer(),
             InkWell(
               onTap: () {
-                callNext(Phoneorderslist(), context);
+                callNext(PhoneOrdersScreen(), context);
               },
               child: Stack(
                 children: [

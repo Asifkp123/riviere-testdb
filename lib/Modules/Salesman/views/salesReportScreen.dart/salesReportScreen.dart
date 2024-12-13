@@ -12,16 +12,19 @@ import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 
 class SalesReportScreen extends StatelessWidget {
-  const SalesReportScreen({super.key});
+  const SalesReportScreen({super.key, this.showAppBar});
+  final bool? showAppBar;
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: Appbar_Widget(
-        title: "Sales Report",
-        fontSize: 16,
-      ),
+      appBar: showAppBar == true
+          ? Appbar_Widget(
+              title: "Sales Report",
+              fontSize: 16,
+            )
+          : null,
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
         child: Column(

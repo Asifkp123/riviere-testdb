@@ -3,11 +3,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/my_functions.dart';
-import '../Views/phoneOrderslist.dart';
 
 class PendingSalesmenList_Salesmanager extends StatelessWidget {
   const PendingSalesmenList_Salesmanager({super.key});
@@ -69,7 +69,7 @@ class PendingSalesmenList_Salesmanager extends StatelessWidget {
             Spacer(),
             InkWell(
               onTap: () {
-                callNext(Phoneorderslist(), context);
+                callNext(PhoneOrdersScreen(), context);
               },
               child: Stack(
                 children: [

@@ -423,7 +423,11 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(SalesReportScreen(), context);
+                            callNext(
+                                SalesReportScreen(
+                                  showAppBar: true,
+                                ),
+                                context);
                           },
                           child: Container(
                               height: 50,
@@ -475,6 +479,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
               getContentForSelectedCategory(
                 phoneOrderProvider.selectedSalesMenCategory,
               ),
+              sizedBoxHT15,
             ],
           ),
         ),
