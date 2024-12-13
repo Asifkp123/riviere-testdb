@@ -281,6 +281,6 @@ class Salesmanhomescreencontroller with ChangeNotifier {
 
   void setSelectedValue(String newValue) {
     _selectedValue = newValue;
-    notifyListeners(); // Notify UI of the change
+    notifyListeners();
   }
 }
