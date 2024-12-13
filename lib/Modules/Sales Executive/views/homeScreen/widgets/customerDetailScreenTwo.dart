@@ -69,7 +69,6 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                       sizedBoxHT10,
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Column(
                             children: [
@@ -82,6 +81,7 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                               ),
                             ],
                           ),
+                          sizedBoxWT5,
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -121,16 +121,16 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                               ),
                             ],
                           ),
-                          IconTextButton_Widget(
-                            image: 'assets/icons/edit_Icon.png',
-                            label: 'Edit',
-                            onPressed: () {},
-                            backgroundColor: blue8ED0,
-                            iconColor: whiteFFFF,
-                            width: 70,
-                            height: 30,
-                            borderRadius: 4,
-                          ),
+                          // IconTextButton_Widget(
+                          //   image: 'assets/icons/edit_Icon.png',
+                          //   label: 'Edit',
+                          //   onPressed: () {},
+                          //   backgroundColor: blue8ED0,
+                          //   iconColor: whiteFFFF,
+                          //   width: 70,
+                          //   height: 30,
+                          //   borderRadius: 4,
+                          // ),
                         ],
                       ),
 
@@ -140,12 +140,6 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text_Widget(
-                                  text: "Five Gallon Bottle Price",
-                                  color: grey9B9B,
-                                  fontSize: font12),
-                              sizedBoxHT5,
-                              Text_Widget(text: "6.5 AED", fontSize: font14),
                             ],
                           ),
                           Expanded(
@@ -257,15 +251,6 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                         ],
                       ),
                       sizedBoxHT10,
-
-                      Text_Widget(
-                          text: "Five Gallon Bottle Prize",
-                          color: grey9B9B,
-                          fontSize: font12),
-                      sizedBoxHT5,
-
-                      Text_Widget(text: "6.5 AED", fontSize: font14),
-
                       // Expanded content
                       if (value.isExpanded)
                         Column(

@@ -106,7 +106,7 @@ class SalesManCustomerDetailCard extends StatelessWidget {
               Container()
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget( showContactButtons: true,)
         ],
       ),
     );

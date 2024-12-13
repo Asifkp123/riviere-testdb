@@ -89,27 +89,32 @@ class ProductWiseSaleScreen extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 OrderStatusCard1(
-                    text: "350 Ml",
-                    iconName: 'assets/icons/smalBottle.png',
+                    text: "220 ml x 1 Carton",
+                    iconName: 'assets/petBottles/b330ml.png',
                     count: 0),
                 sizedBoxHT10,
                 OrderStatusCard1(
-                    text: "500 Ml",
-                    iconName: 'assets/icons/mediumBottle.png',
+                    text: "330 ml x 24 Pcs",
+                    iconName: 'assets/petBottles/b330ml.png',
+                    count: 0),
+                sizedBoxHT10,
+                OrderStatusCard1(
+                    text: "500 ml x 24 Pcs",
+                    iconName: 'assets/petBottles/b500ml.png',
                     count: 0),
                 SizedBox(height: 10),
                 OrderStatusCard1(
-                    text: "1L",
-                    iconName: 'assets/icons/1lbottle.png',
+                    text: "1.5 Ltr x 12 Pcs",
+                    iconName: 'assets/petBottles/b1.5l.png',
                     count: 0),
                 SizedBox(height: 10),
                 Padding(
                   padding: const EdgeInsets.only(left: 10.0),
-                  child: Text("Accessories"),
+                  child: Text("Accessories",style: TextStyle(fontWeight: wt600,fontSize: font13,color: black1111),),
                 ),
                 SizedBox(height: 10),
                 OrderStatusCard1(
-                    text: "Dispencer",
+                    text: "Hot & Cool Dispenser",
                     iconName: 'assets/hot&Cool Dispenser.png',
                     count: 0),
                 SizedBox(height: 10),
@@ -126,6 +131,11 @@ class ProductWiseSaleScreen extends StatelessWidget {
                 OrderStatusCard1(
                     text: "Manual Pump",
                     iconName: "assets/manual pump.png",
+                    count: 0),
+                sizedBoxHT10,
+                OrderStatusCard1(
+                    text: "Tissue 1x5 150 Doubly ply",
+                    iconName: "assets/Tissue.png",
                     count: 0),
               ],
             ),

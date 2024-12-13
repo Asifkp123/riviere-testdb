@@ -26,7 +26,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
   List<Map<String, String>> petbottleCards = [
     {
       'text': "220 ml x 1 Carton",
-      'iconName': 'assets/petBottles/220ml.png',
+      'iconName': 'assets/petBottles/b330ml.png',
       'count': '20',
     },
     {
@@ -48,7 +48,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
 
   List<Map<String, String>> accessoriesCards = [
     {
-      'text': "Hot & Coll Dispenser",
+      'text': "Hot & Cool Dispenser",
       'iconName': 'assets/hot&Cool Dispenser.png',
       'count': '2',
     },
