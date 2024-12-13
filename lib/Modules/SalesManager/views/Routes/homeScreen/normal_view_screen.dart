@@ -79,25 +79,37 @@ Widget _buildRouteHeader() {
 }
 
 Widget _buildDaysHeader() {
-  return Row(
-
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Image.asset(
-        'assets/icons/calender.png',
-        fit: BoxFit.contain,
-        scale: 3,
-      ),
-      ...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat']
-          .map((day) => Text(
-        day,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF545454),
+  return Padding(
+    padding: const EdgeInsets.only(left: 3),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(right: 9),
+          child: Center(
+            child:
+            Image.asset(
+              'assets/icons/calender.png',
+              fit: BoxFit.cover,
+              scale: 3.5,
+            ),
+          ),
         ),
-      ))
-    ],
+
+        ...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Sat']
+            .map((day) => Padding(
+              padding: const EdgeInsets.only(right: 1),
+              child: Text(
+                        day,
+                        style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: Color(0xFF545454),
+                        ),
+                      ),
+            ))
+      ],
+    ),
   );
 }
 
@@ -106,10 +118,12 @@ Widget _buildDataRow() {
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisAlignment: MainAxisAlignment.spaceBetween,
     children: [
-      Image.asset(
-        'assets/icons/user-group.png',
-        fit: BoxFit.contain,
-        scale: 3,
+      Center(
+        child: Image.asset(
+          'assets/icons/user-group.png',
+          fit: BoxFit.cover,
+          scale: 3.6,
+        ),
       ),
       _buildDataColumn('120'),
       _buildDataColumn('80'),
@@ -125,12 +139,15 @@ Widget _buildDataColumn(String text) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        text,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w500,
-          color: Color(0xFF008ED0),
+      Padding(
+        padding: const EdgeInsets.only(right: 3),
+        child: Text(
+          text,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: Color(0xFF008ED0),
+          ),
         ),
       ),
     ],

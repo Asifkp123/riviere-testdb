@@ -302,8 +302,8 @@ class SalesmanWithThreeTab extends StatelessWidget {
               ),
               sizedBoxHT18,
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-                height: height / 7,
+                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                // height: height / 7,
                 width: width / 1,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),

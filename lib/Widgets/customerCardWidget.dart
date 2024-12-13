@@ -152,7 +152,7 @@ class CustomerCardWidget extends StatelessWidget {
                     children: [
                       Text_Widget(
                           text:
-                              customereName ?? 'Muhammed Muflih Ibn Saidalavi',
+                              customereName ?? 'Customer Name',
                           color: black0000,
                           fontweight: wt500,
                           fontSize: font13),

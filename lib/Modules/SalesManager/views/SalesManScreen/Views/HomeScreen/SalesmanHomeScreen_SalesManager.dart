@@ -51,7 +51,7 @@ class SalesmanHomeScreen_SalesManager extends StatelessWidget {
 
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
-      case "Active ":
+      case "Active":
         return ActiveSalesman(context);
       case "Vacation":
         return VacationedSalesman(context);
