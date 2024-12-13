@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
@@ -13,10 +12,10 @@ import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenControl
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
 import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
@@ -28,16 +27,10 @@ import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Scr
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'Modules/Sales Executive/splash.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
+import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
 import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/salesPending_ServiceDetails_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/salesServiced_ServiceDetails_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen3.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceDetails_Screen2.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceReport_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -125,6 +118,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesManagerHomeScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DriverProviderForSalesManager(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -135,8 +131,8 @@ class MyApp extends StatelessWidget {
         ),
         home: const SalesManagerNavBarScreen(),
         // home: ServiceTechnicianHomeScreen(),
-        // home: ServiceReportScreen(),
-        // home: NavBarScreen(),
+
+        // home: SplashScreen(),
         // home: BuildingSettings(),
       ),
     );

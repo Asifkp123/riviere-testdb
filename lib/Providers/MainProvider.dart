@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -83,7 +82,7 @@ class MainProvider with ChangeNotifier {
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
-
+  bool isBachelor = false;
   void updateMobileNumber(String number) {
     mobileNumber = number;
     if (isSameAsMobile) {
@@ -95,6 +94,11 @@ class MainProvider with ChangeNotifier {
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    notifyListeners();
+  }
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
     notifyListeners();
   }
 
@@ -834,10 +838,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
-
   ///validation Error
   final Map<String, String?> _errorMessages = {};
 
@@ -1000,8 +1000,6 @@ class MainProvider with ChangeNotifier {
 
   bool showDateRow = false;
 
-
-
   void toggleDateRowVisibility() {
     showDateRow = !showDateRow;
     notifyListeners();
@@ -1023,7 +1021,4 @@ class MainProvider with ChangeNotifier {
     _selectedServiceTechPageIndex = index;
     notifyListeners();
   }
-
-
-
 }

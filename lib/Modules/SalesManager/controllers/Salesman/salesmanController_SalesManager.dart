@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 
 class SalesmanController_SalesManager with ChangeNotifier {
   //salesmen homescreen
@@ -46,6 +47,14 @@ class SalesmanController_SalesManager with ChangeNotifier {
 
   void selectCategory(String category) {
     _selectedCategory = category;
+    notifyListeners(); // Notify the UI of the change
+  }
+  String _selectedForsalesExeCustCategory = "All Customers"; // Default value
+
+  String get selectedForsalesExeCustCategory => _selectedForsalesExeCustCategory;
+
+  void selectForsalesExeCustCategory(String category) {
+    _selectedForsalesExeCustCategory = category;
     notifyListeners(); // Notify the UI of the change
   }
 
@@ -328,7 +337,52 @@ class SalesmanController_SalesManager with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+
+  DateTime? selectedFromDateSalesManager;
+  DateTime? selectedToDateSalesManager;
+
+  Future<void> selectFromDate(BuildContext context) async {
+    final dateProvider = Provider.of<SalesmanController_SalesManager>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateSalesManager) {
+      dateProvider.salesManagerFromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    final dateProvider = Provider.of<SalesmanController_SalesManager>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateSalesManager) {
+      dateProvider.salesManagerToDate(picked); // Update the date via provider
+    }
+  }
+
+  void salesManagerFromDate(DateTime? date) {
+    selectedFromDateSalesManager = date;
+    notifyListeners();
+  }
+
+  void salesManagerToDate(DateTime? date) {
+    selectedToDateSalesManager = date;
+    notifyListeners();
+  }
+
+
 }
+
+
 
 // Progress bar item class
 class ProgressBarItem {
