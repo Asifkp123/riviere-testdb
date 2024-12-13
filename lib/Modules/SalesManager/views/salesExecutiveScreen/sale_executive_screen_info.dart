@@ -11,10 +11,12 @@ import 'package:riviere/Widgets/calendarBox_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/customerCardWidget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'Customers/Customers_salesexecutive.dart';
 import 'widgets/customtabbar_for_salesenquiries.dart';
 
@@ -88,7 +90,11 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                     fontweight: FontWeight.w500,
                                     color: black1111,
                                   ),
-                                  Image.asset("assets/images/edits.png",scale: 4,),
+                                  InkWell(
+                                    onTap:() {
+                                      callNext(EditSalesExecutiveForRoute(), context);
+                                    } ,
+                                      child: Image.asset("assets/images/edits.png",scale: 4,)),
                                 ],
                               ),
                               sizedBoxHT10,
@@ -162,11 +168,9 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                   ),
                                 ],
                               ),
-
                             ],
                           ),
                         ),
-
                       ],
                     ),
 
@@ -193,7 +197,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                 color: blue2C3F,
                               ),
                               sizedBoxWT5,
-
                               SingleChildScrollView(
                                 scrollDirection: Axis.horizontal,
                                 child: Row(
@@ -217,7 +220,8 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                                           ),
                                         ),
                                       );
-                                    }),
+                                    }
+                                    ),
                                   ],
                                 ),
                               ),
@@ -263,7 +267,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                         sizedBoxWT5,
                       ],
                     )
-
                   ],
                 ),
               ),
@@ -328,7 +331,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
                               builder: (_) => StockTransferexecutive())),
                     ),
                     _buildColumn(
-                      "Vehicle Status",
+                      "Vehicle\nStatus",
                       "assets/images/bar_chart_4_bars.png",
                       width / 7.5,
                       context,
@@ -495,7 +498,6 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
       ),
     );
   }
-
   Widget _buildColumn(
     String text,
     String imagePath,
@@ -628,7 +630,7 @@ class _SaleExecutiveScreenInfoState extends State<SaleExecutiveScreenInfo> {
   Widget SalesTabView() {
     return ListView.builder(
       shrinkWrap: true,
-      itemCount: 8,
+      itemCount: 10,
       physics: const NeverScrollableScrollPhysics(),
       itemBuilder: (context, index) {
         return Padding(

@@ -68,13 +68,13 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       currentMonth.year,
                       currentMonth.month + 1,
                     );
-                  });
+                  }
+                  );
                 },
               ),
             ],
           ),
         ),
-
         // Horizontal Date List
         SizedBox(
           height: 65,
