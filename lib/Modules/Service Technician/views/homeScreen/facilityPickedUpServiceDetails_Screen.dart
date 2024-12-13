@@ -3,6 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -98,10 +101,10 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           ),
                           child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
-                                  color: orange8000),
+                              const Text_Widget(text: "Picked Up", fontSize: 12,fontweight: FontWeight.w400,
+                                  color: yellowFFCC00),
                               sizedBoxWT3,
-                              Image.asset("assets/images/avg_pace.png",scale: 3.5,)
+                              Image.asset("assets/images/pickupVan.png",scale: 3.5,)
                             ],
                           ),
                         )
@@ -310,8 +313,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: 45,
-                              width: width / 1.6,
+                              height: 43,
+                              width: width / 1.5,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 color: greyEBEB,
@@ -348,7 +351,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               onTap: () => _selectDate(context),
                               child: Container(
                                 padding:
-                                const EdgeInsets.symmetric(vertical: 10.5, horizontal: 12),
+                                const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
                                 decoration: BoxDecoration(
                                   color: greyEBEB,
                                   borderRadius: BorderRadius.circular(10),
@@ -357,7 +360,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                                     child: Icon(
                                       Icons.calendar_month_outlined,
                                       color: black1111,
-                                      size: 25,
+                                      size: 24,
                                     )),
                               ),
                             )
@@ -380,8 +383,8 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Container(
-                              height: 45,
-                              width: width / 1.6,
+                              height: 43,
+                              width: width / 1.5,
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 color: greyEBEB,
@@ -418,7 +421,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               onTap: ()=>_selectTime(context),
                               child: Container(
                                 padding:
-                                const EdgeInsets.symmetric(vertical: 11, horizontal: 15),
+                                const EdgeInsets.symmetric(vertical: 11, horizontal: 13),
                                 decoration: BoxDecoration(
                                   color: greyEBEB,
                                   borderRadius: BorderRadius.circular(10),
@@ -452,7 +455,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
       resizeToAvoidBottomInset: false,
       floatingActionButton:  Container(
         margin: const EdgeInsets.symmetric(horizontal: 16),
-        height: 43,
+        height: 41,
         child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Container(
@@ -472,20 +475,30 @@ class ServiceDetailsScreen2 extends StatelessWidget {
               ),
 
             ),
-            Container(
-              width: width/2.25,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(50),
-                  color: blue2C3F
-              ),
-              child: Center(
-                child: Text_Widget(
-                  text: 'update',
-                  fontSize: font14,
-                  color: whiteFFFF,
-                  fontweight: wt600,),
-              ),
+            Consumer<MainProvider>(
+              builder: (context,mainPro,_) {
+                return InkWell(
+                  onTap: (){
+                    callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "Pending",), context);
+                    mainPro.setServiceTechCategory("Pending");
+                  },
+                  child: Container(
+                    width: width/2.25,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(50),
+                        color: blue2C3F
+                    ),
+                    child: Center(
+                      child: Text_Widget(
+                        text: 'update',
+                        fontSize: font14,
+                        color: whiteFFFF,
+                        fontweight: wt600,),
+                    ),
+                  ),
+                );
+              }
             ),
           ],
         ),

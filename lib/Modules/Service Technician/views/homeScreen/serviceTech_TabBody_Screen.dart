@@ -2,7 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceReport_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -13,6 +17,13 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/Customers/widgets/CustomCustomersTabBar.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
+import 'facilityInProgressServiceDetails_Screen.dart';
+import 'facilityPendingServiceDetails_Screen.dart';
+import 'facilityPostponedServiceDetails_Screen.dart';
+import 'facilityReturnServiceDetails_Screen.dart';
+import 'facilityServicedServiceDetails_Screen.dart';
+import 'fecilityCompletedServiceDetails_Screen.dart';
+import 'otherBrandProduct_Screen.dart';
 
 class ServiceTechTabBodyScreen extends StatelessWidget {
   const ServiceTechTabBodyScreen({super.key});
@@ -23,6 +34,7 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return
       Scaffold(
+        backgroundColor: whiteF4F4,
             body:
             SingleChildScrollView(
               child: Consumer<ServiceTechProvider>(
@@ -32,22 +44,62 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                       children: [
                          const SizedBox(height: 10,),
                         ServiceTechTabBar2(
-                          categories: ["Facility","Sale"],
                           selectedCategory: selectedCategory,
                           onCategorySelected: (category) {
                             value.setCategoryForServiceTechCategory(category);
                           },
+                          firstCategory: 'Facility',
+                          secondCategory: 'Sale',
 
                         ),
               
-                        const SizedBox(height: 16,),
+                        sizedBoxHT16,
                         _getContentForAllSelectedCategoryForServiceTech(selectedCategory,context),
+                        sizedBoxHT25,
               
                       ],
                     );
                   }
               ),
             ),
+        floatingActionButton: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            SizedBox(),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                padding: EdgeInsets.symmetric(vertical: 13,horizontal: 8),
+                elevation: 5,
+                backgroundColor: blue008E,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                // fixedSize: Size.fromHeight(50)
+              ),
+              onPressed: () {
+                print("Service Report Button clicked");
+                callNext(ServiceReportScreen(), context);
+              },
+              child: Container(
+                // padding: EdgeInsets.symmetric(vertical: 5),
+                child: Row(mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset("assets/images/report.png",scale: 4,),
+                    const SizedBox(width: 5,),
+                    Text(
+                      "Service Report",
+                      style: GoogleFonts.poppins(
+                          fontSize: 14, color: Colors.white
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
 
             );
   }
@@ -106,296 +158,7 @@ class IssueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
-    return status=="Completed"?Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 2,
-                blurRadius: 5,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'RD20012304',
-                      fontSize: font16,
-                      color: blue2C3F,
-                      fontweight: wt600,
-                    ),
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: greenFCE6,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: status,
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: greenA140,
-                              ),
-                              sizedBoxWT3,
-                              Image.asset(
-                                image,
-                                scale: 3.5,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4,),
-                        Text(
-                          '12-08-2024   12:40 PM',
-                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 100,
-                      width: 100,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(19),
-                        image: const DecorationImage(
-                          image: AssetImage('assets/images/water.png'),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: title,
-                            color: blue8ED0,
-                            fontweight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                          Text_Widget(
-                            text: subtitle,
-                            color: Colors.black,
-                            fontweight: FontWeight.w500,
-                            fontSize: 10,
-                          ),
-                          const SizedBox(height: 4),
-                          Text_Widget(
-                            text:
-                            "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
-                            fontSize: 12,
-                            fontweight: wt400,
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '12-08-2024   12:40 PM',
-                                style: GoogleFonts.poppins(color: Colors.grey, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 36,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: const Color.fromARGB(125, 244, 244, 245),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: 'Muhammed Faris kk',
-                                  color: black0000,
-                                  fontweight: wt400,
-                                  fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: '055 7483347 ',
-                                fontweight: wt400,
-                                fontSize: font10,
-                                color: grey5A5A,
-                              ),
-                            ],
-                          ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('WhatsApp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('Call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: width / 5,
-                            child: Text_Widget(
-                              text: 'J14602',
-                              fontweight: wt400,
-                              fontSize: font10,
-                              color: grey5A5A,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width / 2,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/location.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Ajman',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/routeimg.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: '109',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/userIcon.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Rahman Ali',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxHT10,
-            ],
-          ),
-        ),
-        Positioned(
-          bottom: 80,
-          right: 7,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              elevation: 5,
-              backgroundColor: blue008E,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: () {
-              print("Service Report Button clicked");
-            },
-            child: Container(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/report.png",scale: 5,),
-                  const SizedBox(width: 5,),
-                  Text(
-                    "Service Report",
-                    style: GoogleFonts.poppins(
-                        fontSize: 14, color: Colors.white
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-      ],
-    ):Container(
+    return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -764,6 +527,7 @@ class IssueCard extends StatelessWidget {
         ],
       ),
     );
+
   }
 }
 
@@ -1495,6 +1259,7 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body:SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -1503,7 +1268,8 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -1550,11 +1316,16 @@ class IssueListScreenPickedUp extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPickedUp(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(index==0?ScanQrScreen():OtherBrandProductScreen(), context);
+            },
+            child: IssueCardPickedUp(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -2091,6 +1862,7 @@ class ServiceTechTabBodyScreenPending extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -2099,7 +1871,8 @@ class ServiceTechTabBodyScreenPending extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -2148,11 +1921,16 @@ class IssueListScreenPending extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPending(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap: (){
+              callNext(FacilityPendingServiceDetailsScreen(), context);
+            },
+            child: IssueCardPending(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -2747,6 +2525,7 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -2755,7 +2534,8 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -2804,11 +2584,16 @@ class IssueListScreenInProgress extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPending(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap: (){
+              callNext(FacilityInProgressServiceDetailsScreen(), context);
+            },
+            child: IssueCardPending(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -3419,6 +3204,7 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -3427,7 +3213,8 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -3476,11 +3263,16 @@ class IssueListScreenInPostponed extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInPostponed(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(FacilityPostponedServiceDetailsScreen(), context);
+            },
+            child: IssueCardInPostponed(
+              status: issue['status'],
+              title: issue['title'],
+              subtitle: issue['subtitle'],
+              image: issue['image'],
+            ),
           ),
         );
       },
@@ -4137,6 +3929,7 @@ class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -4145,7 +3938,8 @@ class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                  firstCategory: 'Facility',
+                  secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -4194,11 +3988,16 @@ class IssueListScreenInServiced extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInServiced(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(FacilityServicedServiceDetailsScreen(), context);
+            },
+            child: IssueCardInServiced(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -4735,6 +4534,7 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -4743,7 +4543,8 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -4792,11 +4593,16 @@ class IssueListScreenInReturned extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInReturned(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(FacilityReturnServiceDetailsScreen(), context);
+            },
+            child: IssueCardInReturned(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -5333,6 +5139,7 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
+      backgroundColor: whiteF4F4,
       body: SingleChildScrollView(
         child: Consumer<ServiceTechProvider>(
             builder: (context,value,_) {
@@ -5341,7 +5148,8 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
                 children: [
                   const SizedBox(height: 10,),
                   ServiceTechTabBar2(
-                    categories: ["Facility","Sale"],
+                    firstCategory: 'Facility',
+                    secondCategory: 'Sale',
                     selectedCategory: selectedCategory,
                     onCategorySelected: (category) {
                       value.setCategoryForServiceTechCategory(category);
@@ -5390,11 +5198,16 @@ class IssueListScreenInCompleted extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInCompleted(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(FacilityCompletedServiceDetailsScreen(),context);
+            },
+            child: IssueCardInCompleted(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },

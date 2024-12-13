@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -14,8 +15,9 @@ class ServiceTechnicianTabBarScreen extends StatefulWidget {
   final int ServiceTechServiced;
   final int ServiceTechReturn;
   final int ServiceTechCompleted;
+  late  String  selectedCategory;
 
-  const ServiceTechnicianTabBarScreen(
+   ServiceTechnicianTabBarScreen(
       {super.key,
         required this.onCategorySelected,
         required this.ServiceTechAll,
@@ -25,18 +27,20 @@ class ServiceTechnicianTabBarScreen extends StatefulWidget {
         required this.ServiceTechPostPoned,
         required this.ServiceTechServiced,
         required this.ServiceTechReturn,
-        required this.ServiceTechCompleted});
+        required this.ServiceTechCompleted,
+        required this.selectedCategory,
+      });
 
   @override
   State<ServiceTechnicianTabBarScreen> createState() => _ServiceTechnicianTabBarScreenState();
 }
 
 class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarScreen> {
-  String selectedCategory = "All";
-
+  // String selectedCategory = "All";
+  //
   void selectCategory(String category) {
     setState(() {
-      selectedCategory = category;
+      widget.selectedCategory = category;
     });
     widget.onCategorySelected(category);
   }
@@ -63,7 +67,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "All"
+                  color: widget.selectedCategory == "All"
                       ? blue3F9D // Change to your desired selected background color
                       : greyF3F3,
                 ),
@@ -74,13 +78,13 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "All",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "All"
+                          color: widget.selectedCategory == "All"
                               ? Colors.white
                               : Colors.black,
                         ),
                         Visibility(
                           visible:
-                          selectedCategory == "All" && widget.ServiceTechAll > 0,
+                          widget.selectedCategory == "All" && widget.ServiceTechAll > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -97,7 +101,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechAll.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "All"
+                                    color: widget.selectedCategory == "All"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -119,7 +123,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Picked Up"
+                  color: widget.selectedCategory == "Picked Up"
                       ? blue3F9D // Change to your desired selected background color
                       : greyF3F3,
                 ),
@@ -130,13 +134,13 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Picked Up",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Picked Up"
+                          color: widget.selectedCategory == "Picked Up"
                               ? Colors
                               .white // Change to your desired selected text color
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Picked Up" &&
+                          visible: widget.selectedCategory == "Picked Up" &&
                               widget.SerivceTechPickedUp > 0,
                           child: Row(
                             children: [
@@ -154,7 +158,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.SerivceTechPickedUp.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Picked Up"
+                                    color: widget.selectedCategory == "Picked Up"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -176,7 +180,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Pending"
+                  color: widget.selectedCategory == "Pending"
                       ? blue3F9D // Change to your desired selected background color
                       : greyF3F3,
                 ),
@@ -187,13 +191,13 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Pending",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Pending"
+                          color: widget.selectedCategory == "Pending"
                               ? Colors
                               .white // Change to your desired selected text color
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Pending" &&
+                          visible: widget.selectedCategory == "Pending" &&
                               widget.ServiceTechPending > 0,
                           child: Row(
                             children: [
@@ -210,7 +214,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechPending.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Pending"
+                                    color: widget.selectedCategory == "Pending"
                                         ? Colors
                                         .white
                                         : Colors.black,
@@ -232,7 +236,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "In Progress"
+                  color: widget.selectedCategory == "In Progress"
                       ? blue3F9D // Change to your desired selected background color
                       : greyF3F3,
                 ),
@@ -243,14 +247,14 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "In Progress",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "In Progress"
+                          color: widget.selectedCategory == "In Progress"
                               ? Colors
                               .white // Change to your desired selected text color
                               : Colors.black,
                         ),
                         Visibility(
                           visible:
-                          selectedCategory == "In Progress" && widget.ServiceTechInProgress > 0,
+                          widget.selectedCategory == "In Progress" && widget.ServiceTechInProgress > 0,
                           child: Row(
                             children: [
                               sizedBoxWT10,
@@ -267,7 +271,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechInProgress.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "In Progress"
+                                    color: widget.selectedCategory == "In Progress"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -289,7 +293,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Postponed" ? blue3F9D : greyF3F3,
+                  color: widget.selectedCategory == "Postponed" ? blue3F9D : greyF3F3,
                 ),
                 child: Center(
                     child: Row(
@@ -298,12 +302,12 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Postponed",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Postponed"
+                          color: widget.selectedCategory == "Postponed"
                               ? Colors.white
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Postponed" &&
+                          visible: widget.selectedCategory == "Postponed" &&
                               widget.ServiceTechPostPoned > 0,
                           child: Row(
                             children: [
@@ -321,7 +325,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechPostPoned.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Postponed"
+                                    color: widget.selectedCategory == "Postponed"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -344,7 +348,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Serviced" ? blue3F9D : greyF3F3,
+                  color: widget.selectedCategory == "Serviced" ? blue3F9D : greyF3F3,
                 ),
                 child: Center(
                     child: Row(
@@ -353,12 +357,12 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Serviced",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Serviced"
+                          color: widget.selectedCategory == "Serviced"
                               ? Colors.white
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Serviced" &&
+                          visible: widget.selectedCategory == "Serviced" &&
                               widget.ServiceTechServiced > 0,
                           child: Row(
                             children: [
@@ -376,7 +380,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechServiced.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Serviced"
+                                    color: widget.selectedCategory == "Serviced"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -399,7 +403,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Return" ? blue3F9D : greyF3F3,
+                  color: widget.selectedCategory == "Return" ? blue3F9D : greyF3F3,
                 ),
                 child: Center(
                     child: Row(
@@ -408,12 +412,12 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Return",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Return"
+                          color: widget.selectedCategory == "Return"
                               ? Colors.white
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Return" &&
+                          visible: widget.selectedCategory == "Return" &&
                               widget.ServiceTechReturn > 0,
                           child: Row(
                             children: [
@@ -431,7 +435,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechReturn.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Return"
+                                    color: widget.selectedCategory == "Return"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -454,7 +458,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                 height: 27,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
-                  color: selectedCategory == "Completed" ? blue3F9D : greyF3F3,
+                  color: widget.selectedCategory == "Completed" ? blue3F9D : greyF3F3,
                 ),
                 child: Center(
                     child: Row(
@@ -463,12 +467,12 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                           text: "Completed",
                           fontSize: 12,
                           fontweight: FontWeight.w400,
-                          color: selectedCategory == "Completed"
+                          color: widget.selectedCategory == "Completed"
                               ? Colors.white
                               : Colors.black,
                         ),
                         Visibility(
-                          visible: selectedCategory == "Completed" &&
+                          visible: widget.selectedCategory == "Completed" &&
                               widget.ServiceTechCompleted > 0,
                           child: Row(
                             children: [
@@ -486,7 +490,7 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
                                     text: widget.ServiceTechCompleted.toString(),
                                     fontSize: 12,
                                     fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Completed"
+                                    color: widget.selectedCategory == "Completed"
                                         ? Colors
                                         .white // Change to your desired selected text color
                                         : Colors.black,
@@ -507,8 +511,75 @@ class _ServiceTechnicianTabBarScreenState extends State<ServiceTechnicianTabBarS
   }
 }
 
+// class ServiceTechTabBar2 extends StatelessWidget {
+//   final List<String> categories;
+//   final String selectedCategory;
+//   final Function(String) onCategorySelected;
+//   final Color selectedColor;
+//   final Color unselectedColor;
+//   final double borderRadius;
+//   final double tabPadding;
+//   final TextStyle? selectedTextStyle;
+//   final TextStyle? unselectedTextStyle;
+//
+//   const ServiceTechTabBar2({
+//     super.key,
+//     required this.categories,
+//     required this.selectedCategory,
+//     required this.onCategorySelected,
+//     this.selectedColor =   blue3F9D,
+//     this.unselectedColor = whiteFFFF,
+//     this.borderRadius = 8.0,
+//     this.tabPadding = 12.0,
+//     this.selectedTextStyle,
+//     this.unselectedTextStyle,
+//   });
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Container(
+//       child: Row(
+//         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+//         children: categories.map((category) {
+//           final bool isSelected = selectedCategory == category;
+//
+//           return Flexible(
+//             child: GestureDetector(
+//               onTap: () => onCategorySelected(category),
+//               child: Container(
+//                 padding: EdgeInsets.symmetric(vertical: tabPadding),
+//                 decoration: BoxDecoration(
+//                   color: isSelected ? selectedColor : unselectedColor,
+//                   borderRadius: BorderRadius.circular(borderRadius),
+//                 ),
+//                 child: Center(
+//                   child: Text(
+//                     category,
+//                     style: isSelected
+//                         ? selectedTextStyle ??
+//                         const TextStyle(
+//                           color: Colors.white,
+//                           fontWeight: FontWeight.bold,
+//                         )
+//                         : unselectedTextStyle ??
+//                         const TextStyle(
+//                           color: Colors.black,
+//                           fontWeight: FontWeight.normal,
+//                         ),
+//                   ),
+//                 ),
+//               ),
+//             ),
+//           );
+//         }).toList(),
+//       ),
+//     );
+//   }
+// }
+
 class ServiceTechTabBar2 extends StatelessWidget {
-  final List<String> categories;
+  final String firstCategory;
+  final String secondCategory;
   final String selectedCategory;
   final Function(String) onCategorySelected;
   final Color selectedColor;
@@ -520,12 +591,13 @@ class ServiceTechTabBar2 extends StatelessWidget {
 
   const ServiceTechTabBar2({
     super.key,
-    required this.categories,
+    required this.firstCategory,
+    required this.secondCategory,
     required this.selectedCategory,
     required this.onCategorySelected,
-    this.selectedColor =   blue3F9D,
-    this.unselectedColor = greyF3F3,
-    this.borderRadius = 8.0,
+    this.selectedColor = blue3F9D,
+    this.unselectedColor = whiteFFFF,
+    this.borderRadius = 13.0,
     this.tabPadding = 12.0,
     this.selectedTextStyle,
     this.unselectedTextStyle,
@@ -533,45 +605,76 @@ class ServiceTechTabBar2 extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: categories.map((category) {
-          final bool isSelected = selectedCategory == category;
-
-          return Flexible(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
-              child: GestureDetector(
-                onTap: () => onCategorySelected(category),
-                child: Container(
-                  padding: EdgeInsets.symmetric(vertical: tabPadding),
-                  decoration: BoxDecoration(
-                    color: isSelected ? selectedColor : unselectedColor,
-                    borderRadius: BorderRadius.circular(borderRadius),
-                  ),
-                  child: Center(
-                    child: Text(
-                      category,
-                      style: isSelected
-                          ? selectedTextStyle ??
-                          const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          )
-                          : unselectedTextStyle ??
-                          const TextStyle(
-                            color: Colors.black,
-                            fontWeight: FontWeight.normal,
-                          ),
-                    ),
-                  ),
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        // First Button
+        Flexible(
+          child: GestureDetector(
+            onTap: () => onCategorySelected(firstCategory),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: tabPadding),
+              decoration: BoxDecoration(
+                color: selectedCategory == firstCategory ? selectedColor : unselectedColor,
+                borderRadius: BorderRadius.circular(borderRadius),
+              ),
+              child: Center(
+                child: Text(
+                  firstCategory,
+                  style: selectedCategory == firstCategory
+                      ? selectedTextStyle ??
+                       GoogleFonts.poppins(
+                         fontSize: 13,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w400
+                      )
+                      : unselectedTextStyle ??
+                      GoogleFonts.poppins(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                        color: blue3F9D,
+                      ),
                 ),
               ),
             ),
-          );
-        }).toList(),
-      ),
+          ),
+        ),
+
+        // Add space between buttons
+        SizedBox(width: 6,),
+
+        // Second Button
+        Flexible(
+          child: GestureDetector(
+            onTap: () => onCategorySelected(secondCategory),
+            child: Container(
+              padding: EdgeInsets.symmetric(vertical: tabPadding),
+              decoration: BoxDecoration(
+                color: selectedCategory == secondCategory ? selectedColor : unselectedColor,
+                borderRadius: BorderRadius.circular(borderRadius),
+              ),
+              child: Center(
+                child: Text(
+                  secondCategory,
+                  style: selectedCategory == secondCategory
+                      ? selectedTextStyle ??
+                      const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      )
+                      : unselectedTextStyle ??
+                      const TextStyle(
+                        color: Colors.black,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w400,
+                      ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -12,16 +12,24 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ServiceTechnicianHomeScreen extends StatelessWidget {
-  const ServiceTechnicianHomeScreen({super.key});
+  String? selectedServiceCategory;
+   ServiceTechnicianHomeScreen({super.key,this.selectedServiceCategory});
 
   @override
   Widget build(BuildContext context) {
+    final categoryProvider = Provider.of<MainProvider>(context, listen: false);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (selectedServiceCategory != null && selectedServiceCategory!.isNotEmpty) {
+        categoryProvider.setServiceTechCategory(selectedServiceCategory!);
+      }
+    });
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final categoryProvider = Provider.of<MainProvider>(context);
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         scrolledUnderElevation: 0,
         backgroundColor: whiteFFFF,
         title: Row(
@@ -353,22 +361,35 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                     const SizedBox(height: 16,),
                   ],
                 ),
-              ServiceTechnicianTabBarScreen(
-                onCategorySelected: (category) {
-                  categoryProvider.setServiceTechCategory(category);
-                },
-                ServiceTechAll: 138,
-                SerivceTechPickedUp: 20,
-                ServiceTechPending: 38,
-                ServiceTechInProgress: 100,
-                ServiceTechPostPoned: 10,
-                ServiceTechServiced: 138,
-                ServiceTechReturn: 45,
-                ServiceTechCompleted: 25,
+                 Consumer<MainProvider>(
+                  builder: (context, provider, child) {
+                  final selectedCategory = provider.selectedServiceTechCategory;
+                  return ServiceTechnicianTabBarScreen(
+                    onCategorySelected: (category) {
+                      categoryProvider.setServiceTechCategory(category);
+                    },
+                    ServiceTechAll: 138,
+                    SerivceTechPickedUp: 20,
+                    ServiceTechPending: 38,
+                    ServiceTechInProgress: 100,
+                    ServiceTechPostPoned: 10,
+                    ServiceTechServiced: 138,
+                    ServiceTechReturn: 45,
+                    ServiceTechCompleted: 25,
+                    selectedCategory: selectedCategory,
 
+                  );
+                }
               ),
-              
-              Expanded(child: getContentForSelectedCategoryForServiceTechnician(categoryProvider.selectedServiceTechCategory,context))
+
+              Expanded(
+                child: Consumer<MainProvider>(
+                  builder: (context, provider, child) {
+                    final selectedCategory = provider.selectedServiceTechCategory;
+                    return getContentForSelectedCategoryForServiceTechnician(selectedCategory, context);
+                  },
+                ),  ),
+
             ],
           );
         }),
