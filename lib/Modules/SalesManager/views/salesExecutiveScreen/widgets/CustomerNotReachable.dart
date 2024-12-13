@@ -8,8 +8,10 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/customerCardWidget.dart';
 import '../../../controllers/Salesman/salesmanController_SalesManager.dart';
+import '../../Customers/views/Customer HomeScreen/Customer Details/inactive_CustomerDetails.dart';
 
 class CustomerNotReachable extends StatelessWidget {
   const CustomerNotReachable({super.key});
@@ -21,12 +23,14 @@ class CustomerNotReachable extends StatelessWidget {
     final provider = Provider.of<SalesmanController_SalesManager>(context);
     return Column(
       children: [
-        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             InkWell(
               onTap: () => provider.selectFromDate(context),
               child: Container(
-                padding: const EdgeInsets.only(left: 16, top: 4,bottom: 4,right: 16),
+                padding: const EdgeInsets.only(
+                    left: 16, top: 4, bottom: 4, right: 16),
                 height: height / 17.5,
                 width: width / 2.2,
                 decoration: BoxDecoration(
@@ -37,14 +41,14 @@ class CustomerNotReachable extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     provider.selectedFromDateSalesManager != null
-                        ? Text(DateFormat('dd/MM/yyyy').format(
-                        provider.selectedFromDateSalesManager!))
+                        ? Text(DateFormat('dd/MM/yyyy')
+                            .format(provider.selectedFromDateSalesManager!))
                         : Text("From Date",
-                        style: GoogleFonts.poppins(
-                          color: grey5454,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14,
-                        )),
+                            style: GoogleFonts.poppins(
+                              color: grey5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                            )),
                     const SizedBox(
                       width: 5,
                     ),
@@ -60,7 +64,8 @@ class CustomerNotReachable extends StatelessWidget {
             InkWell(
               onTap: () => provider.selectToDate(context),
               child: Container(
-                padding: const EdgeInsets.only(left: 16, top: 4,bottom: 4,right: 16),
+                padding: const EdgeInsets.only(
+                    left: 16, top: 4, bottom: 4, right: 16),
                 height: height / 17.5,
                 width: width / 2.2,
                 decoration: BoxDecoration(
@@ -71,14 +76,14 @@ class CustomerNotReachable extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     provider.selectedToDateSalesManager != null
-                        ? Text(DateFormat('dd/MM/yyyy').format(
-                        provider.selectedToDateSalesManager!))
+                        ? Text(DateFormat('dd/MM/yyyy')
+                            .format(provider.selectedToDateSalesManager!))
                         : Text("To Date",
-                        style: GoogleFonts.poppins(
-                          color: grey5454,
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14,
-                        )),
+                            style: GoogleFonts.poppins(
+                              color: grey5454,
+                              fontWeight: FontWeight.w400,
+                              fontSize: 14,
+                            )),
                     const SizedBox(
                       width: 5,
                     ),
@@ -102,7 +107,9 @@ class CustomerNotReachable extends StatelessWidget {
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: InkWell(
-                onTap: () {},
+                onTap: () {
+                  callNext(CustomerInactiveDetails(), context);
+                },
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
@@ -112,7 +119,8 @@ class CustomerNotReachable extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             children: [

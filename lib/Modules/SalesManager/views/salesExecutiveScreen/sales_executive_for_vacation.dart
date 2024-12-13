@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/phone_orders_screen.dart';
-import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/sale_executive_screen_info.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/salesExecutiveReportScreen/salesExecutiveReports_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/stock_transfer.dart';
 import 'package:riviere/Modules/SalesManager/views/salesExecutiveScreen/vehicle_status.dart';
@@ -20,12 +19,14 @@ import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'Customers/Customers_salesexecutive.dart';
+import 'customerDetailScreenForSalesExective.dart';
 
 class SalesExecutiveForVacation extends StatefulWidget {
   const SalesExecutiveForVacation({super.key});
 
   @override
-  State<SalesExecutiveForVacation> createState() => _SalesExecutiveForVacationState();
+  State<SalesExecutiveForVacation> createState() =>
+      _SalesExecutiveForVacationState();
 }
 
 class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
@@ -36,11 +37,12 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
       selectedCategory = category;
     });
   }
+
   @override
   Widget build(BuildContext context) {
-    List<String> routeNumbers=["123","234","234"];
-    var height=MediaQuery.of(context).size.height;
-    var width=MediaQuery.of(context).size.width;
+    List<String> routeNumbers = ["123", "234", "234"];
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
@@ -81,7 +83,8 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Text_Widget(
                                     text: "Ahsan Abdullah",
@@ -90,10 +93,14 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                     color: black1111,
                                   ),
                                   InkWell(
-                                     onTap: () {
-                                       callNext(EditSalesExecutiveForRoute(), context);
-                                     },
-                                      child: Image.asset("assets/images/edits.png",scale: 4,)),
+                                      onTap: () {
+                                        callNext(EditSalesExecutiveForRoute(),
+                                            context);
+                                      },
+                                      child: Image.asset(
+                                        "assets/images/edits.png",
+                                        scale: 4,
+                                      )),
                                 ],
                               ),
                               sizedBoxHT10,
@@ -102,7 +109,8 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         RichText(
                                           text: TextSpan(
@@ -146,7 +154,8 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                   sizedBoxHT20,
                                   Expanded(
                                     child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceEvenly,
                                       children: [
                                         Image.asset(
                                           'assets/mapButton.png',
@@ -222,8 +231,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                                     horizontal: 5, vertical: 2),
                                 decoration: BoxDecoration(
                                     color: Colors.orange[100],
-                                    borderRadius:
-                                    BorderRadius.circular(12)),
+                                    borderRadius: BorderRadius.circular(12)),
                                 child: Text_Widget(
                                   text: "On Vacation",
                                   fontSize: 12,
@@ -236,28 +244,27 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                         ),
                       ],
                     ),
-
                   ],
                 ),
               ),
               sizedBoxHT10,
               selectedCategory == "Enquiries"
                   ? Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(12),
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                child: HorizontalCalendar(),
-              )
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: grey.withOpacity(0.1),
+                            spreadRadius: 0,
+                            blurRadius: 2,
+                            offset: const Offset(0, 0),
+                          ),
+                        ],
+                      ),
+                      child: HorizontalCalendar(),
+                    )
                   : SizedBox.shrink(),
               sizedBoxHT10,
               Container(
@@ -275,7 +282,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       "assets/images/user-group.png",
                       width / 7.5,
                       context,
-                          () => Navigator.push(
+                      () => Navigator.push(
                           context,
                           MaterialPageRoute(
                               builder: (_) => Customers_salesexecutive())),
@@ -285,7 +292,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       "assets/images/lab_profile.png",
                       width / 7.5,
                       context,
-                          () => Navigator.push(
+                      () => Navigator.push(
                           context,
                           MaterialPageRoute(
                               builder: (_) => SalesExecutiveReportScreen())),
@@ -295,7 +302,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       "assets/images/forward.png",
                       width / 7.5,
                       context,
-                          () => Navigator.push(
+                      () => Navigator.push(
                           context,
                           MaterialPageRoute(
                               builder: (_) => StockTransferexecutive())),
@@ -305,7 +312,7 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                       "assets/images/bar_chart_4_bars.png",
                       width / 7.5,
                       context,
-                          () => Navigator.push(context,
+                      () => Navigator.push(context,
                           MaterialPageRoute(builder: (_) => VehicleStatus())),
                     ),
                   ],
@@ -391,20 +398,20 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                     ),
                     SizedBox(
                         child: Row(
-                          children: [
-                            const Icon(
-                              Icons.remove_circle,
-                              size: 12,
-                              color: red30000,
-                            ),
-                            sizedBoxWT3,
-                            Text_Widget(
-                              text: 'DND',
-                              fontSize: font12,
-                              color: grey8181,
-                            ),
-                          ],
-                        )),
+                      children: [
+                        const Icon(
+                          Icons.remove_circle,
+                          size: 12,
+                          color: red30000,
+                        ),
+                        sizedBoxWT3,
+                        Text_Widget(
+                          text: 'DND',
+                          fontSize: font12,
+                          color: grey8181,
+                        ),
+                      ],
+                    )),
                     sizedBoxWT10,
                     Stack(
                       clipBehavior: Clip.none,
@@ -470,12 +477,12 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
   }
 
   Widget _buildColumn(
-      String text,
-      String imagePath,
-      double width,
-      BuildContext context,
-      VoidCallback onTap,
-      ) {
+    String text,
+    String imagePath,
+    double width,
+    BuildContext context,
+    VoidCallback onTap,
+  ) {
     return Column(
       children: [
         InkWell(
@@ -529,7 +536,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              callNext(CustomerDetailScreenForSalesExecutive(), context);
+            },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
@@ -559,36 +568,36 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                     children: [
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                             child: Text_Widget(
-                              text: "Enquiry : 05-11-2019",
-                              fontSize: 10,
-                              fontweight: wt400,
-                            )),
+                          text: "Enquiry : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       ),
                       sizedBoxWT15,
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                             child: Text_Widget(
-                              text: "Follow-Up : 05-11-2019",
-                              fontSize: 10,
-                              fontweight: wt400,
-                            )),
+                          text: "Follow-Up : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       )
                     ],
                   ),
-                 CustomerCardWidget()
+                  CustomerCardWidget()
                 ],
               ),
             ),
@@ -607,7 +616,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              callNext(CustomerDetailScreenForSalesExecutive(), context);
+            },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
@@ -651,7 +662,9 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: InkWell(
-            onTap: () {},
+            onTap: () {
+              callNext(CustomerDetailScreenForSalesExecutive(), context);
+            },
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
@@ -681,32 +694,32 @@ class _SalesExecutiveForVacationState extends State<SalesExecutiveForVacation> {
                     children: [
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                             child: Text_Widget(
-                              text: "Enquiry : 05-11-2019",
-                              fontSize: 10,
-                              fontweight: wt400,
-                            )),
+                          text: "Enquiry : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       ),
                       sizedBoxWT15,
                       Container(
                         padding:
-                        EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            EdgeInsets.symmetric(horizontal: 6, vertical: 4),
                         decoration: BoxDecoration(
                           color: whiteF9F9,
                           borderRadius: BorderRadius.circular(18),
                         ),
                         child: Center(
                             child: Text_Widget(
-                              text: "Follow-Up : 05-11-2019",
-                              fontSize: 10,
-                              fontweight: wt400,
-                            )),
+                          text: "Follow-Up : 05-11-2019",
+                          fontSize: 10,
+                          fontweight: wt400,
+                        )),
                       )
                     ],
                   ),

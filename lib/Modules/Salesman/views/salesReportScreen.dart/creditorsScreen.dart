@@ -53,148 +53,168 @@ class CreditorsScreen extends StatelessWidget {
           ),
         ),
         ListView.builder(
-          itemCount: 6,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemBuilder: (BuildContext context, int index) {
-            return InkWell(
-              onTap: (){
-                 showCreditSettlementDialog(context);
-              },
-              child: Container(
-                width: width/1.1,
-                margin:  const EdgeInsets.only(top: 16,left: 16,right: 16),
-                padding: EdgeInsets.symmetric(vertical: 16,horizontal: 16),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color:whiteFFFF,
-                    boxShadow: [BoxShadow(
-                      color: grey.withOpacity(0.3),
-                      spreadRadius: 0.6,
-                      blurRadius: 2,
-                      offset: const Offset(0, 1),
-                    ),]
-                ),
-                child:
-                Column(
-                 // mainAxisAlignment:MainAxisAlignment.center,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          child: Row(
-                            children: [
-                              Image(image:
-                              AssetImage('assets/icons/person2_Icon.png'),
-                                width: 13,),
-                              sizedBoxWT8,
-                              Text_Widget(text: 'Muhammed Irfan',
-                                  fontSize: font12),
-                            ],
-                          ),
+            itemCount: 6,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemBuilder: (BuildContext context, int index) {
+              return InkWell(
+                onTap: () {
+                  showCreditSettlementDialog(context);
+                },
+                child: Container(
+                  width: width / 1.1,
+                  margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                  padding: EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(15),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.3),
+                          spreadRadius: 0.6,
+                          blurRadius: 2,
+                          offset: const Offset(0, 1),
                         ),
-                        Text_Widget(text: '13 AED',
+                      ]),
+                  child: Column(
+                    // mainAxisAlignment:MainAxisAlignment.center,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            child: Row(
+                              children: [
+                                Image(
+                                  image: AssetImage(
+                                      'assets/icons/person2_Icon.png'),
+                                  width: 13,
+                                ),
+                                sizedBoxWT8,
+                                Text_Widget(
+                                    text: 'Muhammed Irfan', fontSize: font12),
+                              ],
+                            ),
+                          ),
+                          Text_Widget(
+                            text: '13 AED',
                             fontSize: font14,
-                        fontweight: wt500,
-                        color: redF0303,)
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Row(
-                      children: [
-                        Icon(Icons.phone_outlined,size: 12,color: black0000,),
-                        sizedBoxWT8,
-                        Text_Widget(text: '055 748 3347',
-                          fontSize: font12,)
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Row(
-                      children: [
-                        Icon(Icons.corporate_fare_outlined,color: black0000,size: 15,),
-                        sizedBoxWT8,
-                        Text_Widget(text: 'Shadiya Buliding - 101 A',
-                            fontSize: font12)
-                      ],
-                    ),
-                    sizedBoxHT10,
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        SizedBox(
-                          width: width/3,
-                          child:
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              SizedBox(
-                                child:
-                                Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Image(image:
-                                    AssetImage('assets/icons/bottleOutlined.png'),
-                                      width: 8,),
-                                    sizedBoxWT5,
-                                    Text_Widget(text: '2',
-                                        fontSize: font12)],
-                                ),
-                              ),
-                              SizedBox(
-                                child: Row(
-                                  children: [
-                                    Icon(CupertinoIcons.square_stack_3d_up,
-                                      color: black0000,size: 15,),
-                                    sizedBoxWT3,
-                                    Text_Widget(text: '2',
-                                        fontSize: font12),
-                                  ],
-                                ),
-                              ),
-                              SizedBox(
-                                child: Row(
-                                  children: [
-                                    Icon(Icons.bed_outlined,color: black0000,size: 18,),
-                                    sizedBoxWT3,
-                                    Text_Widget(text: '306',
-                                        fontSize: font12)
-                                  ],
-                                ),
-                              ),
-                            ],
+                            fontweight: wt500,
+                            color: redF0303,
+                          )
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.phone_outlined,
+                            size: 12,
+                            color: black0000,
                           ),
-                        ),
-
-                        SizedBox(
-                          width: width/4,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                            children: [
-                              Text_Widget(text: '12-08-2024',
+                          sizedBoxWT8,
+                          Text_Widget(
+                            text: '055 748 3347',
+                            fontSize: font12,
+                          )
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.corporate_fare_outlined,
+                            color: black0000,
+                            size: 15,
+                          ),
+                          sizedBoxWT8,
+                          Text_Widget(
+                              text: 'Shadiya Buliding - 101 A',
+                              fontSize: font12)
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          SizedBox(
+                            width: width / 3,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    children: [
+                                      Image(
+                                        image: AssetImage(
+                                            'assets/icons/bottleOutlined.png'),
+                                        width: 8,
+                                      ),
+                                      sizedBoxWT5,
+                                      Text_Widget(text: '2', fontSize: font12)
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        CupertinoIcons.square_stack_3d_up,
+                                        color: black0000,
+                                        size: 15,
+                                      ),
+                                      sizedBoxWT3,
+                                      Text_Widget(text: '2', fontSize: font12),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.bed_outlined,
+                                        color: black0000,
+                                        size: 18,
+                                      ),
+                                      sizedBoxWT3,
+                                      Text_Widget(text: '306', fontSize: font12)
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(
+                            width: width / 4,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                    text: '12-08-2024',
+                                    color: grey8585,
+                                    fontSize: font9),
+                                // sizedBoxWT10,
+                                Text_Widget(
+                                  text: '12:40 PM',
+                                  fontSize: font9,
                                   color: grey8585,
-                                  fontSize: font9),
-                             // sizedBoxWT10,
-                              Text_Widget(text: '12:40 PM', fontSize: font9,color:grey8585,),
-                            ],
-                          ),
-                        )
-                      ],
-                    )
-
-
-                  ],
+                                ),
+                              ],
+                            ),
+                          )
+                        ],
+                      )
+                    ],
+                  ),
                 ),
-              ),
-            );
-          }
-        ),
-
-
+              );
+            }),
       ],
     );
   }
+
   void showCreditSettlementDialog(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -209,16 +229,15 @@ class CreditorsScreen extends StatelessWidget {
           ),
           title: Center(
               child: Text_Widget(
-                text: 'Credit Settlement',
-                fontSize: font14,
-                fontweight: wt600,
-              )),
+            text: 'Credit Settlement',
+            fontSize: font14,
+            fontweight: wt600,
+          )),
           content: Container(
             width: double.infinity,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-
                 Container(
                   height: height / 18.7,
                   width: width / 1.1,
@@ -287,5 +306,4 @@ class CreditorsScreen extends StatelessWidget {
       },
     );
   }
-
 }
