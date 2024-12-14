@@ -151,8 +151,7 @@ class CustomerCardWidget extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                          text:
-                              customereName ?? 'Customer Name',
+                          text: customereName ?? 'Customer Name',
                           color: black0000,
                           fontweight: wt500,
                           fontSize: font13),
@@ -182,7 +181,7 @@ class CustomerCardWidget extends StatelessWidget {
                                     children: [
                                       Image.asset(
                                         'assets/mapButton.png',
-                                        scale: 2.8,
+                                        scale: 2.7,
                                       ),
                                       //sizedBoxWT5,
                                       Image.asset(
@@ -192,7 +191,7 @@ class CustomerCardWidget extends StatelessWidget {
                                       //sizedBoxWT5,
                                       Image.asset(
                                         'assets/callButton.png',
-                                        scale: 2.8,
+                                        scale: 2.6,
                                       ),
                                     ],
                                   ),
