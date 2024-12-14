@@ -43,7 +43,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
         mainProvider.updateString('Dashboard');
         print("hhhhhhhhhhhhh");
       }
-    });
+    }
+    );
   }
 
   Future<void> _refreshData() async {
@@ -51,10 +52,10 @@ class _BottomNavigationState extends State<BottomNavigation> {
         Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
-    // Simulate a network call or data refresh
+
     await Future.delayed(Duration(seconds: 1));
 
-    mainProvider.setLoading(false); // Reset loading state to false
+    mainProvider.setLoading(false);
   }
 
   @override
@@ -238,7 +239,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
+          currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
