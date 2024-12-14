@@ -12,6 +12,7 @@ class TextFormField_Widget extends StatelessWidget {
   final TextInputType? keyboardType;
   final double? length;
   final String? title;
+  final String? hintText;
   final Color? titleColor;
   final double? fontSize;
   final List<TextInputFormatter>? inputFormatters;
@@ -29,6 +30,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.onChanged,
     this.titleColor,
     this.fontSize,
+    this.hintText
   });
 
   @override
@@ -63,29 +65,31 @@ class TextFormField_Widget extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 11.0),
-              child: TextFormField(
-                controller: controller,
-                keyboardType: keyboardType ?? TextInputType.name,
-                decoration: InputDecoration(
-                  // hintText: hintText,
-                  labelStyle: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      color: black0000,
-                    ),
-                  ),
-                  floatingLabelBehavior: FloatingLabelBehavior.always,
-
-                  border: const OutlineInputBorder(
-                    borderSide: BorderSide.none,
+            child: TextFormField(
+              controller: controller,
+              keyboardType: keyboardType ?? TextInputType.name,
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: TextStyle(
+                  fontSize: font12,
+                  fontWeight: wt400,
+                  color: grey9B9B
+                ),
+                labelStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: font14,
+                    color: black0000,
                   ),
                 ),
-                inputFormatters: inputFormatters,
-                validator: validator,
-                onChanged: onChanged,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+
+                border: const OutlineInputBorder(
+                  borderSide: BorderSide.none,
+                ),
               ),
+              inputFormatters: inputFormatters,
+              validator: validator,
+              onChanged: onChanged,
             ),
           ),
         ],
