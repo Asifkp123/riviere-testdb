@@ -12,6 +12,7 @@ class TextFormField_Widget extends StatelessWidget {
   final TextInputType? keyboardType;
   final double? length;
   final String? title;
+  final String? hintText;
   final Color? titleColor;
   final double? fontSize;
   final List<TextInputFormatter>? inputFormatters;
@@ -29,6 +30,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.onChanged,
     this.titleColor,
     this.fontSize,
+    this.hintText,
   });
 
   @override
@@ -69,6 +71,7 @@ class TextFormField_Widget extends StatelessWidget {
                 controller: controller,
                 keyboardType: keyboardType ?? TextInputType.name,
                 decoration: InputDecoration(
+                  // hintText: hintText,
                   // hintText: hintText,
                   labelStyle: GoogleFonts.poppins(
                     textStyle: TextStyle(

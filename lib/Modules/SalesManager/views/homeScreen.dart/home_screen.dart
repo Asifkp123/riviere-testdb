@@ -876,45 +876,95 @@ class SalesManagerHomeScreen extends StatelessWidget {
 
               Row(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      callNext(ProductWiseSalesReportScreen(), context);
-                    },
-                    child: Container(
-                      width: width / 2.3,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 11),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Image.asset(
-                            "assets/images/sales_Report.png",
-                            scale: 3.8,
-                          ),
-                          const SizedBox(
-                            width: 5,
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text("800 AED",
-                                  style: GoogleFonts.inter(
-                                    color: black1111,
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 16,
-                                  )),
-                              Text("Product Wise Sales Report",
-                                  style: GoogleFonts.inter(
-                                    color: grey5454,
-                                    fontWeight: FontWeight.w500,
-                                    fontSize: 9,
-                                  )),
-                            ],
-                          ),
-                        ],
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(ProductWiseSalesReportScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.3,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 11),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/sales_Report.png",
+                              scale: 3.8,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("800 AED",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                                Text("Product Wise Sales Report",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    )),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 13,
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        // callNext(ProductWiseSalesReportScreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.3,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 11),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/emptyBottle.png",
+                              scale: 3.0,
+                              color: blue3F9D,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("10",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                                Text("FOC Requests",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    )),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

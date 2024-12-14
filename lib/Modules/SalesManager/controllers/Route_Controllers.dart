@@ -9,6 +9,7 @@ class RouteProvider with ChangeNotifier {
   int get selectedIndex => _selectedIndex;
   int get selectedCustomerIndex => _selectedCustomerIndex;
   bool? selectedCustomer;
+  bool? selectedExecutive;
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
@@ -23,6 +24,7 @@ class RouteProvider with ChangeNotifier {
 
   void setSelectedExecutiveIndex(int index) {
     _selectedExecutiveIndex = index;
+    selectedExecutive = true;
     notifyListeners();
   }
   //next
