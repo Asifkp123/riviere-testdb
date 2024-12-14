@@ -640,68 +640,6 @@ class _AddcorparateenquirydetailscreenState
             ],
           ),
         ),
-        Container(
-          padding: EdgeInsets.all(14),
-          color: Color.fromARGB(255, 230, 247, 255),
-          child: Column(
-            children: [
-              Align(
-                alignment: const Alignment(-0.88, 0),
-                child: Text(
-                  "Current Supplier",
-                  style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                          color: grey5454,
-                          fontSize: font13,
-                          fontWeight: wt400)),
-                ),
-              ),
-              const SizedBox(
-                height: 2,
-              ),
-              Container(
-                //height: height / 18.7,
-                width: width / 1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const DropDownButton_Widget(
-                  items: ['Rainbow Water LLC', 'B', 'C'],
-                  // hint:'Rainbow Water LLC' ,
-                ),
-              ),
-              TextFormField_Widget(
-                title: "Current Prize",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter Prize';
-                  }
-                  return null;
-                },
-              ),
-              TextFormField_Widget(
-                title: "Current Weekly Consumption",
-                keyboardType: TextInputType.phone,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(20),
-                ],
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return 'Please enter your Route';
-                  }
-                  return null;
-                },
-              ),
-            ],
-          ),
-        ),
         Padding(
           padding: const EdgeInsets.all(14.0),
           child: Row(

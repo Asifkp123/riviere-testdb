@@ -13,11 +13,14 @@ import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Constants/my_functions.dart';
 import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 import 'Dialogs/deactivateCustomersDialog.dart';
+import 'inhand_products_for_executive.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
    CustomerDetailsScreen({super.key});
@@ -751,7 +754,46 @@ int selectedindex =0;
                   ],
                 ),
               ),
-            )
+            ),
+            InkWell(
+              onTap: () {
+                callNext(const InhandProductsForExecutive(), context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor:violet00DA,
+                      child: ImageIcon(
+                          AssetImage('assets/icons/inHandIcon.png',),
+                          color: violet100DA,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "In Hand Products",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            sizedBoxHT10,
           ],
         ),
       ),
