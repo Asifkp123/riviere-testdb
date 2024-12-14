@@ -6,7 +6,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -42,15 +41,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
         mainProvider.updateString('Dashboard');
         print("hhhhhhhhhhhhh");
       }
-    }
-    );
+    });
   }
 
   Future<void> _refreshData() async {
     MainProvider mainProvider =
         Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
-
 
     await Future.delayed(Duration(seconds: 1));
 
@@ -113,7 +110,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     children: [
                       const Icon(
                         Icons.notifications_outlined,
-                        color:blue3F9D , // Replace with your blue color
+                        color: blue3F9D, // Replace with your blue color
                         size: 24,
                       ),
                       Positioned(
