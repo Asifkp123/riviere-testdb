@@ -310,7 +310,6 @@ class AddEnquiryCorporate_Screen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-
             Container(
               // height: height / 18.7,
               width: width,
