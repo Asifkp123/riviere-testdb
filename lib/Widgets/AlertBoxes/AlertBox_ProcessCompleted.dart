@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navB
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import '../textWidget/texts_Widget.dart';
 
@@ -16,12 +17,14 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   bool fromStoreManagerStockTransfer;
   bool stockTransfer3ForStoreOperator;
   bool stockTransferScreenForDriver;
+  bool stockTransferScreenForSalesExecutive;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
     required this.fromStoreManagerStockTransfer,
     required this.stockTransfer3ForStoreOperator,
     required this.stockTransferScreenForDriver,
+    required this.stockTransferScreenForSalesExecutive,
   });
 
   @override
@@ -94,7 +97,10 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                           callNext(NavBarScreen_Driver(), context);
                         } else if (stockTransfer3ForStoreOperator == true) {
                           callNext(NavBar_storeOparator(), context);
-                        } else {
+                        }else if (stockTransferScreenForSalesExecutive == true) {
+                          callNext(BottomNavigation(), context);
+                        }
+                        else {
                           back(context);
                         }
                       });

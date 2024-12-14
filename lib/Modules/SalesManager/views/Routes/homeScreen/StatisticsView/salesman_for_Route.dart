@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -12,7 +14,6 @@ import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../controllers/Salesman/salesmanController_SalesManager.dart';
 import '../../../SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
-import '../../../SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import '../../../SalesManScreen/Views/VehicleStatus.dart';
 import '../../../SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import '../../../SalesManScreen/Widgets/LinearProgressIndicator.dart';
@@ -27,7 +28,7 @@ class SalesManForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-    Provider.of<SalesmanController_SalesManager>(context);
+        Provider.of<SalesmanController_SalesManager>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
@@ -80,7 +81,8 @@ class SalesManForRoute extends StatelessWidget {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
                                         const Text_Widget(
                                           text: "Ahsan Abdullah",
@@ -89,8 +91,10 @@ class SalesManForRoute extends StatelessWidget {
                                           color: black1111,
                                         ),
                                         InkWell(
-                                          onTap: (){
-                                            callNext(const EditSalesManForRoute(), context);
+                                          onTap: () {
+                                            callNext(
+                                                const EditSalesManForRoute(),
+                                                context);
                                           },
                                           child: Image.asset(
                                             "assets/images/edits.png",
@@ -156,7 +160,7 @@ class SalesManForRoute extends StatelessWidget {
                                 ),
                                 child: Row(
                                   mainAxisAlignment:
-                                  MainAxisAlignment.spaceBetween,
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     const Text_Widget(
                                         text: "In charge Route",
@@ -170,7 +174,7 @@ class SalesManForRoute extends StatelessWidget {
                                       decoration: BoxDecoration(
                                           color: whiteFFFF,
                                           borderRadius:
-                                          BorderRadius.circular(18)),
+                                              BorderRadius.circular(18)),
                                       child: const Center(
                                         child: Text_Widget(
                                           text: "102",
@@ -314,8 +318,8 @@ class SalesManForRoute extends StatelessWidget {
               ),
               sizedBoxHT18,
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
                 width: width / 1,
                 decoration: BoxDecoration(
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -326,7 +330,8 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext(const VehicleSatusForSalesman_ForSalesManager(),
+                            callNext(
+                                const VehicleSatusForSalesman_ForSalesManager(),
                                 context);
                           },
                           child: Container(
@@ -354,7 +359,8 @@ class SalesManForRoute extends StatelessWidget {
                       children: [
                         InkWell(
                           onTap: () {
-                            callNext(const CustomersSalesman_salesManager(), context);
+                            callNext(const CustomersSalesman_salesManager(),
+                                context);
                           },
                           child: Container(
                               width: width / 7.5,
@@ -382,7 +388,10 @@ class SalesManForRoute extends StatelessWidget {
                         InkWell(
                           onTap: () {
                             callNext(
-                                const ReportForSalesman_ForSalesManager(), context);
+                                const SalesReportScreen(
+                                  showAppBar: true,
+                                ),
+                                context);
                           },
                           child: Container(
                               width: width / 7.5,
@@ -433,18 +442,17 @@ class SalesManForRoute extends StatelessWidget {
   }
 
   Widget getContentForSelectedCategory(String category) {
-
-        category != "Pending" && category != "Cancelled";
+    category != "Pending" && category != "Cancelled";
 
     switch (category) {
       case "Pending":
-      // return CompactModePendingDeliveryCardList();
+        // return CompactModePendingDeliveryCardList();
         return const PendingSalesmenList_Salesmanager();
       case "Completed":
         return const completedSalesmenList_salesmanager();
       case "Cancelled":
         return const cancelledOrderList_salesmenSalesmanager();
-    // return CancelledOrdersList_Driver();
+      // return CancelledOrdersList_Driver();
       default:
         return const Center(child: Text("No Orders Available"));
     }

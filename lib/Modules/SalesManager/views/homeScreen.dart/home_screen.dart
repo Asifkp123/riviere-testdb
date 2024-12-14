@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -689,39 +690,93 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(10)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                            Image.asset(
+                              "assets/images/notePad.png",
+                              scale: 3.6,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset(
-                                  "assets/images/notePad.png",
-                                  scale: 3.6,
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
                                 Text("16",
                                     style: GoogleFonts.inter(
                                       color: black1111,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 16,
                                     )),
+                                Text("Assigned to me",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 10,
+                                    )),
                               ],
                             ),
-                            Text("Assigned to me",
-                                style: GoogleFonts.inter(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 10,
-                                )),
                           ],
                         ),
                       ),
                     ),
                   ),
                   sizedBoxWT15,
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(const Cancelleddsrscreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.25,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 13),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/icons/canceldsricon.png",
+                              scale: 3.6,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("10",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                                Text("Cancelled DSR",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    )),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+
+              const SizedBox(
+                height: 14,
+              ),
+
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
                   Expanded(
                     child: InkWell(
                       onTap: () {
@@ -734,48 +789,41 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(10)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                            Image.asset(
+                              "assets/images/agreement.png",
+                              scale: 3.6,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset(
-                                  "assets/images/agreement.png",
-                                  scale: 3.6,
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
                                 Text("102",
                                     style: GoogleFonts.inter(
                                       color: black1111,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 16,
                                     )),
+                                Text("Service Agreements",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    )),
                               ],
                             ),
-                            Text("Service Agreements",
-                                style: GoogleFonts.inter(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 9,
-                                )),
                           ],
                         ),
                       ),
                     ),
                   ),
-                ],
-              ),
-
-              const SizedBox(
-                height: 16,
-              ),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
+                  SizedBox(
+                    width: 13,
+                  ),
                   Expanded(
                     child: InkWell(
                       onTap: () {
@@ -788,78 +836,33 @@ class SalesManagerHomeScreen extends StatelessWidget {
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(10)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
+                            Image.asset(
+                              "assets/images/playlist_add_check.png",
+                              scale: 3.6,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Image.asset(
-                                  "assets/images/playlist_add_check.png",
-                                  scale: 3.6,
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
                                 Text("32",
                                     style: GoogleFonts.inter(
                                       color: black1111,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 16,
                                     )),
-                              ],
-                            ),
-                            Text("Missing / Excess",
-                                style: GoogleFonts.inter(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 9,
-                                )),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT15,
-                  Expanded(
-                    child: InkWell(
-                      onTap: () {
-                        callNext(ProductWiseSalesReportScreen(), context);
-                      },
-                      child: Container(
-                        width: width / 2.25,
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 12),
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(10)),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  "assets/images/sales_Report.png",
-                                  scale: 3.8,
-                                ),
-                                const SizedBox(
-                                  width: 5,
-                                ),
-                                Text("800 AED",
+                                Text("Missing / Excess",
                                     style: GoogleFonts.inter(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 16,
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
                                     )),
                               ],
                             ),
-                            Text("Product Wise Sales Report",
-                                style: GoogleFonts.inter(
-                                  color: grey5454,
-                                  fontWeight: FontWeight.w500,
-                                  fontSize: 9,
-                                )),
                           ],
                         ),
                       ),
@@ -867,6 +870,56 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(
+                height: 14,
+              ),
+
+              Row(
+                children: [
+                  InkWell(
+                    onTap: () {
+                      callNext(ProductWiseSalesReportScreen(), context);
+                    },
+                    child: Container(
+                      width: width / 2.3,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 11),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(10)),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            "assets/images/sales_Report.png",
+                            scale: 3.8,
+                          ),
+                          const SizedBox(
+                            width: 5,
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text("800 AED",
+                                  style: GoogleFonts.inter(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 16,
+                                  )),
+                              Text("Product Wise Sales Report",
+                                  style: GoogleFonts.inter(
+                                    color: grey5454,
+                                    fontWeight: FontWeight.w500,
+                                    fontSize: 9,
+                                  )),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              )
             ],
           ),
         ),

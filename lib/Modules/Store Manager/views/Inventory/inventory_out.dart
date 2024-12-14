@@ -149,6 +149,7 @@ class InventoryOut extends StatelessWidget {
                     fromStoreManagerInventory: true,
                     fromStoreManagerStockTransfer: false,
                     stockTransfer3ForStoreOperator: false,
+                    stockTransferScreenForSalesExecutive: false,
                   );
                 },
               );

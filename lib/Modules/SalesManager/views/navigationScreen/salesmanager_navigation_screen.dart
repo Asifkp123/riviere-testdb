@@ -32,9 +32,9 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
-    }
-    );
+    });
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -114,14 +114,14 @@ class _SalesManagerNavBarScreenState extends State<SalesManagerNavBarScreen> {
                     BoxDecoration(borderRadius: BorderRadius.circular(9)),
                 child: _selectedIndex == 0
                     ? Image.asset(
-                        scale: 2.5,
-                        'assets/icons/home.png',
-                        color: _selectedIndex == 0 ? blue3F9D : grey5454,
+                        scale: 4.5,
+                        'assets/icons/SalesManagerHomeIcon.png',
+                        //color: _selectedIndex == 0 ? null : grey5454,
                       )
                     : Image.asset(
-                        scale: 2.5,
-                        'assets/icons/home.png',
-                        color: _selectedIndex == 0 ? blue3F9D : grey5454,
+                        scale: 4.5,
+                        'assets/icons/SalesManagerHomeIcon2.png',
+                        //color: _selectedIndex == 0 ? blue3F9D : grey5454,
                       ),
               ),
               label: 'Home\n',

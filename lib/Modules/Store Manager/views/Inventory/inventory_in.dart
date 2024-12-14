@@ -178,6 +178,7 @@ class InventoryIn extends StatelessWidget {
                     fromStoreManagerStockTransfer: false,
                     stockTransferScreenForDriver: false,
                     stockTransfer3ForStoreOperator: false,
+                    stockTransferScreenForSalesExecutive: false,
                   );
                 },
               );

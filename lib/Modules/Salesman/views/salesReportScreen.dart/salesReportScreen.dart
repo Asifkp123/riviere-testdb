@@ -5,18 +5,26 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_creditReportScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReport_dashboardScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReports_salesReportScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/containerButton_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 
 class SalesReportScreen extends StatelessWidget {
-  const SalesReportScreen({super.key});
+  const SalesReportScreen({super.key, this.showAppBar});
+  final bool? showAppBar;
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      appBar: showAppBar == true
+          ? Appbar_Widget(
+              title: "Sales Report",
+              fontSize: 16,
+            )
+          : null,
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
         child: Column(

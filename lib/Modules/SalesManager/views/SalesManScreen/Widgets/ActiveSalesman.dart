@@ -6,6 +6,7 @@ import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Salesman
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 
 Widget ActiveSalesman(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
@@ -62,9 +63,15 @@ Widget ActiveSalesman(BuildContext context) {
                                       fontweight: FontWeight.w500,
                                       color: black1111,
                                     ),
-                                    Image.asset(
-                                      "assets/images/edits.png",
-                                      scale: 4,
+                                    InkWell(
+                                      onTap: () {
+                                        callNext(
+                                            EditSalesManForRoute(), context);
+                                      },
+                                      child: Image.asset(
+                                        "assets/images/edits.png",
+                                        scale: 4,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -161,7 +168,7 @@ Widget ActiveSalesman(BuildContext context) {
                                 //sizedBoxWT5,
                                 Image.asset(
                                   'assets/whatsAppButton.png',
-                                  scale: 2.8,
+                                  scale: 2.9,
                                 ),
                                 //sizedBoxWT5,
                                 Image.asset(

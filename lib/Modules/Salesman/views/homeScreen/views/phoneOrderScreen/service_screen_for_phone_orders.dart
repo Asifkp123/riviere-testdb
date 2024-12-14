@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/pick_up_screen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/replace_screen.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/standby_for_product.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/standby_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../sales_details_screen.dart';
 
@@ -329,10 +340,9 @@ class IssueCard extends StatelessWidget {
             ), itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
-                  // Navigator.push(
-                  //   context,
-                  //   MaterialPageRoute(builder: (context) => screens[index]),
-                  // );
+                  index==0?showServicedDialog(context):index == 1?callNext(const PickUpScreen(), context):
+                  index == 2?callNext(const ReplaceScreen(), context):index==3?callNext(const StandbyForProduct(), context):null;
+
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -366,6 +376,7 @@ class IssueCard extends StatelessWidget {
               ), itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
+                  index==0?showPickUpDialog(context): index==1?callNext(const StandbyScreen(), context):index==2?showServicedDialog(context):null;
                 },
                 child: Container(
                   decoration: BoxDecoration(
@@ -387,6 +398,149 @@ class IssueCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+  void showServicedDialog(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          title: Center(
+              child: Text_Widget(
+                text: 'Serviced',
+                fontSize: font14,
+                fontweight: wt600,
+              )),
+          content: Container(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField_Widget(
+                  hintText: 'Remarks',
+                  title: "Remarks",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Remarks';
+                    }
+                    return null;
+                  },
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        width: width / 3,
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Serviced',
+                        fontSize: font14,
+                        onPressed: () {
+                          callNext(const PhoneOrderScreen(), context);
+                        },
+                        width: width / 3,
+                      ),
+                    )
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+  void showPickUpDialog(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          title: Center(
+              child: Text_Widget(
+                text: 'Ensure Product has been collected',
+                fontSize: font14,
+                fontweight: wt600,
+              )),
+          content: Container(
+            width: double.infinity,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextFormField_Widget(
+                  hintText: 'Brand Name',
+                  title: "Brand Name",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Brand Name';
+                    }
+                    return null;
+                  },
+                ),
+                sizedBoxHT10,
+                TextFormField_Widget(
+                  hintText: 'Serial Number',
+                  title: "Serial Number",
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter Serial Number';
+                    }
+                    return null;
+                  },
+                ),
+                sizedBoxHT20,
+                Row(
+                  children: [
+                    Expanded(
+                      child: SecondaryButton_Widget(
+                        text: 'Cancel',
+                        fontSize: font14,
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        width: width / 3,
+                      ),
+                    ),
+                    sizedBoxWT5,
+                    Expanded(
+                      child: PrimaryButton_Widget(
+                        text: 'Confirm',
+                        fontSize: font14,
+                        onPressed: () {
+                          callNext(const PhoneOrderScreen(), context);
+                        },
+                        width: width / 3,
+                      ),
+                    )
+                  ],
+                )
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

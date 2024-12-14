@@ -17,16 +17,10 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
-class Addcustomerdetailscreen extends StatefulWidget {
+import '../../../Widgets/custom_autocomplete_search.dart';
+
+class Addcustomerdetailscreen extends StatelessWidget {
   Addcustomerdetailscreen({super.key});
-
-  @override
-  State<Addcustomerdetailscreen> createState() =>
-      _AddcustomerdetailscreenState();
-}
-
-class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
-  bool isSameAsMobile = false;
 
   @override
   Widget build(BuildContext context) {
@@ -52,37 +46,78 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
                   return null;
                 },
               ),
-              Consumer<MainProvider>(
-                builder: (context, value, child) {
-                  return Row(
-                    children: [
-                      Transform.scale(
-                        scale: 0.9,
-                        child: Checkbox(
-                          value: value.isBachelor,
-                          onChanged: (bool? value1) {
-                            value.toggleBachelor(value1!);
-                          },
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                                4.0), // Optional, for rounded edges
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Consumer<MainProvider>(
+                    builder: (context, value, child) {
+                      return Row(
+                        children: [
+                          Transform.scale(
+                            scale: 0.9,
+                            child: Checkbox(
+                              value: value.isBachelor,
+                              onChanged: (bool? value1) {
+                                value.toggleBachelor(value1!);
+                              },
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Optional, for rounded edges
+                              ),
+                              activeColor: blue3F9D, // Color when selected
+                              checkColor:
+                                  Colors.white, // Color of the checkmark
+                              side: BorderSide(
+                                  color:
+                                      grey9F9F), // Border color when unselected
+                            ),
                           ),
-                          activeColor: blue3F9D, // Color when selected
-                          checkColor: Colors.white, // Color of the checkmark
-                          side: BorderSide(
-                              color: grey9F9F), // Border color when unselected
-                        ),
-                      ),
-                      Text('Bachelor',
-                          style: GoogleFonts.poppins(
-                              textStyle: TextStyle(
-                            color: black0000,
-                            fontWeight: wt500,
-                            fontSize: font12,
-                          ))),
-                    ],
-                  );
-                },
+                          Text('Bachelor',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                        ],
+                      );
+                    },
+                  ),
+                  Consumer<MainProvider>(
+                    builder: (context, value, child) {
+                      return Row(
+                        children: [
+                          Transform.scale(
+                            scale: 0.9,
+                            child: Checkbox(
+                              value: value.isExistingCustomer,
+                              onChanged: (bool? value1) {
+                                value.existingCustomer(value1!);
+                              },
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                    4.0), // Optional, for rounded edges
+                              ),
+                              activeColor: blue3F9D, // Color when selected
+                              checkColor:
+                                  Colors.white, // Color of the checkmark
+                              side: BorderSide(
+                                  color:
+                                      grey9F9F), // Border color when unselected
+                            ),
+                          ),
+                          Text('Existing Customer',
+                              style: GoogleFonts.poppins(
+                                  textStyle: TextStyle(
+                                color: black0000,
+                                fontWeight: wt500,
+                                fontSize: font12,
+                              ))),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ),
               TextFormField_Widget(
                 title: "Mobile Number",
@@ -266,24 +301,62 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  TextFormField2_Widget(
-                    title: "Region",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Region';
-                      }
-                      return null;
-                    },
+                  Expanded(
+                      child: Column(
+                    children: [
+                      sizedBoxHT10,
+                      Align(
+                        alignment: const Alignment(-0.88, 0),
+                        child: Text(
+                          "Region",
+                          style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: grey5454,
+                                  fontSize: font13,
+                                  fontWeight: wt400)),
+                        ),
+                      ),
+                      SizedBox(
+                        height: 1,
+                      ),
+                      Container(
+                        height: 40,
+                        padding: EdgeInsets.only(left: 10),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(13)),
+                        child: const Center(
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Text_Widget(
+                              text: "Dubai",
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  )),
+                  sizedBoxWT10,
+                  Expanded(
+                    child: CustomAutocomplete(
+                      height: 40,
+                      title: "Rout",
+                      hintText: "",
+                      options: ['101', '102', '103', '104', '105', '106'],
+                      onSelected: (String selection) {},
+                      borderRadius: 14,
+                    ),
                   ),
-                  TextFormField2_Widget(
-                    title: "Route",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Route';
-                      }
-                      return null;
-                    },
-                  ),
+                  // TextFormField2_Widget(
+                  //   title: "Route",
+                  //   validator: (value) {
+                  //     if (value == null || value.isEmpty) {
+                  //       return 'Please enter your Route';
+                  //     }
+                  //     return null;
+                  //   },
+                  // ),
                 ],
               ),
 
@@ -347,41 +420,10 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
                     },
                   ),
                   TextFormField2_Widget(
-                    title: "Bottle Price",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter Price';
-                      }
-                      return null;
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(
-                height: 34,
-              ),
-
-              const SizedBox(
-                height: 24,
-              ),
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  TextFormField2_Widget(
-                    title: "Weekly Consumption ",
-                    validator: (value) {
-                      if (value == null || value.isEmpty) {
-                        return 'Please enter your Region';
-                      }
-                      return null;
-                    },
-                  ),
-                  TextFormField2_Widget(
                     title: "Bottle Prize",
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your Route';
+                        return 'Please enter Price';
                       }
                       return null;
                     },
@@ -424,7 +466,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
                         Icon(
                           Icons.do_not_disturb_on,
                           color: Colors.red,
-                          size: width / 25,
+                          size: width / 24,
                         ),
                         const SizedBox(width: 5),
                         Text_Widget(text: 'Do Not Disturb', fontSize: font12)
@@ -482,7 +524,7 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
         ),
         Container(
           padding: EdgeInsets.all(14),
-          color:  Color.fromARGB(255, 230, 247, 255),
+          color: Color.fromARGB(255, 230, 247, 255),
           child: Column(
             children: [
               Align(
@@ -542,28 +584,28 @@ class _AddcustomerdetailscreenState extends State<Addcustomerdetailscreen> {
             ],
           ),
         ),
-        SizedBox(
-          height: height / 25,
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-                child: SecondaryButton_Widget(
-                    text: 'Cancel',
-                    onPressed: () {
-                      Navigator.pop(context);
-                    })),
-            sizedBoxWT10,
-            Expanded(
-              child: PrimaryButton_Widget(
-                text: 'Save as Enquiry',
-                onPressed: () {
-                  Navigator.pop(context);
-                },
+        Padding(
+          padding: const EdgeInsets.all(14.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                  child: SecondaryButton_Widget(
+                      text: 'Cancel',
+                      onPressed: () {
+                        Navigator.pop(context);
+                      })),
+              sizedBoxWT10,
+              Expanded(
+                child: PrimaryButton_Widget(
+                  text: 'Save as Enquiry',
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ],
     );

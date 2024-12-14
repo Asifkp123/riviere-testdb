@@ -123,7 +123,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: width / 1.09,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -268,7 +267,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       ),
                     ],
                   )),
-                  Spacer(),
                   Stack(
                     children: [
                       Container(
@@ -279,7 +277,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                             image: 'assets/icons/order.png',
                             label: 'Phone Orders',
                             height: height / 24.7,
-                            width: width / 2.9,
+                            width: width / 3.5,
                             backgroundColor: blue8ED0,
                             onPressed: () {
                               Navigator.push(
