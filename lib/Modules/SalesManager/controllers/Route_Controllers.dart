@@ -3,18 +3,32 @@ import 'package:flutter/material.dart';
 class RouteProvider with ChangeNotifier {
   //Add Salesmen
   int _selectedIndex = -1;
-
+  int _selectedCustomerIndex = -1;
+  int _selectedExecutiveIndex = -1;
+  int get selectedExecutiveIndex => _selectedExecutiveIndex;
   int get selectedIndex => _selectedIndex;
+  int get selectedCustomerIndex => _selectedCustomerIndex;
+  bool? selectedCustomer;
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  void setSelectedCustomerIndex(int index) {
+    _selectedCustomerIndex = index;
+    selectedCustomer = true;
+    notifyListeners();
+  }
+
+  void setSelectedExecutiveIndex(int index) {
+    _selectedExecutiveIndex = index;
     notifyListeners();
   }
   //next
 
   final List<String> _selectedItemsRoute1 = [];
   bool _isDropdownOpenRoute1 = false;
-
 
   final List<String> _selectedItemsRoute2 = [];
   bool _isDropdownOpenRoute2 = false;
@@ -37,7 +51,6 @@ class RouteProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   void toggleItemSelectionRoute1(String item) {
     if (_selectedItemsRoute1.contains(item)) {
       _selectedItemsRoute1.remove(item);
@@ -50,12 +63,11 @@ class RouteProvider with ChangeNotifier {
   void toggleItemSelectionRoute2(String item) {
     if (_selectedItemsRoute2.contains(item)) {
       _selectedItemsRoute2.remove(item);
-    } else  {
+    } else {
       _selectedItemsRoute2.add(item);
     }
     notifyListeners();
   }
-
 
   String getDisplayTextRoute1(String title) {
     if (_selectedItemsRoute1.isEmpty) {
@@ -64,7 +76,6 @@ class RouteProvider with ChangeNotifier {
       return _selectedItemsRoute1.join(', ');
     }
   }
-
 
   String getDisplayTextRoute2(String title) {
     if (_selectedItemsRoute2.isEmpty) {
@@ -82,7 +93,8 @@ class RouteProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
-///show more button
+
+  ///show more button
 
   int _itemCount = 4;
   final List<String> _customers = [
@@ -101,11 +113,9 @@ class RouteProvider with ChangeNotifier {
   List<String> get customers => _customers;
 
   void loadMoreItems() {
-
     _itemCount = _customers.length;
     notifyListeners();
   }
-
 
   ///request for create route tabs
 
@@ -115,14 +125,13 @@ class RouteProvider with ChangeNotifier {
   int _selectedRouteCategoryPageIndex = 0;
   int get selectedRouteCategoryPageIndex => _selectedRouteCategoryPageIndex;
 
-
   void setRouteCategory(String category) {
     _selectedRouteCategory = category;
     notifyListeners();
   }
+
   void setPageIndex(int index) {
     _selectedRouteCategoryPageIndex = index;
     notifyListeners();
   }
-
 }
