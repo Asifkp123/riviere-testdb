@@ -137,7 +137,7 @@ class MyApp extends StatelessWidget {
         ),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
-        home: NavBarScreen(),
+        home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),

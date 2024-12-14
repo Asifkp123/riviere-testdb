@@ -63,13 +63,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: _selectedIndex==0? Size.fromHeight(100):Size.fromHeight(40),
+        preferredSize: _selectedIndex==0? Size.fromHeight(100):Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(
               scrolledUnderElevation: 0,
               backgroundColor: whiteFFFF,
-              toolbarHeight: height / 22,
+              toolbarHeight: 50,
               elevation: 0,
               leading: const CircleAvatar(
                 radius: 0.1,
@@ -161,7 +161,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
               ],
             ),
             _selectedIndex==0?  Container(
-              height: height / 14,
+              height: 46,
               width: width,
               color:
                   Colors.white, // Replace with your color variable (whiteFFFF)
