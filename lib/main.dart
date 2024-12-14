@@ -18,6 +18,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Sales Executive/splash.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Providers/MainProvider.dart';
 
@@ -106,7 +107,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-         home: NavBarScreen(),
+         home: const NavBarScreen(),
         // home:  BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
