@@ -5,6 +5,12 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesCompletedServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesInProgressServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesPendingServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesPostponedServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesReturnedServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesServiced_ServiceDetails_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceReport_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
@@ -42,7 +48,7 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                     String selectedCategory = value.selectedCategoryForServiceTech;
                     return Column(
                       children: [
-                         const SizedBox(height: 10,),
+                         sizedBoxHT12,
                         ServiceTechTabBar2(
                           selectedCategory: selectedCategory,
                           onCategorySelected: (category) {
@@ -53,7 +59,7 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
 
                         ),
               
-                        sizedBoxHT16,
+                        sizedBoxHT8,
                         _getContentForAllSelectedCategoryForServiceTech(selectedCategory,context),
                         sizedBoxHT25,
               
@@ -62,6 +68,7 @@ class ServiceTechTabBodyScreen extends StatelessWidget {
                   }
               ),
             ),
+        resizeToAvoidBottomInset: false,
         floatingActionButton: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(),
@@ -128,11 +135,22 @@ class IssueListScreen extends StatelessWidget {
           final issue = issues[index];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-            child: IssueCard(
-              status: issue['status'],
-              title: issue['title'],
-              subtitle: issue['subtitle'],
-              image: issue['image'],
+            child: InkWell(
+              onTap: (){
+                callNext(index==0?ScanQrScreen():
+                index==1?FacilityPendingServiceDetailsScreen():
+                index==2?FacilityInProgressServiceDetailsScreen():
+                index==3?FacilityPostponedServiceDetailsScreen():
+                index==4?FacilityServicedServiceDetailsScreen():
+                index==5?FacilityReturnServiceDetailsScreen():
+                FacilityCompletedServiceDetailsScreen(), context);
+              },
+              child: IssueCard(
+                status: issue['status'],
+                title: issue['title'],
+                subtitle: issue['subtitle'],
+                image: issue['image'],
+              ),
             ),
           );
         },
@@ -202,14 +220,15 @@ class IssueCard extends StatelessWidget {
                               color: status == 'Pending'
                                   ? orange8000:
                               status == 'Picked Up'
-                                  ? yellowFFCC00:
+                                  ? yellowF395:
                               status == 'In Progress'
                                   ? yellowF395:
                               status == 'Postponed'
                                   ? yellowF395:
                               greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset(image,scale: 3.5,color:status == 'Picked Up'
+                              ? yellowF395:null)
                         ],
                       ),
                     ),
@@ -268,7 +287,7 @@ class IssueCard extends StatelessWidget {
             alignment: Alignment.centerRight,
             child: InkWell(
               onTap:(){
-                dateTimeUpdateAlertDialog(context);
+                dateTimeUpdateAlertDialog(context,"Pending");
               },
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
@@ -298,67 +317,13 @@ class IssueCard extends StatelessWidget {
               ),
             ),
           ):const SizedBox(),
-          status == "In Progress"?Align(
-            alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(child: Row(
-                    children: [
-                      Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                      Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  SizedBox(child: Row(
-                    children: [
-                      Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                      const SizedBox(width: 3,),
-                      const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                    decoration: BoxDecoration(
-                      color: blue2C3F,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                      child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                  )
-
-                ],
-              ),
-            ),
-          ):const SizedBox(),
-          status == "Postponed"?Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Container(
-                width: width,
-                margin: const EdgeInsets.symmetric(horizontal: 13),
-                padding: const EdgeInsets.symmetric(vertical: 5,horizontal: 6),
-                decoration: BoxDecoration(
-                  color: whiteF4F5,
-                  borderRadius: BorderRadius.circular(42)
-                ),
-                child: const Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text_Widget(
-                    text: 'Awaiting required spare parts or materials.',
-                    fontSize: 12,
-                    fontweight: FontWeight.w400,
-                    color: yellowF395,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10,),
-              Container(
+          status == "In Progress"?InkWell(
+            onTap:(){
+              dateTimeUpdateAlertDialog(context,"In Progress");
+            },
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
                 width: width/1.5,
                 decoration: BoxDecoration(
@@ -381,15 +346,79 @@ class IssueCard extends StatelessWidget {
                       ],
                     )),
                     Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                        decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                      decoration: BoxDecoration(
+                        color: blue2C3F,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                         child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
                     )
 
                   ],
+                ),
+              ),
+            ),
+          ):const SizedBox(),
+          status == "Postponed"?Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+                Container(
+                  width: width,
+                  margin: const EdgeInsets.symmetric(horizontal: 13),
+                  padding: const EdgeInsets.symmetric(vertical: 5,horizontal: 6),
+                  decoration: BoxDecoration(
+                    color: whiteF4F5,
+                    borderRadius: BorderRadius.circular(42)
+                  ),
+                  child: const Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text_Widget(
+                      text: 'Awaiting required spare parts or materials.',
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: yellowF395,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 10,),
+              InkWell(
+                onTap:(){
+                  dateTimeUpdateAlertDialog(context,'Postponed');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                  width: width/1.5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color: blueDBF3,
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(child: Row(
+                        children: [
+                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      SizedBox(child: Row(
+                        children: [
+                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                          const SizedBox(width: 3,),
+                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                          decoration: BoxDecoration(
+                            color: blue2C3F,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                      )
+
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 3,),
@@ -554,11 +583,22 @@ class SalesIssueListScreen extends StatelessWidget {
           final issue = issues[index];
           return Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
-            child: IssueCard(
-              status: issue['status'],
-              title: issue['title'],
-              subtitle: issue['subtitle'],
-              image: issue['image'],
+            child: InkWell(
+              onTap: (){
+                callNext(index==0?ScanQrScreen():
+                index==1?SalesPendingServiceDetailsScreen():
+                index==2?SalesInProgressServiceDetailsScreen():
+                index==3?SalesPostponedServiceDetailsScreen():
+                index==4?SalesServicedServiceDetailsScreen():
+                index==5?SalesReturnServiceDetailsScreen():
+                SalesCompletedServiceDetailsScreen(), context);
+              },
+              child: SalesIssueCard(
+                status: issue['status'],
+                title: issue['title'],
+                subtitle: issue['subtitle'],
+                image: issue['image'],
+              ),
             ),
           );
         },
@@ -584,296 +624,7 @@ class SalesIssueCard extends StatelessWidget {
   Widget build(BuildContext context) {
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
-    return status=="Completed"?Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 2,
-                blurRadius: 5,
-              ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'RD20012304',
-                      fontSize: font16,
-                      color: blue2C3F,
-                      fontweight: wt600,
-                    ),
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: greenFCE6,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: status,
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: greenA140,
-                              ),
-                              sizedBoxWT3,
-                              Image.asset(
-                                image,
-                                scale: 3.5,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4,),
-                        Text(
-                          '12-08-2024   12:40 PM',
-                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Container(
-                      height: 100,
-                      width: 100,
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(19),
-                        image: const DecorationImage(
-                          image: AssetImage('assets/images/water.png'),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text_Widget(
-                            text: title,
-                            color: blue8ED0,
-                            fontweight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                          Text_Widget(
-                            text: subtitle,
-                            color: Colors.black,
-                            fontweight: FontWeight.w500,
-                            fontSize: 10,
-                          ),
-                          const SizedBox(height: 4),
-                          Text_Widget(
-                            text:
-                            "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
-                            fontSize: 12,
-                            fontweight: wt400,
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '12-08-2024   12:40 PM',
-                                style: GoogleFonts.poppins(color: Colors.grey, fontSize: 12),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 36,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: const Color.fromARGB(125, 244, 244, 245),
-                  ),
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: 'Muhammed Faris kk',
-                                  color: black0000,
-                                  fontweight: wt400,
-                                  fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: '055 7483347 ',
-                                fontweight: wt400,
-                                fontSize: font10,
-                                color: grey5A5A,
-                              ),
-                            ],
-                          ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('WhatsApp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('Call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                          SizedBox(
-                            width: width / 5,
-                            child: Text_Widget(
-                              text: 'J14602',
-                              fontweight: wt400,
-                              fontSize: font10,
-                              color: grey5A5A,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width / 2,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/location.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Ajman',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/routeimg.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: '109',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/userIcon.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Rahman Ali',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxHT10,
-            ],
-          ),
-        ),
-        Positioned(
-          bottom: 80,
-          right: 7,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              elevation: 5,
-              backgroundColor: blue008E,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            onPressed: () {
-              print("Service Report Button clicked");
-            },
-            child: Container(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/report.png",scale: 5,),
-                  const SizedBox(width: 5,),
-                  Text(
-                    "Service Report",
-                    style: GoogleFonts.poppins(
-                        fontSize: 14, color: Colors.white
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-
-      ],
-    ):Container(
+    return Container(
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
@@ -917,14 +668,15 @@ class SalesIssueCard extends StatelessWidget {
                               color: status == 'Pending'
                                   ? orange8000:
                               status == 'Picked Up'
-                                  ? yellowFFCC00:
+                                  ? yellowF395:
                               status == 'In Progress'
                                   ? yellowF395:
                               status == 'Postponed'
                                   ? yellowF395:
                               greenA140),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset(image,scale: 3.5,color:status == 'Picked Up'
+                              ? yellowF395:null)
                         ],
                       ),
                     ),
@@ -981,67 +733,77 @@ class SalesIssueCard extends StatelessWidget {
           ),
           status == 'Pending'?Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Image.asset("assets/images/pendingTime.png",scale: 3.5,),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
-                    decoration: BoxDecoration(
-                        color: blue2C3F,
-                        borderRadius: BorderRadius.circular(12)
-                    ),
-                    child: const Text_Widget(
-                      text: 'Update Service Date & Time',
-                      fontSize: 12,
-                      fontweight: FontWeight.w400,
-                      color: whiteFFFF,
-                    ),
-                  )
-                ],
+            child: InkWell(
+              onTap:(){
+                dateTimeUpdateAlertDialog(context,"Pending");
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Image.asset("assets/images/pendingTime.png",scale: 3.5,),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 4),
+                      decoration: BoxDecoration(
+                          color: blue2C3F,
+                          borderRadius: BorderRadius.circular(12)
+                      ),
+                      child: const Text_Widget(
+                        text: 'Update Service Date & Time',
+                        fontSize: 12,
+                        fontweight: FontWeight.w400,
+                        color: whiteFFFF,
+                      ),
+                    )
+                  ],
+                ),
               ),
             ),
           ):const SizedBox(),
           status == "In Progress"?Align(
             alignment: Alignment.centerRight,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-              width: width/1.5,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(15),
-                color: blueDBF3,
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const SizedBox(child: Row(
-                    children: [
-                      Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                      Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  SizedBox(child: Row(
-                    children: [
-                      Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                      const SizedBox(width: 3,),
-                      const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                    ],
-                  )),
-                  Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                    decoration: BoxDecoration(
-                      color: blue2C3F,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                      child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                  )
+            child: InkWell(
+              onTap:(){
+                dateTimeUpdateAlertDialog(context,"In Progress");
+              },
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                width: width/1.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: blueDBF3,
+                ),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const SizedBox(child: Row(
+                      children: [
+                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    SizedBox(child: Row(
+                      children: [
+                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                        const SizedBox(width: 3,),
+                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                      ],
+                    )),
+                    Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                      decoration: BoxDecoration(
+                        color: blue2C3F,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                    )
 
-                ],
+                  ],
+                ),
               ),
             ),
           ):const SizedBox(),
@@ -1068,38 +830,43 @@ class SalesIssueCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10,),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(child: Row(
-                      children: [
-                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                        decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
+              InkWell(
+                onTap:(){
+                  dateTimeUpdateAlertDialog(context,'Postponed');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                  width: width/1.5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color: blueDBF3,
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(child: Row(
+                        children: [
+                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      SizedBox(child: Row(
+                        children: [
+                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                          const SizedBox(width: 3,),
+                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                          decoration: BoxDecoration(
+                            color: blue2C3F,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                      )
 
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 3,),
@@ -1252,10 +1019,19 @@ Widget _getContentForAllSelectedCategoryForServiceTech(String category,BuildCont
 }
 
 class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
-  const ServiceTechTabBodyScreenPickedUp({super.key});
+  String? selectedServiceSubCategory;
+  ServiceTechTabBodyScreenPickedUp({super.key,this.selectedServiceSubCategory});
 
   @override
   Widget build(BuildContext context) {
+    final serTechPro = Provider.of<ServiceTechProvider>(context,listen: false);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (selectedServiceSubCategory != null && selectedServiceSubCategory!.isNotEmpty) {
+        serTechPro.setCategoryForServiceTechCategory(selectedServiceSubCategory!);
+      }
+    });
+
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return  Scaffold(
@@ -1277,7 +1053,7 @@ class ServiceTechTabBodyScreenPickedUp extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForPickupSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -1388,9 +1164,9 @@ class IssueCardPickedUp extends StatelessWidget {
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowFFCC00),
+                              color: yellowF395),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset(image,scale: 3.5,color: yellowF395,)
                         ],
                       ),
                     ),
@@ -1596,11 +1372,16 @@ class SalesIssueListScreenPickedUp extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPickedUp(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap: (){
+              callNext(index==0?ScanQrScreen():OtherBrandProductScreen(), context);
+            },
+            child: SalesIssueCardPickedUp(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -1663,9 +1444,9 @@ class SalesIssueCardPickedUp extends StatelessWidget {
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowFFCC00),
+                              color: yellowF395),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,)
+                          Image.asset(image,scale: 3.5,color: yellowF395,)
                         ],
                       ),
                     ),
@@ -1880,7 +1661,7 @@ class ServiceTechTabBodyScreenPending extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForPendingSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -2230,11 +2011,16 @@ class SalesIssueListScreenPending extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPending(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap: (){
+              callNext(SalesPendingServiceDetailsScreen(), context);
+            },
+            child: SalesIssueCardPending(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -2543,7 +2329,7 @@ class ServiceTechTabBodyScreenInProgress extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForInProgressSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -2901,11 +2687,16 @@ class SalesIssueListScreenInProgress extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardPending(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap: (){
+              callNext(SalesInProgressServiceDetailsScreen(), context);
+            },
+            child: SalesIssueCardInProgress(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -3222,7 +3013,7 @@ class ServiceTechTabBodyScreenInPostponed extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForInPostponedSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -3415,38 +3206,43 @@ class IssueCardInPostponed extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10,),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(child: Row(
-                      children: [
-                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                        decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
+              InkWell(
+                onTap:(){
+                  dateTimeUpdateAlertDialog(context,'Postponed');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                  width: width/1.5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color: blueDBF3,
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(child: Row(
+                        children: [
+                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      SizedBox(child: Row(
+                        children: [
+                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                          const SizedBox(width: 3,),
+                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                          decoration: BoxDecoration(
+                            color: blue2C3F,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                      )
 
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 3,),
@@ -3603,11 +3399,16 @@ class SalesIssueListScreenInPostponed extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInPostponed(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(SalesPostponedServiceDetailsScreen(), context);
+            },
+            child: SalesIssueCardInPostponed(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -3750,38 +3551,43 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10,),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
-                width: width/1.5,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(15),
-                  color: blueDBF3,
-                ),
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const SizedBox(child: Row(
-                      children: [
-                        Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
-                        Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    SizedBox(child: Row(
-                      children: [
-                        Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
-                        const SizedBox(width: 3,),
-                        const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
-                      ],
-                    )),
-                    Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
-                        decoration: BoxDecoration(
-                          color: blue2C3F,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
-                    )
+              InkWell(
+                onTap:(){
+                  dateTimeUpdateAlertDialog(context,'Postponed');
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
+                  width: width/1.5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    color: blueDBF3,
+                  ),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const SizedBox(child: Row(
+                        children: [
+                          Icon(Icons.calendar_month_outlined,color: black1111,size: 20,),
+                          Text_Widget(text: "04-11-2024", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      SizedBox(child: Row(
+                        children: [
+                          Image.asset("assets/images/pendingTime.png",scale: 3.5,color: black1111,),
+                          const SizedBox(width: 3,),
+                          const Text_Widget(text: "12:30 PM", fontSize: 10,fontweight: FontWeight.w400,color: black1111,)
+                        ],
+                      )),
+                      Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 5),
+                          decoration: BoxDecoration(
+                            color: blue2C3F,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child:const Center(child: Text_Widget(text: "Edit", fontSize: 10,fontweight: FontWeight.w400,color: whiteFFFF,))
+                      )
 
-                  ],
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(height: 3,),
@@ -3947,7 +3753,7 @@ class ServiceTechTabBodyScreenInServiced extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForServicedSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -4268,11 +4074,16 @@ class SalesIssueListScreenInServiced extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInServiced(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(SalesServicedServiceDetailsScreen(),context);
+            },
+            child: SalesIssueCardInServiced(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -4552,7 +4363,7 @@ class ServiceTechTabBodyScreenInReturned extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForReturnedSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -4873,11 +4684,16 @@ class SalesIssueListScreenInReturned extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInReturned(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(SalesReturnServiceDetailsScreen(), context);
+            },
+            child: SalesIssueCardInReturned(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -5157,7 +4973,7 @@ class ServiceTechTabBodyScreenInCompleted extends StatelessWidget {
 
                   ),
 
-                  const SizedBox(height: 16,),
+                  const SizedBox(height: 10,),
                   _getContentForCompletedSelectedCategoryForServiceTech(selectedCategory,context),
 
                 ],
@@ -5234,295 +5050,256 @@ class IssueCardInCompleted extends StatelessWidget {
   Widget build(BuildContext context) {
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
-    return Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 2,
-                blurRadius: 5,
-              ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.3),
+            spreadRadius: 2,
+            blurRadius: 5,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'RD20012304',
-                      fontSize: font16,
-                      color: blue2C3F,
-                      fontweight: wt600,
-                    ),
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: greenFCE6,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: status,
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: greenA140,
-                              ),
-                              sizedBoxWT3,
-                              Image.asset(
-                                image,
-                                scale: 3.5,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4,),
-                        Text(
-                          '12-08-2024  12:40 PM',
-                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ],
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text_Widget(
+                  text: 'RD20012304',
+                  fontSize: font16,
+                  color: blue2C3F,
+                  fontweight: wt600,
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
                   children: [
                     Container(
-                      height: 100,
-                      width: 100,
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(19),
-                        image: const DecorationImage(
-                          image: AssetImage('assets/images/water.png'),
-                          fit: BoxFit.cover,
-                        ),
+                        color: greenFCE6,
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: title,
-                            color: blue8ED0,
-                            fontweight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                          Text_Widget(
-                            text: subtitle,
-                            color: Colors.black,
-                            fontweight: FontWeight.w500,
-                            fontSize: 10,
-                          ),
-                          const SizedBox(height: 4),
-                          Text_Widget(
-                            text:
-                            "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                            text: status,
                             fontSize: 12,
-                            fontweight: wt400,
+                            fontweight: FontWeight.w400,
+                            color: greenA140,
                           ),
-                          const SizedBox(height: 4),
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '12-08-2024   12:40 PM',
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
-                              ),
-                            ],
+                          sizedBoxWT3,
+                          Image.asset(
+                            image,
+                            scale: 3.5,
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 4,),
+                    Text(
+                      '12-08-2024  12:40 PM',
+                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 36,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Container(
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 100,
+                  width: 100,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: const Color.fromARGB(125, 244, 244, 245),
+                    borderRadius: BorderRadius.circular(19),
+                    image: const DecorationImage(
+                      image: AssetImage('assets/images/water.png'),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: 'Muhammed Faris kk',
-                                  color: black0000,
-                                  fontweight: wt400,
-                                  fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: '055 7483347 ',
-                                fontweight: wt400,
-                                fontSize: font10,
-                                color: grey5A5A,
-                              ),
-                            ],
-                          ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('WhatsApp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('Call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      Text_Widget(
+                        text: title,
+                        color: blue8ED0,
+                        fontweight: FontWeight.w600,
+                        fontSize: 16,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+                      Text_Widget(
+                        text: subtitle,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
+                      const SizedBox(height: 4),
+                      Text_Widget(
+                        text:
+                        "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                        fontSize: 12,
+                        fontweight: wt400,
+                      ),
+                      const SizedBox(height: 4),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(
-                            width: width / 5,
-                            child: Text_Widget(
-                              text: 'J14602',
-                              fontweight: wt400,
-                              fontSize: font10,
-                              color: grey5A5A,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width / 2,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/location.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Ajman',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/routeimg.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: '109',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/userIcon.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Rahman Ali',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                          Text(
+                            '12-08-2024   12:40 PM',
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-              ),
-              sizedBoxHT10,
-            ],
-          ),
-        ),
-        Positioned(
-          bottom: 80,
-          right: 7,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              elevation: 5,
-              backgroundColor: blue008E,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              ],
             ),
-            onPressed: () {
-              print("Service Report Button clicked");
-            },
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Container(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(42),
+                color: const Color.fromARGB(125, 244, 244, 245),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+              child: Column(
                 children: [
-                  Image.asset("assets/images/report.png",scale: 5,),
-                  const SizedBox(width: 5,),
-                  Text(
-                    "Service Report",
-                    style: GoogleFonts.poppins(
-                        fontSize: 14, color: Colors.white
-                    ),
+                  Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                              text: 'Muhammed Faris kk',
+                              color: black0000,
+                              fontweight: wt400,
+                              fontSize: font10),
+                          sizedBoxHT3,
+                          Text_Widget(
+                            text: '055 7483347 ',
+                            fontweight: wt400,
+                            fontSize: font10,
+                            color: grey5A5A,
+                          ),
+                        ],
+                      ),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                print('WhatsApp Button clicked');
+                              },
+                              child: Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            InkWell(
+                              onTap: () {
+                                print('Call Button clicked');
+                              },
+                              child: Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: width / 5,
+                        child: Text_Widget(
+                          text: 'J14602',
+                          fontweight: wt400,
+                          fontSize: font10,
+                          color: grey5A5A,
+                        ),
+                      ),
+                      SizedBox(
+                        width: width / 2,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/location.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: 'Ajman',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/routeimg.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: '109',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/userIcon.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: 'Rahman Ali',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
-        ),
-
-      ],
+        ],
+      ),
     );
 
   }
@@ -5545,11 +5322,16 @@ class SalesIssueListScreenInCompleted extends StatelessWidget {
         final issue = issues[index];
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: IssueCardInCompleted(
-            status: issue['status'], // Correct key
-            title: issue['title'],   // Correct key
-            subtitle: issue['subtitle'], // Correct key
-            image: issue['image'],   // Correct key
+          child: InkWell(
+            onTap:(){
+              callNext(SalesCompletedServiceDetailsScreen(), context);
+            },
+            child: SalesIssueCardInCompleted(
+              status: issue['status'], // Correct key
+              title: issue['title'],   // Correct key
+              subtitle: issue['subtitle'], // Correct key
+              image: issue['image'],   // Correct key
+            ),
           ),
         );
       },
@@ -5576,295 +5358,257 @@ class SalesIssueCardInCompleted extends StatelessWidget {
   Widget build(BuildContext context) {
     var height= MediaQuery.of(context).size.height;
     var width= MediaQuery.of(context).size.width;
-    return Stack(
-      children: [
-        Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 2,
-                blurRadius: 5,
-              ),
-            ],
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.3),
+            spreadRadius: 2,
+            blurRadius: 5,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(
-                      text: 'RD20012304',
-                      fontSize: font16,
-                      color: blue2C3F,
-                      fontweight: wt600,
-                    ),
-                    Column(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: greenFCE6,
-                            borderRadius: BorderRadius.circular(18),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: status,
-                                fontSize: 12,
-                                fontweight: FontWeight.w400,
-                                color: greenA140,
-                              ),
-                              sizedBoxWT3,
-                              Image.asset(
-                                image,
-                                scale: 3.5,
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 4,),
-                        Text(
-                          '12-08-2024  12:40 PM',
-                          style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
-                        ),
-                      ],
-                    ),
-                  ],
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text_Widget(
+                  text: 'RD20012304',
+                  fontSize: font16,
+                  color: blue2C3F,
+                  fontweight: wt600,
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                Column(
                   children: [
                     Container(
-                      height: 100,
-                      width: 100,
+                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(19),
-                        image: const DecorationImage(
-                          image: AssetImage('assets/images/water.png'),
-                          fit: BoxFit.cover,
-                        ),
+                        color: greenFCE6,
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(
-                            text: title,
-                            color: blue8ED0,
-                            fontweight: FontWeight.w600,
-                            fontSize: 16,
-                          ),
-                          Text_Widget(
-                            text: subtitle,
-                            color: Colors.black,
-                            fontweight: FontWeight.w500,
-                            fontSize: 10,
-                          ),
-                          const SizedBox(height: 4),
-                          Text_Widget(
-                            text:
-                            "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                            text: status,
                             fontSize: 12,
-                            fontweight: wt400,
+                            fontweight: FontWeight.w400,
+                            color: greenA140,
                           ),
-                          const SizedBox(height: 4),
-                          const Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                '12-08-2024   12:40 PM',
-                                style: TextStyle(color: Colors.grey, fontSize: 12),
-                              ),
-                            ],
+                          sizedBoxWT3,
+                          Image.asset(
+                            image,
+                            scale: 3.5,
                           ),
                         ],
                       ),
+                    ),
+                    const SizedBox(height: 4,),
+                    Text(
+                      '12-08-2024  12:40 PM',
+                      style: GoogleFonts.poppins(color: Colors.grey, fontSize: 10),
                     ),
                   ],
                 ),
-              ),
-              const SizedBox(height: 36,),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                child: Container(
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 100,
+                  width: 100,
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(42),
-                    color: const Color.fromARGB(125, 244, 244, 245),
+                    borderRadius: BorderRadius.circular(19),
+                    image: const DecorationImage(
+                      image: AssetImage('assets/images/water.png'),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(
-                                  text: 'Muhammed Faris kk',
-                                  color: black0000,
-                                  fontweight: wt400,
-                                  fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: '055 7483347 ',
-                                fontweight: wt400,
-                                fontSize: font10,
-                                color: grey5A5A,
-                              ),
-                            ],
-                          ),
-                          Expanded(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                InkWell(
-                                  onTap: () {
-                                    print('WhatsApp Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                                sizedBoxWT10,
-                                InkWell(
-                                  onTap: () {
-                                    print('Call Button clicked');
-                                  },
-                                  child: Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 3,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                      Text_Widget(
+                        text: title,
+                        color: blue8ED0,
+                        fontweight: FontWeight.w600,
+                        fontSize: 16,
                       ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
+                      Text_Widget(
+                        text: subtitle,
+                        color: Colors.black,
+                        fontweight: FontWeight.w500,
+                        fontSize: 10,
+                      ),
+                      const SizedBox(height: 4),
+                      Text_Widget(
+                        text:
+                        "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.",
+                        fontSize: 12,
+                        fontweight: wt400,
+                      ),
+                      const SizedBox(height: 4),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(
-                            width: width / 5,
-                            child: Text_Widget(
-                              text: 'J14602',
-                              fontweight: wt400,
-                              fontSize: font10,
-                              color: grey5A5A,
-                            ),
-                          ),
-                          SizedBox(
-                            width: width / 2,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/location.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Ajman',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/routeimg.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: '109',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  children: [
-                                    Image.asset(
-                                      "assets/images/userIcon.png",
-                                      scale: 4.5,
-                                      color: grey5454,
-                                    ),
-                                    const SizedBox(width: 2),
-                                    Text_Widget(
-                                      text: 'Rahman Ali',
-                                      fontweight: wt400,
-                                      fontSize: font10,
-                                      color: grey5454,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
+                          Text(
+                            '12-08-2024   12:40 PM',
+                            style: TextStyle(color: Colors.grey, fontSize: 12),
                           ),
                         ],
                       ),
                     ],
                   ),
                 ),
-              ),
-              sizedBoxHT10,
-            ],
-          ),
-        ),
-        Positioned(
-          bottom: 80,
-          right: 7,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              elevation: 5,
-              backgroundColor: blue008E,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
+              ],
             ),
-            onPressed: () {
-              print("Service Report Button clicked");
-            },
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Container(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(42),
+                color: const Color.fromARGB(125, 244, 244, 245),
+              ),
+              padding: const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+              child: Column(
                 children: [
-                  Image.asset("assets/images/report.png",scale: 5,),
-                  const SizedBox(width: 5,),
-                  Text(
-                    "Service Report",
-                    style: GoogleFonts.poppins(
-                        fontSize: 14, color: Colors.white
-                    ),
+                  Row(
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text_Widget(
+                              text: 'Muhammed Faris kk',
+                              color: black0000,
+                              fontweight: wt400,
+                              fontSize: font10),
+                          sizedBoxHT3,
+                          Text_Widget(
+                            text: '055 7483347 ',
+                            fontweight: wt400,
+                            fontSize: font10,
+                            color: grey5A5A,
+                          ),
+                        ],
+                      ),
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            InkWell(
+                              onTap: () {
+                                print('WhatsApp Button clicked');
+                              },
+                              child: Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            InkWell(
+                              onTap: () {
+                                print('Call Button clicked');
+                              },
+                              child: Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      SizedBox(
+                        width: width / 5,
+                        child: Text_Widget(
+                          text: 'J14602',
+                          fontweight: wt400,
+                          fontSize: font10,
+                          color: grey5A5A,
+                        ),
+                      ),
+                      SizedBox(
+                        width: width / 2,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/location.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: 'Ajman',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/routeimg.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: '109',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Image.asset(
+                                  "assets/images/userIcon.png",
+                                  scale: 4.5,
+                                  color: grey5454,
+                                ),
+                                const SizedBox(width: 2),
+                                Text_Widget(
+                                  text: 'Rahman Ali',
+                                  fontweight: wt400,
+                                  fontSize: font10,
+                                  color: grey5454,
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
             ),
           ),
-        ),
-
-      ],
+          sizedBoxHT10,
+        ],
+      ),
     );
 
   }

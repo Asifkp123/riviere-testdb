@@ -34,6 +34,7 @@ import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.da
 import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -135,9 +136,12 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
+        // home:  BottomNavigation(),
+        // home: NavBarScreen(),
+        home: ServiceTechnicianHomeScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
-        home: BottomNavigation(),
+        // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
