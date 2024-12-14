@@ -61,7 +61,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: _selectedIndex==0? Size.fromHeight(75.7):Size.fromHeight(29.7),
+        preferredSize: _selectedIndex==0? const Size.fromHeight(100):Size.fromHeight(40),
         child: Column(
           children: [
             AppBar(
