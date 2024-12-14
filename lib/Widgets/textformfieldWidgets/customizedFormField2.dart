@@ -14,6 +14,7 @@ class TextFormField2_Widget extends StatelessWidget {
   final TextInputType? keyboardType;
   final double? length;
   final String title;
+  final bool? enabled;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
 
@@ -25,8 +26,10 @@ class TextFormField2_Widget extends StatelessWidget {
     this.keyboardType,
     this.length,
     required this.title,
+     this.enabled,
     this.inputFormatters,
     this.onChanged,
+
   });
 
   @override

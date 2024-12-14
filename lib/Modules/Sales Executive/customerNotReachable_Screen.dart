@@ -2,20 +2,148 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Sales%20Executive/custometNotReachebleCard.dart';
 
+import '../../Constants/SizedBox.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import '../../Widgets/containerWidgets/homeContainer_Widget.dart';
+import '../../Widgets/searchBar_Widget.dart';
+import '../../Widgets/textWidget/texts_Widget.dart';
 import 'customerDetails_Screen.dart';
 
-class CustomerNotReacheble_Screen extends StatelessWidget {
+class CustomerNotReacheble_Screen extends StatefulWidget {
   const CustomerNotReacheble_Screen({super.key});
 
+  @override
+  State<CustomerNotReacheble_Screen> createState() => _CustomerNotReacheble_ScreenState();
+}
+
+class _CustomerNotReacheble_ScreenState extends State<CustomerNotReacheble_Screen> {
+  String selectedCategory = "Customers";
+  String selectedContainer = ""; // Initialize as empty
+  TextEditingController searchController = TextEditingController();
+  bool isSearching = false;
+
+  void onContainerSelected(String container) {
+    setState(() {
+      selectedContainer = container;
+    });
+  }
+
+  void onCategorySelected(String category) {
+    setState(() {
+      selectedCategory = category;
+    });
+  }
+
+  void clearContainer() {
+    setState(() {
+      selectedContainer = "";
+    });
+  }
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(
       children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+          child: SearchBar_Widget(
+            label: 'Search',
+            controller: searchController,
+            containerWidget: selectedContainer.isNotEmpty
+                ? Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: blueF3FF,
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text_Widget(
+                    text: selectedContainer,
+                    fontSize: font14,
+                    fontweight: wt400,
+                    color: blue3F9D,
+                  ),
+                ),
+
+                IconButton(
+                  icon: Icon(Icons.close, color: blue3F9D),
+                  onPressed: () {
+                    clearContainer();
+                    searchController.clear();
+                  },
+                  constraints: BoxConstraints(),
+                  padding: EdgeInsets.zero,
+                ),
+              ],
+            )
+                : null,
+            onChanged: (value) {
+
+            },
+            suffixIcon: searchController.text.isNotEmpty
+                ? IconButton(
+              icon: const Icon(Icons.close, color: blue3F9D),
+              onPressed: () {
+                searchController.clear();
+              },
+            )
+                : null,
+          ),
+        ),
+
+        // Only show these containers if no container is selected in the search bar
+        if (selectedContainer.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8,),
+            child: Row(
+              children: [
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => onContainerSelected('Customer'),
+                    child: Container(
+                      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text_Widget(
+                        text: 'Customer',
+                        fontSize: font14,
+                        fontweight: wt400,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ),
+                ),
+                sizedBoxWT10,
+                Expanded(
+                  child: GestureDetector(
+                    onTap: () => onContainerSelected('Building'),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: blueF3FF,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text_Widget(
+                        text: 'Building',
+                        fontSize: font14,
+                        fontweight: wt400,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        sizedBoxHT10,
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 16),
           child: Row(
