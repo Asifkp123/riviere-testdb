@@ -65,14 +65,17 @@ class TextFormField_Widget extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
               color: whiteFFFF,
             ),
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 11.0),
-              child: TextFormField(
-                controller: controller,
-                keyboardType: keyboardType ?? TextInputType.name,
-                decoration: InputDecoration(
-                  // hintText: hintText,
-                  // hintText: hintText,
+            child: TextFormField(
+              controller: controller,
+              keyboardType: keyboardType ?? TextInputType.name,
+              decoration: InputDecoration(
+                hintText: hintText,
+                hintStyle: TextStyle(
+                  fontSize: font12,
+                  fontWeight: wt400,
+                  color: grey9B9B
+                ),
+                // hintText: hintText,
                   labelStyle: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: font14,
@@ -81,14 +84,13 @@ class TextFormField_Widget extends StatelessWidget {
                   ),
                   floatingLabelBehavior: FloatingLabelBehavior.always,
 
-                  border: const OutlineInputBorder(
-                    borderSide: BorderSide.none,
-                  ),
+                border: const OutlineInputBorder(
+                  borderSide: BorderSide.none,
                 ),
-                inputFormatters: inputFormatters,
-                validator: validator,
-                onChanged: onChanged,
               ),
+              inputFormatters: inputFormatters,
+              validator: validator,
+              onChanged: onChanged,
             ),
           ),
         ],

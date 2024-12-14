@@ -132,7 +132,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                 }),
               ),
               const SizedBox(
-                height: 7,
+                height: 15,
               ),
               Row(
                 children: [
@@ -143,28 +143,27 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                   ),
                 ],
               ),
-              SizedBox(height: 10),
+              SizedBox(height: 15),
               Container(
-                  padding: const EdgeInsets.only(bottom: 24),
-                  child:
-                      Consumer<MainProvider>(builder: (context, value, child) {
+                padding: const EdgeInsets.only(), // Ensure no extra padding here
+                child: Consumer<MainProvider>(
+                  builder: (context, value, child) {
                     return GridView.builder(
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                              childAspectRatio: 1,
-                              mainAxisExtent: 40,
-                              crossAxisSpacing: 8,
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 8),
+                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                        childAspectRatio: 1,
+                        mainAxisExtent: 40, // Consider adjusting this if the space is too large or small
+                        crossAxisSpacing: 8,
+                        crossAxisCount: 2, // This defines how many columns you want
+                        mainAxisSpacing: 8,
+                      ),
                       physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero,
+                      padding: EdgeInsets.zero, // No extra padding for the grid
                       itemCount: 4,
-                      shrinkWrap: true,
+                      shrinkWrap: true, // Ensures grid only takes the space it needs
                       itemBuilder: (BuildContext context, int index) {
                         bool isSelected = value.currentIndex == index;
                         return GestureDetector(
-                          onTap: () =>
-                              value.updateIndex(index), // Handle button press
+                          onTap: () => value.updateIndex(index), // Handle button press
                           child: ButtonContainer(
                             IconColor: value.currentIndex == index
                                 ? whiteFFFF // Change color when selected
@@ -181,21 +180,19 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                         );
                       },
                     );
-                  }
-                  )
+                  },
+                ),
               ),
-              Consumer<MainProvider>(builder: (context, value, child) {
-                return value.currentIndex == 0
-                    ? AddEnquiryResidence_Screen()
-                    : value.currentIndex == 1
-                        ? const AddEnquiryWatchman_Screen()
-                        : value.currentIndex == 2
-                            ? const AddEnquiryCorporate_Screen()
-                            : const AddEnquiryShop_Screen();
-              }
-              ),
-              SizedBox(
-                height: height / 50,
+              Consumer<MainProvider>(
+                builder: (context, value, child) {
+                  return value.currentIndex == 0
+                      ? AddEnquiryResidence_Screen()
+                      : value.currentIndex == 1
+                      ? const AddEnquiryWatchman_Screen()
+                      : value.currentIndex == 2
+                      ? const AddEnquiryCorporate_Screen()
+                      : const AddEnquiryShop_Screen();
+                },
               ),
               // Custom TabBar not in AppBar
             ],
@@ -243,7 +240,7 @@ class ButtonContainer extends StatelessWidget {
             Text_Widget(
               color: TextColor,
               text: buttonName,
-              fontSize: 13,
+              fontSize: 12,
               fontweight: FontWeight.w400,
             )
           ],

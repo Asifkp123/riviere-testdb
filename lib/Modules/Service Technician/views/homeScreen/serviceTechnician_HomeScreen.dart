@@ -113,14 +113,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
-                          width: width / 3.6,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          width: width / 3.45,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
-                                  fit: BoxFit.cover)),
+                                  fit: BoxFit.fill)),
                           child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -154,14 +154,14 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          width: width / 3.6,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          width: width / 3.45,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
-                                  fit: BoxFit.cover)),
+                                  fit: BoxFit.fill)),
                           child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -195,14 +195,15 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          width: width / 3.6,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          width: width / 3.45,
+                          padding: const EdgeInsets.symmetric(vertical: 11),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(15),
                               image: const DecorationImage(
                                   image: AssetImage(
                                       "assets/images/whiteBgBox.png"),
-                                  fit: BoxFit.cover)),
+                                  fit: BoxFit.fill
+                              )),
                           child: const Column(
                             crossAxisAlignment: CrossAxisAlignment.center,
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -402,7 +403,7 @@ Widget getContentForSelectedCategoryForServiceTechnician(String category,BuildCo
     case "All":
       return const ServiceTechTabBodyScreen();
     case "Picked Up":
-      return const ServiceTechTabBodyScreenPickedUp();
+      return ServiceTechTabBodyScreenPickedUp();
     case "Pending":
       return const ServiceTechTabBodyScreenPending();
     case "In Progress":

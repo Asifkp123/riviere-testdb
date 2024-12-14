@@ -91,6 +91,20 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  bool isBachelorSelected = false;
+  bool isExistingCustomerSelected = false;
+
+  // Toggle for Bachelor
+  void toggleBachelorSelection(bool value) {
+    isBachelorSelected = value;
+    notifyListeners();
+  }
+
+  // Toggle for Existing Customer
+  void toggleExistingCustomerSelection(bool value) {
+    isExistingCustomerSelected = value;
+    notifyListeners();
+  }
 
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
