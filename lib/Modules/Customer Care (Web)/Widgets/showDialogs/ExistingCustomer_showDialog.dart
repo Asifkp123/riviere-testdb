@@ -9,6 +9,8 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ToggleButton.dar
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/assignto_chckbox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/my_functions.dart';
+
 class ExistingCustomer_showDialog extends StatefulWidget {
   const ExistingCustomer_showDialog({super.key});
 
@@ -47,13 +49,18 @@ class _ExistingCustomer_showDialogState
                   color: black1111,
                 ),
                 sizedBoxWT150,
-                CircleAvatar(
-                  backgroundColor: whiteFFFF,
-                  radius: 11,
-                  child: Icon(
-                    Icons.close,
-                    color: black1111,
-                    size: 11,
+                InkWell(
+                  onTap:(){
+                    finish(context);
+                  },
+                  child: CircleAvatar(
+                    backgroundColor: whiteFFFF,
+                    radius: 11,
+                    child: Icon(
+                      Icons.close,
+                      color: black1111,
+                      size: 11,
+                    ),
                   ),
                 )
               ],
