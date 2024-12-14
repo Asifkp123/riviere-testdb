@@ -890,22 +890,27 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
           height: 43,
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                width: width/2.25,
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(50),
-                    color: whiteF4F4,
-                    border: Border.all(color: blue2C3F,width: 1)
-                ),
-                child:  Center(
-                  child: Text_Widget(
-                    text: 'Postponed',
-                    fontSize: font14,
-                    color: blue2C3F,
-                    fontweight: wt600,),
-                ),
+              InkWell(
+                onTap: (){
+                  alertDialogForPostponed(context);
+                },
+                child: Container(
+                  width: width/2.25,
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(50),
+                      color: whiteF4F4,
+                      border: Border.all(color: blue2C3F,width: 1)
+                  ),
+                  child:  Center(
+                    child: Text_Widget(
+                      text: 'Postponed',
+                      fontSize: font14,
+                      color: blue2C3F,
+                      fontweight: wt600,),
+                  ),
 
+                ),
               ),
               InkWell(
                 onTap: (){

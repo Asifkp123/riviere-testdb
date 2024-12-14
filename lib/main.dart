@@ -15,24 +15,9 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
+import 'Modules/Sales Executive/splash.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
-
-import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
-import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
-import 'Modules/Sales Executive/splash.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
-import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Providers/MainProvider.dart';
 
@@ -54,21 +39,7 @@ void main() async {
   else {
     Firebase.initializeApp();
   }
-  if (kIsWeb) {
-    {
-      Firebase.initializeApp(
-          options: const FirebaseOptions(
-              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
-              authDomain: "riviere-a1ff4.firebaseapp.com",
-              projectId: "riviere-a1ff4",
-              storageBucket: "riviere-a1ff4.firebasestorage.app",
-              messagingSenderId: "286707382981",
-              appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
-    }
-  } else {
-    Firebase.initializeApp();
-  }
+
   runApp(const MyApp());
 }
 

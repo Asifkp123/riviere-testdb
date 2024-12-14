@@ -94,12 +94,12 @@ class AddSalesExecutive extends StatelessWidget {
                               ? Colors.blue.shade50
                               : Colors.white,
                           borderRadius: BorderRadius.circular(10),
-                          border: Border.all(
-                            color: provider.selectedIndex == index
-                                ? Colors.blue
-                                : Colors.transparent,
-                            width: 2,
-                          ),
+                          // border: Border.all(
+                          //   color: provider.selectedIndex == index
+                          //       ? Colors.blue
+                          //       : Colors.transparent,
+                          //   width: 2,
+                          // ),
                           boxShadow: [
                             BoxShadow(
                               color: grey.withOpacity(0.1),
@@ -278,7 +278,7 @@ class AddSalesExecutive extends StatelessWidget {
                                         decoration: BoxDecoration(
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          color:  Colors.white,
+                                          color: Colors.white,
                                         ),
                                         child: Text_Widget(
                                           text: "112",
@@ -332,7 +332,7 @@ class AddSalesExecutive extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Send Request',
                 onPressed: () {
-                back(context);
+                  back(context);
                 },
               ),
             ),

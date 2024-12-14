@@ -823,12 +823,18 @@ class MainProvider with ChangeNotifier {
   /// customer home screen tabs
   String _selectedRouteCategory = "Normal View";
   String get selectedRouteCategory => _selectedRouteCategory;
-
+  String _selectedFocScreenCategory = "Pending";
+  String get selectedFocScreenCategory => _selectedFocScreenCategory;
   final int _selectedRoutePageIndex = 0;
   int get selectedRoutePageIndex => _selectedRoutePageIndex;
 
   void setRouteCategory(String category) {
     _selectedRouteCategory = category;
+    notifyListeners();
+  }
+
+  void setFocScreenCategory(String category) {
+    _selectedFocScreenCategory = category;
     notifyListeners();
   }
 

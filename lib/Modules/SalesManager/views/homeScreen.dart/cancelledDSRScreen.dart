@@ -68,19 +68,25 @@ class Cancelleddsrscreen extends StatelessWidget {
       ),
       bottomNavigationBar: Consumer<SalesExecutiveScreenController>(
         builder: (context, value, child) {
-          return value.selectedPhoneOrderCategory == "Pending" &&
-                  provider.selectedCustomer == true
+          return value.selectedPhoneOrderCategory == "Pending"
               ? Padding(
                   padding:
                       const EdgeInsets.only(right: 15.0, left: 15, bottom: 15),
                   child: InkWell(
                     onTap: () {
-                      callNext(SalesExecutiveListForAssignCancelDSRScreen(),
-                          context);
+                      value.selectedPhoneOrderCategory == "Pending" &&
+                              provider.selectedCustomer == true
+                          ? callNext(
+                              SalesExecutiveListForAssignCancelDSRScreen(),
+                              context)
+                          : null;
                     },
                     child: Container(
                       decoration: BoxDecoration(
-                        color: blue3F9D,
+                        color: value.selectedPhoneOrderCategory == "Pending" &&
+                                provider.selectedCustomer == true
+                            ? blue3F9D
+                            : Color.fromRGBO(44, 63, 157, 0.5),
                         borderRadius: BorderRadius.circular(30),
                       ),
                       height: 41,
@@ -96,7 +102,8 @@ class Cancelleddsrscreen extends StatelessWidget {
                     ),
                   ),
                 )
-              : const SizedBox.shrink(); // Empty widget if not "Pending"
+              : SizedBox.shrink();
+          // Empty widget if not "Pending"
         },
       ),
     );

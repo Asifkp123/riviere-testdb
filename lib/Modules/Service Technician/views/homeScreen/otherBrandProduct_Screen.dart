@@ -11,6 +11,7 @@ import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
 
 class OtherBrandProductScreen extends StatelessWidget {
@@ -526,12 +527,7 @@ class OtherBrandProductScreen extends StatelessWidget {
             Consumer<MainProvider>(builder: (context, mainPro, _) {
               return InkWell(
                 onTap: () {
-                  callNextReplacement(
-                      ServiceTechnicianHomeScreen(
-                        selectedServiceCategory: "Pending",
-                      ),
-                      context);
-                  mainPro.setServiceTechCategory("Pending");
+                  alertOtherBrand(context);
                 },
                 child: Container(
                   width: width / 2.25,

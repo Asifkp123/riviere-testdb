@@ -1,13 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -51,10 +49,9 @@ class _BottomNavigationState extends State<BottomNavigation> {
         Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
-    // Simulate a network call or data refresh
     await Future.delayed(Duration(seconds: 1));
 
-    mainProvider.setLoading(false); // Reset loading state to false
+    mainProvider.setLoading(false);
   }
 
   @override
@@ -63,13 +60,14 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: _selectedIndex==0? Size.fromHeight(100):Size.fromHeight(40),
+        preferredSize:
+            _selectedIndex == 0 ? Size.fromHeight(100) : Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(
               scrolledUnderElevation: 0,
               backgroundColor: whiteFFFF,
-              toolbarHeight: height / 22,
+              toolbarHeight: 50,
               elevation: 0,
               leading: const CircleAvatar(
                 radius: 0.1,
@@ -112,7 +110,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     children: [
                       const Icon(
                         Icons.notifications_outlined,
-                        color:blue3F9D , // Replace with your blue color
+                        color: blue3F9D, // Replace with your blue color
                         size: 24,
                       ),
                       Positioned(
@@ -160,53 +158,58 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 ),
               ],
             ),
-            _selectedIndex==0?  Container(
-              height: height / 14,
-              width: width,
-              color:
-                  Colors.white, // Replace with your color variable (whiteFFFF)
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return ListView.builder(
-                    itemCount: 4,
-                    shrinkWrap: true,
-                    scrollDirection: Axis.horizontal,
-                    itemBuilder: (BuildContext context, int index) {
-                      // Check if the current index is the selected index
-                      bool isSelected = value.selectedIndexOfExNav == index;
+            _selectedIndex == 0
+                ? Container(
+                    height: 46,
+                    width: width,
+                    color: Colors
+                        .white, // Replace with your color variable (whiteFFFF)
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Consumer<MainProvider>(
+                          builder: (context, value, child) {
+                        return ListView.builder(
+                          itemCount: 4,
+                          shrinkWrap: true,
+                          scrollDirection: Axis.horizontal,
+                          itemBuilder: (BuildContext context, int index) {
+                            // Check if the current index is the selected index
+                            bool isSelected =
+                                value.selectedIndexOfExNav == index;
 
-                      return GestureDetector(
-                        onTap: () {
-                          // Update the selected index when tapped
-                          value.selectIndex(index);
-                          _refreshData();
-                        },
-                        child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(23),
-                            color: isSelected
-                                ? blue8ED0
-                                : Colors.grey[
-                                    200], // Change color based on selection
-                          ),
-                          child: Text(
-                            (108 + index)
-                                .toString(), // Replace with your Text_Widget
-                            style: TextStyle(
-                                color: isSelected ? whiteFFFF : black0000,
-                                fontSize: 14), // Replace with your font14
-                          ),
-                        ),
-                      );
-                    },
-                  );
-                }),
-              ),
-            ):SizedBox.shrink(),
+                            return GestureDetector(
+                              onTap: () {
+                                // Update the selected index when tapped
+                                value.selectIndex(index);
+                                _refreshData();
+                              },
+                              child: Container(
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(23),
+                                  color: isSelected
+                                      ? blue8ED0
+                                      : Colors.grey[
+                                          200], // Change color based on selection
+                                ),
+                                child: Text(
+                                  (108 + index)
+                                      .toString(), // Replace with your Text_Widget
+                                  style: TextStyle(
+                                      color: isSelected ? whiteFFFF : black0000,
+                                      fontSize: 14), // Replace with your font14
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      }),
+                    ),
+                  )
+                : SizedBox.shrink(),
           ],
         ),
       ),
@@ -238,17 +241,15 @@ class _BottomNavigationState extends State<BottomNavigation> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
+          currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedItemColor: whiteFFFF,
           selectedItemColor: whiteFFFF,
-
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Container(

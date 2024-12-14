@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesServiced_ServiceDetails_Screen.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -27,7 +30,7 @@ class SalesPendingServiceDetailsInvoiceScreen extends StatelessWidget {
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
+        child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             SizedBox(
               child: Column(
@@ -152,7 +155,12 @@ class SalesPendingServiceDetailsInvoiceScreen extends StatelessWidget {
                   )
                 ],
               ),
-            )
+            ),
+            PrimaryButton_Widget(
+                text: "Continue",
+                onPressed: (){
+                  callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: 'Serviced',), context);
+                })
           ],
         ),
       ),
