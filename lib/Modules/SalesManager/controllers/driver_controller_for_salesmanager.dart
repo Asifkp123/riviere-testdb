@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 class DriverProviderForSalesManager with ChangeNotifier {
@@ -26,13 +25,13 @@ class DriverProviderForSalesManager with ChangeNotifier {
 
   File? get selectedImage => _selectedImage;
 
-  Future<void> pickImage() async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: ImageSource.gallery);
-
-    if (image != null) {
-      _selectedImage = File(image.path);
-      notifyListeners(); // Notify listeners to update the UI
-    }
-  }
+  // Future<void> pickImage() async {
+  //   final ImagePicker picker = ImagePicker();
+  //   final XFile? image = await picker.pickImage(source: ImageSource.gallery);
+  //
+  //   if (image != null) {
+  //     _selectedImage = File(image.path);
+  //     notifyListeners(); // Notify listeners to update the UI
+  //   }
+  // }
 }

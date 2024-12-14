@@ -18,9 +18,24 @@ import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
-class EnquiryButtonTabScreen extends StatelessWidget {
+class EnquiryButtonTabScreen extends StatefulWidget {
   EnquiryButtonTabScreen({super.key});
 
+  @override
+  State<EnquiryButtonTabScreen> createState() => _EnquiryButtonTabScreenState();
+}
+
+class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
+  Future<void> _refreshData() async {
+    MainProvider mainProvider =
+    Provider.of<MainProvider>(context, listen: false);
+    mainProvider.setLoading(true); // Set loading state to true
+
+    // Simulate a network call or data refresh
+    await Future.delayed(Duration(seconds: 1));
+
+    mainProvider.setLoading(false); // Reset loading state to false
+  }
   List<String> buttonName = [
     " Residence Customer",
     " Watchman",
@@ -40,12 +55,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
     BuildContext context,
   ) {
     // final mainProvider = Provider.of<MainProvider>(context);
-
     var height = MediaQuery.of(context).size.height;
-    // var width = MediaQuery.of(context).size.width;
-
+    var width = MediaQuery.of(context).size.width;
     // late TabController _tabController;
-
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -57,17 +69,73 @@ class EnquiryButtonTabScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+          padding: const EdgeInsets.all(12),
+          child: Column(mainAxisAlignment: MainAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text_Widget(
+                text: 'Select Route',
+                fontSize: font13,
+                color: grey5454,
+              ),
+              SizedBox(height: 7),
+              Container(
+                height: height / 19.5,
+                color:
+                whiteF7F7,
+                child: Consumer<MainProvider>(builder: (context, value, child) {
+                  return ListView.builder(
+                    padding: EdgeInsets.zero,
+                    itemCount: 5,
+                    shrinkWrap: true,
+                    scrollDirection: Axis.horizontal,
+                    itemBuilder: (BuildContext context, int index) {
+                      // Check if the current index is the selected index
+                      bool isSelected = value.selectedIndexOfExNav == index;
+                      return GestureDetector(
+                        onTap: () {
+                          // Update the selected index when tapped
+                          value.selectIndex(index);
+                          _refreshData();
+                        },
+                        child: Container(
+                          width: width/4.5,
+                          margin: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey0D0D,
+                                blurRadius: 1,
+                                spreadRadius: 1,
+                              ),
+                            ],
+                            borderRadius: BorderRadius.circular(16),
+                            color: isSelected
+                                ? blue8ED0
+                                : Colors.white, // Change color based on selection
+                          ),
+                          child: Center(
+                            child: Text(
+                              (109 + index)
+                                  .toString(), // Replace with your Text_Widget
+                              style: TextStyle(
+                                  color: isSelected ? whiteFFFF : black0000,
+                                  fontSize: 14), // Replace with your font14
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                }),
+              ),
               const SizedBox(
-                height: 16,
+                height: 7,
               ),
               Row(
                 children: [
-                  const SizedBox(
-                    width: 10,
-                  ),
                   Text_Widget(
                     text: 'Select Customer Category',
                     fontSize: font13,
@@ -76,7 +144,6 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                 ],
               ),
               SizedBox(height: 10),
-
               Container(
                   padding: const EdgeInsets.only(bottom: 24),
                   child:
@@ -114,8 +181,9 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         );
                       },
                     );
-                  })),
-
+                  }
+                  )
+              ),
               Consumer<MainProvider>(builder: (context, value, child) {
                 return value.currentIndex == 0
                     ? AddEnquiryResidence_Screen()
@@ -124,8 +192,8 @@ class EnquiryButtonTabScreen extends StatelessWidget {
                         : value.currentIndex == 2
                             ? const AddEnquiryCorporate_Screen()
                             : const AddEnquiryShop_Screen();
-              }),
-
+              }
+              ),
               SizedBox(
                 height: height / 50,
               ),
@@ -159,7 +227,7 @@ class ButtonContainer extends StatelessWidget {
     return Container(
       height: 34,
       decoration: BoxDecoration(
-        color: backgroundColor, // Use the passed background color
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Center(

@@ -44,7 +44,7 @@ class EditDriverForRoute extends StatelessWidget {
                         children: [
                           InkWell(
                             onTap: () async {
-                              await imageProvider.pickImage();
+                              // await imageProvider.pickImage();
                             },
                             child: Container(
                               height: 100,
