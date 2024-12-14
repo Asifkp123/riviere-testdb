@@ -213,7 +213,7 @@ class Replace2Screen extends StatelessWidget {
                 radius: 40,
                 backgroundColor: Colors.white,
                 child: Image.asset(
-                  'assets/images/personwithsearch.png',
+                  'assets/images/usertruck.png',
                   scale: 4,
                 ),
               ),
