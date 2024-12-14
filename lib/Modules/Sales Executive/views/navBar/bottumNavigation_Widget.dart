@@ -63,7 +63,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: _selectedIndex==0? Size.fromHeight(75.7):Size.fromHeight(29.7),
+        preferredSize: _selectedIndex==0? Size.fromHeight(100):Size.fromHeight(40),
         child: Column(
           children: [
             AppBar(
@@ -103,13 +103,45 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                          builder: (context) => NotificationMainScreen()),
+                        builder: (context) => NotificationforSalesExecutive(),
+                      ),
                     );
                   },
-                  icon: const Icon(
-                    Icons.notifications_outlined,
-                    color: blue3F9D,
-                    size: 24,
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_outlined,
+                        color:blue3F9D , // Replace with your blue color
+                        size: 24,
+                      ),
+                      Positioned(
+                        right: -2,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: BoxConstraints(
+                            minWidth: 17,
+                            minHeight: 17,
+                          ),
+                          child: Center(
+                            child: const Text(
+                              '3',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 IconButton(
