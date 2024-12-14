@@ -7,11 +7,13 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/reports_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransfer_Screen.dart';
+import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
+import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
 class BottomNavigation extends StatefulWidget {
@@ -61,7 +63,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: _selectedIndex==0? const Size.fromHeight(100):Size.fromHeight(40),
+        preferredSize: _selectedIndex==0? Size.fromHeight(100):Size.fromHeight(40),
         child: Column(
           children: [
             AppBar(
@@ -96,6 +98,52 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 ],
               ),
               actions: [
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => NotificationforSalesExecutive(),
+                      ),
+                    );
+                  },
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_outlined,
+                        color:blue3F9D , // Replace with your blue color
+                        size: 24,
+                      ),
+                      Positioned(
+                        right: -2,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: BoxConstraints(
+                            minWidth: 17,
+                            minHeight: 17,
+                          ),
+                          child: Center(
+                            child: const Text(
+                              '3',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 IconButton(
                   onPressed: () {
                     Navigator.push(

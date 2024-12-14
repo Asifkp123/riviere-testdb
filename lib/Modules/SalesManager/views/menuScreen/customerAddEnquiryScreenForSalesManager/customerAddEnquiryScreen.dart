@@ -77,6 +77,7 @@ class _CustomerAddEnquiryScreenForSalesManagerState
                     ),
                   ],
                 ),
+
                 sizedBoxHT10,
                 SizedBox(
                   height: 90,
