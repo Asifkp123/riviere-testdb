@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_driver_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/salesman_assigned.dart';
 import 'package:riviere/Modules/SalesManager/views/drivers/views/stock_transfer.dart';
 import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
@@ -94,9 +95,14 @@ class Driverview extends StatelessWidget {
                                     SizedBox(
                                       width: width / 4,
                                     ),
-                                    Image.asset(
-                                      "assets/images/edits.png",
-                                      scale: 4,
+                                    InkWell(
+                                      onTap: () {
+                                        callNext(EditDriverForRoute(), context);
+                                      },
+                                      child: Image.asset(
+                                        "assets/images/edits.png",
+                                        scale: 4,
+                                      ),
                                     ),
                                   ],
                                 ),

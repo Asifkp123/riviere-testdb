@@ -14,13 +14,15 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/driver_controller_for_salesmanager.dart';
 
 class EditDriverForRoute extends StatelessWidget {
   const EditDriverForRoute({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return  Scaffold(
+    final imageProvider = Provider.of<DriverProviderForSalesManager>(context);
+    return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: const Appbar_Widget(
         title: 'Edit Driver',
@@ -28,7 +30,7 @@ class EditDriverForRoute extends StatelessWidget {
         fontWeight: FontWeight.w600,
       ),
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Column(
           children: [
             Expanded(
@@ -40,19 +42,34 @@ class EditDriverForRoute extends StatelessWidget {
                     Center(
                       child: Column(
                         children: [
-                          Container(
-                            height: 100,
-                            width: 100,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: const Icon(
-                              Icons.person,
-                              color: greyEAED,
+                          InkWell(
+                            onTap: () async {
+                              // await imageProvider.pickImage();
+                            },
+                            child: Container(
+                              height: 100,
+                              width: 100,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(24),
+                                image: imageProvider.selectedImage != null
+                                    ? DecorationImage(
+                                        image: FileImage(
+                                            imageProvider.selectedImage!),
+                                        fit: BoxFit.cover,
+                                      )
+                                    : null,
+                              ),
+                              child: imageProvider.selectedImage == null
+                                  ? const Icon(
+                                      Icons.person,
+                                      color: Colors.grey,
+                                      size: 55,
+                                    )
+                                  : null,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          const SizedBox(height: 5),
                           Text_Widget(
                             text: 'Add Photo',
                             fontSize: font12,
@@ -86,9 +103,7 @@ class EditDriverForRoute extends StatelessWidget {
                     TextFormField_Widget(
                       title: "Driver Name ",
                       titleColor: grey5454,
-                      validator: (value) {
-
-                      },
+                      validator: (value) {},
                     ),
                     const SizedBox(height: 10),
                     TextFormField_Widget(
@@ -99,9 +114,7 @@ class EditDriverForRoute extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(10),
                       ],
-                      validator: (value) {
-
-                      },
+                      validator: (value) {},
                     ),
                     Consumer<MainProvider>(
                       builder: (context, value, child) {
@@ -113,7 +126,7 @@ class EditDriverForRoute extends StatelessWidget {
                               child: Radio(
                                 value: true,
                                 fillColor: WidgetStateProperty.resolveWith(
-                                      (states) {
+                                  (states) {
                                     if (states.contains(WidgetState.selected)) {
                                       return blue3F9D;
                                     }
@@ -148,9 +161,7 @@ class EditDriverForRoute extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(10),
                       ],
-                      validator: (value) {
-
-                      },
+                      validator: (value) {},
                     ),
                     const SizedBox(height: 10),
                     TextFormField_Widget(
@@ -161,16 +172,13 @@ class EditDriverForRoute extends StatelessWidget {
                         FilteringTextInputFormatter.digitsOnly,
                         LengthLimitingTextInputFormatter(10),
                       ],
-                      validator: (value) {
-
-                      },
+                      validator: (value) {},
                     ),
                     const SizedBox(height: 10),
                     TextFormField_Widget(
                       title: "Emirates ID",
                       titleColor: grey5454,
-                      validator: (value) {
-                      },
+                      validator: (value) {},
                     ),
                     const SizedBox(height: 10),
                   ],

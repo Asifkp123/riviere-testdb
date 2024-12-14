@@ -40,18 +40,27 @@ class ServiceReportScreen extends StatelessWidget {
     'SL',
     'Product',
     'Complaint',
+    'Complaint Brief',
+    'Customer',
+    'Customer ID',
+    'Region',
+    'Route',
+    'Salesman',
+    'Initiation Date',
+    'Serviced Date',
+    'Returned Date',
   ];
   List<List<String>> allRows = [
-    ['1', 'Hot& Cool Dispenser', 'Over Heating ', ],
-    ['2', 'Mini Water Dispenser', 'Water Leaking',],
-    ['3', 'Hot& Cool Dispenser', 'Slow Water Flow',],
-    ['4', 'Mini Water Dispenser', 'Pipe Damaged',],
-    ['5', 'Hot& Cool Dispenser', 'Excessive Noise',],
-    ['6', 'Hot& Cool Dispenser', 'Slow Cooling',],
-    ['7', 'Hot& Cool Dispenser', 'Over Heating ',],
-    ['8', 'Hot& Cool Dispenser', 'Water Leaking', ],
-    ['9', 'Hot& Cool Dispenser', 'Slow Water Flow',],
-    ['10', 'Hot& Cool Dispenser', 'Excessive Noise',],
+    ['1', 'Hot& Cool Dispenser', 'Over Heating ', 'I received a water gallon that is leaking, causing inconvenience.','Amina','A1B2C3','Dubai','102','Amina','29/04/2026','15/04/2024','20/10/2024'],
+    ['2', 'Mini Water Dispenser', 'Water Leaking','The water gallon I got is leaking, which is really inconvenient.','Omar','D4E5F6','Dubai','102','Omar','16/09/2023','30/12/2023','26/12/2023'],
+    ['3', 'Hot& Cool Dispenser', 'Slow Water Flow','I have a leaking water gallon that’s causing me some trouble.','Layla','G7H8I9','Dubai','102','Layla','21/07/2025','11/06/2025','01/05/2026'],
+    ['4', 'Mini Water Dispenser', 'Pipe Damaged','I received a water gallon that’s leaking, and it’s quite bothersome.','Zara','J0K1L2','Dubai','102','Zara','03/03/2024','02/01/2024','15/01/2024'],
+    ['5', 'Hot& Cool Dispenser', 'Excessive Noise','The water gallon I received is leaking, leading to some inconvenience.','Rashid','M3N4O5','Dubai','102','Rashid','14/12/2025','17/11/2025','29/03/2025'],
+    ['6', 'Hot& Cool Dispenser', 'Slow Cooling','I got a water gallon that’s leaking, which is pretty inconvenient.','Fatima','P6Q7R8','Dubai','102','Fatima','05/08/2023','28/02/2023','22/07/2023'],
+    ['7', 'Hot& Cool Dispenser', 'Over Heating ','I have a leaking water gallon, and it’s causing me some hassle.','Amina','S9T0U1','Dubai','102','Amina','27/01/2026','10/07/2024','09/11/2024'],
+    ['8', 'Hot& Cool Dispenser', 'Water Leaking', 'The water gallon I received is leaking, and it’s quite annoying.','Omar','V2W3X4','Dubai','102','Omar','19/10/2024','24/03/2026','31/08/2025'],
+    ['9', 'Hot& Cool Dispenser', 'Slow Water Flow','I received a water gallon that’s leaking, which is really inconvenient.','Layla','Y5Z6A7','Dubai','102','Layla','23/05/2023','06/08/2023','04/02/2023'],
+    ['10', 'Hot& Cool Dispenser', 'Excessive Noise','I have a water gallon that is leaking, causing a bit of a hassle.','Rashid','B8C9D0','Dubai','102','Rashid','08/09/2025','13/09/2025','18/06/2026'],
   ];
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
@@ -75,7 +84,7 @@ class ServiceReportScreen extends StatelessWidget {
       return DataColumn(
         label: Text_Widget(
           text: label,
-          fontSize: font16,
+          fontSize: font15,
           fontweight: wt500,
           color: whiteFFFF,
         ),

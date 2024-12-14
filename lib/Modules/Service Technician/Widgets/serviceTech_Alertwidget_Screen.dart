@@ -3,12 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Service%20Technician/controllers/serviceTech_Provider.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../views/homeScreen/facilityPickedUpServiceDetails_Screen.dart';
 import '../views/homeScreen/salesPending_ServiceDetailsInvoice_Screen.dart';
 
 void dateTimeUpdateAlertDialog(BuildContext context) {
@@ -266,9 +268,8 @@ void servicedSuccessAlertDialog(BuildContext context) {
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(
-            builder: (context) => ServiceTechnicianHomeScreen(),
-          ),
-        );
+            builder: (context) =>  ServiceTechnicianHomeScreen(selectedServiceCategory: "Serviced",),
+        ));
       });
 
       return AlertDialog(
@@ -365,4 +366,93 @@ void salesPendingSuccessAlertDialog(BuildContext context) {
       );
     },
   );
+}
+
+void alertScanQr(BuildContext context){
+  showDialog(
+      context: context,
+      builder: (context){
+        var height = MediaQuery.of(context).size.height;
+        var width = MediaQuery.of(context).size.width;
+        return AlertDialog(
+          backgroundColor: greyF3F3,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          content: Container(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+               Text_Widget(
+                   text: "Product Serial Number",
+                   fontSize: 12,
+                 fontweight: FontWeight.w400,
+                 color: grey5454,
+               ),
+                  Text_Widget(
+                   text: "RD987456321359",
+                   fontSize: 16,
+                 fontweight: FontWeight.w500,
+                 color: black1111,
+               ),
+                  sizedBoxHT16,
+                  Container(
+                    height: 37,
+                    child: Row(mainAxisSize: MainAxisSize.max,
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        InkWell(
+                          onTap:(){
+                            finish(context);
+                          },
+                          child: Container(
+                            width: width/2.55,
+                            padding: const EdgeInsets.symmetric(vertical: 10,),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: whiteF4F4,
+                                border: Border.all(color: blue2C3F,width: 1)
+                            ),
+                            child:  Center(
+                              child: Text_Widget(
+                                text: 'Cancel',
+                                fontSize: font14,
+                                color: blue2C3F,
+                                fontweight: wt600,),
+                            ),
+
+                          ),
+                        ),
+                        sizedBoxWT8,
+
+                        InkWell(
+                          onTap: (){
+                            callNextReplacement(ServiceDetailsScreen2(), context);
+                          },
+                          child: Container(
+                            width: width/2.55,
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(50),
+                                color: blue2C3F
+                            ),
+                            child: Center(
+                              child: Text_Widget(
+                                text: 'Conform',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                                fontweight: wt600,),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                ],
+              ),
+          ),
+        );
+      });
 }

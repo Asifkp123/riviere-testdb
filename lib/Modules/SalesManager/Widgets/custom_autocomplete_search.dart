@@ -13,6 +13,7 @@ class CustomAutocomplete extends StatelessWidget {
   final TextStyle? titleStyle;
   final TextStyle? optionStyle;
   final double borderRadius;
+  final double? height;
 
   const CustomAutocomplete({
     super.key,
@@ -22,7 +23,8 @@ class CustomAutocomplete extends StatelessWidget {
     required this.onSelected,
     this.titleStyle,
     this.optionStyle,
-    this.borderRadius= 8.0,
+    this.borderRadius = 8.0,
+    this.height,
   });
 
   @override
@@ -30,6 +32,7 @@ class CustomAutocomplete extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        const SizedBox(height: 10),
         Align(
           alignment: const Alignment(-0.88, 0),
           child: Text(
@@ -37,15 +40,16 @@ class CustomAutocomplete extends StatelessWidget {
             style: titleStyle ??
                 GoogleFonts.poppins(
                   textStyle: TextStyle(
-                    color:grey5454,
+                    color: grey5454,
                     fontSize: font13,
                     fontWeight: wt400,
                   ),
                 ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 1),
         Container(
+          height: height,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(borderRadius),
@@ -54,38 +58,38 @@ class CustomAutocomplete extends StatelessWidget {
             optionsBuilder: (TextEditingValue textEditingValue) {
               return options
                   .where((String option) => option
-                  .toLowerCase()
-                  .contains(textEditingValue.text.toLowerCase()))
+                      .toLowerCase()
+                      .contains(textEditingValue.text.toLowerCase()))
                   .toList();
             },
             displayStringForOption: (String option) => option,
             fieldViewBuilder: (
-                BuildContext context,
-                TextEditingController fieldTextEditingController,
-                FocusNode fieldFocusNode,
-                VoidCallback onFieldSubmitted,
-                ) {
+              BuildContext context,
+              TextEditingController fieldTextEditingController,
+              FocusNode fieldFocusNode,
+              VoidCallback onFieldSubmitted,
+            ) {
               return TextField(
                 textAlign: TextAlign.left,
                 focusNode: fieldFocusNode,
                 controller: fieldTextEditingController,
                 decoration: InputDecoration(
                   contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
                   border: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide(
-                        width: 0.5, color: Colors.transparent),
+                    borderSide:
+                        BorderSide(width: 0.5, color: Colors.transparent),
                   ),
                   focusedBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide(
-                        width: 0.5, color: Colors.transparent),
+                    borderSide:
+                        BorderSide(width: 0.5, color: Colors.transparent),
                   ),
                   enabledBorder: const OutlineInputBorder(
                     borderRadius: BorderRadius.all(Radius.circular(8)),
-                    borderSide: BorderSide(
-                        width: 0.5, color: Colors.transparent),
+                    borderSide:
+                        BorderSide(width: 0.5, color: Colors.transparent),
                   ),
                   hintText: hintText,
                   hintStyle: const TextStyle(
@@ -111,10 +115,10 @@ class CustomAutocomplete extends StatelessWidget {
             },
             onSelected: onSelected,
             optionsViewBuilder: (
-                BuildContext context,
-                AutocompleteOnSelected<String> onSelected,
-                Iterable<String> options,
-                ) {
+              BuildContext context,
+              AutocompleteOnSelected<String> onSelected,
+              Iterable<String> options,
+            ) {
               return Align(
                 alignment: Alignment.topLeft,
                 child: Material(

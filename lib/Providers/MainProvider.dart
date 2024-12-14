@@ -82,6 +82,7 @@ class MainProvider with ChangeNotifier {
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
+  bool isExistingCustomer = false;
   bool isBachelor = false;
   void updateMobileNumber(String number) {
     mobileNumber = number;
@@ -94,6 +95,11 @@ class MainProvider with ChangeNotifier {
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    notifyListeners();
+  }
+
+  void existingCustomer(bool value) {
+    isExistingCustomer = value;
     notifyListeners();
   }
 

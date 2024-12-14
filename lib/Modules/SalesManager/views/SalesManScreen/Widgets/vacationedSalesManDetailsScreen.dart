@@ -6,20 +6,20 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_saleman_for_route.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Customer/CustomersSalesman_salesManager.dart';
-import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/Reports/ReportForSalesman_ForSalesManager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Views/VehicleStatus.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/CustomeTabbarthree.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/PendingSalesmenList_Salesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/cancelledOrderList_salesmenSalesmanager.dart';
 import 'package:riviere/Modules/SalesManager/views/SalesManScreen/Widgets/completedSalesmenList_salesmanager.dart';
+import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Routes/homeScreen/edit_saleman_for_route.dart';
 import '../Widgets/LinearProgressIndicator.dart';
 
 class VacationedSalesManDetailsScreen extends StatelessWidget {
@@ -57,48 +57,123 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 10, vertical: 15),
-                      child: Column(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              Container(
-                                height: height / 10.1,
-                                width: width / 5,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(20),
-                                  image: DecorationImage(
-                                      image: AssetImage(
-                                        "assets/images/Rahman.png",
-                                      ),
-                                      fit: BoxFit.fill),
-                                ),
-                              ),
-                              sizedBoxWT5,
-                              Expanded(
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                          Container(
+                            height: 90,
+                            width: width / 3.8,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              image: DecorationImage(
+                                  image: AssetImage(
+                                    "assets/images/personimg.png",
+                                  ),
+                                  fit: BoxFit.fill),
+                            ),
+                          ),
+                          sizedBoxWT5,
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
-                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    Text_Widget(
+                                      text: "Ahsan Abdullah",
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w500,
+                                      color: black1111,
+                                    ),
+                                    InkWell(
+                                      onTap: () {
+                                        callNext(
+                                            EditSalesManForRoute(), context);
+                                      },
+                                      child: Image.asset(
+                                        "assets/images/edits.png",
+                                        scale: 4,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text_Widget(
-                                          text: "Ahsan Abdullah",
-                                          fontSize: 14,
-                                          fontweight: FontWeight.w500,
-                                          color: black1111,
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "EMP ID ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 10,
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: "1030",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: blue008E,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
                                         ),
-                                        InkWell(
-                                            onTap: (){
-                                              callNext(EditSalesManForRoute(), context);
-                                            },
-                                            child: Image.asset("assets/images/edits.png",scale: 4,)),
+                                        sizedBoxWT3,
+                                        Text_Widget(
+                                          text: "055 7483347",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
+                                        ),
+                                        sizedBoxWT3,
+                                        Text_Widget(
+                                          text: "EID 784 9876 123",
+                                          fontSize: 10,
+                                          fontweight: FontWeight.w400,
+                                          color: grey5454,
+                                        ),
                                       ],
                                     ),
+                                    Expanded(
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          Image.asset(
+                                            'assets/mapButton.png',
+                                            scale: 2.8,
+                                          ),
+                                          //sizedBoxWT5,
+                                          Image.asset(
+                                            'assets/whatsAppButton.png',
+                                            scale: 2.8,
+                                          ),
+                                          //sizedBoxWT5,
+                                          Image.asset(
+                                            'assets/callButton.png',
+                                            scale: 2.8,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
                                     RichText(
                                       text: TextSpan(
                                         children: [
                                           TextSpan(
-                                            text: "EMP ID ",
+                                            text: "Start : ",
                                             style: GoogleFonts.poppins(
                                               fontSize: 10,
                                               color: grey5454,
@@ -106,121 +181,56 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                                             ),
                                           ),
                                           TextSpan(
-                                            text: "1030",
+                                            text: "01-12-2024",
                                             style: GoogleFonts.poppins(
-                                              fontSize: 12,
-                                              color: blue008E,
-                                              fontWeight: FontWeight.w600,
+                                              fontSize: 11,
+                                              color: black0000,
+                                              fontWeight: FontWeight.w500,
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                    sizedBoxWT3,
-                                    Text_Widget(
-                                      text: "055 7483347",
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
-                                    ),
-                                    sizedBoxWT3,
-                                    Text_Widget(
-                                      text: "EID 784 9876 1234567 1",
-                                      fontSize: 10,
-                                      fontweight: FontWeight.w400,
-                                      color: grey5454,
-                                    ),
-                                    Row(
-                                      children: [
-                                        RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "Start : ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 10,
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text: "01-12-2024",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 11,
-                                                  color: black0000,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
+                                    sizedBoxWT5,
+                                    RichText(
+                                      text: TextSpan(
+                                        children: [
+                                          TextSpan(
+                                            text: "End : ",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 10,
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w400,
+                                            ),
                                           ),
-                                        ),
-                                        sizedBoxWT5,
-                                        RichText(
-                                          text: TextSpan(
-                                            children: [
-                                              TextSpan(
-                                                text: "End : ",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 10,
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w400,
-                                                ),
-                                              ),
-                                              TextSpan(
-                                                text: "04-12-2024",
-                                                style: GoogleFonts.poppins(
-                                                  fontSize: 11,
-                                                  color: black0000,
-                                                  fontWeight: FontWeight.w500,
-                                                ),
-                                              ),
-                                            ],
+                                          TextSpan(
+                                            text: "04-12-2024",
+                                            style: GoogleFonts.poppins(
+                                              fontSize: 11,
+                                              color: black0000,
+                                              fontWeight: FontWeight.w500,
+                                            ),
                                           ),
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-                          sizedBoxHT10,
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(
-                                    horizontal: 7, vertical: 3),
-                                decoration: BoxDecoration(
-                                    color: Colors.orange[100],
-                                    borderRadius:
-                                    BorderRadius.circular(12)),
-                                child: Text_Widget(
-                                  text: "On Vacation",
-                                  fontSize: 12,
-                                  fontweight: FontWeight.w600,
-                                  color: Colors.orange[700],
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 5, vertical: 2),
+                                  decoration: BoxDecoration(
+                                      color: Colors.orange[100],
+                                      borderRadius: BorderRadius.circular(12)),
+                                  child: Text_Widget(
+                                    text: "On Vacation",
+                                    fontSize: 12,
+                                    fontweight: FontWeight.w600,
+                                    color: Colors.orange[700],
+                                  ),
                                 ),
-                              ),
-                              Row(
-                                children: [
-                                  Image.asset(
-                                    'assets/mapButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/whatsAppButton.png',
-                                    scale: 4,
-                                  ),
-                                  sizedBoxWT5,
-                                  Image.asset(
-                                    'assets/callButton.png',
-                                    scale: 4,
-                                  ),
-                                ],
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -335,7 +345,8 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                     color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
                 child: SizedBox(
                   height: 50,
-                  child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
@@ -348,11 +359,13 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                             height: 50,
                             // width: width / 7.5,
                             // height: height / 16,
-                            padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 5, vertical: 10),
                             decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(12),
                                 color: blue8ED0),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Image.asset(
                                   "assets/icons/vehicleStatus_icon.png",
@@ -369,21 +382,25 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: 5,),
+                      SizedBox(
+                        width: 5,
+                      ),
                       Expanded(
                         child: InkWell(
                           onTap: () {
                             callNext(CustomersSalesman_salesManager(), context);
                           },
                           child: Container(
-                            height: 50,
+                              height: 50,
                               // width: width / 7.5,
                               // height: height / 16,
-                              padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 10),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: blue8ED0),
-                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Icon(
                                     Icons.person_2_outlined,
@@ -400,22 +417,29 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                               )),
                         ),
                       ),
-                      SizedBox(width: 5,),
+                      SizedBox(
+                        width: 5,
+                      ),
                       Expanded(
                         child: InkWell(
                           onTap: () {
                             callNext(
-                                ReportForSalesman_ForSalesManager(), context);
+                                SalesReportScreen(
+                                  showAppBar: true,
+                                ),
+                                context);
                           },
                           child: Container(
-                            height: 50,
+                              height: 50,
                               // width: width / 7.5,
                               // height: height / 16,
-                              padding: EdgeInsets.symmetric(horizontal: 5,vertical: 10),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 5, vertical: 10),
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: blue8ED0),
-                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Image.asset(
                                     "assets/icons/salesReport_Icon.png",
@@ -432,8 +456,9 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
                               )),
                         ),
                       ),
-                      SizedBox(width: 5,),
-
+                      SizedBox(
+                        width: 5,
+                      ),
                     ],
                   ),
                 ),
@@ -454,6 +479,7 @@ class VacationedSalesManDetailsScreen extends StatelessWidget {
               getContentForSelectedCategory(
                 phoneOrderProvider.selectedSalesMenCategory,
               ),
+              sizedBoxHT15,
             ],
           ),
         ),
