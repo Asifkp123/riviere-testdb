@@ -337,6 +337,7 @@ class InventoryTransferWarehouse extends StatelessWidget {
                         fromStoreManagerInventory: true,
                         fromStoreManagerStockTransfer: false,
                         stockTransfer3ForStoreOperator: false,
+                        stockTransferScreenForSalesExecutive: false,
                       );
                     },
                   );

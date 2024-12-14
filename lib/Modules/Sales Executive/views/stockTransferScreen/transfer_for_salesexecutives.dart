@@ -12,8 +12,10 @@ import '../../../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Driver/TransferPreviewScreen.dart';
 import '../../controller/homeScreenController.dart';
+import 'TransferPreviewScreenForSalesExecutive.dart';
 class TransferForSalesExecutives extends StatelessWidget {
-  const TransferForSalesExecutives({super.key});
+   TransferForSalesExecutives({super.key});
+   final List<ValueNotifier<int>> counters = List.generate(4, (_) => ValueNotifier<int>(0));
 
   @override
   Widget build(BuildContext context) {
@@ -163,17 +165,27 @@ class TransferForSalesExecutives extends StatelessWidget {
               ],
             ),
             sizedBoxHT3,
-            fileed_emptyGallonBottles_Widget(
+            FileedEmptyGallonBottlesWidget(
               backgroundColor: greenFFBA,
-              data1: '20',
               data2: 'filledGallonBottle.png',
+              text: 'Filled Five Gallon Bottle',
+              counterNotifier: counters[0],
+              onIncrement: () => counters[0].value++,
+              onDecrement: () {
+                if (counters[0].value > 0) counters[0].value--;
+              },
             ),
             sizedBoxHT10,
-            fileed_emptyGallonBottles_Widget(
-                text: 'Empty Five Gallon Bottle',
-                backgroundColor: greenFFBA,
-                data1: '0',
-                data2: 'emptyGallonBottle.png'),
+            FileedEmptyGallonBottlesWidget(
+              backgroundColor: greenFFBA,
+              data2: 'emptyGallonBottle.png',
+              text: 'Empty Five Gallon Bottle',
+              counterNotifier: counters[1],
+              onIncrement: () => counters[1].value++,
+              onDecrement: () {
+                if (counters[1].value > 0) counters[1].value--;
+              },
+            ),
             Padding(
               padding: const EdgeInsets.only(right: 20, left: 20, top: 10),
               child: Row(
@@ -223,17 +235,27 @@ class TransferForSalesExecutives extends StatelessWidget {
                 ),
               ],
             ),
-            fileed_emptyGallonBottles_Widget(
-              backgroundColor: redD0CA,
-              data1: '0',
+            FileedEmptyGallonBottlesWidget(
+              backgroundColor: greenFFBA,
               data2: 'filledGallonBottle.png',
+              text: 'Filled Five Gallon Bottle',
+              counterNotifier: counters[2],
+              onIncrement: () => counters[2].value++,
+              onDecrement: () {
+                if (counters[2].value > 0) counters[2].value--;
+              },
             ),
             sizedBoxHT10,
-            fileed_emptyGallonBottles_Widget(
-                text: 'Empty Five Gallon Bottle',
-                backgroundColor: redD0CA,
-                data1: '20',
-                data2: 'emptyGallonBottle.png'),
+            FileedEmptyGallonBottlesWidget(
+              backgroundColor: greenFFBA,
+              data2: 'emptyGallonBottle.png',
+              text: 'Empty Five Gallon Bottle',
+              counterNotifier: counters[3],
+              onIncrement: () => counters[3].value++,
+              onDecrement: () {
+                if (counters[3].value > 0) counters[3].value--;
+              },
+            ),
             Padding(
               padding: const EdgeInsets.all(20),
               child: Row(
@@ -276,7 +298,7 @@ class TransferForSalesExecutives extends StatelessWidget {
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => TransferPreviewScreen(),
+                      builder: (context) => TransferPreviewScreenForSalesExecutives(),
                     ),
                   );
                 },

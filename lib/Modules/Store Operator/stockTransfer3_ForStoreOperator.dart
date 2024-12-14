@@ -47,7 +47,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                       {'label': 'Hot & Cool Dispenser', 'count': '3'},
                       {'label': 'Mini Water Dispenser', 'count': '4'},
                       {'label': 'Bottle Rak', 'count': '4'},
-                      {'label': '330 ml Bottle', 'count': '100'},
+                      {'label': '330 ml x 24 Pcs', 'count': '100'},
                     ],
                     icon: CupertinoIcons.arrow_up_circle_fill,
                     color: greenA140,
@@ -135,6 +135,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     stockTransferScreenForDriver: false,
                     fromStoreManagerInventory: false,
                     fromStoreManagerStockTransfer: false,
+                    stockTransferScreenForSalesExecutive: false,
                   );
                 },
               );
