@@ -14,6 +14,14 @@ class FinanceManagerController  with ChangeNotifier {
     notifyListeners();
   }
 
+  ///view less / view more
+  bool _isExpanded = false;
 
+  bool get isExpanded => _isExpanded;
+
+  void toggleExpansion() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
 
 }
