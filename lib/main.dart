@@ -15,8 +15,9 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'Modules/Finance Manager(Web)/views/credit_settlement.dart';
 import 'Modules/Finance Manager(Web)/views/finance_routes.dart';
-import 'Modules/Finance Manager(Web)/views/finance_settlement/finance_settlement_tab.dart';
 import 'Modules/Finance Manager(Web)/views/finance_settlement_report.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
@@ -132,6 +133,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => NotificationScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => FinanceManagerController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -142,7 +146,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: FinanceSettlementReport() ,
+        home: FinanceRoutes(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

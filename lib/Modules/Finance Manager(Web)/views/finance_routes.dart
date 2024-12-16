@@ -58,9 +58,9 @@ class FinanceRoutes extends StatelessWidget {
                                         child: Text(
                                           "Routs",
                                           style: GoogleFonts.poppins(
-                                            color:Colors.black,
+                                            color:black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                            fontSize: width/ 110,
                                           ),
                                         ),
                                       ),
@@ -69,9 +69,9 @@ class FinanceRoutes extends StatelessWidget {
                                         child: Text(
                                           "Salesman",
                                           style: GoogleFonts.poppins(
-                                            color:Colors.black,
+                                            color:black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                            fontSize: width/ 110,
                                           ),
                                         ),
                                       ),
@@ -80,28 +80,28 @@ class FinanceRoutes extends StatelessWidget {
                                         child: Text(
                                           "Received Amount",
                                           style: GoogleFonts.poppins(
-                                            color: Colors.black,
+                                            color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width/ 120,
+                                            fontSize: width/ 110,
                                           ),
                                         ),),
                                       SizedBox(
                                         width: width / 6,
                                         child:  Text("Credit Amount",
                                             style: GoogleFonts.poppins(
-                                              color: Colors.black,
+                                              color: black1111,
                                               fontWeight: FontWeight.w500,
-                                              fontSize: width/ 120,
+                                              fontSize: width/ 110,
                                             ),
                                             ),
                                       ),
                                       SizedBox(
-                                        width: width / 10,
+                                        width: width / 6,
                                         child: Text("Received by",
                                             style: GoogleFonts.poppins(
-                                              color: Colors.black,
+                                              color: black1111,
                                               fontWeight: FontWeight.w500,
-                                              fontSize: width/ 120,
+                                              fontSize: width/ 110,
                                             ),
                                             ),
                                       ),
@@ -135,7 +135,7 @@ class FinanceRoutes extends StatelessWidget {
                                             1: FixedColumnWidth(width / 6),
                                             2: FixedColumnWidth(width / 6),
                                             3: FixedColumnWidth(width / 8),
-                                            4: FixedColumnWidth(width / 7),
+                                            4: FixedColumnWidth(width / 6),
                                           },
                                           children:List.generate(10, (index) {
                                             Color colorRow = Colors.white;
@@ -147,7 +147,7 @@ class FinanceRoutes extends StatelessWidget {
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.center,
-                                                    height: height / 20,
+                                                    height: height / 15,
                                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
                                                         Row(
@@ -159,7 +159,7 @@ class FinanceRoutes extends StatelessWidget {
                                                             Text(
                                                               "Rout 105",
                                                               style: GoogleFonts.poppins(
-                                                                color: Colors.black,
+                                                                color: black1111,
                                                                 fontWeight: FontWeight.w500,
                                                                 fontSize: width/100,
                                                               ),
@@ -171,9 +171,9 @@ class FinanceRoutes extends StatelessWidget {
                                                           child: Text(
                                                             index==0?"Driver : Sainul Abid":"Region",
                                                             style: GoogleFonts.poppins(
-                                                              color: Colors.black,
+                                                              color: black1111,
                                                               fontWeight: FontWeight.w400,
-                                                              fontSize: width/ 135,
+                                                              fontSize: width/ 110,
                                                             ),
                                                           ),
                                                         ),
@@ -189,9 +189,9 @@ class FinanceRoutes extends StatelessWidget {
                                                     child: Text(
                                                       "Muhammed Naushad",
                                                       style: GoogleFonts.poppins(
-                                                        color: Colors.black,
+                                                        color: black1111,
                                                         fontWeight: FontWeight.w400,
-                                                        fontSize:  width/ 135,
+                                                        fontSize:  width/ 110,
                                                       ),
                                                     ),
                                                   ),
@@ -209,15 +209,15 @@ class FinanceRoutes extends StatelessWidget {
                                                             TextSpan(
                                                               text: '170',
                                                               style: TextStyle(
-                                                                fontSize: width/60,
+                                                                fontSize: width/70,
                                                                 fontWeight: wt600,
-                                                                color: black0000,
+                                                                color: black1111,
                                                               ),
                                                             ),
                                                             TextSpan(
                                                               text: ' AED',
                                                               style: TextStyle(
-                                                                fontSize: width/120,
+                                                                fontSize: width/110,
                                                                 fontWeight: wt600,
                                                                 color: grey5454,
                                                               ),
@@ -240,15 +240,15 @@ class FinanceRoutes extends StatelessWidget {
                                                           TextSpan(
                                                             text: '170',
                                                             style: TextStyle(
-                                                              fontSize: width/60,
+                                                              fontSize: width/70,
                                                               fontWeight: wt600,
-                                                              color: black0000,
+                                                              color: black1111,
                                                             ),
                                                           ),
                                                           TextSpan(
                                                             text: ' AED',
                                                             style: TextStyle(
-                                                              fontSize: width/120,
+                                                              fontSize: width/110,
                                                               fontWeight: wt600,
                                                               color: grey5454,
                                                             ),
@@ -267,9 +267,9 @@ class FinanceRoutes extends StatelessWidget {
                                                     child: Text(
                                                       "Muhammed Naushad",
                                                       style: GoogleFonts.poppins(
-                                                        color:Colors.black,
+                                                        color:black1111,
                                                         fontWeight: FontWeight.w500,
-                                                        fontSize:  width/ 135,
+                                                        fontSize:  width/ 110,
                                                       ),
                                                     ),
                                                   ),
@@ -288,146 +288,6 @@ class FinanceRoutes extends StatelessWidget {
                         }
                     ),
                   ),
-                  // Consumer<MainProvider>(
-                  //     builder: (context,val,child) {
-                  //       return Container(
-                  //         height: height / 12,
-                  //         padding: EdgeInsets.only(left: height / 97),
-                  //         decoration: BoxDecoration(
-                  //           color: Colors.white,
-                  //         ),
-                  //         child: Row(
-                  //           mainAxisAlignment: MainAxisAlignment.center,
-                  //           children: [
-                  //             InkWell(
-                  //               onTap: () {
-                  //                 val.previousPage();
-                  //               },
-                  //               child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                  //             ),
-                  //             SizedBox(width: 20),
-                  //             Row(
-                  //               children: [
-                  //                 if (val.currentPage > 1)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       '1',
-                  //                       style: TextStyle(
-                  //                         fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //                 if (val.currentPage > 2)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       '2',
-                  //                       style: TextStyle(
-                  //                         fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //
-                  //                 if (val.currentPage > 3 && val.totalPages > 5)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text("..."),
-                  //                   ),
-                  //
-                  //                 // This condition ensures we only show the previous pages relevant to the current page
-                  //                 if (val.currentPage > 3)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       (val.currentPage - 2).toString(),
-                  //                       style: TextStyle(
-                  //                         fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //                 if (val.currentPage > 2)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       (val.currentPage - 1).toString(),
-                  //                       style: TextStyle(
-                  //                         fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //
-                  //                 Padding(
-                  //                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                   child: Text(
-                  //                     val.currentPage.toString(),
-                  //                     style: TextStyle(
-                  //                       fontWeight: FontWeight.bold,
-                  //                       color: Color(0xffEE2724),
-                  //                     ),
-                  //                   ),
-                  //                 ),
-                  //
-                  //                 // Make sure to check totalPages to prevent index out of bounds
-                  //                 if (val.currentPage < val.totalPages)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       (val.currentPage + 1).toString(),
-                  //                       style: TextStyle(
-                  //                         fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //
-                  //                 if (val.currentPage < val.totalPages - 1)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       (val.currentPage + 2).toString(),
-                  //                       style: TextStyle(
-                  //                         fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                  //                         color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //
-                  //                 if (val.currentPage < val.totalPages - 3)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text("..."),
-                  //                   ),
-                  //                 if (val.totalPages > 5)
-                  //                   Padding(
-                  //                     padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                  //                     child: Text(
-                  //                       val.totalPages.toString(),
-                  //                       style: TextStyle(
-                  //                         fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-                  //                         color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
-                  //                       ),
-                  //                     ),
-                  //                   ),
-                  //               ],
-                  //             ),
-                  //             SizedBox(width: 20),
-                  //
-                  //             InkWell(
-                  //               onTap: () {
-                  //                 val.nextPage();
-                  //               },
-                  //               child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                  //             ),
-                  //           ],
-                  //         ),
-                  //       );
-                  //     }
-                  // )
                 ],
               ),
             ),
