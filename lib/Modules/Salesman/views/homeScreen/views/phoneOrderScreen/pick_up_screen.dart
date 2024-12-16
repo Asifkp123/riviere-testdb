@@ -189,7 +189,7 @@ class PickUpScreen extends StatelessWidget {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNext(const PhoneOrderScreen(), context);
+          callNextReplacement(const PhoneOrderScreen(), context);
         });
 
         return AlertDialog(

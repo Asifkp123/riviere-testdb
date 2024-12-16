@@ -155,7 +155,7 @@ class ReplaceScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     callNext(const Replace2Screen(), context);
+                     callNextReplacement(const Replace2Screen(), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -492,7 +492,7 @@ class Replace2Screen extends StatelessWidget {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNext(const PhoneOrderScreen(), context);
+          callNextReplacement(const PhoneOrderScreen(), context);
         });
 
         return AlertDialog(
