@@ -31,7 +31,6 @@ class _BottomNavigationState extends State<BottomNavigation> {
     VehicleStatusScreen(),
   ];
 
-  // Function to update selected index
   void _onItemTapped(int index) {
     MainProvider mainProvider =
         Provider.of<MainProvider>(context, listen: false);
