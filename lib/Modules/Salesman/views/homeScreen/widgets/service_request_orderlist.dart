@@ -8,7 +8,9 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../roomClipper.dart';
+import '../views/phoneOrderScreen/ReturnedForReturnedList.dart';
 import '../views/phoneOrderScreen/service_screen_for_phone_orders.dart';
+import '../views/phoneOrderScreen/serviced_for_servicedList.dart';
 
 class ServiceRequestOrderlist extends StatelessWidget {
   const ServiceRequestOrderlist({super.key});
@@ -32,28 +34,43 @@ class IssueListScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
-      onTap: () {
-        Navigator.push(context, MaterialPageRoute(builder: (context) =>ServiceScreenForPhoneOrders() ,));
-      },
-      child: ListView.builder(
-        scrollDirection: Axis.vertical,
-        physics: ScrollPhysics(),
-        shrinkWrap: true,
-        itemCount: issues.length,
-        itemBuilder: (context, index) {
-          final issue = issues[index];
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
+    return ListView.builder(
+      scrollDirection: Axis.vertical,
+      physics: ScrollPhysics(),
+      shrinkWrap: true,
+      itemCount: issues.length,
+      itemBuilder: (context, index) {
+        final issue = issues[index];
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4,vertical: 8),
+          child: InkWell(
+            onTap: (){
+              if (issue['status'] == 'Pending') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ServiceScreenForPhoneOrders()),
+                );
+              } else if (issue['status'] == 'Serviced') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ServicedForServicedList()),
+                );
+              } else if (issue['status'] == 'Returned') {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const ReturnedForReturnedList()),
+                );
+              }
+            },
             child: IssueCard(
               status: issue['status'],
               title: issue['title'],
               subtitle: issue['subtitle'],
               image: issue['image'],
             ),
-          );
-        },
-      ),
+          ),
+        );
+      },
     );
   }
 }
