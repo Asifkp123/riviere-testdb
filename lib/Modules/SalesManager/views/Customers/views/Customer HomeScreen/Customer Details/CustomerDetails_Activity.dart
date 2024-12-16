@@ -39,7 +39,8 @@ class CustomerDetailsActivity extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(text:  value.fromDateCustomer != null
+                              Text_Widget(
+                                text:  value.fromDateCustomer != null
                                   ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
                                   : 'From Date', fontSize: 14,fontweight: wt400,color: grey5454,),
                               const Icon(Icons.calendar_month_outlined,),
@@ -53,8 +54,7 @@ class CustomerDetailsActivity extends StatelessWidget {
                     Expanded(child: InkWell(
                       onTap: (){
                         value.pickDate(context, false);
-
-                      },
+                        },
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
