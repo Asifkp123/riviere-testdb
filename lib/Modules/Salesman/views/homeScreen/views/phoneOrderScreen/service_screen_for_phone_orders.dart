@@ -452,7 +452,11 @@ class IssueCard extends StatelessWidget {
                         text: 'Serviced',
                         fontSize: font14,
                         onPressed: () {
-                          callNext(const PhoneOrderScreen(), context);
+                          // callNext(const PhoneOrderScreen(), context);
+                          Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (context) => const PhoneOrderScreen())
+                          );
                         },
                         width: width / 3,
                       ),
@@ -529,7 +533,12 @@ class IssueCard extends StatelessWidget {
                         text: 'Confirm',
                         fontSize: font14,
                         onPressed: () {
-                          callNext(const PhoneOrderScreen(), context);
+
+                          // callNextReplacement(const PhoneOrderScreen(), context);
+                          Navigator.pushReplacement(
+                              context,
+                              MaterialPageRoute(builder: (context) => const PhoneOrderScreen())
+                          );
                         },
                         width: width / 3,
                       ),

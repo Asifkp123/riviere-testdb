@@ -46,7 +46,7 @@ class IssueListScreen extends StatelessWidget {
           child: InkWell(
             onTap: (){
               if (issue['status'] == 'Pending') {
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (context) => const ServiceScreenForPhoneOrders()),
                 );

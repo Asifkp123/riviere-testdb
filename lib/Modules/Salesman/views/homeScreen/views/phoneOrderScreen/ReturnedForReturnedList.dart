@@ -153,7 +153,7 @@ class ReturnedForReturnedList extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      callNext(const ReturnedFor2ReturnedList(), context);
+                      callNextReplacement(const ReturnedFor2ReturnedList(), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -443,7 +443,7 @@ void returnedSuccessAlertDialog(BuildContext context) {
       Future.delayed(const Duration(seconds: 3), () {
 
         Navigator.of(context).pop();
-        callNext(const PhoneOrderScreen(), context);
+        callNextReplacement(const PhoneOrderScreen(), context);
       });
 
       return AlertDialog(
