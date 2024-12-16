@@ -4,13 +4,14 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'package:riviere/Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
   final List<Map<String, String>> salesmen = [
@@ -56,6 +57,7 @@ class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<RouteProvider>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
     return Scaffold(
@@ -211,9 +213,10 @@ class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 8, vertical: 7),
                                   decoration: BoxDecoration(
-                                    color: provider.selectedIndex == index
-                                        ? Colors.white
-                                        : Colors.blue.shade50,
+                                    color:
+                                        provider.selectedExecutiveIndex == index
+                                            ? Colors.white
+                                            : Colors.blue.shade50,
                                     borderRadius: BorderRadius.only(
                                         topRight: Radius.circular(15),
                                         bottomRight: Radius.circular(15)),
@@ -304,20 +307,33 @@ class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
               },
             ),
           ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10, right: 15, left: 15),
+            child: TextFormField_Widget(
+              hintText: "Type Here",
+              title: "Remarks",
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter your Route';
+                }
+                return null;
+              },
+            ),
+          ),
         ],
       ),
       // Floating Action Button with Cancel and Send Request Buttons
       bottomNavigationBar: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 18),
+        padding: const EdgeInsets.only(left: 15, right: 15, bottom: 15),
         decoration: BoxDecoration(
           color: whiteF7F7,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.2),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
-            ),
-          ],
+          // boxShadow: [
+          //   BoxShadow(
+          //     color: Colors.black.withOpacity(0.2),
+          //     blurRadius: 6,
+          //     offset: const Offset(0, 3),
+          //   ),
+          // ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -333,9 +349,19 @@ class SalesExecutiveListForAssignCancelDSRScreen extends StatelessWidget {
             sizedBoxWT10,
             Expanded(
               child: PrimaryButton_Widget(
+                backgroundColor: provider.selectedExecutive == true
+                    ? blue3F9D
+                    : Color.fromRGBO(44, 63, 157, 0.5),
                 text: 'Assign',
                 onPressed: () {
-                  back(context);
+                  showDialog(
+                    context: context,
+                    builder: (context) => AlertBox_SuccessfullyAssigned(),
+                  );
+                  Future.delayed(const Duration(seconds: 3), () {
+                    Navigator.of(context).pop(); // Close the dialog
+                    Navigator.of(context).pop(); // Go to the previous page
+                  });
                 },
               ),
             ),

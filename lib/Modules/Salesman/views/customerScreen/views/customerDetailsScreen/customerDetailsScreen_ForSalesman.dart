@@ -3,14 +3,19 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
+import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../../Widgets/customizedFormField2.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
@@ -872,10 +877,298 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
             ),
+            InkWell(
+              onTap: () {
+                showRegisterComplaintDialog(context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: Color.fromARGB(26, 227, 0, 0),
+                      child: ImageIcon(
+                          AssetImage('assets/icons/registercomplaint.png',),
+                          color: red30000,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Register Complaint",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             sizedBoxHT10,
           ],
         ),
       ),
     );
   }
+  void showRegisterComplaintDialog(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+
+    List<String> selectedComplaints = [];
+
+
+    int bottleCount = 0;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF1F1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              return Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      const Text(
+                        'Register Complaint',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Quality'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Service'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Leaking'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Cooler'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Replacement'),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      const DropDownButton_Widget(
+                        items: ['Five Gallon Bottle', '350 ml'],
+                        label: 'Five Gallon Bottle',
+                      ),
+                      sizedBoxHT10,
+
+
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Bottle Count',
+                              fontSize: 14,
+                              fontweight: wt400,
+                              color: black1111,
+                            ),
+                            Spacer(),
+
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  if (bottleCount > 0) {
+                                    bottleCount--;
+                                  }
+                                });
+                              },
+                              child: Container(
+                                height: 30,
+                                width: 30,
+                                decoration: const BoxDecoration(
+                                  color: blueF3FF,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.remove, size: 20),
+                              ),
+                            ),
+                            sizedBoxWT5,
+
+                            Text_Widget(
+                              text: '$bottleCount',
+                              fontSize: 14,
+                              fontweight: wt400,
+                              color: black1111,
+                            ),
+                            sizedBoxWT5,
+
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  bottleCount++;
+                                });
+                              },
+                              child: Container(
+                                height: 30,
+                                width: 30,
+                                decoration: const BoxDecoration(
+                                  color: blueF3FF,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.add),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Container(
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: TextField(
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            hintText: "Brief the Complaint",
+                            hintStyle: TextStyle(
+                                color: grey5454, fontWeight: wt400, fontSize: 14),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT20,
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton_Widget(
+                                text: 'Cancel',
+                                onPressed: () {
+                                  back(context);
+                                }),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: PrimaryButton_Widget(
+                                text: 'Submit',
+                                onPressed: () {
+                                  back(context);
+                                }),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+  Widget _buildSelectableComplaintType(
+      BuildContext context,
+      StateSetter setState,
+      List<String> selectedComplaints,
+      String complaint
+      ) {
+    bool isSelected = selectedComplaints.contains(complaint);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text_Widget(
+            text: complaint,
+            fontSize: 14,
+            fontweight: wt400,
+            color:  black1111,
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                if (isSelected) {
+                  selectedComplaints.remove(complaint);
+                } else {
+                  selectedComplaints.add(complaint);
+                }
+              });
+            },
+            child: Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: blue3F9D,
+                  width: 1,
+                ),
+                shape: BoxShape.circle,
+                color: isSelected ? blue3F9D : Colors.transparent,
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+
+
+
+
 }

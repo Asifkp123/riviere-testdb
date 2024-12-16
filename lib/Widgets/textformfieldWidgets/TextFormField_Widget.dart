@@ -30,7 +30,7 @@ class TextFormField_Widget extends StatelessWidget {
     this.onChanged,
     this.titleColor,
     this.fontSize,
-    this.hintText
+    this.hintText,
   });
 
   @override
@@ -71,10 +71,8 @@ class TextFormField_Widget extends StatelessWidget {
               decoration: InputDecoration(
                 hintText: hintText,
                 hintStyle: TextStyle(
-                  fontSize: font12,
-                  fontWeight: wt400,
-                  color: grey9B9B
-                ),
+                    fontSize: font12, fontWeight: wt400, color: grey9B9B),
+                // hintText: hintText,
                 labelStyle: GoogleFonts.poppins(
                   textStyle: TextStyle(
                     fontSize: font14,

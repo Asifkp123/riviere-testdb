@@ -70,7 +70,7 @@ class PhoneOrdersScreen extends StatelessWidget {
       case "Cancelled":
         return cancelledForPhoneOrders(context);
       default:
-        return const Center(child: Text("No Data Available"));
+        return pendingForPhoneOrders(context);
     }
   }
 }

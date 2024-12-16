@@ -1,28 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addCorparateEnquiryDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addCustomerDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addShopEnquiryDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/menuScreen/customerAddEnquiryScreenForSalesManager/addWhatchmanEnquiryDetailScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class CustomerAddEnquiryScreenForSalesManager extends StatefulWidget {
+class CustomerAddEnquiryScreenForSalesManager extends StatelessWidget {
   CustomerAddEnquiryScreenForSalesManager({super.key});
 
-  @override
-  _CustomerAddEnquiryScreenForSalesManagerState createState() =>
-      _CustomerAddEnquiryScreenForSalesManagerState();
-}
-
-class _CustomerAddEnquiryScreenForSalesManagerState
-    extends State<CustomerAddEnquiryScreenForSalesManager> {
-  List<String> buttonName = [
-    " Residence Customer",
-    " Watchman",
-    " Corporate Customer",
-    " Shop",
+  final List<String> buttonName = [
+    "Residence Customer",
+    "Watchman",
+    "Corporate Customer",
+    "Shop",
   ];
 
   final List<String> demoImage = [
@@ -32,14 +27,6 @@ class _CustomerAddEnquiryScreenForSalesManagerState
     'assets/icons/shop.png',
   ];
 
-  int _selectedIndex = 0; // Track the selected index
-
-  void _onButtonPressed(int index) {
-    setState(() {
-      _selectedIndex = index; // Update the selected index
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -47,74 +34,166 @@ class _CustomerAddEnquiryScreenForSalesManagerState
       appBar: AppBar(
         scrolledUnderElevation: 0,
         leading: IconButton(
-            onPressed: () {
-              Navigator.pop(context);
-            },
-            icon: Icon(Icons.keyboard_arrow_left)),
+          onPressed: () {
+            Navigator.pop(context);
+          },
+          icon: const Icon(Icons.keyboard_arrow_left),
+        ),
         centerTitle: true,
         backgroundColor: whiteFFFF,
-        title: Text_Widget(
+        title: const Text_Widget(
           text: "Add Customer",
           fontSize: 15,
           fontweight: FontWeight.w500,
         ),
       ),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 15.0, right: 15, left: 15),
-            child: Column(
-              children: [
-                Row(
+      body: Consumer<NotificationScreenController>(
+        builder: (context, provider, child) {
+          return ListView(
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 15.0, right: 15, left: 15),
+                child: Column(
                   children: [
-                    const SizedBox(
-                      width: 10,
+                    Row(
+                      children: [
+                        SizedBox(
+                          width: 10,
+                        ),
+                        Text_Widget(
+                          text: 'Select Customer Category',
+                          fontSize: font12,
+                          color: grey9B9B,
+                        ),
+                      ],
                     ),
-                    Text_Widget(
-                      text: 'Select Customer Category',
-                      fontSize: font12,
-                      color: grey9B9B,
+                    sizedBoxHT10,
+                    SizedBox(
+                      child: Column(
+                        children: [
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => provider
+                                    .updateSelectedIndex(0), // Notify provider
+                                child: ButtonContainer(
+                                  IconColor: provider.selectedIndex == 0
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: provider.selectedIndex == 0
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[0],
+                                  buttonName: buttonName[0],
+                                  backgroundColor: provider.selectedIndex == 0
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () => provider.updateSelectedIndex(
+                                      1), // Notify provider
+                                  child: ButtonContainer(
+                                    IconColor: provider.selectedIndex == 1
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    TextColor: provider.selectedIndex == 1
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    IconImage: demoImage[1],
+                                    buttonName: buttonName[1],
+                                    backgroundColor: provider.selectedIndex == 1
+                                        ? blue8ED0
+                                        : whiteFFFF,
+                                  ),
+                                ),
+                              )
+                            ],
+                          ),
+                          sizedBoxHT10,
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => provider
+                                    .updateSelectedIndex(2), // Notify provider
+                                child: ButtonContainer(
+                                  IconColor: provider.selectedIndex == 2
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: provider.selectedIndex == 2
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[2],
+                                  buttonName: buttonName[2],
+                                  backgroundColor: provider.selectedIndex == 2
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                              sizedBoxWT10,
+                              Expanded(
+                                child: GestureDetector(
+                                  onTap: () => provider.updateSelectedIndex(
+                                      3), // Notify provider
+                                  child: ButtonContainer(
+                                    IconColor: provider.selectedIndex == 3
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    TextColor: provider.selectedIndex == 3
+                                        ? whiteFFFF
+                                        : grey5454,
+                                    IconImage: demoImage[3],
+                                    buttonName: buttonName[3],
+                                    backgroundColor: provider.selectedIndex == 3
+                                        ? blue8ED0
+                                        : whiteFFFF,
+                                  ),
+                                ),
+                              )
+                            ],
+                          )
+                        ],
+                      ),
+
+                      //   child: GridView.builder(
+                      //     gridDelegate:
+                      //         const SliverGridDelegateWithFixedCrossAxisCount(
+                      //       crossAxisCount: 2,
+                      //       mainAxisSpacing: 15,
+                      //       crossAxisSpacing: 15,
+                      //       mainAxisExtent: 36,
+                      //     ),
+                      //     itemCount: buttonName.length,
+                      //     itemBuilder: (context, index) {
+                      //       return GestureDetector(
+                      //         onTap: () => provider
+                      //             .updateSelectedIndex(index), // Notify provider
+                      //         child: ButtonContainer(
+                      //           IconColor: provider.selectedIndex == index
+                      //               ? whiteFFFF
+                      //               : grey5454,
+                      //           TextColor: provider.selectedIndex == index
+                      //               ? whiteFFFF
+                      //               : grey5454,
+                      //           IconImage: demoImage[index],
+                      //           buttonName: buttonName[index],
+                      //           backgroundColor: provider.selectedIndex == index
+                      //               ? blue8ED0
+                      //               : whiteFFFF,
+                      //         ),
+                      //       );
+                      //     },
+                      //   ),
                     ),
                   ],
                 ),
-
-                sizedBoxHT10,
-                SizedBox(
-                  height: 90,
-                  child: GridView.builder(
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      mainAxisSpacing: 15,
-                      crossAxisSpacing: 15,
-                      mainAxisExtent: 36,
-                    ),
-                    itemCount: buttonName.length,
-                    itemBuilder: (context, index) {
-                      return GestureDetector(
-                        onTap: () =>
-                            _onButtonPressed(index), // Handle button press
-                        child: ButtonContainer(
-                          IconColor: _selectedIndex == index
-                              ? whiteFFFF // Change color when selected
-                              : grey5454,
-                          TextColor: _selectedIndex == index
-                              ? whiteFFFF // Change color when selected
-                              : grey5454,
-                          IconImage: demoImage[index],
-                          buttonName: buttonName[index],
-                          backgroundColor: _selectedIndex == index
-                              ? blue8ED0 // Change color when selected
-                              : whiteFFFF, // Default color
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-          getContentForSelectedCategory(_selectedIndex),
-        ],
+              ),
+              getContentForSelectedCategory(provider.selectedIndex),
+            ],
+          );
+        },
       ),
     );
   }
@@ -142,21 +221,22 @@ class ButtonContainer extends StatelessWidget {
     required this.buttonName,
     required this.backgroundColor,
     required this.IconColor,
-    required this.TextColor, // Add background color parameter
+    required this.TextColor,
   });
 
   final String IconImage;
   final String buttonName;
-  final Color backgroundColor; // Background color variable
-  final Color IconColor; // Background color variable
-  final Color TextColor; // Background color variable
+  final Color backgroundColor;
+  final Color IconColor;
+  final Color TextColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15),
       height: 34,
       decoration: BoxDecoration(
-        color: backgroundColor, // Use the passed background color
+        color: backgroundColor,
         borderRadius: BorderRadius.circular(15),
       ),
       child: Center(
