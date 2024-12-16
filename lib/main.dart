@@ -16,6 +16,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Finance Manager(Web)/views/finance_routes.dart';
+import 'Modules/Finance Manager(Web)/views/finance_settlement/finance_settlement_tab.dart';
 import 'Modules/Finance Manager(Web)/views/finance_settlement_report.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
@@ -141,7 +142,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: FinanceSettlementReport(),
+        home: FinanceSettlementTab(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
