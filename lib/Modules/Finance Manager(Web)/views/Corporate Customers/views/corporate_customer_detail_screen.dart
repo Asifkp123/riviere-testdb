@@ -44,23 +44,49 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Column(
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text_Widget(text: 'Tech Innovations Inc.', fontSize: 18,fontweight: wt500,color: black1111,),
-                          Container(
-                            padding: const EdgeInsets.only(top: 1,bottom: 1,left: 10,right: 10),
-                            decoration: BoxDecoration(
-                              color: blueF3FF,
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Text_Widget(text: 'Corporate Customer', fontSize: 12,fontweight: wt600,color: blue3F9D,),
+                          Column(
+                            children: [
+                              Text_Widget(text: 'Tech Innovations Inc.', fontSize: 18,fontweight: wt500,color: black1111,),
+                              Container(
+                                padding: const EdgeInsets.only(top: 1,bottom: 1,left: 10,right: 10),
+                                decoration: BoxDecoration(
+                                  color: blueF3FF,
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text_Widget(text: 'Corporate Customer', fontSize: 12,fontweight: wt600,color: blue3F9D,),
+                              ),
+                            ],
                           ),
-
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 2.8,
+                              ),
+                              sizedBoxWT20,
+                              Image.asset(
+                                'assets/icons/phoneButton.png',
+                                scale: 4.5,
+                              ),
+                            ],
+                          ),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                            decoration: BoxDecoration(
+                                color: blue8ED0,
+                                borderRadius: BorderRadius.circular(4)
+                            ),
+                            child: Text_Widget(text: 'Payment History', fontSize: 14,fontweight: wt400,color: whiteFFFF,),
+                          )
                         ],
                       ),
 
                       sizedBoxHT10,
                       Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Column(
                             children: [
