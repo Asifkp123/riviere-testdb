@@ -340,8 +340,8 @@ class IssueCard extends StatelessWidget {
             ), itemBuilder: (context, index) {
               return InkWell(
                 onTap: () {
-                  index==0?showServicedDialog(context):index == 1?callNext(const PickUpScreen(), context):
-                  index == 2?callNext(const ReplaceScreen(), context):index==3?callNext(const StandbyForProduct(), context):null;
+                  index==0?showServicedDialog(context):index == 1?callNextReplacement(const PickUpScreen(), context):
+                  index == 2?callNextReplacement(const ReplaceScreen(), context):index==3?callNextReplacement(const StandbyForProduct(), context):null;
 
                 },
                 child: Container(

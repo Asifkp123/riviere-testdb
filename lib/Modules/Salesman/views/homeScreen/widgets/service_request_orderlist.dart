@@ -51,12 +51,12 @@ class IssueListScreen extends StatelessWidget {
                   MaterialPageRoute(builder: (context) => const ServiceScreenForPhoneOrders()),
                 );
               } else if (issue['status'] == 'Serviced') {
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (context) => const ServicedForServicedList()),
                 );
               } else if (issue['status'] == 'Returned') {
-                Navigator.push(
+                Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(builder: (context) => const ReturnedForReturnedList()),
                 );
