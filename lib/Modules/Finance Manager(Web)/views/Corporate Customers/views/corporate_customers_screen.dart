@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
 import '../widgets/custom_tabs_for_FM.dart';
@@ -32,19 +33,17 @@ class CorporateCustomersScreen extends StatelessWidget {
             String selectedCategory = value.selectedTab;
             return Column(
               children: [
-                CustomTabBarForFM(
-                  tabs: _locations,
-                  onTabChanged: (selectedTab) {
-
-                  },
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: CustomTabBarForFM(
+                    tabs: _locations,
+                    onTabChanged: (selectedTab) {
+                      value.selectTab(selectedTab);
+                    },
+                  ),
                 ),
-                //
-                // Consumer<FinanceManagerController>(
-                //   builder: (context, tabProvider, child) {
-                //     return Text('Current Tab: ${tabProvider.selectedTab}');
-                //   },
-                // ),
-                _getContentForSelectedCategory(selectedCategory, context),
+
+                Expanded(child: _getContentForSelectedCategory(selectedCategory, context)),
               ],
             );
           }
@@ -57,7 +56,7 @@ class CorporateCustomersScreen extends StatelessWidget {
        case "All":
          return Text('All');
        case "Abu Dhabi":
-         return AbuDhabiDetailsScreen();
+         return buildAbuDhabi(context);
        case "Dubai":
          return Text('Dubai');
        case "Sharjah":
