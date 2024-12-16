@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
@@ -15,6 +16,8 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'Modules/Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -129,6 +132,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => NotificationScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => FinanceManagerController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -137,12 +143,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        home: HeadCashiersHome(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
+          home:  CorporateCustomersScreen(),
+         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),

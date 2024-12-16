@@ -156,7 +156,7 @@ class StandbyForProduct extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                     callNext(Standby2Screen(), context);
+                     callNextReplacement(Standby2Screen(), context);
                     },
                     child: Container(
                       width: width / 2.55,
@@ -631,7 +631,7 @@ class Standby2Screen extends StatelessWidget {
         Future.delayed(const Duration(seconds: 3), () {
 
           Navigator.of(context).pop();
-          callNext(const PhoneOrderScreen(), context);
+          callNextReplacement(const PhoneOrderScreen(), context);
         });
 
         return AlertDialog(
