@@ -6,8 +6,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/CancelOrder_showDialogue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/Reschedule_ShowDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/followUpCall_showDialogue.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_custom_tab_web_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activity_logs_ticketraised_tab_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ActivityLogs_Widget extends StatelessWidget {

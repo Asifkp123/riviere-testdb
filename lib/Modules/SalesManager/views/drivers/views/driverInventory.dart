@@ -199,10 +199,10 @@ class DriverInventory extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF4F4,
-      appBar: Appbar_Widget(title: 'Inventory',),
+      appBar: Appbar_Widget(title: 'Inventory',fontSize: 16,),
 
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
         child: SingleChildScrollView(
           child: Column(
             children: [
@@ -262,7 +262,6 @@ class DriverInventory extends StatelessWidget {
                 },
               ),
               sizedBoxHT10,
-
               Consumer<MainProvider>(
                 builder: (context,filterProvider,child) {
                   if (filterProvider.selectedFilter != 'Route') {

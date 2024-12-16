@@ -2,7 +2,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
+import 'package:riviere/Modules/SalesManager/views/Customers/views/Customer%20HomeScreen/Customer%20Details/CustomerDetails_Sales.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/customerDetailsScreen_ForSalesman.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
 
@@ -102,7 +105,7 @@ class _SalesDetailsContainer_WidgetState
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residency Customer',
+                          text: 'Residence Customer',
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -151,327 +154,15 @@ class _SalesDetailsContainer_WidgetState
               ],
             ),
             sizedBoxHT15,
-            CustomerCardWidget(),
+            const CustomerCardWidget(showContactButtons: true,),
             sizedBoxHT15,
             if (value.isExpanded)
               Column(
                 children: [
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: AnimatedContainer(
-                      duration: Duration(milliseconds: 300),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                      width: width / 1,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  children: [
-                                    CircleAvatar(
-                                      backgroundColor: yellowD200,
-                                      radius: 7,
-                                      child: ImageIcon(
-                                        AssetImage(
-                                            'assets/icons/markVacation_Img.png'),
-                                        color: Colors.white,
-                                        size: 4,
-                                      ),
-                                    ),
-                                    SizedBox(width: 5),
-                                    Text(
-                                      "Mark Vacation",
-                                      style: TextStyle(fontSize: 13),
-                                    ),
-                                  ],
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    setState(() {
-                                      isExpanded = !isExpanded;
-                                    });
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          isExpanded ? Colors.white : blue3F9D,
-                                      border: isExpanded
-                                          ? Border.all(color: Colors.black)
-                                          : Border(),
-                                      borderRadius: BorderRadius.circular(20),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Icon(
-                                          isExpanded
-                                              ? Icons.cancel
-                                              : Icons.add_circle_outline,
-                                          size: 14,
-                                          color: isExpanded
-                                              ? Colors.black
-                                              : Colors.white,
-                                        ),
-                                        SizedBox(width: 4),
-                                        Text(
-                                          isExpanded ? "Cancel" : "Add",
-                                          style: TextStyle(
-                                            color: isExpanded
-                                                ? Colors.black
-                                                : Colors.white,
-                                            fontSize: 10,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (isExpanded) ...[
-                              sizedBoxHT16,
-                              Column(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(15),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.2),
-                                          spreadRadius: 1,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: TextFormField(
-                                      onTap: () {
-                                        _selectFromDate(context);
-                                        fromDateController.text = DateFormat(
-                                                'dd/MM/yyyy')
-                                            .format(homeProvider
-                                                .selectedSalesDetailsFromDate!);
-                                      },
-                                      controller: fromDateController,
-                                      readOnly: true,
-                                      decoration: InputDecoration(
-                                        hintText: 'From Date',
-                                        hintStyle:
-                                            TextStyle(color: Colors.black38),
-                                        contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 1),
-                                        filled: true,
-                                        fillColor: Colors.white,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        suffixIcon: Icon(
-                                            Icons.calendar_month_outlined,
-                                            color: Colors.black),
-                                        // enabledBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide.none,
-                                        // ),
-                                        // focusedBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide(
-                                        //       color: Colors.white, width: 1),
-                                        // ),
-                                        // // Adding box shadow
-                                        // focusedErrorBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide(
-                                        //       color: Colors.red, width: 1),
-                                        // ),
-                                      ),
-                                      style: TextStyle(color: Colors.black),
-                                    ),
-                                  ),
-                                  sizedBoxHT10,
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(15),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.2),
-                                          spreadRadius: 1,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: TextFormField(
-                                      readOnly: true,
-                                      decoration: InputDecoration(
-                                        hintText: 'To Date',
-                                        hintStyle:
-                                            TextStyle(color: Colors.black38),
-                                        contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 1),
-                                        filled: true,
-                                        fillColor: Colors.white,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        suffixIcon: Icon(
-                                            Icons.calendar_month_outlined,
-                                            color: Colors.black),
-                                        // enabledBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide.none,
-                                        // ),
-                                        // focusedBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide(
-                                        //       color: Colors.white, width: 1),
-                                        // ),
-                                        // // Adding box shadow
-                                        // focusedErrorBorder: OutlineInputBorder(
-                                        //   borderRadius:
-                                        //       BorderRadius.circular(15),
-                                        //   borderSide: BorderSide(
-                                        //       color: Colors.red, width: 1),
-                                        // ),
-                                      ),
-                                      controller: toDateController,
-                                      style: TextStyle(color: Colors.black),
-                                      onTap: () {
-                                        _selectToDate(context);
-                                        toDateController.text = DateFormat(
-                                                'dd/MM/yyyy')
-                                            .format(homeProvider
-                                                .selectedSalesDetailsToDate!);
-                                      },
-                                    ),
-                                  ),
-                                  sizedBoxHT16,
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 1),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(15),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.2),
-                                          spreadRadius: 1,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4),
-                                        ),
-                                      ],
-                                    ),
-                                    child: TextFormField(
-                                      decoration: InputDecoration(
-                                        labelText: 'Remarks',
-                                        labelStyle:
-                                            TextStyle(color: Colors.black38),
-                                        contentPadding: EdgeInsets.symmetric(
-                                            horizontal: 8, vertical: 1),
-                                        filled: true,
-                                        fillColor: Colors.white,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                              BorderRadius.circular(15),
-                                          borderSide: BorderSide.none,
-                                        ),
-                                        //   enabledBorder: OutlineInputBorder(
-                                        //     borderRadius:
-                                        //         BorderRadius.circular(15),
-                                        //     borderSide: BorderSide.none,
-                                        //   ),
-                                        //   focusedBorder: OutlineInputBorder(
-                                        //     borderRadius:
-                                        //         BorderRadius.circular(15),
-                                        //     borderSide: BorderSide(
-                                        //         color: Colors.white, width: 1),
-                                        //   ),
-                                        //   // Adding box shadow
-                                        //   focusedErrorBorder: OutlineInputBorder(
-                                        //     borderRadius:
-                                        //         BorderRadius.circular(15),
-                                        //     borderSide: BorderSide(
-                                        //         color: Colors.red, width: 1),
-                                        //   ),
-                                      ),
-                                      style: TextStyle(color: Colors.black),
-                                    ),
-                                  ),
-                                  sizedBoxHT10,
-                                  Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                        child: Container(
-                                          padding: EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                              color: Colors.white24,
-                                              borderRadius:
-                                                  BorderRadius.circular(30),
-                                              border: Border.all(
-                                                  color: Colors.black)),
-                                          child: Center(
-                                              child: Text_Widget(
-                                                  text: "Clear", fontSize: 12)),
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
-                                      Expanded(
-                                        child: Container(
-                                          padding: EdgeInsets.all(6),
-                                          decoration: BoxDecoration(
-                                            color: blue8ED0,
-                                            borderRadius:
-                                                BorderRadius.circular(30),
-                                          ),
-                                          child: Center(
-                                              child: Text_Widget(
-                                            text: "Confirm",
-                                            fontSize: 12,
-                                            color: Colors.white,
-                                          )),
-                                        ),
-                                      )
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ]),
-                    ),
-                  ),
+                  // Align(
+                  //   alignment: Alignment.centerLeft,
+                  //   child:
+                  // ),
                   sizedBoxHT15,
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: 10, vertical: 7),
@@ -499,7 +190,7 @@ class _SalesDetailsContainer_WidgetState
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: '30 AED',
+                              text: '60 AED',
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
@@ -515,7 +206,7 @@ class _SalesDetailsContainer_WidgetState
                               fontSize: font14,
                             ),
                             Text_Widget(
-                              text: '15',
+                              text: '5',
                               fontSize: font14,
                               color: blue3F9D,
                               fontweight: FontWeight.w500,
@@ -524,6 +215,54 @@ class _SalesDetailsContainer_WidgetState
                         ),
                         sizedBoxHT5,
                       ],
+                    ),
+                  ),
+                  sizedBoxHT10,
+                  InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => CustomerDetailsScreenForSalesman
+                            (),
+                          ));
+                    },
+                    child: AnimatedContainer(
+                      duration: Duration(milliseconds: 300),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      width: width / 1,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: blue3F9D),
+                        borderRadius: BorderRadius.circular(15),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.2),
+                            spreadRadius: 1,
+                            blurRadius: 8,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text("Customer Details",
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: wt500,
+                                        color: blue3F9D)),
+                                Icon(
+                                  Icons.keyboard_arrow_right,
+                                  color: blue3F9D,
+                                )
+                              ],
+                            ),
+                          ]),
                     ),
                   ),
                 ],

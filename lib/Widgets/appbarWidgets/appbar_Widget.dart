@@ -43,18 +43,18 @@ class Appbar_Widget extends StatelessWidget implements PreferredSizeWidget {
               ),
             )
           : null,
-      title: Align(
-        alignment: const Alignment(-0.25, 0),
-        child: Text_Widget(
-          text: title,
-          fontSize: fontSize ?? font14,
-          fontweight: fontWeight ?? wt500,
-          color: black0000,
-        ),
+      centerTitle: true,
+      title: Text_Widget(
+        text: title,
+        fontSize: fontSize ?? font14,
+        fontweight: fontWeight ?? wt500,
+        color: black0000,
       ),
+
     );
   }
 
   @override
   Size get preferredSize => Size.fromHeight(height ?? 66.0);
 }
+

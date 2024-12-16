@@ -1,101 +1,191 @@
-import 'package:flutter/cupertino.dart';
+// import 'package:flutter/cupertino.dart';
+// import 'package:flutter/material.dart';
+// import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+// import '../Constants/fontSize.dart';
+// import '../Constants/fontWeights.dart';
+// import '../Constants/myColors.dart';
+//
+// class customerUnavailable_Widget extends StatefulWidget {
+//   const customerUnavailable_Widget({super.key});
+//
+//   @override
+//   State<customerUnavailable_Widget> createState() => _customerUnavailable_WidgetState();
+// }
+//
+// class _customerUnavailable_WidgetState extends State<customerUnavailable_Widget> {
+//
+//   String? selectedReason;
+//   @override
+//   Widget build(BuildContext context) {
+//
+//
+//     var height = MediaQuery.of(context).size.height;
+//     var width = MediaQuery.of(context).size.width;
+//     return  Padding(
+//       padding: const EdgeInsets.only(left: 16,right: 16),
+//       child: Column(
+//         children: [
+//           Column(
+//             children: [
+//               Row(
+//                 children: [
+//                   Transform.scale(
+//                     scale: 1.1,
+//                     child: Radio(
+//                         activeColor: blue8ED0,
+//                         value: 'Call Is Not Answered',
+//                         groupValue: selectedReason,
+//                       onChanged: (value) {
+//                         setState(() { });
+//                       },
+//                     ),
+//                   ),
+//                   Text_Widget(text: "Call Is Not Answered", color: black0000,fontSize: font12,fontweight: wt400),
+//                 ],
+//               ),
+//               Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
+//               Row(
+//                 children: [
+//                   Transform.scale(
+//                     scale: 1.1,
+//                     child: Radio(
+//                       value: 'Door Closed',
+//                       groupValue: selectedReason,
+//                       onChanged: (value) {
+//                         setState(() { });
+//                       },
+//                     ),
+//                   ),
+//                   Text_Widget(text: "Door Closed", color: black0000,fontSize: font12,fontweight: wt400),
+//                 ],
+//               ),
+//               Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
+//               Row(
+//                 children: [
+//                   Transform.scale(
+//                     scale: 1.1,
+//                     child: Radio(
+//                       value: 'Gated Community / Building With No Access',
+//                       groupValue: selectedReason,
+//                       onChanged: (value) {
+//                         setState(() { });
+//                       },
+//                     ),
+//                   ),
+//                   Text_Widget(text: "Gated Community / Building With No Access", color: black0000,fontSize: font12,fontweight: wt400),
+//                 ],
+//               ),
+//               Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
+//               Row(
+//                 children: [
+//                   Transform.scale(
+//                     scale: 1.1,
+//                     child: Radio(
+//                       value: 'Other Reason',
+//                       groupValue: selectedReason,
+//                       onChanged: (value) {
+//                         setState(() { });
+//                       },
+//                     ),
+//                   ),
+//                   Text_Widget(text: "Other Reason", color: black0000,fontSize: font12,fontweight: wt400),
+//                 ],
+//               ),
+//               Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
+//             ],
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
 import 'package:flutter/material.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../Constants/fontSize.dart';
-import '../Constants/fontWeights.dart';
-import '../Constants/myColors.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
-class customerUnavailable_Widget extends StatefulWidget {
-  const customerUnavailable_Widget({super.key});
+class CustomerUnavailableWidget extends StatelessWidget {
+  const CustomerUnavailableWidget({super.key});
 
-  @override
-  State<customerUnavailable_Widget> createState() => _customerUnavailable_WidgetState();
-}
-
-class _customerUnavailable_WidgetState extends State<customerUnavailable_Widget> {
-
-  String? selectedReason;
   @override
   Widget build(BuildContext context) {
-
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return  Padding(
-      padding: const EdgeInsets.only(left: 16,right: 16),
+
+    return Padding(
+      padding: const EdgeInsets.only(left: 16, right: 16),
       child: Column(
         children: [
           Column(
             children: [
-              Row(
-                children: [
-                  Transform.scale(
-                    scale: 1.1,
-                    child: Radio(
-                        activeColor: blue8ED0,
-                        value: 'Call Is Not Answered',
-                        groupValue: selectedReason,
-                      onChanged: (value) {
-                        setState(() { });
-                      },
-                    ),
-                  ),
-                  Text_Widget(text: "Call Is Not Answered", color: black0000,fontSize: font12,fontweight: wt400),
-                ],
+              _buildRadioRow(
+                context,
+                "Call Is Not Answered",
+                'Call Is Not Answered',
+                height,
+                width,
               ),
-              Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
-              Row(
-                children: [
-                  Transform.scale(
-                    scale: 1.1,
-                    child: Radio(
-                      value: 'Door Closed',
-                      groupValue: selectedReason,
-                      onChanged: (value) {
-                        setState(() { });
-                      },
-                    ),
-                  ),
-                  Text_Widget(text: "Door Closed", color: black0000,fontSize: font12,fontweight: wt400),
-                ],
+              _divider(height, width),
+              _buildRadioRow(
+                context,
+                "Door Closed",
+                'Door Closed',
+                height,
+                width,
               ),
-              Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
-              Row(
-                children: [
-                  Transform.scale(
-                    scale: 1.1,
-                    child: Radio(
-                      value: 'Gated Community / Building With No Access',
-                      groupValue: selectedReason,
-                      onChanged: (value) {
-                        setState(() { });
-                      },
-                    ),
-                  ),
-                  Text_Widget(text: "Gated Community / Building With No Access", color: black0000,fontSize: font12,fontweight: wt400),
-                ],
+              _divider(height, width),
+              _buildRadioRow(
+                context,
+                "Gated Community / Building With No Access",
+                'Gated Community / Building With No Access',
+                height,
+                width,
               ),
-              Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
-              Row(
-                children: [
-                  Transform.scale(
-                    scale: 1.1,
-                    child: Radio(
-                      value: 'Other Reason',
-                      groupValue: selectedReason,
-                      onChanged: (value) {
-                        setState(() { });
-                      },
-                    ),
-                  ),
-                  Text_Widget(text: "Other Reason", color: black0000,fontSize: font12,fontweight: wt400),
-                ],
+              _divider(height, width),
+              _buildRadioRow(
+                context,
+                "Other Reason",
+                'Other Reason',
+                height,
+                width,
               ),
-              Container(height: height/1000,width: width/1,decoration: BoxDecoration(color: grey9B9B),),
+              _divider(height, width),
             ],
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildRadioRow(BuildContext context, String text, String value, double height, double width) {
+    return Consumer<MainProvider>(
+      builder: (context, provider, child) {
+        return Row(
+          children: [
+            Transform.scale(
+              scale: 1.1,
+              child: Radio<String>(
+                value: value,
+                groupValue: provider.selectedCusUnavailableReason,
+                onChanged: (selected) {
+                  provider.selectedCusUnavailableReason = selected;
+                },
+              ),
+            ),
+            Text(
+              text,
+              style: TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w400),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _divider(double height, double width) {
+    return Container(
+      height: height / 1000,
+      width: width / 1,
+      decoration: BoxDecoration(color: Colors.grey[800]),
     );
   }
 }

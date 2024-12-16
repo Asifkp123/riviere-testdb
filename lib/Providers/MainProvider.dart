@@ -1,6 +1,8 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
 class MainProvider with ChangeNotifier {
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
@@ -12,6 +14,21 @@ class MainProvider with ChangeNotifier {
   String currentCustomersScreenTabItem = "Customers";
   String currentPhoneOrderTab = "Pending";
   String selectedPage = "All"; // Default to "All"
+  int _selectedIndexOfExNav = 0; // No item selected initially
+
+  int get selectedIndexOfExNav => _selectedIndexOfExNav;
+  bool _isLoading = false;
+
+  bool get isLoading => _isLoading;
+  void setLoading(bool loading) {
+    _isLoading = loading;
+    notifyListeners();
+  }
+
+  void selectIndex(int index) {
+    _selectedIndexOfExNav = index;
+    notifyListeners(); // Notify listeners to rebuild
+  }
 
   // Function to change selected page
   void changePage(String page) {
@@ -65,7 +82,8 @@ class MainProvider with ChangeNotifier {
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
-
+  bool isExistingCustomer = false;
+  bool isBachelor = false;
   void updateMobileNumber(String number) {
     mobileNumber = number;
     if (isSameAsMobile) {
@@ -73,10 +91,34 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+  bool isBachelorSelected = false;
+  bool isExistingCustomerSelected = false;
+
+  // Toggle for Bachelor
+  void toggleBachelorSelection(bool value) {
+    isBachelorSelected = value;
+    notifyListeners();
+  }
+
+  // Toggle for Existing Customer
+  void toggleExistingCustomerSelection(bool value) {
+    isExistingCustomerSelected = value;
+    notifyListeners();
+  }
 
   void toggleSameAsMobile(bool value) {
     isSameAsMobile = value;
     whatsappNumber = isSameAsMobile ? mobileNumber : '';
+    notifyListeners();
+  }
+
+  void existingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  void toggleBachelor(bool value) {
+    isBachelor = value;
     notifyListeners();
   }
 
@@ -156,6 +198,24 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedCategoryExecutive = "Active";
+  String get selectedCategoryExecutive => _selectedCategoryExecutive;
+
+  void setSelectedCategoryExecutive(String category) {
+    print("yes" + _selectedCategoryExecutive);
+    _selectedCategoryExecutive = category;
+    notifyListeners();
+  }
+
+  String _selectedCategoryEnquiry = "Enquiries";
+  String get selectedCategoryEnquiry => _selectedCategoryEnquiry;
+
+  void setSelectedCategoryEnquiry(String category) {
+    print("yes" + _selectedCategoryEnquiry);
+    _selectedCategoryEnquiry = category;
+    notifyListeners();
+  }
+
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
@@ -219,40 +279,172 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  // void incrementDeposit() {
+  //   depositQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementDeposit() {
+  //   if (depositQuantity > 0) {
+  //     depositQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+  //
+  // void incrementFacility() {
+  //   facilityQuantity++;
+  //   notifyListeners();
+  // }
+  //
+  // void decrementFacility() {
+  //   if (facilityQuantity > 0) {
+  //     facilityQuantity--;
+  //     notifyListeners();
+  //   }
+  // }
+
+  /// service agreement in salesman
+
+  final double depositPrice = 26.5;
+  final double facilityPrice = 6.5;
+
+  double totalPrice = 0.0;
+
   void incrementDeposit() {
     depositQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementDeposit() {
     if (depositQuantity > 0) {
       depositQuantity--;
+      calculateTotalPrice();
       notifyListeners();
     }
   }
 
   void incrementFacility() {
     facilityQuantity++;
+    calculateTotalPrice();
     notifyListeners();
   }
 
   void decrementFacility() {
     if (facilityQuantity > 0) {
       facilityQuantity--;
+      calculateTotalPrice();
       notifyListeners();
     }
   }
 
-  void incrementSale() {
-    saleCount++;
+  void calculateTotalPrice() {
+    totalPrice =
+        (depositQuantity * depositPrice) + (facilityQuantity * facilityPrice);
+  }
+
+  Map<String, int> _productCounts = {};
+
+  final Map<String, double> _salePrices = {
+    'hot_cool_dispenser': 350.0,
+    'bottle_rak': 20.0,
+    'mini_water_dispenser': 30.0,
+    'manual_pump': 15.0,
+    'tissue': 09.0,
+  };
+
+  final Map<String, double> _facilityPrices = {
+    'hot_cool_dispenser': 00.0,
+    'bottle_rak': 00.0,
+    'mini_water_dispenser': 00.0,
+    'manual_pump': 00.0,
+    'tissue': 00.0,
+  };
+
+  int getCount(String productId) => _productCounts[productId] ?? 0;
+
+  double getSalePrice(String productId) => _salePrices[productId] ?? 0.0;
+
+  double getFacilityPrice(String productId) =>
+      _facilityPrices[productId] ?? 0.0;
+
+  void incrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId)) {
+      _productCounts[productId] = _productCounts[productId]! + 1;
+    } else {
+      _productCounts[productId] = 1;
+    }
     notifyListeners();
   }
 
-  void decrementSale() {
-    if (saleCount > 0) {
-      saleCount--;
+  void decrementSalesMan(String productId) {
+    if (_productCounts.containsKey(productId) &&
+        _productCounts[productId]! > 0) {
+      _productCounts[productId] = _productCounts[productId]! - 1;
       notifyListeners();
     }
+  }
+
+  final Map<String, String> _selectedServiceValues = {};
+
+  String getSelectedValue(String productId) =>
+      _selectedServiceValues[productId] ?? '';
+
+  void setSelectedServiceValue(String productId, String value) {
+    _selectedServiceValues[productId] = value;
+    notifyListeners();
+  }
+
+  double getTotalSalePrice(String productId) {
+    int count = getCount(productId);
+    double salePrice = getSalePrice(productId);
+    return count * salePrice;
+  }
+
+  double getTotalFacilityPrice(String productId) {
+    int count = getCount(productId);
+    double facilityPrice = getFacilityPrice(productId);
+    return count * facilityPrice;
+  }
+
+  ///Service Agreement Tabs for SalesMan
+
+  String _currentServiceItem = 'New';
+
+  String get currentServiceItem => _currentServiceItem;
+
+  void updateServiceString(String newString) {
+    if (_currentServiceItem != newString) {
+      _currentServiceItem = newString;
+      notifyListeners(); // Make sure this triggers a rebuild
+    }
+  }
+
+  void initializeCurrentItem() {
+    if (_currentServiceItem.isEmpty) {
+      _currentServiceItem = 'New';
+      notifyListeners();
+    }
+  }
+
+  ///cancel order in salesman radiobutton
+
+  String? _selectedReason;
+
+  String? get selectedReason => _selectedReason;
+
+  void setSelectedReason(String? reason) {
+    _selectedReason = reason;
+    notifyListeners();
+  }
+
+  String? _selectedCusUnavailableReason;
+
+  String? get selectedCusUnavailableReason => _selectedCusUnavailableReason;
+
+  set selectedCusUnavailableReason(String? value) {
+    _selectedCusUnavailableReason = value;
+    notifyListeners();
   }
 
   /// tabbar for salesman/salesman assigned
@@ -530,7 +722,6 @@ class MainProvider with ChangeNotifier {
   }
 
   ///date picker from/to date for Customers in Salesmanager
-
   DateTime? fromDateCustomer;
   DateTime? toDateCustomer;
 
@@ -577,7 +768,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String _selectedDriverCategory = "Active ";
   String get selectedDriverCategory => _selectedDriverCategory;
 
@@ -590,8 +780,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedExecutiveCategory = "Active ";
+  String get selectedExecutiveCategory => _selectedExecutiveCategory;
 
-/// counter for customer in sales manager
+  void SetExecutiveCategory(String category) {
+    _selectedExecutiveCategory = category;
+    notifyListeners();
+  }
+
+  /// counter for customer in sales manager
   int _counter = 0;
 
   int get counter => _counter;
@@ -608,6 +805,246 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  //salesman homescreen
+  /// customer home screen tabs
+  String _selectedSalesMenCategory = "Active";
+  String get selectedSalesMenCategory => _selectedSalesMenCategory;
 
+  final int _selectedSalesMenPageIndex = 0;
+  int get selectedSalesMenPageIndex => _selectedSalesMenPageIndex;
 
+  void setSalesMenCategory(String category) {
+    _selectedSalesMenCategory = category;
+    notifyListeners();
+  }
+
+  ///tabs for routehomeScreen in SalesManager
+
+  /// customer home screen tabs
+  String _selectedRouteCategory = "Normal View";
+  String get selectedRouteCategory => _selectedRouteCategory;
+  String _selectedFocScreenCategory = "Pending";
+  String get selectedFocScreenCategory => _selectedFocScreenCategory;
+  final int _selectedRoutePageIndex = 0;
+  int get selectedRoutePageIndex => _selectedRoutePageIndex;
+
+  void setRouteCategory(String category) {
+    _selectedRouteCategory = category;
+    notifyListeners();
+  }
+
+  void setFocScreenCategory(String category) {
+    _selectedFocScreenCategory = category;
+    notifyListeners();
+  }
+
+  String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust =>
+      _selectedRouteCategoryForMissingOrExcessAdjust;
+
+  final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+  int get selectedRoutePageIndexForMissingOrExcessAdjust =>
+      _selectedRoutePageIndexForMissingOrExcessAdjust;
+
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+
+  String _selectedRouteCategoryForAssignedToMe = "Pending";
+  String get selectedRouteCategoryForAssignedToMe =>
+      _selectedRouteCategoryForAssignedToMe;
+
+  final int _selectedRouteForAssignedToMePageIndex = 0;
+  int get selectedRouteForAssignedToMePageIndex =>
+      _selectedRouteForAssignedToMePageIndex;
+
+  void setRouteForAssignedToMeCategory(String category) {
+    _selectedRouteCategoryForAssignedToMe = category;
+    notifyListeners();
+  }
+
+  ///validation Error
+  final Map<String, String?> _errorMessages = {};
+
+  String? getErrorMessage(String fieldKey) => _errorMessages[fieldKey];
+
+  void updateErrorMessage(
+      String fieldKey, String? Function(String?) validator, String value) {
+    final errorMessage = validator(value);
+    if (_errorMessages[fieldKey] != errorMessage) {
+      _errorMessages[fieldKey] = errorMessage;
+      notifyListeners();
+    }
+  }
+
+  bool validateAllFields(List<String> fieldKeys) {
+    bool isValid = true;
+    for (var key in fieldKeys) {
+      if (_errorMessages[key] != null) {
+        isValid = false;
+        break;
+      }
+    }
+    return isValid;
+  }
+
+  void clearAllErrors() {
+    _errorMessages.clear();
+    notifyListeners();
+  }
+
+  double currentPercent = 18.00;
+
+  void updatePercent(double newPercent) {
+    currentPercent = newPercent;
+    notifyListeners();
+  }
+
+  List<ProgressBarItem> progressBars = [
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 10.0, percentage2: 60.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 20.0, percentage2: 60.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 40.0, percentage3: 00.0),
+  ];
+
+  /// Route
+
+  List<ProgressBarItem> progressBarsForRoute = [
+    ProgressBarItem(percentage1: 28.0, percentage2: 00.0, percentage3: 32.0),
+    ProgressBarItem(percentage1: 60.0, percentage2: 112.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 200.0, percentage2: 60.0, percentage3: 300.0),
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 122.0),
+  ];
+
+  List<ProgressBarItem> routeProgressBars = [
+    ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 50.0, percentage2: 00.0, percentage3: 50.0),
+    ProgressBarItem(percentage1: 20.0, percentage2: 00.0, percentage3: 80.0),
+    ProgressBarItem(percentage1: 70.0, percentage2: 40.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+  ];
+
+  // Method to update a specific progress bar item
+  void setPercentages(int index, double p1, double p2, double p3) {
+    progressBars[index].percentage1 = p1;
+    progressBars[index].percentage2 = p2;
+    progressBars[index].percentage3 = p3;
+    notifyListeners(); // Notify the UI to update
+  }
+
+  String selectedCategoryForAssignedToMe = "New";
+
+  void onCategorySelected(String category) {
+    selectedCategoryForAssignedToMe = category;
+    notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    selectedCategoryForAssignedToMe = category;
+    onCategorySelected(category);
+    notifyListeners();
+  }
+
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateSalesManager;
+  DateTime? selectedToDateSalesManager;
+
+  Future<void> selectFromDate(BuildContext context) async {
+    final dateProvider = Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateSalesManager) {
+      dateProvider.salesManagerFromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    final dateProvider = Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateSalesManager,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateSalesManager) {
+      dateProvider.salesManagerToDate(picked); // Update the date via provider
+    }
+  }
+
+  void salesManagerFromDate(DateTime? date) {
+    selectedFromDateSalesManager = date;
+    notifyListeners();
+  }
+
+  void salesManagerToDate(DateTime? date) {
+    selectedToDateSalesManager = date;
+    notifyListeners();
+  }
+
+  int bottleCount = 0;
+
+  void incrementBottle(int count) {
+    bottleCount++;
+    notifyListeners();
+  }
+
+  void decrementBottle(int count) {
+    if (bottleCount > 0) {
+      bottleCount--;
+    }
+    notifyListeners();
+  }
+
+  String _selectedSalesManagerCategory = "New";
+  String get selectedSalesManagerCategory => _selectedSalesManagerCategory;
+
+  int _selectedSalesManagerPageIndex = 0;
+  int get selectedSalesManagerPageIndex => _selectedSalesManagerPageIndex;
+
+  void setSalesManagerCategory(String category) {
+    _selectedSalesManagerCategory = category;
+    notifyListeners();
+  }
+
+  // Update the selected page index (for page navigation)
+  void setSalesManagerPageIndex(int index) {
+    _selectedSalesManagerPageIndex = index;
+    notifyListeners();
+  }
+
+  bool showDateRow = false;
+
+  void toggleDateRowVisibility() {
+    showDateRow = !showDateRow;
+    notifyListeners();
+  }
+
+  String _selectedServiceTechCategory = "All";
+  String get selectedServiceTechCategory => _selectedServiceTechCategory;
+
+  int _selectedServiceTechPageIndex = 0;
+  int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
+
+  void setServiceTechCategory(String category) {
+    _selectedServiceTechCategory = category;
+    notifyListeners();
+  }
+
+  // Update the selected page index (for page navigation)
+  void setServiceTechPageIndex(int index) {
+    _selectedServiceTechPageIndex = index;
+    notifyListeners();
+  }
 }

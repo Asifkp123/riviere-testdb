@@ -2,8 +2,11 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/showaddotherproduct_dialogue.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/serviceAgreementScreen2.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
@@ -346,20 +349,6 @@ class salesDetailsScreen extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        Transform.scale(
-                          scale: 1.3,
-                          child: Radio<String>(
-                            value: 'Deposit',
-                            activeColor: blue3F9D,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
-                          ),
-                        ),
-                        Text_Widget(
-                          text: 'Deposit',
-                          fontSize: font14,
-                          fontweight: wt600,
-                        ),
                       ],
                     );
                   }),
@@ -375,7 +364,7 @@ class salesDetailsScreen extends StatelessWidget {
                   width: width / 1.1,
                   fontweight: wt400,
                   onPressed: () {
-                    addProductDialog(context);
+                    showAddOtherProductDialogExecutive(context);
                   }),
             ),
             Container(
@@ -477,67 +466,6 @@ class salesDetailsScreen extends StatelessWidget {
                       );
                     },
                   ),
-                ],
-              ),
-            ),
-            Container(
-              margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-              decoration: BoxDecoration(
-                color: whiteFFFF,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Text_Widget(
-                        text: 'Payment Type',
-                        fontSize: font16,
-                        fontweight: wt500,
-                        color: blue3F9D,
-                      ),
-                    ],
-                  ),
-                  sizedBoxHT20,
-                  Consumer<MainProvider>(builder: (context, value, child) {
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: <Widget>[
-                        Transform.scale(
-                          scale: 1.3,
-                          child: Radio<String>(
-                            value: 'Cash',
-                            activeColor: blue8ED0,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
-                          ),
-                        ),
-                        Text_Widget(
-                          text: 'Cash',
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: grey5454,
-                        ),
-                        sizedBoxWT50,
-                        Transform.scale(
-                          scale: 1.3,
-                          child: Radio<String>(
-                            value: 'Card',
-                            activeColor: blue8ED0,
-                            groupValue: value.selectedValue,
-                            onChanged: value.setSelectedValue,
-                          ),
-                        ),
-                        Text_Widget(
-                          text: 'Card',
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: grey5454,
-                        ),
-                      ],
-                    );
-                  }),
                 ],
               ),
             ),
@@ -655,6 +583,67 @@ class salesDetailsScreen extends StatelessWidget {
                 ],
               ),
             ),
+            Container(
+              margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Text_Widget(
+                        text: 'Payment Type',
+                        fontSize: font16,
+                        fontweight: wt500,
+                        color: blue3F9D,
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT20,
+                  Consumer<MainProvider>(builder: (context, value, child) {
+                    return Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: <Widget>[
+                        Transform.scale(
+                          scale: 1.3,
+                          child: Radio<String>(
+                            value: 'Cash',
+                            activeColor: blue8ED0,
+                            groupValue: value.selectedValue,
+                            onChanged: value.setSelectedValue,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: 'Cash',
+                          fontSize: font14,
+                          fontweight: wt600,
+                          color: grey5454,
+                        ),
+                        sizedBoxWT50,
+                        Transform.scale(
+                          scale: 1.3,
+                          child: Radio<String>(
+                            value: 'Card',
+                            activeColor: blue8ED0,
+                            groupValue: value.selectedValue,
+                            onChanged: value.setSelectedValue,
+                          ),
+                        ),
+                        Text_Widget(
+                          text: 'Card',
+                          fontSize: font14,
+                          fontweight: wt600,
+                          color: grey5454,
+                        ),
+                      ],
+                    );
+                  }),
+                ],
+              ),
+            ),
             sizedBoxHT20,
             Padding(
               padding: const EdgeInsets.all(16),
@@ -662,7 +651,12 @@ class salesDetailsScreen extends StatelessWidget {
                   text: 'Submit',
                   width: width / 1.1,
                   onPressed: () {
-                    showConfirmationDialog(context);
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => Serviceagreementscreen2(),
+                        ));
+                    //showConfirmationDialog(context);
                   }),
             ),
           ],

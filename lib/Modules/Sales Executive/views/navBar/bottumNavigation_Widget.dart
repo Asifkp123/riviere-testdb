@@ -11,6 +11,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../customers_Screen.dart';
 import '../homeScreen/home_Screen.dart';
+import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
 class BottomNavigation extends StatefulWidget {
@@ -43,19 +44,30 @@ class _BottomNavigationState extends State<BottomNavigation> {
     });
   }
 
+  Future<void> _refreshData() async {
+    MainProvider mainProvider =
+        Provider.of<MainProvider>(context, listen: false);
+    mainProvider.setLoading(true); // Set loading state to true
+
+    await Future.delayed(Duration(seconds: 1));
+
+    mainProvider.setLoading(false);
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(74.7),
+        preferredSize:
+            _selectedIndex == 0 ? Size.fromHeight(100) : Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(
               scrolledUnderElevation: 0,
               backgroundColor: whiteFFFF,
-              toolbarHeight: height / 22,
+              toolbarHeight: 50,
               elevation: 0,
               leading: const CircleAvatar(
                 radius: 0.1,
@@ -89,6 +101,52 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
+                        builder: (context) => NotificationforSalesExecutive(),
+                      ),
+                    );
+                  },
+                  icon: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      const Icon(
+                        Icons.notifications_outlined,
+                        color: blue3F9D, // Replace with your blue color
+                        size: 24,
+                      ),
+                      Positioned(
+                        right: -2,
+                        top: -4,
+                        child: Container(
+                          padding: const EdgeInsets.all(2),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          constraints: BoxConstraints(
+                            minWidth: 17,
+                            minHeight: 17,
+                          ),
+                          child: Center(
+                            child: const Text(
+                              '3',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 9,
+                                fontWeight: FontWeight.bold,
+                              ),
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
                           builder: (context) => const Information_Screen()),
                     );
                   },
@@ -100,39 +158,77 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 ),
               ],
             ),
-            Container(
-              height: height / 18,
-              width: width,
-              color: whiteFFFF,
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Consumer<MainProvider>(builder: (context, value, child) {
-                  return ListView.builder(
-                      itemCount: 4,
-                      shrinkWrap: true,
-                      scrollDirection: Axis.horizontal,
-                      itemBuilder: (BuildContext context, int index) {
-                        return Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 6),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(23),
-                            color: greyF4F5,
-                          ),
-                          child: Text_Widget(text: '108', fontSize: font14),
+            _selectedIndex == 0
+                ? Container(
+                    height: 46,
+                    width: width,
+                    color: Colors
+                        .white, // Replace with your color variable (whiteFFFF)
+                    child: Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Consumer<MainProvider>(
+                          builder: (context, value, child) {
+                        return ListView.builder(
+                          itemCount: 4,
+                          shrinkWrap: true,
+                          scrollDirection: Axis.horizontal,
+                          itemBuilder: (BuildContext context, int index) {
+                            // Check if the current index is the selected index
+                            bool isSelected =
+                                value.selectedIndexOfExNav == index;
+
+                            return GestureDetector(
+                              onTap: () {
+                                // Update the selected index when tapped
+                                value.selectIndex(index);
+                                _refreshData();
+                              },
+                              child: Container(
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 6),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 5),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(23),
+                                  color: isSelected
+                                      ? blue8ED0
+                                      : Colors.grey[
+                                          200], // Change color based on selection
+                                ),
+                                child: Text(
+                                  (108 + index)
+                                      .toString(), // Replace with your Text_Widget
+                                  style: TextStyle(
+                                      color: isSelected ? whiteFFFF : black0000,
+                                      fontSize: 14), // Replace with your font14
+                                ),
+                              ),
+                            );
+                          },
                         );
-                      });
-                }),
-              ),
-            ),
+                      }),
+                    ),
+                  )
+                : SizedBox.shrink(),
           ],
         ),
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: Consumer<MainProvider>(
+        builder: (context, mainProvider, child) {
+          return mainProvider.isLoading
+              ? Container(
+                  color: whiteF7F7,
+                  child: Center(
+                      child: Image.asset(
+                    'assets/loading.gif',
+                    scale: 10,
+                  )))
+              : _pages[_selectedIndex];
+        },
+      ), // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
-        height: 95,
+        height: 70,
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
@@ -145,17 +241,15 @@ class _BottomNavigationState extends State<BottomNavigation> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex, // Current selected index
+          currentIndex: _selectedIndex,
           onTap: _onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedItemColor: whiteFFFF,
           selectedItemColor: whiteFFFF,
-
           showUnselectedLabels: true,
           type: BottomNavigationBarType.fixed,
-
           items: <BottomNavigationBarItem>[
             BottomNavigationBarItem(
               icon: Container(

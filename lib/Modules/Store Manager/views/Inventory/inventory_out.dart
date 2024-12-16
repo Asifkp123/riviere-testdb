@@ -1,6 +1,6 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Store%20Manager/views/Inventory/widgets/inventorywidgets.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -12,11 +12,11 @@ import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class InventoryOut extends StatelessWidget {
   const InventoryOut({super.key});
 
-  Widget _buildInventoryDropdown(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryDropdown(
+      BuildContext context, StoreManagerProvider provider) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -36,12 +36,15 @@ class InventoryOut extends StatelessWidget {
               fontWeight: FontWeight.w400,
             ),
           ),
+          dropdownColor: Colors.white,
+          itemHeight: 50,
           items: provider.outProductionUnits.map((String value) {
             return DropdownMenuItem<String>(
+
               value: value,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value),
+                child: Text(value,style: TextStyle(fontSize: font14,fontWeight: wt400,color: black1111),),
               ),
             );
           }).toList(),
@@ -51,15 +54,16 @@ class InventoryOut extends StatelessWidget {
     );
   }
 
-  Widget _buildInventoryItems(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryItems(
+      BuildContext context, StoreManagerProvider provider) {
     if (provider.selectedOutUnit == null) {
       return const SizedBox.shrink();
     }
 
     return Column(
       children: [
-
-        if (provider.outInventoryItems.containsKey(provider.selectedOutUnit)) ...[
+        if (provider.outInventoryItems
+            .containsKey(provider.selectedOutUnit)) ...[
           ...(provider.outInventoryItems[provider.selectedOutUnit] ?? [])
               .map((item) {
             return Padding(
@@ -96,14 +100,14 @@ class InventoryOut extends StatelessWidget {
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: 3,
+           itemCount: provider.selectedOutUnit == "Scrap" ? 8 : 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
-              List<String> productNames = provider.selectedUnit == "Scrap"
-                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
-                  : ['330 ml', '500 ml', '1.5 Ltr'];
-              return  Padding(
+              List<String> productNames = provider.selectedOutUnit == "Scrap"
+                  ? ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply','220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs']
+                  : ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
+              return Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
                   iconData: Icons.arrow_upward_sharp,
@@ -117,11 +121,10 @@ class InventoryOut extends StatelessWidget {
             },
           ),
         ],
-
-        // Remarks and Submit Button
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
+
           titleColor: grey9B9B,
           validator: (value) {
             if (value == null || value.isEmpty) {
@@ -141,7 +144,13 @@ class InventoryOut extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,fromStoreManagerStockTransfer: false,);
+                  return AlertBox_ProcessCompleted(
+                    stockTransferScreenForDriver: false,
+                    fromStoreManagerInventory: true,
+                    fromStoreManagerStockTransfer: false,
+                    stockTransfer3ForStoreOperator: false,
+                    stockTransferScreenForSalesExecutive: false,
+                  );
                 },
               );
             },
@@ -151,7 +160,6 @@ class InventoryOut extends StatelessWidget {
       ],
     );
   }
-
 
   @override
   Widget build(BuildContext context) {

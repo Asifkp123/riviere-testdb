@@ -1,64 +1,94 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/create_phone_order.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/SalesmanOrdersCard.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomersList.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
-  AdvancedCreatePhoneOrderScreen({super.key});
+class AdvancedCreatePhoneOrderScreen extends StatefulWidget {
+  @override
+  _AdvancedCreatePhoneOrderScreenState createState() =>
+      _AdvancedCreatePhoneOrderScreenState();
   final List<String> customerType = [
-    'Normal Customer',
-    'Normal Customer',
-    'Normal Customer',
-    'Normal Customer',
+    'Residence Customer',
+    'Residence Customer',
+    'Residence Customer',
+    'Residence Customer',
   ];
+}
+
+class _AdvancedCreatePhoneOrderScreenState
+    extends State<AdvancedCreatePhoneOrderScreen> {
+  String? selectedBuilding; // To hold the selected building name
+  String? selectedFloor; // To hold the selected floor number
+
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<Salesmanhomescreencontroller>(context);
     return Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(
-            title: "Create Phone Order",
-            onBackPressed: () {
-              Navigator.pop(context);
-            },
-            height: 66),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: ListView(
-            children: [
-              SelectBuildingNameContainer(),
-              SizedBox(
-                height: 16,
+      backgroundColor: whiteF7F7,
+      appBar: Appbar_Widget(
+        title: "Create Phone Order",
+        onBackPressed: () {
+          Navigator.pop(context);
+        },
+        height: 66,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: ListView(
+          children: [
+            // Building Container
+            SelectBuildingNameContainer(
+              onBuildingSelected: (value) {
+                setState(() {
+                  selectedBuilding = value; // Update the selected building
+                  selectedFloor = null; // Reset floor selection
+                });
+              },
+            ),
+            if (selectedBuilding != null) ...[
+              SizedBox(height: 16),
+              // Floor Container
+              SelectFloorNumberContainer(
+                onFloorSelected: (value) {
+                  setState(() {
+                    selectedFloor = value; // Update the selected floor
+                  });
+                },
               ),
-              SelectFloorNumberContainer(),
-              SizedBox(
-                height: 16,
-              ),
+            ],
+            if (selectedFloor != null) ...[
+              SizedBox(height: 16),
+              // Room Container
               SelectRoomNumberContainer(),
-              SizedBox(
-                height: 26,
-              ),
-              Container(
+            ],
+            SizedBox(height: 26),
+            InkWell(
+              onTap: () {
+                provider.showSearchList();
+              },
+              child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 10),
                 height: 40,
                 decoration: BoxDecoration(
-                    color: blue3F9D, borderRadius: BorderRadius.circular(8)),
+                  color: blue3F9D,
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 child: Center(
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.search,
-                        color: whiteFFFF,
-                      ),
-                      SizedBox(
-                        width: 8,
-                      ),
+                      Icon(Icons.search, color: whiteFFFF),
+                      SizedBox(width: 8),
                       Text_Widget(
                         fontSize: 16,
-                        text: "Serach",
+                        text: "Search",
                         color: whiteFFFF,
                         fontweight: FontWeight.w500,
                       ),
@@ -66,26 +96,43 @@ class AdvancedCreatePhoneOrderScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(
-                height: 24,
-              ),
-              ListView.separated(
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  itemBuilder: (context, index) => Salesmanorderscard(
-                      showRedGreenIcon: true,
-                      customerType: customerType[index]),
-                  separatorBuilder: (context, index) => SizedBox(
-                        height: 16,
-                      ),
-                  itemCount: customerType.length),
-            ],
-          ),
-        ));
+            ),
+            SizedBox(
+              height: 24,
+            ),
+            provider.isShowSearchList == true && selectedFloor != null
+                ? ListView.separated(
+                    shrinkWrap: true,
+                    physics: NeverScrollableScrollPhysics(),
+                    itemBuilder: (context, index) => InkWell(
+                          onTap: () {
+                            Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => PhoneOrderScreen2(),
+                                ));
+                          },
+                          child: Salesmanorderscard(
+                              showRedGreenIcon: true,
+                              customerType: widget.customerType[index]),
+                        ),
+                    separatorBuilder: (context, index) => SizedBox(
+                          height: 16,
+                        ),
+                    itemCount: widget.customerType.length)
+                : SizedBox()
+          ],
+        ),
+      ),
+    );
   }
 }
 
 class SelectBuildingNameContainer extends StatefulWidget {
+  final ValueChanged<String> onBuildingSelected;
+
+  SelectBuildingNameContainer({required this.onBuildingSelected});
+
   @override
   _SelectBuildingNameContainerState createState() =>
       _SelectBuildingNameContainerState();
@@ -101,24 +148,29 @@ class _SelectBuildingNameContainerState
     'Building C',
     'Building D',
   ]; // Sample list of buildings
+  String searchQuery = ""; // Variable to track the search query
 
   @override
   Widget build(BuildContext context) {
+    List<String> filteredBuildings = buildings
+        .where((building) =>
+            building.toLowerCase().contains(searchQuery.toLowerCase()))
+        .toList();
+
     return AnimatedContainer(
-      duration: Duration(milliseconds: 300), // Animation duration
-      curve: Curves.easeInOut, // Animation curve
-      height: isExpanded ? 150 : 42, // Expand height when expanded
+      duration: Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      height: isExpanded ? 200 : 42, // Adjusted height for search field
       decoration: BoxDecoration(
-        color: Colors.white, // Set the background color to white
+        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        // border: Border.all(color: Colors.grey), // Optional: add border
       ),
       child: Column(
         children: [
           GestureDetector(
             onTap: () {
               setState(() {
-                isExpanded = !isExpanded; // Toggle the expansion state
+                isExpanded = !isExpanded;
               });
             },
             child: Container(
@@ -127,9 +179,14 @@ class _SelectBuildingNameContainerState
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    selectedBuilding ?? "Select Building Name",
-                    style: TextStyle(fontSize: 14, color: Color(0xFF545454)),
+                  Row(
+                    children: [
+                      Text(
+                        selectedBuilding ?? "Select Building Name",
+                        style:
+                            TextStyle(fontSize: 14, color: Color(0xFF545454)),
+                      ),
+                    ],
                   ),
                   Icon(
                     isExpanded
@@ -140,27 +197,61 @@ class _SelectBuildingNameContainerState
               ),
             ),
           ),
-          if (isExpanded) // Show the list of buildings when expanded
+          if (isExpanded)
             Expanded(
-              child: ListView.builder(
-                itemCount: buildings.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedBuilding =
-                            buildings[index]; // Update selected building
-                        isExpanded =
-                            false; // Collapse the dropdown after selection
-                      });
-                    },
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      child: Text(buildings[index]),
+              child: Column(
+                children: [
+                  // Search Field
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: "Search for a building...",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      ),
                     ),
-                  );
-                },
+                  ),
+                  // Filtered List of Buildings
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filteredBuildings.length,
+                      itemBuilder: (context, index) {
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedBuilding = filteredBuildings[index];
+                              isExpanded = false;
+                              searchQuery = ""; // Clear search query
+                            });
+                            widget.onBuildingSelected(filteredBuildings[index]);
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
+                            child: Text(
+                              filteredBuildings[index],
+                              style: TextStyle(
+                                color:
+                                    selectedBuilding == filteredBuildings[index]
+                                        ? Colors.blue
+                                        : Colors.black,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
         ],
@@ -170,6 +261,10 @@ class _SelectBuildingNameContainerState
 }
 
 class SelectFloorNumberContainer extends StatefulWidget {
+  final ValueChanged<String> onFloorSelected;
+
+  SelectFloorNumberContainer({required this.onFloorSelected});
+
   @override
   _SelectFloorNumberContainerState createState() =>
       _SelectFloorNumberContainerState();
@@ -177,32 +272,31 @@ class SelectFloorNumberContainer extends StatefulWidget {
 
 class _SelectFloorNumberContainerState
     extends State<SelectFloorNumberContainer> {
-  bool isExpanded = false; // Track the expansion state
-  String? selectedFloors; // Variable to hold the selected building
-  final List<String> floors = [
-    '101',
-    '102',
-    '103',
-    '104',
-  ]; // Sample list of buildings
+  bool isExpanded = false;
+  String? selectedFloor;
+  final List<String> floors = ['101', '102', '103', '104'];
+  String searchQuery = "";
 
   @override
   Widget build(BuildContext context) {
+    // Filter floors based on search query
+    List<String> filteredFloors =
+        floors.where((floor) => floor.contains(searchQuery)).toList();
+
     return AnimatedContainer(
-      duration: Duration(milliseconds: 300), // Animation duration
-      curve: Curves.easeInOut, // Animation curve
-      height: isExpanded ? 150 : 42, // Expand height when expanded
+      duration: Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      height: isExpanded ? 200 : 42, // Increased height for search input
       decoration: BoxDecoration(
-        color: Colors.white, // Set the background color to white
+        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        // border: Border.all(color: Colors.grey), // Optional: add border
       ),
       child: Column(
         children: [
           GestureDetector(
             onTap: () {
               setState(() {
-                isExpanded = !isExpanded; // Toggle the expansion state
+                isExpanded = !isExpanded;
               });
             },
             child: Container(
@@ -212,7 +306,7 @@ class _SelectFloorNumberContainerState
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    selectedFloors ?? "Select Floor Number",
+                    selectedFloor ?? "Select Floor Number",
                     style: TextStyle(fontSize: 14, color: Color(0xFF545454)),
                   ),
                   Icon(
@@ -224,27 +318,60 @@ class _SelectFloorNumberContainerState
               ),
             ),
           ),
-          if (isExpanded) // Show the list of buildings when expanded
+          if (isExpanded)
             Expanded(
-              child: ListView.builder(
-                itemCount: floors.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedFloors =
-                            floors[index]; // Update selected building
-                        isExpanded =
-                            false; // Collapse the dropdown after selection
-                      });
-                    },
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      child: Text(floors[index]),
+              child: Column(
+                children: [
+                  // Search field for filtering floors
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: "Search for a floor...",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      ),
                     ),
-                  );
-                },
+                  ),
+                  // List of filtered floors
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filteredFloors.length,
+                      itemBuilder: (context, index) {
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedFloor = filteredFloors[index];
+                              isExpanded = false;
+                              searchQuery = ""; // Clear search query
+                            });
+                            widget.onFloorSelected(filteredFloors[index]);
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
+                            child: Text(
+                              filteredFloors[index],
+                              style: TextStyle(
+                                color: selectedFloor == filteredFloors[index]
+                                    ? Colors.blue
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
         ],
@@ -261,31 +388,30 @@ class SelectRoomNumberContainer extends StatefulWidget {
 
 class _SelectRoomNumberContainerState extends State<SelectRoomNumberContainer> {
   bool isExpanded = false; // Track the expansion state
-  String? selectedRooms; // Variable to hold the selected building
-  final List<String> Rooms = [
-    '101 A',
-    '101 B',
-    '101 C',
-    '101 D',
-  ]; // Sample list of buildings
+  String? selectedRoom; // Variable to hold the selected room
+  final List<String> rooms = ['101 A', '101 B', '101 C', '101 D'];
+  String searchQuery = "";
 
   @override
   Widget build(BuildContext context) {
+    // Filter rooms based on search query
+    List<String> filteredRooms =
+        rooms.where((room) => room.contains(searchQuery)).toList();
+
     return AnimatedContainer(
-      duration: Duration(milliseconds: 300), // Animation duration
-      curve: Curves.easeInOut, // Animation curve
-      height: isExpanded ? 150 : 42, // Expand height when expanded
+      duration: Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+      height: isExpanded ? 200 : 42, // Increased height for search input
       decoration: BoxDecoration(
-        color: Colors.white, // Set the background color to white
+        color: Colors.white,
         borderRadius: BorderRadius.circular(8),
-        // border: Border.all(color: Colors.grey), // Optional: add border
       ),
       child: Column(
         children: [
           GestureDetector(
             onTap: () {
               setState(() {
-                isExpanded = !isExpanded; // Toggle the expansion state
+                isExpanded = !isExpanded;
               });
             },
             child: Container(
@@ -295,7 +421,7 @@ class _SelectRoomNumberContainerState extends State<SelectRoomNumberContainer> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    selectedRooms ?? "Select Room Number",
+                    selectedRoom ?? "Select Room Number",
                     style: TextStyle(fontSize: 14, color: Color(0xFF545454)),
                   ),
                   Icon(
@@ -307,27 +433,59 @@ class _SelectRoomNumberContainerState extends State<SelectRoomNumberContainer> {
               ),
             ),
           ),
-          if (isExpanded) // Show the list of buildings when expanded
+          if (isExpanded)
             Expanded(
-              child: ListView.builder(
-                itemCount: Rooms.length,
-                itemBuilder: (context, index) {
-                  return GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        selectedRooms =
-                            Rooms[index]; // Update selected building
-                        isExpanded =
-                            false; // Collapse the dropdown after selection
-                      });
-                    },
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                      child: Text(Rooms[index]),
+              child: Column(
+                children: [
+                  // Search field for filtering rooms
+                  Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: TextField(
+                      onChanged: (value) {
+                        setState(() {
+                          searchQuery = value;
+                        });
+                      },
+                      decoration: InputDecoration(
+                        hintText: "Search for a room...",
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        contentPadding:
+                            EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                      ),
                     ),
-                  );
-                },
+                  ),
+                  // List of filtered rooms
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: filteredRooms.length,
+                      itemBuilder: (context, index) {
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedRoom = filteredRooms[index];
+                              isExpanded = false;
+                              searchQuery = ""; // Clear search query
+                            });
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
+                            child: Text(
+                              filteredRooms[index],
+                              style: TextStyle(
+                                color: selectedRoom == filteredRooms[index]
+                                    ? Colors.blue
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ],
               ),
             ),
         ],

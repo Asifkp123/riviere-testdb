@@ -376,12 +376,65 @@ class CreatePhoneOrders extends StatelessWidget {
               children: [
                 SecondaryButton_Widget(text: 'Cancel', onPressed: (){}),
                 sizedBoxWT10,
-                PrimaryButton_Widget(text: 'Create Order', onPressed: () {  },)
+                PrimaryButton_Widget(text: 'Create Order', onPressed: () {
+                  showConfirmationDialog(context);
+                },)
               ],
             ),
           )
         ],
       ),
+    );
+  }
+  void showConfirmationDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible:
+      false, // Prevents closing the dialog by tapping outside
+      builder: (BuildContext context) {
+        return AlertDialog(
+          insetPadding: EdgeInsets.symmetric(horizontal: 10),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(15),
+          ),
+          content: Container(
+            width: 400,
+            padding: EdgeInsets.symmetric(vertical: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  "assets/images/Comfirm_Successfull.gif",
+                  scale: 7,
+                ),
+                Text(
+                  'Confirmation',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: 10),
+                Text_Widget(
+                  text: 'Please Confirm Your Phone Order',
+                  fontSize: 11,
+                  fontweight: FontWeight.w400,
+                  color: grey5454,
+                  textAlign: TextAlign.center,
+                ),
+                SizedBox(height: 7),
+
+                PrimaryButton_Widget(
+                  text: "Confirm",
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

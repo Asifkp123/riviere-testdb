@@ -54,7 +54,7 @@ class CustomerNotReachablecard extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Normal Customer',
+                        text: 'Residence Customer',
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -62,18 +62,6 @@ class CustomerNotReachablecard extends StatelessWidget {
                   ],
                 ),
               ),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(
-                    color: Color(0xFFFFD8D8),
-                    borderRadius: BorderRadius.circular(18)),
-                child: Text_Widget(
-                  text: 'Call Is Not Answered',
-                  fontSize: font11,
-                  color: black0000,
-                ),
-              )
-
               // SizedBox(
               //   height: 24,
               //   width: 43,

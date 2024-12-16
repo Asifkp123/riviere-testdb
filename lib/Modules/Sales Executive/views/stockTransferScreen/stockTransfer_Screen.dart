@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransferApproved_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/stockTransferPending_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/stockTransferScreen/transfer_for_salesexecutives.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../homeScreen/view/informationScreen/information_Screen.dart';
 
@@ -26,8 +29,30 @@ class StockTransferScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: SearchBar_Widget(
-                length: width / 1.1,
+              child:  Row(
+                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: SearchBar_Widget(
+                      length: width / 1.58,
+                      label: "Search",
+                    ),
+                  ),
+                  sizedBoxWT8,
+                  Expanded(
+                    flex: 1,
+                    child: InkWell(
+                      onTap: () {
+                        callNext( TransferForSalesExecutives(), context);
+                      },
+                      child: PrimaryButtonWithIcon_Widget(
+                        onPressed: () {},
+                        text: 'Transfer',
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             Consumer<MainProvider>(builder: (context, value, child) {

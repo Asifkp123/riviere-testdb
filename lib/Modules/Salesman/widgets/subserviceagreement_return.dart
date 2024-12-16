@@ -19,7 +19,7 @@ class SubserviceagreementReturn extends StatefulWidget {
 }
 class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
   int saleCount=0;
-  int depositQuantity = 0;
+  int depositQuantity = 3;
   int facilityQuantity = 0;
   void incrementDeposit() {
     setState(() {
@@ -182,7 +182,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           InkWell(
-                            onTap: decrementDeposit,
+                            // onTap: decrementDeposit,
                             child:  CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
@@ -199,7 +199,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                             fontweight: wt500,
                           ),
                           InkWell(
-                            onTap: incrementDeposit,
+                            // onTap: incrementDeposit,
                             child: const CircleAvatar(
                               radius: 15,
                               backgroundColor: blueF3FF,
@@ -218,7 +218,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                 sizedBoxHT20,
                 const Divider(
                   color: grey9B9B,
-                  thickness: 1,
+                  thickness: 0.45,
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -239,8 +239,8 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                 ),
                 sizedBoxHT10,
                 Divider(
-                  color: Colors.grey,
-                  height: 1,
+                  color: grey9B9B,
+                  thickness: 0.45,
                 ),
                 sizedBoxHT10,
                 Row(
@@ -281,6 +281,8 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                 sizedBoxHT10,
                 const Divider(
                   color: grey9B9B,
+                  thickness: 0.45,
+
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -318,7 +320,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text_Widget(
-                          text: 'Water Dispenser',
+                          text: 'Hot & Cool Dispenser',
                           fontSize: font16,
                           fontweight: wt500,
                           color: blue3F9D,
@@ -335,7 +337,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Deposit 3',
+                            text: 'Sale 0',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -349,7 +351,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text_Widget(
-                            text: 'Facility 2',
+                            text: 'Facility 1',
                             fontSize: font12,
                             color: Colors.black,
                           ),
@@ -418,7 +420,7 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                 sizedBoxHT20,
                 const Divider(
                   color: grey9B9B,
-                  thickness: 1,
+                  thickness: 0.45,
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -463,12 +465,16 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text_Widget(
-                      text: 'Five Gallon Bottle',
-                      fontSize: font14,
+                      text: 'Facility Gallon Botttle (2)',
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: Colors.black,
                     ),
                     Text_Widget(
-                      text: '20 AED',
-                      fontSize: font14,
+                      text: '0 AED',
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: Colors.black,
                     ),
                   ],
                 ),
@@ -477,19 +483,23 @@ class _SubserviceagreementReturnState extends State<SubserviceagreementReturn> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text_Widget(
-                      text: 'Water Dispenser',
-                      fontSize: font14,
+                      text: "Deposit Gallon Bottle (1)",
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: Colors.black,
                     ),
                     Text_Widget(
-                      text: '0 AED',
-                      fontSize: font14,
+                      text: '20 AED',
+                      fontSize: font12,
+                      fontweight: wt400,
+                      color: Colors.black,
                     ),
                   ],
                 ),
                 sizedBoxHT5,
                 const Divider(
                   color: grey9B9B,
-                  thickness: 1,
+                  thickness: 0.45,
                 ),
                 sizedBoxHT3,
                 Row(

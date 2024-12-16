@@ -3,12 +3,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/phoneOrderScreen_Driver.dart';
-import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/truckanimation_widget.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
+import 'package:riviere/Modules/Driver/views/specialOrderRequest.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/AccessoriesWidget.dart';
+import 'package:riviere/Widgets/petBottlesWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class HomeScreen_Driver extends StatelessWidget {
@@ -16,66 +16,12 @@ class HomeScreen_Driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    int phoneOrderCount = 11;
+    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(bottom: 63.0),
-        child: Stack(
-          children: [
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => PhoneOrderScreen_Driver(),
-                    ));
-              },
-              child: Container(
-                width: width / 3,
-                height: height / 18,
-                decoration: BoxDecoration(
-                    color: blue8ED0, borderRadius: BorderRadius.circular(49)),
-                child: Center(
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.phone_outlined,
-                        size: 18,
-                        color: whiteFFFF,
-                      ),
-                      SizedBox(
-                        width: 4,
-                      ),
-                      Text_Widget(
-                        color: whiteFFFF,
-                        text: "Phone Orders",
-                        fontSize: 14,
-                        fontweight: FontWeight.w600,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-                right: 0,
-                child: CircleAvatar(
-                  backgroundColor: redF575A,
-                  radius: 12,
-                  child: Center(
-                    child: Text_Widget(
-                      color: whiteFFFF,
-                      text: "3",
-                      fontSize: font12,
-                    ),
-                  ),
-                )),
-          ],
-        ),
-      ),
       body: Padding(
         padding: const EdgeInsets.all(14.55),
         child: ListView(
@@ -101,7 +47,8 @@ class HomeScreen_Driver extends StatelessWidget {
                         fontSize: 14,
                         color: orange9500,
                         fontweight: FontWeight.w400,
-                      )
+                      ),
+                      sizedBoxWT8,
                     ],
                   ),
                   SizedBox(
@@ -124,45 +71,88 @@ class HomeScreen_Driver extends StatelessWidget {
                   SizedBox(
                     height: 16,
                   ),
-                  SizedBox(
-                    height: 26,
-                    child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        shrinkWrap: true,
-                        itemBuilder: (context, index) => Container(
-                              height: 26,
-                              padding: EdgeInsets.symmetric(horizontal: 5),
-                              decoration: BoxDecoration(
-                                  color: Color.fromARGB(255, 255, 232, 229),
-                                  borderRadius: BorderRadius.circular(5)),
-                              child: Center(
-                                child: Row(
-                                  children: [
-                                    Text_Widget(
-                                      text: "5 Gallone Bottle",
-                                      fontSize: 13,
-                                      fontweight: FontWeight.w500,
-                                    ),
-                                    Text_Widget(
-                                      text: "2",
-                                      fontSize: 13,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            ),
-                        separatorBuilder: (context, index) => SizedBox(
-                              width: 8,
-                            ),
-                        itemCount: 2),
-                  )
+                  Container(
+                    height: height / 32,
+                    width: width / 2.8,
+                    padding: EdgeInsets.symmetric(horizontal: 5),
+                    decoration: BoxDecoration(
+                        color: Color.fromARGB(255, 255, 232, 229),
+                        borderRadius: BorderRadius.circular(8)),
+                    child: Center(
+                      child: Text_Widget(
+                        text: "5 Gallone Bottle - 2",
+                        fontSize: 13,
+                        fontweight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
             SizedBox(
-              height: 24,
+              height: 10,
             ),
+            Stack(
+              children: [
+                Container(
+                  padding: EdgeInsets.only(top: 10),
+                  child: InkWell(
+                    onTap: () {
+                      Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => PhoneOrderScreen_Driver(),
+                          ));
+                    },
+                    child: Container(
+                      width: width / 1,
+                      height: height / 20,
+                      decoration: BoxDecoration(
+                          color: blue8ED0,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(
+                              Icons.phone_outlined,
+                              size: 18,
+                              color: whiteFFFF,
+                            ),
+                            SizedBox(
+                              width: 3,
+                            ),
+                            Text_Widget(
+                              color: whiteFFFF,
+                              text: "Phone Orders",
+                              fontSize: 13,
+                              fontweight: FontWeight.w700,
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                showPhoneOrderCount == true
+                    ? Positioned(
+                        right: 1,
+                        top: 1,
+                        child: CircleAvatar(
+                          backgroundColor:
+                              const Color.fromARGB(255, 250, 78, 78),
+                          radius: 9,
+                          child: Text(
+                            phoneOrderCount.toString(),
+                            style:
+                                const TextStyle(color: whiteFFFF, fontSize: 10),
+                          ),
+                        ),
+                      )
+                    : SizedBox()
+              ],
+            ),
+            sizedBoxHT10,
             Container(
               height: 108,
               width: double.infinity,
@@ -287,7 +277,8 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-            TruckAnimationWidget(),
+            Image.asset("assets/gif/truck.gif"),
+            // TruckAnimationWidget(),
             SizedBox(
               height: 10,
             ),
@@ -296,37 +287,7 @@ class HomeScreen_Driver extends StatelessWidget {
               fontSize: font14,
               fontweight: wt600,
             ),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier Cup 200 ml",
-                iconName: 'assets/icons/bottleCup.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 300 ml",
-                iconName: 'assets/icons/smalBottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 500 ml",
-                iconName: 'assets/icons/mediumBottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Rivier 1.5 Ltr",
-                iconName: 'assets/icons/1lbottle.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
+            PetBottlesWidget(),
             Text_Widget(
               text: 'Accessories',
               fontSize: font14,
@@ -335,38 +296,17 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 13,
             ),
-            StatusCard(
-                text: "Dispenser",
-                iconName: 'assets/dispenser_Img.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Cooler", iconName: 'assets/icons/cooler.png', count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Bottle Rak",
-                iconName: 'assets/icons/bottleRak.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
-            StatusCard(
-                text: "Cup Older",
-                iconName: 'assets/icons/cupOlder.png',
-                count: 2),
-            SizedBox(
-              height: 13,
-            ),
+            AccessoriesWidget(),
+            sizedBoxHT25,
             SpecialOrderSection(),
             SizedBox(
               height: 13,
             ),
+            // SpecialOrderDialog
             InkWell(
-                onTap: () => SpecialOrderDialog(context),
+                onTap: () {
+                  callNext(specialOrderRequest(), context);
+                },
                 child: ButtonContainer(ButtonName: 'Special Order Request')),
 
             // InkWell(
@@ -381,23 +321,23 @@ class HomeScreen_Driver extends StatelessWidget {
     );
   }
 
-  void SpecialOrderDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: CustomAlertDialog1(
-            onSubmit: () {},
-          ),
-        );
-      },
-    );
-  }
+  // void SpecialOrderDialog(BuildContext context) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return AlertDialog(
+  //         backgroundColor: greyF3F3,
+  //         insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+  //         shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(20),
+  //         ),
+  //         content: CustomAlertDialog1(
+  //           onSubmit: () {},
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   void markStorageDialog(BuildContext context) {
     showDialog(
@@ -587,7 +527,8 @@ class SpecialOrderSection extends StatelessWidget {
       children: [
         Row(
           children: [
-            Image.asset("assets/icons/package-sent.png", scale: 7),
+            Image.asset("assets/icons/package-sent.png", scale: 4),
+            sizedBoxWT8,
             Text_Widget(
               text: "Special Orders",
               fontSize: 13,
@@ -616,12 +557,12 @@ class SpecialOrderSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "cooler ",
+                        text: "1L Bottle ",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       ),
                       Text_Widget(
-                        text: "2",
+                        text: "10",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       )
@@ -639,7 +580,7 @@ class SpecialOrderSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Text_Widget(
-                        text: "cooler ",
+                        text: "Hot & Cool Dispenser ",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       ),

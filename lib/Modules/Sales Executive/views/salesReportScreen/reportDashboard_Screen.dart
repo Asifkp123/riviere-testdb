@@ -15,7 +15,9 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
 import '../../corporateCustomers_Screen.dart';
+import '../../coupon_book_for_executive.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {
   const ReportDashboard_Screen({super.key});
@@ -65,8 +67,9 @@ class ReportDashboard_Screen extends StatelessWidget {
                 ),
                 controller: datePickerController,
                 readOnly: true,
-                decoration: const InputDecoration(
-                  contentPadding: EdgeInsets.only(bottom: 10),
+                decoration: InputDecoration(
+                  hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                  contentPadding: const EdgeInsets.only(bottom: 10),
                   focusedBorder: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   errorBorder: InputBorder.none,
@@ -111,7 +114,8 @@ class ReportDashboard_Screen extends StatelessWidget {
                 children: [
                   Text_Widget(text: 'Store Status : ', fontSize: font14),
                   Text_Widget(
-                    text: 'Pending',
+                    text: 'Closed',
+                    color: greenB315,
                     fontSize: font14,
                     fontweight: wt600,
                   ),
@@ -245,6 +249,18 @@ class ReportDashboard_Screen extends StatelessWidget {
               paymentData: '170 AED',
               countData: '20',
               textColor: violet2E9E),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) => const CouponBookForExecutive()),);},
+          child: const Container_Widget(
+              backgroundColor:violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
         ),
         SizedBox(
           width: width / 1.11,

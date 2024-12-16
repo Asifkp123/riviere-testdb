@@ -72,8 +72,8 @@ class _OrderCancellationState extends State<OrderCancellation> {
             const Expanded(
               child: TabBarView(
                 children: [
-                  costomerCanceled_Widget(),
-                  customerUnavailable_Widget(),
+                  CustomerCanceledWidget(),
+                  CustomerUnavailableWidget(),
                 ],
               ),
             ),
@@ -97,7 +97,9 @@ class _OrderCancellationState extends State<OrderCancellation> {
               ),
             ),
             sizedBoxWT10,
-            PrimaryButton_Widget(text: 'Continue', onPressed: () {  },width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
+            PrimaryButton_Widget(text: 'Continue', onPressed: () {
+
+            },width: width/2.25,height: height/20.5,textColor: whiteFFFF,),
           ],
         ),
       ),

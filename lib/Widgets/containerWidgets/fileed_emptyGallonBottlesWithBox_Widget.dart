@@ -48,7 +48,7 @@ class fileed_emptyGallonBottlesWithBox_Widget extends StatelessWidget {
               ),
               sizedBoxWT10,
               Text_Widget(
-                text: "Filled Five Gallon Bottle ",
+                text: "Filled Five Gallon Bottle",
                 fontSize: font16,
                 fontweight: wt600,
                 color: black1111,

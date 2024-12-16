@@ -353,7 +353,6 @@ class Homescreen extends StatelessWidget {
             icon: SizedBox(
                 width:20 ,
                 height: 20,
-
                 child: ImageIcon(AssetImage('assets/icons/salesAssigned.png'),size: 20)),
             label: 'Salesman Assigned',
           ),

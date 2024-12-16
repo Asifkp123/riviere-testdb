@@ -10,7 +10,7 @@ import '../../../../Providers/storeManagerProvider.dart';
 import '../../../../Widgets/appbarWidgets/driverAppbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../widgets/customtappbar_storeoperator.dart';
+import '../../widgets/customTabBarForStoreManager.dart';
 import '../Inventory Transfer/inventory_transfer.dart';
 import 'inventory_in.dart';
 import 'inventory_out.dart';
@@ -68,7 +68,9 @@ class InventoryHome extends StatelessWidget {
                             ),
                             const Spacer(),
                             IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                callNext(InventoryReport(), context);
+                              },
                               icon: const Icon(Icons.navigate_next_outlined,
                                   color: whiteFFFF, size: 15),
                             ),
@@ -77,7 +79,7 @@ class InventoryHome extends StatelessWidget {
                       ),
                     ),
                     sizedBoxHT10,
-                    CustomStoreOperatorTabBar(
+                    CustomStoreManagerTabBar(
                       onCategorySelected: (category) =>
                           storeManagerProvider.setSelectedCategory(category),
                     ),

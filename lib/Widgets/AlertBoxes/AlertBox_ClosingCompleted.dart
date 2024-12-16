@@ -119,6 +119,7 @@ class AlertBox_ClosingCompleted extends StatelessWidget {
                                     ),
                                     sizedBoxHT25,
                                     Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         // Cancel Button
                                         InkWell(

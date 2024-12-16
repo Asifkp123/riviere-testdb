@@ -1,0 +1,504 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/serviceTech_Provider.dart';
+
+class SalesPendingServiceDetailsScreen extends StatelessWidget {
+  const SalesPendingServiceDetailsScreen({super.key});
+  Future<void> _selectDate(BuildContext context) async {
+    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: homeProvider.selectedDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+
+    if (picked != null && picked != homeProvider.selectedDate) {
+      homeProvider.updateDate(picked);
+    }
+  }
+
+  Future<void> _selectTime(BuildContext context) async {
+    final homeProvider = Provider.of<ServiceTechProvider>(context, listen: false);
+    final TimeOfDay? picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+
+    if (picked != null) {
+      homeProvider.updateTime(picked);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+
+    final SerTechPro = Provider.of<ServiceTechProvider>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return Scaffold(
+        backgroundColor: whiteF4F4,
+        appBar: Appbar_Widget(
+          title: "Service  Details",
+          fontSize: 16,
+          fontWeight: wt500,
+          onBackPressed: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Column(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.grey.withOpacity(0.3),
+                            spreadRadius: 2,
+                            blurRadius: 5,
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 8),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'RD20012304',
+                                  fontSize: font16,
+                                  color: blue2C3F,
+                                  fontweight: wt600,),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                                  decoration: BoxDecoration(
+                                    color:redDE6E6,
+                                    borderRadius: BorderRadius.circular(18),
+                                  ),
+                                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
+                                          color: orange8000),
+                                      sizedBoxWT3,
+                                      Image.asset("assets/images/avg_pace.png",scale: 3.5,)
+                                    ],
+                                  ),
+                                )
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  height: 100,
+                                  width: 100,
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(19),
+                                    image: const DecorationImage(
+                                      image: AssetImage('assets/images/water.png'),
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Text_Widget(text: "Overheating", color: blue8ED0,fontweight: FontWeight.w600,
+                                        fontSize: 16,),
+                                      const Text_Widget(text: "Mini Water Dispenser", color: Colors.black,fontweight: FontWeight.w500, fontSize: 10,),
+                                      const SizedBox(height: 4),
+                                      Text_Widget(text: "I Received A Water Dispenser That Is Leaking, Causing Inconvenience.", fontSize: 12,fontweight: wt400,),
+                                      const SizedBox(height: 4),
+                                      const Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          Text(
+                                            '12-08-2024   12:40 PM',
+                                            style: TextStyle(color: Colors.grey, fontSize: 12),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 8),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(42),
+                                color: const Color.fromARGB(125, 244, 244, 245),
+                              ),
+                              padding:
+                              const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
+                              child: Column(
+                                children: [
+                                  Row(
+                                    children: [
+                                      Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(
+                                              text: 'Muhammed Faris kk',
+                                              color: black0000,
+                                              fontweight: wt400,
+                                              fontSize: font10),
+                                          sizedBoxHT3,
+
+                                          Text_Widget(
+                                            text: '055 7483347 ',
+                                            fontweight: wt400,
+                                            fontSize: font10,
+                                            color: grey5A5A,
+                                          ),
+                                        ],
+                                      ),
+                                      Expanded(
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                print('whatapp Button clicked');
+                                              },
+                                              child: Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 3,
+                                              ),
+                                            ),
+                                            sizedBoxWT10,
+                                            InkWell(
+                                              onTap: () {
+                                                print('call Button clicked');
+                                              },
+                                              child: Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 3,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  Row(mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        width:width/5,
+                                        child: Text_Widget(
+                                          text: 'J14602',
+                                          fontweight: wt400,
+                                          fontSize: font10,
+                                          color: grey5A5A,
+                                        ),
+                                      ),
+                                      SizedBox(
+                                        width:width/2,
+                                        child: Row(
+                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Row(
+                                              children: [
+                                                Image.asset("assets/images/location.png",scale: 4.5,color: grey5454,),
+                                                const SizedBox(width: 2,),
+                                                Text_Widget(
+                                                  text: 'Ajman',
+                                                  fontweight: wt400,
+                                                  fontSize: font10,
+                                                  color: grey5454,
+                                                ),
+
+                                              ],
+                                            ),
+
+                                            Row(
+                                              children: [
+                                                Image.asset("assets/images/routeimg.png",scale: 4.5,color: grey5454,),
+                                                const SizedBox(width: 2,),
+                                                Text_Widget(
+                                                  text: '109',
+                                                  fontweight: wt400,
+                                                  fontSize: font10,
+                                                  color: grey5454,
+                                                ),
+
+                                              ],
+                                            ),
+                                            Row(
+                                              children: [
+                                                Image.asset("assets/images/userIcon.png",scale: 4.5,color: grey5454,),
+                                                const SizedBox(width: 2,),
+                                                Text_Widget(
+                                                  text: 'Rahman Ali',
+                                                  fontweight: wt400,
+                                                  fontSize: font10,
+                                                  color: grey5454,
+                                                ),
+
+                                              ],
+                                            ),
+
+                                          ],
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          sizedBoxHT10,
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16,),
+
+                    Container(
+                      width: width,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(22),
+                          color: whiteFFFF
+                      ),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          const Text_Widget(
+                            text: "Add Estimate Date & Time", fontSize: 14,
+                            fontweight: FontWeight.w600,color: black1111,),
+                          const SizedBox(height: 20,),
+                          const Padding(
+                            padding: EdgeInsets.only(left: 2),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: "Date",
+                                fontSize: 14,
+                                fontweight: FontWeight.w400,
+                                color: grey9B9B,
+                              ),
+                            ),
+                          ),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                height: 43,
+                                width: width / 1.5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: greyEBEB,
+                                ),
+                                child: TextFormField(
+                                  controller:SerTechPro.selectedDateController,
+                                  decoration: InputDecoration(
+                                    hintText: "Set Date",
+                                    hintStyle: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                      color: grey9B9B,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: () => _selectDate(context),
+                                child: Container(
+                                  padding:
+                                  const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
+                                  decoration: BoxDecoration(
+                                    color: greyEBEB,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child:  const Center(
+                                      child: Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: black1111,
+                                        size: 24,
+                                      )),
+                                ),
+                              )
+
+                            ],
+                          ),
+                          const SizedBox(height: 10,),
+                          const Padding(
+                            padding: EdgeInsets.only(left: 2),
+                            child: Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: "Time",
+                                fontSize: 14,
+                                fontweight: FontWeight.w400,
+                                color: grey9B9B,
+                              ),
+                            ),
+                          ),
+                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Container(
+                                height: 43,
+                                width: width / 1.5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: greyEBEB,
+                                ),
+                                child: TextFormField(
+                                  controller: SerTechPro.selectedTimeController,
+                                  decoration: InputDecoration(
+                                    hintText: "Set Time",
+                                    hintStyle: GoogleFonts.poppins(
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
+                                      color: grey9B9B,
+                                    ),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    enabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    focusedBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                    disabledBorder: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                      borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: ()=>_selectTime(context),
+                                child: Container(
+                                  padding:
+                                  const EdgeInsets.symmetric(vertical: 11, horizontal: 13),
+                                  decoration: BoxDecoration(
+                                    color: greyEBEB,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Center(
+                                      child: Image.asset(
+                                        "assets/images/scannerIcon.png",
+                                        scale: 4.5,
+                                        color: black1111,
+                                      )),
+                                ),
+                              )
+
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+
+
+
+                  ],
+                ),
+
+
+              ],
+            ),
+          ),
+        ),
+        floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+        resizeToAvoidBottomInset: false,
+        floatingActionButton:  Container(
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          height: 41,
+          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                width: width/2.25,
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(50),
+                    color: whiteF4F4,
+                    border: Border.all(color: blue2C3F,width: 1)
+                ),
+                child:  Center(
+                  child: Text_Widget(
+                    text: 'Skip',
+                    fontSize: font14,
+                    color: blue2C3F,
+                    fontweight: wt600,),
+                ),
+
+              ),
+              Consumer<MainProvider>(
+                  builder: (context,mainPro,_) {
+                    return InkWell(
+                      onTap: (){
+                        callNextReplacement(ServiceTechnicianHomeScreen(selectedServiceCategory: "In Progress",), context);
+                      },
+                      child: Container(
+                        width: width/2.25,
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(50),
+                            color: blue2C3F
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: 'update',
+                            fontSize: font14,
+                            color: whiteFFFF,
+                            fontweight: wt600,),
+                        ),
+                      ),
+                    );
+                  }
+              ),
+            ],
+          ),
+        )
+    );
+  }
+}

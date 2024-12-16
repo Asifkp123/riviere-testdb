@@ -46,7 +46,7 @@ class Salesmanorderscard extends StatelessWidget {
                   children: [
                     Padding(
                         padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: customerType == "Normal Customer"
+                        child: customerType == "Residence Customer"
                             ? Icon(
                                 CupertinoIcons.person,
                                 color: Colors

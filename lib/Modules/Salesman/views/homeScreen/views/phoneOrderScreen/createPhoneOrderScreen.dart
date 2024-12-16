@@ -17,11 +17,9 @@ class CreatePhoneOrderScreen extends StatelessWidget {
         backgroundColor: whiteFFFF,
         leading: IconButton(
             onPressed: () {
-              Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => NavBarScreen(),
-                  ));
+              Navigator.pop(
+                context,
+              );
             },
             icon: const Icon(Icons.keyboard_arrow_left)),
         title: const Text_Widget(
@@ -31,88 +29,91 @@ class CreatePhoneOrderScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(15.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset("assets/searchScreenBg.png"),
-              const SizedBox(
-                height: 51,
-              ),
-              SizedBox(
-                height: 45,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 45,
-                        child: TextFormField(
-                          decoration: InputDecoration(
-                            hintText: "Search Mobile Number or Customer ID",
-                            hintStyle: const TextStyle(color: grey5454),
-                            filled: true,
-                            fillColor: whiteFFFF,
-                            contentPadding: const EdgeInsets.symmetric(
-                                vertical: 15.0, horizontal: 20.0),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14.0),
-                              borderSide: BorderSide.none,
+      body: SingleChildScrollView(
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(15.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Image.asset("assets/searchScreenBg.png"),
+                const SizedBox(
+                  height: 51,
+                ),
+                SizedBox(
+                  height: 45,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: SizedBox(
+                          height: 45,
+                          child: TextFormField(
+                            decoration: InputDecoration(
+                              hintText: "Search Mobile Number or Customer ID",
+                              hintStyle: const TextStyle(color: grey5454),
+                              filled: true,
+                              fillColor: whiteFFFF,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 15.0, horizontal: 20.0),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(14.0),
+                                borderSide: BorderSide.none,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    sizedBoxWT10,
-                    FloatingActionButton(
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => PhoneOrderScreen2(),
-                            ));
-                      },
-                      backgroundColor: blue3F9D,
-                      shape: const CircleBorder(),
-                      child: Icon(
-                        Icons.search,
-                        color: whiteFFFF,
+                      sizedBoxWT10,
+                      FloatingActionButton(
+                        onPressed: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => PhoneOrderScreen2(),
+                              ));
+                        },
+                        backgroundColor: blue3F9D,
+                        shape: const CircleBorder(),
+                        child: Icon(
+                          Icons.search,
+                          color: whiteFFFF,
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(
-                height: 41,
-              ),
-              InkWell(
-                onTap: () {
-                  Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => AdvancedCreatePhoneOrderScreen(),
-                      ));
-                },
-                child: Container(
-                  width: 105,
-                  child: Column(
-                    children: [
-                      const Text_Widget(
-                        text: "Advanced Search",
-                        fontSize: 14,
-                        fontweight: FontWeight.w500,
-                        color: grey5454,
-                      ),
-                      Container(
-                        height: 1,
-                        color: grey5454,
-                      )
                     ],
                   ),
                 ),
-              )
-            ],
+                const SizedBox(
+                  height: 41,
+                ),
+                InkWell(
+                  onTap: () {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) =>
+                              AdvancedCreatePhoneOrderScreen(),
+                        ));
+                  },
+                  child: Container(
+                    width: 105,
+                    child: Column(
+                      children: [
+                        const Text_Widget(
+                          text: "Advanced Search",
+                          fontSize: 14,
+                          fontweight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                        Container(
+                          height: 1,
+                          color: grey5454,
+                        )
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
           ),
         ),
       ),

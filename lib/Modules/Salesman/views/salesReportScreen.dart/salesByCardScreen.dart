@@ -1,15 +1,12 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
@@ -29,6 +26,8 @@ class salesByCardScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Sales By Card',
+        fontSize: 16,
+        fontWeight: wt600,
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -169,7 +168,6 @@ class salesByCardScreen extends StatelessWidget {
                                 ],
                               ),
                             ),
-
                             // Expanded content
                             if (provider.isExpanded(index))
                               Column(
@@ -255,7 +253,7 @@ class salesByCardScreen extends StatelessWidget {
                                             fontSize: font11,
                                             color: blue3F9D,
                                           ),
-                                        )
+                                        ),
                                       ],
                                     ),
                                   ),

@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -13,12 +12,11 @@ import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
-
 class InventoryIn extends StatelessWidget {
   const InventoryIn({super.key});
 
-
-  Widget _buildInventoryDropdown(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryDropdown(
+      BuildContext context, StoreManagerProvider provider) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -27,33 +25,46 @@ class InventoryIn extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButtonHideUnderline(
-        child: DropdownButton<String>(
-          value: provider.selectedUnit,
-          isExpanded: true,
-          hint: Text(
-            "Select",
-            style: TextStyle(
-              color: Colors.grey.shade600,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          items: provider.productionUnits.map((String value) {
-            return DropdownMenuItem<String>(
-              value: value,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(value,style: TextStyle(color: black1111,fontSize: font14,fontWeight: wt400),),
+        child: Builder(
+          builder: (context) => DropdownButton<String>(
+            value: provider.selectedUnit,
+            isExpanded: true,
+            hint: Text(
+              "Select",
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
               ),
-            );
-          }).toList(),
-          onChanged: (newValue) => provider.setSelectedUnit(newValue),
+            ),
+            items: provider.productionUnits.map((String value) {
+              return DropdownMenuItem<String>(
+                value: value,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10), // Padding for items
+                  child: Text(
+                    value,
+                    style: TextStyle(
+                      color: black1111,
+                      fontSize: font14,
+                      fontWeight: wt400,
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+            onChanged: (newValue) => provider.setSelectedUnit(newValue),
+            // Dropdown items container padding
+            dropdownColor: Colors.white,
+            // Use `dropdownColor` to set the background color of the dropdown list
+          ),
         ),
       ),
     );
   }
 
-  Widget _buildInventoryItems(BuildContext context, StoreManagerProvider provider) {
+  Widget _buildInventoryItems(
+      BuildContext context, StoreManagerProvider provider) {
     if (provider.selectedUnit == null) {
       return const SizedBox.shrink();
     }
@@ -77,57 +88,36 @@ class InventoryIn extends StatelessWidget {
             );
           }),
         ],
-
         if (provider.selectedUnit == "Production Unit DXB" ||
             provider.selectedUnit == "Production Unit AUH" ||
             provider.selectedUnit == "Purchase") ...[
           if (provider.selectedUnit == "Purchase") ...[
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(left: 15),
-                  child: Text(
-                    'Purchased From',
-                    style: TextStyle(
-                      fontSize: 14,
-                      color: grey5454,
-                      fontWeight: FontWeight.w400,
-                    ),
-                  ),
+            TextFormField_Widget(
+              title: "Purchased From",
+              titleColor: grey5454,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return '';
+                }
+                return null;
+              },
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(
+                  borderSide: BorderSide.none
                 ),
-              ],
-            ),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  foregroundColor: Colors.black,
-                  backgroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                ),
-                onPressed: () {
-                  // Your onPressed functionality here
-                },
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Non Electronics',
-                      style: TextStyle(
-                        fontSize: font14,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ],
-                ),
+                hintText:  'Non Electronics',
+               hintStyle: TextStyle(
+                 color: grey5454,
+                 fontSize: 15,
+                 fontWeight: FontWeight.w400,
+               ),
+                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                  contentPadding: EdgeInsets.only(left: 10, top: 0, bottom: 0),
+                  alignLabelWithHint: true,
               ),
             ),
-          ],
 
+          ],
           sizedBoxHT10,
           Row(
             mainAxisAlignment: MainAxisAlignment.start,
@@ -135,19 +125,18 @@ class InventoryIn extends StatelessWidget {
               Text_Widget(
                   text: 'Products',
                   fontSize: font14,
-                  fontweight: FontWeight.w400
-              ),
+                  fontweight: FontWeight.w400),
             ],
           ),
           sizedBoxHT10,
           ListView.builder(
-            itemCount: provider.selectedUnit == "Purchase" ? 3 : 3,
+            itemCount: provider.selectedUnit == "Purchase" ? 4 : 4,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemBuilder: (context, index) {
               List<String> productNames = provider.selectedUnit == "Purchase"
-                  ? ['Hot & Cool Dispenser', 'Cooler', 'Bottle Rak']
-                  : ['330 ml', '500 ml', '1.5 Ltr'];
+                  ? ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser','Manual Pump','Tissue 1*5 150 double ply']
+                  : ['220 ml x 1 Carton', '330 ml x 24 Pcs', '500 ml x 24 Pcs','1.5 Ltr x 12 Pcs'];
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: ProductsWidget(
@@ -162,7 +151,6 @@ class InventoryIn extends StatelessWidget {
             },
           ),
         ],
-
         sizedBoxHT10,
         TextFormField_Widget(
           title: "Remarks",
@@ -185,7 +173,13 @@ class InventoryIn extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (BuildContext context) {
-                  return  AlertBox_ProcessCompleted(fromStoreManagerInventory: true,fromStoreManagerStockTransfer: false,);
+                  return AlertBox_ProcessCompleted(
+                    fromStoreManagerInventory: true,
+                    fromStoreManagerStockTransfer: false,
+                    stockTransferScreenForDriver: false,
+                    stockTransfer3ForStoreOperator: false,
+                    stockTransferScreenForSalesExecutive: false,
+                  );
                 },
               );
             },

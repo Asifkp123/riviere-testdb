@@ -32,7 +32,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
+    int phoneOrderCount = 10;
+    bool showPhoneOrderCount = phoneOrderCount == 0 ? false : true;
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
@@ -42,7 +43,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               height: height / 16.86,
               width: width / 1.03,
               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-              margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 15),
+              margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 13),
               decoration: BoxDecoration(
                 border: Border.all(color: whiteE6E6, width: 0.5),
                 color: whiteFFFF,
@@ -55,7 +56,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                     CustomButton(
                       height: 35,
                       text: 'Enquiries',
-                      text1: '15',
+                      text1: '11',
                       radius: 13,
                       backgroundColor: value.currentTabHome == 'Enquiries'
                           ? blue3F9D
@@ -65,50 +66,54 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           : black0000,
                       onPressed: () {
                         value.updateTabHome('Enquiries');
+
                       },
                     ),
                     sizedBoxWT10,
                     Flexible(
-                      child: BasicButton_Widget(
-                          text: 'Sales',
-                          height: 35,
-                          text1: '4',
-                          radius: 13,
-                          backgroundColor: value.currentTabHome == 'Sales'
-                              ? blue3F9D
-                              : greyF3F3,
-                          textColor: value.currentTabHome == 'Sales'
-                              ? whiteFFFF
-                              : black0000,
-                          onPressed: () {
-                            value.updateTabHome('Sales');
-                          }),
-                    ),
-                    sizedBoxWT10,
-                    BasicButton_Widget(
-                        text: 'Follow-Up',
-                        text1: '16',
-                        radius: 13,
+                      child: CustomButton(
+                        text: 'Sales',
                         height: 35,
-                        backgroundColor: value.currentTabHome == 'Follow-Up'
+                        text1: '12',
+                        radius: 13,
+                        backgroundColor: value.currentTabHome == 'Sales'
                             ? blue3F9D
                             : greyF3F3,
-                        textColor: value.currentTabHome == 'Follow-Up'
+                        textColor: value.currentTabHome == 'Sales'
                             ? whiteFFFF
                             : black0000,
                         onPressed: () {
-                          value.updateTabHome('Follow-Up');
-                        }),
+                          value.updateTabHome('Sales');
+                        },
+                      ),
+                    ),
+                    sizedBoxWT10,
+                    CustomButton(
+                      text: 'Follow-Up',
+                      text1: '13',
+                      radius: 13,
+                      height: 35,
+                      backgroundColor: value.currentTabHome == 'Follow-Up'
+                          ? blue3F9D
+                          : greyF3F3,
+                      textColor: value.currentTabHome == 'Follow-Up'
+                          ? whiteFFFF
+                          : black0000,
+                      onPressed: () {
+                        value.updateTabHome('Follow-Up');
+                      },
+                    ),
                   ],
                 );
               }),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.only(bottom: 16, right: 5, left: 5),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   SearchBar_Widget(
+                    label: "Search Building Name & Customer Name",
                     length: width / 1.3,
                   ),
                   const CalenderBox_Widget(
@@ -117,91 +122,128 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              width: width / 1.08,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  SizedBox(
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.corporate_fare_outlined,
-                          size: 12,
-                          color: black0000,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'Building',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    child: Row(
-                      children: [
-                        const Image(
-                          image: AssetImage('assets/icons/stackIcon.png'),
-                          width: 12,
-                          color: black0000,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'floor',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                    child: Row(
-                      children: [
-                        const Icon(
-                          Icons.circle,
-                          size: 12,
-                          color: greenCF08,
-                        ),
-                        sizedBoxWT3,
-                        Text_Widget(
-                          text: 'New',
-                          fontSize: font12,
-                          color: grey8181,
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(
-                      child: Row(
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Icon(
-                        Icons.remove_circle,
-                        size: 12,
-                        color: red30000,
+                      sizedBoxWT3,
+                      SizedBox(
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.corporate_fare_outlined,
+                              size: 12,
+                              color: black0000,
+                            ),
+                            sizedBoxWT3,
+                            Text_Widget(
+                              text: 'Building',
+                              fontSize: font12,
+                              color: grey8181,
+                            ),
+                          ],
+                        ),
                       ),
                       sizedBoxWT3,
-                      Text_Widget(
-                        text: 'DND',
-                        fontSize: font12,
-                        color: grey8181,
+                      SizedBox(
+                        child: Row(
+                          children: [
+                            const Image(
+                              image: AssetImage('assets/icons/stackIcon.png'),
+                              width: 12,
+                              color: black0000,
+                            ),
+                            sizedBoxWT3,
+                            Text_Widget(
+                              text: 'floor',
+                              fontSize: font12,
+                              color: grey8181,
+                            ),
+                          ],
+                        ),
+                      ),
+                      // SizedBox(
+                      //   child: Row(
+                      //     children: [
+                      //       const Icon(
+                      //         Icons.circle,
+                      //         size: 12,
+                      //         color: greenCF08,
+                      //       ),
+                      //       sizedBoxWT3,
+                      //       Text_Widget(
+                      //         text: 'New',
+                      //         fontSize: font12,
+                      //         color: grey8181,
+                      //       ),
+                      //     ],
+                      //   ),
+                      // ),
+                      sizedBoxWT3,
+                      SizedBox(
+                          child: Row(
+                        children: [
+                          const Icon(
+                            Icons.remove_circle,
+                            size: 12,
+                            color: red30000,
+                          ),
+                          sizedBoxWT3,
+                          Text_Widget(
+                            text: 'DND',
+                            fontSize: font12,
+                            color: grey8181,
+                          ),
+                        ],
+                      )),
+
+                    ],
+                  ),
+                  Row(
+                    children: [
+                      Stack(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.only(
+                              top: 5,
+                            ),
+                            child: IconTextButton_Widget(
+                                image: 'assets/icons/order.png',
+                                label: 'Phone Orders',
+                                height: height / 24.7,
+                                width: width / 3.5,
+                                backgroundColor: blue8ED0,
+                                onPressed: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              PhoneOrder2Screen()));
+                                }),
+                          ),
+                          showPhoneOrderCount == true
+                              ? Positioned(
+                            right: 0,
+                            top: 0,
+                            child: CircleAvatar(
+                              backgroundColor:
+                              const Color.fromARGB(255, 250, 78, 78),
+                              radius: 8.5,
+                              child: Text(
+                                phoneOrderCount.toString(),
+                                style: const TextStyle(
+                                    color: whiteFFFF, fontSize: 10),
+                              ),
+                            ),
+                          )
+                              : SizedBox()
+                        ],
                       ),
                     ],
-                  )),
-                  sizedBoxWT10,
-                  IconTextButton_Widget(
-                      image: 'assets/icons/order.png',
-                      label: 'Phone Orders',
-                      height: height / 24.7,
-                      width: width / 2.9,
-                      backgroundColor: blue8ED0,
-                      onPressed: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) => PhoneOrder2Screen()));
-                      })
+                  )
                 ],
               ),
             ),
@@ -278,7 +320,7 @@ class CustomButton extends StatelessWidget {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              val.currentItem == text
+              val.currentTabHome == text
                   ? Row(
                       children: [
                         Text_Widget(

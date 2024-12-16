@@ -1,18 +1,30 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import '../textWidget/texts_Widget.dart';
 
 class AlertBox_ProcessCompleted extends StatelessWidget {
   bool fromStoreManagerInventory;
   bool fromStoreManagerStockTransfer;
-   AlertBox_ProcessCompleted({super.key,required this.fromStoreManagerInventory,required this.fromStoreManagerStockTransfer});
+  bool stockTransfer3ForStoreOperator;
+  bool stockTransferScreenForDriver;
+  bool stockTransferScreenForSalesExecutive;
+  AlertBox_ProcessCompleted({
+    super.key,
+    required this.fromStoreManagerInventory,
+    required this.fromStoreManagerStockTransfer,
+    required this.stockTransfer3ForStoreOperator,
+    required this.stockTransferScreenForDriver,
+    required this.stockTransferScreenForSalesExecutive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +89,17 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
-                        if(fromStoreManagerInventory == true || fromStoreManagerStockTransfer == true){
-                 callNext(NavBarStoreManager(),context);
-                      }else {
+                        if (fromStoreManagerInventory == true ||
+                            fromStoreManagerStockTransfer == true) {
+                          callNext(NavBarStoreManager(), context);
+                        } else if (stockTransferScreenForDriver == true) {
+                          callNext(NavBarScreen_Driver(), context);
+                        } else if (stockTransfer3ForStoreOperator == true) {
+                          callNext(NavBar_storeOparator(), context);
+                        }else if (stockTransferScreenForSalesExecutive == true) {
+                          callNext(BottomNavigation(), context);
+                        }
+                        else {
                           back(context);
                         }
                       });
@@ -131,6 +151,48 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
               ),
             ],
           )
+        ],
+      ),
+    );
+  }
+}
+
+class AlertBox_SuccessfullyAssigned extends StatelessWidget {
+  AlertBox_SuccessfullyAssigned({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return AlertDialog(
+      backgroundColor: whiteFFFF,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                height: 50,
+                width: 50,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    image: DecorationImage(
+                        image: AssetImage('assets/images/Right gif.gif'))),
+              ),
+              sizedBoxHT10,
+              Text_Widget(
+                text: 'Successfully Assigned',
+                fontSize: font16,
+                fontweight: wt500,
+              ),
+            ],
+          ),
         ],
       ),
     );

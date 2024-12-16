@@ -21,7 +21,10 @@ class UpdateDeliveryTimeButton_Driver extends StatelessWidget {
             color: blueF3FF, borderRadius: BorderRadius.circular(13)),
         child: Row(
           children: [
-            Image.asset("assets/icons/updateTimeIcon.png"),
+            Image.asset(
+              "assets/icons/updatedeliveryIcon.png",
+              scale: 4,
+            ),
             sizedBoxWT5,
             Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
@@ -58,7 +61,7 @@ class UpdateDeliveryTimeButton_Driver extends StatelessWidget {
             children: [
               const Center(
                   child: Text_Widget(
-                text: "Reschedule Delivery",
+                text: "Update Delivery Time",
                 fontSize: 13,
                 fontweight: FontWeight.w600,
               )),
@@ -126,7 +129,7 @@ class _DeliveryTimeSelectorState extends State<DeliveryTimeSelector> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 80,
+      height: 100,
       width: 150,
       child: GridView.builder(
         shrinkWrap: true,

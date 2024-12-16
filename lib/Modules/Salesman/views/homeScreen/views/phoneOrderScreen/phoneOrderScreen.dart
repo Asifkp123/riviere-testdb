@@ -10,6 +10,8 @@ import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/customTabBar.d
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/pendingOrdersList.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 
+import '../../widgets/service_request_orderlist.dart';
+
 class PhoneOrderScreen extends StatelessWidget {
   const PhoneOrderScreen({super.key});
 
@@ -17,25 +19,26 @@ class PhoneOrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final phoneOrderProvider =
         Provider.of<Salesmanhomescreencontroller>(context);
-
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const CreatePhoneOrderScreen(),
-            ),
-          );
-        },
-        backgroundColor: blue3F9D,
-        shape: const CircleBorder(),
-        child: Icon(
-          Icons.add,
-          color: whiteFFFF,
-        ),
-      ),
+      floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"
+          ? FloatingActionButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const CreatePhoneOrderScreen(),
+                  ),
+                );
+              },
+              backgroundColor: blue3F9D,
+              shape: const CircleBorder(),
+              child: Icon(
+                Icons.add,
+                color: whiteFFFF,
+              ),
+            )
+          : SizedBox.shrink(),
       appBar: AppBar(
         backgroundColor: whiteFFFF,
         leading: IconButton(
@@ -60,17 +63,18 @@ class PhoneOrderScreen extends StatelessWidget {
           child: Column(
             children: [
               CustomTabBar(
+                showServiceTab: true,
                 onCategorySelected: (category) {
                   phoneOrderProvider.selectCategory(category);
                 },
               ),
               sizedBoxHT10,
-              const SearchBar_Widget(),
+              const SearchBar_Widget(
+                label: "Search",
+              ),
               sizedBoxHT10,
-              Center(
-                child: getContentForSelectedCategory(
-                  phoneOrderProvider.selectedCategory,
-                ),
+              getContentForSelectedCategory(
+                phoneOrderProvider.selectedCategory,
               ),
             ],
           ),
@@ -79,14 +83,17 @@ class PhoneOrderScreen extends StatelessWidget {
     );
   }
 
+
   Widget getContentForSelectedCategory(String category) {
     switch (category) {
       case "Pending":
         return PendingOrdersList();
-      case "Completed":
-        return CompletedOrdersList();
+      case "Service Requests":
+        return IssueListScreen();
       case "Cancelled":
         return CancelledOrdersList();
+      case "Completed":
+        return CompletedOrdersList();
       default:
         return PendingOrdersList();
     }

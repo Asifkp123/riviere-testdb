@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -7,7 +6,6 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -15,47 +13,80 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 class InventoryReport_driver extends StatelessWidget {
   InventoryReport_driver({super.key});
 
-  List<String> allColumns = ['Date', 'Time', 'Particulars', 'Inventory In','Inventory Out','Balance'];
+  List<String> allColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Inventory In',
+    'Inventory Out',
+    'Balance'
+  ];
   List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','','1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','50','1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
   ];
-  List<String> inventoryInColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
+  List<String> inventoryInColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Count',
+    'Balance'
+  ];
   List<List<String>> inventoryInRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
   ];
-  List<String> inventoryOutColumns = ['Date', 'Time', 'Particulars', 'Count','Balance'];
+  List<String> inventoryOutColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Count',
+    'Balance'
+  ];
   List<List<String>> inventoryOutRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50','753'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
   ];
-  List<String> routeColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
+  List<String> routeColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
   List<List<String>> routeRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200','','2420'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80','40','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '','20','1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100','40','1485'],
+    ['30/09/2024', '08:00 AM', 'Route-121', '200', '', '2420'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '40', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
   ];
 
-  List<String> wareHouseColumns = ['Date', 'Time', 'Particulars', 'Loaded','Unloaded','Balance'];
+  List<String> wareHouseColumns = [
+    'Date',
+    'Time',
+    'Particulars',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
   List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Dubai', '200','','2420'],
-    ['30/09/2024', '10:30 AM', 'Sharjah', '80','40','1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '','20','1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '100','40','1485'],
+    ['30/09/2024', '08:00 AM', 'Dubai', '200', '', '2420'],
+    ['30/09/2024', '10:30 AM', 'Sharjah', '80', '40', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
   ];
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
-    return rowData.map((row){
+    return rowData.map((row) {
       return DataRow(
         cells: row.map((cellData) {
           return DataCell(
@@ -119,10 +150,9 @@ class InventoryReport_driver extends StatelessWidget {
           ),
           sizedBoxHT10,
           _buildDataTable(routeColumns, routeRows),
-        ]
-        );
+        ]);
       case 'Warehouse':
-        return Column (children: [
+        return Column(children: [
           sizedBoxHT20,
           Row(
             children: [
@@ -159,6 +189,7 @@ class InventoryReport_driver extends StatelessWidget {
         return const Text('All content');
     }
   }
+
   Widget _buildCard(String title, String value) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -189,6 +220,7 @@ class InventoryReport_driver extends StatelessWidget {
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -216,60 +248,62 @@ class InventoryReport_driver extends StatelessWidget {
                 builder: (context, filterProvider, child) {
                   return Align(
                     alignment: Alignment.centerLeft,
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        mainAxisAlignment: MainAxisAlignment.start,
-
-                        children: ['All', 'Route', 'Warehouse', 'Sales Executive']
-                            .map((filter) {
-                          return Padding(
-                            padding: const EdgeInsets.only(right: 5),
-                            child: FilterChip(
-                              label: Text(
-                                filter,
-                                style: TextStyle(
-                                  fontSize: font12,
-                                  fontWeight: FontWeight.w500,
-                                  color: filterProvider.selectedFilter == filter ? whiteFFFF : grey5454,
-                                ),
+                    child: Row(
+                      // mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: ['All', 'Route', 'Warehouse', 'Sales Executive']
+                          .map((filter) {
+                        return Padding(
+                          padding: const EdgeInsets.only(right: 5),
+                          child: FilterChip(
+                            label: Text(
+                              filter,
+                              style: TextStyle(
+                                fontSize: font12,
+                                fontWeight: FontWeight.w500,
+                                color: filterProvider.selectedFilter == filter
+                                    ? whiteFFFF
+                                    : grey5454,
                               ),
-
-                              showCheckmark: false,
-                              backgroundColor: whiteFFFF,
-                              side: BorderSide.none,
-                              selectedColor: blue8ED0,
-                              selected: filterProvider.selectedFilter == filter,
-                              onSelected: (isSelected) {
-                                filterProvider.setSelectedFilter(isSelected ? filter : 'All');
-                              },
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                             ),
-                          );
-                        }).toList(),
-                      ),
+                            showCheckmark: false,
+                            backgroundColor: whiteFFFF,
+                            side: BorderSide.none,
+                            selectedColor: blue8ED0,
+                            selected: filterProvider.selectedFilter == filter,
+                            onSelected: (isSelected) {
+                              filterProvider.setSelectedFilter(
+                                  isSelected ? filter : 'All');
+                            },
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 8),
+                          ),
+                        );
+                      }).toList(),
                     ),
                   );
                 },
               ),
               sizedBoxHT10,
-
-                Consumer<MainProvider>(
-                  builder: (context,filterProvider,child) {
-                    if (filterProvider.selectedFilter != 'Route') {
-                      return DropDownButton_Widget(
-                        label: 'Filled 5 Gallon Bottle',
-                        textColor: black1111,
-                        fontSize: font14,
-                        fontWeight: FontWeight.w500,
-                        items: const ['a', 'b', 'c'],
-                      );
-                    }
-                    // Return a placeholder widget if the condition is false
-                    return SizedBox.shrink(); // An empty widget
-                  },
-          ),
+              Consumer<MainProvider>(
+                builder: (context, filterProvider, child) {
+                  if (filterProvider.selectedFilter != 'Route') {
+                    return DropDownButton_Widget(
+                      label: 'Filled 5 Gallon Bottle',
+                      textColor: black1111,
+                      fontSize: font14,
+                      fontWeight: FontWeight.w500,
+                      items: const [
+                        '220 ml x 1 Carton',
+                        '330 ml x 24 Pcs',
+                        '500 ml x 24 Pcs'
+                      ],
+                    );
+                  }
+                  // Return a placeholder widget if the condition is false
+                  return SizedBox.shrink(); // An empty widget
+                },
+              ),
               sizedBoxHT10,
               Consumer<MainProvider>(builder: (context, filterProvider, child) {
                 return Column(
@@ -278,16 +312,23 @@ class InventoryReport_driver extends StatelessWidget {
                       Row(
                         children: [
                           Expanded(
+                            flex: 1,
                             child: DropDownButton_Widget(
                               label: 'All',
                               textColor: black1111,
                               fontSize: font14,
                               fontWeight: FontWeight.w500,
-                              items: const ['All','Route A', 'Route B', 'Route C'],
+                              items: const [
+                                'All',
+                                'Route 101',
+                                'Route 102',
+                                'Route 103'
+                              ],
                             ),
                           ),
                           sizedBoxWT10,
                           Expanded(
+                            flex: 2,
                             child: DropDownButton_Widget(
                               label: 'Filled 5 Gallon Bottle',
                               textColor: black1111,
@@ -300,7 +341,8 @@ class InventoryReport_driver extends StatelessWidget {
                       ),
                     sizedBoxHT10,
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 10),
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         borderRadius: BorderRadius.circular(8),
@@ -312,9 +354,11 @@ class InventoryReport_driver extends StatelessWidget {
                           sizedBoxWT5,
                           Text(
                             "Search",
-                            style: TextStyle(fontSize: font16, fontWeight: FontWeight.w500, color: whiteFFFF),
+                            style: TextStyle(
+                                fontSize: font16,
+                                fontWeight: FontWeight.w500,
+                                color: whiteFFFF),
                           ),
-
                         ],
                       ),
                     ),
@@ -334,7 +378,6 @@ class InventoryReport_driver extends StatelessWidget {
       ),
     );
   }
-
 
   // Reusable date field widget
   Widget _buildDateField(String label, bool isFromDate) {

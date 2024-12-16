@@ -6,7 +6,6 @@ import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../buttonWidgets/primaryButton_Widget.dart';
 
 // ignore: camel_case_types
 class StockTransferContainer_Widget extends StatelessWidget {
@@ -14,6 +13,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
   final Color? backgroundColor;
   final IconData? icon;
   final Color? color;
+
   final double? size;
   final int filledCount;
   final int emptyCount;
@@ -29,7 +29,6 @@ class StockTransferContainer_Widget extends StatelessWidget {
     required this.filledCount,
     required this.emptyCount,
     required this.items,
-
   });
 
   @override
@@ -38,7 +37,7 @@ class StockTransferContainer_Widget extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: backgroundColor ?? yellowFFC1,
+        color: backgroundColor ?? Color.fromARGB(255, 204, 255, 204),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -67,58 +66,70 @@ class StockTransferContainer_Widget extends StatelessWidget {
               ],
             ),
           Padding(
-          padding: const EdgeInsets.only(left: 5,right: 5),
-          child: Container(
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: grey9B9B,
-                  width: 1.0,
+            padding: const EdgeInsets.only(left: 5, right: 5),
+            child: Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: grey9B9B,
+                    width: 1.0,
+                  ),
                 ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text_Widget(
-                  text: 'Filled',
-                  fontSize: font22,
-                  fontweight: wt500,
-                ),
-                Text_Widget(
-                  text:filledCount.toString(),
-                  fontSize: font22,
-                  fontweight: wt500,
-                ),
-              ],
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/bottleFilled_Img.png',
+                    scale: 4,
+                  ),
+                  sizedBoxWT5,
+                  Text_Widget(
+                    text: 'Filled',
+                    fontSize: font22,
+                    fontweight: wt500,
+                  ),
+                  const Spacer(),
+                  Text_Widget(
+                    text: filledCount.toString(),
+                    fontSize: font22,
+                    fontweight: wt500,
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        sizedBoxHT10,
-        Padding(
-          padding: const EdgeInsets.only(left: 5,right: 5),
-          child: Container(
-            decoration: const BoxDecoration(
-              border: Border(
-                bottom: BorderSide(
-                  color: grey9B9B,
-                  width: 1.0,
+          sizedBoxHT10,
+          Padding(
+            padding: const EdgeInsets.only(left: 5, right: 5),
+            child: Container(
+              decoration: const BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                    color: grey9B9B,
+                    width: 1.0,
+                  ),
                 ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text_Widget(
-                  text: 'Empty',
-                  fontSize: font22,
-                  fontweight: wt500,
-                ),
-                Text_Widget(
-                  text: emptyCount.toString(),
-                  fontSize: font22,
-                  fontweight: wt500,
-                ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  Image.asset(
+                    'assets/bottleEmpty_Img.png',
+                    scale: 4,
+                  ),
+                  sizedBoxWT5,
+                  Text_Widget(
+                    text: 'Empty',
+                    fontSize: font22,
+                    fontweight: wt500,
+                  ),
+                  Spacer(),
+                  Text_Widget(
+                    text: emptyCount.toString(),
+                    fontSize: font22,
+                    fontweight: wt500,
+                  ),
                 ],
               ),
             ),
@@ -126,24 +137,26 @@ class StockTransferContainer_Widget extends StatelessWidget {
           sizedBoxHT10,
           Wrap(
             spacing: 5, // Horizontal spacing between items
-            runSpacing: 5,// Vertical spacing between rows
-          children: items.map((item) {
-            return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                color: whiteFFFF,
-              ),
-              child: Text_Widget(
-                text: '${item['label']} ${item['count']}',
-                fontSize:font14,
-                fontweight: wt500,
-              ),
-            );
-          }).toList(),
-        ),
-        sizedBoxHT3,
-      ],),
+            runSpacing: 5, // Vertical spacing between rows
+            children: items.map((item) {
+              return Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Text_Widget(
+                  text: '${item['label']} ${item['count']}',
+                  fontSize: font14,
+                  fontweight: wt500,
+                ),
+              );
+            }).toList(),
+          ),
+          sizedBoxHT3,
+        ],
+      ),
     );
   }
 }

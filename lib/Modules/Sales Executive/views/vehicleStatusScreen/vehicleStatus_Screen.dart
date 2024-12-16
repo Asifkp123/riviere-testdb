@@ -1,19 +1,44 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/Inventory_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
-import 'package:riviere/Providers/MainProvider.dart';
-import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../../Widgets/containerWidgets/bottleStatus_Widgets.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Inventory_Screen.dart';
 
 class VehicleStatusScreen extends StatelessWidget {
-  const VehicleStatusScreen({super.key});
-
+  VehicleStatusScreen({super.key});
+  List<String> petbottlesName = [
+    '220 ml x 1 Carton',
+    '330 ml x 24 Pcs',
+    '500 ml x 24 Pcs',
+    '1.5 Ltr x 12 Pcs',
+  ];
+  List<double> petbottlesScale = [4.8, 4.6, 4.4, 4];
+  List<String> petbottlesImg = [
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+    'assets/petBottles/220ml.png',
+  ];
+  List<String> accessoriesName = [
+    'Hot&Cool Dispenser',
+    'Mini Water Dispenser',
+    'Manual Pump',
+    'Tissue 1x5 150 Doubly ply',
+    'Bottle Rak',
+  ];
+  List<String> accessoriesImg = [
+    'assets/hot&Cool Dispenser.png',
+    'assets/dispenser_Img.png',
+    'assets/manual pump.png',
+    'assets/Tissue.png',
+    'assets/bottleRak.png'
+  ];
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -27,10 +52,8 @@ class VehicleStatusScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: width / 1.1,
                 padding: const EdgeInsets.all(13),
-                margin:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(4),
                   color: whiteFFFF,
@@ -52,112 +75,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
               ),
               Bottlestatus_Widget(
+                showDamagedSection: true,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
                   damagedCount: '0'),
-              // Container(
-              //   width: width / 1.1,
-              //   padding: const EdgeInsets.symmetric(vertical: 16,horizontal:10 ),
-              //   margin: const EdgeInsets.symmetric(horizontal: 16,),
-              //   decoration: BoxDecoration(
-              //     color: blue4E9E,
-              //     borderRadius: BorderRadius.circular(17),
-              //     image: const DecorationImage(image: AssetImage('assets/bottleStatusBG_Img.png'),
-              //         fit: BoxFit.cover,
-              //
-              //     )
-              //   ),
-              //   child: Column(
-              //     children: [
-              //       Text_Widget(text: '5 Gallon Bottles - 50',
-              //         color: whiteFFFF,
-              //         fontSize: font14,
-              //         fontweight: wt600,),
-              //       sizedBoxHT10,
-              //       Row(
-              //         mainAxisAlignment: MainAxisAlignment.spaceAround,
-              //         children: [
-              //           SizedBox(
-              //             child:
-              //             Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleFilled_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '30',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Filled',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //           SizedBox(
-              //             child: Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleEmpty_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '20',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Empty',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //           SizedBox(
-              //             child:Row(
-              //               children: [
-              //                 SizedBox(
-              //                     height: height/14.2,
-              //                     child: const Image(image: AssetImage('assets/bottleDamage_Img.png'))),
-              //                 sizedBoxWT10,
-              //                 SizedBox(
-              //                   child: Column(
-              //                     crossAxisAlignment: CrossAxisAlignment.start,
-              //                     children: [
-              //                       Text_Widget(text: '0',
-              //                         fontSize: font14,
-              //                         fontweight: wt600,
-              //                         color: whiteFFFF,),
-              //                       Text_Widget(text: 'Damaged',
-              //                         fontSize: font12,
-              //                         color: whiteFFFF,),
-              //                     ],
-              //                   ),
-              //                 ),
-              //               ],
-              //             ),
-              //           ),
-              //         ],
-              //       )
-              //     ],
-              //
-              //   ),
-              //
-              // ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -183,28 +105,27 @@ class VehicleStatusScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/bottle_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                height: height / 19,
+                                width: width / 8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: Image.asset(
+                                  petbottlesImg[index],
+                                  scale: petbottlesScale[index],
+                                )),
                             Text_Widget(
-                              text: 'Riviere Cup 200 ml',
+                              text: petbottlesName[index],
                               fontSize: font14,
                             ),
                             const Spacer(),
@@ -214,8 +135,10 @@ class VehicleStatusScreen extends StatelessWidget {
                               fontweight: wt600,
                             )
                           ],
-                        ));
-                  }),
+                        )
+                    );
+                  }
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -226,7 +149,7 @@ class VehicleStatusScreen extends StatelessWidget {
               ),
               ListView.builder(
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
+                  itemCount: accessoriesName.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
@@ -241,28 +164,24 @@ class VehicleStatusScreen extends StatelessWidget {
                         child: Row(
                           children: [
                             Container(
-                              height: height / 19,
-                              width: width / 8,
-                              margin: const EdgeInsets.only(right: 10),
-                              padding: const EdgeInsets.all(6),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(10),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: grey0D0D,
-                                    blurRadius: 1,
-                                    spreadRadius: 1,
-                                  ),
-                                ],
-                                color: whiteFFFF,
-                              ),
-                              child: const Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
-                              ),
-                            ),
+                                height: height / 19,
+                                width: width / 8,
+                                margin: const EdgeInsets.only(right: 10),
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(10),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: grey0D0D,
+                                      blurRadius: 1,
+                                      spreadRadius: 1,
+                                    ),
+                                  ],
+                                  color: whiteFFFF,
+                                ),
+                                child: Image.asset(accessoriesImg[index])),
                             Text_Widget(
-                              text: 'Dispenser',
+                              text: accessoriesName[index],
                               fontSize: font14,
                             ),
                             const Spacer(),
@@ -281,7 +200,8 @@ class VehicleStatusScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(builder: (context) => InventoryScreen()),
+                    MaterialPageRoute(
+                        builder: (context) => InventoryScreen()),
                   );
                 },
                 child: Container(
@@ -305,7 +225,9 @@ class VehicleStatusScreen extends StatelessWidget {
                       ),
                       const Spacer(),
                       IconButton(
-                        onPressed: () {},
+                        onPressed: () {
+                          callNext(InventoryScreen(), context);
+                        },
                         icon: Icon(Icons.navigate_next_outlined,
                             color: whiteFFFF, size: 17),
                       ),

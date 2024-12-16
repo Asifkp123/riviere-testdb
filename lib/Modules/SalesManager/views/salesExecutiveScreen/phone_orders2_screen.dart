@@ -1,0 +1,121 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
+import '../../../Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
+import 'create_phone_order.dart';
+
+class PhoneOrders2Screen extends StatelessWidget {
+  const PhoneOrders2Screen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: const Appbar_Widget(title: 'Phone Orders'),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+          child: Column(
+            children: [
+              SizedBox(
+                height: height / 6,
+              ),
+              Center(
+                  child: Image.asset(
+                "assets/images/OBJECTS.png",
+                scale: 5,
+              )),
+              sizedBoxHT15,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      decoration: InputDecoration(
+                        contentPadding: EdgeInsets.only(bottom: 11),
+                        filled: true,
+                        fillColor: whiteFFFF,
+                        hintText: "Mobile Number or Customer ID",
+                        hintStyle: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                              fontSize: font14,
+                              fontWeight: wt400,
+                              color: grey5454),
+                        ),
+                        prefixIcon: const Icon(
+                          Icons.search,
+                          color: grey9B9B,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 10,
+                  ),
+                  InkWell(
+                    onTap: () {
+                      callNext(CreatePhoneOrderExecutive(), context);
+                    },
+                    child: Container(
+                      width: 50,
+                      height: 50,
+                      //   padding: EdgeInsets.symmetric(vertical: 15),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(28),
+                        color: blue2C3F,
+                      ),
+                      child: Center(
+                          child: Icon(
+                        Icons.search,
+                        color: whiteFFFF,
+                      )),
+                    ),
+                  )
+                ],
+              ),
+              sizedBoxHT40,
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => AdvancedCreatePhoneOrderScreen(),
+                      ));
+                },
+                child: Container(
+                  width: 105,
+                  child: Column(
+                    children: [
+                      const Text_Widget(
+                        text: "Advanced Search",
+                        fontSize: 14,
+                        fontweight: FontWeight.w500,
+                        color: grey5454,
+                      ),
+                      Container(
+                        height: 1,
+                        color: grey5454,
+                      )
+                    ],
+                  ),
+                ),
+              )
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

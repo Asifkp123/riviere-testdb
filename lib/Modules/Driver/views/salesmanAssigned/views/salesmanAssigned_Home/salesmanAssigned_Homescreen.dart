@@ -1,18 +1,19 @@
 // ignore: file_names
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/expandedModeCancelledList.dart';
+import 'package:riviere/Modules/Driver/expandedModeCompletedListForDriver.dart';
+import 'package:riviere/Modules/Driver/expandedModependingListForDriver.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Salesman/views/homeScreen/widgets/customTabBar.dart';
-import 'package:provider/provider.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/deliveryInfoCard_Widgets.dart';
-import '../../../../../Salesman/views/homeScreen/widgets/modeSection.dart';
 import '../reportScreen/reportsScreen_ForDriver.dart';
-import '../widgets/salesmanAssigned_Orderdetails.dart';
 
 class SalesmanAssignedHomeScreen extends StatelessWidget {
   const SalesmanAssignedHomeScreen({super.key});
@@ -37,45 +38,54 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                 ),
                 sizedBoxHT10,
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SearchBar_Widget(
-                      label: 'Search',
-                      length: width / 1.5,
+                    Expanded(
+                      flex: 8,
+                      child: SearchBar_Widget(
+                        label: 'Search',
+                        length: width / 1.6,
+                      ),
                     ),
-                    InkWell(
-                      onTap: () {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => ReportScreenForDriver(),
-                            ));
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          color: blue8ED0,
-                        ),
-                        child: Row(
-                          children: [
-                            Image.asset("assets/icons/inventory_Icon.png",
-                                scale: 3),
-                            sizedBoxWT10,
-                            const Text_Widget(
-                              text: "Reports",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: Colors.white,
-                            ),
-                          ],
+                    sizedBoxWT5,
+                    Expanded(
+                      flex: 5,
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => ReportScreenForDriver(),
+                              ));
+                        },
+                        child: Container(
+                          height: height / 18.5,
+                          width: width / 3.35,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(14),
+                            color: blue8ED0,
+                          ),
+                          child: Row(
+                            children: [
+                              Image.asset("assets/icons/inventory_Icon.png",
+                                  scale: 3),
+                              sizedBoxWT8,
+                              const Text_Widget(
+                                text: "Sales Reports",
+                                fontSize: 13,
+                                fontweight: FontWeight.w500,
+                                color: Colors.white,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
-                sizedBoxHT20,
+                sizedBoxHT28,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -129,15 +139,38 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     sizedBoxWT5,
                   ],
                 ),
-                sizedBoxHT20,
-                Modesection(),
-                sizedBoxHT10,
-                const DeliveryInfoCardWidgets(
-                    showFloorToggleButton: false,
-                    showDeliveryButton: false,
-                    locationName: "109 A - SHADIYA STC BUILDING",
-                    bottleCount: '100'),
-                sizedBoxHT10,
+                sizedBoxHT28,
+                // Row(
+                //   children: [
+                //     Expanded(
+                //       child: TextFormField(
+                //         decoration: InputDecoration(
+                //           border: OutlineInputBorder(
+                //             borderSide: BorderSide.none,
+                //             borderRadius: BorderRadius.circular(12),
+                //           ),
+                //           hintText: "Search Customer",
+                //           contentPadding: EdgeInsets.only(top: 5),
+                //           hintStyle: TextStyle(
+                //               color: grey5454, fontWeight: FontWeight.w400),
+                //           fillColor: whiteFFFF,
+                //           filled: true,
+                //           prefixIcon: const Icon(Icons.search),
+                //         ),
+                //       ),
+                //     ),
+                //     sizedBoxWT10,
+                //     // Modesection(),
+                //   ],
+                // ),
+
+                // const DeliveryInfoCardWidgets(
+                //     showFloorToggleButton: false,
+                //     showDeliveryButton: false,
+                //     locationName: "109 A - SHADIYA STC BUILDING",
+                //     bottleCount: '100'),
+                // sizedBoxHT10,
+
                 Consumer<MainProvider>(
                   builder: (context, categoryProvider, child) {
                     return getContentForSelectedCategory(
@@ -160,12 +193,10 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: false,
-              ),
-            );
+            return expandedModependingListForDriver();
+            // return SalesmanAssignedOrderDetails(
+            //   isCancelled: false,
+            // );
           },
         );
       case "Completed":
@@ -174,12 +205,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: false,
-              ),
-            );
+            return expandedModeCompletedListForDriver();
+            // return const Padding(
+            //   padding: EdgeInsets.only(bottom: 10),
+            //   child: SalesmanAssignedOrderDetails(
+            //     isCancelled: false,
+            //   ),
+            // );
           },
         );
       case "Cancelled":
@@ -188,12 +220,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
           itemCount: 3,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, index) {
-            return const Padding(
-              padding: EdgeInsets.only(bottom: 10),
-              child: SalesmanAssignedOrderDetails(
-                isCancelled: true,
-              ),
-            );
+            return expandedModeCancelledList();
+            // return const Padding(
+            //   padding: EdgeInsets.only(bottom: 10),
+            //   child: SalesmanAssignedOrderDetails(
+            //     isCancelled: true,
+            //   ),
+            // );
           },
         );
       default:

@@ -1,4 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/otpVerification_Screen.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/otpVerification_Salesman.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_cancel.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_extra.dart';
 import 'package:riviere/Modules/Salesman/widgets/subservice_agreement_lost.dart';
@@ -57,22 +62,34 @@ class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
                 child: SecondaryButton_Widget(
                   text: 'Cancel',
                   fontSize: font14,
-                  onPressed: () {},
-                ),
-              ),
-              const SizedBox(width: 5),
-              Expanded(
-                child: PrimaryButton_Widget(
-                  text: 'Submit',
-                  fontSize: font14,
                   onPressed: () {
-                    // Validate the form before sending request
-                    // if (_formKey.currentState?.validate() ?? false) {
-                    //   callNext(StoreOperators(), context);
-                    // }
+                    back(context);
                   },
                 ),
               ),
+              const SizedBox(width: 5),
+              Consumer<Salesmanhomescreencontroller>(
+                builder: (context, provider, child) {
+                  return Expanded(
+                    child: PrimaryButton_Widget(
+                      text: 'Get OTP',
+                      fontSize: font14,
+                      onPressed: () {
+                        provider.showServiceAgreementUpdate();
+                        callNext(
+                            OtpVerificationSalesManScreen(
+                              category: selectedCategory,
+                            ),
+                            context);
+                        // Validate the form before sending request
+                        // if (_formKey.currentState?.validate() ?? false) {
+                        //   callNext(StoreOperators(), context);
+                        // }
+                      },
+                    ),
+                  );
+                },
+              )
             ],
           ),
         ));

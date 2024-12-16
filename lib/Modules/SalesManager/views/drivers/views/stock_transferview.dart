@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/SalesManager/views/drivers/views/transfer_staus.dart';
+import 'package:riviere/Modules/SalesManager/views/drivers/views/transfer_status.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-
 
 class StockView extends StatefulWidget {
   const StockView({super.key});
@@ -18,7 +17,8 @@ class StockView extends StatefulWidget {
   State<StockView> createState() => _StockViewState();
 }
 
-class _StockViewState extends State<StockView> with SingleTickerProviderStateMixin {
+class _StockViewState extends State<StockView>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
   String? selectedUnit;
   final Map<String, TextEditingController> controllers = {};
@@ -130,13 +130,13 @@ class _StockViewState extends State<StockView> with SingleTickerProviderStateMix
     );
   }
 
-  Widget _buildInventoryItem(BuildContext context,String status) {
+  Widget _buildInventoryItem(BuildContext context, String status) {
     var width = MediaQuery.of(context).size.width;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: InkWell(
-        onTap: (){
+        onTap: () {
           callNext(TransferStatus(), context);
         },
         child: Container(
@@ -184,7 +184,7 @@ class _StockViewState extends State<StockView> with SingleTickerProviderStateMix
                         text: status,
                         fontSize: font14,
                         fontweight: wt500,
-                        color:  status == 'Approved' ? greenB315 : red30000,
+                        color: status == 'Approved' ? greenB315 : red30000,
                       ),
                       Text_Widget(
                         text: '10:00 AM',
@@ -207,7 +207,6 @@ class _StockViewState extends State<StockView> with SingleTickerProviderStateMix
                 ],
                 backgroundColor: yellowFBFF,
               ),
-
             ],
           ),
         ),
@@ -232,7 +231,6 @@ class _StockViewState extends State<StockView> with SingleTickerProviderStateMix
       ],
     );
   }
-
 
   Widget _buildApprovedContent(BuildContext context) {
     return Column(
@@ -315,6 +313,3 @@ class _StockViewState extends State<StockView> with SingleTickerProviderStateMix
     );
   }
 }
-
-
-

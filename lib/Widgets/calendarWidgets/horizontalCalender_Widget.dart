@@ -17,12 +17,12 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
   DateTime selectedDate = DateTime.now();
   DateTime currentMonth = DateTime(DateTime.now().year, DateTime.now().month);
 
-  // Generate dates for the current month
   List<DateTime> generateDateList(DateTime month) {
     int daysInMonth = DateTime(month.year, month.month + 1, 0).day;
     return List<DateTime>.generate(daysInMonth, (index) {
       return DateTime(month.year, month.month, index + 1);
-    });
+    }
+    );
   }
 
   @override
@@ -33,7 +33,6 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
 
     return Column(
       children: [
-        // Month and Year Header with Arrows
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 0),
           child: Row(
@@ -69,16 +68,16 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
                       currentMonth.year,
                       currentMonth.month + 1,
                     );
-                  });
+                  }
+                  );
                 },
               ),
             ],
           ),
         ),
-
         // Horizontal Date List
         SizedBox(
-          height: 55,
+          height: 65,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: dateList.length,
@@ -87,7 +86,6 @@ class _HorizontalCalendarState extends State<HorizontalCalendar> {
               bool isSelected = date.day == selectedDate.day &&
                   date.month == selectedDate.month &&
                   date.year == selectedDate.year;
-
               return GestureDetector(
                 onTap: () {
                   setState(() {

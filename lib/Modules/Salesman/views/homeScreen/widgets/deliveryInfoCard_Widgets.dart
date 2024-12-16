@@ -14,11 +14,19 @@ class DeliveryInfoCardWidgets extends StatefulWidget {
     required this.bottleCount,
     required this.showDeliveryButton,
     required this.showFloorToggleButton,
+    this.sharetoDrivebuttonName,
+    this.sharetoDrivebuttonColor,
+    this.sharetoDrivebuttontextColor,
+    this.sharetoDrivebuttonIconColor,
   });
   final String locationName;
   final String bottleCount;
   final bool showDeliveryButton;
   final bool showFloorToggleButton;
+  final String? sharetoDrivebuttonName;
+  final Color? sharetoDrivebuttonColor;
+  final Color? sharetoDrivebuttontextColor;
+  final Color? sharetoDrivebuttonIconColor;
 
   @override
   _DeliveryInfoCardWidgetsState createState() =>
@@ -95,7 +103,7 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                               Image.asset(
                                 'assets/icons/water_bottle.png',
                                 color: whiteFFFF,
-                                scale: 3.5,
+                                scale: 3,
                               ),
                               const SizedBox(width: 5),
                               Text(
@@ -116,17 +124,24 @@ class _DeliveryInfoCardWidgetsState extends State<DeliveryInfoCardWidgets> {
                             children: [
                               _showDeliveryButton
                                   ? IconTextButton_Widget(
-                                      backgroundColor: whiteFFFF,
+                                      backgroundColor:
+                                          widget.sharetoDrivebuttonColor ??
+                                              whiteFFFF,
                                       borderRadius: 10,
                                       fontSize: 15,
                                       height: 31,
-                                      width: 120,
+                                      width: 130,
                                       scale: 4,
-                                      iconColor: blue3F9D,
-                                      labelColor: blue3F9D,
+                                      iconColor:
+                                          widget.sharetoDrivebuttonIconColor ??
+                                              blue3F9D,
+                                      labelColor:
+                                          widget.sharetoDrivebuttontextColor ??
+                                              blue3F9D,
                                       image:
                                           "assets/icons/shareDeliverIcon (2).png",
-                                      label: 'Share to Driver',
+                                      label: widget.sharetoDrivebuttonName ??
+                                          'Share to Driver',
                                       onPressed: () {
                                         Navigator.push(
                                             context,

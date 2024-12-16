@@ -67,7 +67,7 @@ class CompletedOrderDetailCard_Driver extends StatelessWidget {
                     color: blueF3FF, borderRadius: BorderRadius.circular(13)),
                 child: Row(
                   children: [
-                    Image.asset("assets/icons/updateTimeIcon.png"),
+                    Image.asset("assets/icons/updatedeliveryIcon.png",scale: 4,),
                     sizedBoxWT5,
                     Center(
                       child: Text_Widget(
@@ -200,14 +200,18 @@ class CompletedOrderDetailCard_Driver extends StatelessWidget {
                             children: [
                               Image.asset(
                                 'assets/mapButton.png',
+                                scale: 4,
                               ),
+                              sizedBoxWT5,
                               Image.asset(
                                 'assets/whatsAppButton.png',
-                                scale: 2,
+
+                                scale: 4,
                               ),
+                              sizedBoxWT5,
                               Image.asset(
                                 'assets/callButton.png',
-                                scale: 2,
+                                scale: 4,
                               ),
                             ],
                           ),

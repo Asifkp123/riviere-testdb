@@ -1,30 +1,28 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerDetailsScreen/salesScreen_ForSalesman.dart';
+import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
-import '../../../../../../Widgets/coupenRedeemedContainer_widget.dart';
+import '../../../../../../Widgets/customizedFormField2.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Driver/Dialogs/showAddOtherProductsDialog.dart';
 import '../../../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/activity_Screen.dart';
 import '../../../../../Sales Executive/phoneOrder_Screen.dart';
 import '../../../../../Sales Executive/sales_Screen.dart';
-import 'activityScreen_ForSalesman.dart';
+import 'in_hand_product_for_salesman.dart';
 
 class CustomerDetailsScreenForSalesman extends StatelessWidget {
   const CustomerDetailsScreenForSalesman({super.key});
@@ -102,7 +100,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     sizedBoxHT10,
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                       children: [
                         Column(
                           children: [
@@ -115,6 +113,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
+                        sizedBoxWT10,
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -143,7 +142,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: 'Normal Customer',
+                                      text: 'Residence Customer',
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),
@@ -153,45 +152,49 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ),
                           ],
                         ),
-                        IconTextButton_Widget(
-                          image: 'assets/icons/edit_Icon.png',
-                          label: 'Edit',
-                          onPressed: () {},
-                          backgroundColor: blue8ED0,
-                          iconColor: whiteFFFF,
-                          width: 70,
-                          height: 30,
-                          borderRadius: 4,
-                        ),
+                        // IconTextButton_Widget(
+                        //   image: 'assets/icons/edit_Icon.png',
+                        //   label: 'Edit',
+                        //   onPressed: () {},
+                        //   backgroundColor: blue8ED0,
+                        //   iconColor: whiteFFFF,
+                        //   width: 70,
+                        //   height: 30,
+                        //   borderRadius: 4,
+                        // ),
                       ],
                     ),
 
                     Row(
                       children: [
-                        Container(
-                          margin: const EdgeInsets.only(top: 16),
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 11, horizontal: 30),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(14),
-                            color: greyF4F5,
-                          ),
-                          child: Column(
-                            children: [
-                              Text_Widget(
-                                  text: 'Customer Status', fontSize: font10),
-                              sizedBoxHT3,
-                              Text_Widget(
-                                text: 'Active',
-                                fontSize: font16,
-                                fontweight: wt700,
-                                color: greenCB00,
-                              )
-                            ],
+                        Expanded(
+                          flex: 5,
+                          child: Container(
+                            margin: const EdgeInsets.only(top: 16),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 11, horizontal: 20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(14),
+                              color: greyF4F5,
+                            ),
+                            child: Column(
+                              children: [
+                                Text_Widget(
+                                    text: 'Customer Status', fontSize: font10),
+                                sizedBoxHT3,
+                                Text_Widget(
+                                  text: 'Active',
+                                  fontSize: font16,
+                                  fontweight: wt700,
+                                  color: greenCB00,
+                                )
+                              ],
+                            ),
                           ),
                         ),
                         sizedBoxWT5,
                         Expanded(
+                          flex: 6,
                           child: Container(
                             margin: const EdgeInsets.only(top: 16),
                             padding: const EdgeInsets.symmetric(
@@ -218,6 +221,59 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         ),
                       ],
                     ),
+                    sizedBoxHT10,
+                    Row(
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text_Widget(
+                                text: "Five Gallon Bottle Prize",
+                                color: grey9B9B,
+                                fontSize: font12),
+                            sizedBoxHT5,
+                            Text_Widget(text: "6.5 AED", fontSize: font14),
+                          ],
+                        ),
+                        Expanded(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              InkWell(
+                                onTap: () {
+                                  print('map Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/mapButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  print('whatapp Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/whatsAppButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                              sizedBoxWT20,
+                              InkWell(
+                                onTap: () {
+                                  print('call Button clicked');
+                                },
+                                child: Image.asset(
+                                  'assets/callButton.png',
+                                  scale: 2.5,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+
                     sizedBoxHT10,
                     Text_Widget(
                         text: "Building Name",
@@ -290,14 +346,6 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-
-                    Text_Widget(
-                        text: "Five Gallon Bottle Prize",
-                        color: grey9B9B,
-                        fontSize: font12),
-                    sizedBoxHT5,
-
-                    Text_Widget(text: "6.5 AED", fontSize: font14),
 
                     // Expanded content
                     if (value.isExpanded)
@@ -483,19 +531,10 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              value.isExpanded
-                                  ? Image.asset(
-                                      'assets/icons/compactModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    )
-                                  : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png',
-                                      scale: 3,
-                                    ),
-                              sizedBoxWT5,
                               Text_Widget(
-                                text: value.isExpanded ? 'Compact' : 'Expand',
+                                text: value.isExpanded
+                                    ? 'View Less'
+                                    : 'View More',
                                 fontSize: font16,
                                 color: blue3F9D,
                               ),
@@ -592,6 +631,58 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ],
               ),
             ),
+            Consumer<MainProvider>(builder: (context, value, child) {
+              return InkWell(
+                onTap: () {
+                  // value.updateServiceItem('Extra');
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ServiceAgreementsScreen()),
+                  );
+                },
+                child: Container(
+                  margin:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: whiteFFFF,
+                  ),
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: greenFCE6,
+                        child: ImageIcon(
+                            AssetImage(
+                                'assets/icons/serviceAgreements_Icon.png'),
+                            color: greenE100,
+                            size: 20),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: "Service Agreements",
+                        fontSize: font14,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (context) =>
+                                    ServiceAgreementsScreen()),
+                          );
+                        },
+                        icon: Icon(
+                          Icons.navigate_next_outlined,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }),
             InkWell(
               onTap: () {
                 Navigator.push(
@@ -635,6 +726,81 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 ),
               ),
             ),
+
+            InkWell(
+              onTap: () => showServiceRequestDialog(context),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: Color(0xFFFFF5EC),
+                      child: ImageIcon(
+                          AssetImage('assets/icons/power-service.png'),
+                          color: red70000,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Service Request",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => showServiceRequestDialog(context),
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // InkWell(
+            //   onTap: () => showDeactivateCustomersDialog(context),
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(8),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: Row(
+            //       children: [
+            //         const CircleAvatar(
+            //           backgroundColor: redDE6E6,
+            //           child: ImageIcon(
+            //               AssetImage(
+            //                   'assets/icons/deactivateCustomer_Icon.png'),
+            //               color: red70000,
+            //               size: 20),
+            //         ),
+            //         sizedBoxWT10,
+            //         Text_Widget(
+            //           text: "Deactivate Customer",
+            //           fontSize: font14,
+            //         ),
+            //         const Spacer(),
+            //         IconButton(
+            //           onPressed: () => showDeactivateCustomersDialog(context),
+            //           icon: Icon(
+            //             Icons.navigate_next_outlined,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
+            InkWell(
+                onTap: () {
+                  showMarkVacationDialog(context);
+                },
+                child: container),
             InkWell(
               onTap: () {
                 showShiftLocationDialog(context);
@@ -657,7 +823,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     ),
                     sizedBoxWT10,
                     Text_Widget(
-                      text: "Shift Customer",
+                      text: "Shift Location",
                       fontSize: font14,
                     ),
                     const Spacer(),
@@ -674,52 +840,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
               ),
             ),
             InkWell(
-              onTap: () => showDeactivateCustomersDialog(context),
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: redDE6E6,
-                      child: ImageIcon(
-                          AssetImage(
-                              'assets/icons/deactivateCustomer_Icon.png'),
-                          color: red70000,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Deactivate Customer",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => showDeactivateCustomersDialog(context),
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            InkWell(
-                onTap: () {
-                  showMarkVacationDialog(context);
-                },
-                child: container),
-            InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ServiceAgreementsScreen()),
-                );
+                callNext(const InHandProductForSalesman(), context);
               },
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -731,25 +853,21 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                 child: Row(
                   children: [
                     const CircleAvatar(
-                      backgroundColor: greenFCE6,
+                      backgroundColor:violet00DA,
                       child: ImageIcon(
-                          AssetImage('assets/icons/serviceAgreements_Icon.png'),
-                          color: greenE100,
+                          AssetImage('assets/icons/inHandIcon.png',),
+                          color: violet100DA,
                           size: 20),
                     ),
                     sizedBoxWT10,
                     Text_Widget(
-                      text: "Service Agreements",
+                      text: "In Hand Products",
                       fontSize: font14,
                     ),
                     const Spacer(),
                     IconButton(
                       onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => ServiceAgreementsScreen()),
-                        );
+                        showShiftLocationDialog(context);
                       },
                       icon: Icon(
                         Icons.navigate_next_outlined,
@@ -758,10 +876,299 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   ],
                 ),
               ),
-            )
+            ),
+            InkWell(
+              onTap: () {
+                showRegisterComplaintDialog(context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor: Color.fromARGB(26, 227, 0, 0),
+                      child: ImageIcon(
+                          AssetImage('assets/icons/registercomplaint.png',),
+                          color: red30000,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "Register Complaint",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            sizedBoxHT10,
           ],
         ),
       ),
     );
   }
+  void showRegisterComplaintDialog(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+
+    List<String> selectedComplaints = [];
+
+
+    int bottleCount = 0;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF1F1,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              return Container(
+                width: width,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+
+                      const Text(
+                        'Register Complaint',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+
+
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Quality'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Service'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Leaking'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Cooler'),
+                          _buildSelectableComplaintType(
+                              context,
+                              setState,
+                              selectedComplaints,
+                              'Replacement'),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      const DropDownButton_Widget(
+                        items: ['Five Gallon Bottle', '350 ml'],
+                        label: 'Five Gallon Bottle',
+                      ),
+                      sizedBoxHT10,
+
+
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Text_Widget(
+                              text: 'Bottle Count',
+                              fontSize: 14,
+                              fontweight: wt400,
+                              color: black1111,
+                            ),
+                            Spacer(),
+
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  if (bottleCount > 0) {
+                                    bottleCount--;
+                                  }
+                                });
+                              },
+                              child: Container(
+                                height: 30,
+                                width: 30,
+                                decoration: const BoxDecoration(
+                                  color: blueF3FF,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.remove, size: 20),
+                              ),
+                            ),
+                            sizedBoxWT5,
+
+                            Text_Widget(
+                              text: '$bottleCount',
+                              fontSize: 14,
+                              fontweight: wt400,
+                              color: black1111,
+                            ),
+                            sizedBoxWT5,
+
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  bottleCount++;
+                                });
+                              },
+                              child: Container(
+                                height: 30,
+                                width: 30,
+                                decoration: const BoxDecoration(
+                                  color: blueF3FF,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(Icons.add),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      const SizedBox(height: 20),
+
+                      Container(
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: TextField(
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            hintText: "Brief the Complaint",
+                            hintStyle: TextStyle(
+                                color: grey5454, fontWeight: wt400, fontSize: 14),
+                            border: OutlineInputBorder(
+                              borderSide: BorderSide.none,
+                              borderRadius: BorderRadius.circular(8.0),
+                            ),
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT20,
+
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton_Widget(
+                                text: 'Cancel',
+                                onPressed: () {
+                                  back(context);
+                                }),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: PrimaryButton_Widget(
+                                text: 'Submit',
+                                onPressed: () {
+                                  back(context);
+                                }),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+  Widget _buildSelectableComplaintType(
+      BuildContext context,
+      StateSetter setState,
+      List<String> selectedComplaints,
+      String complaint
+      ) {
+    bool isSelected = selectedComplaints.contains(complaint);
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text_Widget(
+            text: complaint,
+            fontSize: 14,
+            fontweight: wt400,
+            color:  black1111,
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
+            onTap: () {
+              setState(() {
+                if (isSelected) {
+                  selectedComplaints.remove(complaint);
+                } else {
+                  selectedComplaints.add(complaint);
+                }
+              });
+            },
+            child: Container(
+              width: 16,
+              height: 16,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: blue3F9D,
+                  width: 1,
+                ),
+                shape: BoxShape.circle,
+                color: isSelected ? blue3F9D : Colors.transparent,
+              ),
+            ),
+          )
+        ],
+      ),
+    );
+  }
+
+
+
+
+
 }

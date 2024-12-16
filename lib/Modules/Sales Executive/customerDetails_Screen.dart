@@ -13,15 +13,18 @@ import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Constants/my_functions.dart';
 import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import '../../Widgets/textWidget/texts_Widget.dart';
+import '../Salesman/views/customerScreen/views/customerDetailsScreen/in_hand_product_for_salesman.dart';
 import 'Dialogs/deactivateCustomersDialog.dart';
+import 'inhand_products_for_executive.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-  const CustomerDetailsScreen({super.key});
-
+   CustomerDetailsScreen({super.key});
+int selectedindex =0;
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -61,8 +64,8 @@ class CustomerDetailsScreen extends StatelessWidget {
                   children: [
                     sizedBoxHT10,
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Column(
                           children: [
@@ -113,7 +116,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
-                        IconTextButton_Widget(
+                         IconTextButton_Widget(
                           image: 'assets/icons/edit_Icon.png',
                           label: 'Edit',
                           onPressed: () {},
@@ -122,7 +125,7 @@ class CustomerDetailsScreen extends StatelessWidget {
                           width: 70,
                           height: 30,
                           borderRadius: 4,
-                        ),
+                         )
                       ],
                     ),
 
@@ -250,14 +253,6 @@ class CustomerDetailsScreen extends StatelessWidget {
                       ],
                     ),
                     sizedBoxHT10,
-
-                    Text_Widget(
-                        text: "Five Gallon Bottle Prize",
-                        color: grey9B9B,
-                        fontSize: font12),
-                    sizedBoxHT5,
-
-                    Text_Widget(text: "6.5 AED", fontSize: font14),
 
                     // Expanded content
                     if (value.isExpanded)
@@ -427,41 +422,51 @@ class CustomerDetailsScreen extends StatelessWidget {
                         ],
                       ),
 
-                    InkWell(
-                      onTap: () {
-                        value.toggle(); // Toggle function from provider
-                      },
-                      child: Container(
-                          margin: EdgeInsets.symmetric(vertical: 8),
-                          padding: const EdgeInsets.all(5),
-                          width: width / 1.2,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(8),
-                            color: greyF4F5,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: InkWell(
+                          onTap: () {
+                            value.toggle(); // Toggle function from provider
+                          },
+                          child: Text_Widget(
+                            text: value.isExpanded ? "Show Less" : "Show More",
+                            fontSize: 16,
+                            color: blue3F9D,
+                            fontweight: wt500,
+                          )
+
+                          // Container(
+                          //     margin: EdgeInsets.symmetric(vertical: 8),
+                          //     padding: const EdgeInsets.all(5),
+                          //     width: width / 1.2,
+                          //     alignment: Alignment.center,
+                          //     decoration: BoxDecoration(
+                          //       borderRadius: BorderRadius.circular(8),
+                          //       color: greyF4F5,
+                          //     ),
+                          //     child: Row(
+                          //       mainAxisAlignment: MainAxisAlignment.center,
+                          //       children: [
+                          //         value.isExpanded
+                          //             ? Image.asset(
+                          //                 'assets/icons/compactModeIcon.png',
+                          //                 scale: 3,
+                          //                 color: blue3F9D,
+                          //               )
+                          //             : Image.asset(
+                          //                 'assets/icons/ExpandModeIcon.png',
+                          //                 scale: 3,
+                          //                 color: blue3F9D,
+                          //               ),
+                          //         sizedBoxWT5,
+                          //         Text_Widget(
+                          //           text: value.isExpanded ? 'Compact' : 'Expand',
+                          //           fontSize: font16,
+                          //           color: blue3F9D,
+                          //         ),
+                          //       ],
+                          //     )),
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              value.isExpanded
-                                  ? Image.asset(
-                                      'assets/icons/compactModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    )
-                                  : Image.asset(
-                                      'assets/icons/ExpandModeIcon.png',
-                                      scale: 3,
-                                      color: blue3F9D,
-                                    ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: value.isExpanded ? 'Compact' : 'Expand',
-                                fontSize: font16,
-                                color: blue3F9D,
-                              ),
-                            ],
-                          )),
                     ),
                   ],
                 ),
@@ -749,7 +754,46 @@ class CustomerDetailsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            )
+            ),
+            InkWell(
+              onTap: () {
+                callNext(const InhandProductsForExecutive(), context);
+              },
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(8),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  children: [
+                    const CircleAvatar(
+                      backgroundColor:violet00DA,
+                      child: ImageIcon(
+                          AssetImage('assets/icons/inHandIcon.png',),
+                          color: violet100DA,
+                          size: 20),
+                    ),
+                    sizedBoxWT10,
+                    Text_Widget(
+                      text: "In Hand Products",
+                      fontSize: font14,
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () {
+                        showShiftLocationDialog(context);
+                      },
+                      icon: Icon(
+                        Icons.navigate_next_outlined,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            sizedBoxHT10,
           ],
         ),
       ),

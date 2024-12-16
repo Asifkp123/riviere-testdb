@@ -4,7 +4,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/myColors.dart';
 
 class ContainerWithBackButton extends StatelessWidget {
   const ContainerWithBackButton({super.key});

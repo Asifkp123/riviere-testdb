@@ -5,7 +5,8 @@ import 'package:riviere/Constants/myColors.dart';
 
 import '../textWidget/texts_Widget.dart';
 
-class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget {
+class DriverAppBarWidget extends StatelessWidget
+    implements PreferredSizeWidget {
   final String title;
   final String subtitle;
   final double height;
@@ -42,14 +43,18 @@ class DriverAppBarWidget extends StatelessWidget implements PreferredSizeWidget 
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text_Widget(text: title,
+              Text_Widget(
+                text: title,
                 fontSize: font14,
                 color: blue3F9D,
-                fontweight: wt600,),
-              Text_Widget(text:  subtitle,
+                fontweight: wt600,
+              ),
+              Text_Widget(
+                text: subtitle,
                 fontSize: font14,
                 color: grey5454,
-                fontweight: wt600,),
+                fontweight: wt600,
+              ),
             ],
           ),
         ],

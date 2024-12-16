@@ -54,7 +54,7 @@ class HomeContainer_Widget extends StatelessWidget {
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Normal Customer',
+                        text: 'Residence Customer',
                         fontSize: font11,
                         color: blue3F9D,
                       ),

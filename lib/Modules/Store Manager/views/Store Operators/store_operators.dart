@@ -32,7 +32,7 @@ class StoreOperators extends StatelessWidget {
                   Text_Widget(text: 'Store Operators', fontSize: font14,fontweight: FontWeight.w500,),
                   InkWell(
                     onTap: (){
-                      callNext( AddStoreOperators(from: '',), context);
+                      callNext(AddStoreOperators(from: '',), context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
@@ -42,9 +42,9 @@ class StoreOperators extends StatelessWidget {
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.add_circle_outline_outlined,color: blue3F9D,),
+                          const Icon(Icons.add_circle_outline_outlined,color: blue3F9D,size: 16),
                           const SizedBox(width: 5,),
-                          Text_Widget(text: 'ADD Store Operator', fontSize: font14,fontweight: FontWeight.w500,color: blue3F9D,),
+                          Text_Widget(text: 'ADD Store Operator', fontSize: font10,fontweight: FontWeight.w500,color: blue3F9D,),
                         ],
                       ),
                     ),
@@ -97,6 +97,7 @@ class StoreOperators extends StatelessWidget {
                           child:Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
+
                               Container(
                                 height: 80,
                                 width: 80,
@@ -110,7 +111,7 @@ class StoreOperators extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(width: 10),
-                              Expanded(  // Wrap Column in Expanded
+                              Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [

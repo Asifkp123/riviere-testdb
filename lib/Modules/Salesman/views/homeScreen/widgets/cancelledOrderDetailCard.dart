@@ -32,9 +32,9 @@ class CancelledOrderDetailCard extends StatelessWidget {
           const Align(
             alignment: Alignment.centerLeft,
             child: Text_Widget(
-              text: "Cancelled Reason",
+              text:"Cancelled Reason",
               fontSize: 9,
-              fontweight: FontWeight.w400,
+              fontweight:FontWeight.w400,
               color: grey5454,
             ),
           ),

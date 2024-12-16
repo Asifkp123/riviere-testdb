@@ -3,12 +3,15 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog2.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'couponBookReport.dart';
 
 class CurrentStatusScreen extends StatefulWidget {
   CurrentStatusScreen({super.key});
@@ -22,42 +25,52 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
   bool _showShortageOrderSection = false;
   List<Map<String, String>> petbottleCards = [
     {
-      'text': "330 ml",
-      'iconName': 'assets/icons/smalBottle.png',
-      'count': '2',
+      'text': "220 ml x 1 Carton",
+      'iconName': 'assets/petBottles/b330ml.png',
+      'count': '20',
     },
     {
-      'text': "500 ml",
-      'iconName': 'assets/icons/mediumBottle.png',
-      'count': '2',
+      'text': "330 ml x 24 Pcs",
+      'iconName': 'assets/petBottles/b330ml.png',
+      'count': '40',
     },
     {
-      'text': "1.5 Ltr",
-      'iconName': 'assets/icons/1lbottle.png',
-      'count': '2',
+      'text': "500 ml x 24 Pcs",
+      'iconName': 'assets/petBottles/b500ml.png',
+      'count': '50',
+    },
+    {
+      'text': "1.5 Ltr x 12 Pcs",
+      'iconName': 'assets/petBottles/b1.5l.png',
+      'count': '80',
     },
   ];
 
   List<Map<String, String>> accessoriesCards = [
     {
-      'text': "Hot & Coll Dispenser",
+      'text': "Hot & Cool Dispenser",
       'iconName': 'assets/hot&Cool Dispenser.png',
       'count': '2',
     },
     {
       'text': "Bottle Rak",
       'iconName': "assets/images/bottle rak.png",
-      'count': '2',
+      'count': '3',
     },
     {
       'text': "Mini Water Dispenser",
       'iconName': "assets/miniwaterdispenser.png",
-      'count': '2',
+      'count': '10',
     },
     {
       'text': "Manual Pump",
       'iconName': "assets/manual pump.png",
-      'count': '2',
+      'count': '4',
+    },
+    {
+      'text': "Tissue 1x5 150 Doubly ply",
+      'iconName': "assets/Tissue.png",
+      'count': '20',
     },
   ];
 
@@ -286,13 +299,21 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 13,
               ),
+              // InkWell(
+              //     onTap: () => markStorageDialog(context),
+              //     child:
+              //         ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
+              // SizedBox(
+              //   height: 13,
+              // ),
               InkWell(
-                  onTap: () => markStorageDialog(context),
-                  child:
-                      ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
-              SizedBox(
-                height: 13,
-              ),
+                  onTap: () {
+                      callNext(CouponBookReport(), context);
+                  },
+                  child: ButtonContainer(
+                    ButtonName: 'Coupon Book Report',
+                    buttonColor: whiteFFFF,
+                  )),
             ],
           ),
         ));
@@ -482,24 +503,31 @@ class SpecialOrderStatusCard extends StatelessWidget {
 }
 
 class ButtonContainer extends StatelessWidget {
-  const ButtonContainer({super.key, required this.ButtonName});
+  const ButtonContainer(
+      {super.key, required this.ButtonName, this.buttonColor});
+
   final String ButtonName;
+  final Color? buttonColor;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-        height: 51,
-        decoration: BoxDecoration(
-            color: blueF3FF,
-            border: Border.all(color: blue3F9D),
-            borderRadius: BorderRadius.circular(25)),
-        child: Center(
-            child: Text_Widget(
+      height: 51,
+      decoration: BoxDecoration(
+        color: buttonColor ??
+            blueF3FF, // Default color if no buttonColor is provided
+        border: Border.all(color: blue3F9D),
+        borderRadius: BorderRadius.circular(25),
+      ),
+      child: Center(
+        child: Text_Widget(
           color: blue3F9D,
           text: ButtonName,
           fontSize: 13,
           fontweight: FontWeight.w500,
-        )));
+        ),
+      ),
+    );
   }
 }
 

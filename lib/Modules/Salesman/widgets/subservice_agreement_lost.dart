@@ -213,7 +213,7 @@ class _SubserviceAgreementLostState extends State<SubserviceAgreementLost> {
               sizedBoxHT20,
               const Divider(
                 color: grey9B9B,
-                thickness: 1,
+                thickness: 0.45,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -270,7 +270,7 @@ class _SubserviceAgreementLostState extends State<SubserviceAgreementLost> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                        text: 'Water Dispenser',
+                        text: 'Hot & Cool Dispenser',
                         fontSize: font16,
                         fontweight: wt500,
                         color: blue3F9D,
@@ -287,7 +287,7 @@ class _SubserviceAgreementLostState extends State<SubserviceAgreementLost> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text_Widget(
-                          text: 'Deposit 0',
+                          text: 'Sale 0',
                           fontSize: font12,
                           color: Colors.black,
                         ),
@@ -374,7 +374,7 @@ class _SubserviceAgreementLostState extends State<SubserviceAgreementLost> {
               sizedBoxHT20,
               const Divider(
                 color: grey9B9B,
-                thickness: 1,
+                thickness: 0.45,
               ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -429,23 +429,11 @@ class _SubserviceAgreementLostState extends State<SubserviceAgreementLost> {
                 ],
               ),
               sizedBoxHT10,
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text_Widget(
-                    text: 'Water Dispenser',
-                    fontSize: font14,
-                  ),
-                  Text_Widget(
-                    text: '0 AED',
-                    fontSize: font14,
-                  ),
-                ],
-              ),
+
               sizedBoxHT5,
               const Divider(
                 color: grey9B9B,
-                thickness: 1,
+                thickness: 0.45,
               ),
               sizedBoxHT3,
               Row(

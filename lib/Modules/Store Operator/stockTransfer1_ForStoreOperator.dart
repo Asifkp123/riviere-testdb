@@ -1,13 +1,11 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransferPending.dart';
-import 'package:riviere/Modules/Store%20Operator/views/stockTransferScreen/stockTransterScreen.dart';
+
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Widgets/TransferPreviewChart_Widget.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/capacity100Container_Widget.dart';
 import '../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
@@ -26,7 +24,8 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
         appBar: Appbar_Widget(
           title: 'Stock Transfer',
           onBackPressed: () {
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_)=>NavBar_storeOparator()));
+            Navigator.pushReplacement(context,
+                MaterialPageRoute(builder: (_) => NavBar_storeOparator()));
           },
           height: height / 12.7,
         ),
@@ -86,25 +85,25 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           ],
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 10, right: 10),
+                      const Padding(
+                        padding: EdgeInsets.only(left: 10, right: 10),
                         child: StockTransferContainer_Widget(
                           title: 'Loaded',
                           filledCount: 10,
                           emptyCount: 20,
                           backgroundColor: greenFFBA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
+                            {'label': '330 ml x 24 Pcs', 'count': '100'},
                           ],
                           icon: CupertinoIcons.arrow_up_circle_fill,
                           color: greenA140,
                         ),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.only(
+                      const Padding(
+                        padding: EdgeInsets.only(
                           left: 10,
                           right: 10,
                         ),
@@ -114,10 +113,10 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           emptyCount: 20,
                           backgroundColor: redFD0CA,
                           items: [
-                            {'label': 'Cooler', 'count': '3'},
-                            {'label': 'Dispenser', 'count': '4'},
+                            {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                            {'label': 'Mini Water Dispenser', 'count': '4'},
                             {'label': 'Bottle Rak', 'count': '4'},
-                            {'label': '330 ml Bottle', 'count': '100'},
+                            {'label': '330 ml x 24 Pcs', 'count': '100'},
                           ],
                           icon: CupertinoIcons.arrow_down_circle_fill,
                         ),
@@ -144,7 +143,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
               Capacuty100_Container(
                 backgroundColor: whiteFFFF,
               ),
-              TransferpreviewchartWidget(),
+              // TransferpreviewchartWidget(),
               // petBottles text
               Row(
                 children: [
@@ -175,15 +174,30 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                 ],
               ),
               ListView.builder(
-                  physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: 5,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
+                    List<String> accessories = [
+                      'Hot & Cool Dispenser',
+                      'Mini Water Dispenser',
+                      'Manual Pump',
+                      'Bottle Rak',
+                      'Tissue 1x5 150 Doubly ply'
+                    ];
+                    List<String> accessoriesImage = [
+                      'assets/hot&Cool Dispenser.png',
+                      'assets/miniwaterdispenser.png',
+                      'assets/manual pump.png',
+                      'assets/bottleRak.png',
+                      'assets/Tissue.png'
+                    ];
+
                     return Container(
                         padding: const EdgeInsets.symmetric(
                             vertical: 10, horizontal: 10),
-                        margin:
-                            EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                        margin: const EdgeInsets.symmetric(
+                            horizontal: 16, vertical: 5),
                         width: width / 1.1,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(15),
@@ -208,12 +222,12 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                                 color: whiteFFFF,
                               ),
                               child: Image(
-                                image: AssetImage('assets/dispenser_Img.png'),
-                                fit: BoxFit.cover,
+                                image: AssetImage(accessoriesImage[index]),
+                                fit: BoxFit.contain,
                               ),
                             ),
                             Text_Widget(
-                              text: 'Dispenser',
+                              text: accessories[index],
                               fontSize: font14,
                             ),
                             Spacer(),
@@ -225,6 +239,7 @@ class stockTransfer1_ForStoreOperator extends StatelessWidget {
                           ],
                         ));
                   }),
+              sizedBoxHT10,
             ],
           ),
         ));

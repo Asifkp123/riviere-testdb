@@ -1,7 +1,136 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 class Salesmanhomescreencontroller with ChangeNotifier {
+  bool? isUpdateDeliveryTime;
+  bool? is220mlselected;
+  bool? is300mlselected;
+  bool? is500mlselected;
+  bool? showServiveAgreementUpdate;
+  bool? isShowSearchList;
+  bool? isShowContactButtons;
+
+  void showContactButtons() {
+    isShowContactButtons = true;
+    notifyListeners();
+  }
+
+  void showSearchList() {
+    isShowSearchList = true;
+    notifyListeners();
+  }
+
+  void showEditButton() {
+    isUpdateDeliveryTime = true;
+    notifyListeners();
+  }
+
+  void showServiceAgreementUpdate() {
+    showServiveAgreementUpdate = true;
+    notifyListeners();
+  }
+
+  void select200ml() {
+    is220mlselected = true;
+    notifyListeners();
+  }
+
+  void unSelect200ml() {
+    is220mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect300ml() {
+    is300mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect500ml() {
+    is500mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect1L() {
+    is1Lselected = false;
+    notifyListeners();
+  }
+
+  void select300ml() {
+    is300mlselected = true;
+    notifyListeners();
+  }
+
+  void select500ml() {
+    is500mlselected = true;
+    notifyListeners();
+  }
+
+  void select1L() {
+    is1Lselected = true;
+    notifyListeners();
+  }
+
+  bool? is1Lselected;
+
+  int _sale500mlCount = 1;
+
+  int get sales500mlCount => _sale500mlCount;
+  void increment500mlSale() {
+    _sale500mlCount++;
+    notifyListeners();
+  }
+
+  void decrement500mlSale() {
+    if (_sale500mlCount > 0) {
+      _sale500mlCount--;
+      notifyListeners();
+    }
+  }
+
+  int _sale220mlCount = 1;
+
+  int get sales220mlCount => _sale220mlCount;
+  void increment220mlSale() {
+    _sale220mlCount++;
+    notifyListeners();
+  }
+
+  void decrement220mlSale() {
+    if (_sale220mlCount > 0) {
+      _sale220mlCount--;
+      notifyListeners();
+    }
+  }
+
+  int _sale300mlCount = 1;
+
+  int get sales300mlCount => _sale300mlCount;
+  void increment300mlSale() {
+    _sale300mlCount++;
+    notifyListeners();
+  }
+
+  void decrement300mlSale() {
+    if (_sale300mlCount > 0) {
+      _sale300mlCount--;
+      notifyListeners();
+    }
+  }
+
+  int _sale1LCount = 1;
+
+  int get sales1LCount => _sale1LCount;
+  void increment1LSale() {
+    _sale1LCount++;
+    notifyListeners();
+  }
+
+  void decrement1LSale() {
+    if (_sale1LCount > 0) {
+      _sale1LCount--;
+      notifyListeners();
+    }
+  }
+
   String _selectedCategory = "Pending";
   String _selectedMode = "Expand";
 
@@ -48,7 +177,7 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
-  int _saleCount = 0;
+  int _saleCount = 5;
 
   int get saleCount => _saleCount;
 
@@ -152,6 +281,6 @@ class Salesmanhomescreencontroller with ChangeNotifier {
 
   void setSelectedValue(String newValue) {
     _selectedValue = newValue;
-    notifyListeners(); // Notify UI of the change
+    notifyListeners();
   }
 }

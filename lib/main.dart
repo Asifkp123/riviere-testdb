@@ -1,25 +1,51 @@
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
-import 'package:riviere/Modules/Sales%20Executive/splash.dart';
+import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
+import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-import 'Modules/SalesManager/views/drivers/drivers_main_screen.dart';
+
+import 'Modules/Sales Executive/splash.dart';
+import 'Modules/SalesManager/controllers/Route_Controllers.dart';
+import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Providers/MainProvider.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (kIsWeb)
+    await {
+      Firebase.initializeApp(
+          options: FirebaseOptions(
+              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
+              authDomain: "riviere-a1ff4.firebaseapp.com",
+              projectId: "riviere-a1ff4",
+              storageBucket: "riviere-a1ff4.firebasestorage.app",
+              messagingSenderId: "286707382981",
+              appId: "1:286707382981:web:7298337c5f310494ffceac",
+              measurementId: "G-1QNGDN12YY"))
+    };
+  else {
+    Firebase.initializeApp();
+  }
+
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -52,17 +78,41 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesExecutiveHomeScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => SalesmanController_SalesManager(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SalesExecutiveScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => RouteProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ServiceTechProvider(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SalesManagerHomeScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => DriverProviderForSalesManager(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => NotificationScreenController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        title: 'Flutter Demo',
+        // title: 'Flutter Demo',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: DriversMainScreen(),
+         home: const NavBarScreen(),
+        // home:  BottomNavigation(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: SplashScreen(),
+        // home: BuildingSettings(),
       ),
     );
   }
 }
-
