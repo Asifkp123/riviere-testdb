@@ -16,6 +16,8 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'Modules/Finance Manager(Web)/views/Corporate Customers/views/corporate_customers_screen.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -130,6 +132,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => NotificationScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => FinanceManagerController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -138,7 +143,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-          home: const NavBarScreen(),
+          home:  CorporateCustomersScreen(),
          // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
