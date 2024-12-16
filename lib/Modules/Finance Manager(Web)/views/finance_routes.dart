@@ -147,7 +147,7 @@ class FinanceRoutes extends StatelessWidget {
                                                 TableCell(
                                                   child: Container(
                                                     alignment: Alignment.center,
-                                                    height: height / 15,
+                                                    height: height / 13,
                                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                                                       children: [
                                                         Row(
