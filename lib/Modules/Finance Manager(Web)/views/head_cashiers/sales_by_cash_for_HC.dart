@@ -1,0 +1,74 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Controllers/finance_manager_controllers.dart';
+import '../Corporate Customers/widgets/custom_tabs_for_FM.dart';
+class SalesByCashForHc extends StatelessWidget {
+   SalesByCashForHc({super.key});
+
+  final List<String> _names = [
+    'All',
+    'Ariff Muhammed',
+    'Aminah Zahra',
+    'Khalid Al-Mansoor',
+    'Fatima Noor',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+        child: Consumer<FinanceManagerController>(
+            builder: (context,value,child) {
+              String selectedCategory = value.selectedTab;
+              return Column(
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.arrow_back_ios_new,size: 18,color: black1B1F,),
+                      sizedBoxWT10,
+                      Text_Widget(text: 'Sales By Cash', fontSize: 16,fontweight: wt600,color: black1111,)
+                    ],
+                  ),
+                  sizedBoxHT20,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CustomTabBarForFM(
+                      tabs: _names,
+                      onTabChanged: (selectedTab) {
+                        value.selectTab(selectedTab);
+                      },
+                    ),
+                  ),
+                  Expanded(child: _getContentForSelectedCategory(selectedCategory, context)),
+                ],
+              );
+            }
+        ),
+      ),
+    );
+  }
+  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+    switch (category) {
+      case "All":
+        return SalesByCashForAll();
+      case "Ariff Muhammed":
+        return Text('Ariff Muhammed');
+      case "Aminah Zahra":
+        return Text('Aminah Zahra');
+      case "Khalid Al-Mansoor":
+        return Text('Khalid Al-Mansoor');
+      case "Fatima Noor":
+        return Text('Fatima Noor');
+      default:
+        return const Center(child: Text("No Data Available"));
+    }
+  }
+}

@@ -47,6 +47,7 @@ class CustomTabBarForFM extends StatelessWidget {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
+            mainAxisAlignment: MainAxisAlignment.start,
             children: tabs.map((tab) {
               bool isSelected = tabProvider.selectedTab == tab;
               return GestureDetector(

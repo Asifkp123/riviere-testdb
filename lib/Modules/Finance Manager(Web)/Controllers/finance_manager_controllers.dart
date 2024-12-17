@@ -14,4 +14,26 @@ class FinanceManagerController  with ChangeNotifier {
     notifyListeners();
   }
 
+  ///view less / view more
+  bool _isExpanded = false;
+
+  bool get isExpanded => _isExpanded;
+
+  void toggleExpansion() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+///paymentMethod
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void updateSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+  bool isSelected(int index) {
+    return _selectedIndex == index;
+  }
 }

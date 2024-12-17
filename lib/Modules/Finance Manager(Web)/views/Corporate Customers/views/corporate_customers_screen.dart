@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import '../../../Controllers/finance_manager_controllers.dart';
 import '../widgets/custom_tabs_for_FM.dart';
@@ -30,22 +31,40 @@ class CorporateCustomersScreen extends StatelessWidget {
         child: Consumer<FinanceManagerController>(
           builder: (context,value,child) {
             String selectedCategory = value.selectedTab;
-            return Column(
-              children: [
-                CustomTabBarForFM(
-                  tabs: _locations,
-                  onTabChanged: (selectedTab) {
+            return Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 4,
+                    spreadRadius: -1,
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    offset: const Offset(0, 16),
+                    blurRadius: 16,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CustomTabBarForFM(
+                      tabs: _locations,
+                      onTabChanged: (selectedTab) {
+                        value.selectTab(selectedTab);
+                      },
+                    ),
+                  ),
 
-                  },
-                ),
-                //
-                // Consumer<FinanceManagerController>(
-                //   builder: (context, tabProvider, child) {
-                //     return Text('Current Tab: ${tabProvider.selectedTab}');
-                //   },
-                // ),
-                _getContentForSelectedCategory(selectedCategory, context),
-              ],
+                  Expanded(child: _getContentForSelectedCategory(selectedCategory, context)),
+                ],
+              ),
             );
           }
         ),
@@ -57,7 +76,7 @@ class CorporateCustomersScreen extends StatelessWidget {
        case "All":
          return Text('All');
        case "Abu Dhabi":
-         return AbuDhabiDetailsScreen();
+         return buildAbuDhabi(context);
        case "Dubai":
          return Text('Dubai');
        case "Sharjah":
