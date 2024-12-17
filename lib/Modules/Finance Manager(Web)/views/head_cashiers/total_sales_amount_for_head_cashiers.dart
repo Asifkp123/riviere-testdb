@@ -78,7 +78,7 @@ class TotalSalesAmountForHeadCashiers extends StatelessWidget {
               // padding: const EdgeInsets.all(8),
               itemCount: paymentHistory.length,
               separatorBuilder: (_, __) => const Divider(
-                color: blueF3FF,
+                color: greyDADA,
                 height: 1,
                 thickness: 1,
               ),
@@ -118,16 +118,23 @@ class TotalSalesAmountForHeadCashiers extends StatelessWidget {
 
   Widget _buildPaymentRow(Map<String, String> payment) {
     final isTotal = payment["Product"] == "Total";
+    final keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'Total Amount'];
 
     return Container(
       color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
-        children: payment.entries.map((entry) =>
-            Expanded(
-              child: Center(
+        children: keys.map((key) {
+          final isProductColumn = key == 'Product'; // Check if it's the 'Product' column
+          return Expanded(
+            child: Align(
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center, // Left-align 'Product', center others
+              child: Padding(
+                padding: isProductColumn
+                    ? const EdgeInsets.only(left: 12) // Add padding for 'Product' column
+                    : EdgeInsets.zero,
                 child: Text(
-                  entry.value,
+                  payment[key] ?? '',
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
@@ -135,11 +142,13 @@ class TotalSalesAmountForHeadCashiers extends StatelessWidget {
                   ),
                 ),
               ),
-            )
-        ).toList(),
+            ),
+          );
+        }).toList(),
       ),
     );
   }
+
 
 
   Widget _buildSummarySection() {
