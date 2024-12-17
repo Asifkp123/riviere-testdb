@@ -11,7 +11,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 
 class CorporateCustomerDetailScreen extends StatelessWidget {
-  const CorporateCustomerDetailScreen({super.key});
+   CorporateCustomerDetailScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -71,7 +71,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
               sizedBoxHT10,
               _buildViewLessButton(),
               sizedBoxHT10,
-              _buildPaymentMethod(),
+              _buildPaymentMethod(context),
               sizedBoxHT10,
               _buildCashReceivedButton(context),
             ],
@@ -95,27 +95,44 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        _buildCompanyInfo(),
+        _buildCompanyInfo(context),
         _buildContactActions(),
         _buildPaymentHistoryButton(context),
       ],
     );
   }
 
-  Widget _buildCompanyInfo() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _buildCompanyInfo(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Text_Widget(
-          text: 'Tech Innovations Inc.',
-          fontSize: 18,
-          fontweight: wt500,
-          color: black1111,
+        GestureDetector(
+          onTap: (){
+            back(context);
+          },
+          child: const Icon(
+            Icons.arrow_back_ios_new,
+            size: 20,
+            color: black1111,
+          ),
         ),
-        _buildCustomerTypeChip(),
+        sizedBoxWT8,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text_Widget(
+              text: 'Tech Innovations Inc.',
+              fontSize: 18,
+              fontweight: wt500,
+              color: black1111,
+            ),
+            _buildCustomerTypeChip(),
+          ],
+        ),
       ],
     );
   }
+
 
   Widget _buildCustomerTypeChip() {
     return Container(
@@ -420,7 +437,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       ),
     );
   }
-  Widget _buildPaymentMethod() {
+  Widget _buildPaymentMethod(BuildContext context) {
     return Row(
       children: [
         Expanded(
@@ -428,7 +445,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
         ),
         sizedBoxWT10,
         Expanded(
-          child: _buildPaymentMethodSection(),
+          child: _buildPaymentMethodSection(context),
         ),
       ],
     );
@@ -474,7 +491,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPaymentMethodSection() {
+  Widget _buildPaymentMethodSection(BuildContext context) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,23 +503,25 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
           color: grey5454,
         ),
         sizedBoxHT10,
-        _buildPaymentMethodOptions(),
+        _buildPaymentMethodOptions(context),
         _buildCheckNumberTextField(),
       ],
     );
   }
 
-  Widget _buildPaymentMethodOptions() {
-    return Row(
-      children: [
-        _buildPaymentMethodChip('Check'),
-        sizedBoxWT10,
-        _buildPaymentMethodChip('Bank Transfer'),
-      ],
-    );
-  }
+   Widget _buildPaymentMethodOptions(BuildContext context) {
+     return Row(
+       children: [
+         _buildPaymentMethodChip('Check',context, 0),
+         sizedBoxWT10,
+         _buildPaymentMethodChip('Bank Transfer', context,1),
+       ],
+     );
+   }
 
-  Widget _buildPaymentMethodChip(String label) {
+  Widget _buildPaymentMethodChip(String label,BuildContext context,int index) {
+    final selectionProvider = Provider.of<FinanceManagerController>(context);
+    final bool isSelected = selectionProvider.isSelected(index);
     return Container(
       padding: const EdgeInsets.only(top: 3, bottom: 3, left: 4, right: 14),
       decoration: BoxDecoration(
@@ -511,12 +530,27 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(color: grey9B9B),
+          GestureDetector(
+            onTap: (){
+              selectionProvider.updateSelectedIndex(index);
+            },
+            child:  Container(
+              width: 20,
+              height: 20,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? red3B30 : Colors.transparent,
+                border: Border.all(
+                  color: isSelected ? Colors.transparent: grey9B9B,
+                ),
+              ),
+              child: isSelected
+                  ? const Icon(
+                Icons.check,
+                size: 14,
+                color: whiteFFFF,
+              )
+                  : null,
             ),
           ),
           sizedBoxWT5,

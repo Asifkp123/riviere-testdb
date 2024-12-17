@@ -18,7 +18,7 @@ Widget buildAbuDhabi(BuildContext context) {
       sizedBoxHT20,
       InkWell(
         onTap: () {
-          callNext(const CorporateCustomerDetailScreen(), context);
+          callNext( CorporateCustomerDetailScreen(), context);
         },
         child: ListView.builder(
           itemCount: name.length,
