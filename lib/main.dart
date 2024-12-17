@@ -20,6 +20,9 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
@@ -134,7 +137,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: SalesByCardForFM(),
+        home: SalesByCashForHc(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

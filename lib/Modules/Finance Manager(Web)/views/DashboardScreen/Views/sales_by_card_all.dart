@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/myColors.dart';
 
 class SalesByCardAll extends StatelessWidget {
   const SalesByCardAll({super.key});
@@ -31,7 +32,6 @@ class SalesByCardAll extends StatelessWidget {
       body: SafeArea(
         child: Row(
           children: [
-
             Expanded(
               flex: 3,
               child: _buildMainTableSection(),
@@ -62,7 +62,7 @@ class SalesByCardAll extends StatelessWidget {
               // padding: const EdgeInsets.all(8),
               itemCount: paymentHistory.length,
               separatorBuilder: (_, __) => const Divider(
-                color: Color(0xFFE6E6E6),
+                color: blueF3FF,
                 height: 1,
                 thickness: 1,
               ),
@@ -79,7 +79,7 @@ class SalesByCardAll extends StatelessWidget {
   Widget _buildTableHeader() {
     const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'Total Amount'];
     return Container(
-      color: const Color(0xFFF3F8FF),
+      color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) =>
