@@ -18,6 +18,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -133,7 +134,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: DashboardScreen(),
+        home: SalesByCardForFM(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
