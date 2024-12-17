@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -45,21 +46,6 @@ import 'Providers/MainProvider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb)
-    await {
-      Firebase.initializeApp(
-          options: FirebaseOptions(
-              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
-              authDomain: "riviere-a1ff4.firebaseapp.com",
-              projectId: "riviere-a1ff4",
-              storageBucket: "riviere-a1ff4.firebasestorage.app",
-              messagingSenderId: "286707382981",
-              appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"))
-    };
-  else {
-    Firebase.initializeApp();
-  }
   if (kIsWeb) {
     {
       Firebase.initializeApp(
@@ -146,13 +132,14 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: CreditSettlement(),
+        // home: CreditSettlement(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
+           home: CorporateCustomersScreen(),
       ),
     );
   }
