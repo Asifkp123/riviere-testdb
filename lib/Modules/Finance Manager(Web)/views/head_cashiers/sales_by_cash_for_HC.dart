@@ -14,9 +14,8 @@ class SalesByCashForHc extends StatelessWidget {
   final List<String> _names = [
     'All',
     'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    'Zainul Abidin',
+
   ];
 
   @override
@@ -61,12 +60,9 @@ class SalesByCashForHc extends StatelessWidget {
         return SalesByCashForAll();
       case "Ariff Muhammed":
         return Text('Ariff Muhammed');
-      case "Aminah Zahra":
-        return Text('Aminah Zahra');
-      case "Khalid Al-Mansoor":
-        return Text('Khalid Al-Mansoor');
-      case "Fatima Noor":
-        return Text('Fatima Noor');
+      case "Zainul Abidin":
+        return Text('Zainul Abidin');
+
       default:
         return const Center(child: Text("No Data Available"));
     }
