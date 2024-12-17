@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
@@ -17,11 +18,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'Modules/Finance Manager(Web)/views/credit_settlement.dart';
-import 'Modules/Finance Manager(Web)/views/finance_routes.dart';
-import 'Modules/Finance Manager(Web)/views/finance_settlement_report.dart';
-import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
-import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
@@ -46,21 +43,22 @@ import 'Providers/MainProvider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb) {
-    {
+  if (kIsWeb)
+    await {
       Firebase.initializeApp(
-          options: const FirebaseOptions(
+          options: FirebaseOptions(
               apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
-    }
-  } else {
+              measurementId: "G-1QNGDN12YY"))
+    };
+  else {
     Firebase.initializeApp();
   }
+
   runApp(const MyApp());
 }
 
@@ -122,6 +120,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => FinanceManagerController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DashboardScreenController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -132,14 +133,13 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        // home: CreditSettlement(),
+        home: DashboardScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
-           home: CorporateCustomersScreen(),
       ),
     );
   }
