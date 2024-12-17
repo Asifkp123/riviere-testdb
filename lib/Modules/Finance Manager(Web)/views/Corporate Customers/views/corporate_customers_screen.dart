@@ -31,20 +31,40 @@ class CorporateCustomersScreen extends StatelessWidget {
         child: Consumer<FinanceManagerController>(
           builder: (context,value,child) {
             String selectedCategory = value.selectedTab;
-            return Column(
-              children: [
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: CustomTabBarForFM(
-                    tabs: _locations,
-                    onTabChanged: (selectedTab) {
-                      value.selectTab(selectedTab);
-                    },
+            return Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    offset: const Offset(0, 4),
+                    blurRadius: 4,
+                    spreadRadius: -1,
                   ),
-                ),
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    offset: const Offset(0, 16),
+                    blurRadius: 16,
+                    spreadRadius: -2,
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CustomTabBarForFM(
+                      tabs: _locations,
+                      onTabChanged: (selectedTab) {
+                        value.selectTab(selectedTab);
+                      },
+                    ),
+                  ),
 
-                Expanded(child: _getContentForSelectedCategory(selectedCategory, context)),
-              ],
+                  Expanded(child: _getContentForSelectedCategory(selectedCategory, context)),
+                ],
+              ),
             );
           }
         ),
