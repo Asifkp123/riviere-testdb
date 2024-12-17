@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOnlineDetailScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -112,11 +113,14 @@ class DashboardScreen extends StatelessWidget {
               child: Row(
                 children: [
                   // Sidebar
+                  //AnimatedMenuButton(),
                   Sidebar(),
                   sizedBoxWT10,
                   // Main Content
                   Expanded(
-                    child: sections[sidebarProvider.selectedIndex],
+                    child: sidebarProvider.showSalesByCard == true
+                        ? SalesByOnlineDetailScreen()
+                        : sections[sidebarProvider.selectedIndex],
                   ),
                 ],
               ),
@@ -388,6 +392,7 @@ class AmountCard extends StatelessWidget {
 class StatsGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenController>(context);
     return GridView(
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -404,13 +409,18 @@ class StatsGrid extends StatelessWidget {
             title: "Total Received Amount",
             amount: '13,060',
             amountColor: Colors.green),
-        StatCard(
-          color: Color(0xFFFFF7F1),
-          title: 'Sales By Cash',
-          count: '562',
-          amount: '4513',
-          icon: 'assets/icons/coupan.png',
-          themeColor: orange770A,
+        InkWell(
+          onTap: () {
+            provider.showSalesByCardScreen();
+          },
+          child: StatCard(
+            color: Color(0xFFFFF7F1),
+            title: 'Sales By Cash',
+            count: '562',
+            amount: '4513',
+            icon: 'assets/icons/coupan.png',
+            themeColor: orange770A,
+          ),
         ),
         StatCard(
           color: Color(0xFFFDFAFF),
@@ -722,6 +732,129 @@ class CouponCardSection extends StatelessWidget {
         CouponCard(couponCode: '385', count: '180'),
         CouponCard(couponCode: '390', count: '180'),
       ],
+    );
+  }
+}
+
+class AnimatedMenuButton extends StatefulWidget {
+  const AnimatedMenuButton({super.key});
+
+  @override
+  State<AnimatedMenuButton> createState() => _AnimatedMenuButtonState();
+}
+
+class _AnimatedMenuButtonState extends State<AnimatedMenuButton> {
+  int selectedIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Stack(
+        children: [
+          AnimatedPositioned(
+            top: 6 + selectedIndex * 70,
+            duration: const Duration(
+              milliseconds: 500,
+            ),
+            curve: Curves.elasticOut,
+            child: Container(
+              height: 56,
+              width: 250,
+              decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.deepPurpleAccent),
+            ),
+          ),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NavigationItem(
+                isSelected: selectedIndex == 0,
+                onClick: () {
+                  setState(() {
+                    selectedIndex = 0;
+                  });
+                },
+              ),
+              NavigationItem(
+                isSelected: selectedIndex == 1,
+                onClick: () {
+                  setState(() {
+                    selectedIndex = 1;
+                  });
+                },
+              ),
+              NavigationItem(
+                isSelected: selectedIndex == 2,
+                onClick: () {
+                  setState(() {
+                    selectedIndex = 2;
+                  });
+                },
+              )
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class NavigationItem extends StatelessWidget {
+  final bool isSelected;
+  final Function()? onClick;
+
+  const NavigationItem({super.key, this.isSelected = false, this.onClick});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(10),
+      child: InkWell(
+        onTap: onClick,
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 50,
+          width: MediaQuery.of(context).size.width,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TweenAnimationBuilder(
+                  tween: ColorTween(
+                    begin: isSelected ? Colors.grey : Colors.white,
+                    end: isSelected ? Colors.white : Colors.grey,
+                  ),
+                  duration: const Duration(milliseconds: 100),
+                  builder: (context, value, _) => Icon(
+                        Icons.account_balance_outlined,
+                        color: value as Color,
+                      )),
+              const SizedBox(
+                width: 16,
+              ),
+
+              /// Same Following
+              Expanded(
+                child: TweenAnimationBuilder(
+                    tween: ColorTween(
+                      begin: isSelected ? Colors.grey : Colors.white,
+                      end: isSelected ? Colors.white : Colors.grey,
+                    ),
+                    duration: const Duration(milliseconds: 100),
+                    builder: (context, value, _) => Text(
+                          "Navigation Item",
+                          style: Theme.of(context)
+                              .textTheme
+                              .bodyMedium
+                              ?.copyWith(color: value as Color),
+                        )),
+              )
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

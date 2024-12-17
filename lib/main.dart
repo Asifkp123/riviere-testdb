@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -18,27 +17,10 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
-
-import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
-import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
-import 'Modules/Sales Executive/splash.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
-import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -134,7 +116,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: SalesByCardForFM(),
+        home: DashboardScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
