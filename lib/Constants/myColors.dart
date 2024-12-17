@@ -153,3 +153,6 @@ const yellowEB = Color(0xffFEFFEB);
 const greenCC = Color(0xffCCFFCC);
 const peechFE4E0 = Color(0xffFFE4E0);
 const stockblue = Color(0xffF5FCFF);
+const green500 = Color(0xffB5B500);
+const green71000 = Color(0xff3B7100);
+const greenC5000 = Color(0xff2BC500);
