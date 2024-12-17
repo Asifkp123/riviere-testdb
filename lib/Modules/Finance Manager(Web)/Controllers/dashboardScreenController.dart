@@ -9,4 +9,13 @@ class DashboardScreenController with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+
+  String _selectedCity = 'All';
+
+  String get selectedCity => _selectedCity;
+
+  void setSelectedCity(String city) {
+    _selectedCity = city;
+    notifyListeners();
+  }
 }
