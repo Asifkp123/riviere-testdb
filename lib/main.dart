@@ -22,6 +22,7 @@ import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_f
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -138,7 +139,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: TotalRecievedAmountScreen(),
+        home: TotalRecievedAmountAll(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
