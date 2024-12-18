@@ -74,7 +74,13 @@ class SalesByOnlineDetailScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return const TableData();
+        return const TableData(
+          title: "Sales By Online Coupon",
+          amount: '1234',
+          count: '60',
+          iconImg: "assets/finantialManager/salesbyonlinecoupon.png",
+          themeColor: yellowB500,
+        );
       case "Ariff Muhammed":
         return Text('Ariff Muhammed');
       case "Aminah Zahra":

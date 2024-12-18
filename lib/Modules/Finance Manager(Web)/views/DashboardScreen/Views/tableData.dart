@@ -1,8 +1,21 @@
 import 'package:flutter/material.dart';
 
-class TableData extends StatelessWidget {
-  const TableData({super.key});
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
 
+class TableData extends StatelessWidget {
+  const TableData(
+      {super.key,
+      required this.title,
+      required this.themeColor,
+      required this.count,
+      required this.iconImg,
+      required this.amount});
+  final String title;
+  final Color themeColor;
+  final String count;
+  final String amount;
+  final String iconImg;
   static List<Map<String, String>> _getPaymentHistory() {
     return [
       {
@@ -361,10 +374,14 @@ class TableData extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/icons/salesByCardIcon.png', scale: 2.5),
+                  Image.asset(
+                    iconImg,
+                    scale: 2.5,
+                    color: themeColor,
+                  ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Sales By Card',
+                  Text(
+                    title,
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -376,10 +393,40 @@ class TableData extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildSummaryColumn('20', 'Count'),
-              _buildSummaryColumn('170 AED', 'Payments'),
+              Column(
+                children: [
+                  Text('$count',
+                      style: TextStyle(
+                          fontSize: 24, color: themeColor, fontWeight: wt600)),
+                  Text('Count',
+                      style: TextStyle(
+                          fontSize: 12, color: grey5454, fontWeight: wt500)),
+                ],
+              ),
+              Spacer(),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Text('$amount',
+                          style: TextStyle(
+                              fontSize: 24,
+                              color: themeColor,
+                              fontWeight: wt600)),
+                      Text(' AED',
+                          style: TextStyle(
+                              fontSize: 17,
+                              color: grey5454,
+                              fontWeight: wt600)),
+                    ],
+                  ),
+                  Text('Amount',
+                      style: TextStyle(
+                          fontSize: 12, color: grey5454, fontWeight: wt500)),
+                ],
+              ),
             ],
           ),
         ],
