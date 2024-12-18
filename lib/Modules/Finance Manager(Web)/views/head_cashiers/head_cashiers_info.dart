@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -366,96 +367,105 @@ class  HeadCashiersInfo extends StatelessWidget {
                   itemCount: headname.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
-                    return Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(18),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.2),
-                              spreadRadius: 2,
-                              blurRadius: 13.5,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                          image: const DecorationImage(image: AssetImage("assets/images/bachgroundmain.png",),fit:BoxFit.fill),
-                        ),
-                        child:index==0||index==1?Column(mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text_Widget(text: gridname[index], fontSize: 32,fontweight: wt800,
-                                color:index==0?blue3F9D:index==1?greenC346:Colors.black),
-                            sizedBoxHT8,
-                            Text_Widget(text: gridcount[index], fontSize: 12,fontweight: wt500,color:index==2?Colors.red:Colors.black),
-                          ],
-                        )
-                            :Column(crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                  decoration: BoxDecoration(
-                                    color: whiteEBEB,
-                                    borderRadius: BorderRadius.circular(20),
+                    return InkWell(
+                      onTap: (){
+                        if(index == 0) {
+                          callNext(const TotalSalesAmountForHeadCashiers(), context);
+                        }
+                        // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
+                        // print('dnfdkjdf'+gridcount[index]);
+                      },
+                      child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.grey.withOpacity(0.2),
+                                spreadRadius: 2,
+                                blurRadius: 13.5,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                            image: const DecorationImage(image: AssetImage("assets/images/bachgroundmain.png",),fit:BoxFit.fill),
+                          ),
+                          child:index==0||index==1?Column(mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              Text_Widget(text: gridname[index], fontSize: 32,fontweight: wt800,
+                                  color:index==0?blue3F9D:index==1?greenC346:Colors.black),
+                              sizedBoxHT8,
+                              Text_Widget(text: gridcount[index], fontSize: 12,fontweight: wt500,color:index==2?Colors.red:Colors.black),
+                            ],
+                          )
+                              :Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                    decoration: BoxDecoration(
+                                      color: whiteEBEB,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Image.asset(
+                                          headimage[index],
+                                          scale: 3.8,
+                                        ),
+                                        SizedBox(width: 5), // Adjust spacing
+                                        Text_Widget(
+                                          text: headname[index],
+                                          fontSize: 14,
+                                          fontweight: wt600,
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
+
+                                  sizedBoxHT28,
+                                  Row(
                                     children: [
-                                      Image.asset(
-                                        headimage[index],
-                                        scale: 3.8,
+                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text_Widget(text: "20", fontSize: 24,fontweight: wt600,
+                                            color:index==0?orange770A:index==1?blueAFC2
+                                                :index==2?orange770A:index==3?
+                                            blueAFC2:index==4?blue51C2:index==5?
+                                            green500:index==6?
+                                            green71000:
+                                            index==7?red70000:index==8?greenC5000:index==9?
+                                            blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
+                                          Text_Widget(text: "Count", fontSize: 12,fontweight: wt500,color: grey5454,),
+                                        ],
                                       ),
-                                      SizedBox(width: 5), // Adjust spacing
-                                      Text_Widget(
-                                        text: headname[index],
-                                        fontSize: 14,
-                                        fontweight: wt600,
+                                      SizedBox(width: width/16,),
+                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Row(
+                                            children: [
+                                              Text_Widget(text: "170",fontSize: 24,
+                                                  fontweight: wt600,
+                                                  color:index==0?orange770A:index==1?blueAFC2
+                                                      :index==2?orange770A:index==3?
+                                                  blueAFC2:index==4?blue51C2:index==5?
+                                                  green500:index==6?
+                                                  green71000:
+                                                  index==7?red70000:index==8?greenC5000:index==9?
+                                                  blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
+                                              Text_Widget(text: "AED",fontSize: 16,
+                                                  fontweight:wt600,
+                                                  color: grey5454),
+                                            ],
+                                          ),
+                                          Text_Widget(text: "Payments", fontSize: 12,fontweight: wt500,color: grey5454,),
+                                        ],
                                       ),
                                     ],
                                   ),
-                                ),
-
-                                sizedBoxHT28,
-                                Row(
-                                  children: [
-                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text_Widget(text: "20", fontSize: 24,fontweight: wt600,
-                                          color:index==0?orange770A:index==1?blueAFC2
-                                              :index==2?orange770A:index==3?
-                                          blueAFC2:index==4?blue51C2:index==5?
-                                          green500:index==6?
-                                          green71000:
-                                          index==7?red70000:index==8?greenC5000:index==9?
-                                          blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
-                                        Text_Widget(text: "Count", fontSize: 12,fontweight: wt500,color: grey5454,),
-                                      ],
-                                    ),
-                                    SizedBox(width: width/16,),
-                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Row(
-                                          children: [
-                                            Text_Widget(text: "170",fontSize: 24,
-                                                fontweight: wt600,
-                                                color:index==0?orange770A:index==1?blueAFC2
-                                                    :index==2?orange770A:index==3?
-                                                blueAFC2:index==4?blue51C2:index==5?
-                                                green500:index==6?
-                                                green71000:
-                                                index==7?red70000:index==8?greenC5000:index==9?
-                                                blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
-                                            Text_Widget(text: "AED",fontSize: 16,
-                                                fontweight:wt600,
-                                                color: grey5454),
-                                          ],
-                                        ),
-                                        Text_Widget(text: "Payments", fontSize: 12,fontweight: wt500,color: grey5454,),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            )
+                                ],
+                              )
+                      ),
                     );
                   },
                 ),
