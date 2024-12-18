@@ -1,9 +1,292 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../../Constants/SizedBox.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
+import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+
 class TotalSalesAmountForCashier extends StatelessWidget {
   const TotalSalesAmountForCashier({super.key});
 
+  static const List<Map<String, String>> paymentHistory = [
+    {"Product": "Five Gallon", "Count": "200", "4 AED": "50", "5 AED": "100", "6.5 AED": "100", "FOC": "50", "Facility": "50", "Total Amount": "1100 AED"},
+    {"Product": "Mini Water Dispenser", "Count": "10", "4 AED": "", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "10","Total Amount": "250 AED", },
+    {"Product": "Hot & Cool Dispenser", "Count": "20", "4 AED": "", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "5","Total Amount": "800 AED", },
+    {"Product": "Manual Pump", "Count": "20", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
+    {"Product": "Bottle Rak", "Count": "20", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "200 AED"},
+    {"Product": "220 ml", "Count": "10", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
+    {"Product": "330 ml", "Count": "10", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "100 AED"},
+    {"Product": "500 ml", "Count": "10","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "100 AED"},
+    {"Product": "1.5 L", "Count": "10","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "100 AED"},
+    {"Product": "Coupon Book AED 375", "Count": "2", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "750 AED"},
+    {"Product": "Coupon Book AED 320", "Count": "2", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "640 AED"},
+    {"Product": "Coupon Book AED 160", "Count": "4","5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "", "Total Amount": "640 AED"},
+    {"Product": "Coupon Book AED 65", "Count": "5", "5 AED": "", "6.5 AED": "", "FOC": "", "Facility": "","Total Amount": "325 AED"},
+    {"Product": "Total", "Count": "320", "4 AED": "200 AED", "5 AED": "250 AED", "6.5 AED": "650 AED","FOC": "0 AED", "Facility": "0 AED", "Total Amount": "4215 AED"}
+  ];
+
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Consumer<FinanceManagerController>(
+          builder: (context, value, child) {
+            return Column(
+              children: [
+                // Header Row
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        back(context);
+                      },
+                      child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                    ),
+                    const SizedBox(width: 10),
+                    Text_Widget(
+                      text: 'Total Sales Amount',
+                      fontSize: 16,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+
+                Expanded(
+                  child: Row(
+                    children: [
+
+                      Flexible(
+                        flex: 1,
+                        child: _buildSummarySection(),
+                      ),
+
+                      const SizedBox(width: 10),
+
+                      Flexible(
+                        flex: 3,
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                offset: const Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -2,
+                                color: Colors.black.withOpacity(0.1),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Expanded(child: _buildMainTableSection(context))
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+
+  Widget _buildSummarySection() {
+    return Container(
+      margin: const EdgeInsets.all(10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+               width: 30,
+                height: 30,
+                padding: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: blue8ED0,
+                ),
+                child: Image.asset(
+                  'assets/images/cashierRoute.png',
+                ),
+              ),
+              sizedBoxWT5,
+              Text_Widget(text: 'Route 115', fontSize: 14,fontweight: wt600,color: black1111,)
+            ],
+          ),
+          sizedBoxHT10,
+          _buildSalesByCardHeader(),
+          sizedBoxHT10,
+          _buildSalesmanCard('Salesman 1', 'Sanil Abid', Colors.black),
+          sizedBoxHT10,
+          _buildSalesmanCard('Salesman 2', 'Muhammed Noushad', Colors.black),
+          sizedBoxHT10,
+          _buildSalesmanCard('Driver', 'Muhammed Ameen', Colors.black),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildSalesmanCard(String title, String value, Color valueColor) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      decoration: _buildBoxDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: wt500,
+              color: grey5454,
+            ),
+          ),
+          sizedBoxHT3,
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: wt500,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildSalesByCardHeader() {
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/Component 22.png'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1A000000),
+            offset: Offset(0, 1),
+            blurRadius: 20,
+            spreadRadius: 0,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.only(top: 12,bottom: 12,left: 14,right: 14),
+      child: Column(
+        children: [
+          Text_Widget(
+            text: "10,460 AED",
+            fontSize: 32,
+            fontweight: wt800,
+            color: blue3F9D,
+          ),
+          const SizedBox(height: 8),
+          Text_Widget(
+            text: "Total Received Amount",
+            fontSize: 12,
+            fontweight: wt500,
+            color: grey5454,
+          ),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _buildBoxDecoration() {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(13),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.2),
+          offset: const Offset(0, 4),
+          blurRadius: 10,
+          spreadRadius: -2,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildMainTableSection(BuildContext context) {
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: ListView.separated(
+            itemCount: paymentHistory.length,
+            separatorBuilder: (_, __) => const Divider(color: greyDADA, height: 1),
+            itemBuilder: (context, index) => _buildPaymentRow(paymentHistory[index]),
+          ),
+        ),
+      ],
+    );
+  }
+
+
+  Widget _buildTableHeader() {
+    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED','FOC','Facility', 'Total Amount'];
+    return Container(
+      color: blueF3FF,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: headers.map((header) {
+          return Expanded(
+            child: Center(
+              child: Text(
+                header,
+                style: TextStyle(fontSize: 16, fontWeight: wt500,color: black1111),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+
+  Widget _buildPaymentRow(Map<String, String> payment) {
+    final isTotal = payment["Product"] == "Total";
+    const keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC','Facility','Total Amount'];
+
+    return Container(
+      color: isTotal ? greyDADA : Colors.transparent,
+      padding: const EdgeInsets.symmetric(vertical: 12),
+      child: Row(
+        children: keys.map((key) {
+          final isProductColumn = key == 'Product';
+          return Expanded(
+            child: Align(
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Padding(
+                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
+                child: Text(
+                  payment[key] ?? '',
+                  style: TextStyle(fontSize: 12, fontWeight:wt500, color: black1111),
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
   }
 }
+

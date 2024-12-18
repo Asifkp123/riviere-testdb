@@ -24,7 +24,6 @@ class TotalReceivedAmountScreen extends StatelessWidget {
               flex: 3,
               child: Column(
                 children: [
-
                   Expanded(child: _buildMainTableSection()),
                 ],
               ),
