@@ -20,7 +20,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
+
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
@@ -29,23 +29,7 @@ import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_s
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/SalesManager/views/Customers/views/Customer HomeScreen/homeScreen_Customers.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/HomeScreen/SalesmanHomeScreen_SalesManager.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Views/SalesmanWithThreeTab.dart';
-import 'Modules/SalesManager/views/SalesManScreen/Widgets/LinearProgressIndicator.dart';
-
-import 'Modules/SalesManager/views/homeScreen.dart/assignedToMe_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/home_screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/missing_excess_Adjustment_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
-import 'Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
-import 'Modules/Sales Executive/splash.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/Customers/Customers_salesexecutive.dart';
-import 'Modules/SalesManager/views/salesExecutiveScreen/salesExecutive_screen.dart';
-import 'Modules/Salesman/views/homeScreen/widgets/service_request_orderlist.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -141,7 +125,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  const TotalSalesAmountForCashier(),
+        home: DashboardScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

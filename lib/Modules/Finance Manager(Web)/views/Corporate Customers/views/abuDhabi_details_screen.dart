@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/fontWeights.dart';
-import 'corporate_customer_detail_screen.dart';
 
 Widget buildAbuDhabi(BuildContext context) {
+  final provider = Provider.of<DashboardScreenController>(context);
   List<String> name = [
     'Tech Innovations Inc.',
     'Future Solutions LLC',
@@ -18,7 +19,7 @@ Widget buildAbuDhabi(BuildContext context) {
       sizedBoxHT20,
       InkWell(
         onTap: () {
-          callNext( CorporateCustomerDetailScreen(), context);
+          provider.showCorporateCustomer2Screen();
         },
         child: ListView.builder(
           itemCount: name.length,

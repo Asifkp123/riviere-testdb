@@ -1,16 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import 'head_cashiers_info.dart';
 
 class HeadCashiersTabsubpage extends StatelessWidget {
   const HeadCashiersTabsubpage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
@@ -25,7 +26,6 @@ class HeadCashiersTabsubpage extends StatelessWidget {
             spreadRadius: -100,
             color: Colors.black.withOpacity(0.1),
           ),
-
           BoxShadow(
             offset: const Offset(0, 400),
             blurRadius: 400,
@@ -51,10 +51,11 @@ class HeadCashiersTabsubpage extends StatelessWidget {
             itemBuilder: (BuildContext context, int index) {
               return InkWell(
                 onTap: () {
-                  callNext(HeadCashiersInfo(), context);
+                  provider.showHeadCashierInfo();
                 },
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(18),

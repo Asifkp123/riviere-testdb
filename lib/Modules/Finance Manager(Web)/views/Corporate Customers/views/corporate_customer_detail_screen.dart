@@ -3,15 +3,13 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-
-class CorporateCustomerDetailScreen extends StatelessWidget {
-   CorporateCustomerDetailScreen({super.key});
+class CorporateCustomer2DetailScreen extends StatelessWidget {
+  CorporateCustomer2DetailScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +64,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildTopSection(context),
-               sizedBoxHT10,
+              sizedBoxHT10,
               _buildCustomerInfoGrid(controller.isExpanded),
               sizedBoxHT10,
               _buildViewLessButton(),
@@ -84,9 +82,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
   Widget _buildCashReceivedButton(BuildContext context) {
     return PrimaryButton_Widget(
       text: 'Cash Received',
-      onPressed: () {
-
-      },
+      onPressed: () {},
       width: MediaQuery.of(context).size.width,
     );
   }
@@ -103,12 +99,13 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
   }
 
   Widget _buildCompanyInfo(BuildContext context) {
+    final provider = Provider.of<DashboardScreenController>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         GestureDetector(
-          onTap: (){
-            back(context);
+          onTap: () {
+            provider.backToPreviousScreen();
           },
           child: const Icon(
             Icons.arrow_back_ios_new,
@@ -132,7 +129,6 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       ],
     );
   }
-
 
   Widget _buildCustomerTypeChip() {
     return Container(
@@ -162,9 +158,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
 
   Widget _buildIconButton(String assetPath, {double scale = 1.0}) {
     return GestureDetector(
-      onTap: () {
-
-      },
+      onTap: () {},
       child: Image.asset(
         assetPath,
         scale: scale,
@@ -173,9 +167,10 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context) {
+    final provider = Provider.of<DashboardScreenController>(context);
     return InkWell(
       onTap: () {
-        callNext(const PaymentHistory(), context);
+        provider.showPaymentHistory();
       },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -225,36 +220,38 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
           value: '+054 839 2339',
         ),
       ],
-      isExpanded ? [
-        _buildInfoItem(
-          label: 'Authority Name',
-          value: 'Ali Abdullah',
-        ),
-        _buildInfoItem(
-          label: 'Customer ID',
-          value: '10250',
-        ),
-        _buildInfoItem(
-          label: 'Email',
-          value: 'customer@gmail.com',
-        ),
-        _buildInfoItem(
-          label: 'Street Name',
-          value: 'Street Name',
-        ),
-        _buildInfoItem(
-          label: 'Sales Executive',
-          value: 'Executive Name',
-        ),
-        _buildInfoItem(
-          label: 'Building Number',
-          value: '80',
-        ),
-        _buildInfoItem(
-          label: 'Previous Supplier',
-          value: 'Rainbow Water LLC',
-        ),
-      ] : [],
+      isExpanded
+          ? [
+              _buildInfoItem(
+                label: 'Authority Name',
+                value: 'Ali Abdullah',
+              ),
+              _buildInfoItem(
+                label: 'Customer ID',
+                value: '10250',
+              ),
+              _buildInfoItem(
+                label: 'Email',
+                value: 'customer@gmail.com',
+              ),
+              _buildInfoItem(
+                label: 'Street Name',
+                value: 'Street Name',
+              ),
+              _buildInfoItem(
+                label: 'Sales Executive',
+                value: 'Executive Name',
+              ),
+              _buildInfoItem(
+                label: 'Building Number',
+                value: '80',
+              ),
+              _buildInfoItem(
+                label: 'Previous Supplier',
+                value: 'Rainbow Water LLC',
+              ),
+            ]
+          : [],
     );
   }
 
@@ -276,36 +273,38 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
           value: '+054 839 2339',
         ),
       ],
-      isExpanded ? [
-        _buildInfoItem(
-          label: 'Designation',
-          value: 'Manager',
-        ),
-        _buildInfoItem(
-          label: 'Service Day',
-          value: 'Monday',
-        ),
-        _buildInfoItem(
-          label: 'Emirates',
-          value: 'Dubai',
-        ),
-        _buildInfoItem(
-          label: 'Main Road',
-          value: 'Main Road',
-        ),
-        _buildInfoItem(
-          label: 'Salesman',
-          value: 'Salesman Name',
-        ),
-        _buildInfoItem(
-          label: 'Floor',
-          value: '12',
-        ),
-        _buildInfoItem(
-          label: 'Previous Weekly Consumption',
-          value: '5',
-        ),
-      ] : [],
+      isExpanded
+          ? [
+              _buildInfoItem(
+                label: 'Designation',
+                value: 'Manager',
+              ),
+              _buildInfoItem(
+                label: 'Service Day',
+                value: 'Monday',
+              ),
+              _buildInfoItem(
+                label: 'Emirates',
+                value: 'Dubai',
+              ),
+              _buildInfoItem(
+                label: 'Main Road',
+                value: 'Main Road',
+              ),
+              _buildInfoItem(
+                label: 'Salesman',
+                value: 'Salesman Name',
+              ),
+              _buildInfoItem(
+                label: 'Floor',
+                value: '12',
+              ),
+              _buildInfoItem(
+                label: 'Previous Weekly Consumption',
+                value: '5',
+              ),
+            ]
+          : [],
     );
   }
 
@@ -327,41 +326,44 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
           value: '12-02-2022',
         ),
       ],
-      isExpanded ? [
-        _buildInfoItem(
-          label: 'Mobile Number',
-          value: '+971 2-8765432',
-        ),
-        _buildInfoItem(
-          label: 'Next Service Date',
-          value: '10-12-2024',
-        ),
-        _buildInfoItem(
-          label: 'Location',
-          value: '12.401370, 75.716531',
-          valueColor: blue8ED0,
-        ),
-        _buildInfoItem(
-          label: 'Landmark',
-          value: 'Landmark',
-        ),
-        _buildInfoItem(
-          label: 'Building Name',
-          value: 'Shadhiya STC Building',
-        ),
-        _buildInfoItem(
-          label: 'Room Number',
-          value: '313',
-        ),
-        _buildInfoItem(
-          label: 'Route',
-          value: '106',
-        ),
-      ] : [],
+      isExpanded
+          ? [
+              _buildInfoItem(
+                label: 'Mobile Number',
+                value: '+971 2-8765432',
+              ),
+              _buildInfoItem(
+                label: 'Next Service Date',
+                value: '10-12-2024',
+              ),
+              _buildInfoItem(
+                label: 'Location',
+                value: '12.401370, 75.716531',
+                valueColor: blue8ED0,
+              ),
+              _buildInfoItem(
+                label: 'Landmark',
+                value: 'Landmark',
+              ),
+              _buildInfoItem(
+                label: 'Building Name',
+                value: 'Shadhiya STC Building',
+              ),
+              _buildInfoItem(
+                label: 'Room Number',
+                value: '313',
+              ),
+              _buildInfoItem(
+                label: 'Route',
+                value: '106',
+              ),
+            ]
+          : [],
     );
   }
 
-  Widget _buildInfoColumnContent(List<Widget> baseItems, List<Widget> expandedItems) {
+  Widget _buildInfoColumnContent(
+      List<Widget> baseItems, List<Widget> expandedItems) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -373,6 +375,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       ],
     );
   }
+
   Widget _buildViewLessButton() {
     return Consumer<FinanceManagerController>(
       builder: (context, controller, child) {
@@ -408,6 +411,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       },
     );
   }
+
   Widget _buildInfoItem({
     required String label,
     required String value,
@@ -437,6 +441,7 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildPaymentMethod(BuildContext context) {
     return Row(
       children: [
@@ -509,17 +514,18 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
     );
   }
 
-   Widget _buildPaymentMethodOptions(BuildContext context) {
-     return Row(
-       children: [
-         _buildPaymentMethodChip('Check',context, 0),
-         sizedBoxWT10,
-         _buildPaymentMethodChip('Bank Transfer', context,1),
-       ],
-     );
-   }
+  Widget _buildPaymentMethodOptions(BuildContext context) {
+    return Row(
+      children: [
+        _buildPaymentMethodChip('Check', context, 0),
+        sizedBoxWT10,
+        _buildPaymentMethodChip('Bank Transfer', context, 1),
+      ],
+    );
+  }
 
-  Widget _buildPaymentMethodChip(String label,BuildContext context,int index) {
+  Widget _buildPaymentMethodChip(
+      String label, BuildContext context, int index) {
     final selectionProvider = Provider.of<FinanceManagerController>(context);
     final bool isSelected = selectionProvider.isSelected(index);
     return Container(
@@ -531,25 +537,25 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
       child: Row(
         children: [
           GestureDetector(
-            onTap: (){
+            onTap: () {
               selectionProvider.updateSelectedIndex(index);
             },
-            child:  Container(
+            child: Container(
               width: 20,
               height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: isSelected ? red3B30 : Colors.transparent,
                 border: Border.all(
-                  color: isSelected ? Colors.transparent: grey9B9B,
+                  color: isSelected ? Colors.transparent : grey9B9B,
                 ),
               ),
               child: isSelected
                   ? const Icon(
-                Icons.check,
-                size: 14,
-                color: whiteFFFF,
-              )
+                      Icons.check,
+                      size: 14,
+                      color: whiteFFFF,
+                    )
                   : null,
             ),
           ),
@@ -579,5 +585,3 @@ class CorporateCustomerDetailScreen extends StatelessWidget {
     );
   }
 }
-
-

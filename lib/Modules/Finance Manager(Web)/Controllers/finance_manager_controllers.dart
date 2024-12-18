@@ -1,8 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class FinanceManagerController  with ChangeNotifier {
-
+class FinanceManagerController with ChangeNotifier {
   /// tab for CorporateCustomers
 
   String _selectedTab = 'All';
@@ -23,7 +22,8 @@ class FinanceManagerController  with ChangeNotifier {
     _isExpanded = !_isExpanded;
     notifyListeners();
   }
-///paymentMethod
+
+  ///paymentMethod
   int _selectedIndex = -1;
 
   int get selectedIndex => _selectedIndex;
