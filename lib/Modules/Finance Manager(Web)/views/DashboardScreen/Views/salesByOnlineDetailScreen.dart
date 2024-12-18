@@ -29,42 +29,59 @@ class SalesByOnlineDetailScreen extends StatelessWidget {
       child:
           Consumer<FinanceManagerController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
-        return Column(
+        return Row(
           children: [
-            InkWell(
-              onTap: () {
-                provider.backToPreviousScreen();
-              },
-              child: Row(
+            Expanded(
+              flex: 3,
+              child: Column(
                 children: [
-                  const Icon(
-                    Icons.arrow_back_ios_new,
-                    size: 18,
-                    color: black1B1F,
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.arrow_back_ios_new,
+                          size: 18,
+                          color: black1B1F,
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: 'Sales By online Coupon',
+                          fontSize: 16,
+                          fontweight: wt600,
+                          color: black1111,
+                        )
+                      ],
+                    ),
                   ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: 'Sales By online Coupon',
-                    fontSize: 16,
-                    fontweight: wt600,
-                    color: black1111,
-                  )
+                  sizedBoxHT20,
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: CustomTabBarForFM(
+                      tabs: _names,
+                      onTabChanged: (selectedTab) {
+                        value.selectTab(selectedTab);
+                      },
+                    ),
+                  ),
+                  Expanded(
+                      child: _getContentForSelectedCategory(
+                          selectedCategory, context)),
                 ],
               ),
             ),
-            sizedBoxHT20,
-            Align(
-              alignment: Alignment.centerLeft,
-              child: CustomTabBarForFM(
-                tabs: _names,
-                onTabChanged: (selectedTab) {
-                  value.selectTab(selectedTab);
-                },
-              ),
-            ),
             Expanded(
-                child:
-                    _getContentForSelectedCategory(selectedCategory, context)),
+              flex: 1,
+              child: SummerySection(
+                title: "Sales By Online Coupon",
+                amount: '1234',
+                count: '60',
+                iconImg: "assets/finantialManager/salesbyonlinecoupon.png",
+                themeColor: yellowB500,
+              ),
+            )
           ],
         );
       }),
@@ -74,21 +91,15 @@ class SalesByOnlineDetailScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return const TableData(
-          title: "Sales By Online Coupon",
-          amount: '1234',
-          count: '60',
-          iconImg: "assets/finantialManager/salesbyonlinecoupon.png",
-          themeColor: yellowB500,
-        );
+        return TableData();
       case "Ariff Muhammed":
-        return Text('Ariff Muhammed');
+        return TableData();
       case "Aminah Zahra":
-        return Text('Aminah Zahra');
+        return TableData();
       case "Khalid Al-Mansoor":
-        return Text('Khalid Al-Mansoor');
+        return TableData();
       case "Fatima Noor":
-        return Text('Fatima Noor');
+        return TableData();
       default:
         return const Center(child: Text("No Data Available"));
     }
