@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Constants/my_functions.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+
 
 class TotalSalesAmountForCashier extends StatelessWidget {
   const TotalSalesAmountForCashier({super.key});
@@ -33,11 +32,9 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<FinanceManagerController>(
-          builder: (context, value, child) {
-            return Column(
+        child: Column(
               children: [
-                // Header Row
+
                 Row(
                   children: [
                     InkWell(
@@ -46,7 +43,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                       },
                       child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                     ),
-                    const SizedBox(width: 10),
+                    sizedBoxWT10,
                     Text_Widget(
                       text: 'Total Sales Amount',
                       fontSize: 16,
@@ -55,7 +52,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+               sizedBoxHT10,
 
 
                 Expanded(
@@ -67,7 +64,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                         child: _buildSummarySection(),
                       ),
 
-                      const SizedBox(width: 10),
+                      sizedBoxWT10,
 
                       Flexible(
                         flex: 3,
@@ -95,9 +92,8 @@ class TotalSalesAmountForCashier extends StatelessWidget {
                   ),
                 ),
               ],
-            );
-          },
-        ),
+            )
+
       ),
     );
   }
@@ -201,7 +197,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text_Widget(
-            text: "Total Received Amount",
+            text: "Total Sales Amount",
             fontSize: 12,
             fontweight: wt500,
             color: grey5454,

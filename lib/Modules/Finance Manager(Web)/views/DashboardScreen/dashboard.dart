@@ -641,7 +641,7 @@ class TotalAmountCard extends StatelessWidget {
               style: TextStyle(
                   fontSize: 32,
                   color: amountColor,
-                  fontWeight: FontWeight.w900)),
+                  fontWeight:wt800)),
           Text(title,
               style: TextStyle(
                   fontSize: 12, fontWeight: FontWeight.w500, color: grey5454)),

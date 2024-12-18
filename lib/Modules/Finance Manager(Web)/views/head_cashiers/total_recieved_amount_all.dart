@@ -165,7 +165,7 @@ class TotalRecievedAmountAll extends StatelessWidget {
    }
    Widget _buildSalesByCardHeader() {
      return Container(
-       width: 400,
+       width: double.infinity,
        decoration: BoxDecoration(
          borderRadius: BorderRadius.circular(13),
          image: const DecorationImage(
