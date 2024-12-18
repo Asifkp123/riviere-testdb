@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -139,7 +140,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  SalesByCardForFM(),
+        home:  HeadCashiersHome(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

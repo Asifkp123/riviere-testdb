@@ -38,7 +38,7 @@ class HeadCashiersHome extends StatelessWidget {
                 String selectedCategory = value.selectedTab;
               return Column(crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text_Widget(text:"Head Cashiers", fontSize: 24,fontweight: FontWeight.w500,),
+                  const Text_Widget(text:"Head Cashiers", fontSize: 24,fontweight: FontWeight.w500,),
                   sizedBoxHT20,
                   CustomTabBarForFM(tabs: locationNames, onTabChanged: (String ) {},),
                   _getContentForSelectedCategory(selectedCategory, context),
@@ -54,7 +54,7 @@ class HeadCashiersHome extends StatelessWidget {
 Widget _getContentForSelectedCategory(String category, BuildContext context) {
   switch (category) {
     case "All":
-      return HeadCashiersTabsubpage();
+      return const HeadCashiersTabsubpage();
     case "Abu Dhabi":
       return Text('Abu dhabi');
     case "Dubai":

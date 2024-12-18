@@ -88,82 +88,58 @@ class  HeadCashiersInfo extends StatelessWidget {
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 10),
         child: SingleChildScrollView(
-          child: Column(
-            children: [
-              SizedBox(height: 20,),
-              Row(
-                children: [
-                  InkWell(
-                    onTap: () {
-                      Navigator.pop(context);
-                    },
-                      child: Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 18,)),
-                  SizedBox(width: width/21,),
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10)
+          child: Container(
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              boxShadow: [
+
+                BoxShadow(
+                  offset: const Offset(0, 100),
+                  blurRadius: 100,
+                  spreadRadius: -100,
+                  color: Colors.black.withOpacity(0.1),
+                ),
+
+                BoxShadow(
+                  offset: const Offset(0, 400),
+                  blurRadius: 400,
+                  spreadRadius: -200,
+                  color: Colors.black.withOpacity(0.2),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                const SizedBox(height: 20,),
+                Row(
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        Navigator.pop(context);
+                      },
+                        child: const Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 18,)),
+                    SizedBox(width: width/21,),
+                    Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(10)
+                      ),
+                      child: Image.asset("assets/images/ariffkhanimage.png",scale: 16,),
                     ),
-                    child: Image.asset("assets/images/ariffkhanimage.png",scale: 16,),
-                  ),
-                  sizedBoxWT8,
-                  Column(
-                    children: [
-                      Text_Widget(text: "Arif Khan", fontSize: 14,fontweight: FontWeight.w500,color: Colors.black,),
-                      sizedBoxHT5,
-                      Text_Widget(text: "EMP ID : 1244", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,)
-                    ],
-                  ),
-                  SizedBox(width: width/24,),
-                  Container(
-                    width: width/6.2,
-                    height: height/17,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(color: grey9B9B),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          blurRadius: 4,
-                          offset: const Offset(0, 2),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.2),
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 4),
-                        ),
+                    sizedBoxWT8,
+                    Column(
+                      children: [
+                        Text_Widget(text: "Arif Khan", fontSize: 14,fontweight: FontWeight.w500,color: Colors.black,),
+                        sizedBoxHT5,
+                        Text_Widget(text: "EMP ID : 1244", fontSize: 10,fontweight: FontWeight.w400,color: grey5454,)
                       ],
                     ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
-                        hintText: "Search Route",
-                        hintStyle:  TextStyle(color: grey9B9B,fontSize: width/125),
-                        filled: true,
-                        fillColor: Colors.white,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: width/98,),
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      elevation: 0,
-                      padding: EdgeInsets.zero,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
-                      ),
-                    ),
-                    onPressed: () {},
-                    child: Container(
-                      width: width/10.5,
+                    SizedBox(width: width/24,),
+                    Container(
+                      width: width/6.2,
                       height: height/17,
                       decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(28),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(color: grey9B9B),
                         boxShadow: [
                           BoxShadow(
                             color: Colors.black.withOpacity(0.1),
@@ -178,177 +154,184 @@ class  HeadCashiersInfo extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: "Search",
-                            fontSize: width/118,
-                            fontweight: wt500,
-                            color: Colors.white,
+                      child: TextField(
+                        decoration: InputDecoration(
+                          prefixIcon:  Icon(Icons.search, color: grey9B9B,size: width/70,),
+                          hintText: "Search Route",
+                          hintStyle:  TextStyle(color: grey9B9B,fontSize: width/125),
+                          filled: true,
+                          fillColor: Colors.white,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide.none,
                           ),
-                          sizedBoxWT5,
-                          Icon(Icons.search, color: whiteFFFF,size: width/50,),
-
-                        ],
+                        ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: width/98,),
-                  Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                    SizedBox(width: width/98,),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        elevation: 0,
+                        padding: EdgeInsets.zero,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      onPressed: () {},
+                      child: Container(
+                        width: width/10.5,
+                        height: height/17,
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                          ),
-                          onPressed: () {
-                            value.selectCusFromDate(context);
-                          },
-                          child: Container(
-                            width: width/9.3,
-                            height: height/17,
-                            decoration: BoxDecoration(
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: "Search",
+                              fontSize: width/118,
+                              fontweight: wt500,
                               color: Colors.white,
-                              borderRadius: BorderRadius.circular(30),
-                              border: Border.all(color: Color(0xFF9B9B9B)),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children:  [
-                                Text_Widget(text: "Today  |", fontSize: width/118,fontweight: FontWeight.w500,),
-                                SizedBox(width: 8),
-                                Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
-                              ],
+                            sizedBoxWT5,
+                            Icon(Icons.search, color: whiteFFFF,size: width/50,),
+
+                          ],
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: width/98,),
+                    Consumer<MainProvider>(
+                        builder: (context,value,child) {
+                          return ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
                             ),
+                            onPressed: () {
+                              value.selectCusFromDate(context);
+                            },
+                            child: Container(
+                              width: width/9.3,
+                              height: height/17,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(30),
+                                border: Border.all(color: Color(0xFF9B9B9B)),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.2),
+                                    blurRadius: 6,
+                                    spreadRadius: -0.25,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children:  [
+                                  Text_Widget(text: "Today  |", fontSize: width/118,fontweight: FontWeight.w500,),
+                                  SizedBox(width: 8),
+                                  Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/70),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                    ),
+                    SizedBox(width: width/98,),
+                    Center(
+                      child: InkWell(
+                        onTap: () {
+                        },
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                offset: Offset(0, 4),
+                                blurRadius: 8,
+                                spreadRadius: 0,
+                              ),
+                            ],
                           ),
-                        );
-                      }
-                  ),
-                  SizedBox(width: width/98,),
-                  Center(
-                    child: InkWell(
-                      onTap: () {
-                      },
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              offset: Offset(0, 4),
-                              blurRadius: 8,
-                              spreadRadius: 0,
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Image.asset("assets/images/vscode-icons_file-type-pdf2.png",scale: 4,)
+                          child: Center(
+                            child: Image.asset("assets/images/vscode-icons_file-type-pdf2.png",scale: 4,)
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: width/98,),
-                  Center(
-                    child: InkWell(
-                      onTap: () {
-                      },
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(8),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.2),
-                              offset: Offset(0, 4),
-                              blurRadius: 8,
-                              spreadRadius: 0,
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                            child: Image.asset("assets/images/vscode-icons_file-type-excel.png",scale: 4,)
+                    SizedBox(width: width/98,),
+                    Center(
+                      child: InkWell(
+                        onTap: () {
+                        },
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.2),
+                                offset: Offset(0, 4),
+                                blurRadius: 8,
+                                spreadRadius: 0,
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                              child: Image.asset("assets/images/vscode-icons_file-type-excel.png",scale: 4,)
+                          ),
                         ),
                       ),
                     ),
+                  ],
+                ),
+                sizedBoxHT20,
+                GridView.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    // childAspectRatio: 5,
+                    mainAxisExtent: 90,
+                    crossAxisSpacing: 14,
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 14,
                   ),
-                ],
-              ),
-              sizedBoxHT20,
-              GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  // childAspectRatio: 5,
-                  mainAxisExtent: 90,
-                  crossAxisSpacing: 14,
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 14,
-                ),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: names.length,
-                shrinkWrap: true,
-                itemBuilder: (BuildContext context, int index) {
-                  return Container(
-                    padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.2),
-                          spreadRadius: 2,
-                          blurRadius: 13.5,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Text_Widget(text: names[index], fontSize: 14,fontweight: wt500,color:index==2?Colors.red:Colors.black),
-                        sizedBoxHT8,
-                        Text_Widget(text: count[index], fontSize: 21,fontweight: wt600,color:index==2?Colors.red:Colors.black),
-                      ],
-                    )
-                  );
-                },
-              ),
-              sizedBoxHT25,
-              GridView.builder(
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  // childAspectRatio: 3.5,
-                  crossAxisSpacing: 14,
-                  crossAxisCount: 3,
-                  mainAxisSpacing: 14,
-                  mainAxisExtent: 140
-                ),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: headname.length,
-                shrinkWrap: true,
-                itemBuilder: (BuildContext context, int index) {
-                  return Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: names.length,
+                  shrinkWrap: true,
+                  itemBuilder: (BuildContext context, int index) {
+                    return Container(
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                       decoration: BoxDecoration(
+                        color: whiteFFFF,
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
@@ -358,114 +341,152 @@ class  HeadCashiersInfo extends StatelessWidget {
                             offset: const Offset(0, 3),
                           ),
                         ],
-                        image: DecorationImage(image: AssetImage("assets/images/bachgroundmain.png",),fit:BoxFit.fill),
                       ),
-                      child:index==0||index==1?Column(mainAxisAlignment: MainAxisAlignment.center,
+                      child: Column(mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
-                          Text_Widget(text: gridname[index], fontSize: 32,fontweight: wt800,
-                              color:index==0?blue3F9D:index==1?greenC346:Colors.black),
+                          Text_Widget(text: names[index], fontSize: 14,fontweight: wt500,color:index==2?Colors.red:Colors.black),
                           sizedBoxHT8,
-                          Text_Widget(text: gridcount[index], fontSize: 12,fontweight: wt500,color:index==2?Colors.red:Colors.black),
+                          Text_Widget(text: count[index], fontSize: 21,fontweight: wt600,color:index==2?Colors.red:Colors.black),
                         ],
                       )
-                          :Column(crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                                decoration: BoxDecoration(
-                                  color: whiteEBEB,
-                                  borderRadius: BorderRadius.circular(20),
+                    );
+                  },
+                ),
+                sizedBoxHT25,
+                GridView.builder(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    // childAspectRatio: 3.5,
+                    crossAxisSpacing: 14,
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 14,
+                    mainAxisExtent: 140
+                  ),
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: headname.length,
+                  shrinkWrap: true,
+                  itemBuilder: (BuildContext context, int index) {
+                    return Container(
+                        padding: EdgeInsets.symmetric(horizontal: 8,vertical: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.2),
+                              spreadRadius: 2,
+                              blurRadius: 13.5,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                          image: const DecorationImage(image: AssetImage("assets/images/bachgroundmain.png",),fit:BoxFit.fill),
+                        ),
+                        child:index==0||index==1?Column(mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Text_Widget(text: gridname[index], fontSize: 32,fontweight: wt800,
+                                color:index==0?blue3F9D:index==1?greenC346:Colors.black),
+                            sizedBoxHT8,
+                            Text_Widget(text: gridcount[index], fontSize: 12,fontweight: wt500,color:index==2?Colors.red:Colors.black),
+                          ],
+                        )
+                            :Column(crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: whiteEBEB,
+                                    borderRadius: BorderRadius.circular(20),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Image.asset(
+                                        headimage[index],
+                                        scale: 3.8,
+                                      ),
+                                      SizedBox(width: 5), // Adjust spacing
+                                      Text_Widget(
+                                        text: headname[index],
+                                        fontSize: 14,
+                                        fontweight: wt600,
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+
+                                sizedBoxHT28,
+                                Row(
                                   children: [
-                                    Image.asset(
-                                      headimage[index],
-                                      scale: 3.8,
+                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(text: "20", fontSize: 24,fontweight: wt600,
+                                          color:index==0?orange770A:index==1?blueAFC2
+                                              :index==2?orange770A:index==3?
+                                          blueAFC2:index==4?blue51C2:index==5?
+                                          green500:index==6?
+                                          green71000:
+                                          index==7?red70000:index==8?greenC5000:index==9?
+                                          blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
+                                        Text_Widget(text: "Count", fontSize: 12,fontweight: wt500,color: grey5454,),
+                                      ],
                                     ),
-                                    SizedBox(width: 5), // Adjust spacing
-                                    Text_Widget(
-                                      text: headname[index],
-                                      fontSize: 14,
-                                      fontweight: wt600,
+                                    SizedBox(width: width/16,),
+                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Text_Widget(text: "170",fontSize: 24,
+                                                fontweight: wt600,
+                                                color:index==0?orange770A:index==1?blueAFC2
+                                                    :index==2?orange770A:index==3?
+                                                blueAFC2:index==4?blue51C2:index==5?
+                                                green500:index==6?
+                                                green71000:
+                                                index==7?red70000:index==8?greenC5000:index==9?
+                                                blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
+                                            Text_Widget(text: "AED",fontSize: 16,
+                                                fontweight:wt600,
+                                                color: grey5454),
+                                          ],
+                                        ),
+                                        Text_Widget(text: "Payments", fontSize: 12,fontweight: wt500,color: grey5454,),
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ),
-
-                              sizedBoxHT28,
-                              Row(
-                                children: [
-                                  Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(text: "20", fontSize: 24,fontweight: wt600,
-                                        color:index==0?orange770A:index==1?blueAFC2
-                                            :index==2?orange770A:index==3?
-                                        blueAFC2:index==4?blue51C2:index==5?
-                                        green500:index==6?
-                                        green71000:
-                                        index==7?red70000:index==8?greenC5000:index==9?
-                                        blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
-                                      Text_Widget(text: "Count", fontSize: 12,fontweight: wt500,color: grey5454,),
-                                    ],
-                                  ),
-                                  SizedBox(width: width/16,),
-                                  Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Text_Widget(text: "170",fontSize: 24,
-                                              fontweight: wt600,
-                                              color:index==0?orange770A:index==1?blueAFC2
-                                                  :index==2?orange770A:index==3?
-                                              blueAFC2:index==4?blue51C2:index==5?
-                                              green500:index==6?
-                                              green71000:
-                                              index==7?red70000:index==8?greenC5000:index==9?
-                                              blue8ED0:index==10?greenA500:index==11?violet13A2:blue51C2),
-                                          Text_Widget(text: "AED",fontSize: 16,
-                                              fontweight:wt600,
-                                              color: grey5454),
-                                        ],
-                                      ),
-                                      Text_Widget(text: "Payments", fontSize: 12,fontweight: wt500,color: grey5454,),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ],
-                          )
-                  );
-                },
-              ),
-              sizedBoxHT12,
-              Row(
-                  children: [
-                    Expanded(
-                      child: Divider(
-                        color: grey5454,
+                              ],
+                            )
+                    );
+                  },
+                ),
+                sizedBoxHT12,
+                Row(
+                    children: [
+                      Expanded(
+                        child: Divider(
+                          color: grey5454,
+                        ),
                       ),
-                    ),
-                    Text_Widget(
-                      text: '  Allocated Coupon Book  ',
-                      fontSize: 13,
-                      fontweight: wt600,
-                    ),
-                    Expanded(
-                      child: const Divider(
-                        height: 1,
-                        color: grey5454,
+                      Text_Widget(
+                        text: '  Allocated Coupon Book  ',
+                        fontSize: 13,
+                        fontweight: wt600,
                       ),
-                    )
-                  ],
-                  ),
-              sizedBoxHT12,
-              CouponCardSection(),
-              sizedBoxHT25,
-              PrimaryButton_Widget(text: "Finance Closing", onPressed: () {  },fontweight: wt500,fontSize: 19,width: width/4,),
-              sizedBoxHT12,
-            ],
+                      Expanded(
+                        child: const Divider(
+                          height: 1,
+                          color: grey5454,
+                        ),
+                      )
+                    ],
+                    ),
+                sizedBoxHT12,
+                CouponCardSection(),
+                sizedBoxHT25,
+                PrimaryButton_Widget(text: "Finance Closing", onPressed: () {  },fontweight: wt500,fontSize: 19,width: width/4,),
+                sizedBoxHT12,
+              ],
+            ),
           ),
         ),
       ),
