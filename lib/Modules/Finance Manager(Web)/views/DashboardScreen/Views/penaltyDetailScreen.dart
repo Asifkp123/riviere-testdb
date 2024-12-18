@@ -34,12 +34,14 @@ class PenaltyDetailScreen extends StatelessWidget {
             Expanded(
               flex: 3,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   InkWell(
                     onTap: () {
                       provider.backToPreviousScreen();
                     },
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         const Icon(
                           Icons.arrow_back_ios_new,

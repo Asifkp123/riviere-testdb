@@ -31,6 +31,30 @@ class DashboardScreenController with ChangeNotifier {
   bool? showCouponBookSaleDetailScreen;
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
+  bool? showCorporateCustomer2DetailScreen;
+  bool? showPaymentHistoryScreen;
+  bool? showHeadCashierInfoScreen;
+  bool? showHeadCashierTotalSalesScreen;
+
+  void showHeadCashierTotalSales() {
+    showHeadCashierTotalSalesScreen = true;
+    notifyListeners();
+  }
+
+  void showHeadCashierInfo() {
+    showHeadCashierInfoScreen = true;
+    notifyListeners();
+  }
+
+  void showPaymentHistory() {
+    showPaymentHistoryScreen = true;
+    notifyListeners();
+  }
+
+  void showCorporateCustomer2Screen() {
+    showCorporateCustomer2DetailScreen = true;
+    notifyListeners();
+  }
 
   void showSalesByCardScreen() {
     showSalesByCard = true;
@@ -92,9 +116,24 @@ class DashboardScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  void backToPreviousCustomerScreen() {
+    showPaymentHistoryScreen = false;
+    notifyListeners();
+  }
+
+  void backToPreviousHeadCashierTabSubScreen() {
+    showHeadCashierInfoScreen = false;
+    notifyListeners();
+  }
+
+  void backToPreviousHeadCashierInfoScreen() {
+    showHeadCashierTotalSalesScreen = false;
+    notifyListeners();
+  }
+
   void backToPreviousScreen() {
-    showTotalReceivedDetailScreen = false;
-    showTotalSalesAmountDetailScreen = false;
+    // showTotalReceivedDetailScreen = false;
+    // showTotalSalesAmountDetailScreen = false;
     showCouponBookSaleDetailScreen = false;
     showMaintenanceChargeDetailScreen = false;
     showSalesByCreditDetailScreen = false;
@@ -104,7 +143,11 @@ class DashboardScreenController with ChangeNotifier {
     showSalesByOfflineCouponDetailScreen = false;
     showSalesByCash = false;
     showSalesByCard = false;
+    showHeadCashierInfoScreen = false;
     showPenaltyDetailScreen = false;
+    showPaymentHistoryScreen = false;
+    showCorporateCustomer2DetailScreen = false;
+
     notifyListeners();
   }
 }

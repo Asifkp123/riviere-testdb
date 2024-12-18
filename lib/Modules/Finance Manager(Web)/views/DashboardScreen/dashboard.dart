@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customer_detail_screen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/payment_history.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/corporateCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
@@ -13,27 +16,27 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/vie
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCreditScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOfflineCuponDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOnlineDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../credit_settlement.dart';
+import '../finance_routes.dart';
+import '../finance_settlement_report.dart';
 
 class DashboardScreen extends StatelessWidget {
   final List<Widget> sections = [
     Dashboardsection(),
-    Center(
-        child: Text('Head Cashiers Section', style: TextStyle(fontSize: 24))),
-    Center(child: Text('Routs Section', style: TextStyle(fontSize: 24))),
-    Center(
-        child:
-            Text('Settlement Report Section', style: TextStyle(fontSize: 24))),
-    Center(
-        child:
-            Text('Credit Settlement Section', style: TextStyle(fontSize: 24))),
-    Center(
-        child: Text('Corporate Customers Section',
-            style: TextStyle(fontSize: 24))),
+    HeadCashiersHome(),
+    FinanceRoutes(),
+    FinanceSettlementTab(),
+    CreditSettlement(),
+    CorporateCustomersScreen()
   ];
 
   @override
@@ -168,14 +171,21 @@ class DashboardScreen extends StatelessWidget {
                                                                     true &&
                                                                 sidebarProvider.selectedIndex == 0
                                                             ? CouponBookSaleDetailScreen()
-                                                            : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 0
-                                                                ? SalesByOnlineDetailScreen()
-                                                                : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 0
-                                                                    ? SalesByOnlineDetailScreen()
-                                                                    // : sidebarProvider.showCompanyAdjustmentDetailScreen ==
-                                                                    //         false
-                                                                    //     ? Dashboardsection()
-                                                                    : sections[sidebarProvider.selectedIndex],
+                                                            : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                                ? PaymentHistory()
+                                                                : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
+                                                                    ? CorporateCustomer2DetailScreen()
+                                                                    : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                                        ? TotalSalesAmountForHeadCashiers()
+                                                                        : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 1
+                                                                            ? TotalReceivedAmountScreen()
+                                                                            : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                                                ? HeadCashiersInfo()
+
+                                                                                // : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                                                                //         false
+                                                                                //     ? Dashboardsection()
+                                                                                : sections[sidebarProvider.selectedIndex],
                   ),
                 ],
               ),
@@ -473,7 +483,7 @@ class StatsGrid extends StatelessWidget {
             title: 'Sales By Cash',
             count: '562',
             amount: '4513',
-            icon: 'assets/icons/coupan.png',
+            icon: "assets/finantialManager/salesbycash.png",
             themeColor: orange770A,
           ),
         ),
@@ -486,7 +496,7 @@ class StatsGrid extends StatelessWidget {
             title: 'Sales By Offline Coupon',
             count: '265',
             amount: '4526',
-            icon: 'assets/icons/coupan.png',
+            icon: "assets/finantialManager/salesbyofflinecoupon.png",
             themeColor: blue51C2,
           ),
         ),
@@ -499,7 +509,7 @@ class StatsGrid extends StatelessWidget {
             title: 'Sales By Online Coupon',
             count: '659',
             amount: '48512',
-            icon: 'assets/icons/coupan.png',
+            icon: "assets/finantialManager/salesbyonlinecoupon.png",
             themeColor: yellowB500,
           ),
         ),
@@ -512,7 +522,7 @@ class StatsGrid extends StatelessWidget {
             title: 'Sales By Card',
             count: '236',
             amount: '2562',
-            icon: 'assets/icons/coupan.png',
+            icon: "assets/finantialManager/salesbycard.png",
             themeColor: green7100,
           ),
         ),
@@ -521,7 +531,7 @@ class StatsGrid extends StatelessWidget {
             provider.showPenaltyScreen();
           },
           child: StatCard(
-              icon: 'assets/icons/coupan.png',
+              icon: "assets/finantialManager/penalty.png",
               themeColor: red70000,
               title: 'Penalty',
               count: '452',
@@ -534,7 +544,7 @@ class StatsGrid extends StatelessWidget {
           },
           child: StatCard(
               color: Color(0xFFF7FFFF),
-              icon: 'assets/icons/coupan.png',
+              icon: "assets/finantialManager/companyadjustment.png",
               themeColor: greenC500,
               title: 'Company Adjustment',
               count: '325',
@@ -546,7 +556,7 @@ class StatsGrid extends StatelessWidget {
           },
           child: StatCard(
               color: Color(0xFFF0F0FF),
-              icon: 'assets/icons/coupan.png',
+              icon: "assets/finantialManager/salesbycredit.png",
               themeColor: blueAFC2,
               title: 'Sales By Credit',
               count: '362',
@@ -558,7 +568,7 @@ class StatsGrid extends StatelessWidget {
           },
           child: StatCard(
               color: Color(0xFFF0FCFF),
-              icon: 'assets/icons/coupan.png',
+              icon: "assets/finantialManager/corporatecustomer.png",
               themeColor: blue8ED0,
               title: 'Corporate Customers',
               count: '20',
@@ -570,7 +580,7 @@ class StatsGrid extends StatelessWidget {
           },
           child: StatCard(
               color: Color(0xFFFDf8FE),
-              icon: 'assets/icons/coupan.png',
+              icon: "assets/finantialManager/maintenancecharge.png",
               themeColor: greenA500,
               title: 'Maintenance Charge',
               count: '10',

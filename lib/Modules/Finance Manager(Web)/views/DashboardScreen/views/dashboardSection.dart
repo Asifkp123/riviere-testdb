@@ -22,42 +22,44 @@ class Dashboardsection extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        children: [
-          FilterButtons(),
-          SizedBox(height: 16),
+      child: SingleChildScrollView(
+        child: Column(
+          children: [
+            FilterButtons(),
+            SizedBox(height: 16),
 
-          // Sale Amount Cards
-          SaleAmountCards(),
+            // Sale Amount Cards
+            SaleAmountCards(),
 
-          SizedBox(height: 16),
+            SizedBox(height: 16),
 
-          // Grid of Stat Cards
-          StatsGrid(),
-          SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Divider(
-                  color: grey5454,
+            // Grid of Stat Cards
+            StatsGrid(),
+            SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Divider(
+                    color: grey5454,
+                  ),
                 ),
-              ),
-              Text_Widget(
-                text: '  Allocated Coupon Book  ',
-                fontSize: 13,
-                fontweight: wt600,
-              ),
-              Expanded(
-                child: const Divider(
-                  height: 1,
-                  color: grey5454,
+                Text_Widget(
+                  text: '  Allocated Coupon Book  ',
+                  fontSize: 13,
+                  fontweight: wt600,
                 ),
-              )
-            ],
-          ),
-          SizedBox(height: 16),
-          CouponCardSection()
-        ],
+                Expanded(
+                  child: const Divider(
+                    height: 1,
+                    color: grey5454,
+                  ),
+                )
+              ],
+            ),
+            SizedBox(height: 16),
+            CouponCardSection()
+          ],
+        ),
       ),
     );
   }
