@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -371,6 +373,8 @@ class  HeadCashiersInfo extends StatelessWidget {
                       onTap: (){
                         if(index == 0) {
                           callNext(const TotalSalesAmountForHeadCashiers(), context);
+                        }else if(index == 1){
+                          callNext( TotalRecievedAmountAll(), context);
                         }
                         // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
                         // print('dnfdkjdf'+gridcount[index]);
@@ -502,6 +506,7 @@ class  HeadCashiersInfo extends StatelessWidget {
       ),
     );
   }
+
 }
 class CouponCard extends StatelessWidget {
   const CouponCard({super.key, required this.couponCode, required this.count});

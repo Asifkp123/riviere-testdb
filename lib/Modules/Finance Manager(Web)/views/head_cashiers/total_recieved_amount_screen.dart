@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
+class TotalReceivedAmountScreen extends StatelessWidget {
+  const TotalReceivedAmountScreen({super.key});
 
-class TotalRecievedAmountScreen extends StatelessWidget {
-  const TotalRecievedAmountScreen({super.key});
 
-  static List<Map<String, String>> _getPaymentHistory() {
-    return [
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-      {"Routs": "Rout 105", "Settled Amount": "1,500 AED",},
-    ];
-  }
+  static const List<Map<String, String>> _paymentHistory = [
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+    {"Routs": "Rout 105", "Settled Amount": "1,500 AED"},
+  ];
+
+
+  static const List<String> _headers = ['Routs', 'Settled Amount'];
 
   @override
   Widget build(BuildContext context) {
@@ -31,36 +28,30 @@ class TotalRecievedAmountScreen extends StatelessWidget {
               flex: 3,
               child: _buildMainTableSection(),
             ),
-            Expanded(
-              flex: 1,
-              child: _buildSummarySection(),
-            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildMainTableSection() {
-    final paymentHistory = _getPaymentHistory();
 
+  Widget _buildMainTableSection() {
     return Container(
       margin: const EdgeInsets.all(8),
-      decoration: _buildBoxDecoration(),
+      decoration: _boxDecoration(),
       child: Column(
         children: [
           _buildTableHeader(),
           Expanded(
             child: ListView.separated(
-              // padding: const EdgeInsets.all(8),
-              itemCount: paymentHistory.length,
-              separatorBuilder: (_, __) => Divider(
-                color: greyDADA,
+              itemCount: _paymentHistory.length,
+              separatorBuilder: (_, __) => const Divider(
+                color: Color(0xFFDADADA), // Use constants or color variables for consistency
                 height: 1,
                 thickness: 1,
               ),
               itemBuilder: (context, index) {
-                return _buildPaymentRow(paymentHistory[index]);
+                return _buildPaymentRow(_paymentHistory[index]);
               },
             ),
           ),
@@ -69,123 +60,98 @@ class TotalRecievedAmountScreen extends StatelessWidget {
     );
   }
 
+  // Table header with reusable widget
   Widget _buildTableHeader() {
-    const headers = ['Routs','Settled Amount'];
     return Container(
-      color: blueF3FF,
+      color: const Color(0xFFF3FFFF), // Example color variable
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
-        children: headers.map((header) =>
-            Expanded(
-              child: Center(
-                child: Text(
-                  header,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
+        children: _headers
+            .map(
+              (header) => Expanded(
+            child: Center(
+              child: Text(
+                header,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-            )
-        ).toList(),
+            ),
+          ),
+        )
+            .toList(),
       ),
     );
   }
 
+  // Payment row widget
   Widget _buildPaymentRow(Map<String, String> payment) {
     final isTotal = payment["Routs"] == "Total";
-    final keys = ['Routs','Settled Amount'];
 
     return Container(
       color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Routs'; // Check if it's the 'Routs' column
+        children: _headers.map((key) {
+          final isRoutsColumn = key == 'Routs'; // Align 'Routs' column differently
           return Expanded(
             child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center, // Left-align 'Routs', center others
+              alignment:
+              isRoutsColumn ? Alignment.centerLeft : Alignment.center,
               child: Padding(
-                padding: isProductColumn
+                padding: isRoutsColumn
                     ? const EdgeInsets.only(left: 12)
                     : EdgeInsets.zero,
                 child: Row(
                   children: [
-                    if (isProductColumn) // Only show the image in the 'Routs' section
-                      Image.asset("assets/images/timeline.png",scale: 4,),
-                    sizedBoxWT3,
-                    Column(crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          payment[key] ?? '',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
+                    if (isRoutsColumn) ...[
+                      Image.asset(
+                        "assets/images/timeline.png",
+                        scale: 4,
+                      ),
+                      const SizedBox(width: 8), // Spacer
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            payment[key] ?? '',
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
                           ),
+                          const Text(
+                            "Region", // Region text
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: Color(0xFF545454),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ] else
+                      Text(
+                        payment[key] ?? '',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: Colors.black,
                         ),
-                        if (isProductColumn)
-                        Text_Widget(text: "Region", fontSize: 12,fontweight: wt500,color: grey5454,)
-                      ],
-                    ),
+                      ),
                   ],
                 ),
               ),
             ),
           );
         }).toList(),
-      )
-    );
-  }
-
-
-  Widget _buildSummarySection() {
-    return Container(
-      margin: const EdgeInsets.all(10),
-      child: Column(
-        children: [
-          _buildSalesByCardHeader(),
-          const SizedBox(height: 10),
-          _buildTotalRoutesCard('Total Routes', '120', Colors.black),
-          const SizedBox(height: 10),
-          _buildTotalRoutesCard('Completed', '100', Colors.black),
-          const SizedBox(height: 10),
-          _buildTotalRoutesCard('Pending Routes', '20', Colors.red),
-        ],
       ),
     );
   }
 
-  Widget _buildTotalRoutesCard(String title, String value, Color valueColor) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      decoration: _buildBoxDecoration(),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: valueColor,
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: valueColor,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-
-  BoxDecoration _buildBoxDecoration() {
+  BoxDecoration _boxDecoration() {
     return BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(13),
@@ -197,86 +163,6 @@ class TotalRecievedAmountScreen extends StatelessWidget {
           spreadRadius: -2,
         ),
       ],
-    );
-  }
-
-
-  Widget _buildSummaryColumn(String value, String label) {
-    final isAED = value.contains('AED');
-
-    return Column(
-      children: [
-        isAED
-            ? RichText(
-          text: TextSpan(
-            children: [
-              TextSpan(
-                text: value.split(' ')[0],
-                style: const TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w600,
-                  color: orange770A,
-                ),
-              ),
-              const TextSpan(
-                text: ' AED',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: grey5454,
-                ),
-              ),
-            ],
-          ),
-        )
-            : Text(
-          value,
-          style: const TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: orange770A,
-          ),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            fontWeight: FontWeight.w500,
-            color: grey5454,
-          ),
-        ),
-      ],
-    );
-  }
-  Widget _buildSalesByCardHeader() {
-    return Container(
-      width: 400,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(13),
-        image: const DecorationImage(
-          image: AssetImage('assets/images/Component 22.png'),
-          fit: BoxFit.cover,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.2),
-            offset: const Offset(0, 16),
-            blurRadius: 16,
-            spreadRadius: -2,
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-      child: Column(
-        children: [
-          Text_Widget(text: "10,460 AED", fontSize: 32,fontweight: wt800,
-              color:greenC346),
-          sizedBoxHT8,
-          Text_Widget(text: "Total Received Amount", fontSize: 12,fontweight: wt500,color:grey5454)
-
-        ],
-      ),
     );
   }
 }
