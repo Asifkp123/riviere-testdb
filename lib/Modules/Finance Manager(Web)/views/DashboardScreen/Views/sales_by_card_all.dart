@@ -37,10 +37,10 @@ class SalesByCardAll extends StatelessWidget {
               child: _buildMainTableSection(),
             ),
 
-            Expanded(
-              flex: 1,
-              child: _buildSummarySection(),
-            ),
+            // Expanded(
+            //   flex: 1,
+            //   child: buildSummarySection(),
+            // ),
           ],
         ),
       ),
@@ -135,7 +135,7 @@ class SalesByCardAll extends StatelessWidget {
 
 
 
-  Widget _buildSummarySection() {
+  Widget buildSummarySection() {
     return Container(
       margin: const EdgeInsets.all(10),
       child: Column(
