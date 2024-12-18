@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -53,7 +54,11 @@ class TotalRecievedAmountAll extends StatelessWidget {
                          children: [
                            Row(
                              children: [
-                               const Icon(Icons.arrow_back_ios_new,size: 18,color: black1B1F,),
+                               GestureDetector(
+                                 onTap: (){
+                                   back(context);
+                                 },
+                                   child: const Icon(Icons.arrow_back_ios_new,size: 18,color: black1B1F,)),
                                sizedBoxWT10,
                                Text_Widget(text: 'Total Received Amount', fontSize: 16,fontweight: wt600,color: black1111,),
                              ],
@@ -105,11 +110,11 @@ class TotalRecievedAmountAll extends StatelessWidget {
          children: [
            _buildSalesByCardHeader(),
            const SizedBox(height: 10),
-           _buildTotalRoutesCard('Total Routes', '120', Colors.black),
+           _buildTotalRoutesCard('Total Routes', '500', Colors.black),
            const SizedBox(height: 10),
-           _buildTotalRoutesCard('Completed', '100', Colors.black),
+           _buildTotalRoutesCard('Completed', '450', Colors.black),
            const SizedBox(height: 10),
-           _buildTotalRoutesCard('Pending Routes', '20', Colors.red),
+           _buildTotalRoutesCard('Pending Routes', '50', Colors.red),
          ],
        ),
      );
@@ -180,7 +185,7 @@ class TotalRecievedAmountAll extends StatelessWidget {
        child: Column(
          children: [
            Text_Widget(text: "10,460 AED", fontSize: 32,fontweight: wt800,
-               color:greenC346),
+               color:green3F9D2C),
            sizedBoxHT8,
            Text_Widget(text: "Total Received Amount", fontSize: 12,fontweight: wt500,color:grey5454)
 

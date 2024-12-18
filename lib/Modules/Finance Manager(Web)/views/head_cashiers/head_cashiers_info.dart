@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/sales_by_card_for_HC.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
@@ -11,6 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
+import 'coupan_book_sale_for_all.dart';
+import 'coupon_book_sale_for_hc.dart';
 
 class  HeadCashiersInfo extends StatelessWidget {
 
@@ -375,6 +379,12 @@ class  HeadCashiersInfo extends StatelessWidget {
                           callNext(const TotalSalesAmountForHeadCashiers(), context);
                         }else if(index == 1){
                           callNext( TotalRecievedAmountAll(), context);
+                        }else if(index == 2){
+                          callNext(SalesByCashForHc(), context);
+                        }else if(index == 6){
+                          callNext(SalesByCardForHc(), context);
+                        }else if(index==11){
+                          callNext( CouponBookSaleForHc(), context);
                         }
                         // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
                         // print('dnfdkjdf'+gridcount[index]);

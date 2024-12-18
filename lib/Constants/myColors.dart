@@ -91,6 +91,7 @@ const green34C7 = Color(0xff34C759);
 const green01AD = Color(0xff01AD45);
 const green35CB = Color(0xff35CB00);
 const green80FFBA = Color(0x80BAFFBA);
+const green3F9D2C = Color(0xff3F9D2C);
 const greenFFD9 = Color(0xffD9FFD9);
 const greenFFDD = Color(0xffDDFFDD);
 const greenF0CC = Color(0xffDEF0CC);

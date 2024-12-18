@@ -35,7 +35,7 @@ class SalesByCardForFM extends StatelessWidget {
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: Colors.white, 
+                      color: Colors.white,
                       boxShadow: [
                         BoxShadow(
                           offset: const Offset(0, 100),
@@ -271,3 +271,4 @@ class SalesByCardForFM extends StatelessWidget {
      );
    }
 }
+
