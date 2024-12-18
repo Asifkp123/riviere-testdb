@@ -18,12 +18,12 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_all.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
-import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_card_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
