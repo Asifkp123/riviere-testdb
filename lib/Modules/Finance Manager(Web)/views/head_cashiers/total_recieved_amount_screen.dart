@@ -103,45 +103,44 @@ class TotalReceivedAmountScreen extends StatelessWidget {
                 padding: isRoutsColumn
                     ? const EdgeInsets.only(left: 12)
                     : EdgeInsets.zero,
-                child: Row(
+                child: isRoutsColumn
+                    ? Row(
                   children: [
-                    if (isRoutsColumn) ...[
-                      Image.asset(
-                        "assets/images/timeline.png",
-                        scale: 4,
-                      ),
-                      const SizedBox(width: 8), // Spacer
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            payment[key] ?? '',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w500,
-                              color: Colors.black,
-                            ),
+                    Image.asset(
+                      "assets/images/timeline.png",
+                      scale: 4,
+                    ),
+                    const SizedBox(width: 8), // Spacer
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          payment[key] ?? '',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: Colors.black,
                           ),
-                          const Text(
-                            "Region", // Region text
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF545454),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ] else
-                      Text(
-                        payment[key] ?? '',
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w500,
-                          color: Colors.black,
                         ),
-                      ),
+                        const Text(
+                          "Region", // Region text
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: Color(0xFF545454),
+                          ),
+                        ),
+                      ],
+                    ),
                   ],
+                )
+                    : Text(
+                  payment[key] ?? '',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: Colors.black,
+                  ),
                 ),
               ),
             ),
@@ -150,6 +149,7 @@ class TotalReceivedAmountScreen extends StatelessWidget {
       ),
     );
   }
+
 
   BoxDecoration _boxDecoration() {
     return BoxDecoration(
