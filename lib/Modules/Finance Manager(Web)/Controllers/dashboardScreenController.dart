@@ -105,5 +105,6 @@ class DashboardScreenController with ChangeNotifier {
     showSalesByCash = false;
     showSalesByCard = false;
     showPenaltyDetailScreen = false;
+    notifyListeners();
   }
 }

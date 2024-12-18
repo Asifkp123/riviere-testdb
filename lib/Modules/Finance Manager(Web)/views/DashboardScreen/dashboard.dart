@@ -2,7 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/sales_by_card_for_FM.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/corporateCustomerDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/couponBookDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/dashboardSection.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/penaltyDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCashDetailScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByCreditScreen.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOfflineCuponDetailScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/salesByOnlineDetailScreen.dart';
 
 import '../../../../Constants/fontSize.dart';
@@ -118,9 +127,55 @@ class DashboardScreen extends StatelessWidget {
                   sizedBoxWT10,
                   // Main Content
                   Expanded(
-                    child: sidebarProvider.showSalesByCard == true
-                        ? SalesByOnlineDetailScreen()
-                        : sections[sidebarProvider.selectedIndex],
+                    child: sidebarProvider.showSalesByCard == true &&
+                            sidebarProvider.selectedIndex == 0
+                        ? SalesByCardForFM()
+                        : sidebarProvider.showSalesByCash == true &&
+                                sidebarProvider.selectedIndex == 0
+                            ? SalesByCashDetailScreen()
+                            : sidebarProvider.showSalesByCreditDetailScreen == true &&
+                                    sidebarProvider.selectedIndex == 0
+                                ? SalesByCreditDetailScreen()
+                                : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
+                                            true &&
+                                        sidebarProvider.selectedIndex == 0
+                                    ? SalesByOnlineDetailScreen()
+                                    : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                                true &&
+                                            sidebarProvider.selectedIndex == 0
+                                        ? CompanyAdjustmentDetailScreen()
+                                        : sidebarProvider.showPenaltyDetailScreen ==
+                                                    true &&
+                                                sidebarProvider.selectedIndex ==
+                                                    0
+                                            ? PenaltyDetailScreen()
+                                            : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                        true &&
+                                                    sidebarProvider.selectedIndex ==
+                                                        0
+                                                ? SalesByOfflineDetailScreen()
+                                                : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                            true &&
+                                                        sidebarProvider.selectedIndex ==
+                                                            0
+                                                    ? CorporateCustomerDetailScreen()
+                                                    : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                                true &&
+                                                            sidebarProvider.selectedIndex ==
+                                                                0
+                                                        ? MaintenanceChargeDetailScreen()
+                                                        : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                                    true &&
+                                                                sidebarProvider.selectedIndex == 0
+                                                            ? CouponBookSaleDetailScreen()
+                                                            : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 0
+                                                                ? SalesByOnlineDetailScreen()
+                                                                : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 0
+                                                                    ? SalesByOnlineDetailScreen()
+                                                                    // : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                                                    //         false
+                                                                    //     ? Dashboardsection()
+                                                                    : sections[sidebarProvider.selectedIndex],
                   ),
                 ],
               ),
@@ -411,7 +466,7 @@ class StatsGrid extends StatelessWidget {
             amountColor: Colors.green),
         InkWell(
           onTap: () {
-            provider.showSalesByCardScreen();
+            provider.showSalesByCashScreen();
           },
           child: StatCard(
             color: Color(0xFFFFF7F1),
@@ -422,72 +477,117 @@ class StatsGrid extends StatelessWidget {
             themeColor: orange770A,
           ),
         ),
-        StatCard(
-          color: Color(0xFFFDFAFF),
-          title: 'Sales By Offline Coupon',
-          count: '265',
-          amount: '4526',
-          icon: 'assets/icons/coupan.png',
-          themeColor: blue51C2,
+        InkWell(
+          onTap: () {
+            provider.showOfflineCouponScreen();
+          },
+          child: StatCard(
+            color: Color(0xFFFDFAFF),
+            title: 'Sales By Offline Coupon',
+            count: '265',
+            amount: '4526',
+            icon: 'assets/icons/coupan.png',
+            themeColor: blue51C2,
+          ),
         ),
-        StatCard(
-          color: Color(0xFFFBF6F3),
-          title: 'Sales By Online Coupon',
-          count: '659',
-          amount: '48512',
-          icon: 'assets/icons/coupan.png',
-          themeColor: yellowB500,
+        InkWell(
+          onTap: () {
+            provider.showOnlineCouponScreen();
+          },
+          child: StatCard(
+            color: Color(0xFFFBF6F3),
+            title: 'Sales By Online Coupon',
+            count: '659',
+            amount: '48512',
+            icon: 'assets/icons/coupan.png',
+            themeColor: yellowB500,
+          ),
         ),
-        StatCard(
-          color: Color(0xFFE6FAFF),
-          title: 'Sales By Card',
-          count: '236',
-          amount: '2562',
-          icon: 'assets/icons/coupan.png',
-          themeColor: green7100,
+        InkWell(
+          onTap: () {
+            provider.showSalesByCardScreen();
+          },
+          child: StatCard(
+            color: Color(0xFFE6FAFF),
+            title: 'Sales By Card',
+            count: '236',
+            amount: '2562',
+            icon: 'assets/icons/coupan.png',
+            themeColor: green7100,
+          ),
         ),
-        StatCard(
-            icon: 'assets/icons/coupan.png',
-            themeColor: red70000,
-            title: 'Penalty',
-            count: '452',
-            amount: '45253',
-            color: Color(0xFFFFF0F0)),
-        StatCard(
-            color: Color(0xFFF7FFFF),
-            icon: 'assets/icons/coupan.png',
-            themeColor: greenC500,
-            title: 'Company Adjustment',
-            count: '325',
-            amount: '170'),
-        StatCard(
-            color: Color(0xFFF0F0FF),
-            icon: 'assets/icons/coupan.png',
-            themeColor: blueAFC2,
-            title: 'Sales By Credit',
-            count: '362',
-            amount: '12354'),
-        StatCard(
-            color: Color(0xFFF0FCFF),
-            icon: 'assets/icons/coupan.png',
-            themeColor: blue8ED0,
-            title: 'Corporate Customers',
-            count: '20',
-            amount: '280 Bottles'),
-        StatCard(
-            color: Color(0xFFFDf8FE),
-            icon: 'assets/icons/coupan.png',
-            themeColor: greenA500,
-            title: 'Maintenance Charge',
-            count: '10',
-            amount: '170'),
-        StatCard(
-            color: Color(0xFFFDFAFE),
-            icon: 'assets/icons/coupan.png',
-            themeColor: Color(0xFF9913A2),
-            title: 'Coupon Book Sale',
-            count: '60',
-            amount: '1875'),
+        InkWell(
+          onTap: () {
+            provider.showPenaltyScreen();
+          },
+          child: StatCard(
+              icon: 'assets/icons/coupan.png',
+              themeColor: red70000,
+              title: 'Penalty',
+              count: '452',
+              amount: '45253',
+              color: Color(0xFFFFF0F0)),
+        ),
+        InkWell(
+          onTap: () {
+            provider.showCompanyAdjustmentScreen();
+          },
+          child: StatCard(
+              color: Color(0xFFF7FFFF),
+              icon: 'assets/icons/coupan.png',
+              themeColor: greenC500,
+              title: 'Company Adjustment',
+              count: '325',
+              amount: '170'),
+        ),
+        InkWell(
+          onTap: () {
+            provider.showSalesByCreditScreen();
+          },
+          child: StatCard(
+              color: Color(0xFFF0F0FF),
+              icon: 'assets/icons/coupan.png',
+              themeColor: blueAFC2,
+              title: 'Sales By Credit',
+              count: '362',
+              amount: '12354'),
+        ),
+        InkWell(
+          onTap: () {
+            provider.showCorporateCustomersScreen();
+          },
+          child: StatCard(
+              color: Color(0xFFF0FCFF),
+              icon: 'assets/icons/coupan.png',
+              themeColor: blue8ED0,
+              title: 'Corporate Customers',
+              count: '20',
+              amount: '280 Bottles'),
+        ),
+        InkWell(
+          onTap: () {
+            provider.showMaintenanceChargeScreen();
+          },
+          child: StatCard(
+              color: Color(0xFFFDf8FE),
+              icon: 'assets/icons/coupan.png',
+              themeColor: greenA500,
+              title: 'Maintenance Charge',
+              count: '10',
+              amount: '170'),
+        ),
+        InkWell(
+          onTap: () {
+            provider.showCouponBookSaleScreen();
+          },
+          child: StatCard(
+              color: Color(0xFFFDFAFE),
+              icon: 'assets/icons/coupan.png',
+              themeColor: Color(0xFF9913A2),
+              title: 'Coupon Book Sale',
+              count: '60',
+              amount: '1875'),
+        ),
       ],
     );
   }
