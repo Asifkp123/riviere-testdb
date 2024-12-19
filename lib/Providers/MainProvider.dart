@@ -122,6 +122,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool isCashier = false;
+
+  void toggleCashier(bool value) {
+    isCashier = value;
+    notifyListeners();
+  }
+
   bool isExpanded = false;
   void toggle() {
     isExpanded = !isExpanded;

@@ -123,6 +123,8 @@ const redE3000 = Color(0xffE30000);
 const redFF3010 = Color(0xffE300001A);
 const redFF3B30 = Color(0xffFF3B30);
 const redD8D8 = Color(0xffFFD8D8);
+const redDD100 = Color(0xffD10000);
+
 //const redF0000=Color(0xffFF0000);
 const redF575A = Color(0xffFF575A);
 const redFCFCF = Color(0xffFFCFCF);
@@ -135,6 +137,8 @@ const orange770A = Color(0xffF7770A);
 const orange7100 = Color(0xffFEA7100);
 const orange8000 = Color(0xffDB8000);
 const orange9500 = Color(0xffFF9500);
+const orangeFFDFBC = Color(0xffFFDFBC);
+const orangeF67F00 = Color(0xffF67F00);
 const orangeE6D2 = Color(0xffFEE6D2);
 const violetCCF0 = Color(0xffE9CCF0);
 const violet2E9E = Color(0xff872E9E);
@@ -160,3 +164,5 @@ const stockblue = Color(0xffF5FCFF);
 const green500 = Color(0xffB5B500);
 const green71000 = Color(0xff3B7100);
 const greenC5000 = Color(0xff2BC500);
+const green00B315 = Color(0xff00B315);
+

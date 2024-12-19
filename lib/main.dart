@@ -18,6 +18,11 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Constants/web_loginscreen.dart';
+import 'Constants/web_splashscreen.dart';
+import 'Modules/Cashier/Views/cashier_homescreen.dart';
+import 'Modules/Cashier/Views/cashier_routesearchscreen.dart';
+import 'Modules/Cashier/Views/cashier_searchscreen.dart';
 import 'Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
 import 'Modules/Cashier/Views/total_recieved_amount_for_cashier.dart';
 import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
@@ -127,7 +132,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: const SalesByCashForCashier(),
+        home: CashierHomescreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
