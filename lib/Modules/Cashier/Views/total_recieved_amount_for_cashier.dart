@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
@@ -25,7 +26,6 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child:Column(
               children: [
-                // Header Row
                 Row(
                   children: [
                     InkWell(
@@ -34,7 +34,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                       },
                       child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
                     ),
-                    const SizedBox(width: 10),
+                    sizedBoxWT10,
                     Text_Widget(
                       text: 'Total Received Amount',
                       fontSize: 16,
@@ -43,7 +43,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 20),
+               sizedBoxHT20,
 
 
                 Expanded(
@@ -55,7 +55,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                         child: _buildSummarySection(),
                       ),
 
-                      const SizedBox(width: 10),
+                      sizedBoxWT10,
 
                       Flexible(
                         flex: 3,
@@ -74,9 +74,12 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                           ),
                           child: Column(
                             children: [
-                              Expanded(child: _buildMainTableSection())
+                              Expanded(child: _buildMainTableSection(),
+
+                              ),
                             ],
                           ),
+
                         ),
                       ),
                     ],
@@ -134,20 +137,24 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: wt500,
-              color: grey5454,
-            ),
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: 12,
+                fontWeight: wt500,
+                color: grey5454,
+              ),
+            )
           ),
           sizedBoxHT3,
           Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: wt500,
-              color: valueColor,
-            ),
+            style:GoogleFonts.poppins(
+              textStyle:  TextStyle(
+                fontSize: 14,
+                fontWeight: wt500,
+                color: valueColor,
+              ),
+            )
           ),
         ],
       ),
@@ -181,7 +188,7 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
             fontweight: wt800,
             color: green3F9D2C,
           ),
-          const SizedBox(height: 8),
+          sizedBoxHT8,
           Text_Widget(
             text: "Total Received Amount",
             fontSize: 12,
@@ -209,44 +216,40 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
   }
 
   Widget _buildMainTableSection() {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: _boxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.separated(
-              itemCount: _paymentHistory.length,
-              separatorBuilder: (_, index) => const Divider(
-                color: Colors.grey,
-                height: 1,
-              ),
-              itemBuilder: (context, index) {
-
-                if (index == _paymentHistory.length - 1) {
-                  return Column(
-                    children: [
-                      _buildPaymentRow(_paymentHistory[index]),
-                      const Divider(
-                        color: Colors.grey,
-                        height: 1,
-                      ),
-                    ],
-                  );
-                }
-                return _buildPaymentRow(_paymentHistory[index]);
-              },
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: ListView.separated(
+            itemCount: _paymentHistory.length,
+            separatorBuilder: (_, index) => const Divider(
+              color: Colors.grey,
+              height: 1,
             ),
+            itemBuilder: (context, index) {
+
+              if (index == _paymentHistory.length - 1) {
+                return Column(
+                  children: [
+                    _buildPaymentRow(_paymentHistory[index]),
+                    const Divider(
+                      color: Colors.grey,
+                      height: 1,
+                    ),
+                  ],
+                );
+              }
+              return _buildPaymentRow(_paymentHistory[index]);
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildTableHeader() {
     return Container(
-      color: Colors.blue.shade50,
+      color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: _headers
@@ -257,11 +260,13 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
               child: Text(
                 header,
                 textAlign: TextAlign.start,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 16,
+                    fontWeight: wt500,
+                    color: Colors.black,
+                  ),
+                )
               ),
             ),
           ),
@@ -287,37 +292,60 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
                 children: isRoutsColumn
                     ? [
                   const Icon(Icons.timeline, size: 18),
-                  const SizedBox(width: 8),
+                 sizedBoxWT8,
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           payment[key] ?? '',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
-                          ),
+                          style: GoogleFonts.poppins(
+                            textStyle:  TextStyle(
+                              fontSize: 14,
+                              fontWeight: wt500,
+                              color: black1111,
+                            ),
+                          )
                         ),
-                        const Text(
+                        Text(
                           "Region",
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey,
-                          ),
+                          style: GoogleFonts.poppins(
+                            textStyle:  TextStyle(
+                              fontSize: 12,
+                              fontWeight: wt500,
+                              color: grey5454,
+                            ),
+                          )
                         ),
                       ],
                     ),
                   ),
                 ]
                     : [
-                  Text(
-                    payment[key] ?? '',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: payment[key]?.split(' ')[0] ?? '',
+                          style:GoogleFonts.poppins(
+                            textStyle:  TextStyle(
+                              fontSize: 16,
+                              fontWeight: wt600,
+                              color: black1111,
+                            ),
+                          )
+                        ),
+                        TextSpan(
+                          text: ' ${payment[key]?.split(' ')[1] ?? ''}',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                              fontSize: 8,
+                              fontWeight: wt600,
+                              color: black1111,
+                            ),
+                          )
+                        ),
+                      ],
                     ),
                   ),
                 ],
@@ -326,20 +354,6 @@ class TotalReceivedAmountForCashier extends StatelessWidget {
           );
         }).toList(),
       ),
-    );
-  }
-
-  BoxDecoration _boxDecoration() {
-    return BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(13),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withOpacity(0.1),
-          offset: const Offset(0, 2),
-          blurRadius: 8,
-        ),
-      ],
     );
   }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
@@ -147,20 +148,24 @@ class TotalSalesAmountForCashier extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: wt500,
-              color: grey5454,
-            ),
+            style: GoogleFonts.poppins(
+                 textStyle: TextStyle(
+                   fontSize: 12,
+                   fontWeight: wt500,
+                   color: grey5454,
+                 ),
+            )
           ),
           sizedBoxHT3,
           Text(
             value,
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: wt500,
-              color: valueColor,
-            ),
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: 14,
+                fontWeight: wt500,
+                color: valueColor,
+              ),
+            )
           ),
         ],
       ),
@@ -237,19 +242,26 @@ class TotalSalesAmountForCashier extends StatelessWidget {
     );
   }
 
-
   Widget _buildTableHeader() {
-    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED','FOC','Facility', 'Total Amount'];
+    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC', 'Facility', 'Total Amount'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
       child: Row(
         children: headers.map((header) {
+          final isProductColumn = header == 'Product';
           return Expanded(
-            child: Center(
-              child: Text(
-                header,
-                style: TextStyle(fontSize: 16, fontWeight: wt500,color: black1111),
+            flex: isProductColumn ? 2 : 1,
+            child: Align(
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Padding(
+                padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
+                child: Text(
+                  header,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: black1111),
+                  ),
+                ),
               ),
             ),
           );
@@ -260,7 +272,7 @@ class TotalSalesAmountForCashier extends StatelessWidget {
 
   Widget _buildPaymentRow(Map<String, String> payment) {
     final isTotal = payment["Product"] == "Total";
-    const keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC','Facility','Total Amount'];
+    const keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'FOC', 'Facility', 'Total Amount'];
 
     return Container(
       color: isTotal ? greyDADA : Colors.transparent,
@@ -269,13 +281,18 @@ class TotalSalesAmountForCashier extends StatelessWidget {
         children: keys.map((key) {
           final isProductColumn = key == 'Product';
           return Expanded(
+            flex: isProductColumn ? 2 : 1,
             child: Align(
               alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
               child: Padding(
                 padding: isProductColumn ? const EdgeInsets.only(left: 12) : EdgeInsets.zero,
                 child: Text(
                   payment[key] ?? '',
-                  style: TextStyle(fontSize: 12, fontWeight:wt500, color: black1111),
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(fontSize: 12, fontWeight: wt500, color: black1111),
+                  ),
+                  overflow: TextOverflow.ellipsis,
+                  softWrap: false,
                 ),
               ),
             ),
@@ -284,5 +301,6 @@ class TotalSalesAmountForCashier extends StatelessWidget {
       ),
     );
   }
+
 }
 

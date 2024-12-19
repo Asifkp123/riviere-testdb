@@ -2,10 +2,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Cashier/Controllers/casher_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/views/corporate_customers_screen.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/head_cashiers_home.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -18,12 +17,16 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Constants/web_loginscreen.dart';
-import 'Constants/web_splashscreen.dart';
-import 'Modules/Cashier/Views/cashier_homescreen.dart';
-import 'Modules/Cashier/Views/cashier_routesearchscreen.dart';
-import 'Modules/Cashier/Views/cashier_searchscreen.dart';
+import 'Modules/Cashier/Views/company_ adjustment_for_cashier.dart';
+import 'Modules/Cashier/Views/corporate_ customers_for_cashier.dart';
+import 'Modules/Cashier/Views/coupon_book_sale_for_cashier.dart';
+import 'Modules/Cashier/Views/coupon_details_for_cashier.dart';
+import 'Modules/Cashier/Views/penalty_for_cashier.dart';
+import 'Modules/Cashier/Views/sales_by_card_for_cashier.dart';
 import 'Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
+import 'Modules/Cashier/Views/sales_by_credit_for_cashier.dart';
+import 'Modules/Cashier/Views/sales_by_offline_coupon_cashier.dart';
+import 'Modules/Cashier/Views/sales_by_online_coupon_cashier.dart';
 import 'Modules/Cashier/Views/total_recieved_amount_for_cashier.dart';
 import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -122,6 +125,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => CashierControllers(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -132,7 +138,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: CashierHomescreen(),
+        home:  CouponDetailsForCashier(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
