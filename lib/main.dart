@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Cashier/Views/cashier_homescreen.dart';
 import 'Modules/Cashier/Views/company_ adjustment_for_cashier.dart';
 import 'Modules/Cashier/Views/corporate_ customers_for_cashier.dart';
 import 'Modules/Cashier/Views/coupon_book_sale_for_cashier.dart';
@@ -138,7 +139,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CouponDetailsForCashier(),
+        home:  CashierHomescreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

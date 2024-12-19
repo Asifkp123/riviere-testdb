@@ -8,6 +8,7 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Finance Manager(Web)/Controllers/dashboardScreenController.dart';
+import '../Controllers/casher_controller.dart';
 
 class CashierHomescreen extends StatelessWidget {
    CashierHomescreen({super.key});
@@ -310,7 +311,7 @@ class CashierHomescreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 15),
                   child: Column(
                     children: [
-                      Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Text(
                             "Today's Sales Report",
@@ -320,36 +321,43 @@ class CashierHomescreen extends StatelessWidget {
                               fontSize: width / 40,
                             ),
                           ),
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 8),
-                            width: width/7.5,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(12),
-                                 color: green00B315.withOpacity(0.1)),
-                            child:RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                children: [
-                                  TextSpan(
-                                    text: 'Store Status : ',
-                                    style: TextStyle(
-                                      fontSize: width/80,
-                                      fontWeight: wt400,
-                                      color: black1111,
-                                    ),
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(vertical: 12),
+                                width: width/7.5,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                     color: green00B315.withOpacity(0.1)),
+                                child:RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    children: [
+                                      TextSpan(
+                                        text: 'Store Status : ',
+                                        style: TextStyle(
+                                          fontSize: width/80,
+                                          fontWeight: wt400,
+                                          color: black1111,
+                                        ),
+                                      ),
+                                      TextSpan(
+                                        text: 'Closed',
+                                        style: TextStyle(
+                                          fontSize: width/80,
+                                          fontWeight: wt600,
+                                          color: green00B315,
+                                        ),
+                                      ),
+                                    ],
                                   ),
-                                  TextSpan(
-                                    text: 'Closed',
-                                    style: TextStyle(
-                                      fontSize: width/80,
-                                      fontWeight: wt600,
-                                      color: green00B315,
-                                    ),
-                                  ),
-                                ],
+                                ),
                               ),
-                            ),
+                              SizedBox(width: width/30,),
+                              DatePicker(),
+                            ],
                           ),
+
                         ],
                       ),
                       SizedBox(height: height/20,),
@@ -1112,50 +1120,60 @@ class CashierHomescreen extends StatelessWidget {
     );
   }
 }
-
-class CheckboxList extends StatefulWidget {
-  @override
-  _CheckboxListState createState() => _CheckboxListState();
-}
-
-class _CheckboxListState extends State<CheckboxList> {
-  // List of items for the ListView
-  List<ListItem> items = List.generate(
-    10,
-        (index) => ListItem(title: 'Item #${index + 1}', isChecked: false),
-  );
-
-  // Toggle the checkbox state
-  void toggleCheckbox(int index, bool? value) {
-    setState(() {
-      items[index].isChecked = value ?? false;
-    });
-  }
+class DatePicker extends StatelessWidget {
+  const DatePicker();
 
   @override
   Widget build(BuildContext context) {
-    return ListView.builder(
-      itemCount: items.length, // Number of items in the list
-      itemBuilder: (context, index) {
-        return ListTile(
-          title: Text(items[index].title),
-          trailing: Transform.scale(
-            scale: 0.9,
-            child: Checkbox(
-              value: items[index].isChecked,
-              onChanged: (bool? newValue) {
-                toggleCheckbox(index, newValue);
-              },
-              shape: CircleBorder(), // Circle shape for the checkbox
-              activeColor: Colors.red, // Color when selected
-              checkColor: Colors.white, // Color of the checkmark
-              side: BorderSide(
-                color: Colors.grey, // Border color when unselected
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(color: Colors.grey),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            offset: const Offset(0, 4),
+            blurRadius: 8,
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      child: Consumer<CashierControllers>(
+        builder: (context, dateProvider, _) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GestureDetector(
+              onTap: () => _showDatePicker(context, dateProvider),
+              child: Text(
+                dateProvider.selectedcashierdate.isEmpty
+                    ? 'Select Date'
+                    : dateProvider.selectedcashierdate,
+                style: const TextStyle(fontSize: 14),
               ),
             ),
-          ),
-        );
-      },
+            const SizedBox(width: 5),
+            Container(color: Colors.grey, width: 1, height: 20),
+            const SizedBox(width: 5),
+            const Icon(Icons.calendar_month),
+          ],
+        ),
+      ),
     );
+  }
+
+  Future<void> _showDatePicker(BuildContext context, CashierControllers dateProvider) async {
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      final formattedDate = "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+      dateProvider.selectCashierDate(formattedDate);
+    }
   }
 }

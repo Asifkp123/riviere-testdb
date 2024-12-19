@@ -9,4 +9,12 @@ class CashierControllers with ChangeNotifier {
     selectedDate = date;
     notifyListeners();
   }
+
+  String selectedcashierdate = '';
+
+  void selectCashierDate(String date) {
+    selectedcashierdate = date;
+    notifyListeners();
+  }
+
 }
