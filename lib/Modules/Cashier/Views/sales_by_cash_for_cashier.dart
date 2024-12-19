@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../../Constants/fontWeights.dart';
@@ -37,7 +38,7 @@ class SalesByCashForCashier extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child:Column(
             children: [
-              // Header Row
+
               Row(
                 children: [
                   InkWell(
@@ -198,7 +199,7 @@ class SalesByCashForCashier extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Image.asset('assets/images/salesByCash.png', scale: 2.5),
+                  Image.asset('assets/images/salesByCash.png', scale: 4),
                   const SizedBox(width: 8),
                   Text(
                     'Sales By Cash',
@@ -226,7 +227,6 @@ class SalesByCashForCashier extends StatelessWidget {
   }
   Widget _buildSummaryColumn(String value, String label) {
     final isAED = value.contains('AED');
-
     return Column(
       children: [
         isAED
@@ -291,28 +291,24 @@ class SalesByCashForCashier extends StatelessWidget {
   Widget _buildMainTableSection() {
     final paymentHistory = _getPaymentHistory();
 
-    return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.separated(
-              // padding: const EdgeInsets.all(8),
-              itemCount: paymentHistory.length,
-              separatorBuilder: (_, __) => const Divider(
-                color: greyDADA,
-                height: 1,
-                thickness: 1,
-              ),
-              itemBuilder: (context, index) {
-                return _buildPaymentRow(paymentHistory[index]);
-              },
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: ListView.separated(
+            // padding: const EdgeInsets.all(8),
+            itemCount: paymentHistory.length,
+            separatorBuilder: (_, __) => const Divider(
+              color: greyDADA,
+              height: 1,
+              thickness: 1,
             ),
+            itemBuilder: (context, index) {
+              return _buildPaymentRow(paymentHistory[index]);
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -320,50 +316,25 @@ class SalesByCashForCashier extends StatelessWidget {
     const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'Total Amount'];
     return Container(
       color: blueF3FF,
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: 12,),
       child: Row(
-        children: headers.map((header) =>
-            Expanded(
-              child: Center(
+        children: headers.map((header) {
+          final isProductHeader = header == 'Product';
+          return Expanded(
+            flex: isProductHeader ? 2 : 1,
+            child: Align(
+              alignment: isProductHeader ? Alignment.centerLeft : Alignment.center,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 12),
                 child: Text(
                   header,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            )
-        ).toList(),
-      ),
-    );
-  }
-
-
-  Widget _buildPaymentRow(Map<String, String> payment) {
-    final isTotal = payment["Product"] == "Total";
-    final keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'Total Amount'];
-
-    return Container(
-      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
-        children: keys.map((key) {
-          final isProductColumn = key == 'Product'; // Check if it's the 'Product' column
-          return Expanded(
-            child: Align(
-              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center, // Left-align 'Product', center others
-              child: Padding(
-                padding: isProductColumn
-                    ? const EdgeInsets.only(left: 12) // Add padding for 'Product' column
-                    : EdgeInsets.zero,
-                child: Text(
-                  payment[key] ?? '',
-                  style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.black,
-                  ),
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      fontSize: 16,
+                      fontWeight: wt500,
+                      color: black1111,
+                    ),
+                  )
                 ),
               ),
             ),
@@ -373,4 +344,39 @@ class SalesByCashForCashier extends StatelessWidget {
     );
   }
 
+  Widget _buildPaymentRow(Map<String, String> payment) {
+    final isTotal = payment["Product"] == "Total";
+    const keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED', 'Total Amount'];
+
+    return Container(
+      color: isTotal ? const Color(0xFFF0F0F0) : Colors.transparent,
+      padding: const EdgeInsets.symmetric(vertical: 12,),
+      child: Row(
+        children: keys.map((key) {
+          final isProductColumn = key == 'Product';
+          return Expanded(
+            flex: isProductColumn ? 2 : 1,
+            child: Align(
+              alignment: isProductColumn ? Alignment.centerLeft : Alignment.center,
+              child: Padding(
+                padding: isProductColumn
+                    ? const EdgeInsets.only(left: 12)
+                    : EdgeInsets.zero,
+                child: Text(
+                  payment[key] ?? '',
+                  style:GoogleFonts.poppins(
+                    textStyle:  TextStyle(
+                      fontSize: 12,
+                      fontWeight: wt500,
+                      color: isTotal ? Colors.black : Colors.grey[800],
+                    ),
+                  )
+                ),
+              ),
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
 }
