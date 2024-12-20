@@ -53,4 +53,35 @@ class CashierControllers with ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date) {
+    selectedsettlementdate = date;
+    notifyListeners();
+  }
+
+  // bool isCashier = false;
+  //
+  // void toggleCashier(bool value) {
+  //   isCashier = value;
+  //   notifyListeners();
+  // }
+
+  final Map<int, bool> isCashier = {};
+
+
+  void toggleCashier(int index) {
+    if (isCashier.containsKey(index)) {
+      isCashier[index] = !isCashier[index]!;
+    } else {
+      isCashier[index] = true;
+    }
+    notifyListeners();
+  }
+
+
+  bool isVisiblecashier(int index) {
+    return isCashier[index]??false;
+  }
+
 }

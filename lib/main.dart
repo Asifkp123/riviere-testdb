@@ -18,10 +18,12 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Cashier/Views/cashier_homescreen.dart';
+import 'Modules/Cashier/Views/cashier_searchscreen.dart';
 import 'Modules/Cashier/Views/company_ adjustment_for_cashier.dart';
 import 'Modules/Cashier/Views/corporate_ customers_for_cashier.dart';
 import 'Modules/Cashier/Views/coupon_book_sale_for_cashier.dart';
 import 'Modules/Cashier/Views/coupon_details_for_cashier.dart';
+import 'Modules/Cashier/Views/credit_settlement_screen.dart';
 import 'Modules/Cashier/Views/penalty_for_cashier.dart';
 import 'Modules/Cashier/Views/sales_by_card_for_cashier.dart';
 import 'Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
@@ -33,6 +35,7 @@ import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
+import 'Modules/Cashier/Views/cashier_settlementreport.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';

@@ -122,12 +122,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  bool isCashier = false;
-
-  void toggleCashier(bool value) {
-    isCashier = value;
-    notifyListeners();
-  }
 
   bool isExpanded = false;
   void toggle() {
@@ -600,7 +594,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<void> selectCusWeekDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
