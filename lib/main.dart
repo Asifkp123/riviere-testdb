@@ -28,6 +28,9 @@ import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Inventory Transfer/Inventory Report/inventory_report_for_smweb.dart';
+import 'Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -116,6 +119,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CashierControllers(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerWebController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -126,7 +132,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CouponDetailsForCashier(),
+        home:   InventoryReportForSMWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
