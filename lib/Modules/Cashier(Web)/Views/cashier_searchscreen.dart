@@ -2,13 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Cashier/Views/cashier_settlementreport.dart';
-
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import 'cashier_routesearchscreen.dart';
+import 'cashier_settlementreport.dart';
 
 class CashierSearchscreen extends StatelessWidget {
   const CashierSearchscreen({super.key});
