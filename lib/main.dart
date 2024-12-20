@@ -23,6 +23,7 @@ import 'Modules/Cashier/Views/company_ adjustment_for_cashier.dart';
 import 'Modules/Cashier/Views/corporate_ customers_for_cashier.dart';
 import 'Modules/Cashier/Views/coupon_book_sale_for_cashier.dart';
 import 'Modules/Cashier/Views/coupon_details_for_cashier.dart';
+import 'Modules/Cashier/Views/credit_settlement_screen.dart';
 import 'Modules/Cashier/Views/penalty_for_cashier.dart';
 import 'Modules/Cashier/Views/sales_by_card_for_cashier.dart';
 import 'Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
@@ -141,7 +142,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CashierHomescreen(),
+        home:  CreditSettlementScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
