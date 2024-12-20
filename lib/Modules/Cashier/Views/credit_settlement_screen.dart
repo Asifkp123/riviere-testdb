@@ -26,7 +26,11 @@ class CreditSettlementScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: whiteFFFF,
-        leading: Icon(Icons.keyboard_arrow_left_sharp),
+        leading: InkWell(
+          onTap: () {
+            Navigator.pop(context);
+          },
+            child: Icon(Icons.keyboard_arrow_left_sharp)),
         title: Text(
           "Credit Settlement",
           style: GoogleFonts.poppins(
@@ -365,19 +369,6 @@ class CreditSettlementScreen extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        // SizedBox(
-                                        //   width: width / 9,
-                                        //   child: Center(
-                                        //     child: Text(
-                                        //       "Customer ID",
-                                        //       style: GoogleFonts.poppins(
-                                        //         color: primary,
-                                        //         fontWeight: FontWeight.w500,
-                                        //         fontSize: width / 100,
-                                        //       ),
-                                        //     ),
-                                        //   ),
-                                        // ),
                                         SizedBox(
                                           width: width / 10,
                                           child: Text(
@@ -652,7 +643,7 @@ class CreditSettlementScreen extends StatelessWidget {
              insetPadding: EdgeInsets.symmetric(horizontal: 15),
              backgroundColor: whiteF7F7,
              shape: RoundedRectangleBorder(
-               borderRadius: BorderRadius.circular(20.0),
+               borderRadius: BorderRadius.circular(20),
              ),
              child: Container(
                width: width/2.8,
