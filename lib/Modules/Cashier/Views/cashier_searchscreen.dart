@@ -92,7 +92,6 @@ class CashierSearchscreen extends StatelessWidget {
                 SizedBox(height: height/18,),
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-                  height: height/10,
                   width: width/2,
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
@@ -167,8 +166,6 @@ class CashierSearchscreen extends StatelessWidget {
                               color: whiteFFFF,
                             ),
                           ),
-
-
                         ],
                       )
                   ),
@@ -223,8 +220,8 @@ class CashierSearchscreen extends StatelessWidget {
                               ),
                             ),
                             Positioned(
-                                right: 8,
-                                top: 10,
+                                right: 12,
+                                top: 13,
                                 child: Icon(
                                   Icons.cancel,
                                   color: blue8ED0,
