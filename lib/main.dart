@@ -139,7 +139,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CashierHomescreen(),
+        home:  CouponDetailsForCashier(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

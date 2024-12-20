@@ -1,506 +1,129 @@
-import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Cashier/Controllers/casher_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
+import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
-// class CouponDetailsForCashier extends StatelessWidget {
-//   const CouponDetailsForCashier({super.key});
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: whiteFFFF,
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-//         child: Column(
-//           children: [
-//             Row(
-//               children: [
-//                 InkWell(
-//                   onTap: () {
-//                     back(context);
-//                   },
-//                   child: const Icon(Icons.arrow_back_ios_new, size: 18),
-//                 ),
-//                 sizedBoxWT5,
-//                 Text_Widget(
-//                   text: 'Coupon Details',
-//                   fontSize: 18,
-//                   fontweight: wt500,
-//                   color: black1111,
-//                 ),
-//                 const Spacer(),
-//                 Container(
-//                   padding: const EdgeInsets.only(top: 10, bottom: 10, left: 20, right: 11),
-//                   decoration: BoxDecoration(
-//                     color: whiteFFFF,
-//                     borderRadius: BorderRadius.circular(30),
-//                     border: Border.all(
-//                       color: grey9B9B,
-//                       width: 1,
-//                     ),
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: Colors.black.withOpacity(0.1),
-//                         offset: const Offset(0, 4),
-//                         blurRadius: 8,
-//                         spreadRadius: -2,
-//                       ),
-//                     ],
-//                   ),
-//                   child: Row(
-//                     children: [
-//                       Consumer<CashierControllers>(
-//                         builder: (context, dateProvider, child) {
-//                           return InkWell(
-//                             onTap: () async {
-//
-//                               DateTime? pickedDate = await showDatePicker(
-//                                 context: context,
-//                                 initialDate: DateTime.now(),
-//                                 firstDate: DateTime(2000),
-//                                 lastDate: DateTime(2101),
-//                               );
-//                               if (pickedDate != null) {
-//                                 String formattedDate = "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-//                                 dateProvider.selectDate(formattedDate);
-//                               }
-//                             },
-//                             child: Text(
-//                               dateProvider.selectedDate.isEmpty
-//                                   ? 'Select Date'
-//                                   : dateProvider.selectedDate,
-//                               style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Colors.black),
-//                             ),
-//                           );
-//                         },
-//                       ),
-//
-//                       sizedBoxWT5,
-//                       Container(
-//                         color: grey9B9B,
-//                         width: 1,
-//                         height: 20,
-//                       ),
-//                       sizedBoxWT5,
-//                       const Icon(Icons.calendar_month),
-//                     ],
-//                   ),
-//                 ),
-//               ],
-//             ),
-//             sizedBoxHT20,
-//             Row(
-//               children: [
-//                 Text_Widget(text: 'Rahman Khan', fontSize: 16,fontweight: wt500,),
-//                 Text_Widget(text: 'Salesman', fontSize: 16,fontweight: wt400,color: grey5454,),
-//                 Text_Widget(text: 'Emp ID : 524158', fontSize: 16,fontweight: wt400,color: grey5454,),
-//                 const CircleAvatar(
-//                   radius: 15,
-//                   backgroundColor: greyEBEB,
-//                   child: Icon(Icons.keyboard_arrow_up_rounded),
-//                 )
-//
-//               ],
-//             )
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-// }
 
-// class CouponDetailsForCashier extends StatelessWidget {
-//   CouponDetailsForCashier({super.key});
-//
-//   List<String> couponColumns1 = ['Collected Coupons', 'Total'];
-//   List<List<dynamic>> couponRows1 = [
-//     [ ['C31001', 'C31001', 'C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001'], '100'],
-//   ];
-//
-//   List<String> couponColumns = ['Coupon Books', 'Sold Coupon Books', 'In Hand'];
-//   List<List<dynamic>> couponRows = [
-//     ['Coupon 375 AED', ['A10001', 'A10001', 'A10001','A10001','A10001','A10001'], '6'],
-//     ['Coupon 320 AED', ['A10001', 'A10001','A10001','A10001','A10001','A10001','A10001'], '7'],
-//     ['Coupon 160 AED', ['A10001', 'A10001', 'A10001', 'A10001'], '4'],
-//     ['Coupon 65 AED', ['A10001', 'A10001', 'A10001','A10001','A10001','A10001',], '6'],
-//     ['Total Coupons', '', '23'],
-//   ];
-//
-//   List<String> couponColumns2 = ['Coupon Books', 'Collected Coupons', 'Collected'];
-//   List<List<dynamic>> couponRows2 = [
-//     ['Coupon 375 AED', ['C31001 - 3', 'C31002 - 10', 'C31003 - 4'], '17'],
-//     ['Coupon 320 AED', ['A1001 - 5', 'B2002 - 1'], '6'],
-//     ['Coupon 160 AED', ['E5005 - 10', 'F6006 - 8', 'G7007 - 8', 'G7007 - 4'], '26'],
-//     ['Coupon 65 AED', ['I9009 - 4', 'J1010 - 10'], '14'],
-//     ['Total Coupons', '', '48'],
-//   ];
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: whiteFFFF,
-//       body: Padding(
-//         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-//         child: Column(
-//           crossAxisAlignment: CrossAxisAlignment.start,
-//           children: [
-//             // Header Row
-//             _buildHeader(context),
-//
-//             sizedBoxHT20,
-//
-//             // User Info Row
-//             _buildUserInfoRow(),
-//
-//             const Divider(color: grey9B9B, indent: 0, endIndent: 5),
-//
-//             sizedBoxHT20,
-//
-//             // Coupon Grid
-//             sizedBoxHT10,
-//             Expanded(
-//               child: SingleChildScrollView(
-//                 child: Column(
-//                   children: [
-//                     _buildDataTable(couponColumns1, couponRows1, true),
-//                     sizedBoxHT20,
-//                     _buildDataTable(couponColumns, couponRows, false),
-//                     sizedBoxHT20,
-//                     _buildDataTable(couponColumns2, couponRows2, false),
-//                   ],
-//                 ),
-//               ),
-//             ),
-//           ],
-//         ),
-//       ),
-//     );
-//   }
-//
-//   Widget _buildHeader(BuildContext context) {
-//     return Row(
-//       children: [
-//         InkWell(
-//           onTap: () => back(context),
-//           child: const Icon(Icons.arrow_back_ios_new, size: 18),
-//         ),
-//         sizedBoxWT5,
-//         Text_Widget(
-//           text: 'Coupon Details',
-//           fontSize: 18,
-//           fontweight: wt500,
-//           color: black1111,
-//         ),
-//         const Spacer(),
-//         _buildDatePicker(),
-//       ],
-//     );
-//   }
-//
-//   Widget _buildDatePicker() {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-//       decoration: BoxDecoration(
-//         color: whiteFFFF,
-//         borderRadius: BorderRadius.circular(30),
-//         border: Border.all(color: grey9B9B),
-//         boxShadow: [
-//           BoxShadow(
-//             color: Colors.black.withOpacity(0.1),
-//             offset: const Offset(0, 4),
-//             blurRadius: 8,
-//             spreadRadius: -2,
-//           ),
-//         ],
-//       ),
-//       child: Row(
-//         mainAxisSize: MainAxisSize.min,
-//         children: [
-//           Consumer<CashierControllers>(builder: (context, dateProvider, child) {
-//             return InkWell(
-//               onTap: () async {
-//                 DateTime? pickedDate = await showDatePicker(
-//                   context: context,
-//                   initialDate: DateTime.now(),
-//                   firstDate: DateTime(2000),
-//                   lastDate: DateTime(2101),
-//                 );
-//                 if (pickedDate != null) {
-//                   String formattedDate =
-//                       "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-//                   dateProvider.selectDate(formattedDate);
-//                 }
-//               },
-//               child: Text(
-//                 dateProvider.selectedDate.isEmpty
-//                     ? 'Select Date'
-//                     : dateProvider.selectedDate,
-//                 style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
-//               ),
-//             );
-//           }),
-//           sizedBoxWT5,
-//           Container(color: grey9B9B, width: 1, height: 20),
-//           sizedBoxWT5,
-//           const Icon(Icons.calendar_month),
-//         ],
-//       ),
-//     );
-//   }
-//
-//   Widget _buildUserInfoRow() {
-//     return Row(
-//       children: [
-//         Expanded(
-//           flex: 3,
-//           child: Text_Widget(text: 'Rahman Khan', fontSize: 16, fontweight: wt500),
-//         ),
-//         Expanded(
-//           flex: 1,
-//           child: Text_Widget(
-//             text: 'Salesman',
-//             fontSize: 16,
-//             fontweight: wt400,
-//             color: grey5454,
-//           ),
-//         ),
-//         Expanded(
-//           flex: 1,
-//           child: Text_Widget(
-//             text: 'Emp ID: 524158',
-//             fontSize: 16,
-//             fontweight: wt400,
-//             color: grey5454,
-//           ),
-//         ),
-//         Expanded(
-//           flex: 1,
-//           child: Align(
-//             alignment: Alignment.centerRight,
-//             child: Container(
-//               decoration: const BoxDecoration(
-//                 shape: BoxShape.circle,
-//                 color: greyEBEB,
-//               ),
-//               padding: const EdgeInsets.all(8),
-//               child: const Icon(
-//                 Icons.keyboard_arrow_up_rounded,
-//                 size: 20,
-//               ),
-//             ),
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-//
-//   Widget _buildDataTable(List<String> columns, List<List<dynamic>> rows, bool isCouponRow2) {
-//     return Container(
-//       decoration: BoxDecoration(
-//         border: Border.all(
-//           color: const Color(0xFFDADADA),
-//           width: 0.5,
-//         ),
-//       ),
-//       child: Table(
-//         columnWidths: {
-//           0: const FlexColumnWidth(4), // Expands the first column
-//           1: const FlexColumnWidth(1), // Keeps the last column smaller
-//         },
-//         border: TableBorder(
-//           verticalInside: BorderSide(
-//             color: const Color(0xFFDADADA),
-//             width: 0.5,
-//           ),
-//         ),
-//         children: [
-//           // Header Row
-//           TableRow(
-//             decoration: BoxDecoration(
-//               color:blueF3FF,
-//             ),
-//             children: columns.map((column) {
-//               return _buildTableCell(column, font14, wt500, black1111);
-//             }).toList(),
-//           ),
-//           // Data Rows
-//           ...rows.map((row) {
-//             return TableRow(
-//               decoration: BoxDecoration(
-//                 border: Border(
-//                   top: BorderSide(
-//                     color: const Color(0xFFDADADA),
-//                     width: 0.5,
-//                   ),
-//                 ),
-//               ),
-//               children: row.map((cell) {
-//                 return _buildTableCellContent(cell, isCouponRow2);
-//               }).toList(),
-//             );
-//           }).toList(),
-//         ],
-//       ),
-//     );
-//   }
-//
-//
-//   Widget _buildTableCell(String text, double fontSize, FontWeight fontWeight, Color color) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-//       child: Text_Widget(
-//         text: text,
-//         fontSize: fontSize,
-//         fontweight: fontWeight,
-//         color: color,
-//       ),
-//     );
-//   }
-//
-//   Widget _buildTableCellContent(dynamic cell, bool isCouponRow2) {
-//     return Container(
-//       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-//       child: cell is List
-//
-//           ? SingleChildScrollView(
-//         scrollDirection: Axis.horizontal,
-//         child: Row(
-//           children: (cell as List<String>).map((code) {
-//             return Padding(
-//               padding: const EdgeInsets.only(left: 5),
-//               child: Container(
-//                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-//                 decoration: BoxDecoration(
-//                   color: isCouponRow2
-//                       ? const Color(0xFFFFE2E0)
-//                       : const Color(0xFFD7F4DE),
-//                   borderRadius: BorderRadius.circular(2),
-//                 ),
-//                 child: Text_Widget(
-//                   text: code,
-//                   fontSize: font12,
-//                   fontweight: wt500,
-//                   color: black1111,
-//                 ),
-//               ),
-//             );
-//           }).toList(),
-//         ),
-//       )
-//           : Text_Widget(
-//         text: cell.toString(),
-//         fontSize: font14,
-//         fontweight: wt500,
-//         color: black1111,
-//       ),
-//     );
-//   }
-//
-// }
 
+// ignore: must_be_immutable
 class CouponDetailsForCashier extends StatelessWidget {
-  const CouponDetailsForCashier({super.key});
+  CouponDetailsForCashier({super.key});
 
-  // Move data to a separate model class or provider
-  static const _couponData = CouponData();
+  List<String> couponColumns1 = ['Collected Coupons', 'Total'];
+  List<List<dynamic>> couponRows1 = [
+    [ ['C31001', 'C31001', 'C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001','C31001'], '100'],
+  ];
+
+  List<String> couponColumns = ['Coupon Books', 'Sold Coupon Books', 'Total'];
+  List<List<dynamic>> couponRows = [
+    ['Coupon 375 AED', ['A10001', 'A10001', 'A10001','A10001','A10001','A10001'], '6'],
+    ['Coupon 320 AED', ['A10001', 'A10001','A10001','A10001','A10001','A10001','A10001'], '7'],
+    ['Coupon 160 AED', ['A10001', 'A10001', 'A10001', 'A10001'], '4'],
+    ['Coupon 65 AED', ['A10001', 'A10001', 'A10001','A10001','A10001','A10001',], '6'],
+    ['Total Coupons', '', '25'],
+  ];
+
+  List<String> couponColumns2 = ['Coupon Books', 'Allocated Coupon Books', 'In Hand'];
+  List<List<dynamic>> couponRows2 = [
+    ['Coupon 375 AED', ['B20002', 'B20002', 'B20002','B20002','A10001','A10001','B20005','B20005','B20006','B20006'], '4'],
+    ['Coupon 320 AED', ['C30003', 'C30003','C30003','C30003','C30003','B20002','B20002','B20002','B20002','B20002'], '2'],
+    ['Coupon 160 AED', ['D40004', 'D40004', 'D40004', 'C30003','C30003','C30003','B20005','B20005','B20005','B20006','B20006','B20006'], '4'],
+    ['Coupon 65 AED', ['E50005', 'E50005','E50005','E50005','D40004','D40004','D40004','D40004','D40004','D40004'], '3'],
+    ['Total Coupons', '', '13'],
+  ];
+  List<String> customerName=[
+    'Rahman Khan',
+    'Rashid'
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: whiteFFFF,
       body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            _Header(),
-            SizedBox(height: 20),
-            _UserInfo(),
-            Divider(color: Colors.grey),
-            SizedBox(height: 20),
-            Expanded(child: _CouponTables()),
-          ],
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+
+              _buildHeader(context),
+              sizedBoxHT20,
+              ListView.separated(
+                physics: const NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemBuilder: (context, index) => Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Column(
+                    children: [
+                      _buildUserInfoRow(customerName[index], index),
+                      const Divider(color: grey9B9B, indent: 0, endIndent: 5),
+                      Consumer<CashierControllers>(
+                        builder: (context, visibilityProvider, child) {
+                          return visibilityProvider.isVisible(index)
+                              ? Column(
+                            children: [
+                              _buildDataTable(couponColumns1, couponRows1, true,context),
+                              const SizedBox(height: 20),
+                              _buildDataTable(couponColumns, couponRows, false,context),
+                              const SizedBox(height: 20),
+                              _buildDataTable(couponColumns2, couponRows2, false,context),
+                            ],
+                          )
+                              : const SizedBox();
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                separatorBuilder: (context, index) => sizedBoxHT20,
+                itemCount: customerName.length,
+              ),
+              sizedBoxHT20,
+
+            ],
+          ),
         ),
       ),
     );
   }
-}
 
-// Separate data class
-class CouponData {
-  const CouponData();
-
-  final List<String> collectedColumns = const ['Collected Coupons', 'Total'];
-  final List<List<dynamic>> collectedRows = const [
-    [
-      ['C31001', 'C31001', 'C31001', 'C31001', 'C31001', 'C31001', 'C31001',
-        'C31001', 'C31001', 'C31001', 'C31001', 'C31001', 'C31001', 'C31001',
-        'C31001', 'C31001'],
-      '100'
-    ],
-  ];
-
-  final List<String> bookColumns = const ['Coupon Books', 'Sold Coupon Books', 'In Hand'];
-  final List<List<dynamic>> bookRows = const [
-    ['Coupon 375 AED', ['A10001', 'A10001', 'A10001', 'A10001', 'A10001', 'A10001'], '6'],
-    ['Coupon 320 AED', ['A10001', 'A10001', 'A10001', 'A10001', 'A10001', 'A10001', 'A10001'], '7'],
-    ['Coupon 160 AED', ['A10001', 'A10001', 'A10001', 'A10001'], '4'],
-    ['Coupon 65 AED', ['A10001', 'A10001', 'A10001', 'A10001', 'A10001', 'A10001'], '6'],
-    ['Total Coupons', '', '23'],
-  ];
-
-  final List<String> collectedDetailsColumns = const ['Coupon Books', 'Collected Coupons', 'Collected'];
-  final List<List<dynamic>> collectedDetailsRows = const [
-    ['Coupon 375 AED', ['C31001 - 3', 'C31002 - 10', 'C31003 - 4'], '17'],
-    ['Coupon 320 AED', ['A1001 - 5', 'B2002 - 1'], '6'],
-    ['Coupon 160 AED', ['E5005 - 10', 'F6006 - 8', 'G7007 - 8', 'G7007 - 4'], '26'],
-    ['Coupon 65 AED', ['I9009 - 4', 'J1010 - 10'], '14'],
-    ['Total Coupons', '', '48'],
-  ];
-}
-
-// Split into smaller widget components
-class _Header extends StatelessWidget {
-  const _Header();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
-        IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, size: 18),
-          onPressed: () => Navigator.pop(context),
+        InkWell(
+          onTap: () => back(context),
+          child: const Icon(Icons.arrow_back_ios_new, size: 18),
         ),
-        const SizedBox(width: 5),
-        const Text('Coupon Details',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+        sizedBoxWT5,
+        Text_Widget(
+          text: 'Coupon Details',
+          fontSize: 18,
+          fontweight: wt500,
+          color: black1111,
+        ),
         const Spacer(),
-        const _DatePicker(),
+        _buildDatePicker(),
       ],
     );
   }
-}
 
-class _DatePicker extends StatelessWidget {
-  const _DatePicker();
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _buildDatePicker() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: whiteFFFF,
         borderRadius: BorderRadius.circular(30),
-        border: Border.all(color: Colors.grey),
+        border: Border.all(color: grey9B9B),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.1),
@@ -510,139 +133,116 @@ class _DatePicker extends StatelessWidget {
           ),
         ],
       ),
-      child: Consumer<CashierControllers>(
-        builder: (context, dateProvider, _) => Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            GestureDetector(
-              onTap: () => _showDatePicker(context, dateProvider),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Consumer<CashierControllers>(builder: (context, dateProvider, child) {
+            return InkWell(
+              onTap: () async {
+                DateTime? pickedDate = await showDatePicker(
+                  context: context,
+                  initialDate: DateTime.now(),
+                  firstDate: DateTime(2000),
+                  lastDate: DateTime(2101),
+                );
+                if (pickedDate != null) {
+                  String formattedDate =
+                      "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
+                  dateProvider.selectDate(formattedDate);
+                }
+              },
               child: Text(
                 dateProvider.selectedDate.isEmpty
                     ? 'Select Date'
                     : dateProvider.selectedDate,
-                style: const TextStyle(fontSize: 14),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
               ),
-            ),
-            const SizedBox(width: 5),
-            Container(color: Colors.grey, width: 1, height: 20),
-            const SizedBox(width: 5),
-            const Icon(Icons.calendar_month),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _showDatePicker(BuildContext context, CashierControllers dateProvider) async {
-    final DateTime? pickedDate = await showDatePicker(
-      context: context,
-      initialDate: DateTime.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2101),
-    );
-
-    if (pickedDate != null) {
-      final formattedDate = "${pickedDate.day}/${pickedDate.month}/${pickedDate.year}";
-      dateProvider.selectDate(formattedDate);
-    }
-  }
-}
-
-class _UserInfo extends StatelessWidget {
-  const _UserInfo();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Row(
-      children: [
-        Expanded(
-          flex: 3,
-          child: Text('Rahman Khan',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-        ),
-        Expanded(
-          flex: 1,
-          child: Text('Salesman',
-              style: TextStyle(fontSize: 16, color: Colors.grey)),
-        ),
-        Expanded(
-          flex: 1,
-          child: Text('Emp ID: 524158',
-              style: TextStyle(fontSize: 16, color: Colors.grey)),
-        ),
-        Expanded(
-          flex: 1,
-          child: _ExpandButton(),
-        ),
-      ],
-    );
-  }
-}
-
-class _ExpandButton extends StatelessWidget {
-  const _ExpandButton();
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: Container(
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Color(0xFFEBEBEB),
-        ),
-        padding: const EdgeInsets.all(8),
-        child: const Icon(Icons.keyboard_arrow_up_rounded, size: 20),
-      ),
-    );
-  }
-}
-
-class _CouponTables extends StatelessWidget {
-  const _CouponTables();
-
-  @override
-  Widget build(BuildContext context) {
-    const _couponData = CouponData();
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          _CouponTable(
-            columns: _couponData.collectedColumns,
-            rows: _couponData.collectedRows,
-            isCouponRow2: true,
-          ),
-          const SizedBox(height: 20),
-          _CouponTable(
-            columns: _couponData.bookColumns,
-            rows: _couponData.bookRows,
-            isCouponRow2: false,
-          ),
-          const SizedBox(height: 20),
-          _CouponTable(
-            columns: _couponData.collectedDetailsColumns,
-            rows: _couponData.collectedDetailsRows,
-            isCouponRow2: false,
-          ),
+            );
+          }),
+          sizedBoxWT5,
+          Container(color: grey9B9B, width: 1, height: 20),
+          sizedBoxWT5,
+          const Icon(Icons.calendar_month),
         ],
       ),
     );
   }
-}
 
-class _CouponTable extends StatelessWidget {
-  const _CouponTable({
-    required this.columns,
-    required this.rows,
-    required this.isCouponRow2,
-  });
+  Widget _buildUserInfoRow(String name, int index) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 3,
+          child: Text_Widget(text: name, fontSize: 16, fontweight: wt500),
+        ),
+        Expanded(
+          flex: 1,
+          child: Text_Widget(
+            text: 'Salesman',
+            fontSize: 16,
+            fontweight: wt400,
+            color: grey5454,
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Text_Widget(
+            text: 'Emp ID: 524158',
+            fontSize: 16,
+            fontweight: wt400,
+            color: grey5454,
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: Consumer<CashierControllers>(
+                builder: (context, visibilityProvider, child) {
+                  return GestureDetector(
+                    onTap: () {
+                      visibilityProvider.toggleVisibility(index);
+                    },
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: greyEBEB,
+                      ),
+                      padding: const EdgeInsets.all(8),
+                      child: Icon(
+                        visibilityProvider.isVisible(index)
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        size: 20,
+                      ),
+                    ),
+                  );
+                }
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 
-  final List<String> columns;
-  final List<List<dynamic>> rows;
-  final bool isCouponRow2;
 
-  @override
-  Widget build(BuildContext context) {
+
+  Widget _buildDataTable(List<String> columns, List<List<dynamic>> rows, bool isCouponRow2,BuildContext context) {
+    Map<int, TableColumnWidth> getColumnWidths() {
+      if (columns == couponColumns1) {
+        return {
+          0: const FlexColumnWidth(8),
+          1: const FlexColumnWidth(1),
+        };
+      } else {
+        return {
+          0: const FlexColumnWidth(2),
+          1: const FlexColumnWidth(6),
+          2: const FlexColumnWidth(1),
+        };
+      }
+    }
+
     return Container(
       decoration: BoxDecoration(
         border: Border.all(
@@ -651,126 +251,418 @@ class _CouponTable extends StatelessWidget {
         ),
       ),
       child: Table(
-        columnWidths: const {
-          0: FlexColumnWidth(4),
-          1: FlexColumnWidth(1),
-        },
+        columnWidths: getColumnWidths(),
         border: const TableBorder(
           verticalInside: BorderSide(
-            color: Color(0xFFDADADA),
+            color: greyDADA,
             width: 0.5,
           ),
         ),
         children: [
           TableRow(
-            decoration: const BoxDecoration(color: Color(0xFFF3F3FF)),
-            children: columns.map((column) => _TableCell(text: column)).toList(),
+            decoration: const BoxDecoration(
+              color: blueF3FF,
+            ),
+            children: columns.map((column) {
+              return _buildTableCell(column, font14, wt500, black1111);
+            }).toList(),
           ),
-          ...rows.map((row) => _TableDataRow(row: row, isCouponRow2: isCouponRow2)),
+          ...rows.map((row) => _buildTableRow(row, isCouponRow2, columns,context)),
         ],
       ),
     );
   }
-}
 
-class _TableCell extends StatelessWidget {
-  const _TableCell({required this.text});
+  TableRow _buildTableRow(List<dynamic> row, bool isCouponRow2, List<String> columns,BuildContext context) {
+    return TableRow(
+      decoration: BoxDecoration(
+        color: row[0] == 'Total Coupons' ? const Color(0xFFF5F5F5) : null,
+        border: const Border(
+          top: BorderSide(
+            color: greyDADA,
+            width: 0.5,
+          ),
+        ),
+      ),
+      children: row.asMap().entries.map((entry) {
+        return _buildTableCellContent(entry.value, isCouponRow2, columns, entry.key,context);
+      }).toList(),
+    );
+  }
 
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
+  Widget _buildTableCell(String text, double fontSize, FontWeight fontWeight, Color color) {
+    return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
+      child: Text_Widget(
+        text: text,
+        fontSize: fontSize,
+        fontweight: fontWeight,
+        color: color,
       ),
     );
   }
-}
 
-class _TableDataRow extends TableRow {
-  _TableDataRow({
-    required List<dynamic> row,
-    required bool isCouponRow2,
-  }) : super(
-    decoration: const BoxDecoration(
-      border: Border(
-        top: BorderSide(color: Color(0xFFDADADA), width: 0.5),
-      ),
-    ),
-    children: row.map((cell) => _TableDataCell(
-      cell: cell,
-      isCouponRow2: isCouponRow2,
-    )).toList(),
-  );
-}
+  Widget _buildTableCellContent(dynamic cell, bool isCouponRow2, List<String> columns, int columnIndex, BuildContext context) {
+    bool isAllocatedCouponColumn = columns.contains('Allocated Coupon Books') &&
+        columnIndex == 1 &&
+        cell is List;
 
-class _TableDataCell extends StatelessWidget {
-  const _TableDataCell({
-    required this.cell,
-    required this.isCouponRow2,
-  });
-
-  final dynamic cell;
-  final bool isCouponRow2;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
+    return Container(
       padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-      child: cell is List ? _CouponList(
-        codes: cell as List<String>,
-        isCouponRow2: isCouponRow2,
-      ) : Text(
-        cell.toString(),
-        style: const TextStyle(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-        ),
-      ),
-    );
-  }
-}
-
-class _CouponList extends StatelessWidget {
-  const _CouponList({
-    required this.codes,
-    required this.isCouponRow2,
-  });
-
-  final List<String> codes;
-  final bool isCouponRow2;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: codes.map((code) => Padding(
-          padding: const EdgeInsets.only(left: 5),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(
-              color: isCouponRow2
-                  ? const Color(0xFFFFE2E0)
-                  : const Color(0xFFD7F4DE),
-              borderRadius: BorderRadius.circular(2),
-            ),
-            child: Text(
-              code,
-              style: const TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
+      child: cell is List
+          ? Row(
+        children: [
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  ...(cell as List<String>).map((code) {
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 5),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: isCouponRow2
+                              ? const Color(0xFFFFE2E0)
+                              : const Color(0xFFD7F4DE),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                        child: Text_Widget(
+                          text: code,
+                          fontSize: font12,
+                          fontweight: wt500,
+                          color: black1111,
+                        ),
+                      ),
+                    );
+                  }),
+                ],
               ),
             ),
           ),
-        )).toList(),
+          if (isAllocatedCouponColumn)
+            Padding(
+              padding: const EdgeInsets.only(left: 8),
+              child: GestureDetector(
+                onTap: () {
+                  showAllocatedCouponDialog(context);
+                },
+                child: Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: blueF3FF,
+                    border: Border.all(color: blue3F9D),
+                  ),
+                  child: Center(
+                    child: Image.asset(
+                      'assets/finantialManager/couponbooksale.png',
+                      scale: 4,
+                      color: blue3F9D,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      )
+          : Text_Widget(
+        text: cell.toString(),
+        fontSize: font14,
+        fontweight: wt500,
+        color: black1111,
       ),
     );
   }
+
+  void showAllocatedCouponDialog(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          child: Consumer<CashierControllers>(
+            builder: (context, couponSelectionProvider, child) {
+              return Container(
+                width: width / 2,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+                decoration: BoxDecoration(
+                  color: whiteF7F7,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text_Widget(
+                            text: 'Allocate Coupon Books',
+                            fontSize: font16,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              back(context);
+                            },
+                            child: Container(
+                              width: 30,
+                              height: 30,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: whiteEBEB,
+                              ),
+                              child: const Icon(
+                                Icons.clear,
+                                color: grey5454,
+                                size: 10,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT10,
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(
+                          border: Border.all(color: grey9B9B),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: TextField(
+                          textAlign: TextAlign.start,
+                          decoration: InputDecoration(
+                            hintText: 'Search Coupon Book number',
+                            hintStyle: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                fontWeight: wt400,
+                                fontSize: 14,
+                                color: grey5454,
+                              ),
+                            ),
+                            border: InputBorder.none,
+                            prefixIcon: const Icon(
+                              Icons.search,
+                              color: black1111,
+                              size: 21,
+                            ),
+                            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+                          ),
+                        ),
+                      ),
+                      sizedBoxHT10,
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 6,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                          childAspectRatio: 3.5,
+                        ),
+                        itemCount: 24,
+                        itemBuilder: (context, index) {
+                          String couponCode = 'CODE-${index + 1}';
+                          bool isSelected = couponSelectionProvider.selectedCoupons.contains(couponCode);
+
+                          return GestureDetector(
+                            onTap: () {
+                              couponSelectionProvider.toggleCouponSelection(couponCode);
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.only(left: 2, right: 2),
+                              decoration: BoxDecoration(
+                                color: isSelected ? greenF4DE : greyEBEB,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Center(
+                                child: Text_Widget(
+                                  text: couponCode,
+                                  fontSize: font16,
+                                  fontweight: wt500,
+                                  color: black1111,
+                                ),
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      sizedBoxHT20,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: SecondaryButton_Widget(
+                              text: 'Clear',
+                              onPressed: () {
+                                couponSelectionProvider.clearSelection();
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ),
+                          sizedBoxWT10,
+                          Expanded(
+                            child: PrimaryButton_Widget(
+                              text: 'Allocate',
+                              onPressed: () {
+
+                                showSelectCouponDialog(context, couponSelectionProvider.selectedCoupons);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+
+
+
+  void showSelectCouponDialog(BuildContext context, List<String> selectedCoupons) {
+    var width = MediaQuery.of(context).size.width;
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return Dialog(
+          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          backgroundColor: whiteF7F7,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20.0),
+          ),
+          child: Container(
+            width: width / 2,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+            decoration: BoxDecoration(
+              color: whiteF7F7,
+              borderRadius: BorderRadius.circular(20.0),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: whiteEBEB,
+                          ),
+                          child: const Icon(
+                            Icons.arrow_back_ios_new,
+                            color: grey5454,
+                            size: 10,
+                          ),
+                        ),
+                      ),
+                      Text_Widget(
+                        text: 'Selected Coupon Books',
+                        fontSize: font16,
+                        fontweight: wt500,
+                        color: black1111,
+                      ),
+                      GestureDetector(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: Container(
+                          width: 30,
+                          height: 30,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: whiteEBEB,
+                          ),
+                          child: const Icon(Icons.clear, color: grey5454, size: 10),
+                        ),
+                      ),
+                    ],
+                  ),
+                  sizedBoxHT10,
+
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 6,
+                      crossAxisSpacing: 8,
+                      mainAxisSpacing: 8,
+                      childAspectRatio: 3.5,
+                    ),
+                    itemCount: selectedCoupons.length,
+                    itemBuilder: (context, index) {
+                      String couponCode = selectedCoupons[index];
+
+                      return Container(
+                        padding: const EdgeInsets.only(left: 2, right: 2),
+                        decoration: BoxDecoration(
+                          color: greenF4DE,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Center(
+                          child: Text_Widget(
+                            text: couponCode,
+                            fontSize: font16,
+                            fontweight: wt500,
+                            color: black1111,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  sizedBoxHT20,
+                  Row(
+                    children: [
+                      Expanded(
+                        child: SecondaryButton_Widget(
+                          text: 'Back',
+                          onPressed: () {
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Expanded(
+                        child: PrimaryButton_Widget(
+                          text: 'Confirm',
+                          onPressed: () {
+
+                            Navigator.pop(context);
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+
+
 }

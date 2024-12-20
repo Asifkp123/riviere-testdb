@@ -10,10 +10,46 @@ class CashierControllers with ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedcashierdate = '';
+  String selectedCashierDate = '';
 
   void selectCashierDate(String date) {
-    selectedcashierdate = date;
+    selectedCashierDate = date;
+    notifyListeners();
+  }
+
+  final Map<int, bool> _visibilityStates = {};
+
+
+  void toggleVisibility(int index) {
+    if (_visibilityStates.containsKey(index)) {
+      _visibilityStates[index] = !_visibilityStates[index]!;
+    } else {
+      _visibilityStates[index] = true;
+    }
+    notifyListeners();
+  }
+
+
+  bool isVisible(int index) {
+    return _visibilityStates[index] ?? false;
+  }
+/// allocated coupon selection
+  final List<String> _selectedCoupons = [];
+
+  List<String> get selectedCoupons => _selectedCoupons;
+
+  void toggleCouponSelection(String couponCode) {
+    if (_selectedCoupons.contains(couponCode)) {
+      _selectedCoupons.remove(couponCode); // Deselect coupon
+    } else {
+      _selectedCoupons.add(couponCode); // Select coupon
+    }
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+  // Clear selected coupons
+  void clearSelection() {
+    _selectedCoupons.clear();
     notifyListeners();
   }
 

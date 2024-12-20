@@ -1147,9 +1147,9 @@ class DatePicker extends StatelessWidget {
             GestureDetector(
               onTap: () => _showDatePicker(context, dateProvider),
               child: Text(
-                dateProvider.selectedcashierdate.isEmpty
+                dateProvider.selectedCashierDate.isEmpty
                     ? 'Select Date'
-                    : dateProvider.selectedcashierdate,
+                    : dateProvider.selectedCashierDate,
                 style: const TextStyle(fontSize: 14),
               ),
             ),
