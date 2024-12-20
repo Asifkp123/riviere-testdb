@@ -5,9 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../Cashier/Controllers/casher_controller.dart';
+import '../../../Constants/fontWeights.dart';
+import '../../../Providers/MainProvider.dart';
+import '../Controllers/casher_controller.dart';
 
 class CashierSettlementreport extends StatelessWidget {
    CashierSettlementreport({super.key});
@@ -46,12 +46,9 @@ class CashierSettlementreport extends StatelessWidget {
                   height: height/10,
                   width: width,
                   decoration: BoxDecoration(color: whiteFFFF),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Row(
                     children: [
-                      SizedBox(),
-                      SizedBox(),
-                      SizedBox(),
-                      SizedBox(),
+                     Spacer(),
                       Container(
                           height: height/18,
                           width: width/4,
@@ -73,6 +70,7 @@ class CashierSettlementreport extends StatelessWidget {
                             ),
                           )
                       ),
+                      SizedBox(width: width/80,),
                       Container(
                           height: height/20,
                           width: width/10,
@@ -94,7 +92,9 @@ class CashierSettlementreport extends StatelessWidget {
                             ],
                           )
                       ),
+                      SizedBox(width: width/80,),
                       DatePickersettlement(),
+                      SizedBox(width: width/80,),
                       Container(
                         height: 40,
                         width: 40,
@@ -112,6 +112,7 @@ class CashierSettlementreport extends StatelessWidget {
                         ),
                         child: Image.asset("assets/icons/pdf.png",scale: 5,),
                       ),
+                      SizedBox(width: width/80,),
                       Container(
                         height: 40,
                         width: 40,
@@ -1561,12 +1562,12 @@ class DatePickersettlement extends StatelessWidget {
               onTap: () => _showDatePicker(context, dateProvider),
               child: Text(
                 dateProvider.selectedsettlementdate.isEmpty
-                    ? 'Select Date'
+                    ? 'Today'
                     : dateProvider.selectedsettlementdate,
                 style: const TextStyle(fontSize: 14),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 15),
             const Icon(Icons.calendar_month),
           ],
         ),

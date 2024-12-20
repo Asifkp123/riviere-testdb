@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/cashier_settlementreport.dart';
+import 'package:riviere/Modules/Cashier/Views/cashier_settlementreport.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../Store Manager/widgets/search_DropdownWidgets.dart';
+import 'cashier_homescreen.dart';
+import 'credit_settlement_screen.dart';
 
 class CashierRoutesearchscreen extends StatelessWidget {
   const CashierRoutesearchscreen({super.key});
@@ -124,26 +126,31 @@ class CashierRoutesearchscreen extends StatelessWidget {
                     ),
                   ),
                   SizedBox(width: 50,),
-                  Container(
-                      height: height/20,
-                      width: width/8,
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(9),
-                          image: DecorationImage(image: AssetImage("assets/images/settlebg.png"),fit: BoxFit.cover)
-                      ),
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.credit_card,color: whiteFFFF,size: width/90,),
-                          SizedBox(width: 5,),
-                          Text("Credit Settlement",
-                            style: GoogleFonts.poppins(
-                              fontWeight: FontWeight.w500,
-                              fontSize: width/100,
-                              color: whiteFFFF,
+                  InkWell(
+                    onTap: (){
+                      callNext(CreditSettlementScreen(), context);
+                    },
+                    child: Container(
+                        height: height/20,
+                        width: width/8,
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(9),
+                            image: DecorationImage(image: AssetImage("assets/images/settlebg.png"),fit: BoxFit.cover)
+                        ),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.credit_card,color: whiteFFFF,size: width/90,),
+                            SizedBox(width: 5,),
+                            Text("Credit Settlement",
+                              style: GoogleFonts.poppins(
+                                fontWeight: FontWeight.w500,
+                                fontSize: width/100,
+                                color: whiteFFFF,
+                              ),
                             ),
-                          ),
-                        ],
-                      )
+                          ],
+                        )
+                    ),
                   ),
                 ],
               ),
@@ -306,7 +313,11 @@ class CustomAutocompleteweb extends StatelessWidget {
                                     const SizedBox(height: 10),
                                   ],
                                 ),
-                                Icon(Icons.keyboard_arrow_right,color: black1111,)
+                                InkWell(
+                                  onTap: (){
+                                    callNext(CashierHomescreen(), context);
+                                  },
+                                    child: Icon(Icons.keyboard_arrow_right,color: black1111,))
                               ],
                             ),
                           ),

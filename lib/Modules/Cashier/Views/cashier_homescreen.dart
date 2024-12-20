@@ -23,6 +23,7 @@ import 'company_ adjustment_for_cashier.dart';
 import 'corporate_ customers_for_cashier.dart';
 import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_details_for_cashier.dart';
+import 'credit_settlement_screen.dart';
 
 class CashierHomescreen extends StatelessWidget {
   CashierHomescreen({super.key});
@@ -299,36 +300,41 @@ class CashierHomescreen extends StatelessWidget {
                       ),
                       Row(
                         children: [
-                          Container(
-                              height: height / 20,
-                              width: width / 8,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(9),
-                                  image: DecorationImage(
-                                      image: AssetImage(
-                                          "assets/images/settlebg.png"),
-                                      fit: BoxFit.cover)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.credit_card,
-                                    color: whiteFFFF,
-                                    size: width / 90,
-                                  ),
-                                  SizedBox(
-                                    width: 5,
-                                  ),
-                                  Text(
-                                    "Credit Settlement",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w500,
-                                      fontSize: width / 100,
+                          InkWell(
+                            onTap: (){
+                              callNext(CreditSettlementScreen(), context);
+                            },
+                            child: Container(
+                                height: height / 20,
+                                width: width / 8,
+                                decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(9),
+                                    image: DecorationImage(
+                                        image: AssetImage(
+                                            "assets/images/settlebg.png"),
+                                        fit: BoxFit.cover)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.credit_card,
                                       color: whiteFFFF,
+                                      size: width / 90,
                                     ),
-                                  ),
-                                ],
-                              )),
+                                    SizedBox(
+                                      width: 5,
+                                    ),
+                                    Text(
+                                      "Credit Settlement",
+                                      style: GoogleFonts.poppins(
+                                        fontWeight: FontWeight.w500,
+                                        fontSize: width / 100,
+                                        color: whiteFFFF,
+                                      ),
+                                    ),
+                                  ],
+                                )),
+                          ),
                           SizedBox(
                             width: width / 60,
                           ),

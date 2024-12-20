@@ -35,7 +35,7 @@ import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
-import 'Modules/Finance Manager(Web)/views/head_cashiers/cashier_settlementreport.dart';
+import 'Modules/Cashier/Views/cashier_settlementreport.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
@@ -142,7 +142,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CreditSettlementScreen(),
+        home:  CashierHomescreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
