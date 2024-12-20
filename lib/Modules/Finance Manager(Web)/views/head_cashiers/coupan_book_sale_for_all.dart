@@ -37,28 +37,24 @@ class CouponBookSaleForAll extends StatelessWidget {
   Widget _buildMainTableSection() {
     final paymentHistory = _getPaymentHistory();
 
-    return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: _buildBoxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.separated(
-              // padding: const EdgeInsets.all(8),
-              itemCount: paymentHistory.length,
-              separatorBuilder: (_, __) => const Divider(
-                color: greyDADA,
-                height: 1,
-                thickness: 1,
-              ),
-              itemBuilder: (context, index) {
-                return _buildPaymentRow(paymentHistory[index]);
-              },
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: ListView.separated(
+            // padding: const EdgeInsets.all(8),
+            itemCount: paymentHistory.length,
+            separatorBuilder: (_, __) => const Divider(
+              color: greyDADA,
+              height: 1,
+              thickness: 1,
             ),
+            itemBuilder: (context, index) {
+              return _buildPaymentRow(paymentHistory[index]);
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 

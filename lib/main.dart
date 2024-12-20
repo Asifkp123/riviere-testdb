@@ -21,11 +21,23 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+
+import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Views/coupon_details_for_cashier.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/store manager (Web)/views/current_status_storemanager.dart';
+import 'Modules/store manager (Web)/views/edit_moq_storeweb.dart';
+import 'Modules/store manager (Web)/views/minimun_order_storeweb.dart';
+import 'Modules/store manager (Web)/views/route_storeweb.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -110,6 +122,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => CashierControllers(),
         ),
         ChangeNotifierProvider(
           create: (context) => LoginScreenController(),

@@ -24,7 +24,6 @@ class TotalReceivedAmountScreen extends StatelessWidget {
               flex: 3,
               child: Column(
                 children: [
-
                   Expanded(child: _buildMainTableSection()),
                 ],
               ),
@@ -40,38 +39,34 @@ class TotalReceivedAmountScreen extends StatelessWidget {
 
 
   Widget _buildMainTableSection() {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      decoration: _boxDecoration(),
-      child: Column(
-        children: [
-          _buildTableHeader(),
-          Expanded(
-            child: ListView.separated(
-              itemCount: _paymentHistory.length,
-              separatorBuilder: (_, index) => const Divider(
-                color: Colors.grey,
-                height: 1,
-              ),
-              itemBuilder: (context, index) {
-
-                if (index == _paymentHistory.length - 1) {
-                  return Column(
-                    children: [
-                      _buildPaymentRow(_paymentHistory[index]),
-                      const Divider(
-                        color: Colors.grey,
-                        height: 1,
-                      ),
-                    ],
-                  );
-                }
-                return _buildPaymentRow(_paymentHistory[index]);
-              },
+    return Column(
+      children: [
+        _buildTableHeader(),
+        Expanded(
+          child: ListView.separated(
+            itemCount: _paymentHistory.length,
+            separatorBuilder: (_, index) => const Divider(
+              color: Colors.grey,
+              height: 1,
             ),
+            itemBuilder: (context, index) {
+
+              if (index == _paymentHistory.length - 1) {
+                return Column(
+                  children: [
+                    _buildPaymentRow(_paymentHistory[index]),
+                    const Divider(
+                      color: Colors.grey,
+                      height: 1,
+                    ),
+                  ],
+                );
+              }
+              return _buildPaymentRow(_paymentHistory[index]);
+            },
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -159,10 +154,6 @@ class TotalReceivedAmountScreen extends StatelessWidget {
       ),
     );
   }
-
-
-
-
 
   BoxDecoration _boxDecoration() {
     return BoxDecoration(

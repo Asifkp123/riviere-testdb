@@ -122,6 +122,7 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
   bool isExpanded = false;
   void toggle() {
     isExpanded = !isExpanded;
@@ -593,7 +594,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
   Future<void> selectCusWeekDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
