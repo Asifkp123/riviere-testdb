@@ -4,7 +4,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/tableData.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tableDataForCouponBookSale.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Controllers/dashboardScreenController.dart';
@@ -93,15 +94,15 @@ class CouponBookSaleDetailScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableData();
+        return TableDataForCouponBookSale();
       case "Ariff Muhammed":
-        return TableData();
+        return TableDataForCouponBookSale();
       case "Aminah Zahra":
-        return TableData();
+        return TableDataForCouponBookSale();
       case "Khalid Al-Mansoor":
-        return TableData();
+        return TableDataForCouponBookSale();
       case "Fatima Noor":
-        return TableData();
+        return TableDataForCouponBookSale();
       default:
         return const Center(child: Text("No Data Available"));
     }

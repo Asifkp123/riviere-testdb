@@ -1,0 +1,210 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../../Constants/fontWeights.dart';
+
+class TotalRecievedAmountDetailScreenForFM extends StatelessWidget {
+  TotalRecievedAmountDetailScreenForFM({super.key});
+  final List<String> _names = [
+    'All',
+    'Ariff Muhammed',
+    'Zainul Abidin',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenController>(context);
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Consumer<FinanceManagerController>(
+            builder: (context, value, child) {
+          String selectedCategory = value.selectedTab;
+          return Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    boxShadow: [
+                      BoxShadow(
+                        offset: const Offset(0, 100),
+                        blurRadius: 100,
+                        spreadRadius: -100,
+                        color: Colors.black.withOpacity(0.1),
+                      ),
+                      BoxShadow(
+                        offset: const Offset(0, 400),
+                        blurRadius: 400,
+                        spreadRadius: -200,
+                        color: Colors.black.withOpacity(0.2),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          GestureDetector(
+                              onTap: () {
+                                provider.backToPreviousScreen();
+                              },
+                              child: const Icon(
+                                Icons.arrow_back_ios_new,
+                                size: 18,
+                                color: black1B1F,
+                              )),
+                          sizedBoxWT10,
+                          Text_Widget(
+                            text: 'Total Received Amount',
+                            fontSize: 16,
+                            fontweight: wt600,
+                            color: black1111,
+                          ),
+                        ],
+                      ),
+                      sizedBoxHT20,
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: CustomTabBarForFM(
+                          tabs: _names,
+                          onTabChanged: (selectedTab) {
+                            value.selectTab(selectedTab);
+                          },
+                        ),
+                      ),
+                      Expanded(
+                          child: _getContentForSelectedCategory(
+                              selectedCategory, context)),
+                    ],
+                  ),
+                ),
+              ),
+              Expanded(flex: 1, child: _buildSummarySection()),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
+  Widget _getContentForSelectedCategory(String category, BuildContext context) {
+    switch (category) {
+      case "All":
+        return const TotalReceivedAmountScreen();
+      case "Ariff Muhammed":
+        return const Text('Ariff Muhammed');
+      case "Zainul Abidin":
+        return const Text('Zainul Abidin');
+      default:
+        return const Center(child: Text("No Data Available"));
+    }
+  }
+
+  Widget _buildSummarySection() {
+    return Container(
+      margin: const EdgeInsets.all(10),
+      child: Column(
+        children: [
+          _buildSalesByCardHeader(),
+          const SizedBox(height: 10),
+          _buildTotalRoutesCard('Total Routes', '500', Colors.black),
+          const SizedBox(height: 10),
+          _buildTotalRoutesCard('Completed', '450', Colors.black),
+          const SizedBox(height: 10),
+          _buildTotalRoutesCard('Pending Routes', '50', Colors.red),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTotalRoutesCard(String title, String value, Color valueColor) {
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      decoration: _buildBoxDecoration(),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
+          ),
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: valueColor,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  BoxDecoration _buildBoxDecoration() {
+    return BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(13),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.2),
+          offset: const Offset(0, 16),
+          blurRadius: 16,
+          spreadRadius: -2,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSalesByCardHeader() {
+    return Container(
+      width: 400,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(13),
+        image: const DecorationImage(
+          image: AssetImage('assets/images/Component 22.png'),
+          fit: BoxFit.cover,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.2),
+            offset: const Offset(0, 16),
+            blurRadius: 16,
+            spreadRadius: -2,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 10),
+      child: Column(
+        children: [
+          Text_Widget(
+              text: "10,460 AED",
+              fontSize: 32,
+              fontweight: wt800,
+              color: green3F9D2C),
+          sizedBoxHT8,
+          Text_Widget(
+              text: "Total Received Amount",
+              fontSize: 12,
+              fontweight: wt500,
+              color: grey5454)
+        ],
+      ),
+    );
+  }
+}
