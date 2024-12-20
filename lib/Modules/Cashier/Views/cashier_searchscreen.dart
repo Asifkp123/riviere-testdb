@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Cashier/Views/cashier_settlementreport.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
+import 'cashier_routesearchscreen.dart';
 
 class CashierSearchscreen extends StatelessWidget {
   const CashierSearchscreen({super.key});
@@ -21,6 +24,7 @@ class CashierSearchscreen extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
+          automaticallyImplyLeading: false,
           backgroundColor: whiteFFFF,
           actions: [
             Row(
@@ -88,7 +92,6 @@ class CashierSearchscreen extends StatelessWidget {
                 SizedBox(height: height/18,),
                 Container(
                   padding: EdgeInsets.symmetric(vertical: 8,horizontal: 10),
-                  height: height/10,
                   width: width/2,
                   decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
@@ -120,11 +123,16 @@ class CashierSearchscreen extends StatelessWidget {
                         ),
                         child: Row(mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text("Search",
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w500,
-                                fontSize: width/100,
-                                color: whiteFFFF,
+                            InkWell(
+                              onTap: (){
+                                callNext(CashierRoutesearchscreen(), context);
+                              },
+                              child: Text("Search",
+                                style: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: width/100,
+                                  color: whiteFFFF,
+                                ),
                               ),
                             ),
                             SizedBox(width: 5,),
@@ -136,28 +144,31 @@ class CashierSearchscreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: height/25,),
-                Container(
-                    height: height/20,
-                    width: width/8,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(9),
-                        image: DecorationImage(image: AssetImage("assets/images/settlebg.png"),fit: BoxFit.cover)
-                    ),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.list_alt,color: whiteFFFF,size: width/90,),
-                        SizedBox(width: 5,),
-                        Text("Settlement Report",
-                          style: GoogleFonts.poppins(
-                            fontWeight: FontWeight.w500,
-                            fontSize: width/100,
-                            color: whiteFFFF,
+                InkWell(
+                  onTap: (){
+                    callNext(CashierSettlementreport(), context);
+                  },
+                  child: Container(
+                      height: height/20,
+                      width: width/8,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(9),
+                          image: DecorationImage(image: AssetImage("assets/images/settlebg.png"),fit: BoxFit.cover)
+                      ),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.list_alt,color: whiteFFFF,size: width/90,),
+                          SizedBox(width: 5,),
+                          Text("Settlement Report",
+                            style: GoogleFonts.poppins(
+                              fontWeight: FontWeight.w500,
+                              fontSize: width/100,
+                              color: whiteFFFF,
+                            ),
                           ),
-                        ),
-          
-          
-                      ],
-                    )
+                        ],
+                      )
+                  ),
                 ),
                 SizedBox(height: height/8,),
                 SizedBox(
@@ -209,8 +220,8 @@ class CashierSearchscreen extends StatelessWidget {
                               ),
                             ),
                             Positioned(
-                                right: 8,
-                                top: 10,
+                                right: 12,
+                                top: 13,
                                 child: Icon(
                                   Icons.cancel,
                                   color: blue8ED0,
