@@ -1,0 +1,92 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/statsGrids.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class DashboardScreenForHeadCashier extends StatelessWidget {
+  const DashboardScreenForHeadCashier({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dateProvider =
+        Provider.of<HeadCashierDashboardScreenController>(context);
+    return Container(
+      height: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      decoration: BoxDecoration(
+        color: whiteFFFF,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.5),
+            spreadRadius: 1,
+            blurRadius: 2,
+            offset: Offset(0, 3), // changes position of shadow
+          ),
+        ],
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(child: StatusCard(title: 'Pending', count: 62)),
+                sizedBoxWT15,
+                Expanded(child: StatusCard(title: 'Completed', count: 60)),
+                sizedBoxWT15,
+                Expanded(
+                  child: StatusCard(
+                    title: 'Pending Routs',
+                    count: 2,
+                    textColor: red30000,
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+
+            Divider(
+              height: 5,
+              thickness: 5,
+              color: greyF3F3,
+            ),
+
+            SizedBox(height: 16),
+
+            // Grid of Stat Cards
+            StatsGridForHeadCashier(),
+            SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: Divider(
+                    color: grey5454,
+                  ),
+                ),
+                Text_Widget(
+                  text: '  Allocated Coupon Book  ',
+                  fontSize: 13,
+                  fontweight: wt600,
+                ),
+                Expanded(
+                  child: const Divider(
+                    height: 1,
+                    color: grey5454,
+                  ),
+                )
+              ],
+            ),
+            SizedBox(height: 16),
+            CouponCardSectionForHeadCashier()
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -28,6 +28,7 @@ class CorporateCustomersScreen extends StatelessWidget {
           Consumer<FinanceManagerController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Container(
+          height: double.infinity,
           padding: const EdgeInsets.all(8),
           decoration: BoxDecoration(
             color: whiteFFFF,
