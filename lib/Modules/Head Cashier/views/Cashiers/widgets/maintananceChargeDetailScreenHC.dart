@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 
-
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/Cashiers/widgets/tableDataForMaintenanceChargeCashierForHeadCashier.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/tableData.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/summerySection.dart';
@@ -13,15 +13,16 @@ import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Controllers/head_cashier_controllers.dart';
 
-class MaintenanceChargeDetailScreenCashierForHeadCashier extends StatelessWidget {
+class MaintenanceChargeDetailScreenCashierForHeadCashier
+    extends StatelessWidget {
   MaintenanceChargeDetailScreenCashierForHeadCashier({super.key});
 
   final List<String> _names = [
     'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -29,8 +30,7 @@ class MaintenanceChargeDetailScreenCashierForHeadCashier extends StatelessWidget
     final provider = Provider.of<HeadCashierDashboardScreenController>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [
@@ -96,15 +96,15 @@ class MaintenanceChargeDetailScreenCashierForHeadCashier extends StatelessWidget
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableDataForHeadCashier();
-      case "Ariff Muhammed":
-        return TableDataForHeadCashier();
-      case "Aminah Zahra":
-        return TableDataForHeadCashier();
-      case "Khalid Al-Mansoor":
-        return TableDataForHeadCashier();
-      case "Fatima Noor":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeCashierForHeadCashier();
+      case "101":
+        return TableDataForMaintenanceChargeCashierForHeadCashier();
+      case "102":
+        return TableDataForMaintenanceChargeCashierForHeadCashier();
+      case "103":
+        return TableDataForMaintenanceChargeCashierForHeadCashier();
+      case "104":
+        return TableDataForMaintenanceChargeCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));
     }

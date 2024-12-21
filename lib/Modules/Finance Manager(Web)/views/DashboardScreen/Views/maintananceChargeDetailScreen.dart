@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScre
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/tableData.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tableDataForMaintenanceCharge.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -94,15 +95,15 @@ class MaintenanceChargeDetailScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableData();
+        return TableDataForMaintenanceCharge();
       case "Ariff Muhammed":
-        return TableData();
+        return TableDataForMaintenanceCharge();
       case "Aminah Zahra":
-        return TableData();
+        return TableDataForMaintenanceCharge();
       case "Khalid Al-Mansoor":
-        return TableData();
+        return TableDataForMaintenanceCharge();
       case "Fatima Noor":
-        return TableData();
+        return TableDataForMaintenanceCharge();
       default:
         return const Center(child: Text("No Data Available"));
     }

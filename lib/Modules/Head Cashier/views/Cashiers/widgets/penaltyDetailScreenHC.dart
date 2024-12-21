@@ -16,10 +16,10 @@ class PenaltyDetailScreenCashierForHeadCashier extends StatelessWidget {
 
   final List<String> _names = [
     'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -95,13 +95,13 @@ class PenaltyDetailScreenCashierForHeadCashier extends StatelessWidget {
     switch (category) {
       case "All":
         return TableDataForPenaltyCashierForHeadCashier();
-      case "Ariff Muhammed":
+      case "101":
         return TableDataForPenaltyCashierForHeadCashier();
-      case "Aminah Zahra":
+      case "102":
         return TableDataForPenaltyCashierForHeadCashier();
-      case "Khalid Al-Mansoor":
+      case "103":
         return TableDataForPenaltyCashierForHeadCashier();
-      case "Fatima Noor":
+      case "104":
         return TableDataForPenaltyCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));
