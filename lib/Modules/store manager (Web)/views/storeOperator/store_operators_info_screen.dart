@@ -2,16 +2,16 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Constants/my_functions.dart';
-import '../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
-import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Store Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
+import '../../../../Widgets/calendarWidgets/leftCalendarTextfield_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 
 class StoreOperatorsInfoScreen extends StatelessWidget {
   const StoreOperatorsInfoScreen({super.key});

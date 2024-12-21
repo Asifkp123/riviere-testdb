@@ -4,15 +4,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/containerWidgets/bottleStatus_Widgets.dart';
 
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
 import '../../../Constants/my_functions.dart';
-import '../../../Widgets/AlertBoxes/AlertBox_ClosingCompleted.dart';
-import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import 'current_status_storemanager.dart';
 
 class RouteBottleStoreweb extends StatelessWidget {
    RouteBottleStoreweb({super.key});
@@ -450,7 +443,7 @@ class RouteBottleStoreweb extends StatelessWidget {
               ),
 
 
-        
+
             ],
           ),
         ),
