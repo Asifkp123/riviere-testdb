@@ -35,7 +35,6 @@ import 'Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_stor
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_preview_storeweb.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_status_storeweb.dart';
 import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
-import 'Modules/store manager (Web)/views/route_bottle_storeweb.dart';
 import 'Modules/store manager (Web)/views/store_operators_screen.dart';
 
 import 'Providers/MainProvider.dart';
