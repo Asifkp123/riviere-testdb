@@ -4,6 +4,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/tableData.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';

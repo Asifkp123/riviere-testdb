@@ -3,15 +3,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Cashier/Views/penalty_for_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/sales_by_card_for_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/sales_by_credit_for_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/sales_by_offline_coupon_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/sales_by_online_coupon_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/total_recieved_amount_for_cashier.dart';
-import 'package:riviere/Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/Views/sales_by_card_all.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/penalty_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_credit_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_offline_coupon_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/sales_by_online_coupon_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../Constants/SizedBox.dart';
@@ -25,8 +24,8 @@ import 'coupon_book_sale_for_cashier.dart';
 import 'coupon_details_for_cashier.dart';
 import 'credit_settlement_screen.dart';
 
-class CashierHomescreen extends StatelessWidget {
-  CashierHomescreen({super.key});
+class CashierHomeScreen extends StatelessWidget {
+  CashierHomeScreen({super.key});
 
   List<String> gridcount = [
     "Total Sales Amount",

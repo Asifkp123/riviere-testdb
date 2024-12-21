@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/views/tableData.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/summerySection.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/tableDataForSalesByCredit.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -93,15 +94,15 @@ class SalesByCreditDetailScreen extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableData();
+        return TableDataForSalesByCredit();
       case "Ariff Muhammed":
-        return TableData();
+        return TableDataForSalesByCredit();
       case "Aminah Zahra":
-        return TableData();
+        return TableDataForSalesByCredit();
       case "Khalid Al-Mansoor":
-        return TableData();
+        return TableDataForSalesByCredit();
       case "Fatima Noor":
-        return TableData();
+        return TableDataForSalesByCredit();
       default:
         return const Center(child: Text("No Data Available"));
     }

@@ -1,0 +1,238 @@
+import 'package:flutter/widgets.dart';
+
+import '../../../Constants/myColors.dart';
+
+class StoreManagerWebController with ChangeNotifier {
+
+  ///tabbar
+  String _selectedCategory = "Inventory In";
+  String get selectedCategory => _selectedCategory;
+
+  int _selectedPageIndex = 0;
+  int get selectedPageIndex => _selectedPageIndex;
+
+  // Update the selected category
+  void setCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+
+  void setPageIndex(int index) {
+    _selectedPageIndex = index;
+    notifyListeners();
+  }
+  /// Inventory Management
+  String? _selectedUnit;
+  final Map<String, TextEditingController> _controllers = {};
+
+  String? get selectedUnit => _selectedUnit;
+
+  final List<String> productionUnits = [
+    "Production Unit DXB",
+    "Production Unit AUH",
+    "Bottle Manufacturing Unit",
+    "Purchase",
+  ];
+
+  final Map<String, List<Map<String, dynamic>>> inventoryItems = {
+    'Production Unit DXB': [
+      {
+        'bgColor': greenFFBA,
+        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'insideContainerColor': greenFFD9,
+        'bottleText': 'Filled Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'dxb_five_gallon',
+      },
+      {
+        'bgColor': greenFFBA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': greenFFD9,
+        'bottleText': 'Empty Two Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'dxb_two_gallon',
+      },
+
+    ],
+    'Production Unit AUH': [
+      {
+        'bgColor': greenFFBA,
+        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'insideContainerColor': greenFFD9,
+        'bottleText': 'Filled Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_five_gallon',
+      },
+      {
+        'bgColor': greenFFBA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': greenFFD9,
+        'bottleText': 'Empty Two Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon',
+      },
+    ],
+    'Bottle Manufacturing Unit': [
+      {
+        'bgColor': greenFFBA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': greenFFD9,
+        'bottleText': 'Empty Two Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon',
+      },
+    ],
+    'Purchase': [],
+  };
+
+  /// Inventory Out Management
+  String? _selectedOutUnit;
+  final Map<String, TextEditingController> _outControllers = {};
+
+  String? get selectedOutUnit => _selectedOutUnit;
+
+  final List<String> outProductionUnits = [
+    "Production Unit DXB",
+    "Production Unit AUH",
+    "Bottle Manufacturing Unit",
+    "Scrap",
+  ];
+
+  final Map<String, List<Map<String, dynamic>>> outInventoryItems = {
+    'Production Unit DXB': [
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Filled Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'dxb_five_gallon_out',
+      },
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Empty Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'dxb_two_gallon_out',
+      },
+    ],
+    'Production Unit AUH': [
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Filled Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_five_gallon_out',
+      },
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Empty Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon_out',
+      },
+    ],
+    'Bottle Manufacturing Unit': [
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Empty Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon_out',
+      },
+    ],
+    'Scrap': [
+      {
+        'bgColor': redD0CA,
+        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'insideContainerColor': redDFDB,
+        'bottleText': 'Empty Five Gallon Bottle',
+        'packageImg': 'assets/icons/package-received.png',
+        'controllerId': 'auh_two_gallon_out',
+      },
+    ],
+  };
+
+
+  StoreManagerWebController() {
+    _initControllers();
+  }
+
+  void _initControllers() {
+    inventoryItems.forEach((unit, items) {
+      for (var item in items) {
+        if (item['controllerId'] != null) {
+          _controllers[item['controllerId']] = TextEditingController();
+        }
+      }
+    });
+
+    outInventoryItems.forEach((unit,  items) {
+      for (var item in items) {
+        if (item['controllerId'] != null) {
+          _outControllers[item['controllerId']] = TextEditingController();
+        }
+      }
+    });
+  }
+
+  TextEditingController? getController(String controllerId) {
+    return _controllers[controllerId];
+  }
+  TextEditingController? getOutController(String controllerId) {
+    return _outControllers[controllerId];
+  }
+
+
+  void setSelectedUnit(String? unit) {
+    _selectedUnit = unit;
+    _controllers.forEach((_, controller) => controller.clear());
+    notifyListeners();
+  }
+
+  void setSelectedOutUnit(String? unit) {
+    _selectedOutUnit = unit;
+    _outControllers.forEach((_, controller) => controller.clear());
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _controllers.forEach((_, controller) => controller.dispose());
+    _outControllers.forEach((_, controller) => controller.dispose());
+    super.dispose();
+  }
+
+  /// filter chip for store manager
+  String _selectedFilter = 'All';
+
+  String get selectedFilter => _selectedFilter;
+
+  void setSelectedFilter(String filter) {
+    _selectedFilter = filter;
+    notifyListeners();
+  }
+///from date to date inventory report
+
+  DateTime? _fromDate;
+  DateTime? _toDate;
+
+  DateTime? get fromDate => _fromDate;
+  DateTime? get toDate => _toDate;
+
+  void setFromDate(DateTime date) {
+    _fromDate = date;
+    notifyListeners();
+  }
+
+  void setToDate(DateTime date) {
+    _toDate = date;
+    notifyListeners();
+  }
+
+}

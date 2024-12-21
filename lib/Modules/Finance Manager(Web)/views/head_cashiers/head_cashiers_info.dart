@@ -52,7 +52,7 @@ class HeadCashiersInfo extends StatelessWidget {
     "assets/images/credit red.png",
     "assets/images/credit green.png",
     "assets/images/company-enterprise-icon 1.png",
-    "assets/images/crop_rotate_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png",
+    "assets/finantialManager/maintenancecharge.png",
     "assets/images/lsicon_coupon-outline.png",
   ];
   List<String> headname = [
@@ -411,7 +411,27 @@ class HeadCashiersInfo extends StatelessWidget {
                       if (index == 0) {
                         provider.showHeadCashierTotalSales();
                       } else if (index == 1) {
-                        provider.showTotalReceivedScreen();
+                        provider.showHeadCashierTotalReceived();
+                      } else if (index == 2) {
+                        provider.showSalesByCashScreenHC();
+                      } else if (index == 3) {
+                        provider.showSalesByCreditScreenHC();
+                      } else if (index == 4) {
+                        provider.showOfflineCouponScreenHC();
+                      } else if (index == 5) {
+                        provider.showOnlineCouponScreenHC();
+                      } else if (index == 6) {
+                        provider.showSalesByCardScreenHC();
+                      } else if (index == 7) {
+                        provider.showPenaltyScreenHC();
+                      } else if (index == 8) {
+                        provider.showCompanyAdjustmentScreenHC();
+                      } else if (index == 9) {
+                        provider.showCorporateCustomersScreenHC();
+                      } else if (index == 10) {
+                        provider.showMaintenanceChargeScreenHC();
+                      } else if (index == 11) {
+                        provider.showCouponBookSaleScreenHC();
                       }
                       // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
                       // print('dnfdkjdf'+gridcount[index]);

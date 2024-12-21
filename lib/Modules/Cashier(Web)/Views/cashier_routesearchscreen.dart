@@ -2,13 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Cashier/Views/cashier_settlementreport.dart';
-
-import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
-import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../../Store Manager/widgets/search_DropdownWidgets.dart';
 import 'cashier_homescreen.dart';
+import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 
 class CashierRoutesearchscreen extends StatelessWidget {
@@ -315,7 +311,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                                 ),
                                 InkWell(
                                   onTap: (){
-                                    callNext(CashierHomescreen(), context);
+                                    callNext(CashierHomeScreen(), context);
                                   },
                                     child: Icon(Icons.keyboard_arrow_right,color: black1111,))
                               ],
