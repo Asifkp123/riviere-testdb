@@ -26,6 +26,12 @@ import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/transfer_preview_storeweb.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/transfer_status_storeweb.dart';
+import 'Modules/store manager (Web)/views/Stock Transfer/transfer_storeweb.dart';
 import 'Modules/store manager (Web)/views/route_bottle_storeweb.dart';
 import 'Modules/store manager (Web)/views/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
@@ -116,6 +122,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CashierControllers(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerWebController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -126,7 +135,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  RouteBottleStoreweb(),
+        home:  TransferStoreweb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

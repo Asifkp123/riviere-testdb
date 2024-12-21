@@ -16,12 +16,31 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
-
-
   void setPageIndex(int index) {
     _selectedPageIndex = index;
     notifyListeners();
   }
+
+  ///store manager web
+
+  String _selectedtab = "Pending";
+  String get selectedTab => _selectedtab;
+
+  int _selectedtabIndex = 0;
+  int get selectedTabIndex => _selectedtabIndex;
+
+  void setTab(String category) {
+    _selectedtab = category;
+    notifyListeners();
+  }
+  void setTabIndex(int index) {
+    _selectedtabIndex = index;
+    notifyListeners();
+  }
+
+
+
+
   /// Inventory Management
   String? _selectedUnit;
   final Map<String, TextEditingController> _controllers = {};
