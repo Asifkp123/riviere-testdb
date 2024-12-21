@@ -34,12 +34,12 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
 import 'Modules/store manager (Web)/views/current_status_storemanager.dart';
 import 'Modules/store manager (Web)/views/edit_moq_storeweb.dart';
 import 'Modules/store manager (Web)/views/minimun_order_storeweb.dart';
 import 'Modules/store manager (Web)/views/route_storeweb.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
-import 'Modules/store manager (Web)/views/Inventory Transfer/Inventory Report/inventory_report_for_smweb.dart';
 import 'Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
 import 'Providers/MainProvider.dart';
 

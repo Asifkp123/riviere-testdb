@@ -217,5 +217,22 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
+///from date to date inventory report
+
+  DateTime? _fromDate;
+  DateTime? _toDate;
+
+  DateTime? get fromDate => _fromDate;
+  DateTime? get toDate => _toDate;
+
+  void setFromDate(DateTime date) {
+    _fromDate = date;
+    notifyListeners();
+  }
+
+  void setToDate(DateTime date) {
+    _toDate = date;
+    notifyListeners();
+  }
 
 }
