@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 
 import '../../../Constants/my_functions.dart';
@@ -91,6 +92,8 @@ class RouteBottleStoreweb extends StatelessWidget {
                           color: black1111,
                         ),
                       ),
+                      sizedBoxHT15,
+
 
         
         
