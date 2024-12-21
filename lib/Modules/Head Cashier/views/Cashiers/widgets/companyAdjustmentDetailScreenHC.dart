@@ -18,10 +18,10 @@ class CompanyAdjustmentDetailScreenCashierForHeadCashier
 
   final List<String> _names = [
     'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -97,13 +97,13 @@ class CompanyAdjustmentDetailScreenCashierForHeadCashier
     switch (category) {
       case "All":
         return TableDataForCompanyAdjustmentCashierForHeadCashier();
-      case "Ariff Muhammed":
+      case "101":
         return TableDataForCompanyAdjustmentCashierForHeadCashier();
-      case "Aminah Zahra":
+      case "102":
         return TableDataForCompanyAdjustmentCashierForHeadCashier();
-      case "Khalid Al-Mansoor":
+      case "103":
         return TableDataForCompanyAdjustmentCashierForHeadCashier();
-      case "Fatima Noor":
+      case "104":
         return TableDataForCompanyAdjustmentCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));

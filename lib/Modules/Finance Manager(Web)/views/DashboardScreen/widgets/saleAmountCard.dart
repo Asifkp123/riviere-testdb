@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/dashboard.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/widgets/amountCard.dart';
 
 class SaleAmountCards extends StatelessWidget {

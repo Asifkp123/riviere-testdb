@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_bottle_storeweb.dart';
 
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class RouteStoreweb extends StatelessWidget {
    RouteStoreweb({super.key});
@@ -146,6 +148,7 @@ class RouteStoreweb extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
+                            callNext(RouteBottleStoreweb(), context);
                           },
                           child: Container(
                             margin: EdgeInsets.only(bottom: 5),

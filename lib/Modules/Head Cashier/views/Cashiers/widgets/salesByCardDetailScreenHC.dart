@@ -17,10 +17,10 @@ class SalesByCardDetailScreenForCashierForHeadCashier extends StatelessWidget {
 
   final List<String> _names = [
     'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -28,8 +28,7 @@ class SalesByCardDetailScreenForCashierForHeadCashier extends StatelessWidget {
     final provider = Provider.of<HeadCashierDashboardScreenController>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [
@@ -94,13 +93,13 @@ class SalesByCardDetailScreenForCashierForHeadCashier extends StatelessWidget {
     switch (category) {
       case "All":
         return TableDataForSalesByCardCashierForHeadCashier();
-      case "Ariff Muhammed":
+      case "101":
         return TableDataForSalesByCardCashierForHeadCashier();
-      case "Aminah Zahra":
+      case "102":
         return TableDataForSalesByCardCashierForHeadCashier();
-      case "Khalid Al-Mansoor":
+      case "103":
         return TableDataForSalesByCardCashierForHeadCashier();
-      case "Fatima Noor":
+      case "104":
         return TableDataForSalesByCardCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));

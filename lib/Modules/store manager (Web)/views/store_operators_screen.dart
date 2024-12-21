@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/store_operators_info_screen.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_info_screen.dart';
 
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';

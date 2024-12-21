@@ -5,10 +5,10 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 import 'edit_moq_storeweb.dart';
 
 class MinimunOrderStoreweb extends StatelessWidget {

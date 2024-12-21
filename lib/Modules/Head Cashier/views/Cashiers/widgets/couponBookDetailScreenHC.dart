@@ -17,10 +17,10 @@ class CouponBookSaleDetailScreenCashierForHeadCashier extends StatelessWidget {
 
   final List<String> _names = [
     'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -96,13 +96,13 @@ class CouponBookSaleDetailScreenCashierForHeadCashier extends StatelessWidget {
     switch (category) {
       case "All":
         return TableDataForCouponBookSaleCashierForHeadCashier();
-      case "Ariff Muhammed":
+      case "101":
         return TableDataForCouponBookSaleCashierForHeadCashier();
-      case "Aminah Zahra":
+      case "102":
         return TableDataForCouponBookSaleCashierForHeadCashier();
-      case "Khalid Al-Mansoor":
+      case "103":
         return TableDataForCouponBookSaleCashierForHeadCashier();
-      case "Fatima Noor":
+      case "104":
         return TableDataForCouponBookSaleCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));

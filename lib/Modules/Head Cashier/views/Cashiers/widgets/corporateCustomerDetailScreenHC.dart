@@ -16,11 +16,11 @@ class CorporateCustomerDetailScreenCashierForHeadCashier extends StatelessWidget
   CorporateCustomerDetailScreenCashierForHeadCashier({super.key});
 
   final List<String> _names = [
-    'All',
-    'Ariff Muhammed',
-    'Aminah Zahra',
-    'Khalid Al-Mansoor',
-    'Fatima Noor',
+   'All',
+    '101',
+    '102',
+    '103',
+    '104',
   ];
 
   @override
@@ -96,13 +96,13 @@ class CorporateCustomerDetailScreenCashierForHeadCashier extends StatelessWidget
     switch (category) {
       case "All":
         return TableDataForCorporateCustomerCashierForHeadCashier();
-      case "Ariff Muhammed":
+      case "101":
         return TableDataForCorporateCustomerCashierForHeadCashier();
-      case "Aminah Zahra":
+      case "102":
         return TableDataForCorporateCustomerCashierForHeadCashier();
-      case "Khalid Al-Mansoor":
+      case "103":
         return TableDataForCorporateCustomerCashierForHeadCashier();
-      case "Fatima Noor":
+      case "104":
         return TableDataForCorporateCustomerCashierForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));

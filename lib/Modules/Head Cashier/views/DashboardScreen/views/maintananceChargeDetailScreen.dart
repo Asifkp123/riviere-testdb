@@ -5,6 +5,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/Corporate%20Customers/widgets/custom_tabs_for_FM.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/views/tableData.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/TableDataForMaintenanceChargeForHeadCashier.dart';
 import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/widgets/summerySection.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -27,8 +28,7 @@ class MaintenanceChargeDetailScreenForHeadCashier extends StatelessWidget {
     final provider = Provider.of<HeadCashierDashboardScreenController>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child:
-          Consumer<HeadCashierController>(builder: (context, value, child) {
+      child: Consumer<HeadCashierController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [
@@ -94,15 +94,15 @@ class MaintenanceChargeDetailScreenForHeadCashier extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeForHeadCashier();
       case "Ariff Muhammed":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeForHeadCashier();
       case "Aminah Zahra":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeForHeadCashier();
       case "Khalid Al-Mansoor":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeForHeadCashier();
       case "Fatima Noor":
-        return TableDataForHeadCashier();
+        return TableDataForMaintenanceChargeForHeadCashier();
       default:
         return const Center(child: Text("No Data Available"));
     }
