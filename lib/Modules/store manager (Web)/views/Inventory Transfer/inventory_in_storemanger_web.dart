@@ -15,16 +15,11 @@ import '../../Controllers/store_manager_web_controller.dart';
 
 class InventoryInStoreMangerWeb extends StatelessWidget {
   const InventoryInStoreMangerWeb({super.key});
-
-
-
   Widget _buildInventoryDropdown(BuildContext context, StoreManagerWebController provider) {
     return Container(
-
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        color: Colors.white,
-        border: Border.all(color: Colors.grey.shade300),
+        color: whiteF5F5,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 10),
       child: DropdownButtonHideUnderline(
@@ -44,7 +39,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               return DropdownMenuItem<String>(
                 value: value,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10), // Padding for items
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Text(
                     value,
                     style: TextStyle(
@@ -57,9 +52,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
               );
             }).toList(),
             onChanged: (newValue) => provider.setSelectedUnit(newValue),
-
             dropdownColor: Colors.white,
-
           ),
         ),
       ),
@@ -198,26 +191,40 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
   Widget build(BuildContext context) {
     return Consumer<StoreManagerWebController>(
       builder: (context, provider, child) {
-        return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(left: 15),
-                child: Text(
-                  'Inventory From',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: grey5454,
-                    fontWeight: FontWeight.w400,
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: whiteFFFF,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 6,
+                spreadRadius: -0.25,
+                offset: const Offset(0, 4),
+              ),
+            ],),
+          child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(left: 15),
+                  child: Text(
+                    'Inventory From',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: grey5454,
+                      fontWeight: FontWeight.w400,
+                    ),
                   ),
                 ),
-              ),
-              sizedBoxHT10,
-              _buildInventoryDropdown(context, provider),
-              sizedBoxHT10,
-              _buildInventoryItems(context, provider),
-            ],
+                sizedBoxHT10,
+                _buildInventoryDropdown(context, provider),
+                sizedBoxHT10,
+                _buildInventoryItems(context, provider),
+              ],
 
+          ),
         );
       },
     );

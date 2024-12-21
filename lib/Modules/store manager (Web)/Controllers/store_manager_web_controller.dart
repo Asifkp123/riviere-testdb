@@ -3,7 +3,14 @@ import 'package:flutter/widgets.dart';
 import '../../../Constants/myColors.dart';
 
 class StoreManagerWebController with ChangeNotifier {
+  String _selectedCategoryyy = "Inventory In";
 
+  String get selectedCategoryy => _selectedCategoryyy;
+
+  void setSelectedCategory(String category) {
+    _selectedCategoryyy = category;
+    notifyListeners();
+  }
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
@@ -16,12 +23,31 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
-
-
   void setPageIndex(int index) {
     _selectedPageIndex = index;
     notifyListeners();
   }
+
+  ///store manager web
+
+  String _selectedtab = "Pending";
+  String get selectedTab => _selectedtab;
+
+  int _selectedtabIndex = 0;
+  int get selectedTabIndex => _selectedtabIndex;
+
+  void setTab(String category) {
+    _selectedtab = category;
+    notifyListeners();
+  }
+  void setTabIndex(int index) {
+    _selectedtabIndex = index;
+    notifyListeners();
+  }
+
+
+
+
   /// Inventory Management
   String? _selectedUnit;
   final Map<String, TextEditingController> _controllers = {};
@@ -37,9 +63,10 @@ class StoreManagerWebController with ChangeNotifier {
 
   final Map<String, List<Map<String, dynamic>>> inventoryItems = {
     'Production Unit DXB': [
+
       {
         'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'bottleImgPath': 'assets/bottleFilled_Img.png',
         'insideContainerColor': greenFFD9,
         'bottleText': 'Filled Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -47,7 +74,7 @@ class StoreManagerWebController with ChangeNotifier {
       },
       {
         'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': greenFFD9,
         'bottleText': 'Empty Two Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -58,7 +85,7 @@ class StoreManagerWebController with ChangeNotifier {
     'Production Unit AUH': [
       {
         'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'bottleImgPath': 'assets/bottleFilled_Img.png',
         'insideContainerColor': greenFFD9,
         'bottleText': 'Filled Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -66,7 +93,7 @@ class StoreManagerWebController with ChangeNotifier {
       },
       {
         'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': greenFFD9,
         'bottleText': 'Empty Two Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -76,7 +103,7 @@ class StoreManagerWebController with ChangeNotifier {
     'Bottle Manufacturing Unit': [
       {
         'bgColor': greenFFBA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': greenFFD9,
         'bottleText': 'Empty Two Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -178,7 +205,8 @@ class StoreManagerWebController with ChangeNotifier {
           _outControllers[item['controllerId']] = TextEditingController();
         }
       }
-    });
+    }
+    );
   }
 
   TextEditingController? getController(String controllerId) {
@@ -207,7 +235,6 @@ class StoreManagerWebController with ChangeNotifier {
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();
   }
-
   /// filter chip for store manager
   String _selectedFilter = 'All';
 

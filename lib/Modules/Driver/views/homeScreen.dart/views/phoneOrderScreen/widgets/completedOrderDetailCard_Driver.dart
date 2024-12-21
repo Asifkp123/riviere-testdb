@@ -205,7 +205,6 @@ class CompletedOrderDetailCard_Driver extends StatelessWidget {
                               sizedBoxWT5,
                               Image.asset(
                                 'assets/whatsAppButton.png',
-
                                 scale: 4,
                               ),
                               sizedBoxWT5,

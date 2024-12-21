@@ -164,7 +164,7 @@ class StoreManagerProvider with ChangeNotifier {
     'Production Unit DXB': [
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'bottleImgPath': 'assets/bottleFilled_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Filled Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -172,7 +172,7 @@ class StoreManagerProvider with ChangeNotifier {
       },
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Empty Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -182,7 +182,7 @@ class StoreManagerProvider with ChangeNotifier {
     'Production Unit AUH': [
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/filledGallonBottle.png',
+        'bottleImgPath': 'assets/bottleFilled_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Filled Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -190,7 +190,7 @@ class StoreManagerProvider with ChangeNotifier {
       },
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Empty Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -200,7 +200,7 @@ class StoreManagerProvider with ChangeNotifier {
     'Bottle Manufacturing Unit': [
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Empty Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
@@ -210,7 +210,7 @@ class StoreManagerProvider with ChangeNotifier {
     'Scrap': [
       {
         'bgColor': redD0CA,
-        'bottleImgPath': 'assets/icons/emptyGallonBottle.png',
+        'bottleImgPath': 'assets/bottleEmpty_Img.png',
         'insideContainerColor': redDFDB,
         'bottleText': 'Empty Five Gallon Bottle',
         'packageImg': 'assets/icons/package-received.png',
