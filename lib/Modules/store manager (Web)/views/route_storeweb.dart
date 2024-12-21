@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/route_bottle_storeweb.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -146,6 +148,7 @@ class RouteStoreweb extends StatelessWidget {
                         padding: const EdgeInsets.only(bottom: 10),
                         child: InkWell(
                           onTap: () {
+                            callNext(RouteBottleStoreweb(), context);
                           },
                           child: Container(
                             margin: EdgeInsets.only(bottom: 5),
