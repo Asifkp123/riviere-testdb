@@ -151,7 +151,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:   InventoryReportForSMWeb(),
+        home:   InventoryTransferHomeForSMWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

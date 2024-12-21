@@ -55,6 +55,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
   ];
   List<String> inventoryOutColumns = [
     'Date',
@@ -67,6 +72,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '50', '753'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
   ];
   List<String> routeColumns = [
@@ -82,6 +94,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '40', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '20', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
   ];
 
   List<String> wareHouseColumns = [
@@ -95,6 +112,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
   List<List<String>> wareHouseRows = [
     ['30/09/2024', '08:00 AM', 'Dubai', '200', '', '2420'],
     ['30/09/2024', '10:30 AM', 'Sharjah', '80', '40', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
+    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
     ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
     ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
   ];
@@ -125,8 +147,8 @@ class InventoryReportForSMWeb extends StatelessWidget {
             ),
             child: DataTable(
               border: TableBorder.all(
-                color: const Color(0xFFE6E6E6),
-                width: 0.5,
+                color:  Colors.white,
+                width: 1.5,
               ),
               decoration: const BoxDecoration(
                 color: Colors.white,
@@ -135,13 +157,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
                 const DataColumn(
                   label: Text(
                     'SL',
-                    style: TextStyle(color: black1111),
+                    style: TextStyle(color: black1111,fontSize: 14,fontWeight: FontWeight.w600),
                   ),
                 ),
                 ...columns.map((column) => DataColumn(
                   label: Text(
                     column,
-                    style: const TextStyle(color: black1111),
+                    style: const TextStyle(color: black1111,fontSize: 14,fontWeight: FontWeight.w600),
                   ),
                 )),
               ],
@@ -154,11 +176,11 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   cells: [
                     DataCell(Text(
                       '${index + 1}',
-                      style: const TextStyle(color: Color(0xFF545454)),
+                      style: const TextStyle(color: Color(0xFF545454),fontSize: 14,fontWeight: FontWeight.w600),
                     )),
                     ...rows[index].map((cell) => DataCell(Text(
                       cell,
-                      style: const TextStyle(color: Color(0xFF545454)),
+                      style: const TextStyle(color: Color(0xFF545454),fontSize: 14,fontWeight: FontWeight.w600),
                     ))),
                   ],
                 ),
@@ -179,7 +201,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
         return _buildDataTable(inventoryOutColumns, inventoryOutRows,context);
       case 'Route':
         return _buildDataTable(routeColumns, routeRows,context);
-      case 'WareHouse':
+      case 'Warehouse':
         return _buildDataTable(wareHouseColumns, wareHouseRows,context);
       default:
         return _buildDataTable(allColumns, allRows,context);
@@ -266,7 +288,7 @@ class InventoryReportForSMWeb extends StatelessWidget {
                             'Inventory In',
                             'Inventory Out',
                             'Route',
-                            'WareHouse'
+                            'Warehouse'
                           ].map((filter) {
                             return Expanded(
                               child: Padding(
@@ -281,30 +303,36 @@ class InventoryReportForSMWeb extends StatelessWidget {
                                       color: filterProvider.selectedFilter == filter
                                           ? const Color(0xFF3F9DE0)
                                           : Colors.white,
-                                      boxShadow: const [
+                                      boxShadow: [
                                         BoxShadow(
-                                          color: Color(0x0F000000),
-                                          offset: Offset(0, 2),
-                                          blurRadius: 2,
+                                          color: Colors.black.withOpacity(0.2),
+                                          blurRadius: 6,
+                                          spreadRadius: -0.25,
+                                          offset: const Offset(0, 4),
                                         ),
                                       ],
                                       borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: filterProvider.selectedFilter == filter
-                                            ? Colors.transparent
-                                            : Colors.grey.shade300,
-                                      ),
                                     ),
-                                    child: Text(
-                                      filter,
-                                      textAlign: TextAlign.center,
-                                      style: TextStyle(
-                                        color: filterProvider.selectedFilter == filter
-                                            ? Colors.white
-                                            : const Color(0xFF545454),
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                      ),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      children: [
+                                        Image.asset("assets/petBottles/inventoryIcon.png",scale: 3.5,color:
+                                       filterProvider.selectedFilter == filter
+                                        ? Colors.white
+                                            :  Colors.black,),
+                                        sizedBoxWT8,
+                                        Text(
+                                          filter,
+                                          textAlign: TextAlign.center,
+                                          style: TextStyle(
+                                            color: filterProvider.selectedFilter == filter
+                                                ? Colors.white
+                                                :  Colors.black,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
                                 ),
@@ -314,13 +342,13 @@ class InventoryReportForSMWeb extends StatelessWidget {
                         ),
                       ),
                     ),
+                    sizedBoxHT10,
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(
                         children: [
                           Row(
                             children: [
-
                               SizedBox(
                                   width: 164,
                                   child: CustomAutocomplete(showTitle: false,
@@ -369,7 +397,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: _getTableForFilter(filterProvider.selectedFilter,context),
                     ),
-
                     // Pagination
                     Padding(
                       padding: const EdgeInsets.all(16),
@@ -437,9 +464,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
                   left: 12,
                   top: 12,
                   child: Icon(
-                    Icons.calendar_today,
+                    Icons.calendar_month_outlined,
                     size: 20,
-                    color: Color(0xFF3F9DE0),
+                    color: Colors.black
                   ),
                 ),
               ],
