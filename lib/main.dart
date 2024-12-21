@@ -2,9 +2,13 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Cashier/Controllers/casher_controller.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
+import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
+import 'package:riviere/Modules/Head%20Cashier/views/DashboardScreen/homeScreenForHeadCashier.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -17,34 +21,26 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Cashier/Views/cashier_homescreen.dart';
-import 'Modules/Cashier/Views/cashier_searchscreen.dart';
-import 'Modules/Cashier/Views/company_ adjustment_for_cashier.dart';
-import 'Modules/Cashier/Views/corporate_ customers_for_cashier.dart';
-import 'Modules/Cashier/Views/coupon_book_sale_for_cashier.dart';
-import 'Modules/Cashier/Views/coupon_details_for_cashier.dart';
-import 'Modules/Cashier/Views/credit_settlement_screen.dart';
-import 'Modules/Cashier/Views/penalty_for_cashier.dart';
-import 'Modules/Cashier/Views/sales_by_card_for_cashier.dart';
-import 'Modules/Cashier/Views/sales_by_cash_for_cashier.dart';
-import 'Modules/Cashier/Views/sales_by_credit_for_cashier.dart';
-import 'Modules/Cashier/Views/sales_by_offline_coupon_cashier.dart';
-import 'Modules/Cashier/Views/sales_by_online_coupon_cashier.dart';
-import 'Modules/Cashier/Views/total_recieved_amount_for_cashier.dart';
-import 'Modules/Cashier/Views/total_sales_amount_for_cashier.dart';
-import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/dashboard.dart';
-import 'Modules/Cashier/Views/cashier_settlementreport.dart';
+import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Views/coupon_details_for_cashier.dart';
+import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_HC.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/sales_by_cash_for_all.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_all.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_recieved_amount_screen.dart';
 import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_head_cashiers.dart';
+import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
+import 'Modules/store manager (Web)/views/current_status_storemanager.dart';
+import 'Modules/store manager (Web)/views/edit_moq_storeweb.dart';
+import 'Modules/store manager (Web)/views/minimun_order_storeweb.dart';
+import 'Modules/store manager (Web)/views/route_storeweb.dart';
+import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
 import 'Modules/store manager (Web)/views/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
 
@@ -134,6 +130,17 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CashierControllers(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => LoginScreenController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => HeadCashierDashboardScreenController(),
+        ), ChangeNotifierProvider(
+          create: (context) => HeadCashierController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerWebController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -144,7 +151,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  StoreOperatorsScreen(),
+        home:   InventoryReportForSMWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

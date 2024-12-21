@@ -197,6 +197,7 @@ class storeOperatorDetail_storeManager extends StatelessWidget {
                  ],
                ),
              ),
+
              IconTextButton_Widget(
                  image: 'assets/icons/search_Icon.png',
                  label: 'Search',

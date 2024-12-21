@@ -39,6 +39,9 @@ class InventoryReportForSMWeb extends StatelessWidget {
     ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
     ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
   ];
   List<String> inventoryInColumns = [
     'Date',
@@ -311,8 +314,6 @@ class InventoryReportForSMWeb extends StatelessWidget {
                         ),
                       ),
                     ),
-
-
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Column(

@@ -419,7 +419,7 @@ class StoreOperatorsInfoScreen extends StatelessWidget {
                           ),
                         );
                       },
-                    )
+                    ),
           
                   ],
                 ),
