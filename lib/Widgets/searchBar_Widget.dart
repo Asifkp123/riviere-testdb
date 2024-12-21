@@ -51,21 +51,41 @@ class SearchBar_Widget extends StatelessWidget {
           hintText: label,
           hintStyle: GoogleFonts.poppins(
             textStyle: TextStyle(
-                fontSize: font14,
-                fontWeight: wt400,
-                color: textColor ?? grey5454),
+              fontSize: font14,
+              fontWeight: wt400,
+              color: textColor ?? grey5454,
+            ),
           ),
-          prefixIcon: containerWidget ?? Icon(
-            Icons.search,
-            color: iconColor ?? black0000,
-          ),
+          prefixIcon: containerWidget ??
+              Icon(
+                Icons.search,
+                color: iconColor ?? black0000,
+              ),
           suffixIcon: suffixIcon,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
+            borderSide: BorderSide(
+              color: greyDEDEDE,
+              width: 1.0,
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: greyDEDEDE,
+              width: 1.0,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(
+              color: greyDEDEDE,
+              width: 1,
+            ),
           ),
         ),
-      ),
+      )
+
     );
   }
 }

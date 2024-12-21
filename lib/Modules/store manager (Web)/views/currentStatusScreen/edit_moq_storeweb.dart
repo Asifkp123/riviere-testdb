@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Constants/my_functions.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
 
 class EditMoqStoreweb extends StatelessWidget {
    EditMoqStoreweb({super.key});

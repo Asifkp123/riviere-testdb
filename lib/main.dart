@@ -34,10 +34,14 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/store manager (Web)/views/current_status_storemanager.dart';
-import 'Modules/store manager (Web)/views/edit_moq_storeweb.dart';
-import 'Modules/store manager (Web)/views/minimun_order_storeweb.dart';
+import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
+import 'Modules/store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
+import 'Modules/store manager (Web)/views/currentStatusScreen/edit_moq_storeweb.dart';
+import 'Modules/store manager (Web)/views/currentStatusScreen/minimun_order_storeweb.dart';
 import 'Modules/store manager (Web)/views/route_storeweb.dart';
+import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
+import 'Modules/store manager (Web)/views/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -129,10 +133,13 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => LoginScreenController(),
         ),
-         ChangeNotifierProvider(
+        ChangeNotifierProvider(
           create: (context) => HeadCashierDashboardScreenController(),
         ), ChangeNotifierProvider(
           create: (context) => HeadCashierController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => StoreManagerWebController(),
         ),
       ],
       child: MaterialApp(
@@ -144,188 +151,13 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: HomeScreenForHeadCashier(),
+        home:   InventoryReportForSMWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
-      ),
-    );
-  }
-}
-
-class LoginPage extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    final loginProvider = Provider.of<LoginScreenController>(context);
-
-    return Scaffold(
-      backgroundColor: Color(0xFFF7F8FC),
-      body: Center(
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            Image.asset(
-              'assets/rivier_new.png',
-              scale: 1.2,
-            ),
-            Container(
-              padding: EdgeInsets.all(50),
-              margin: EdgeInsets.symmetric(horizontal: 30),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 10,
-                    spreadRadius: 1,
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    "Welcome !",
-                    style: TextStyle(
-                      fontSize: 41,
-                      fontWeight: FontWeight.w200,
-                      color: Colors.black,
-                    ),
-                  ),
-                  Text(
-                    "Log in with your mobile number and OTP",
-                    style: TextStyle(
-                        fontSize: 11, fontWeight: wt400, color: Colors.black),
-                  ),
-                  SizedBox(height: 20),
-                  SizedBox(
-                    width: 350,
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            "Mobile Number",
-                            style:
-                                TextStyle(fontSize: 14, color: Colors.black54),
-                          ),
-                        ),
-                        SizedBox(height: 10),
-                        TextField(
-                          maxLength: 10,
-                          keyboardType: TextInputType.phone,
-                          style: TextStyle(fontSize: 16, color: Colors.black87),
-                          decoration: InputDecoration(
-                            filled: true,
-                            fillColor: Color(0xFFF0F2F5),
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 10, vertical: 15),
-                            hintText: "+971-xxxxxxxx",
-                            hintStyle: TextStyle(color: Colors.black45),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(10),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          onChanged: (value) =>
-                              loginProvider.updateMobileNumber(value),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 20),
-                  Text(
-                    "OTP",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                    ),
-                  ),
-                  SizedBox(height: 5),
-                  Text(
-                    "Validity ${loginProvider.formattedTime} seconds",
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                  SizedBox(height: 20),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      6,
-                      (index) => Container(
-                        margin: EdgeInsets.symmetric(horizontal: 5),
-                        height: 50,
-                        width: 50,
-                        child: TextField(
-                          keyboardType: TextInputType.number,
-                          textAlign: TextAlign.center,
-                          maxLength: 1,
-                          style: TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          decoration: InputDecoration(
-                            counterText: "",
-                            contentPadding: EdgeInsets.zero,
-                            filled: true,
-                            fillColor: Color(0xFFF0F2F5),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          onChanged: (value) {
-                            if (value.length == 1 && index < 5) {
-                              FocusScope.of(context).nextFocus();
-                            }
-                          },
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20),
-                  GestureDetector(
-                    onTap: () => loginProvider.resetTimer(),
-                    child: Text(
-                      "Resend OTP",
-                      style: TextStyle(
-                        color: blue8ED0,
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 30),
-                  SizedBox(
-                    width: 350,
-                    height: 50,
-                    child: ElevatedButton(
-                      onPressed: () {
-                        print("Mobile Number: ${loginProvider.mobileNumber}");
-                        print("Logging in...");
-                      },
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF2C4BA6),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                      child: Text(
-                        "Log In",
-                        style: TextStyle(fontSize: 18, color: Colors.white),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 20),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
