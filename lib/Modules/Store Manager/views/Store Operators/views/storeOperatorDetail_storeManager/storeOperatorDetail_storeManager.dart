@@ -18,6 +18,7 @@ import '../Add Store Operator/add_storeOperators.dart';
 class storeOperatorDetail_storeManager extends StatelessWidget {
   const storeOperatorDetail_storeManager({super.key});
 
+
   @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;

@@ -44,6 +44,8 @@ import 'Modules/Finance Manager(Web)/views/head_cashiers/total_sales_amount_for_
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import 'Modules/store manager (Web)/views/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -142,7 +144,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  CouponDetailsForCashier(),
+        home:  StoreOperatorsScreen(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
