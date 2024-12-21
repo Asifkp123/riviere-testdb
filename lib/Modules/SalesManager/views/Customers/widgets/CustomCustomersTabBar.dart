@@ -1,6 +1,6 @@
+import 'package:flutter/material.dart';
 
 import '../../../../../Constants/myColors.dart';
-import 'package:flutter/material.dart';
 
 class CustomCustomerTabBar extends StatelessWidget {
   final List<String> categories;
@@ -25,7 +25,7 @@ class CustomCustomerTabBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       decoration: BoxDecoration(
-        border:Border.all(
+        border: Border.all(
           color: const Color(0xFFE6E6E6),
           width: 0.5,
         ),
@@ -41,7 +41,8 @@ class CustomCustomerTabBar extends StatelessWidget {
 
           return Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5), // Adds spacing
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 5), // Adds spacing
               child: CategoryTab(
                 title: category,
                 isSelected: selectedCategory == category,
@@ -59,7 +60,6 @@ class CustomCustomerTabBar extends StatelessWidget {
     );
   }
 }
-
 
 class CategoryTab extends StatelessWidget {
   final String title;
@@ -82,7 +82,7 @@ class CategoryTab extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(5),
+        padding: const EdgeInsets.all(7),
         decoration: BoxDecoration(
           color: isSelected ? selectedColor : unselectedColor,
           borderRadius: BorderRadius.circular(5),
@@ -98,5 +98,3 @@ class CategoryTab extends StatelessWidget {
     );
   }
 }
-
-

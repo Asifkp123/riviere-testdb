@@ -4,26 +4,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Sales%20Executive/activity_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/customers_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/Dialogs/showShiftLocationDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen_salesman.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/sales_details_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
-import 'package:riviere/Widgets/enableSwitch_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomerDetailsScreenTwo extends StatelessWidget {
-  const CustomerDetailsScreenTwo({super.key});
+  const CustomerDetailsScreenTwo({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -140,6 +130,12 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              // Text_Widget(
+                              //     text: "Five Gallon Bottle Prize",
+                              //     color: grey9B9B,
+                              //     fontSize: font12),
+                              // sizedBoxHT5,
+                              // Text_Widget(text: "6.5 AED", fontSize: font14),
                             ],
                           ),
                           Expanded(
@@ -172,7 +168,7 @@ class CustomerDetailsScreenTwo extends StatelessWidget {
                                   },
                                   child: Image.asset(
                                     'assets/callButton.png',
-                                    scale: 2.5,
+                                    scale: 2.3,
                                   ),
                                 ),
                               ],

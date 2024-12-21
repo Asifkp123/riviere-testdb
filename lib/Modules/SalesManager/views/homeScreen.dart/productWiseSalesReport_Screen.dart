@@ -151,55 +151,66 @@ class ProductWiseSalesReportScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    SizedBox(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Container(
-                              height: 45,
-                              width: width / 7.4,
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 2, horizontal: 9),
-                              decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(9),
-                                  boxShadow: [
-                                    BoxShadow(
-                                        blurRadius: 3.64,
-                                        spreadRadius: 0,
-                                        offset: Offset(0, 0),
-                                        color: black0000.withOpacity(0.08)),
-                                  ]),
-                              child: Image.asset(
-                                "assets/Bottle.png",
-                                fit: BoxFit.cover,
-                              )),
-                          SizedBox(
-                            width: 8,
-                          ),
-                          Text("Five Gallon Bottle",
-                              style: GoogleFonts.poppins(
-                                color: black1111,
-                                fontWeight: FontWeight.w400,
-                                fontSize: 12,
-                              ))
-                        ],
+                    Expanded(
+                      flex: 6,
+                      child: SizedBox(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Container(
+                                height: 45,
+                                width: width / 7.4,
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 2, horizontal: 9),
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(9),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          blurRadius: 3.64,
+                                          spreadRadius: 0,
+                                          offset: Offset(0, 0),
+                                          color: black0000.withOpacity(0.08)),
+                                    ]),
+                                child: Image.asset(
+                                  "assets/Bottle.png",
+                                  fit: BoxFit.cover,
+                                )),
+                            SizedBox(
+                              width: 8,
+                            ),
+                            Text("Five Gallon Bottle",
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w400,
+                                  fontSize: 12,
+                                ))
+                          ],
+                        ),
                       ),
                     ),
-                    Text("500",
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        )),
-                    Text("10,000 AED",
-                        style: GoogleFonts.poppins(
-                          color: black1111,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13,
-                        )),
+                    Expanded(
+                      flex: 2,
+                      child: Center(
+                        child: Text("500",
+                            style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13,
+                            )),
+                      ),
+                    ),
+                    Expanded(
+                      flex: 2,
+                      child: Text("10,000 AED",
+                          style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                          )),
+                    ),
                   ],
                 ),
               ),
@@ -231,56 +242,68 @@ class ProductWiseSalesReportScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                    height: 45,
-                                    width: width / 7.4,
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 2, horizontal: 9),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(9),
-                                        boxShadow: [
-                                          BoxShadow(
-                                              blurRadius: 3.64,
-                                              spreadRadius: 0,
-                                              offset: Offset(0, 0),
-                                              color:
-                                                  black0000.withOpacity(0.08)),
-                                        ]),
-                                    child: Image.asset(
-                                      petbottlesImg[index],
-                                      scale: petbottlesScale[index],
-                                    )),
-                                SizedBox(
-                                  width: 8,
-                                ),
-                                Text(item,
-                                    style: GoogleFonts.poppins(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 12,
-                                    ))
-                              ],
+                          Expanded(
+                            flex: 6,
+                            child: SizedBox(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Container(
+                                      height: 45,
+                                      width: width / 7.4,
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 2, horizontal: 9),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(9),
+                                          boxShadow: [
+                                            BoxShadow(
+                                                blurRadius: 3.64,
+                                                spreadRadius: 0,
+                                                offset: Offset(0, 0),
+                                                color: black0000
+                                                    .withOpacity(0.08)),
+                                          ]),
+                                      child: Image.asset(
+                                        petbottlesImg[index],
+                                        scale: petbottlesScale[index],
+                                      )),
+                                  SizedBox(
+                                    width: 8,
+                                  ),
+                                  Text(item,
+                                      style: GoogleFonts.poppins(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 12,
+                                      ))
+                                ],
+                              ),
                             ),
                           ),
-                          Text("500",
-                              style: GoogleFonts.poppins(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              )),
-                          Text("10,000 AED",
-                              style: GoogleFonts.poppins(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              )),
+                          Expanded(
+                            flex: 2,
+                            child: Center(
+                              child: Text("500",
+                                  style: GoogleFonts.poppins(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  )),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text("10,000 AED",
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                )),
+                          ),
                         ],
                       ),
                     );
@@ -315,53 +338,65 @@ class ProductWiseSalesReportScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          SizedBox(
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Container(
-                                    height: 45,
-                                    width: width / 7.4,
-                                    padding: EdgeInsets.symmetric(
-                                        vertical: 2, horizontal: 9),
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(9),
-                                        boxShadow: [
-                                          BoxShadow(
-                                              blurRadius: 3.64,
-                                              spreadRadius: 0,
-                                              offset: Offset(0, 0),
-                                              color:
-                                                  black0000.withOpacity(0.08)),
-                                        ]),
-                                    child: Image.asset(
-                                      accessoriesImg[index],
-                                    )),
-                                SizedBox(
-                                  width: 8,
-                                ),
-                                Text(item,
-                                    style: GoogleFonts.poppins(
-                                      color: black1111,
-                                      fontWeight: FontWeight.w400,
-                                      fontSize: 12,
-                                    ))
-                              ],
+                          Expanded(
+                            flex: 6,
+                            child: SizedBox(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.start,
+                                children: [
+                                  Container(
+                                      height: 45,
+                                      width: width / 7.4,
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 2, horizontal: 9),
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(9),
+                                          boxShadow: [
+                                            BoxShadow(
+                                                blurRadius: 3.64,
+                                                spreadRadius: 0,
+                                                offset: Offset(0, 0),
+                                                color: black0000
+                                                    .withOpacity(0.08)),
+                                          ]),
+                                      child: Image.asset(
+                                        accessoriesImg[index],
+                                      )),
+                                  SizedBox(
+                                    width: 8,
+                                  ),
+                                  Text(item,
+                                      style: GoogleFonts.poppins(
+                                        color: black1111,
+                                        fontWeight: FontWeight.w400,
+                                        fontSize: 12,
+                                      ))
+                                ],
+                              ),
                             ),
                           ),
-                          Text("500",
-                              style: GoogleFonts.poppins(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              )),
-                          Text("10,000 AED",
-                              style: GoogleFonts.poppins(
-                                color: black1111,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13,
-                              )),
+                          Expanded(
+                            flex: 2,
+                            child: Center(
+                              child: Text("500",
+                                  style: GoogleFonts.poppins(
+                                    color: black1111,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13,
+                                  )),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Text("10,000 AED",
+                                style: GoogleFonts.poppins(
+                                  color: black1111,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 13,
+                                )),
+                          ),
                         ],
                       ),
                     );

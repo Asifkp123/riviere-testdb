@@ -1,0 +1,169 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryCustomerDetailScreen.dart';
+import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
+import 'package:riviere/Widgets/customerCardWidget.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+class Newenquerydetailscreen extends StatelessWidget {
+  Newenquerydetailscreen({super.key});
+  final List<String> customerType = [
+    'Corparate Customer',
+    'Residence Customer',
+    'Watchman',
+    'Shop',
+  ];
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteF4F4,
+      appBar: Appbar_Widget(
+        title: 'New Requests',
+        fontWeight: wt600,
+        fontSize: 16,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(14.0),
+        child: ListView(
+          children: [
+            ListView.separated(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                itemBuilder: (context, index) => InkWell(
+                      onTap: () {
+                        callNext(NewEnqueryCustomerDetailScreen(), context);
+                      },
+                      child: EnqueryDetailCard(
+                          showRedGreenIcon: false,
+                          customerType: customerType[index]),
+                    ),
+                separatorBuilder: (context, index) => sizedBoxHT10,
+                itemCount: customerType.length)
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class EnqueryDetailCard extends StatelessWidget {
+  const EnqueryDetailCard(
+      {super.key, required this.customerType, required this.showRedGreenIcon});
+  final String customerType;
+  final bool showRedGreenIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final focProvider = Provider.of<SalesManagerHomeScreenController>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(15),
+        color: whiteFFFF,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                //  constraints: BoxConstraints(maxWidth: width/1.8,),
+                decoration: BoxDecoration(
+                  color: blueF3FF,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Row(
+                  children: [
+                    Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: customerType == "Residence Customer"
+                            ? Icon(
+                                CupertinoIcons.person,
+                                color: Colors
+                                    .blue, // Replace with your blue3F9D color
+                                size: 13,
+                              )
+                            : customerType == "Corparate Customer"
+                                ? Image.asset(
+                                    "assets/icons/corporate.png",
+                                    scale: 2.5,
+                                    color: blue3F9D,
+                                  )
+                                : customerType == "Residence Customer"
+                                    ? Image.asset(
+                                        "assets/images/person.png",
+                                        scale: 2.5,
+                                        color: blue3F9D,
+                                      )
+                                    : customerType == "Shop"
+                                        ? Image.asset(
+                                            "assets/icons/shop.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )
+                                        : Image.asset(
+                                            "assets/icons/watchman.png",
+                                            scale: 2.5,
+                                            color: blue3F9D,
+                                          )),
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(top: 3, bottom: 3, left: 5),
+                      child: Text_Widget(
+                        text: customerType,
+                        fontSize: font11,
+                        color: blue3F9D,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          sizedBoxHT5,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.corporate_fare_outlined,
+                    color: black0000,
+                    size: 24,
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Text_Widget(
+                      text: 'Demo Building Name',
+                      fontSize: font14,
+                      fontweight: wt500,
+                    ),
+                  )
+                ],
+              ),
+              Container()
+            ],
+          ),
+          CustomerCardWidget(
+            showCustomerId: false,
+            roomType: customerType == "Residence Customer" ? 'Room' : "Floor",
+            showContactButtons: false,
+          ),
+        ],
+      ),
+    );
+  }
+}

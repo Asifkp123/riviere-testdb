@@ -8,16 +8,19 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomerCardWidget extends StatelessWidget {
-  const CustomerCardWidget(
-      {super.key,
-      this.roomType,
-      this.roomNumber,
-      this.customereName,
-      this.showContactButtons});
+  const CustomerCardWidget({
+    super.key,
+    this.roomType,
+    this.roomNumber,
+    this.customereName,
+    this.showContactButtons,
+    this.showCustomerId = true,
+  });
   final String? roomType;
   final String? roomNumber;
   final String? customereName;
   final bool? showContactButtons;
+  final bool showCustomerId;
 
   @override
   Widget build(BuildContext context) {
@@ -166,11 +169,13 @@ class CustomerCardWidget extends StatelessWidget {
                                 fontSize: font13,
                                 color: grey5A5A,
                               ),
-                              Text_Widget(
-                                text: 'J14602',
-                                fontSize: font13,
-                                color: grey5A5A,
-                              ),
+                              showCustomerId == true
+                                  ? Text_Widget(
+                                      text: 'J14602',
+                                      fontSize: font13,
+                                      color: grey5A5A,
+                                    )
+                                  : SizedBox(),
                             ],
                           ),
                           showContactButtons == true

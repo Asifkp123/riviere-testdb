@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/cancelledDSRScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/newEnqueryDetailScreen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/productWiseSalesReport_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'package:riviere/Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -13,6 +14,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import 'assignedToMe_Screen.dart';
+import 'focRequestsScreen.dart';
 import 'missing_excess_Adjustment_Screen.dart';
 
 class SalesManagerHomeScreen extends StatelessWidget {
@@ -709,7 +711,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                                       fontWeight: FontWeight.w600,
                                       fontSize: 16,
                                     )),
-                                Text("Assigned to me",
+                                Text("Tasks",
                                     style: GoogleFonts.inter(
                                       color: grey5454,
                                       fontWeight: FontWeight.w500,
@@ -926,7 +928,7 @@ class SalesManagerHomeScreen extends StatelessWidget {
                   Expanded(
                     child: InkWell(
                       onTap: () {
-                        // callNext(ProductWiseSalesReportScreen(), context);
+                        callNext(FocRequestsScreen(), context);
                       },
                       child: Container(
                         width: width / 2.3,
@@ -968,6 +970,62 @@ class SalesManagerHomeScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(
+                height: 14,
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        callNext(Newenquerydetailscreen(), context);
+                      },
+                      child: Container(
+                        width: width / 2.3,
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 11),
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(10)),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              "assets/images/person.png",
+                              scale: 2.8,
+                              color: blue3F9D,
+                            ),
+                            const SizedBox(
+                              width: 5,
+                            ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text("280",
+                                    style: GoogleFonts.inter(
+                                      color: black1111,
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 16,
+                                    )),
+                                Text("New Enquiries",
+                                    style: GoogleFonts.inter(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w500,
+                                      fontSize: 9,
+                                    )),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: 13,
+                  ),
+                  Expanded(child: SizedBox()),
                 ],
               )
             ],

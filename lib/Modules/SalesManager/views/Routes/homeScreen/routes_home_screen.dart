@@ -2,16 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
+
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Widgets/CustomTabBar_ForRoute.dart';
-
-import 'create_route.dart';
-import 'create_route_request_screen.dart';
 import 'normal_view_screen.dart';
 
 class RoutesHomeScreen extends StatelessWidget {
@@ -55,39 +52,40 @@ class RoutesHomeScreen extends StatelessWidget {
                     fontweight: wt500,
                     color: black1111,
                   ),
-                  GestureDetector(
-                    onTap: () {
-                      callNext(const CreateRouteRequestScreen(), context);
-                    },
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 8, vertical: 5),
-                      decoration: BoxDecoration(
-                          border: Border.all(color: blue3F9D, width: 1),
-                          borderRadius: BorderRadius.circular(30)),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.add_circle_outline_outlined,
-                            color: blue3F9D,
-                            size: 16,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: 'Create Route',
-                            fontSize: 14,
-                            fontweight: wt500,
-                            color: blue3F9D,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
+                  // GestureDetector(
+                  //   onTap: () {
+                  //     callNext(const CreateRouteRequestScreen(), context);
+                  //   },
+                  //   child: Container(
+                  //     padding: const EdgeInsets.symmetric(
+                  //         horizontal: 8, vertical: 5),
+                  //     decoration: BoxDecoration(
+                  //         border: Border.all(color: blue3F9D, width: 1),
+                  //         borderRadius: BorderRadius.circular(30)),
+                  //     child: Row(
+                  //       children: [
+                  //         const Icon(
+                  //           Icons.add_circle_outline_outlined,
+                  //           color: blue3F9D,
+                  //           size: 16,
+                  //         ),
+                  //         sizedBoxWT5,
+                  //         Text_Widget(
+                  //           text: 'Create Route',
+                  //           fontSize: 14,
+                  //           fontweight: wt500,
+                  //           color: blue3F9D,
+                  //         )
+                  //       ],
+                  //     ),
+                  //   ),
+                  // ),
                 ],
               ),
               sizedBoxHT15,
               Expanded(
-                child: _getContentForSelectedCategory(selectedCategory, context),
+                child:
+                    _getContentForSelectedCategory(selectedCategory, context),
               )
             ],
           );

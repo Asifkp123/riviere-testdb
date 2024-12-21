@@ -41,7 +41,7 @@ class Cancelleddsrscreen extends StatelessWidget {
             return Column(
               children: [
                 CustomCustomerTabBar(
-                  categories: const ["Pending", "Assigned", 'Response'],
+                  categories: const ["Pending", "Assigned", 'Feedback'],
                   selectedCategory: selectedCategory,
                   onCategorySelected: (category) {
                     value.setPhoneOrderCategory(category);
@@ -115,10 +115,10 @@ class Cancelleddsrscreen extends StatelessWidget {
         return pendingCancelledDSR(context);
       case "Assigned":
         return assignedCancelledDSR(context);
-      case "Response":
+      case "Feedback":
         return responseCancelledDSR(context);
       default:
-        return const Center(child: Text("No Data Available"));
+        return pendingCancelledDSR(context);
     }
   }
 }

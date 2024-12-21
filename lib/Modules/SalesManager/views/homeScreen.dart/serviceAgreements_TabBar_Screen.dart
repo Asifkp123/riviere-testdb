@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/widgets/serviceAgrementScreenTabBar.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Salesman/views/serviceAgreementScreen/widget/service_screen_tabbar.dart';
 
 class SalesManagerServiceAgreementScreenTabBar extends StatefulWidget {
   final Function(String) onCategorySelected;
@@ -16,18 +14,20 @@ class SalesManagerServiceAgreementScreenTabBar extends StatefulWidget {
 
   const SalesManagerServiceAgreementScreenTabBar(
       {super.key,
-        required this.onCategorySelected,
-        required this.ServiceNew,
-        required this.SerivceExtra,
-        required this.ServiceReturn,
-        required this.ServiceLost,
-        required this.ServiceCancel});
+      required this.onCategorySelected,
+      required this.ServiceNew,
+      required this.SerivceExtra,
+      required this.ServiceReturn,
+      required this.ServiceLost,
+      required this.ServiceCancel});
 
   @override
-  State<SalesManagerServiceAgreementScreenTabBar> createState() => _SalesManagerServiceAgreementScreenTabBarState();
+  State<SalesManagerServiceAgreementScreenTabBar> createState() =>
+      _SalesManagerServiceAgreementScreenTabBarState();
 }
 
-class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerServiceAgreementScreenTabBar> {
+class _SalesManagerServiceAgreementScreenTabBarState
+    extends State<SalesManagerServiceAgreementScreenTabBar> {
   String selectedCategory = "New";
 
   void selectCategory(String category) {
@@ -40,8 +40,8 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10),
-      height: 45,
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      // height: 45,
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),
@@ -55,8 +55,10 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
             InkWell(
               onTap: () => selectCategory("New"),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: 30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "New"
@@ -65,54 +67,56 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
                 ),
                 child: Center(
                     child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "New",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "New"
-                              ? Colors.white
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible:
+                  children: [
+                    Text_Widget(
+                      text: "New",
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: selectedCategory == "New"
+                          ? Colors.white
+                          : Colors.black,
+                    ),
+                    Visibility(
+                      visible:
                           selectedCategory == "New" && widget.ServiceNew > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceNew.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "New"
-                                        ? Colors
+                      child: Row(
+                        children: [
+                          sizedBoxWT10,
+                          Container(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                color: const Color.fromARGB(29, 255, 255, 255),
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: widget.ServiceNew.toString(),
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: selectedCategory == "New"
+                                    ? Colors
                                         .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
+                                    : Colors.black,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
               ),
             ),
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("Extra"),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: 30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Extra"
@@ -121,55 +125,58 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
                 ),
                 child: Center(
                     child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Extra",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Extra"
-                              ? Colors
+                  children: [
+                    Text_Widget(
+                      text: "Extra",
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: selectedCategory == "Extra"
+                          ? Colors
                               .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: selectedCategory == "Extra" &&
-                              widget.SerivceExtra > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.SerivceExtra.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Extra"
-                                        ? Colors
+                          : Colors.black,
+                    ),
+                    Visibility(
+                      visible: selectedCategory == "Extra" &&
+                          widget.SerivceExtra > 0,
+                      child: Row(
+                        children: [
+                          sizedBoxWT10,
+                          Container(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            // height: 20,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                color: const Color.fromARGB(29, 255, 255, 255),
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: widget.SerivceExtra.toString(),
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: selectedCategory == "Extra"
+                                    ? Colors
                                         .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
+                                    : Colors.black,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
               ),
             ),
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("Return"),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: 30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Return"
@@ -178,54 +185,56 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
                 ),
                 child: Center(
                     child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Return",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Return"
-                              ? Colors
+                  children: [
+                    Text_Widget(
+                      text: "Return",
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: selectedCategory == "Return"
+                          ? Colors
                               .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: selectedCategory == "Return" &&
-                              widget.ServiceReturn > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceReturn.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Return"
-                                        ? Colors
-                                        .white
-                                        : Colors.black,
-                                  ),
-                                ),
+                          : Colors.black,
+                    ),
+                    Visibility(
+                      visible: selectedCategory == "Return" &&
+                          widget.ServiceReturn > 0,
+                      child: Row(
+                        children: [
+                          sizedBoxWT10,
+                          Container(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                color: const Color.fromARGB(29, 255, 255, 255),
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: widget.ServiceReturn.toString(),
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: selectedCategory == "Return"
+                                    ? Colors.white
+                                    : Colors.black,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
               ),
             ),
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("Lost"),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: 30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Lost"
@@ -234,101 +243,103 @@ class _SalesManagerServiceAgreementScreenTabBarState extends State<SalesManagerS
                 ),
                 child: Center(
                     child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Lost",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Lost"
-                              ? Colors
+                  children: [
+                    Text_Widget(
+                      text: "Lost",
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: selectedCategory == "Lost"
+                          ? Colors
                               .white // Change to your desired selected text color
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible:
+                          : Colors.black,
+                    ),
+                    Visibility(
+                      visible:
                           selectedCategory == "Lost" && widget.ServiceLost > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceLost.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Lost"
-                                        ? Colors
+                      child: Row(
+                        children: [
+                          sizedBoxWT10,
+                          Container(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                color: const Color.fromARGB(29, 255, 255, 255),
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: widget.ServiceLost.toString(),
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: selectedCategory == "Lost"
+                                    ? Colors
                                         .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
+                                    : Colors.black,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
               ),
             ),
             sizedBoxWT10,
             InkWell(
               onTap: () => selectCategory("Cancel"),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                height: 27,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                ),
+                height: 30,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(7),
                   color: selectedCategory == "Cancel" ? blue3F9D : greyF3F3,
                 ),
                 child: Center(
                     child: Row(
-                      children: [
-                        Text_Widget(
-                          text: "Cancel",
-                          fontSize: 12,
-                          fontweight: FontWeight.w400,
-                          color: selectedCategory == "Cancel"
-                              ? Colors.white
-                              : Colors.black,
-                        ),
-                        Visibility(
-                          visible: selectedCategory == "Cancel" &&
-                              widget.ServiceCancel > 0,
-                          child: Row(
-                            children: [
-                              sizedBoxWT10,
-                              Container(
-                                height: 20,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                    color: const Color.fromARGB(29, 255, 255, 255),
-                                    borderRadius: BorderRadius.circular(10)),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: widget.ServiceCancel.toString(),
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w400,
-                                    color: selectedCategory == "Cancel"
-                                        ? Colors
+                  children: [
+                    Text_Widget(
+                      text: "Cancel",
+                      fontSize: 12,
+                      fontweight: FontWeight.w400,
+                      color: selectedCategory == "Cancel"
+                          ? Colors.white
+                          : Colors.black,
+                    ),
+                    Visibility(
+                      visible: selectedCategory == "Cancel" &&
+                          widget.ServiceCancel > 0,
+                      child: Row(
+                        children: [
+                          sizedBoxWT10,
+                          Container(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                            ),
+                            decoration: BoxDecoration(
+                                color: const Color.fromARGB(29, 255, 255, 255),
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Center(
+                              child: Text_Widget(
+                                text: widget.ServiceCancel.toString(),
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: selectedCategory == "Cancel"
+                                    ? Colors
                                         .white // Change to your desired selected text color
-                                        : Colors.black,
-                                  ),
-                                ),
+                                    : Colors.black,
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ],
-                    )),
+                        ],
+                      ),
+                    ),
+                  ],
+                )),
               ),
             ),
           ],

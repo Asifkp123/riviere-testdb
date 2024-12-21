@@ -6,4 +6,20 @@ class SalesManagerHomeScreenController with ChangeNotifier {
     isSubmitButtonClicked = true;
     notifyListeners();
   }
+
+  int _facilityQuantity = 0;
+
+  int get facilityQuantity => _facilityQuantity;
+
+  void incrementFacility() {
+    _facilityQuantity++;
+    notifyListeners();
+  }
+
+  void decrementFacility() {
+    if (_facilityQuantity > 0) {
+      _facilityQuantity--;
+      notifyListeners();
+    }
+  }
 }

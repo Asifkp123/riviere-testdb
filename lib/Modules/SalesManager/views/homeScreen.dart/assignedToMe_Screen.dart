@@ -25,7 +25,7 @@ class AssignedToMeScreen extends StatelessWidget {
     return Scaffold(
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
-          title: "Assigned To Me",
+          title: "Tasks",
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -116,13 +116,18 @@ Widget pending(BuildContext context) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width:
-                          index == 0 || index == 1 ? width / 2.8 : width / 2.5,
+                      // width:
+                      //     index == 0 || index == 1 ? width / 2.8 : width / 2.5,
                       padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                          color: blueDBF3,
+                          color: assignType[index] == 'New Enquiry'
+                              ? Color(0xFFFFF5EC)
+                              : assignType[index] == 'Phone Order'
+                                  ? blueF0FF
+                                  : blueFAFC,
                           borderRadius: BorderRadius.circular(18)),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           assignType[index] == 'New Enquiry'
@@ -142,6 +147,7 @@ Widget pending(BuildContext context) {
                                       color: blue2C3F,
                                       size: 18,
                                     ),
+                          sizedBoxWT5,
                           Text(assignType[index],
                               style: GoogleFonts.inter(
                                 color: blue2C3F,
@@ -423,13 +429,16 @@ Widget Assigned(BuildContext context) {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
-                      width:
-                          index == 0 || index == 1 ? width / 2.8 : width / 2.5,
                       padding: EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(
-                          color: blueDBF3,
+                          color: assignType[index] == 'New Enquiry'
+                              ? Color(0xFFFFF5EC)
+                              : assignType[index] == 'Phone Order'
+                                  ? blueF0FF
+                                  : blueFAFC,
                           borderRadius: BorderRadius.circular(18)),
                       child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           assignType[index] == 'New Enquiry'
@@ -449,6 +458,7 @@ Widget Assigned(BuildContext context) {
                                       color: blue2C3F,
                                       size: 18,
                                     ),
+                          sizedBoxWT5,
                           Text(assignType[index],
                               style: GoogleFonts.inter(
                                 color: blue2C3F,
