@@ -176,6 +176,7 @@ class InventoryInStoreMangerWeb extends StatelessWidget {
                     stockTransferScreenForDriver: false,
                     stockTransfer3ForStoreOperator: false,
                     stockTransferScreenForSalesExecutive: false,
+                    stockTransferScreenForStoreManagerWeb: false,
                   );
                 },
               );

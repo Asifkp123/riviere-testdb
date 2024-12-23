@@ -25,7 +25,7 @@ class BottleInputWidget extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.imageScale = 4.0,
-    this.bottleImgScale,
+    this.bottleImgScale=4.0,
   });
 
   @override
@@ -92,6 +92,7 @@ class BottleInputWidget extends StatelessWidget {
                     child: TextField(
                       controller: controller,
                       onChanged: onChanged,
+                      textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
                         hintStyle: TextStyle(
@@ -100,7 +101,7 @@ class BottleInputWidget extends StatelessWidget {
                         ),
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
                       ),
                       keyboardType: TextInputType.number,
                       inputFormatters: [
@@ -209,6 +210,7 @@ class ProductsWidget extends StatelessWidget {
                     child: TextField(
                       controller: controller,
                       onChanged: onChanged,
+                      textAlign: TextAlign.left,
                       decoration: InputDecoration(
                         hintText: quantityHint,
                         hintStyle: TextStyle(
@@ -217,7 +219,7 @@ class ProductsWidget extends StatelessWidget {
                         ),
                         border: InputBorder.none,
                         isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 4),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 6),
                       ),
                       keyboardType: TextInputType.number,
                       inputFormatters: [

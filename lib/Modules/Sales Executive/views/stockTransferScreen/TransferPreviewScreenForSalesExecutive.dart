@@ -139,6 +139,7 @@ void showCustomDialog(BuildContext context) {
         fromStoreManagerStockTransfer: false,
         stockTransfer3ForStoreOperator: false,
         stockTransferScreenForSalesExecutive: true,
+        stockTransferScreenForStoreManagerWeb: false,
       );
     },
   );
