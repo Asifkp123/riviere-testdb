@@ -6,10 +6,10 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScr
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stocktransfer_approved_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stocktransfer_pending_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_storeweb.dart';
-
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
+
 
 class StockTransferTabStoreweb extends StatelessWidget {
   const StockTransferTabStoreweb({super.key});

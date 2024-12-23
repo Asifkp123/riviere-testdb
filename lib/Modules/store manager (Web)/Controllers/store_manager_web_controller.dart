@@ -275,4 +275,37 @@ class StoreManagerWebController with ChangeNotifier {
     _isDropdownVisible2 = !_isDropdownVisible2;
     notifyListeners();
   }
+  final Map<String, TextEditingController> controllers = {};
+  // String? _selectedUnit;
+  //
+  // String? get selectedUnit => _selectedUnit;
+
+  void selectUnit(String? unit) {
+    _selectedUnit = unit;
+    notifyListeners();
+  }
+
+  void clearControllers() {
+    controllers.forEach((_, controller) => controller.clear());
+    notifyListeners();
+  }
+
+  int depositQuantity = 0;
+  int facilityQuantity = 0;
+  int saleCount = 0;
+  int paidBottlesFOC = 0;
+  bool isclicked = false;
+  int visibleContainerCount = 0;
+
+  void incrementPaidBottlesFOC() {
+    paidBottlesFOC++;
+    notifyListeners();
+  }
+
+  void decrementPaidBottlesFOC() {
+    if (paidBottlesFOC > 0) {
+      paidBottlesFOC--;
+      notifyListeners();
+    }
+  }
 }

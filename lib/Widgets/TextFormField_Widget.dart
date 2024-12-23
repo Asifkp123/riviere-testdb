@@ -47,15 +47,18 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 10),
-        Align(
-          alignment: const Alignment(-0.88, 0),
-          child: Text(
-            widget.title!,
-            style: GoogleFonts.poppins(
-              textStyle: TextStyle(
-                color: widget.titleColor ?? grey9B9B,
-                fontSize: font12,
-                fontWeight: wt400,
+        Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Text(
+              widget.title!,
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  color: widget.titleColor ?? grey9B9B,
+                  fontSize: font12,
+                  fontWeight: wt400,
+                ),
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import '../widgets/custom_tabbar_for_sm_web.dart';
 import 'inventory_in_storemanger_web.dart';
 import 'inventory_out_storemanager_web.dart';
 import 'inventory_warehouse_storemanager_web.dart';
+import 'inventory_warehouse_transfer_for_sm_web.dart';
 
 class InventoryTransferHomeForSMWeb extends StatelessWidget {
   const InventoryTransferHomeForSMWeb({super.key});
@@ -49,6 +50,20 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                           },
                         ),
                       ),
+                      val.selectedCategory=='Warehouse'? InkWell(
+                        onTap: () {
+                          callNext( InventoryWarehouseTransferForSmWeb(), context);
+                        },
+                        child: Container(margin: EdgeInsets.only(left: 10),
+                          height: 45,
+                          width: width/2,
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(12)
+                          ),
+                          child: Center(child: Text_Widget(text: "Transfer", fontSize: 14,fontweight: FontWeight.w600,color: Colors.white,)),
+                        ),
+                      ):SizedBox()
                       val.selectedCategory == 'Warehouse'
                           ? Expanded(
                               child: InkWell(

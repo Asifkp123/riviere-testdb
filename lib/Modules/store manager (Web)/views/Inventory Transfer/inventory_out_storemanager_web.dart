@@ -143,11 +143,12 @@ class InventoryOutStoremanagerWeb extends StatelessWidget {
                 builder: (BuildContext context) {
                   return AlertBox_ProcessCompleted(
                     stockTransferScreenForDriver: false,
-                    fromStoreManagerInventory: true,
+                    fromStoreManagerInventory: false,
                     fromStoreManagerStockTransfer: false,
                     stockTransfer3ForStoreOperator: false,
                     stockTransferScreenForSalesExecutive: false,
                     stockTransferScreenForStoreManagerWeb: false,
+                    stockInventoryTransferScreenForStoreManagerWeb: true,
                   );
                 },
               );
