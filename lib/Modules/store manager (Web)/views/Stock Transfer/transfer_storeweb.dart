@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_preview_storeweb.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -63,8 +62,10 @@ class TransferStoreWeb extends StatelessWidget {
 
   // Extract reusable widgets
   Widget _buildBackButton(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     return InkWell(
-      onTap: () => back(context),
+      onTap: () => provider.backToPreviousScreen(),
       child: Container(
         height: 30,
         width: 30,
@@ -124,6 +125,8 @@ class TransferStoreWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     final storeManagerProvider =
         Provider.of<StoreManagerWebController>(context);
     final size = MediaQuery.of(context).size;
@@ -465,14 +468,16 @@ class TransferStoreWeb extends StatelessWidget {
                     Expanded(
                         child: SecondaryButton_Widget(
                       text: 'Clear',
-                      onPressed: () {},
+                      onPressed: () {
+                        provider.backToPreviousScreen();
+                      },
                     )),
                     sizedBoxWT20,
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: 'Continue',
                         onPressed: () {
-                          callNext(TransferPreviewStoreweb(), context);
+                          provider.showTransferPreviewScreen();
                         },
                         width: width,
                       ),

@@ -275,5 +275,4 @@ class StoreManagerWebController with ChangeNotifier {
     _isDropdownVisible2 = !_isDropdownVisible2;
     notifyListeners();
   }
-
 }

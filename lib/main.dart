@@ -27,9 +27,6 @@ import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
-import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
-import 'Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
-import 'Modules/store manager (Web)/views/Stock Transfer/transfer_status_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
 
