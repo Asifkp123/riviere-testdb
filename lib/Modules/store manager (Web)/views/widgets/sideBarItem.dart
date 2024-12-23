@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 class SidebarItem extends StatelessWidget {
-  final String icon;
+  final String selectedicon;
+  final String unselectedicon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
   SidebarItem({
-    required this.icon,
     required this.label,
     required this.selected,
     required this.onTap,
+    required this.selectedicon,
+    required this.unselectedicon,
   });
 
   @override
@@ -18,10 +20,9 @@ class SidebarItem extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        width: 300,
+        width: 250,
         padding: EdgeInsets.symmetric(vertical: 5),
-        margin: EdgeInsets.symmetric(
-            vertical: 10,), // Add spacing between items
+        //margin: EdgeInsets.symmetric(vertical: 10,), // Add spacing between items
         decoration: BoxDecoration(
           color: selected
               ? Color(0xFF2C4BA6)
@@ -34,8 +35,8 @@ class SidebarItem extends StatelessWidget {
         ),
         child: ListTile(
           leading: Image.asset(
-            icon, scale: 3.5,
-            color: selected ? Colors.white : Colors.black87, // Icon color
+            selected ? selectedicon : unselectedicon,
+            scale: 3.5,
           ),
           title: Text(
             label,

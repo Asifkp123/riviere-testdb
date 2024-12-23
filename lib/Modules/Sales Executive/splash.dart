@@ -1,16 +1,16 @@
 import 'package:animated_splash_screen/animated_splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/loginScreen.dart';
 
-class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key});
+class SplashScreenForApp extends StatefulWidget {
+  const SplashScreenForApp({super.key});
 
   @override
-  State<SplashScreen> createState() => SplashScreenState();
+  State<SplashScreenForApp> createState() => SplashScreenForAppState();
 }
 
-class SplashScreenState extends State<SplashScreen> {
+class SplashScreenForAppState extends State<SplashScreenForApp> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -19,7 +19,7 @@ class SplashScreenState extends State<SplashScreen> {
     return AnimatedSplashScreen(
       duration: 3000,
       splash: "assets/riviere.png",
-      nextScreen: SalesManagerNavBarScreen(),
+      nextScreen: LoginScreenForApp(),
       splashTransition: SplashTransition.fadeTransition,
       // pageTransitionType: PageTransitionType.scale,
       backgroundColor: whiteFFFF,

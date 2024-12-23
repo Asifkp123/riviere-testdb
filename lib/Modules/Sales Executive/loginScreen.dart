@@ -10,8 +10,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../Constants/SizedBox.dart';
 import 'otpVerification_Screen.dart';
 
-class LoginScreen extends StatelessWidget {
-  const LoginScreen({super.key});
+class LoginScreenForApp extends StatelessWidget {
+  const LoginScreenForApp({super.key});
 
   @override
   Widget build(BuildContext context) {

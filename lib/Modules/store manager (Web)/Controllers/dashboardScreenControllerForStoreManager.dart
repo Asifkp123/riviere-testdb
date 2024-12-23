@@ -28,6 +28,15 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
+  bool? showRouteBottleStoreWeb;
+  bool? showTransferStatus;
+  bool? showTransferPreview;
+  bool? showPendingTransferStatus;
+  bool? showApprovedTransferStatus;
+  bool? showMinimumOrder;
+  bool? showMOQ;
+  bool? showEditMOQ;
+
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
   bool? showPenaltyDetailScreenHC;
@@ -38,15 +47,9 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   bool? showCorporateCustomersDetailScreenHC;
   bool? showMaintenanceChargeDetailScreenHC;
   bool? showCouponBookSaleDetailScreenHC;
-  bool? showSalesByCard;
-  bool? showSalesByCash;
-  bool? showPenaltyDetailScreen;
-  bool? showSalesByOfflineCouponDetailScreen;
-  bool? showSalesByOnlineCouponDetailScreen;
-  bool? showCompanyAdjustmentDetailScreen;
-  bool? showSalesByCreditDetailScreen;
+
   bool? showCorporateCustomersDetailScreen;
-  bool? showMaintenanceChargeDetailScreen;
+
   bool? showCouponBookSaleDetailScreen;
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
@@ -56,53 +59,51 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
 
-  void showSalesByCardScreen() {
-    showSalesByCard = true;
+  void showRouteBottleStoreWebScreen() {
+    showRouteBottleStoreWeb = true;
     notifyListeners();
   }
 
-  void showSalesByCashScreen() {
-    showSalesByCash = true;
+  void showTransferStatusScreen() {
+    showTransferStatus = true;
     notifyListeners();
   }
 
-  void showPenaltyScreen() {
-    showPenaltyDetailScreen = true;
+  void showTransferPreviewScreen() {
+    showTransferPreview = true;
     notifyListeners();
   }
 
-  void showOfflineCouponScreen() {
-    showSalesByOfflineCouponDetailScreen = true;
+  void backToTransferStatusScreen() {
+    showTransferPreview = false;
     notifyListeners();
   }
 
-  void showOnlineCouponScreen() {
-    showSalesByOnlineCouponDetailScreen = true;
+  void showPendingTransferStatusScreen() {
+    showPendingTransferStatus = true;
     notifyListeners();
   }
 
-  void showCompanyAdjustmentScreen() {
-    showCompanyAdjustmentDetailScreen = true;
+  void showApprovedTransferStatusScreen() {
+    showApprovedTransferStatus = true;
     notifyListeners();
   }
 
-  void showSalesByCreditScreen() {
-    showSalesByCreditDetailScreen = true;
+  void showMinimumOrderScreen() {
+    showMinimumOrder = true;
     notifyListeners();
   }
 
-  void showCorporateCustomersScreen() {
-    showCorporateCustomersDetailScreen = true;
+
+
+
+  void showEditMOQScreen() {
+    showEditMOQ = true;
     notifyListeners();
   }
 
-  void showMaintenanceChargeScreen() {
-    showMaintenanceChargeDetailScreen = true;
-    notifyListeners();
-  }
-
-  void showHeadCashierTotalReceived() {
-    showHeadCashierTotalReceivedScreen = true;
+  void backToMinimumOrderScreen() {
+    showEditMOQ = false;
     notifyListeners();
   }
 
@@ -151,11 +152,6 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
-  void showCompanyAdjustmentScreenHC() {
-    showCompanyAdjustmentDetailScreen = true;
-    notifyListeners();
-  }
-
   void showSalesByCreditScreenHC() {
     showSalesByCreditDetailScreenHC = true;
     notifyListeners();
@@ -191,11 +187,6 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
-  void backToPreviousCustomerScreen() {
-    showPaymentHistoryScreen = false;
-    notifyListeners();
-  }
-
   void backToPreviousHeadCashierTabSubScreen() {
     showHeadCashierInfoScreen = false;
     notifyListeners();
@@ -220,20 +211,20 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showPendingTransferStatus = false;
+    showTransferStatus = false;
+    showRouteBottleStoreWeb = false;
+    showApprovedTransferStatus = false;
+    showMinimumOrder = false;
+
     showTotalReceivedDetailScreen = false;
     showTotalSalesAmountDetailScreen = false;
     showCouponBookSaleDetailScreen = false;
-    showMaintenanceChargeDetailScreen = false;
-    showSalesByCreditDetailScreen = false;
+
     showCorporateCustomersDetailScreen = false;
-    showCompanyAdjustmentDetailScreen = false;
-    showSalesByOnlineCouponDetailScreen = false;
-    showSalesByOfflineCouponDetailScreen = false;
-    showSalesByCash = false;
-    showSalesByCard = false;
 
     showHeadCashierInfoScreen = false;
-    showPenaltyDetailScreen = false;
+
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
 

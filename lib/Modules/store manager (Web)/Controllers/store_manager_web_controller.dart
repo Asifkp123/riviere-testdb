@@ -11,6 +11,7 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedCategoryyy = category;
     notifyListeners();
   }
+
   ///tabbar
   String _selectedCategory = "Inventory In";
   String get selectedCategory => _selectedCategory;
@@ -23,6 +24,7 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners();
   }
+
   void setPageIndex(int index) {
     _selectedPageIndex = index;
     notifyListeners();
@@ -40,13 +42,11 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedtab = category;
     notifyListeners();
   }
+
   void setTabIndex(int index) {
     _selectedtabIndex = index;
     notifyListeners();
   }
-
-
-
 
   /// Inventory Management
   String? _selectedUnit;
@@ -63,7 +63,6 @@ class StoreManagerWebController with ChangeNotifier {
 
   final Map<String, List<Map<String, dynamic>>> inventoryItems = {
     'Production Unit DXB': [
-
       {
         'bgColor': greenFFBA,
         'bottleImgPath': 'assets/bottleFilled_Img.png',
@@ -80,7 +79,6 @@ class StoreManagerWebController with ChangeNotifier {
         'packageImg': 'assets/icons/package-received.png',
         'controllerId': 'dxb_two_gallon',
       },
-
     ],
     'Production Unit AUH': [
       {
@@ -185,7 +183,6 @@ class StoreManagerWebController with ChangeNotifier {
     ],
   };
 
-
   StoreManagerWebController() {
     _initControllers();
   }
@@ -199,23 +196,22 @@ class StoreManagerWebController with ChangeNotifier {
       }
     });
 
-    outInventoryItems.forEach((unit,  items) {
+    outInventoryItems.forEach((unit, items) {
       for (var item in items) {
         if (item['controllerId'] != null) {
           _outControllers[item['controllerId']] = TextEditingController();
         }
       }
-    }
-    );
+    });
   }
 
   TextEditingController? getController(String controllerId) {
     return _controllers[controllerId];
   }
+
   TextEditingController? getOutController(String controllerId) {
     return _outControllers[controllerId];
   }
-
 
   void setSelectedUnit(String? unit) {
     _selectedUnit = unit;
@@ -235,6 +231,7 @@ class StoreManagerWebController with ChangeNotifier {
     _outControllers.forEach((_, controller) => controller.dispose());
     super.dispose();
   }
+
   /// filter chip for store manager
   String _selectedFilter = 'All';
 
@@ -244,7 +241,8 @@ class StoreManagerWebController with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
-///from date to date inventory report
+
+  ///from date to date inventory report
 
   DateTime? _fromDate;
   DateTime? _toDate;
@@ -261,5 +259,4 @@ class StoreManagerWebController with ChangeNotifier {
     _toDate = date;
     notifyListeners();
   }
-
 }
