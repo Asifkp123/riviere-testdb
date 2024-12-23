@@ -32,7 +32,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                   padding: const EdgeInsets.all(10),
                   margin: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
-                    color: Colors.red,
+                    color: whiteFFFF,
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: const HorizontalCalendar(),

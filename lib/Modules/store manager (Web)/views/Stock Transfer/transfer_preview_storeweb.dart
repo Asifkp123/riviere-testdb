@@ -319,6 +319,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                 stockTransfer3ForStoreOperator: false,
                                 stockTransferScreenForSalesExecutive: false,
                                 stockTransferScreenForStoreManagerWeb: true,
+                                stockInventoryTransferScreenForStoreManagerWeb: false,
                               );
                             },
                           );

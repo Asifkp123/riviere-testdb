@@ -9,6 +9,8 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
+import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
+import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_warehouse_storemanager_web.dart';
 import '../../Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
 import '../textWidget/texts_Widget.dart';
 
@@ -19,6 +21,7 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   bool stockTransferScreenForDriver;
   bool stockTransferScreenForSalesExecutive;
   bool stockTransferScreenForStoreManagerWeb;
+  bool stockInventoryTransferScreenForStoreManagerWeb;
   AlertBox_ProcessCompleted({
     super.key,
     required this.fromStoreManagerInventory,
@@ -26,7 +29,8 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
     required this.stockTransfer3ForStoreOperator,
     required this.stockTransferScreenForDriver,
     required this.stockTransferScreenForSalesExecutive,
-    required this.stockTransferScreenForStoreManagerWeb
+    required this.stockTransferScreenForStoreManagerWeb,
+    required this.stockInventoryTransferScreenForStoreManagerWeb,
   });
 
   @override
@@ -103,6 +107,8 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
                           callNext(BottomNavigation(), context);
                         }else if (stockTransferScreenForStoreManagerWeb == true) {
                           callNext(StockTransferTabStoreweb(), context);
+                        }else if (stockInventoryTransferScreenForStoreManagerWeb == true) {
+                          callNext(const InventoryTransferHomeForSMWeb(), context);
                         }
                         else {
                           back(context);
