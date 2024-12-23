@@ -20,72 +20,109 @@ class StockTransferTabStoreweb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    // Extract dimensions once
+    final size = MediaQuery.of(context).size;
 
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+        padding: const EdgeInsets.all(15),
         child: Consumer<StoreManagerWebController>(
-          builder: (context,val,child) {
-            return Column(
+          builder: (context, controller, _) => Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+                color: whiteFFFF,
+                border: Border.all(color: whiteEBEB),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(12))
+            ),
+            child: Column(
               children: [
-                Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                Row(
                   children: [
-                    CustomTabBarForSmWeb(onCategorySelected: (String ) {  },),
-                    InkWell(
-                      onTap: (){
-                        callNext(TransferStoreweb(), context);
-                      },
-                      child: Container(
-                        height: height/15,
-                        width: width/2.5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          color: blue2C3F,
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Transfer",
-                            fontSize: 14,
-                            fontweight: FontWeight.w600,
-                            color: whiteFFFF,
-                          ),
-                        ),
+                    Expanded(
+                      child: CustomTabBarForSmWeb(
+                        onCategorySelected: _handleCategorySelection,
                       ),
-                    )
-                    
+                    ),
+                    sizedBoxWT20,
+                    TransferButton(
+                      height: size.height,
+                      width: size.width,
+                      onTap: () => _navigateToTransferStore(context),
+                    ),
                   ],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Center(
-                      child: getContentForSelectedCategory(context,val.selectedTab),
+                      child: _buildCategoryContent(context, controller.selectedTab),
                     ),
                   ),
                 ),
+                sizedBoxHT20,
               ],
-            );
-          }
+            ),
+          ),
         ),
       ),
     );
-
   }
 
-  Widget getContentForSelectedCategory(BuildContext context,String category) {
+  void _handleCategorySelection(String category) {
+    // Handle category selection logic
+  }
+
+  void _navigateToTransferStore(BuildContext context) {
+    callNext(const TransferStoreWeb(), context);
+  }
+
+  Widget _buildCategoryContent(BuildContext context, String category) {
     switch (category) {
       case "Pending":
-        return  const StocktransferPendingStoreweb();
+        return const StockTransferPendingStoreWeb();
       case "Approved":
         return const StocktransferApprovedStoreweb();
       default:
-        return const Center(child: Text(""));
+        return const SizedBox.shrink();
     }
   }
+}
 
+// Extracted reusable button widget
+class TransferButton extends StatelessWidget {
+  final double height;
+  final double width;
+  final VoidCallback onTap;
 
+  const TransferButton({
+    super.key,
+    required this.height,
+    required this.width,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Container(
+        height: height / 15,
+        width: width / 2.5,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          color: blue2C3F,
+        ),
+        child: const Center(
+          child: Text_Widget(
+            text: "Transfer",
+            fontSize: 14,
+            fontweight: FontWeight.w600,
+            color: whiteFFFF,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 

@@ -136,6 +136,7 @@ class stockTransfer3_ForStoreOperator extends StatelessWidget {
                     fromStoreManagerInventory: false,
                     fromStoreManagerStockTransfer: false,
                     stockTransferScreenForSalesExecutive: false,
+                    stockTransferScreenForStoreManagerWeb: false,
                   );
                 },
               );

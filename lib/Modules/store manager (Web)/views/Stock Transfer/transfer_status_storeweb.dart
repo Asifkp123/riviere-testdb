@@ -3,6 +3,27 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Providers/MainProvider.dart';
+import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Cashier(Web)/Views/cashier_routesearchscreen.dart';
+import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
+import '../../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
+import '../../../Store Manager/widgets/loadingUnloading_DropdownContainers.dart';
+import '../../Controllers/store_manager_web_controller.dart';
+
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
@@ -14,7 +35,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
 
 class TransferStatusStoreweb extends StatelessWidget {
-   TransferStatusStoreweb({super.key});
+  TransferStatusStoreweb({super.key});
 
 
   final List<Map<String, dynamic>> petBottlesData = [
@@ -35,40 +56,40 @@ class TransferStatusStoreweb extends StatelessWidget {
     },
   ];
 
-   final List<Map<String, dynamic>> accessoriesData = [
+  final List<Map<String, dynamic>> accessoriesData = [
 
-     {
-       "image": 'assets/hot&Cool Dispenser.png',
-       "text": 'Hot & Cool Dispenser',
-       "count": '350'
-     },
-     {
-       "image": 'assets/bottleRak.png',
-       "text": 'Bottle Rak',
-       "count": '20'
-     },
-     {
-       "image": 'assets/icons/miniwaterdispenser.png',
-       "text": 'Mini Water Dispenser',
-       "count": '30'
-     },
-     {
-       "image": 'assets/manual pump.png',
-       "text": 'Manual Pump',
-       "count": '15'
-     },
-     {
-       "image": 'assets/Tissue.png',
-       "text": 'Tissue 1*5 150 double ply',
-       "count": '9'
-     },
-
-
-   ];
+    {
+      "image": 'assets/hot&Cool Dispenser.png',
+      "text": 'Hot & Cool Dispenser',
+      "count": '350'
+    },
+    {
+      "image": 'assets/bottleRak.png',
+      "text": 'Bottle Rak',
+      "count": '20'
+    },
+    {
+      "image": 'assets/icons/miniwaterdispenser.png',
+      "text": 'Mini Water Dispenser',
+      "count": '30'
+    },
+    {
+      "image": 'assets/manual pump.png',
+      "text": 'Manual Pump',
+      "count": '15'
+    },
+    {
+      "image": 'assets/Tissue.png',
+      "text": 'Tissue 1*5 150 double ply',
+      "count": '9'
+    },
 
 
+  ];
 
-   @override
+
+
+  @override
   Widget build(BuildContext context) {
     var height =MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -121,8 +142,8 @@ class TransferStatusStoreweb extends StatelessWidget {
                       fontweight: FontWeight.w500,
                       color: black1111,
                     ),
-        
-        
+
+
                   ],
                 ),
               ),
@@ -138,7 +159,7 @@ class TransferStatusStoreweb extends StatelessWidget {
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child:const HorizontalCalendar(
-        
+
                     ) ,
                   ),
                   Column(
@@ -214,7 +235,7 @@ class TransferStatusStoreweb extends StatelessWidget {
                       ),
                     ],
                   ),
-        
+
                 ],
               ),
               Container(
@@ -266,7 +287,7 @@ class TransferStatusStoreweb extends StatelessWidget {
                               ],
                             ),
                           ),
-        
+
                         ],
                       ),
                       StockTransferContainer_web(
@@ -356,23 +377,23 @@ class TransferStatusStoreweb extends StatelessWidget {
                         ),
                       ),
 
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
+
+
+
+
+
+
+
+
+
+
+
+
                     ],
                   ),
                 ),
               )
-        
+
             ],
           ),
         ),
@@ -411,12 +432,20 @@ class StockTransferContainer_web extends StatelessWidget {
       padding: const EdgeInsets.all(8),
       margin: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
-        color: backgroundColor ?? Color.fromARGB(255, 204, 255, 204),
+        color: backgroundColor ?? const Color.fromARGB(255, 204, 255, 204),
         borderRadius: BorderRadius.circular(12),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x14000000),
+            blurRadius: 6.0,
+            spreadRadius: 0.0,
+            offset: Offset(0, 0),
+          ),
+        ],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (title != null) // Check if title is not null
+          if (title != null)
             Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
