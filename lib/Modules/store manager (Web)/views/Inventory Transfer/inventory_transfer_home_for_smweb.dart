@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/store_manager_web_controller.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -9,13 +10,14 @@ import '../widgets/custom_tabbar_for_sm_web.dart';
 import 'inventory_in_storemanger_web.dart';
 import 'inventory_out_storemanager_web.dart';
 import 'inventory_warehouse_storemanager_web.dart';
-import 'inventory_warehouse_transfer_for_sm_web.dart';
 
 class InventoryTransferHomeForSMWeb extends StatelessWidget {
   const InventoryTransferHomeForSMWeb({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -50,28 +52,15 @@ class InventoryTransferHomeForSMWeb extends StatelessWidget {
                           },
                         ),
                       ),
-                      val.selectedCategory=='Warehouse'? InkWell(
-                        onTap: () {
-                          callNext( InventoryWarehouseTransferForSmWeb(), context);
-                        },
-                        child: Container(margin: EdgeInsets.only(left: 10),
-                          height: 45,
-                          width: width/2,
-                          decoration: BoxDecoration(
-                            color: blue3F9D,
-                            borderRadius: BorderRadius.circular(12)
-                          ),
-                          child: Center(child: Text_Widget(text: "Transfer", fontSize: 14,fontweight: FontWeight.w600,color: Colors.white,)),
-                        ),
-                      ):SizedBox()
                       val.selectedCategory == 'Warehouse'
                           ? Expanded(
                               child: InkWell(
-                                onTap: () {},
+                                onTap: () {
+                                  provider.showInventoryTransferScreen();
+                                },
                                 child: Container(
                                   margin: EdgeInsets.only(left: 10),
                                   height: 45,
-                                  // width: width/2,
                                   decoration: BoxDecoration(
                                       color: blue3F9D,
                                       borderRadius: BorderRadius.circular(12)),

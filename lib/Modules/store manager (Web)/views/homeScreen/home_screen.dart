@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Store%20Manager/views/currentStatus/views/view/editMOQScreen.dart';
+import 'package:riviere/Modules/Store%20Manager/views/stockTransferScreen/view/StockTrandfer_StoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Report/inventory_report_for_smweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_transfer_home_for_smweb.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/Inventory%20Transfer/inventory_warehouse_transfer_for_sm_web.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stock_transfer_tab_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_preview_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
@@ -13,6 +15,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/views/currentStatusScree
 import 'package:riviere/Modules/store%20manager%20(Web)/views/currentStatusScreen/minimun_order_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_bottle_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/routsScreen/route_storeweb.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_info_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_screen.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/widgets/sideBar.dart';
 
@@ -63,67 +66,73 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
                                               true &&
                                           sidebarProvider.selectedIndex == 1
                                       ? TransferStatusStoreweb()
-                                      : sidebarProvider
-                                                      .showApprovedTransferStatus ==
+                                      : sidebarProvider.showApprovedTransferStatus ==
                                                   true &&
                                               sidebarProvider.selectedIndex == 1
                                           ? TransferStatusStoreweb()
-                                          :
-                                          //                         : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
-                                          //                                     true &&
-                                          //                                 sidebarProvider.selectedIndex ==
-                                          //                                     0
-                                          //                             ? SalesByOfflineDetailScreen()
-                                          //                             : sidebarProvider.showCorporateCustomersDetailScreen ==
-                                          //                                         true &&
-                                          //                                     sidebarProvider.selectedIndex ==
-                                          //                                         0
-                                          //                                 ? CorporateCustomerDetailScreen()
-                                          //                                 : sidebarProvider.showMaintenanceChargeDetailScreen ==
-                                          //                                             true &&
-                                          //                                         sidebarProvider.selectedIndex ==
-                                          //                                             0
-                                          //                                     ? MaintenanceChargeDetailScreen()
-                                          //                                     : sidebarProvider.showCouponBookSaleDetailScreen ==
-                                          //                                                 true &&
-                                          //                                             sidebarProvider.selectedIndex == 0
-                                          //                                         ? CouponBookSaleDetailScreen()
-                                          //                                         : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                          //                                             ? TotalSalesAmountDetailScreenForFM()
-                                          //                                             : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
-                                          //                                                 ? TotalRecievedAmountDetailScreenForFM()
-                                          //                                                 : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
-                                          //                                                     ? PaymentHistory()
-                                          //                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
-                                          //                                                         ? CorporateCustomer2DetailScreen()
-                                          //                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
-                                          //                                                             ? TotalSalesAmountForHeadCashiers()
-                                          //                                                             : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                 ? TotalRecievedAmountAll()
-                                          //                                                                 : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                     ? SalesByCardDetailScreenHC()
-                                          //                                                                     : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                         ? SalesByCashDetailScreenHC()
-                                          //                                                                         : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                             ? SalesByCreditDetailScreenHC()
-                                          //                                                                             : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                 ? SalesByOnlineDetailScreenHC()
-                                          //                                                                                 : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                     ? CompanyAdjustmentDetailScreenHC()
-                                          //                                                                                     : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                         ? PenaltyDetailScreenHC()
-                                          //                                                                                         : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                             ? SalesByOfflineDetailScreenHC()
-                                          //                                                                                             : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                                 ? CorporateCustomerDetailScreenHC()
-                                          //                                                                                                 : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                                     ? MaintenanceChargeDetailScreenHC()
-                                          //                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                                         ? CouponBookSaleDetailScreenHC()
-                                          //                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
-                                          //                                                                                                             ? HeadCashiersInfo():
-                                          sections[
-                                              sidebarProvider.selectedIndex],
+                                          : sidebarProvider.showInventoryTransfer ==
+                                                      true &&
+                                                  sidebarProvider.selectedIndex ==
+                                                      2
+                                              ? InventoryWarehouseTransferForSmWeb()
+                                              : sidebarProvider.showStockTransfer ==
+                                                          true &&
+                                                      sidebarProvider
+                                                              .selectedIndex ==
+                                                          5
+                                                  ? StockTransfer_StoreManager()
+                                                  : sidebarProvider.showStoreOperator ==
+                                                              true &&
+                                                          sidebarProvider
+                                                                  .selectedIndex ==
+                                                              5
+                                                      ? StoreOperatorsInfoScreen()
+                                                      :
+                                                      //                                 : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                      //                                             true &&
+                                                      //                                         sidebarProvider.selectedIndex ==
+                                                      //                                             0
+                                                      //                                     ? MaintenanceChargeDetailScreen()
+                                                      //                                     : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                      //                                                 true &&
+                                                      //                                             sidebarProvider.selectedIndex == 0
+                                                      //                                         ? CouponBookSaleDetailScreen()
+                                                      //                                         : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                      //                                             ? TotalSalesAmountDetailScreenForFM()
+                                                      //                                             : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 0
+                                                      //                                                 ? TotalRecievedAmountDetailScreenForFM()
+                                                      //                                                 : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 5
+                                                      //                                                     ? PaymentHistory()
+                                                      //                                                     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 5
+                                                      //                                                         ? CorporateCustomer2DetailScreen()
+                                                      //                                                         : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                             ? TotalSalesAmountForHeadCashiers()
+                                                      //                                                             : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                 ? TotalRecievedAmountAll()
+                                                      //                                                                 : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                     ? SalesByCardDetailScreenHC()
+                                                      //                                                                     : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                         ? SalesByCashDetailScreenHC()
+                                                      //                                                                         : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                             ? SalesByCreditDetailScreenHC()
+                                                      //                                                                             : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                 ? SalesByOnlineDetailScreenHC()
+                                                      //                                                                                 : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                     ? CompanyAdjustmentDetailScreenHC()
+                                                      //                                                                                     : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                         ? PenaltyDetailScreenHC()
+                                                      //                                                                                         : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                             ? SalesByOfflineDetailScreenHC()
+                                                      //                                                                                             : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                                 ? CorporateCustomerDetailScreenHC()
+                                                      //                                                                                                 : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                                     ? MaintenanceChargeDetailScreenHC()
+                                                      //                                                                                                     : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                                         ? CouponBookSaleDetailScreenHC()
+                                                      //                                                                                                         : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 1
+                                                      //                                                                                                             ? HeadCashiersInfo():
+                                                      sections[sidebarProvider
+                                                          .selectedIndex],
             ),
           ],
         ),

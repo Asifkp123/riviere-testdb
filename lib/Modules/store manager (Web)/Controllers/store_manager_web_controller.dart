@@ -275,6 +275,7 @@ class StoreManagerWebController with ChangeNotifier {
     _isDropdownVisible2 = !_isDropdownVisible2;
     notifyListeners();
   }
+
   final Map<String, TextEditingController> controllers = {};
   // String? _selectedUnit;
   //

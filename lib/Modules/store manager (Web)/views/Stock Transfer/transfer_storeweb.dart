@@ -6,10 +6,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScr
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
@@ -177,44 +175,44 @@ class TransferStoreWeb extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // Calendar Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Container(
-                      width: size.width / 1.2,
-                      padding: const EdgeInsets.all(10),
-                      margin: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: const HorizontalCalendar(),
-                    ),
-                    Column(
-                      children: [
-                        Consumer<MainProvider>(
-                          builder: (context, value, _) => _buildDateButton(
-                            context,
-                            "From Date",
-                            () => value.selectCusFromDate(context),
-                            size.width,
-                            size.height,
-                          ),
-                        ),
-                        sizedBoxHT8,
-                        Consumer<MainProvider>(
-                          builder: (context, value, _) => _buildDateButton(
-                            context,
-                            "To Date",
-                            () => value.selectCusToDate(context),
-                            size.width,
-                            size.height,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                //   children: [
+                //     Container(
+                //       width: size.width / 1.2,
+                //       padding: const EdgeInsets.all(10),
+                //       margin: const EdgeInsets.symmetric(horizontal: 5),
+                //       decoration: BoxDecoration(
+                //         color: whiteFFFF,
+                //         borderRadius: BorderRadius.circular(22),
+                //       ),
+                //       child: const HorizontalCalendar(),
+                //     ),
+                //     Column(
+                //       children: [
+                //         Consumer<MainProvider>(
+                //           builder: (context, value, _) => _buildDateButton(
+                //             context,
+                //             "From Date",
+                //             () => value.selectCusFromDate(context),
+                //             size.width,
+                //             size.height,
+                //           ),
+                //         ),
+                //         sizedBoxHT8,
+                //         Consumer<MainProvider>(
+                //           builder: (context, value, _) => _buildDateButton(
+                //             context,
+                //             "To Date",
+                //             () => value.selectCusToDate(context),
+                //             size.width,
+                //             size.height,
+                //           ),
+                //         ),
+                //       ],
+                //     ),
+                //   ],
+                // ),
 
                 // Route Selection
                 Align(

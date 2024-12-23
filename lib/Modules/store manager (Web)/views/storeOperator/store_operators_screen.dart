@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/storeOperator/store_operators_info_screen.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
@@ -12,6 +12,8 @@ class StoreOperatorsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -108,7 +110,8 @@ class StoreOperatorsScreen extends StatelessWidget {
                 ),
                 InkWell(
                     onTap: () {
-                      callNext(const StoreOperatorsInfoScreen(), context);
+                      provider.showStoreOperatorScreen();
+                      //  callNext(const StoreOperatorsInfoScreen(), context);
                     },
                     child: GridView.builder(
                       physics: const NeverScrollableScrollPhysics(),

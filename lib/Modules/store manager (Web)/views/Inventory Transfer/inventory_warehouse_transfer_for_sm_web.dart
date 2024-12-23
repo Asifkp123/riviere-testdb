@@ -3,10 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -16,12 +16,12 @@ import '../../../Store Manager/widgets/loadingUnloading_DropdownContainers.dart'
 import '../../Controllers/store_manager_web_controller.dart';
 
 class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
-   InventoryWarehouseTransferForSmWeb({super.key});
+  InventoryWarehouseTransferForSmWeb({super.key});
 
   @override
   Widget build(BuildContext context) {
     final storeManagerProvider =
-    Provider.of<StoreManagerWebController>(context);
+        Provider.of<StoreManagerWebController>(context);
     final size = MediaQuery.of(context).size;
     final width = MediaQuery.of(context).size.width;
 
@@ -29,17 +29,17 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child: Column(
             children: [
               // Header
               Container(
-                padding: const EdgeInsets.only(top: 8,bottom: 8,left: 16,right: 16),
+                padding: const EdgeInsets.only(
+                    top: 8, bottom: 8, left: 16, right: 16),
                 decoration: BoxDecoration(
-                  color: whiteFFFF,
-                   border: Border.all(color: whiteEBEB),
-                  borderRadius: BorderRadius.circular(12)
-                ),
+                    color: whiteFFFF,
+                    border: Border.all(color: whiteEBEB),
+                    borderRadius: BorderRadius.circular(12)),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -56,7 +56,8 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
               ),
               sizedBoxHT20,
               Container(
-                padding: const EdgeInsets.only(top: 8,bottom: 8,left: 16,right: 16),
+                padding: const EdgeInsets.only(
+                    top: 8, bottom: 8, left: 16, right: 16),
                 decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
@@ -73,34 +74,35 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                   children: [
                     Align(
                       alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Warehouse',
-                        style: GoogleFonts.poppins(
-                          textStyle: const TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        )
-                      ),
+                      child: Text('Warehouse',
+                          style: GoogleFonts.poppins(
+                            textStyle: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          )),
                     ),
                     const SizedBox(height: 10),
                     _buildInventoryDropdown(),
                     const SizedBox(height: 10),
-                    _buildWarehouseContent(storeManagerProvider.selectedUnit, context),
+                    _buildWarehouseContent(
+                        storeManagerProvider.selectedUnit, context),
                   ],
                 ),
               )
-
             ],
           ),
         ),
       ),
     );
   }
+
   Widget _buildBackButton(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     return InkWell(
-      onTap: () => back(context),
+      onTap: () => provider.backToPreviousScreen(),
       child: Container(
         height: 30,
         width: 30,
@@ -119,6 +121,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
       ),
     );
   }
+
   final List<String> warehouseUnits = ['Dubai', 'Sharjah', 'Al Ain'];
 
   List<Map<String, String>> petBottlesData = [
@@ -204,7 +207,8 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
   }
 
   Widget _buildWarehouseContent(String? selectedUnit, BuildContext context) {
-    final storeManagerProvider = Provider.of<StoreManagerWebController>(context);
+    final storeManagerProvider =
+        Provider.of<StoreManagerWebController>(context);
     switch (selectedUnit) {
       case 'Dubai':
         return Column(
@@ -244,21 +248,21 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                     onTap: storeManagerProvider.toggleDropdown,
                     child: storeManagerProvider.isDropdownVisible
                         ? Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: grey5454),
-                      ),
-                      child: const Icon(Icons.keyboard_arrow_up_rounded,
-                          color: black1111),
-                    )
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: grey5454),
+                            ),
+                            child: const Icon(Icons.keyboard_arrow_up_rounded,
+                                color: black1111),
+                          )
                         : Container(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        border: Border.all(color: grey5454),
-                      ),
-                      child: const Icon(Icons.keyboard_arrow_down,
-                          color: black1111),
-                    )),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: grey5454),
+                            ),
+                            child: const Icon(Icons.keyboard_arrow_down,
+                                color: black1111),
+                          )),
               ],
             ),
             if (storeManagerProvider.isDropdownVisible)
@@ -346,21 +350,21 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                   onTap: storeManagerProvider.toggleDropdown2,
                   child: storeManagerProvider.isDropdownVisible2
                       ? Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: grey5454),
-                    ),
-                    child: const Icon(Icons.keyboard_arrow_up_rounded,
-                        color: black1111),
-                  )
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: grey5454),
+                          ),
+                          child: const Icon(Icons.keyboard_arrow_up_rounded,
+                              color: black1111),
+                        )
                       : Container(
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: grey5454),
-                    ),
-                    child: const Icon(Icons.keyboard_arrow_down,
-                        color: black1111),
-                  ),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: grey5454),
+                          ),
+                          child: const Icon(Icons.keyboard_arrow_down,
+                              color: black1111),
+                        ),
                 ),
               ],
             ),

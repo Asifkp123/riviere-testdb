@@ -54,9 +54,9 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   bool? showTotalSalesAmountDetailScreen;
   bool? showTotalReceivedDetailScreen;
   bool? showCorporateCustomer2DetailScreen;
-  bool? showPaymentHistoryScreen;
-  bool? showHeadCashierInfoScreen;
-  bool? showHeadCashierTotalSalesScreen;
+  bool? showStockTransfer;
+  bool? showStoreOperator;
+  bool? showInventoryTransfer;
   bool? showHeadCashierTotalReceivedScreen;
 
   void showRouteBottleStoreWebScreen() {
@@ -94,9 +94,6 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
   void showEditMOQScreen() {
     showEditMOQ = true;
     notifyListeners();
@@ -107,23 +104,23 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
     notifyListeners();
   }
 
-  void showHeadCashierTotalSales() {
-    showHeadCashierTotalSalesScreen = true;
+  void showInventoryTransferScreen() {
+    showInventoryTransfer = true;
     notifyListeners();
   }
 
-  void showHeadCashierInfo() {
-    showHeadCashierInfoScreen = true;
+  void showStoreOperatorScreen() {
+    showStoreOperator = true;
     notifyListeners();
   }
 
-  void showPaymentHistory() {
-    showPaymentHistoryScreen = true;
+  void showStockTransferScreen() {
+    showStockTransfer = true;
     notifyListeners();
   }
 
-  void showCorporateCustomer2Screen() {
-    showCorporateCustomer2DetailScreen = true;
+  void backToStoreOperator() {
+    showStockTransfer = false;
     notifyListeners();
   }
 
@@ -188,12 +185,11 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   }
 
   void backToPreviousHeadCashierTabSubScreen() {
-    showHeadCashierInfoScreen = false;
     notifyListeners();
   }
 
   void backToPreviousHeadCashierInfoScreen() {
-    showHeadCashierTotalSalesScreen = false;
+    showInventoryTransfer = false;
     showHeadCashierTotalReceivedScreen = false;
 
     showCouponBookSaleDetailScreenHC = false;
@@ -223,9 +219,8 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
 
     showCorporateCustomersDetailScreen = false;
 
-    showHeadCashierInfoScreen = false;
+    showStoreOperator = false;
 
-    showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
 
     notifyListeners();
