@@ -46,7 +46,7 @@ class AccessoriesWidget extends StatelessWidget {
             children: [
               Container(
                 height: height / 19,
-                width: width / 8,
+                width: 50,
                 margin: EdgeInsets.only(right: 10),
                 padding: EdgeInsets.all(6),
                 decoration: BoxDecoration(

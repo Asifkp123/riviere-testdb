@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
 
@@ -180,7 +181,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                         children: [
                                           Container(
                                             height: height / 19,
-                                            width: width / 20,
+                                            width: 50,
                                             margin: const EdgeInsets.only(
                                                 right: 10),
                                             padding: const EdgeInsets.all(6),
@@ -250,7 +251,7 @@ class TransferPreviewStoreweb extends StatelessWidget {
                                         children: [
                                           Container(
                                               height: height / 19,
-                                              width: width / 20,
+                                              width: 50,
                                               margin: const EdgeInsets.only(
                                                   right: 10),
                                               padding: const EdgeInsets.all(6),
@@ -409,13 +410,15 @@ class AlertBox_ProcessCompletedForStoreManager extends StatelessWidget {
               sizedBoxWT10,
               InkWell(
                 onTap: () {
-                  provider.backToPreviousScreen();
+                  back(context);
                   showDialog(
                     context: context,
                     barrierDismissible: false,
                     builder: (BuildContext context) {
                       Future.delayed(Duration(seconds: 1), () {
+                        back(context);
                         provider.backToTransferStatusScreen();
+                        provider.backToPreviousScreen();
                       });
 
                       return AlertDialog(

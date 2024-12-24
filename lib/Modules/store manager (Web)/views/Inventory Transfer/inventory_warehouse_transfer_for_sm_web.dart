@@ -3,11 +3,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/TextFormField_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -439,15 +439,7 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
                   showDialog(
                     context: context,
                     builder: (BuildContext context) {
-                      return AlertBox_ProcessCompleted(
-                        stockTransferScreenForDriver: false,
-                        fromStoreManagerInventory: false,
-                        fromStoreManagerStockTransfer: false,
-                        stockTransfer3ForStoreOperator: false,
-                        stockTransferScreenForSalesExecutive: false,
-                        stockTransferScreenForStoreManagerWeb: false,
-                        stockInventoryTransferScreenForStoreManagerWeb: true,
-                      );
+                      return AlertBox_ProcessCompleted();
                     },
                   );
                 },
@@ -463,5 +455,175 @@ class InventoryWarehouseTransferForSmWeb extends StatelessWidget {
       default:
         return const Text("Please select a warehouse to see its contents");
     }
+  }
+}
+
+class AlertBox_ProcessCompleted extends StatelessWidget {
+  AlertBox_ProcessCompleted({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return AlertDialog(
+      backgroundColor: whiteFFFF,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text_Widget(
+                text: 'Process Completed',
+                fontSize: font16,
+                fontweight: wt500,
+              ),
+              Text_Widget(
+                text:
+                    'Process successfully completed. Confirm to update inventory records.',
+                fontSize: font12,
+                fontweight: wt400,
+              ),
+            ],
+          ),
+          sizedBoxHT25,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              // Cancel Button
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  height: height / 23,
+                  width: width / 5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: greyF4F4,
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: "Cancel",
+                      fontSize: font14,
+                      fontweight: wt600,
+                      color: black1111,
+                    ),
+                  ),
+                ),
+              ),
+              sizedBoxWT10,
+              InkWell(
+                onTap: () {
+                  Navigator.pop(context);
+
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (BuildContext context) {
+                      Future.delayed(Duration(seconds: 1), () {
+                        back(context);
+                        provider.backToPreviousScreen();
+                      });
+
+                      return AlertDialog(
+                        backgroundColor: Colors.green,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                        ),
+                        content: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.check_circle,
+                              color: Colors.white,
+                              size: 38,
+                            ),
+                            sizedBoxHT8,
+                            Text_Widget(
+                              text: 'Process Completed',
+                              fontSize: font16,
+                              fontweight: wt600,
+                              color: whiteFFFF,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  );
+                },
+                child: Container(
+                  height: height / 23,
+                  width: width / 5,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: blue3F9D,
+                  ),
+                  child: Center(
+                    child: Text_Widget(
+                      text: "Confirm",
+                      fontSize: font14,
+                      fontweight: wt600,
+                      color: whiteFFFF,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class AlertBox_SuccessfullyAssigned extends StatelessWidget {
+  AlertBox_SuccessfullyAssigned({
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return AlertDialog(
+      backgroundColor: whiteFFFF,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(15),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Container(
+                height: 50,
+                width: 50,
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    image: DecorationImage(
+                        image: AssetImage('assets/images/Right gif.gif'))),
+              ),
+              sizedBoxHT10,
+              Text_Widget(
+                text: 'Successfully Assigned',
+                fontSize: font16,
+                fontweight: wt500,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }

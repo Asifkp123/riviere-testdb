@@ -189,7 +189,6 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   }
 
   void backToPreviousHeadCashierInfoScreen() {
-    showInventoryTransfer = false;
     showHeadCashierTotalReceivedScreen = false;
 
     showCouponBookSaleDetailScreenHC = false;
@@ -207,6 +206,7 @@ class DashboardScreenControllerForStoreManager with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showInventoryTransfer = false;
     showPendingTransferStatus = false;
     showTransferStatus = false;
     showRouteBottleStoreWeb = false;
