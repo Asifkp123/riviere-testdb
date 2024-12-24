@@ -1,0 +1,114 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
+
+import '../../../store manager (Web)/views/widgets/sideBar.dart';
+
+class HomeScreenForAdmin extends StatelessWidget {
+  final List<Widget> sections = [
+    Center(
+      child: Text('New Enquiry'),
+    ),
+    Center(
+      child: Text('Phone Order'),
+    ),
+    Center(
+      child: Text('Routs'),
+    ),
+    Center(
+      child: Text('Staffs'),
+    ),
+    CouponsScreen(),
+    ProductScreen(),
+    Center(
+      child: Text('Company Adjustments'),
+    ),
+    Center(
+      child: Text('FOC Request'),
+    ),
+    Center(
+      child: Text('Manage Notifications'),
+    ),
+    OffersScreen(),
+    ReportsScreen(),
+    Center(
+      child: Text('Customers'),
+    ),
+    Center(
+      child: Text('Add Routs'),
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final sidebarProvider =
+        Provider.of<DashboardScreenControllerForAdmin>(context);
+
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SidebarForAdmin(),
+            sizedBoxWT10,
+            // Main Content
+            Expanded(
+              child:
+                  // sidebarProvider.showRouteBottleStoreWeb == true &&
+                  //     sidebarProvider.selectedIndex == 0
+                  // ? RouteBottleStoreweb()
+                  // : sidebarProvider.showEditMOQ == true &&
+                  // sidebarProvider.selectedIndex == 4
+                  // ? EditMoqScreen_storeManager()
+                  // : sidebarProvider.showMinimumOrder == true &&
+                  // sidebarProvider.selectedIndex == 4
+                  // ? MinimunOrderStoreweb()
+                  // : sidebarProvider.showTransferPreview == true &&
+                  // sidebarProvider.selectedIndex == 1
+                  // ? TransferPreviewStoreweb()
+                  // : sidebarProvider.showTransferStatus == true &&
+                  // sidebarProvider.selectedIndex == 1
+                  // ? TransferStoreWeb()
+                  // : sidebarProvider.showPendingTransferStatus ==
+                  // true &&
+                  // sidebarProvider.selectedIndex == 1
+                  // ? TransferStatusStoreweb()
+                  // : sidebarProvider.showApprovedTransferStatus ==
+                  // true &&
+                  // sidebarProvider.selectedIndex == 1
+                  // ? TransferStatusStoreweb()
+                  // : sidebarProvider.showInventoryTransfer ==
+                  // true &&
+                  // sidebarProvider.selectedIndex ==
+                  //     2
+                  // ? InventoryWarehouseTransferForSmWeb()
+                  // : sidebarProvider.showStockTransfer ==
+                  // true &&
+                  // sidebarProvider
+                  //     .selectedIndex ==
+                  //     5
+                  // ? StockTransfer_StoreManager()
+                  // : sidebarProvider.showStoreOperator ==
+                  // true &&
+                  // sidebarProvider
+                  //     .selectedIndex ==
+                  //     5
+                  // ? StoreOperatorsInfoScreen()
+                  //  :
+                  sections[sidebarProvider.selectedIndex],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
