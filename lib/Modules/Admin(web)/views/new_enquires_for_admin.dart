@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -47,6 +48,20 @@ class NewEnquiresForAdmin extends StatelessWidget {
                       color: whiteFFFF,
                       border: Border.all(color: grey9B9B),
                       borderRadius: BorderRadius.circular(30),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Color(0x1A000000),
+                          offset: Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          offset: Offset(0, 4),
+                          blurRadius: 10,
+                          spreadRadius: -2,
+                        ),
+                      ],
                     ),
                     child: const TextField(
                       textAlign: TextAlign.start,
@@ -61,6 +76,30 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     ),
                   )
                 ],
+              ),
+              sizedBoxHT10,
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: const BoxDecoration(
+                  color: whiteFFFF,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A000000),
+                      offset: Offset(1, 4),
+                      blurRadius: 15,
+                      spreadRadius: 0,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+
+                      ],
+                    ),
+                  ],
+                ),
               )
             ],
           ),
