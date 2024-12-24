@@ -87,9 +87,7 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
                                                                   .selectedIndex ==
                                                               5
                                                       ? StoreOperatorsInfoScreen()
-                                                      :
-                                                                                                                                                               ? HeadCashiersInfo():
-                                                      sections[sidebarProvider
+                                                      : sections[sidebarProvider
                                                           .selectedIndex],
             ),
           ],
