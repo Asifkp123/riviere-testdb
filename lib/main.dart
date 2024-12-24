@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/views/DashboardScreen/homeScreen.dart';
@@ -19,6 +22,7 @@ import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -138,6 +142,15 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => AdminController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DashboardScreenControllerForAdmin(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => AdminWebController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => AdminControllerTwo(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -148,7 +161,8 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: DashboardScreen(),
+
+        home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

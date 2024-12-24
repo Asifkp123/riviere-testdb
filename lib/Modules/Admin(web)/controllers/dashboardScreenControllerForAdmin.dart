@@ -18,7 +18,14 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedCity = city;
     notifyListeners();
   }
+  String _selectedTab = 'Coupons';
 
+  String get selectedTab => _selectedTab;
+
+  void setSelectedTab(String tab) {
+    _selectedTab = tab;
+    notifyListeners();
+  }
   DateTime _selectedDate = DateTime.now();
 
   DateTime get selectedDate => _selectedDate;

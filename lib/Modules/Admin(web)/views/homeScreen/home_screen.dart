@@ -2,31 +2,54 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/Controller/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../../../store manager (Web)/views/widgets/sideBar.dart';
 
-class HomeScreenHorStoreManagerWeb extends StatelessWidget {
+class HomeScreenForAdmin extends StatelessWidget {
   final List<Widget> sections = [
     Center(
-      child: Text(''),
-    ),Center(
-      child: Text(''),
-    ),Center(
-      child: Text(''),
-    ),Center(
-      child: Text(''),
-    ),Center(
-      child: Text(''),
-    ),Center(
-      child: Text(''),
+      child: Text('New Enquiry'),
+    ),
+    Center(
+      child: Text('Phone Order'),
+    ),
+    Center(
+      child: Text('Routs'),
+    ),
+    Center(
+      child: Text('Staffs'),
+    ),
+    CouponsScreen(),
+    ProductScreen(),
+    Center(
+      child: Text('Company Adjustments'),
+    ),
+    Center(
+      child: Text('FOC Request'),
+    ),
+    Center(
+      child: Text('Manage Notifications'),
+    ),
+    OffersScreen(),
+    ReportsScreen(),
+    Center(
+      child: Text('Customers'),
+    ),
+    Center(
+      child: Text('Add Routs'),
     ),
   ];
 
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-    Provider.of<DashboardScreenControllerForAdmin>(context);
+        Provider.of<DashboardScreenControllerForAdmin>(context);
 
     return Scaffold(
       backgroundColor: whiteFFFF,
@@ -35,7 +58,7 @@ class HomeScreenHorStoreManagerWeb extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Sidebar(),
+            SidebarForAdmin(),
             sizedBoxWT10,
             // Main Content
             Expanded(
