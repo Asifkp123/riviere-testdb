@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../Constants/fontWeights.dart';
+import '../controllers/admin_controllers.dart';
+import '../widgets/filter_buttons_for_admin.dart';
 
 class NewEnquiresForAdmin extends StatelessWidget {
   const NewEnquiresForAdmin({super.key});
@@ -11,6 +14,7 @@ class NewEnquiresForAdmin extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    final selectedCategory = Provider.of<AdminController>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
@@ -94,17 +98,47 @@ class NewEnquiresForAdmin extends StatelessWidget {
                 child: Column(
                   children: [
                     Row(
+
                       children: [
+                        FilterButtonsForAdmin(),
 
                       ],
                     ),
                   ],
                 ),
-              )
+              ),
+              sizedBoxHT10,
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Center(
+                    child: getContentForSelectedCategory(
+                        context, selectedCategory.selectedCity, width),
+                  ),
+                ),
+              ),
             ],
           ),
         ),
       ),
     );
+  }
+  Widget getContentForSelectedCategory(
+      BuildContext context, String category, double width) {
+    switch (category) {
+      case "All":
+        return Text('ALL');
+      case "Abu Dhabi":
+        return Text('Abu Dhabi');
+      case "Dubai":
+        return Text('Dubai');
+      case "Sharjah":
+        return Text('Sharjah');
+      case "Ajman":
+        return Text('Ajman');
+      case "Al Ain":
+        return Text('Al Ain');
+      default:
+        return const Center(child: Text("No Orders Available"));
+    }
   }
 }
