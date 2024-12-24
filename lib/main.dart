@@ -141,7 +141,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: const StockTransferTabStoreweb(),
+        home:  HomeScreenHorStoreManagerWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
