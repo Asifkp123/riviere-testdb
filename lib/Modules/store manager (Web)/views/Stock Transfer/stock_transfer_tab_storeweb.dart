@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stocktransfer_approved_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stocktransfer_pending_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_storeweb.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../Controllers/store_manager_web_controller.dart';
-
 
 class StockTransferTabStoreweb extends StatelessWidget {
   const StockTransferTabStoreweb({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     // Extract dimensions once
     final size = MediaQuery.of(context).size;
 
@@ -28,8 +31,8 @@ class StockTransferTabStoreweb extends StatelessWidget {
             decoration: BoxDecoration(
                 color: whiteFFFF,
                 border: Border.all(color: whiteEBEB),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(12))
-            ),
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(12))),
             child: Column(
               children: [
                 Row(
@@ -41,16 +44,16 @@ class StockTransferTabStoreweb extends StatelessWidget {
                     ),
                     sizedBoxWT20,
                     TransferButton(
-                      height: size.height,
-                      width: size.width,
-                      onTap: () => _navigateToTransferStore(context),
-                    ),
+                        height: size.height,
+                        width: size.width,
+                        onTap: () => provider.showTransferStatusScreen()),
                   ],
                 ),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Center(
-                      child: _buildCategoryContent(context, controller.selectedTab),
+                      child: _buildCategoryContent(
+                          context, controller.selectedTab),
                     ),
                   ),
                 ),
@@ -120,9 +123,6 @@ class TransferButton extends StatelessWidget {
   }
 }
 
-
-
-
 class CustomTabBarForSmWeb extends StatelessWidget {
   final Function(String) onCategorySelected;
 
@@ -135,7 +135,7 @@ class CustomTabBarForSmWeb extends StatelessWidget {
       builder: (context, provider, child) {
         String selectedCategory = provider.selectedTab;
         return Container(
-          width: width/2,
+          width: width / 2,
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
             border: Border.all(color: whiteE6E6),

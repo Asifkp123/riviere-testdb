@@ -1,13 +1,11 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/stocktransfer_pending_storeweb.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
 
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
@@ -17,7 +15,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
   const StocktransferApprovedStoreweb({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {final provider = Provider.of<DashboardScreenControllerForStoreManager>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SingleChildScrollView(
@@ -148,7 +146,7 @@ class StocktransferApprovedStoreweb extends StatelessWidget {
                   routeNumber: '121',
                   date: '08/12/2024',
                   time: '10:00 AM',
-                  onTap: () => _navigateToTransferStatus(context),
+                  onTap: () => provider.showApprovedTransferStatusScreen(),
                 ),
               ),
             ],

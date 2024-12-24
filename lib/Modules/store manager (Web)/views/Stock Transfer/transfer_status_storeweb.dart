@@ -3,40 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Cashier(Web)/Views/cashier_routesearchscreen.dart';
-import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
-import '../../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
-import '../../../Store Manager/widgets/loadingUnloading_DropdownContainers.dart';
-import '../../Controllers/store_manager_web_controller.dart';
-
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/myColors.dart';
-
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Store Manager/views/currentStatus/views/view/widgets/editMcqFormfield_widget.dart';
 
 class TransferStatusStoreweb extends StatelessWidget {
   TransferStatusStoreweb({super.key});
-
 
   final List<Map<String, dynamic>> petBottlesData = [
     {
@@ -57,60 +33,48 @@ class TransferStatusStoreweb extends StatelessWidget {
   ];
 
   final List<Map<String, dynamic>> accessoriesData = [
-
     {
       "image": 'assets/hot&Cool Dispenser.png',
       "text": 'Hot & Cool Dispenser',
       "count": '350'
     },
-    {
-      "image": 'assets/bottleRak.png',
-      "text": 'Bottle Rak',
-      "count": '20'
-    },
+    {"image": 'assets/bottleRak.png', "text": 'Bottle Rak', "count": '20'},
     {
       "image": 'assets/icons/miniwaterdispenser.png',
       "text": 'Mini Water Dispenser',
       "count": '30'
     },
-    {
-      "image": 'assets/manual pump.png',
-      "text": 'Manual Pump',
-      "count": '15'
-    },
+    {"image": 'assets/manual pump.png', "text": 'Manual Pump', "count": '15'},
     {
       "image": 'assets/Tissue.png',
       "text": 'Tissue 1*5 150 double ply',
       "count": '9'
     },
-
-
   ];
-
-
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body:SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+          padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Column(
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                 decoration: BoxDecoration(
-                    color: whiteFFFF,
-                    border: Border.all(color: greyEBEB)
-                ),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start,
+                    color: whiteFFFF, border: Border.all(color: greyEBEB)),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     InkWell(
-                      onTap: (){
-                        back(context);
+                      onTap: () {
+                        provider.backToPreviousScreen();
                       },
                       child: Container(
                         height: 30,
@@ -120,126 +84,140 @@ class TransferStatusStoreweb extends StatelessWidget {
                             color: whiteFFFF,
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0x14000000), // Equivalent to #00000014 (8% opacity)
+                                color: Color(
+                                    0x14000000), // Equivalent to #00000014 (8% opacity)
                                 offset: Offset(0, 0), // No offset
                                 blurRadius: 16, // Blur radius
                                 spreadRadius: 0, // Spread radius
                               ),
                             ],
-                            border: Border.all(color: greyEBEB)
-                        ),
-                        child: Row(mainAxisAlignment:MainAxisAlignment.center,
+                            border: Border.all(color: greyEBEB)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.chevron_left,),
+                            Icon(
+                              Icons.chevron_left,
+                            ),
                           ],
                         ),
                       ),
                     ),
-                    SizedBox(width: width/50,),
+                    SizedBox(
+                      width: width / 50,
+                    ),
                     Text_Widget(
                       text: "Transfer Status",
                       fontSize: 18,
                       fontweight: FontWeight.w500,
                       color: black1111,
                     ),
-
-
                   ],
                 ),
               ),
-              SizedBox(height: 20,),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              SizedBox(
+                height: 20,
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   Container(
-                    width: width/1.2,
+                    width: width / 1.2,
                     padding: const EdgeInsets.all(10),
-                    margin: const EdgeInsets.symmetric(horizontal: 5,),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: whiteFFFF,
                       borderRadius: BorderRadius.circular(22),
                     ),
-                    child:const HorizontalCalendar(
-
-                    ) ,
+                    child: const HorizontalCalendar(),
                   ),
                   Column(
                     children: [
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                padding: EdgeInsets.zero,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () {
+                            value.selectCusFromDate(context);
+                          },
+                          child: Container(
+                            width: width / 8.5,
+                            height: height / 17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: greyEBEB),
+                            ),
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Icon(Icons.calendar_month_outlined,
+                                      color: Colors.black, size: width / 60),
                                 ),
-                              ),
-                              onPressed: () {
-                                value.selectCusFromDate(context);
-                              },
-                              child: Container(
-                                width: width/8.5,
-                                height: height/17,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: greyEBEB),
-                                ),
-                                child: Row(
-                                  children:  [
-                                    Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/60),
-                                    ),
-                                    Text_Widget(text: "From Date", fontSize: width/100,fontweight: FontWeight.w500,color: grey5454,)
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                Text_Widget(
+                                  text: "From Date",
+                                  fontSize: width / 100,
+                                  fontweight: FontWeight.w500,
+                                  color: grey5454,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxHT8,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                elevation: 0,
-                                padding: EdgeInsets.zero,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(30),
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            elevation: 0,
+                            padding: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          onPressed: () {
+                            value.selectCusToDate(context);
+                          },
+                          child: Container(
+                            width: width / 8.5,
+                            height: height / 17,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(color: greyEBEB),
+                            ),
+                            child: Row(
+                              children: [
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Icon(Icons.calendar_month_outlined,
+                                      color: Colors.black, size: width / 60),
                                 ),
-                              ),
-                              onPressed: () {
-                                value.selectCusToDate(context);
-                              },
-                              child: Container(
-                                width: width/8.5,
-                                height: height/17,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(color: greyEBEB),
-                                ),
-                                child: Row(
-                                  children:  [
-                                    Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Icon(Icons.calendar_month_outlined, color: Colors.black, size: width/60),
-                                    ),
-                                    Text_Widget(text: "To Date", fontSize: width/100,fontweight: FontWeight.w500,color: grey5454,)
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                Text_Widget(
+                                  text: "To Date",
+                                  fontSize: width / 100,
+                                  fontweight: FontWeight.w500,
+                                  color: grey5454,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                     ],
                   ),
-
                 ],
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: width/80,vertical: width/80),
+                padding: EdgeInsets.symmetric(
+                    horizontal: width / 80, vertical: width / 80),
                 height: height,
                 width: width,
                 decoration: BoxDecoration(
@@ -247,7 +225,8 @@ class TransferStatusStoreweb extends StatelessWidget {
                   border: Border.all(color: greyEBEB),
                 ),
                 child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -258,17 +237,23 @@ class TransferStatusStoreweb extends StatelessWidget {
                               children: [
                                 Row(
                                   children: [
-                                    Text_Widget(text: 'Route : ',
+                                    Text_Widget(
+                                      text: 'Route : ',
                                       fontSize: font16,
-                                      fontweight: wt500,),
-                                    Text_Widget(text: '121',
+                                      fontweight: wt500,
+                                    ),
+                                    Text_Widget(
+                                      text: '121',
                                       fontSize: font16,
-                                      fontweight: wt500,),
+                                      fontweight: wt500,
+                                    ),
                                   ],
                                 ),
-                                Text_Widget(text: '08/12/2024',
+                                Text_Widget(
+                                  text: '08/12/2024',
                                   fontSize: font14,
-                                  fontweight: wt500,),
+                                  fontweight: wt500,
+                                ),
                               ],
                             ),
                           ),
@@ -276,18 +261,33 @@ class TransferStatusStoreweb extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text_Widget(text: 'Pending',
+                                Text_Widget(
+                                  text: provider.showPendingTransferStatus ==
+                                          true
+                                      ? 'Pending'
+                                      : provider.showApprovedTransferStatus ==
+                                              true
+                                          ? 'Approved'
+                                          : '',
                                   fontSize: font14,
                                   fontweight: wt500,
-                                  color: red30000,),
-                                Text_Widget(text: '10:00 AM',
+                                  color: provider.showPendingTransferStatus ==
+                                          true
+                                      ? red30000
+                                      : provider.showApprovedTransferStatus ==
+                                              true
+                                          ? Colors.green
+                                          : red30000,
+                                ),
+                                Text_Widget(
+                                  text: '10:00 AM',
                                   fontSize: font14,
                                   fontweight: wt500,
-                                  color: grey5454,),
+                                  color: grey5454,
+                                ),
                               ],
                             ),
                           ),
-
                         ],
                       ),
                       StockTransferContainer_web(
@@ -301,7 +301,9 @@ class TransferStatusStoreweb extends StatelessWidget {
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],
-                        icon: CupertinoIcons.arrow_up_circle_fill,color: greenA140,),
+                        icon: CupertinoIcons.arrow_up_circle_fill,
+                        color: greenA140,
+                      ),
                       StockTransferContainer_web(
                         title: 'Unloaded',
                         filledCount: 10,
@@ -313,17 +315,22 @@ class TransferStatusStoreweb extends StatelessWidget {
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],
-                        icon: CupertinoIcons.arrow_down_circle_fill,),
+                        icon: CupertinoIcons.arrow_down_circle_fill,
+                      ),
                       sizedBoxHT15,
                       Container(
-                        decoration: BoxDecoration(
-                        ),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                        decoration: BoxDecoration(),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Padding(
                               padding: const EdgeInsets.all(5),
-                              child: Text_Widget(text: 'Pet Bottles',color: black1111,fontweight: FontWeight.w600,
-                                fontSize: font14,),
+                              child: Text_Widget(
+                                text: 'Pet Bottles',
+                                color: black1111,
+                                fontweight: FontWeight.w600,
+                                fontSize: font14,
+                              ),
                             ),
                             ListView.builder(
                                 itemCount: petBottlesData.length,
@@ -335,7 +342,8 @@ class TransferStatusStoreweb extends StatelessWidget {
                                   return Container(
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 10, horizontal: 10),
-                                      margin: const EdgeInsets.symmetric(vertical: 5),
+                                      margin: const EdgeInsets.symmetric(
+                                          vertical: 5),
                                       width: width,
                                       decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(15),
@@ -344,56 +352,46 @@ class TransferStatusStoreweb extends StatelessWidget {
                                       child: Row(
                                         children: [
                                           Container(
-                                            height:height/19,
-                                            width: width/20,
-                                            margin: const EdgeInsets.only(right: 10),
+                                            height: height / 19,
+                                            width: width / 20,
+                                            margin: const EdgeInsets.only(
+                                                right: 10),
                                             padding: const EdgeInsets.all(6),
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(10),
-                                              boxShadow: const [BoxShadow(
-                                                color:grey0D0D,
-                                                blurRadius:1,
-                                                spreadRadius: 1,
-                                              ),] ,
-                                              color:whiteFFFF,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: grey0D0D,
+                                                  blurRadius: 1,
+                                                  spreadRadius: 1,
+                                                ),
+                                              ],
+                                              color: whiteFFFF,
                                             ),
-                                            child: Image.asset(petBottleItems['image']),
-
+                                            child: Image.asset(
+                                                petBottleItems['image']),
                                           ),
-
-                                          Text_Widget(text: petBottleItems['text'],
-                                            fontSize: font14,),
+                                          Text_Widget(
+                                            text: petBottleItems['text'],
+                                            fontSize: font14,
+                                          ),
                                           const Spacer(),
-                                          Text_Widget(text: petBottleItems['count'],
+                                          Text_Widget(
+                                            text: petBottleItems['count'],
                                             fontSize: font16,
-                                            fontweight: wt600,)
+                                            fontweight: wt600,
+                                          )
                                         ],
-                                      )
-
-                                  );
-                                }
-                            ),
+                                      ));
+                                }),
                           ],
                         ),
                       ),
-
-
-
-
-
-
-
-
-
-
-
-
-
                     ],
                   ),
                 ),
               )
-
             ],
           ),
         ),
@@ -401,6 +399,7 @@ class TransferStatusStoreweb extends StatelessWidget {
     );
   }
 }
+
 class StockTransferContainer_web extends StatelessWidget {
   final String? title;
   final Color? backgroundColor;
@@ -426,7 +425,7 @@ class StockTransferContainer_web extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
       padding: const EdgeInsets.all(8),
@@ -443,10 +442,12 @@ class StockTransferContainer_web extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (title != null)
-            Column(crossAxisAlignment: CrossAxisAlignment.start,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -544,7 +545,7 @@ class StockTransferContainer_web extends StatelessWidget {
             children: items.map((item) {
               return Container(
                 padding:
-                const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: whiteFFFF,

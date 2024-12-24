@@ -2,20 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:pinput/pinput.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
+import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/myColors.dart';
-import '../Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
-import '../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import '../Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
-import '../Salesman/views/navBarScreen/navBarScreen.dart';
-import '../Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 class OtpVerificationScreen extends StatelessWidget {
   OtpVerificationScreen({super.key});
@@ -144,21 +137,18 @@ class OtpVerificationScreen extends StatelessWidget {
               Navigator.pushReplacement(
                   context,
                   MaterialPageRoute(
-                      builder: (context) => otpController.text == "111111"
-                          ? BottomNavigation()
-                          : otpController.text == "222222"
-                              ? const NavBarScreen_Driver()
-                              : otpController.text == "333333"
-                                  ? const NavBar_storeOparator()
-                                  : otpController.text == "444444"
-                                      ? NavBarStoreManager()
-                                      : otpController.text == "555555"
-                                          ? const NavBarScreen()
-                                          : OtpVerificationScreen()));
-
-
-
-
+                      builder: (context) =>
+                          // otpController.text == "111111"
+                          //     ? BottomNavigation()
+                          //     : otpController.text == "222222"
+                          //         ? const NavBarScreen_Driver()
+                          //         : otpController.text == "333333"
+                          //             ? const NavBar_storeOparator()
+                          //             : otpController.text == "444444"
+                          //                 ? NavBarStoreManager()
+                          //                 : otpController.text == "555555"
+                          //                     ? const NavBarScreen():
+                          SalesManagerNavBarScreen()));
             }),
       ),
     );

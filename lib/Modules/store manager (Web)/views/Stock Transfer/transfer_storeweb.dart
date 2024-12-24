@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_preview_storeweb.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
@@ -63,8 +60,10 @@ class TransferStoreWeb extends StatelessWidget {
 
   // Extract reusable widgets
   Widget _buildBackButton(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     return InkWell(
-      onTap: () => back(context),
+      onTap: () => provider.backToPreviousScreen(),
       child: Container(
         height: 30,
         width: 30,
@@ -124,6 +123,8 @@ class TransferStoreWeb extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     final storeManagerProvider =
         Provider.of<StoreManagerWebController>(context);
     final size = MediaQuery.of(context).size;
@@ -174,44 +175,44 @@ class TransferStoreWeb extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 // Calendar Section
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Container(
-                      width: size.width / 1.2,
-                      padding: const EdgeInsets.all(10),
-                      margin: const EdgeInsets.symmetric(horizontal: 5),
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: const HorizontalCalendar(),
-                    ),
-                    Column(
-                      children: [
-                        Consumer<MainProvider>(
-                          builder: (context, value, _) => _buildDateButton(
-                            context,
-                            "From Date",
-                            () => value.selectCusFromDate(context),
-                            size.width,
-                            size.height,
-                          ),
-                        ),
-                        sizedBoxHT8,
-                        Consumer<MainProvider>(
-                          builder: (context, value, _) => _buildDateButton(
-                            context,
-                            "To Date",
-                            () => value.selectCusToDate(context),
-                            size.width,
-                            size.height,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                // Row(
+                //   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                //   children: [
+                //     Container(
+                //       width: size.width / 1.2,
+                //       padding: const EdgeInsets.all(10),
+                //       margin: const EdgeInsets.symmetric(horizontal: 5),
+                //       decoration: BoxDecoration(
+                //         color: whiteFFFF,
+                //         borderRadius: BorderRadius.circular(22),
+                //       ),
+                //       child: const HorizontalCalendar(),
+                //     ),
+                //     Column(
+                //       children: [
+                //         Consumer<MainProvider>(
+                //           builder: (context, value, _) => _buildDateButton(
+                //             context,
+                //             "From Date",
+                //             () => value.selectCusFromDate(context),
+                //             size.width,
+                //             size.height,
+                //           ),
+                //         ),
+                //         sizedBoxHT8,
+                //         Consumer<MainProvider>(
+                //           builder: (context, value, _) => _buildDateButton(
+                //             context,
+                //             "To Date",
+                //             () => value.selectCusToDate(context),
+                //             size.width,
+                //             size.height,
+                //           ),
+                //         ),
+                //       ],
+                //     ),
+                //   ],
+                // ),
 
                 // Route Selection
                 Align(
@@ -465,14 +466,16 @@ class TransferStoreWeb extends StatelessWidget {
                     Expanded(
                         child: SecondaryButton_Widget(
                       text: 'Clear',
-                      onPressed: () {},
+                      onPressed: () {
+                        provider.backToPreviousScreen();
+                      },
                     )),
                     sizedBoxWT20,
                     Expanded(
                       child: PrimaryButton_Widget(
                         text: 'Continue',
                         onPressed: () {
-                          callNext(TransferPreviewStoreweb(), context);
+                          provider.showTransferPreviewScreen();
                         },
                         width: width,
                       ),

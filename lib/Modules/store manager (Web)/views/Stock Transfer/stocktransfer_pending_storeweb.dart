@@ -1,31 +1,30 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/views/Stock%20Transfer/transfer_status_storeweb.dart';
 
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-
 
 class StockTransferPendingStoreWeb extends StatelessWidget {
   const StockTransferPendingStoreWeb({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider =
+        Provider.of<DashboardScreenControllerForStoreManager>(context);
     return Column(
       children: [
         sizedBoxHT20,
         GridView.builder(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisSpacing: 10,
-            mainAxisSpacing: 10,
-            crossAxisCount: 2,
-            mainAxisExtent: 530
-          ),
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              crossAxisCount: 2,
+              mainAxisExtent: 530),
           physics: const NeverScrollableScrollPhysics(),
           itemCount: 6,
           shrinkWrap: true,
@@ -33,7 +32,7 @@ class StockTransferPendingStoreWeb extends StatelessWidget {
             routeNumber: '121',
             date: '08/12/2024',
             time: '10:00 AM',
-            onTap: () => _navigateToTransferStatus(context),
+            onTap: () => provider.showPendingTransferStatusScreen(),
           ),
         ),
       ],
@@ -170,7 +169,7 @@ class StockTransferCard extends StatelessWidget {
       title: 'Unloaded',
       filledCount: 10,
       emptyCount: 20,
-      backgroundColor:redD0CA,
+      backgroundColor: redD0CA,
       items: [
         {'label': 'Hot & Cool Dispenser', 'count': '3'},
         {'label': 'Mini Water Dispenser', 'count': '4'},
@@ -181,4 +180,3 @@ class StockTransferCard extends StatelessWidget {
     );
   }
 }
-

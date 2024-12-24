@@ -11,12 +11,12 @@ import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanContro
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
-import 'package:riviere/Modules/SalesManager/views/navigationScreen/salesmanager_navigation_screen.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
+import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
@@ -25,11 +25,8 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
-import 'Modules/store manager (Web)/views/Inventory Report/inventory_report_for_smweb.dart';
-import 'Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
-import 'Modules/store manager (Web)/views/Stock Transfer/stock_transfer_tab_storeweb.dart';
-import 'Modules/store manager (Web)/views/Stock Transfer/transfer_status_storeweb.dart';
 import 'Modules/store manager (Web)/views/homeScreen/home_screen.dart';
 import 'Providers/MainProvider.dart';
 
@@ -131,6 +128,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => StoreManagerWebController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DashboardScreenControllerForStoreManager(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => InventoryScreenController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -141,7 +144,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  HomeScreenHorStoreManagerWeb(),
+        home: HomeScreenHorStoreManagerWeb(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
