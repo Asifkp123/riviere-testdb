@@ -18,7 +18,6 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -33,19 +32,19 @@ import 'Providers/MainProvider.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (kIsWeb)
-    await {
+  if (kIsWeb) {
+    {
       Firebase.initializeApp(
-          options: FirebaseOptions(
+          options: const FirebaseOptions(
               apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
               authDomain: "riviere-a1ff4.firebaseapp.com",
               projectId: "riviere-a1ff4",
               storageBucket: "riviere-a1ff4.firebasestorage.app",
               messagingSenderId: "286707382981",
               appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"))
-    };
-  else {
+              measurementId: "G-1QNGDN12YY"));
+    }
+  } else {
     Firebase.initializeApp();
   }
 

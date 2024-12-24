@@ -120,97 +120,105 @@ class TransferStatusStoreweb extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  Container(
-                    width: width / 1.2,
-                    padding: const EdgeInsets.all(10),
-                    margin: const EdgeInsets.symmetric(
-                      horizontal: 5,
+                  Expanded(
+                    child: Container(
+                      padding: const EdgeInsets.all(10),
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(22),
+                      ),
+                      child: const HorizontalCalendar(),
                     ),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: const HorizontalCalendar(),
                   ),
+                  sizedBoxWT10,
                   Column(
                     children: [
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                      Consumer<MainProvider>(
+                        builder: (context, value, child) {
+                          return ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
                             ),
-                          ),
-                          onPressed: () {
-                            value.selectCusFromDate(context);
-                          },
-                          child: Container(
-                            width: width / 8.5,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: greyEBEB),
+                            onPressed: () {
+                              value.selectCusFromDate(context);
+                            },
+                            child: Container(
+                              width: width / 8.5,
+                              height: height / 17,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: greyEBEB),
+                              ),
+                              child: Row(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: Colors.black,
+                                        size: width / 60),
+                                  ),
+                                  Text_Widget(
+                                    text: "From Date",
+                                    fontSize: width / 100,
+                                    fontweight: FontWeight.w500,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Icon(Icons.calendar_month_outlined,
-                                      color: Colors.black, size: width / 60),
-                                ),
-                                Text_Widget(
-                                  text: "From Date",
-                                  fontSize: width / 100,
-                                  fontweight: FontWeight.w500,
-                                  color: grey5454,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
+                          );
+                        },
+                      ),
                       sizedBoxHT8,
-                      Consumer<MainProvider>(builder: (context, value, child) {
-                        return ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            elevation: 0,
-                            padding: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                      Consumer<MainProvider>(
+                        builder: (context, value, child) {
+                          return ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0,
+                              padding: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
                             ),
-                          ),
-                          onPressed: () {
-                            value.selectCusToDate(context);
-                          },
-                          child: Container(
-                            width: width / 8.5,
-                            height: height / 17,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: greyEBEB),
+                            onPressed: () {
+                              value.selectCusToDate(context);
+                            },
+                            child: Container(
+                              width: width / 8.5,
+                              height: height / 17,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(color: greyEBEB),
+                              ),
+                              child: Row(
+                                children: [
+                                  Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: Colors.black,
+                                        size: width / 60),
+                                  ),
+                                  Text_Widget(
+                                    text: "To Date",
+                                    fontSize: width / 100,
+                                    fontweight: FontWeight.w500,
+                                    color: grey5454,
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Row(
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Icon(Icons.calendar_month_outlined,
-                                      color: Colors.black, size: width / 60),
-                                ),
-                                Text_Widget(
-                                  text: "To Date",
-                                  fontSize: width / 100,
-                                  fontweight: FontWeight.w500,
-                                  color: grey5454,
-                                )
-                              ],
-                            ),
-                          ),
-                        );
-                      }),
+                          );
+                        },
+                      ),
                     ],
                   ),
                 ],
@@ -290,28 +298,28 @@ class TransferStatusStoreweb extends StatelessWidget {
                           ),
                         ],
                       ),
-                      StockTransferContainer_web(
+                      const StockTransferContainer_web(
                         title: 'Loaded',
                         filledCount: 10,
                         emptyCount: 20,
                         backgroundColor: greenFFBA,
                         items: [
-                          {'label': 'Cooler', 'count': '3'},
-                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                          {'label': 'Mini Water Dispenser', 'count': '4'},
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],
                         icon: CupertinoIcons.arrow_up_circle_fill,
                         color: greenA140,
                       ),
-                      StockTransferContainer_web(
+                      const StockTransferContainer_web(
                         title: 'Unloaded',
                         filledCount: 10,
                         emptyCount: 20,
                         backgroundColor: redFD0CA,
                         items: [
-                          {'label': 'Cooler', 'count': '3'},
-                          {'label': 'Dispenser', 'count': '4'},
+                          {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                          {'label': 'Mini Water Dispenser', 'count': '4'},
                           {'label': 'Bottle Rak', 'count': '4'},
                           {'label': '330 ml Bottle', 'count': '100'},
                         ],
