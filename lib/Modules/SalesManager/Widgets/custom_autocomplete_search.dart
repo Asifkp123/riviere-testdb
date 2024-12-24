@@ -13,9 +13,11 @@ class CustomAutocomplete extends StatelessWidget {
   final TextStyle? titleStyle;
   final TextStyle? optionStyle;
   final double borderRadius;
+  final double? width;
   final double? height;
   final Color? borderColor;
   final bool showTitle;
+  final bool showShadow;
 
 
   const CustomAutocomplete({
@@ -30,6 +32,8 @@ class CustomAutocomplete extends StatelessWidget {
     this.height,
     this.borderColor,
     this.showTitle = true,
+    this.width,
+    this.showShadow = false,
   });
 
   @override
@@ -55,10 +59,28 @@ class CustomAutocomplete extends StatelessWidget {
         if (showTitle) const SizedBox(height: 1),
         Container(
           height: height,
+          width: width,
           decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: borderColor ?? greyEBEB )
+            border: Border.all(color: borderColor ?? greyEBEB ),
+            boxShadow:  showShadow
+                ? [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -1,
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -1,
+              ),
+            ]
+                : [],
+
           ),
           child: Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {

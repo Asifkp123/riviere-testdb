@@ -113,6 +113,9 @@ class DropDownButton_Widget extends StatefulWidget {
   final Alignment? titleAlignment;
   final TextStyle? itemStyle;
   final bool showPrefixIcon;
+  final double? width;
+  final Color? borderColor;
+  final double? borderRadius;
 
   const DropDownButton_Widget({
     super.key,
@@ -127,6 +130,9 @@ class DropDownButton_Widget extends StatefulWidget {
     this.titleAlignment,
     this.itemStyle,
     this.showPrefixIcon = false,
+    this.width,
+    this.borderColor,
+    this.borderRadius,
   });
 
   @override
@@ -160,12 +166,14 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
               ),
             ),
           ),
-        const SizedBox(
-          height: 2,
-        ),
+        if (widget.title != null) const SizedBox(height: 1),
         Container(
-          // padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
-           height: 45,
+          height: 44,
+          width: widget.width,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
+            border: Border.all(color: widget.borderColor ?? Colors.transparent),
+          ),
           child: DropdownButtonFormField<String>(
             decoration: InputDecoration(
               prefixIcon: widget.showPrefixIcon
@@ -184,11 +192,11 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
               ),
               enabledBorder: OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.transparent),
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
               ),
               focusedBorder: OutlineInputBorder(
                 borderSide: BorderSide.none,
-                borderRadius: BorderRadius.circular(15),
+                borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),
               ),
             ),
             hint: Align(
@@ -235,3 +243,4 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
     );
   }
 }
+
