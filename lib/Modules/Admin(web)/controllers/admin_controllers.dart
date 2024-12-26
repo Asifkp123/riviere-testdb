@@ -36,4 +36,22 @@ class AdminController with ChangeNotifier {
     _selectedCategory = newCategory;
     notifyListeners();
   }
+
+  DateTime _selectedDate = DateTime.now();
+
+  DateTime get selectedDate => _selectedDate;
+
+  void updateDate(DateTime newDate) {
+    _selectedDate = newDate;
+    notifyListeners();
+  }
+
+  String? _selectedValue;
+
+  String? get selectedValue => _selectedValue;
+
+  set selectedValue(String? value) {
+    _selectedValue = value;
+    notifyListeners();
+  }
 }
