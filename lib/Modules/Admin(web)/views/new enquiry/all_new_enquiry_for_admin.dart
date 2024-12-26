@@ -1,114 +1,174 @@
-
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-Widget allContent(BuildContext context){
+import 'new_enquiry_details_for_admin.dart';
+
+Widget allContent(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
+  List<String> customerNames = [
+    'Muhammed Irfan',
+    'Omar Khalid',
+    'Zainab Ali',
+  ];
   return Column(
     children: [
       Container(
-        padding: EdgeInsets.all(8),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey[200]!)
-        ),
+            border: Border.all(color: whiteEBEB)),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: _buildHeaderItems(width),
         ),
       ),
-      SizedBox(height: 10),
-      Container(
-        padding: EdgeInsets.all(8),
-        decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.grey[200]!)
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Image.asset('assets/icons/personWithCircle.png', width: width/67.36),
-                    SizedBox(width: 10),
-                    Text('Muhammed Irfan',
-                        style: TextStyle(fontSize: width/80, fontWeight: FontWeight.w500)),
-                  ],
-                ),
-                SizedBox(height: 10),
-                Row(
-                  children: [
-                    Image.asset('assets/icons/buildingblackicon.png', width: width/67.36),
-                    SizedBox(width: 10),
-                    Text('Shadiya Building',
-                        style: TextStyle(fontSize: width/80, fontWeight: FontWeight.w500)),
-                    SizedBox(width: 10),
-                    Row(
-                      children: [
-                        Image.asset('assets/icons/mage_building-b.png', width: width/67.36),
-                        SizedBox(width: 4),
-                        Text('101',
-                            style: TextStyle(fontSize: width/91.42, color: Colors.grey[600])),
-                      ],
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10),
-                Row(
-                  children: _buildDetailsRow(width),
-                ),
-                SizedBox(height: 10),
-                Row(
-                  children: [
-                    Text('Enquiry By: ',
-                        style: TextStyle(fontSize: width/91.42, color: Colors.grey[600])),
-                    Text('Muhammed Irfan',
-                        style: TextStyle(fontSize: width/91.42)),
-                  ],
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text('20/06/2024 10:56 AM',
-                    style: TextStyle(fontSize: width/91.42, color: Colors.grey[600])),
-                SizedBox(height: 5),
-                Row(
-                  children: [
-                    Image.asset(
-                      'assets/mapButton.png',
-                      scale: 4,
-                    ),
-                    sizedBoxWT8,
-                    Image.asset(
-                      'assets/whatsAppButton.png',
-                      scale: 4,
-                    ),
-                    sizedBoxWT8,
-                    Image.asset(
-                      'assets/callButton.png',
-                      scale: 4,
-                    ),
-                  ],
-                ),
-                SizedBox(height: 5),
-               Text_Widget(text: 'Sales Executive', fontSize:width/91.42 ,fontweight: wt400,color: black1111,),
-                SizedBox(height: 5),
+      sizedBoxHT10,
+      ListView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: customerNames.length,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: InkWell(
+                onTap: (){
+                  callNext(const NewEnquiryDetailsForAdmin(), context);
+                },
+                child: Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: whiteEBEB)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Image.asset('assets/icons/personWithCircle.png',
+                                    width: width / 67.36),
+                                sizedBoxWT10,
+                                Text(customerNames[index],
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: width / 80,
+                                          fontWeight: FontWeight.w500,color: black0000)
+                                    )),
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
 
-              ],
-            ),
-          ],
-        ),
-      ),
+                               Row(
+                                 children: [
+                                   Image.asset('assets/icons/buildingblackicon.png',
+                                       width: width / 67.36),
+                                   sizedBoxWT10,
+                                   Text('Shadiya Building',
+                                       style: GoogleFonts.poppins(
+                                           textStyle: TextStyle(
+                                               fontSize: width / 80,
+                                               fontWeight: wt600,
+                                               color: black1111)
+                                       )),
+                                 ],
+                               ),
+                               Row(
+                                 children: [
+                                   Image.asset('assets/icons/mage_building-b.png',
+                                       width: width / 67.36),
+                                   sizedBoxWT3,
+                                   Text('101',
+                                       style: GoogleFonts.poppins(
+                                           textStyle: TextStyle(
+                                               fontSize: width / 91.42,
+                                               color: black1111)
+                                       )),
+                                   sizedBoxWT10
+                                 ],
+                               ),
+
+                              ],
+                            ),
+                            sizedBoxHT10,
+                            Row(
+                              children: _buildDetailsRow(width),
+                            ),
+                           sizedBoxHT10,
+                            Row(
+                              children: [
+                                Text('Enquiry By',
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(
+                                          fontSize: width / 91.42,
+                                          color: grey5454)
+                                    )),
+                                sizedBoxWT3,
+                                Text('Muhammed Irfan',
+                                    style: GoogleFonts.poppins(
+                                      textStyle: TextStyle(fontSize: width / 91.42)
+                                    )),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text('20/06/2024 10:56 AM',
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    fontSize: width / 91.42,
+                                    color: black1111)
+                              )),
+                          sizedBoxHT5,
+                          Row(
+                            children: [
+                              Image.asset(
+                                'assets/mapButton.png',
+                                scale: 3,
+                              ),
+                              sizedBoxWT8,
+                              Image.asset(
+                                'assets/whatsAppButton.png',
+                                scale: 3,
+                              ),
+                              sizedBoxWT8,
+                              Image.asset(
+                                'assets/callButton.png',
+                                scale: 3,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT5,
+                          Text_Widget(
+                            text: 'Sales Executive',
+                            fontSize: width / 91.42,
+                            fontweight: wt400,
+                            color: black1111,
+                          ),
+                          sizedBoxHT5,
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          })
     ],
   );
 }
@@ -128,46 +188,60 @@ List<Widget> _buildHeaderItems(double width) {
     {'icon': 'assets/icons/price.png', 'text': 'Price'},
   ];
 
-  return items.expand((item) => [
-    Expanded(
-      child: Row(
-        children: [
-          Image.asset(item['icon']!, width: width/67.36),
-          SizedBox(width: 5),
-          Text(item['text']!,
-              style: TextStyle(fontSize: width/110.42, fontWeight: FontWeight.w400)),
-          SizedBox(width: 5),
-        ],
-      ),
-    ),
-    
-  ]).toList();
+  return items
+      .expand((item) => [
+            Row(
+              children: [
+                Image.asset(item['icon']!, width: width / 67.36),
+                sizedBoxWT5,
+                Text(item['text']!,
+                    style: GoogleFonts.poppins(
+                      textStyle: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            fontSize: width / 110.42,
+                            fontWeight: FontWeight.w400)
+                      )
+                    )),
+                sizedBoxWT5,
+              ],
+            ),
+          ])
+      .toList();
 }
 
 List<Widget> _buildDetailsRow(double width) {
   final List<Map<String, dynamic>> details = [
     {'icon': 'assets/icons/call.png', 'text': '055 748 3347', 'isBlue': false},
-    {'icon': 'assets/icons/emptyGallonBottleNew.png', 'text': '2', 'isBlue': false},
+    {
+      'icon': 'assets/icons/emptyGallonBottleNew.png',
+      'text': '2',
+      'isBlue': false
+    },
     {'icon': 'assets/icons/floor.png', 'text': '5', 'isBlue': false},
     {'icon': 'assets/images/bed.png', 'text': '306', 'isBlue': false},
     {'icon': 'assets/images/location.png', 'text': 'Ajman', 'isBlue': true},
     {'icon': 'assets/icons/routeIcon.png', 'text': '109', 'isBlue': false},
   ];
 
-  return details.expand((detail) => [
-    Image.asset(detail['icon'],
-      width: width/67.36,
-      color: detail['isBlue'] ? Color(0xFF8ED0E0) : null,
-    ),
-    const SizedBox(width: 5),
-    Text(
-      detail['text'],
-      style: TextStyle(
-        fontSize: width/91.42,
-        fontWeight: FontWeight.w400,
-        color: detail['isBlue'] ? Color(0xFF8ED0E0) : Colors.black,
-      ),
-    ),
-    SizedBox(width: 5),
-  ]).toList();
+  return details
+      .expand((detail) => [
+            Image.asset(
+              detail['icon'],
+              width: width / 67.36,
+              color: detail['isBlue'] ? blue8ED0 : null,
+            ),
+            sizedBoxWT5,
+            Text(
+              detail['text'],
+              style: GoogleFonts.poppins(
+                textStyle: TextStyle(
+                  fontSize: width / 91.42,
+                  fontWeight: FontWeight.w400,
+                  color: detail['isBlue'] ? blue8ED0 : black1111,
+                ),
+              )
+            ),
+            sizedBoxWT5,
+          ])
+      .toList();
 }
