@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 
-  class AdminController with ChangeNotifier {
+class AdminController with ChangeNotifier {
   int _selectedIndex = 0;
   String _selectedCity = 'All';
-
 
   int get selectedIndex => _selectedIndex;
   String get selectedCity => _selectedCity;

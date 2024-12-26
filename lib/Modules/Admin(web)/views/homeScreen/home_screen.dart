@@ -12,7 +12,7 @@ import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.d
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
-import '../../../store manager (Web)/views/widgets/sideBar.dart';
+import '../customersScreen/cusomerScreen.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
   final List<Widget> sections = [
@@ -35,9 +35,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     ),
     OffersScreen(),
     ReportsScreen(),
-    Center(
-      child: Text('Customers'),
-    ),
+    CustomerScreen(),
     Center(
       child: Text('Add Routs'),
     ),
