@@ -8,7 +8,6 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ReportsScreen extends StatelessWidget {
@@ -974,81 +973,72 @@ class ReportsScreen extends StatelessWidget {
 
                           SizedBox(width: 10.0),
                           // Expanded(flex: 2, child: SizedBox()),
-                          Expanded(
-                            flex: 2,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  flex: 3,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(vertical: 12),
-                                    decoration: BoxDecoration(
-                                        color: blue3F9D,
-                                        borderRadius:
-                                            BorderRadius.circular(27)),
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Icon(
-                                          Icons.search,
-                                          color: whiteFFFF,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: 'Search',
-                                          fontSize: 15,
-                                          fontweight: FontWeight.w500,
-                                          color: whiteF4F4,
-                                        )
-                                      ],
+                          Row(
+                            children: [
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                    vertical: 12, horizontal: 15),
+                                decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27)),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.search,
+                                      color: whiteFFFF,
                                     ),
-                                  ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Search',
+                                      fontSize: 15,
+                                      fontweight: FontWeight.w500,
+                                      color: whiteF4F4,
+                                    )
+                                  ],
                                 ),
-                                const SizedBox(width: 10.0),
-                                Container(
-                                    height: 50,
-                                    width: 50,
-                                    padding: EdgeInsets.all(10),
-                                    decoration: BoxDecoration(
-                                      border: Border.all(color: grey),
-                                      shape: BoxShape.circle,
+                              ),
+                              const SizedBox(width: 10.0),
+                              Container(
+                                  height: 50,
+                                  width: 50,
+                                  padding: EdgeInsets.all(10),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(color: grey),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Center(
+                                    child: Icon(
+                                      Icons.replay,
+                                      size: 30,
+                                      color: black0000,
                                     ),
-                                    child: Center(
-                                      child: Icon(
-                                        Icons.replay,
-                                        size: 30,
-                                        color: black0000,
-                                      ),
-                                    )),
-                              ],
-                            ),
+                                  )),
+                            ],
                           ),
                           sizedBoxWT10,
-                          Expanded(
-                            flex: 2,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 12, horizontal: 30),
-                              decoration: BoxDecoration(
-                                  color: blue3F9D,
-                                  borderRadius: BorderRadius.circular(27)),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.search,
-                                    color: whiteFFFF,
-                                  ),
-                                  sizedBoxWT5,
-                                  Text_Widget(
-                                    text: 'Download',
-                                    fontSize: 15,
-                                    fontweight: FontWeight.w500,
-                                    color: whiteF4F4,
-                                  )
-                                ],
-                              ),
+                          Container(
+                            padding: EdgeInsets.symmetric(
+                                vertical: 12, horizontal: 30),
+                            decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(27)),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/icons/excel.png',
+                                  scale: 4,
+                                  color: whiteFFFF,
+                                ),
+                                sizedBoxWT5,
+                                Text_Widget(
+                                  text: 'Download',
+                                  fontSize: 15,
+                                  fontweight: FontWeight.w500,
+                                  color: whiteF4F4,
+                                )
+                              ],
                             ),
                           ),
                         ],
