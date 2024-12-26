@@ -18,4 +18,22 @@ class AdminController with ChangeNotifier {
     _selectedCity = city;
     notifyListeners();
   }
+
+  String _selectedRegion = 'Dubai';
+
+  String get selectedRegion => _selectedRegion;
+
+  void updateRegion(String newRegion) {
+    _selectedRegion = newRegion;
+    notifyListeners();
+  }
+
+  String _selectedCategory = 'Pet Bottles';
+
+  String get selectedCategory => _selectedCategory;
+
+  void updateCategory(String newCategory) {
+    _selectedCategory = newCategory;
+    notifyListeners();
+  }
 }

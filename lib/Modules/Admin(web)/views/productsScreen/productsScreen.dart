@@ -7,182 +7,245 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ProductScreen extends StatelessWidget {
   ProductScreen({super.key});
-  List<String> offerList = [
-    'assets/adminImages/offercard1.png',
-    'assets/adminImages/offercard2.png',
-    'assets/adminImages/offercard3.png',
-    'assets/adminImages/offercard4.png',
-    'assets/adminImages/offercard5.png',
-    'assets/adminImages/offercard6.png',
+  
+  List<String> petBottles = [
+    'assets/adminImages/petbottle.png',
+    'assets/adminImages/petbottle.png',
+    'assets/adminImages/petbottle.png',
+    'assets/adminImages/petbottle.png',
+  ];
+  List<String> petBottlesNames = [
+    '220 ml x 1 Carton',
+    '330 ml x 24 Pcs',
+    '500 ml x 24 Pcs',
+    '1.5 Ltr x 12 Psc',
+  ];
+  List<String> productsName = [
+    'Hot & Cool Dispenser',
+    'Mini Water Dispenser',
+    'Manual Pump',
+    'Bottle Rack',
+    'Tissue 1x 5 150 Double',
+  ];
+  List<double> productOfferPrize = [
+    350,
+    30,
+    15,
+    9,
+    9,
+  ];
+  List<double> productActualPrize = [
+    380,
+    35,
+    20,
+    11,
+    11,
+  ];
+  List<double> productOffer = [
+    25,
+    16,
+    20,
+    16,
+    16,
+  ];
+  List<String> products = [
+    'assets/adminImages/hot&cooldispenser.png',
+    'assets/adminImages/miniwaterdispensere.png',
+    'assets/adminImages/manualpump.png',
+    'assets/adminImages/bottlerack.png',
+    'assets/adminImages/tissue.png',
   ];
   @override
   Widget build(BuildContext context) {
-    return Container(
-      child: Column(
-        children: [
-          Container(
-            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-            decoration: BoxDecoration(
-              color: whiteFFFF,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.grey.withOpacity(0.1),
-                  spreadRadius: 1,
-                  blurRadius: 2,
-                  offset: const Offset(0, 4), // changes position of shadow
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Text_Widget(
-                  text: "Products",
-                  fontSize: 22,
-                  fontweight: wt500,
-                ),
-                Spacer(),
-                Container(
-                  width: 200,
-                  decoration: BoxDecoration(
-                    borderRadius: const BorderRadius.all(
-                      Radius.circular(30.0),
-                    ),
-                    // color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.grey.withOpacity(0.5),
-                        spreadRadius: 1,
-                        blurRadius: 2,
-                        offset:
-                            const Offset(0, 1), // changes position of shadow
-                      ),
-                    ],
+    return Scaffold(
+      backgroundColor: whiteFFFF,
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.1),
+                    spreadRadius: 1,
+                    blurRadius: 2,
+                    offset: const Offset(0, 4), // changes position of shadow
                   ),
-                  child: const TextField(
-                    decoration: InputDecoration(
-                      fillColor: whiteFFFF,
-                      filled: true,
-                      hintText: 'Search Here...',
-                      prefixIcon: Padding(
-                        padding: EdgeInsets.only(left: 10.0),
-                        child: Icon(Icons.search),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Text_Widget(
+                    text: "Products",
+                    fontSize: 22,
+                    fontweight: wt500,
+                  ),
+                  const Spacer(),
+                  Container(
+                    width: 200,
+                    decoration: BoxDecoration(
+                      borderRadius: const BorderRadius.all(
+                        Radius.circular(30.0),
                       ),
-                      border: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
+                      // color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.grey.withOpacity(0.5),
+                          spreadRadius: 1,
+                          blurRadius: 2,
+                          offset:
+                              const Offset(0, 1), // changes position of shadow
                         ),
-                      ),
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
+                      ],
+                    ),
+                    child: const TextField(
+                      decoration: InputDecoration(
+                        fillColor: whiteFFFF,
+                        filled: true,
+                        hintText: 'Search Here...',
+                        prefixIcon: Padding(
+                          padding: EdgeInsets.only(left: 10.0),
+                          child: Icon(Icons.search),
                         ),
-                      ),
-                      disabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(color: grey5454),
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(30.0),
+                        border: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
                         ),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        enabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
+                        ),
+                        disabledBorder: OutlineInputBorder(
+                          borderSide: BorderSide(color: grey5454),
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(30.0),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.all(Radius.circular(30.0)),
+                        ),
                       ),
                     ),
                   ),
-                ),
-                sizedBoxWT15,
-                PrimaryButton_Widget(
-                  text: 'Add Product',
-                  fontSize: 19,
-                  fontweight: wt500,
-                  onPressed: () {},
-                  height: 50,
-                )
-              ],
+                  sizedBoxWT15,
+                  PrimaryButton_Widget(
+                    text: 'Add Product',
+                    fontSize: 19,
+                    fontweight: wt500,
+                    onPressed: () {},
+                    height: 50,
+                  )
+                ],
+              ),
             ),
-          ),
-          sizedBoxHT15,
-          ProductCard(
-              actualPrize: 30,
-              offerPrize: 26.5,
-              offerPercent: 10,
-              productName: '5 Gallon Bottle',
-              productImage: 'assets/adminImages/fivegallon.png'),
-          Row(
-            children: [
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png'),
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png'),
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png')
-            ],
-          ),
-          Row(
-            children: [
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png'),
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png'),
-              ProductCard(
-                  actualPrize: 30,
-                  offerPrize: 26.5,
-                  offerPercent: 10,
-                  productName: '5 Gallon Bottle',
-                  productImage: 'assets/adminImages/fivegallon.png')
-            ],
-          )
-        ],
+            sizedBoxHT16,
+            Text_Widget(
+              text: 'Five Gallon Bottle',
+              fontSize: 16,
+              fontweight: wt400,
+              color: Colors.black,
+            ),
+            sizedBoxHT8,
+            SizedBox(
+              height: 220,
+              child: ListView.separated(
+                  shrinkWrap: true,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) => Productcard(
+                      actualPrize: 30,
+                      offerPrize: 26.5,
+                      offerPercent: 10,
+                      productName: '5 Gallon Bottle',
+                      productImage: 'assets/adminImages/fivegallon.png'),
+                  separatorBuilder: (context, index) => SizedBox(
+                        width: 16,
+                      ),
+                  itemCount: 1),
+            ),
+            sizedBoxHT16,
+            Text_Widget(
+              text: 'Pet Bottle',
+              fontSize: 16,
+              fontweight: wt400,
+              color: Colors.black,
+            ),
+            sizedBoxHT8,
+            SizedBox(
+              height: 220,
+              child: ListView.separated(
+                  shrinkWrap: true,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) => Productcard(
+                      actualPrize: 11,
+                      offerPrize: 10,
+                      offerPercent: 10,
+                      productName: petBottlesNames[index],
+                      productImage: petBottles[index]),
+                  separatorBuilder: (context, index) => SizedBox(
+                        width: 16,
+                      ),
+                  itemCount: petBottles.length),
+            ),
+            sizedBoxHT16,
+            Text_Widget(
+              text: 'Accessories',
+              fontSize: 16,
+              fontweight: wt400,
+              color: Colors.black,
+            ),
+            sizedBoxHT8,
+            SizedBox(
+              height: 220,
+              child: ListView.separated(
+                  shrinkWrap: true,
+                  scrollDirection: Axis.horizontal,
+                  itemBuilder: (context, index) => Productcard(
+                      actualPrize: productActualPrize[index],
+                      offerPrize: productOfferPrize[index],
+                      offerPercent: productOffer[index],
+                      productName: productsName[index],
+                      productImage: products[index]),
+                  separatorBuilder: (context, index) => SizedBox(
+                        width: 16,
+                      ),
+                  itemCount: products.length),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class ProductCard extends StatelessWidget {
-  final double actualPrize;
-  final double offerPrize;
-  final double offerPercent;
-  final String productName;
-  final String productImage;
-
-  const ProductCard(
+class Productcard extends StatelessWidget {
+  const Productcard(
       {super.key,
       required this.actualPrize,
       required this.offerPrize,
       required this.offerPercent,
       required this.productName,
       required this.productImage});
-
+  final double actualPrize;
+  final double offerPrize;
+  final double offerPercent;
+  final String productName;
+  final String productImage;
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 230,
-      padding: EdgeInsets.all(16),
+      width: 200,
+      padding: EdgeInsets.symmetric(horizontal: 15, vertical: 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(12),
-        boxShadow: [
+        boxShadow: const [
           BoxShadow(
             color: Colors.black12,
             blurRadius: 6,
@@ -191,59 +254,62 @@ class ProductCard extends StatelessWidget {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Image Section
-          Center(
-            child: Image.asset(
-              '$productImage', // Replace with your image URL
-
-              scale: 4,
-            ),
-          ),
-          SizedBox(height: 12),
-          // Product Name
-          Text(
-            '$productName',
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          SizedBox(height: 4),
-          // Pricing Section
           Row(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                '${offerPrize.toString()} AED',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              SizedBox(width: 8),
-              Text(
-                '${actualPrize.toString()} AED',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                  decoration: TextDecoration.lineThrough,
-                ),
-              ),
-              SizedBox(width: 8),
-              Text(
-                '${offerPrize.toString()}% off',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: Colors.green,
-                  fontWeight: FontWeight.bold,
-                ),
+              Image.asset(
+                '$productImage', // Replace with your image URL
+
+                scale: 3.5,
               ),
             ],
           ),
-
-          // Discount Section
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '$productName',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    '${offerPrize.toString()} AED',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${actualPrize.toString()} AED',
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: Colors.grey,
+                      fontWeight: wt400,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    '${offerPrize.toString()}% off',
+                    style: const TextStyle(
+                      fontSize: 10,
+                      color: Colors.green,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
     );

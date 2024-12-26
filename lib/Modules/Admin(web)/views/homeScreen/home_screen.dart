@@ -3,8 +3,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/offersScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
@@ -13,15 +16,9 @@ import '../../../store manager (Web)/views/widgets/sideBar.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
   final List<Widget> sections = [
-    Center(
-      child: Text('New Enquiry'),
-    ),
-    Center(
-      child: Text('Phone Order'),
-    ),
-    Center(
-      child: Text('Routs'),
-    ),
+    AddProductScreen(),
+    AddCouponScreen(),
+    AddOfferScreen(),
     Center(
       child: Text('Staffs'),
     ),
