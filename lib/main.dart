@@ -25,6 +25,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Modules/store%20manager%20(Web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Admin(web)/views/new enquiry/new_enquires_for_admin.dart';
+import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -161,7 +162,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: NewEnquiresForAdmin(),
+        home: PhoneOrdersHomeForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
@@ -13,6 +13,7 @@ import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
 
+// ignore: must_be_immutable
 class NewEnquiresForAdmin extends StatelessWidget {
    NewEnquiresForAdmin({super.key});
 
@@ -126,85 +127,116 @@ class NewEnquiresForAdmin extends StatelessWidget {
 
                       children: [
                         Expanded(
-                          child: FilterButtonsForAdmin(),
+                          child:Align(
+                            alignment: Alignment.centerLeft,
+                            child: FilterButtonsForAdmin(
+                              unSelectedColor: whiteFFFF,
+                              borderColor: grey9B9B,
+                              unSelectedTextColor: grey5454,
+                              items: [
+                                FilterItem(name: 'All', count: 15),
+                                FilterItem(name: 'Abu Dhabi', count: 10),
+                                FilterItem(name: 'Sharjah', count: 5),
+                                FilterItem(name: 'Ajman', count: 5),
+                                FilterItem(name: 'Al Ain', count: 5),
+                              ],
+                              onItemSelected: (item) {
+                                selectedCategory.setSelectedCity(item.name);
+                              },
+                            ),
+                          ),
                         ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              width: width/6.90,
-                              padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: grey9B9B, width: 1),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x1A000000),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                  BoxShadow(
-                                    color: Color(0x33000000),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                ],
-                                color: Colors.white,
-                              ),
-                              child: Center(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  // mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text_Widget(text: 'From Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
-                                    sizedBoxWT10,
-                                     Icon(
-                                      Icons.calendar_month,
-                                      size: width/53.33,
-                                      color: black1111,
+                            GestureDetector(
+                              onTap: (){
+                                dateProvider.selectFromDate(context);
+                              },
+                              child: Container(
+                                width: width/6.90,
+                                padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: grey9B9B, width: 1),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
                                     ),
                                   ],
+                                  color: Colors.white,
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    // mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text_Widget(text:  dateProvider.fromDate != null
+                                          ? DateFormat('dd/MM/yyyy').format(dateProvider.fromDate!)
+                                          : 'From Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
+                                      sizedBoxWT10,
+                                       Icon(
+                                        Icons.calendar_month,
+                                        size: width/53.33,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                             sizedBoxWT10,
-                            Container(
-                              width: width/6.90,
-                              padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                border: Border.all(color: grey9B9B, width: 1),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: Color(0x1A000000),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                  BoxShadow(
-                                    color: Color(0x33000000),
-                                    offset: Offset(0, 4),
-                                    blurRadius: 10,
-                                    spreadRadius: -2,
-                                  ),
-                                ],
-                                color: Colors.white,
-                              ),
-                              child: Center(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  // mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text_Widget(text: 'To Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
-                                    sizedBoxWT10,
-                                    Icon(
-                                      Icons.calendar_month,
-                                      size: width/53.33,
-                                      color: black1111,
+                            GestureDetector(
+                              onTap: (){
+                                dateProvider.selectToDate(context);
+                              },
+                              child: Container(
+                                width: width/6.90,
+                                padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  border: Border.all(color: grey9B9B, width: 1),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Color(0x1A000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
+                                    ),
+                                    BoxShadow(
+                                      color: Color(0x33000000),
+                                      offset: Offset(0, 4),
+                                      blurRadius: 10,
+                                      spreadRadius: -2,
                                     ),
                                   ],
+                                  color: Colors.white,
+                                ),
+                                child: Center(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    // mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text_Widget(text:  dateProvider.toDate != null
+                                          ? DateFormat('dd/MM/yyyy').format(dateProvider.toDate!)
+                                          : 'To Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
+                                      sizedBoxWT10,
+                                      Icon(
+                                        Icons.calendar_month,
+                                        size: width/53.33,
+                                        color: black1111,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),

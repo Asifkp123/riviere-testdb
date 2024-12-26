@@ -38,6 +38,7 @@ class CustomAutocomplete extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -120,9 +121,9 @@ class CustomAutocomplete extends StatelessWidget {
                         BorderSide(width: 0.5, color: Colors.transparent),
                   ),
                   hintText: hintText,
-                  hintStyle: const TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 14,
+                  hintStyle: TextStyle(
+                    color: const Color(0xFF545454),
+                    fontSize: width/91.42,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w400,
                   ),
@@ -192,4 +193,5 @@ class CustomAutocomplete extends StatelessWidget {
       ],
     );
   }
+
 }
