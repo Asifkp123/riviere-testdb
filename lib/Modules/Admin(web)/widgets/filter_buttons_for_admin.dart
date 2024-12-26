@@ -144,7 +144,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
   final Color unSelectedColor;
   final Color borderColor;
   final Color unSelectedTextColor;
-  final bool isStatusFilter; // New parameter to determine if this is a status filter
+  final bool isStatusFilter;
 
   const FilterButtonsForAdmin({
     super.key,
@@ -154,7 +154,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
     required this.unSelectedColor,
     required this.borderColor,
     required this.unSelectedTextColor,
-    this.isStatusFilter = false, // Default to city filter
+    this.isStatusFilter = false,
   });
 
   @override
@@ -172,7 +172,7 @@ class FilterButtonsForAdmin extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: items.map((item) {
-              // Determine if item is selected based on filter type
+
               final bool isSelected = isStatusFilter
                   ? selectedIndex == items.indexOf(item)
                   : selectedCity == item.name;
@@ -180,11 +180,11 @@ class FilterButtonsForAdmin extends StatelessWidget {
               return GestureDetector(
                 onTap: () {
                   if (isStatusFilter) {
-                    // Update selected index for status filters
+
                     Provider.of<AdminController>(context, listen: false)
                         .setSelectedIndex(items.indexOf(item));
                   } else {
-                    // Update selected city for city filters
+
                     Provider.of<AdminController>(context, listen: false)
                         .setSelectedCity(item.name);
                   }
