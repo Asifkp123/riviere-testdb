@@ -1,12 +1,33 @@
 import 'package:flutter/material.dart';
 
 class DashboardScreenControllerForAdmin with ChangeNotifier {
+  int? notificationsCount;
+
+  int? customersCount;
   int _selectedIndex = 0;
 
   int get selectedIndex => _selectedIndex;
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
+    notifyListeners();
+  }
+
+  String _selectedEmp = 'All';
+
+  String get selectedEmp => _selectedEmp;
+
+  void setSelectedEmp(String employee) {
+    _selectedEmp = employee;
+    notifyListeners();
+  }
+
+  String _selectedCategory = 'Pending';
+
+  String get selectedCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
     notifyListeners();
   }
 
@@ -18,6 +39,7 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedCity = city;
     notifyListeners();
   }
+
   String _selectedTab = 'Coupons';
 
   String get selectedTab => _selectedTab;
@@ -26,6 +48,7 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedTab = tab;
     notifyListeners();
   }
+
   DateTime _selectedDate = DateTime.now();
 
   DateTime get selectedDate => _selectedDate;
@@ -34,10 +57,6 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedDate = newDate;
     notifyListeners();
   }
-
-
-
-
 
   bool? showRouteBottleStoreWeb;
 

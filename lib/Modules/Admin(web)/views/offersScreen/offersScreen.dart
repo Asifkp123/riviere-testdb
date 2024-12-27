@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import '../../../../Constants/my_functions.dart';
 
 class OffersScreen extends StatelessWidget {
   OffersScreen({super.key});
@@ -96,7 +99,9 @@ class OffersScreen extends StatelessWidget {
                   text: 'Add Offer',
                   fontSize: 19,
                   fontweight: wt500,
-                  onPressed: () {},
+                  onPressed: () {
+                    callNext(AddOfferScreen(), context);
+                  },
                   height: 50,
                 )
               ],

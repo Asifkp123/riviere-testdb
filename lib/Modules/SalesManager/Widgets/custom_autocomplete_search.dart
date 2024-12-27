@@ -18,7 +18,7 @@ class CustomAutocomplete extends StatelessWidget {
   final Color? borderColor;
   final bool showTitle;
   final bool showShadow;
-
+  final Color? backgroundColor;
 
   const CustomAutocomplete({
     super.key,
@@ -34,6 +34,7 @@ class CustomAutocomplete extends StatelessWidget {
     this.showTitle = true,
     this.width,
     this.showShadow = false,
+    this.backgroundColor,
   });
 
   @override
@@ -42,46 +43,46 @@ class CustomAutocomplete extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (showTitle)const SizedBox(height: 10),
-        if (showTitle) Align(
-          alignment: const Alignment(-0.88, 0),
-          child: Text(
-            title,
-            style: titleStyle ??
-                GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    color: grey5454,
-                    fontSize: font13,
-                    fontWeight: wt400,
+        if (showTitle) const SizedBox(height: 10),
+        if (showTitle)
+          Align(
+            alignment: const Alignment(-0.88, 0),
+            child: Text(
+              title,
+              style: titleStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: grey5454,
+                      fontSize: font13,
+                      fontWeight: wt400,
+                    ),
                   ),
-                ),
+            ),
           ),
-        ),
         if (showTitle) const SizedBox(height: 1),
         Container(
           height: height,
           width: width,
           decoration: BoxDecoration(
-            color: whiteFFFF,
+            color: backgroundColor ?? whiteFFFF,
             borderRadius: BorderRadius.circular(borderRadius),
-            border: Border.all(color: borderColor ?? greyEBEB ),
-            boxShadow:  showShadow
+            border: Border.all(color: borderColor ?? greyEBEB),
+            boxShadow: showShadow
                 ? [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                offset: const Offset(0, 4),
-                blurRadius: 8,
-                spreadRadius: -1,
-              ),
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                offset: const Offset(0, 4),
-                blurRadius: 10,
-                spreadRadius: -1,
-              ),
-            ]
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      offset: const Offset(0, 4),
+                      blurRadius: 8,
+                      spreadRadius: -1,
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      offset: const Offset(0, 4),
+                      blurRadius: 10,
+                      spreadRadius: -1,
+                    ),
+                  ]
                 : [],
-
           ),
           child: Autocomplete<String>(
             optionsBuilder: (TextEditingValue textEditingValue) {
@@ -123,7 +124,7 @@ class CustomAutocomplete extends StatelessWidget {
                   hintText: hintText,
                   hintStyle: TextStyle(
                     color: const Color(0xFF545454),
-                    fontSize: width/91.42,
+                    fontSize: width / 91.42,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w400,
                   ),
@@ -193,5 +194,4 @@ class CustomAutocomplete extends StatelessWidget {
       ],
     );
   }
-
 }
