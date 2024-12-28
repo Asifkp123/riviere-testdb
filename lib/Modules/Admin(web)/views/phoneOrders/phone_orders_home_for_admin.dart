@@ -546,10 +546,10 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // City filters and other filters row
+
                     Row(
                       children: [
-                        // City filters
+
                         Align(
                           alignment: Alignment.centerLeft,
                           child: FilterButtonsForAdmin(
@@ -582,7 +582,7 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
                                 ),
                               ),
                               sizedBoxWT10,
-                              // From date picker
+
                               Expanded(
                                 child: GestureDetector(
                                   onTap: () {
