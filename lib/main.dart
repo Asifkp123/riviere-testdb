@@ -5,8 +5,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/home_page.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
@@ -149,6 +150,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => AdminControllerTwo(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => HomeScreenController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -159,7 +163,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: HomeScreenForAdmin(),
+        home: HomePage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

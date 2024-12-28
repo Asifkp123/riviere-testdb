@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20Reque
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
@@ -37,9 +38,7 @@ class HomeScreenForAdmin extends StatelessWidget {
     OffersScreen(),
     ReportsScreen(),
     CustomerScreen(),
-    Center(
-      child: Text('Add Routs'),
-    ),
+    AddRoutesScreen(),
     AddRegionScreen(),
     AddBuildingScreen(),
     AddCustomerTypeScreen(),

@@ -69,4 +69,21 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     showRouteBottleStoreWeb = false;
     notifyListeners();
   }
+
+  List<int> _counters = [0, 0, 0]; // Example list for 3 counters
+
+  int getCounter(int index) => _counters[index];
+
+  void increment(int index) {
+    _counters[index]++;
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+  void decrement(int index) {
+    if (_counters[index] > 0) {
+      // Check if counter is greater than 0
+      _counters[index]--;
+      notifyListeners(); // Notify listeners to update UI
+    }
+  }
 }

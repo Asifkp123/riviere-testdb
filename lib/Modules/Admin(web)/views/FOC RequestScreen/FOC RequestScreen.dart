@@ -2,14 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/customersScreen/customerDetailScreenForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/widgets/custom_dropdown_widget.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/ApprovedFOCRequestsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/pendingFOCRequestScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class FOCRequestScreen extends StatelessWidget {
@@ -36,6 +34,7 @@ class FOCRequestScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
 
+    final dateProvider = Provider.of<AdminControllerTwo>(context);
     int totalCustomers = customerNames.length;
     int customersInDubai = customerNames.length;
     int customersInAbuDhabi = 0;
@@ -113,44 +112,107 @@ class FOCRequestScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   FilterButtons(),
-                  SizedBox(
-                    width: 400,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: CustomAutocomplete(
-                            showTitle: false,
-                            title: "",
-                            hintText: "Select Routes",
-                            options: generateRoutes(),
-                            onSelected: (String selection) {},
-                            borderRadius: 30,
-                            borderColor: grey9B9B,
-                            showShadow: true,
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          dateProvider.selectFromDate(context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 12, horizontal: 15),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            color:
+                                Colors.white, // Replace with your actual color
+                            border: Border.all(
+                                color: Colors
+                                    .grey), // Replace with your actual color
                           ),
-                        ),
-                        sizedBoxWT10,
-                        Expanded(
-                          child: CustomDropdownWidget(
-                            title: '',
-                            showTitle: false,
-                            borderColor: grey9B9B,
-                            borderRadius: 30,
-                            width: 200,
-                            label: 'Enquiry By',
-                            textColor: grey5454,
-                            fontSize: font14,
-                            fontWeight: wt400,
-                            items: const [
-                              'Sales Executives',
-                              'Call Center',
-                              'SalesMan',
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                dateProvider.formattedSelectedFromDate,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              SizedBox(width: 5),
+                              Icon(
+                                Icons.calendar_month,
+                                color: grey5454,
+                                size: 24,
+                              ),
                             ],
-                            showShadow: true,
                           ),
                         ),
-                      ],
-                    ),
+                      ),
+                      sizedBoxWT10,
+                      InkWell(
+                        onTap: () {
+                          dateProvider.selectToDate(context);
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: 12,
+                            horizontal: 15,
+                          ),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(30),
+                            color:
+                                Colors.white, // Replace with your actual color
+                            border: Border.all(
+                                color: Colors
+                                    .grey), // Replace with your actual color
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                dateProvider.formattedSelectedToDate,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              SizedBox(width: 5),
+                              Icon(
+                                Icons.calendar_month,
+                                color: grey5454,
+                                size: 24,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      sizedBoxWT10,
+                      Container(
+                        padding:
+                            EdgeInsets.symmetric(vertical: 12, horizontal: 30),
+                        decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(27)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/icons/excel.png',
+                              scale: 4,
+                              color: whiteFFFF,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: 'Download',
+                              fontSize: 15,
+                              fontweight: FontWeight.w500,
+                              color: whiteF4F4,
+                            )
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -164,156 +226,25 @@ class FOCRequestScreen extends StatelessWidget {
               child: Column(
                 children: [
                   Container(
+                    width: double.maxFinite,
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(8),
                         border: Border.all(color: whiteEBEB)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: _buildHeaderItems(double.infinity),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: _buildHeaderItems(double.infinity),
+                      ),
                     ),
                   ),
                   SizedBox(height: 16),
                   if (provider.selectedCategory == 'Pending')
-                    ListView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        itemCount: provider.customersCount,
-                        itemBuilder: (context, index) {
-                          return Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: InkWell(
-                              onTap: () {
-                                callNext(CustomerDetailsForAdmin(), context);
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(color: whiteEBEB)),
-                                child: Row(
-                                  mainAxisAlignment:
-                                      MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Image.asset(
-                                                  'assets/icons/personWithCircle.png',
-                                                  width: 25),
-                                              sizedBoxWT10,
-                                              Text(customerNames[index],
-                                                  style: GoogleFonts.poppins(
-                                                      textStyle: TextStyle(
-                                                          fontSize: 16,
-                                                          fontWeight:
-                                                              FontWeight.w500,
-                                                          color: black0000))),
-                                            ],
-                                          ),
-                                          sizedBoxHT10,
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Row(
-                                                children: [
-                                                  Image.asset(
-                                                      'assets/icons/buildingblackicon.png',
-                                                      width: 25),
-                                                  sizedBoxWT10,
-                                                  Text('Shadiya Building',
-                                                      style: GoogleFonts.poppins(
-                                                          textStyle: TextStyle(
-                                                              fontSize: 16,
-                                                              fontWeight: wt600,
-                                                              color:
-                                                                  black1111))),
-                                                ],
-                                              ),
-                                              Row(
-                                                children: [
-                                                  Image.asset(
-                                                      'assets/icons/mage_building-b.png',
-                                                      width: 25),
-                                                  sizedBoxWT3,
-                                                  Text('101',
-                                                      style: GoogleFonts.poppins(
-                                                          textStyle: TextStyle(
-                                                              fontSize: 14,
-                                                              color:
-                                                                  black1111))),
-                                                  sizedBoxWT10
-                                                ],
-                                              ),
-                                            ],
-                                          ),
-                                          sizedBoxHT10,
-                                          Row(
-                                            children: _buildDetailsRow(),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    Column(
-                                      children: [
-                                        Container(
-                                          decoration: BoxDecoration(
-                                              color: blueF3FF,
-                                              borderRadius:
-                                                  BorderRadius.circular(15)),
-                                          padding: EdgeInsets.symmetric(
-                                              vertical: 5, horizontal: 10),
-                                          child: Row(
-                                            children: [
-                                              Icon(
-                                                size: 14,
-                                                Icons.person_outline,
-                                                color: blue3F9D,
-                                              ),
-                                              Text('  Residence Customer',
-                                                  style: GoogleFonts.poppins(
-                                                      textStyle: TextStyle(
-                                                          fontSize: 11,
-                                                          color: blue3F9D))),
-                                            ],
-                                          ),
-                                        ),
-                                        sizedBoxHT25,
-                                        Row(
-                                          children: [
-                                            Image.asset(
-                                              'assets/mapButton.png',
-                                              scale: 2.5,
-                                            ),
-                                            sizedBoxWT8,
-                                            Image.asset(
-                                              'assets/whatsAppButton.png',
-                                              scale: 2.5,
-                                            ),
-                                            sizedBoxWT8,
-                                            Image.asset(
-                                              'assets/callButton.png',
-                                              scale: 2.5,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        })
+                    Pendingfocrequestscreen()
                   else
-                    CircularProgressIndicator(),
+                    Approvedfocrequestsscreen(),
                 ],
               ),
             )
@@ -321,51 +252,6 @@ class FOCRequestScreen extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  List<Widget> _buildDetailsRow() {
-    final List<Map<String, dynamic>> details = [
-      {
-        'icon': 'assets/icons/call.png',
-        'text': '055 748 3347',
-        'isBlue': false
-      },
-      {
-        'icon': 'assets/icons/emptyGallonBottleNew.png',
-        'text': '2',
-        'isBlue': false
-      },
-      {'icon': 'assets/icons/floor.png', 'text': '5', 'isBlue': false},
-      {'icon': 'assets/images/bed.png', 'text': '306', 'isBlue': false},
-      {'icon': 'assets/images/location.png', 'text': 'Ajman', 'isBlue': true},
-      {'icon': 'assets/icons/routeIcon.png', 'text': '109', 'isBlue': false},
-      {
-        'icon': 'assets/icons/customer id.png',
-        'text': '987654',
-        'isBlue': false
-      },
-      {'icon': 'assets/icons/price.png', 'text': '6.5 AED', 'isBlue': false},
-    ];
-
-    return details
-        .expand((detail) => [
-              Image.asset(
-                detail['icon'],
-                width: 25,
-                color: detail['isBlue'] ? blue8ED0 : null,
-              ),
-              sizedBoxWT5,
-              Text(detail['text'],
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: detail['isBlue'] ? blue8ED0 : black1111,
-                    ),
-                  )),
-              sizedBoxWT10,
-            ])
-        .toList();
   }
 
   List<Widget> _buildHeaderItems(double width) {
@@ -394,7 +280,7 @@ class FOCRequestScreen extends StatelessWidget {
                           textStyle: GoogleFonts.poppins(
                               textStyle: TextStyle(
                                   fontSize: 14, fontWeight: FontWeight.w400)))),
-                  sizedBoxWT5,
+                  sizedBoxWT20,
                 ],
               ),
             ])

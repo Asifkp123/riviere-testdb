@@ -1,7 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/buttonContainer.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/categoryContainer.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Customers_on_vacation.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/ExistingCustomerManager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Other_calls.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/Pending%20tasks/pending_task_homeScreen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agentOverViewScreenTwo.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/location_shifted_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/newCustomers.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/split_account_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/tickets_raised_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/categoryContainer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class Ticketoverview extends StatelessWidget {
@@ -14,15 +24,15 @@ class Ticketoverview extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 180.0),
           child: Container(
-              padding: EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
               decoration: BoxDecoration(
-                  color: Color(0xFFEBEBEB),
+                  color: const Color(0xFFEBEBEB),
                   borderRadius: BorderRadius.circular(26)),
               child: TextFormField(
                 decoration: InputDecoration(
                     // contentPadding: EdgeInsets.all(16),
-                    hintStyle:
-                        TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400),
+                    hintStyle: const TextStyle(
+                        fontSize: 12.5, fontWeight: FontWeight.w400),
                     hintText: 'Mobile Number or Customer ID',
                     border: InputBorder.none,
                     suffixIcon: Container(
@@ -30,8 +40,8 @@ class Ticketoverview extends StatelessWidget {
                       decoration: BoxDecoration(
                           color: blue3F9D,
                           borderRadius: BorderRadius.circular(25)),
-                      padding: EdgeInsets.symmetric(horizontal: 17),
-                      child: Row(
+                      padding: const EdgeInsets.symmetric(horizontal: 17),
+                      child: const Row(
                         children: [
                           Text_Widget(
                             text: "Search",
@@ -49,56 +59,66 @@ class Ticketoverview extends StatelessWidget {
                     )),
               )),
         ),
-        SizedBox(
+        const SizedBox(
           height: 40,
         ),
         Row(
           children: [
             Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                scale: 4,
-                iconColor: Color(0xFFED5802),
-                cancelledVisibility: false,
-                deleverdVisibility: true,
-                pendingVisibility: true,
-                totalVisibility: true,
-                cancelledCount: 0,
-                deliveredCount: 600,
-                pendingCount: 200,
-                categoryTitle: 'Total Raised Tickets',
-                iconBgColor: const Color.fromARGB(26, 219, 128, 0),
-                iconImg: 'assets/icons/ticket.png',
-                totalCount: 800,
+              child: InkWell(
+                onTap: () {
+                  callNext(TicketsRaisedScreen(), context);
+                },
+                child: const CategoryContainer(
+                  completedVisibility: false,
+                  scale: 4,
+                  iconColor: Color(0xFFED5802),
+                  cancelledVisibility: false,
+                  deleverdVisibility: true,
+                  pendingVisibility: true,
+                  totalVisibility: true,
+                  cancelledCount: 0,
+                  deliveredCount: 600,
+                  pendingCount: 200,
+                  categoryTitle: 'Total Raised Tickets',
+                  iconBgColor: Color.fromARGB(26, 219, 128, 0),
+                  iconImg: 'assets/icons/ticket.png',
+                  totalCount: 800,
+                ),
               ),
             ),
-            SizedBox(
+            const SizedBox(
               width: 35,
             ),
             Expanded(
-              child: CategoryContainer(
-                completedVisibility: true,
-                scale: 1.2,
-                iconColor: blue8ED0,
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: true,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 5,
-                pendingCount: 2,
-                categoryTitle: 'Agents',
-                iconBgColor: const Color.fromARGB(31, 0, 142, 208),
-                iconImg: 'assets/icons/customers_Icon.png',
-                totalCount: 50,
+              child: InkWell(
+                onTap: () {
+                  callNext(AgentOverviewScreenTwo(), context);
+                },
+                child: const CategoryContainer(
+                  completedVisibility: true,
+                  scale: 1.2,
+                  iconColor: blue8ED0,
+                  cancelledVisibility: false,
+                  deleverdVisibility: false,
+                  pendingVisibility: true,
+                  totalVisibility: true,
+                  cancelledCount: 100,
+                  deliveredCount: 5,
+                  pendingCount: 2,
+                  categoryTitle: 'Agents',
+                  iconBgColor: Color.fromARGB(31, 0, 142, 208),
+                  iconImg: 'assets/icons/customers_Icon.png',
+                  totalCount: 50,
+                ),
               ),
             ),
           ],
         ),
-        SizedBox(
+        const SizedBox(
           height: 8,
         ),
-        Align(
+        const Align(
           alignment: Alignment.centerLeft,
           child: Text_Widget(
             text: "Today’s Overview",
@@ -106,188 +126,183 @@ class Ticketoverview extends StatelessWidget {
             fontweight: FontWeight.w600,
           ),
         ),
-        SizedBox(
+        const SizedBox(
           height: 18,
         ),
-        Row(
-          children: [
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                scale: 0.8,
-                iconColor: blue66FF,
-                cancelledVisibility: true,
-                deleverdVisibility: true,
-                pendingVisibility: true,
-                totalVisibility: true,
-                cancelledCount: 2,
-                deliveredCount: 60,
-                pendingCount: 22,
-                categoryTitle: 'Phone Orders',
-                iconBgColor: const Color.fromARGB(20, 0, 102, 255),
-                iconImg: 'assets/icons/order.png',
-                totalCount: 600,
-              ),
-            ),
-            SizedBox(
-              width: 35,
-            ),
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: true,
-                scale: 1,
-                iconColor: Color(0xFF00C6E1),
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: true,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 2,
-                pendingCount: 8,
-                categoryTitle: 'Location Shifted Customers',
-                iconBgColor: Color.fromARGB(28, 0, 199, 225),
-                iconImg: 'assets/icons/shiftCustomer_Icon.png',
-                totalCount: 10,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 35,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                scale: 1,
-                iconColor: Color(0xFFF49E01),
-                cancelledVisibility: false,
-                deleverdVisibility: true,
-                pendingVisibility: true,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 80,
-                pendingCount: 22,
-                categoryTitle: 'Pending Task',
-                iconBgColor: Color.fromARGB(51, 219, 211, 0),
-                iconImg: 'assets/icons/pendingTask.png',
-                totalCount: 102,
-              ),
-            ),
-            SizedBox(
-              width: 35,
-            ),
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                iconColor: blue3F9D,
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: false,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 100,
-                pendingCount: 100,
-                categoryTitle: 'New Customers',
-                iconBgColor: const Color.fromARGB(22, 44, 63, 157),
-                iconImg: 'assets/icons/group_add.png',
-                totalCount: 50,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 35,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                iconColor: black0000,
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: false,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 100,
-                pendingCount: 100,
-                categoryTitle: 'Other Call',
-                iconBgColor: Color.fromARGB(20, 112, 112, 112),
-                iconImg: 'assets/icons/more.png',
-                totalCount: 50,
-              ),
-            ),
-            SizedBox(
-              width: 35,
-            ),
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                scale: 1,
-                iconColor: Color(0xFFDBD300),
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: false,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 100,
-                pendingCount: 100,
-                categoryTitle: 'Customer on Vacation',
-                iconBgColor: Color.fromARGB(40, 219, 212, 0),
-                iconImg: 'assets/icons/markVacation_Img.png',
-                totalCount: 20,
-              ),
-            ),
-          ],
-        ),
-        SizedBox(
-          height: 35,
-        ),
-        Row(
-          children: [
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                iconColor: Color(0xFFB11F9F),
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: false,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 100,
-                pendingCount: 100,
-                categoryTitle: 'Existing Customer',
-                iconBgColor: Color(0xFFF8E9F6),
-                iconImg: 'assets/icons/person.png',
-                totalCount: 4,
-              ),
-            ),
-            SizedBox(
-              width: 35,
-            ),
-            Expanded(
-              child: CategoryContainer(
-                completedVisibility: false,
-                scale: 1,
-                iconColor: Color(0xFF200DED),
-                cancelledVisibility: false,
-                deleverdVisibility: false,
-                pendingVisibility: false,
-                totalVisibility: true,
-                cancelledCount: 100,
-                deliveredCount: 100,
-                pendingCount: 100,
-                categoryTitle: 'Split Account',
-                iconBgColor: Color(0xFFEEECFE),
-                iconImg: 'assets/icons/doubleArrow.png',
-                totalCount: 2,
-              ),
-            ),
-          ],
-        ),
-        
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Determine the number of columns based on the available width
+            var crossAxisCount;
+            if (constraints.maxWidth < 1080) {
+              crossAxisCount = 1; // 1 column for small screens
+            } else {
+              crossAxisCount = 2; // 2 columns for medium screens
+            }
+            return GridView(
+              shrinkWrap: true, physics: NeverScrollableScrollPhysics(),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: crossAxisCount,
+                  crossAxisSpacing: 16,
+                  mainAxisSpacing: 16,
+                  mainAxisExtent: 130),
+              // Spacing between columns
+              // childAspectRatio: 3 / 2, // Aspect ratio for the grid items
+              children: [
+                InkWell(
+                  onTap: () => callNext(
+                      const PhoneOrdersForCustomerCareManager(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    scale: 0.8,
+                    iconColor: blue66FF,
+                    cancelledVisibility: true,
+                    deleverdVisibility: true,
+                    pendingVisibility: true,
+                    totalVisibility: true,
+                    cancelledCount: 2,
+                    deliveredCount: 60,
+                    pendingCount: 22,
+                    categoryTitle: 'Phone Orders',
+                    iconBgColor: Color.fromARGB(20, 0, 102, 255),
+                    iconImg: 'assets/icons/order.png',
+                    totalCount: 600,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(LocationShiftedScreen(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: true,
+                    scale: 1,
+                    iconColor: Color(0xFF00C6E1),
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: true,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 2,
+                    pendingCount: 8,
+                    categoryTitle: 'Location Shifted Customers',
+                    iconBgColor: Color.fromARGB(28, 0, 199, 225),
+                    iconImg: 'assets/icons/shiftCustomer_Icon.png',
+                    totalCount: 10,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(const PendingTaskHomeScreen(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    scale: 1,
+                    iconColor: Color(0xFFF49E01),
+                    cancelledVisibility: false,
+                    deleverdVisibility: true,
+                    pendingVisibility: true,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 80,
+                    pendingCount: 22,
+                    categoryTitle: 'Pending Task',
+                    iconBgColor: Color.fromARGB(51, 219, 211, 0),
+                    iconImg: 'assets/icons/pendingTask.png',
+                    totalCount: 102,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(const NewCustomers(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    iconColor: blue3F9D,
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: false,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 100,
+                    pendingCount: 100,
+                    categoryTitle: 'New Customers',
+                    iconBgColor: Color.fromARGB(22, 44, 63, 157),
+                    iconImg: 'assets/icons/group_add.png',
+                    totalCount: 50,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(const OtherCalls(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    iconColor: black0000,
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: false,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 100,
+                    pendingCount: 100,
+                    categoryTitle: 'Other Call',
+                    iconBgColor: Color.fromARGB(20, 112, 112, 112),
+                    iconImg: 'assets/icons/more.png',
+                    totalCount: 50,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(const CustomersOnVacation(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    scale: 1,
+                    iconColor: Color(0xFFDBD300),
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: false,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 100,
+                    pendingCount: 100,
+                    categoryTitle: 'Customer on Vacation',
+                    iconBgColor: Color.fromARGB(40, 219, 212, 0),
+                    iconImg: 'assets/icons/markVacation_Img.png',
+                    totalCount: 20,
+                  ),
+                ),
+                InkWell(
+                  onTap: () =>
+                      callNext(const ExistingCustomerManager(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    iconColor: Color(0xFFB11F9F),
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: false,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 100,
+                    pendingCount: 100,
+                    categoryTitle: 'Existing Customer',
+                    iconBgColor: Color(0xFFF8E9F6),
+                    iconImg: 'assets/icons/person.png',
+                    totalCount: 4,
+                  ),
+                ),
+                InkWell(
+                  onTap: () => callNext(SplitAccountScreen(), context),
+                  child: const CategoryContainer(
+                    completedVisibility: false,
+                    scale: 1,
+                    iconColor: Color(0xFF200DED),
+                    cancelledVisibility: false,
+                    deleverdVisibility: false,
+                    pendingVisibility: false,
+                    totalVisibility: true,
+                    cancelledCount: 100,
+                    deliveredCount: 100,
+                    pendingCount: 100,
+                    categoryTitle: 'Split Account',
+                    iconBgColor: Color(0xFFEEECFE),
+                    iconImg: 'assets/icons/doubleArrow.png',
+                    totalCount: 2,
+                  ),
+                ),
+              ],
+            );
+          },
+        )
       ],
     );
   }
