@@ -8,6 +8,7 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
   final String selectedCategory;
   final Function(String) onCategorySelected;
   final Function(int) onToggleIndexChanged;
+  final Color ?selectedContainerColor;
 
   const CustomToggleSwitchForRoute({
     super.key,
@@ -15,11 +16,13 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
     required this.selectedCategory,
     required this.onCategorySelected,
     required this.onToggleIndexChanged,
+    this.selectedContainerColor=blue3F9D,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
+
       padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
       decoration: BoxDecoration(
         color: whiteFFFF,
@@ -64,7 +67,7 @@ class CustomToggleSwitchForRoute extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 10,horizontal: 10),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
-                    color: isSelected ? blue3F9D : const Color(0xFFE6E6E6),
+                    color: isSelected ? selectedContainerColor : const Color(0xFFE6E6E6),
                   ),
                   child: Center(
                     child: Text(

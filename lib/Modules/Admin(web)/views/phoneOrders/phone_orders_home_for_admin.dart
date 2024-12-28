@@ -823,13 +823,13 @@ class PhoneOrdersHomeForAdmin extends StatelessWidget {
   Widget otherContentForPhoneOrders(BuildContext context, int index) {
     switch (index) {
       case 0:
-        return allContentForPhoneOrders(context);
+        return allPendingContentForPhoneOrders(context);
       case 1:
-        return const Text('Delivered Orders');
+        return allDeliveredForPhoneOrders(context);
       case 2:
-        return const Text('Cancelled Orders');
+        return allCancelledForPhoneOrders(context);
       case 3:
-        return const Text('Rescheduled Orders');
+        return allRescheduledForPhoneOrders(context);
       default:
         return const Center(child: Text("No Orders Available"));
     }

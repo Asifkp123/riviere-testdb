@@ -80,17 +80,17 @@ class BuildingSettings extends StatelessWidget {
                   Column(
                     children: [
                       BuildSettingsCard(
-                        ItemColor: blue3F9D,
+                        itemColor: blue3F9D,
                         number: 109,
                       ),
                       sizedBoxHT8,
                       BuildSettingsCard(
-                        ItemColor: blue3F9D,
+                        itemColor: blue3F9D,
                         number: 110,
                       ),
                       sizedBoxHT8,
                       BuildSettingsCard(
-                        ItemColor: blue3F9D,
+                        itemColor: blue3F9D,
                         number: 111,
                       ),
                     ],
@@ -104,12 +104,12 @@ class BuildingSettings extends StatelessWidget {
                   Column(
                     children: [
                       BuildSettingsCard(
-                        ItemColor: orange770A,
+                        itemColor: orange770A,
                         number: 112,
                       ),
                       sizedBoxHT8,
                       BuildSettingsCard(
-                        ItemColor: orange770A,
+                        itemColor: orange770A,
                         number: 113,
                       ),
                     ],
@@ -120,7 +120,7 @@ class BuildingSettings extends StatelessWidget {
               Row(
                 children: [
                   BuildSettingsCard(
-                    ItemColor: blue3F9D,
+                    itemColor: blue3F9D,
                     number: 114,
                   ),
                 ],
@@ -132,17 +132,17 @@ class BuildingSettings extends StatelessWidget {
                   Column(
                     children: [
                       BuildSettingsCard(
-                        ItemColor: orange770A,
+                        itemColor: orange770A,
                         number: 115,
                       ),
                       sizedBoxHT8,
                       BuildSettingsCard(
-                        ItemColor: orange770A,
+                        itemColor: orange770A,
                         number: 116,
                       ),
                       sizedBoxHT8,
                       BuildSettingsCard(
-                        ItemColor: orange770A,
+                        itemColor: orange770A,
                         number: 117,
                       ),
                     ],
@@ -153,7 +153,7 @@ class BuildingSettings extends StatelessWidget {
               Row(
                 children: [
                   BuildSettingsCard(
-                    ItemColor: blue3F9D,
+                    itemColor: blue3F9D,
                     number: 118,
                   ),
                 ],
