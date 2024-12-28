@@ -27,6 +27,7 @@ import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -163,7 +164,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home:  ProductWiseSalesReportForAdmin(),
+        home:  RouteHomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
