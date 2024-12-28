@@ -22,12 +22,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
-import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
+_home_screen_for_admin.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
