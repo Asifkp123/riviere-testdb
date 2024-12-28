@@ -37,6 +37,26 @@ class CustomerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+
+    int totalCustomers = customerNames.length;
+    int customersInDubai = customerNames.length;
+    int customersInAbuDhabi = 0;
+    int customersInAlAin = 0;
+    int customersInSharjah = 0;
+    int customersInAjman = 0;
+    provider.selectedCity == 'All'
+        ? provider.customersCount = totalCustomers
+        : provider.selectedCity == 'Dubai'
+            ? provider.customersCount = customersInDubai
+            : provider.selectedCity == 'Abu Dhabi'
+                ? provider.customersCount = customersInAbuDhabi
+                : provider.selectedCity == 'Al Ain'
+                    ? provider.customersCount = customersInAlAin
+                    : provider.selectedCity == 'Sharjah'
+                        ? provider.customersCount = customersInSharjah
+                        : provider.selectedCity == 'Ajman'
+                            ? provider.customersCount = customersInAjman
+                            : null;
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -217,7 +237,7 @@ class CustomerScreen extends StatelessWidget {
               ListView.builder(
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
-                  itemCount: customerNames.length,
+                  itemCount: provider.customersCount,
                   itemBuilder: (context, index) {
                     return Padding(
                       padding: const EdgeInsets.only(bottom: 10),
@@ -472,13 +492,33 @@ class FilterButtons extends StatelessWidget {
                     : Colors.white,
               ),
               child: Center(
-                child: Text(
-                  city,
-                  style: TextStyle(
-                    color: filterProvider.selectedCity == city
-                        ? Colors.white
-                        : Colors.black,
-                  ),
+                child: Row(
+                  children: [
+                    Text(
+                      city,
+                      style: TextStyle(
+                        color: filterProvider.selectedCity == city
+                            ? Colors.white
+                            : Colors.black,
+                      ),
+                    ),
+                    filterProvider.selectedCity == city
+                        ? Container(
+                            margin: EdgeInsets.only(left: 10),
+                            decoration: BoxDecoration(
+                                color: Colors.white24,
+                                borderRadius: BorderRadius.circular(15)),
+                            padding: EdgeInsets.symmetric(
+                                vertical: 3, horizontal: 8),
+                            child: Center(
+                              child: Text(
+                                filterProvider.customersCount.toString(),
+                                style: TextStyle(color: Colors.white),
+                              ),
+                            ),
+                          )
+                        : SizedBox()
+                  ],
                 ),
               ),
             ),

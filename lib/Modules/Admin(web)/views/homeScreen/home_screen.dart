@@ -3,6 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20RequestScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
+import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
@@ -13,6 +17,7 @@ import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dar
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../customersScreen/cusomerScreen.dart';
+import '../manageNotificationScreen/manageNotificationsScreee.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
   final List<Widget> sections = [
@@ -27,18 +32,17 @@ class HomeScreenForAdmin extends StatelessWidget {
     Center(
       child: Text('Company Adjustments'),
     ),
-    Center(
-      child: Text('FOC Request'),
-    ),
-    Center(
-      child: Text('Manage Notifications'),
-    ),
+    FOCRequestScreen(),
+    ManageNotificationsScreen(),
     OffersScreen(),
     ReportsScreen(),
     CustomerScreen(),
     Center(
       child: Text('Add Routs'),
     ),
+    AddRegionScreen(),
+    AddBuildingScreen(),
+    AddCustomerTypeScreen(),
   ];
 
   @override
@@ -47,7 +51,7 @@ class HomeScreenForAdmin extends StatelessWidget {
         Provider.of<DashboardScreenControllerForAdmin>(context);
 
     return Scaffold(
-      backgroundColor: whiteFFFF,
+      backgroundColor: whiteF7F7,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 15),
         child: Row(
