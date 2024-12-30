@@ -3,6 +3,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/AddotherProduct_DropDown.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/PaymentType_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ToggleButton.dart';
@@ -42,13 +43,18 @@ class _NewCustomer_showDialogState extends State<NewCustomer_showDialog> {
                   color: black1111,
                 ),
                 sizedBoxWT150,
-                CircleAvatar(
-                  backgroundColor: whiteFFFF,
-                  radius: 11,
-                  child: Icon(
-                    Icons.close,
-                    color: black1111,
-                    size: 11,
+                InkWell(
+                  onTap: () {
+                    back(context);
+                  },
+                  child: CircleAvatar(
+                    backgroundColor: whiteFFFF,
+                    radius: 11,
+                    child: Icon(
+                      Icons.close,
+                      color: black1111,
+                      size: 11,
+                    ),
                   ),
                 )
               ],

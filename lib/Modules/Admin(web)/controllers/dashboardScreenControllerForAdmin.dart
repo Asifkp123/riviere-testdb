@@ -31,6 +31,35 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedCompanyAdjustmentTabOne = 'Pending';
+
+  String get selectedCompanyAdjustmentTabOne =>
+      _selectedCompanyAdjustmentTabOne;
+
+  void setSelectedCompanyAdjustmentTabOne(String category) {
+    _selectedCompanyAdjustmentTabOne = category;
+    notifyListeners();
+  }
+
+  String _selectedCompanyAdjustmentTabTwo = 'Pending';
+
+  String get selectedCompanyAdjustmentTabTwo =>
+      _selectedCompanyAdjustmentTabTwo;
+
+  void setSelectedCompanyAdjustmentTabTwo(String category) {
+    _selectedCompanyAdjustmentTabTwo = category;
+    notifyListeners();
+  }
+
+  String _selectedCompanyAdjustmentTab = 'Missing Adjustment';
+
+  String get selectedCompanyAdjustmentTab => _selectedCompanyAdjustmentTab;
+
+  void setSelectedCompanyAdjustmentTab(String category) {
+    _selectedCompanyAdjustmentTab = category;
+    notifyListeners();
+  }
+
   String _selectedCity = 'All';
 
   String get selectedCity => _selectedCity;

@@ -3,6 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AddRoutesScreen extends StatelessWidget {
@@ -64,6 +66,7 @@ class AddRoutesScreen extends StatelessWidget {
               ],
             ),
           ),
+          sizedBoxHT15,
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -734,6 +737,17 @@ class AddRoutesScreen extends StatelessWidget {
               ),
             ],
           ),
+          sizedBoxHT20,
+          Row(
+            children: [
+              Expanded(
+                  child:
+                      SecondaryButton_Widget(text: 'Clear', onPressed: () {})),
+              sizedBoxWT15,
+              Expanded(
+                  child: PrimaryButton_Widget(text: 'Add', onPressed: () {}))
+            ],
+          )
         ],
       ),
     ));

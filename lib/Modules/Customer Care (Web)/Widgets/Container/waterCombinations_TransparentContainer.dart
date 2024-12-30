@@ -3,6 +3,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class waterCombinations_TransparentContainer extends StatelessWidget {
@@ -40,13 +41,18 @@ class waterCombinations_TransparentContainer extends StatelessWidget {
                   )
                 ],
               ),
-              CircleAvatar(
-                backgroundColor: grey5454.withOpacity(.5),
-                radius: 15,
-                child: Icon(
-                  Icons.close,
-                  color: whiteFFFF,
-                  size: 12,
+              InkWell(
+                onTap: () {
+                  back(context);
+                },
+                child: CircleAvatar(
+                  backgroundColor: grey5454.withOpacity(.5),
+                  radius: 15,
+                  child: Icon(
+                    Icons.close,
+                    color: whiteFFFF,
+                    size: 12,
+                  ),
                 ),
               )
             ],
