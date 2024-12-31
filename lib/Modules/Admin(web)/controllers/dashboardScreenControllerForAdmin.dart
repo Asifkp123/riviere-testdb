@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 class DashboardScreenControllerForAdmin with ChangeNotifier {
   int? notificationsCount;
-
+  int? employeeCount;
+  int? totalCount;
+  int? missingAdjustmentCount;
+  int? lostAdjustmentCount;
   int? customersCount;
   int _selectedIndex = 0;
 
@@ -19,6 +22,15 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
 
   void setSelectedEmp(String employee) {
     _selectedEmp = employee;
+    notifyListeners();
+  }
+
+  String _selectedEmployee = 'All';
+
+  String get selectedEmployee => _selectedEmployee;
+
+  void setSelectedEmployee(String employee) {
+    _selectedEmployee = employee;
     notifyListeners();
   }
 
@@ -66,6 +78,110 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
 
   void setSelectedCity(String city) {
     _selectedCity = city;
+    notifyListeners();
+  }
+
+  String _selectedAllRegion = 'All';
+
+  String get selectedAllRegion => _selectedAllRegion;
+
+  void setSelectedAllRegion(String city) {
+    _selectedAllRegion = city;
+    notifyListeners();
+  }
+
+  String _selectedSalesman = 'All';
+  String _selectedSalesExecutive = 'All';
+  String _selectedDriver = 'All';
+  String _selectedStoreOperator = 'All';
+  String _selectedCCAgent = 'All';
+  String _selectedCashier = 'All';
+  String _selectedHeadCashier = 'All';
+  String _selectedFinanceManager = 'All';
+  String _selectedServiceTechnician = 'All';
+  String _selectedSalesManager = 'All';
+  String _selectedCCManager = 'All';
+  String _selectedStoreManager = 'All';
+  String _selectedBranchManager = 'All';
+
+  // Getters for each role
+  String get selectedSalesman => _selectedSalesman;
+  String get selectedSalesExecutive => _selectedSalesExecutive;
+  String get selectedDriver => _selectedDriver;
+  String get selectedStoreOperator => _selectedStoreOperator;
+  String get selectedCCAgent => _selectedCCAgent;
+  String get selectedCashier => _selectedCashier;
+  String get selectedHeadCashier => _selectedHeadCashier;
+  String get selectedFinanceManager => _selectedFinanceManager;
+  String get selectedServiceTechnician => _selectedServiceTechnician;
+  String get selectedSalesManager => _selectedSalesManager;
+  String get selectedCCManager => _selectedCCManager;
+  String get selectedStoreManager => _selectedStoreManager;
+  String get selectedBranchManager => _selectedBranchManager;
+
+  // Setters for each role
+  void setSelectedSalesman(String value) {
+    _selectedSalesman = value;
+    notifyListeners();
+  }
+
+  void setSelectedSalesExecutive(String value) {
+    _selectedSalesExecutive = value;
+    notifyListeners();
+  }
+
+  void setSelectedDriver(String value) {
+    _selectedDriver = value;
+    notifyListeners();
+  }
+
+  void setSelectedStoreOperator(String value) {
+    _selectedStoreOperator = value;
+    notifyListeners();
+  }
+
+  void setSelectedCCAgent(String value) {
+    _selectedCCAgent = value;
+    notifyListeners();
+  }
+
+  void setSelectedCashier(String value) {
+    _selectedCashier = value;
+    notifyListeners();
+  }
+
+  void setSelectedHeadCashier(String value) {
+    _selectedHeadCashier = value;
+    notifyListeners();
+  }
+
+  void setSelectedFinanceManager(String value) {
+    _selectedFinanceManager = value;
+    notifyListeners();
+  }
+
+  void setSelectedServiceTechnician(String value) {
+    _selectedServiceTechnician = value;
+    notifyListeners();
+  }
+
+  void setSelectedSalesManager(String value) {
+    _selectedSalesManager = value;
+    notifyListeners();
+  }
+
+  void setSelectedCCManager(String value) {
+    _selectedCCManager = value;
+    notifyListeners();
+  }
+
+  void setSelectedStoreManager(String value) {
+    _selectedStoreManager = value;
+    notifyListeners();
+  }
+
+  void setSelectedBranchManager(String value) {
+    _selectedBranchManager = value;
     notifyListeners();
   }
 

@@ -311,6 +311,7 @@ class EmployeesTab extends StatelessWidget {
 
   final List<String> employees = [
     'All',
+    'Salesman',
     'Sales Executive',
     'Driver',
     'Store Operator',

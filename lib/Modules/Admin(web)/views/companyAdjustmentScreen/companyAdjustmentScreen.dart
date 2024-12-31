@@ -20,6 +20,63 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
   Widget build(BuildContext context) {
     final dateProvider = Provider.of<AdminControllerTwo>(context);
     final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+
+    int pendingMissingAdjustment = 4;
+    int approvedMissingAdjustment = 5;
+    int rejectedMissingAdjustment = 6;
+    int pendingLostAdjustment = 3;
+    int approvedLostAdjustment = 3;
+    int rejectedLostAdjustment = 10;
+    int totalMissingAdjustment = pendingMissingAdjustment +
+        approvedMissingAdjustment +
+        rejectedMissingAdjustment;
+    int totalLostAdjustment =
+        pendingLostAdjustment + approvedLostAdjustment + rejectedLostAdjustment;
+    switch (provider.selectedCompanyAdjustmentTab) {
+      case 'Missing Adjustment':
+        provider.totalCount = totalMissingAdjustment;
+        break;
+      case 'Lost Adjustment':
+        provider.totalCount = totalLostAdjustment;
+        break;
+
+      default:
+        provider.totalCount = 0; // Default case for handling unexpected values
+        break;
+    }
+    switch (provider.selectedCompanyAdjustmentTabOne) {
+      case 'Pending':
+        provider.missingAdjustmentCount = pendingMissingAdjustment;
+        break;
+      case 'Approved':
+        provider.missingAdjustmentCount = approvedMissingAdjustment;
+        break;
+      case 'Rejected':
+        provider.missingAdjustmentCount = rejectedMissingAdjustment;
+        break;
+
+      default:
+        provider.missingAdjustmentCount =
+            0; // Default case for handling unexpected values
+        break;
+    }
+    switch (provider.selectedCompanyAdjustmentTabTwo) {
+      case 'Pending':
+        provider.lostAdjustmentCount = pendingLostAdjustment;
+        break;
+      case 'Approved':
+        provider.lostAdjustmentCount = approvedLostAdjustment;
+        break;
+      case 'Rejected':
+        provider.lostAdjustmentCount = rejectedLostAdjustment;
+        break;
+
+      default:
+        provider.lostAdjustmentCount =
+            0; // Default case for handling unexpected values
+        break;
+    }
+
     var width = MediaQuery.of(context).size.width;
     AdminController mainPro = AdminController();
     return Scaffold(
@@ -27,6 +84,7 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
+            sizedBoxHT15,
             _buildHeader(context, width),
             sizedBoxHT20,
             Container(
@@ -167,7 +225,7 @@ class CompanyAdjustmentsForAdmin extends StatelessWidget {
   Widget _buildHeader(BuildContext context, double width) {
     return Row(
       children: [
-        sizedBoxWT5,
+        sizedBoxWT15,
         Text_Widget(
           text: 'Company Adjustments',
           fontSize: 22,

@@ -66,89 +66,68 @@ class RejectedMissingAdjustmentScreen extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
-                      flex: 1,
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/location.png',
-                                          width: 24,
-                                          height: 24,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT5,
-                                        Flexible(
-                                          child: Text_Widget(
-                                            text: 'Dubai',
-                                            fontSize: 14,
-                                            fontweight: wt600,
-                                            color: black1111,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    Text_Widget(
-                                      text: 'Arif Khan',
-                                      fontSize: 14,
-                                      fontweight: wt500,
-                                      color: grey5454,
-                                    )
-                                  ],
-                                ),
-                              ),
-                              Flexible(
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/icons/routeIcon.png',
-                                          width: 24,
-                                          height: 24,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT5,
-                                        Flexible(
-                                          // Added Flexible
-                                          child: Text_Widget(
-                                            text: 'Route 109',
-                                            fontSize: 14,
-                                            fontweight: wt600,
-                                            color: black1111,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                              Row(
                                 children: [
-                                  Text_Widget(
-                                    text: '40 AED',
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: red3B30,
+                                  Image.asset(
+                                    'assets/images/location.png',
+                                    width: 24,
+                                    height: 24,
+                                    color: black1111,
                                   ),
-                                  sizedBoxHT20,
+                                  sizedBoxWT5,
                                   Text_Widget(
-                                    text: '23/08/2025',
+                                    text: 'Dubai',
                                     fontSize: 14,
-                                    color: grey5454,
-                                    fontweight: wt500,
+                                    fontweight: wt600,
+                                    color: black1111,
                                   )
                                 ],
+                              ),
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/routeIcon.png',
+                                    width: 24,
+                                    height: 24,
+                                    color: black1111,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: 'Route 109',
+                                    fontSize: 14,
+                                    fontweight: wt600,
+                                    color: black1111,
+                                  )
+                                ],
+                              ),
+                              Text_Widget(
+                                text: '40 AED',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: red3B30,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Arif Khan',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
+                              ),
+                              Text_Widget(
+                                text: '23/08/2025',
+                                fontSize: 14,
+                                color: grey5454,
+                                fontweight: wt500,
                               ),
                             ],
                           ),
@@ -167,7 +146,7 @@ class RejectedMissingAdjustmentScreen extends StatelessWidget {
                                   text: 'Remark',
                                   fontSize: 14,
                                   fontweight: wt600,
-                                  color: black1111,
+                                  color: grey5454,
                                 ),
                               ),
                               Text(
@@ -176,14 +155,14 @@ class RejectedMissingAdjustmentScreen extends StatelessWidget {
                               ),
                             ],
                           ),
-                          sizedBoxHT15,
+                          sizedBoxHT20,
                           Align(
                             alignment: Alignment.centerLeft,
                             child: Text_Widget(
-                              text: 'Remark Text',
+                              text: 'Remark Content........................',
                               fontSize: 14,
                               fontweight: wt500,
-                              color: grey5454,
+                              color: Colors.black,
                             ),
                           )
                         ],
@@ -230,93 +209,74 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
-                        flex: 1,
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.start,
                           children: [
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Flexible(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                            'assets/images/location.png',
-                                            width: 24,
-                                            height: 24,
-                                            color: black1111,
-                                          ),
-                                          sizedBoxWT5,
-                                          Flexible(
-                                            child: Text_Widget(
-                                              text: 'Dubai',
-                                              fontSize: 14,
-                                              fontweight: wt600,
-                                              color: black1111,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                      sizedBoxHT20,
-                                      Text_Widget(
-                                        text: 'Arif Khan',
-                                        fontSize: 14,
-                                        fontweight: wt500,
-                                        color: grey5454,
-                                      )
-                                    ],
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                            'assets/icons/routeIcon.png',
-                                            width: 24,
-                                            height: 24,
-                                            color: black1111,
-                                          ),
-                                          sizedBoxWT5,
-                                          Flexible(
-                                            // Added Flexible
-                                            child: Text_Widget(
-                                              text: 'Route 109',
-                                              fontSize: 14,
-                                              fontweight: wt600,
-                                              color: black1111,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                Row(
                                   children: [
-                                    Text_Widget(
-                                      text: '40 AED',
-                                      fontSize: 14,
-                                      fontweight: wt500,
-                                      color: red3B30,
+                                    Image.asset(
+                                      'assets/images/location.png',
+                                      width: 24,
+                                      height: 24,
+                                      color: black1111,
                                     ),
-                                    sizedBoxHT20,
+                                    sizedBoxWT5,
                                     Text_Widget(
-                                      text: '23/08/2025',
+                                      text: 'Dubai',
                                       fontSize: 14,
-                                      color: grey5454,
-                                      fontweight: wt500,
+                                      fontweight: wt600,
+                                      color: black1111,
                                     )
                                   ],
                                 ),
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                      'assets/icons/routeIcon.png',
+                                      width: 24,
+                                      height: 24,
+                                      color: black1111,
+                                    ),
+                                    sizedBoxWT5,
+                                    Text_Widget(
+                                      text: 'Route 109',
+                                      fontSize: 14,
+                                      fontweight: wt600,
+                                      color: black1111,
+                                    )
+                                  ],
+                                ),
+                                Text_Widget(
+                                  text: '40 AED',
+                                  fontSize: 14,
+                                  fontweight: wt500,
+                                  color: red3B30,
+                                ),
                               ],
                             ),
+                            sizedBoxHT25,
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text_Widget(
+                                  text: 'Arif Khan',
+                                  fontSize: 14,
+                                  fontweight: wt500,
+                                  color: grey5454,
+                                ),
+                                sizedBoxHT20,
+                                Text_Widget(
+                                  text: '23/08/2025',
+                                  fontSize: 14,
+                                  color: grey5454,
+                                  fontweight: wt500,
+                                )
+                              ],
+                            ),
+                            sizedBoxHT10,
                           ],
                         ),
                       ),
@@ -328,13 +288,11 @@ class PendingMissingAdjustmentScreen extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Flexible(
-                                  child: Text_Widget(
-                                    text: 'Filled Five Gallon Bottle',
-                                    fontSize: 14,
-                                    fontweight: wt600,
-                                    color: black1111,
-                                  ),
+                                Text_Widget(
+                                  text: 'Filled Five Gallon Bottle',
+                                  fontSize: 14,
+                                  fontweight: wt600,
+                                  color: black1111,
                                 ),
                                 Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
@@ -467,78 +425,58 @@ class ApprovedMissingAdjustmentScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Flexible(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/images/location.png',
-                                          width: 24,
-                                          height: 24,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT5,
-                                        Flexible(
-                                          child: Text_Widget(
-                                            text: 'Dubai',
-                                            fontSize: 14,
-                                            fontweight: wt600,
-                                            color: black1111,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                    sizedBoxHT20,
-                                    Text_Widget(
-                                      text: 'Arif Khan',
-                                      fontSize: 14,
-                                      fontweight: wt500,
-                                      color: grey5454,
-                                    )
-                                  ],
-                                ),
-                              ),
-                              Flexible(
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Image.asset(
-                                          'assets/icons/routeIcon.png',
-                                          width: 24,
-                                          height: 24,
-                                          color: black1111,
-                                        ),
-                                        sizedBoxWT5,
-                                        Flexible(
-                                          // Added Flexible
-                                          child: Text_Widget(
-                                            text: 'Route 109',
-                                            fontSize: 14,
-                                            fontweight: wt600,
-                                            color: black1111,
-                                          ),
-                                        )
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
+                              Row(
                                 children: [
-                                  Text_Widget(
-                                    text: '40 AED',
-                                    fontSize: 14,
-                                    fontweight: wt500,
-                                    color: red3B30,
+                                  Image.asset(
+                                    'assets/images/location.png',
+                                    width: 24,
+                                    height: 24,
+                                    color: black1111,
                                   ),
-                                  sizedBoxHT20,
-                                  SizedBox()
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: 'Dubai',
+                                    fontSize: 14,
+                                    fontweight: wt600,
+                                    color: black1111,
+                                  )
                                 ],
                               ),
+                              Row(
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/routeIcon.png',
+                                    width: 24,
+                                    height: 24,
+                                    color: black1111,
+                                  ),
+                                  sizedBoxWT5,
+                                  Text_Widget(
+                                    text: 'Route 109',
+                                    fontSize: 14,
+                                    fontweight: wt600,
+                                    color: black1111,
+                                  )
+                                ],
+                              ),
+                              Text_Widget(
+                                text: '40 AED',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: red3B30,
+                              ),
+                            ],
+                          ),
+                          sizedBoxHT20,
+                          Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Arif Khan',
+                                fontSize: 14,
+                                fontweight: wt500,
+                                color: grey5454,
+                              ),
+                              SizedBox(),
                             ],
                           ),
                         ],
@@ -546,7 +484,6 @@ class ApprovedMissingAdjustmentScreen extends StatelessWidget {
                     ),
                     sizedBoxWT20,
                     Expanded(
-                      flex: 1,
                       child: Column(
                         children: [
                           Row(

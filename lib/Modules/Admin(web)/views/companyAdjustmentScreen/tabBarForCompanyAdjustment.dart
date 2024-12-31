@@ -62,7 +62,7 @@ class Tabbarforcompanyadjustment extends StatelessWidget {
                                 vertical: 3, horizontal: 8),
                             child: Center(
                               child: Text(
-                                filterProvider.customersCount.toString(),
+                                filterProvider.totalCount.toString(),
                                 style: TextStyle(
                                     color: Colors.white, fontSize: 10),
                               ),
@@ -140,7 +140,8 @@ class TabbarforcompanyadjustmentOne extends StatelessWidget {
                                 vertical: 3, horizontal: 8),
                             child: Center(
                               child: Text(
-                                filterProvider.customersCount.toString(),
+                                filterProvider.missingAdjustmentCount
+                                    .toString(),
                                 style: TextStyle(
                                     color: Colors.white, fontSize: 10),
                               ),
@@ -218,7 +219,7 @@ class TabbarforcompanyadjustmentTwo extends StatelessWidget {
                                 vertical: 3, horizontal: 8),
                             child: Center(
                               child: Text(
-                                filterProvider.customersCount.toString(),
+                                filterProvider.lostAdjustmentCount.toString(),
                                 style: TextStyle(
                                     color: Colors.white, fontSize: 10),
                               ),
