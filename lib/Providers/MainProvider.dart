@@ -80,6 +80,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _currentServiceTab = 'New';
+  String get currentServiceTab=>_currentServiceTab;
+
+  void updateServiceTab(String item) {
+    _currentServiceTab = item;
+    notifyListeners();
+  }
+
+
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
