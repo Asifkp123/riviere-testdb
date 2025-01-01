@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -171,13 +172,19 @@ class AddStaffDialog extends StatelessWidget {
                 children: [
                   Expanded(
                       child: SecondaryButton_Widget(
-                          text: "Cancel", onPressed: () {})),
+                          text: "Cancel",
+                          onPressed: () {
+                            back(context);
+                          })),
                   SizedBox(
                     width: 30,
                   ),
                   Expanded(
                       child: PrimaryButton_Widget(
-                          text: "Submit", onPressed: () {}))
+                          text: "Submit",
+                          onPressed: () {
+                            back(context);
+                          }))
                 ],
               ),
             ],

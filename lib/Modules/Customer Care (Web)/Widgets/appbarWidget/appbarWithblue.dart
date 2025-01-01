@@ -3,8 +3,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Information_TransparentContainer.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class appbarWithblue extends StatelessWidget {
@@ -32,9 +30,9 @@ class appbarWithblue extends StatelessWidget {
         child: Row(
           children: [
             InkWell(
-              // onTap: () {
-              //   Navigator.pop(context);
-              // },
+              onTap: () {
+                Navigator.pop(context);
+              },
               child: CircleAvatar(
                 radius: 15,
                 backgroundColor: violet3F9D.withGreen(80),

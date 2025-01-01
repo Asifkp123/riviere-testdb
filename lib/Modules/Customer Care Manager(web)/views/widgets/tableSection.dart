@@ -3,7 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/views/agent_overview_screen.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/rowSection.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/rowSection.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class TableSection extends StatelessWidget {

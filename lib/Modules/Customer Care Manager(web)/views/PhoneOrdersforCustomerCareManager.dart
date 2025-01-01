@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -7,13 +6,15 @@ import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../../Constants/my_functions.dart';
 import '../../../Providers/MainProvider.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../widgets/widget_for_customer_care_manager.dart';
 
 class PhoneOrdersForCustomerCareManager extends StatelessWidget {
-
-  const PhoneOrdersForCustomerCareManager({super.key,});
+  const PhoneOrdersForCustomerCareManager({
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,12 +27,13 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: basePadding,vertical: basePadding),
+        padding: EdgeInsets.symmetric(
+            horizontal: basePadding, vertical: basePadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             sizedBoxHT10,
-           Container(
+            Container(
               height: screenHeight * 0.08,
               padding: EdgeInsets.symmetric(
                 horizontal: basePadding,
@@ -46,10 +48,15 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.arrow_back_ios_new,
-                      color: grey4F4F,
-                      size: baseIconSize,
+                    InkWell(
+                      onTap: () {
+                        back(context);
+                      },
+                      child: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: grey4F4F,
+                        size: baseIconSize,
+                      ),
                     ),
                     SizedBox(width: basePadding),
                     Expanded(
@@ -92,12 +99,15 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                     ),
                     child: TextField(
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: baseIconSize),
+                        prefixIcon: Icon(Icons.search,
+                            color: grey9B9B, size: baseIconSize),
                         hintText: "Search Customer Name , Id",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: baseFontSize),
+                        hintStyle:
+                            TextStyle(color: grey9B9B, fontSize: baseFontSize),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0, horizontal: 16),
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
@@ -112,265 +122,259 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                 // Date Fields
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusFromDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusFromDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusFromDate,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusFromDate,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
 
                 // Follow Up Date
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,val,child) {
-                        return InkWell(
-                          onTap: (){
-                            val.selectCusToDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child: Consumer<MainProvider>(builder: (context, val, child) {
+                    return InkWell(
+                      onTap: () {
+                        val.selectCusToDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Text(
-                                    val.formattedCusToDate,
-                                    style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Text(
+                                val.formattedCusToDate,
+                                style: TextStyle(
+                                    fontSize: baseFontSize, color: grey5454),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusWeekDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusWeekDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusWeek,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusWeek,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusMonthDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusMonthDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusMonth,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusMonth,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 // Dropdowns
-                Consumer<MainProvider>(
-                    builder: (context,value1,child) {
-                      return Flexible(
-                        flex: 2,
-                        child: buildDropdownField(
-                          'Select Region',
-                          ['Region 1', 'Region 2', 'Region 3'],
-                          value1.selectedRegionNotifier,
-                              (value) {},
-                          double.infinity,
-                          41,
-                          baseFontSize,
-                          baseIconSize,
-                        ),
-                      );
-                    }
-                ),
+                Consumer<MainProvider>(builder: (context, value1, child) {
+                  return Flexible(
+                    flex: 2,
+                    child: buildDropdownField(
+                      'Select Region',
+                      ['Region 1', 'Region 2', 'Region 3'],
+                      value1.selectedRegionNotifier,
+                      (value) {},
+                      double.infinity,
+                      41,
+                      baseFontSize,
+                      baseIconSize,
+                    ),
+                  );
+                }),
                 sizedBoxWT5,
 
-                Consumer<MainProvider>(
-                    builder: (context,value2,child) {
-                      return Flexible(
-                        flex: 2,
-                        child: buildDropdownField(
-                          'Select Route',
-                          ['Route 1', 'Route 2', 'Route 3'],
-                          value2.selectedRouteNotifier,
-                              (value) {},
-                          double.infinity,
-                          41,
-                          baseFontSize,
-                          baseIconSize,
-                        ),
-                      );
-                    }
-                ),
+                Consumer<MainProvider>(builder: (context, value2, child) {
+                  return Flexible(
+                    flex: 2,
+                    child: buildDropdownField(
+                      'Select Route',
+                      ['Route 1', 'Route 2', 'Route 3'],
+                      value2.selectedRouteNotifier,
+                      (value) {},
+                      double.infinity,
+                      41,
+                      baseFontSize,
+                      baseIconSize,
+                    ),
+                  );
+                }),
                 sizedBoxWT5,
-                Consumer<MainProvider>(
-                    builder: (context,value2,child) {
-                      return Flexible(
-                        flex: 2,
-                        child: buildDropdownField(
-                          'Select Product',
-                          ['Product 1', 'Product 2', 'Product 3'],
-                          value2.selectedProductNotifier,
-                              (value) {},
-                          double.infinity,
-                          41,
-                          baseFontSize,
-                          baseIconSize,
-                        ),
-                      );
-                    }
-                ),
+                Consumer<MainProvider>(builder: (context, value2, child) {
+                  return Flexible(
+                    flex: 2,
+                    child: buildDropdownField(
+                      'Select Product',
+                      ['Product 1', 'Product 2', 'Product 3'],
+                      value2.selectedProductNotifier,
+                      (value) {},
+                      double.infinity,
+                      41,
+                      baseFontSize,
+                      baseIconSize,
+                    ),
+                  );
+                }),
                 sizedBoxWT5,
 
                 // Search Button
@@ -411,40 +415,39 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                 sizedBoxWT5,
 
                 // Replay Button
-                Consumer<MainProvider>(
-                    builder: (context,value,child) {
-                      return InkWell(
-                        onTap: (){
-                          value.rePlayPhone();
-                        },
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: blue3F9D,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value.rePlayPhone();
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                          child: Icon(Icons.replay, color: whiteFFFF, size: baseIconSize),
-                        ),
-                      );
-                    }
-                ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(Icons.replay,
+                          color: whiteFFFF, size: baseIconSize),
+                    ),
+                  );
+                }),
               ],
             ),
-           sizedBoxHT20,
+            sizedBoxHT20,
             Row(
               children: [
                 Expanded(
@@ -519,71 +522,286 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                 child: Consumer<MainProvider>(
                   builder: (context, val, _) {
                     final headings = [
-                      "SL.No", "Region", "Route", "Agent Name", "Customer Type","Customer Name",
-                      "Customer ID", "Mobile Number", "Service Day", "DSR Bottles",
-                      "Building Name", "Floor Number", "Room Number", "5 Gallon Bottle","Dispenser","Hot&Cool Dispenser",
-                      "Manual Pump","Manual Rak","Other", "Payment Type","Urgent Order","Date of Order","Time of Order",
-                      "Customer Message","Assigned To","Date of Delivery","Edit","Delivery Status","Call"
+                      "SL.No",
+                      "Region",
+                      "Route",
+                      "Agent Name",
+                      "Customer Type",
+                      "Customer Name",
+                      "Customer ID",
+                      "Mobile Number",
+                      "Service Day",
+                      "DSR Bottles",
+                      "Building Name",
+                      "Floor Number",
+                      "Room Number",
+                      "5 Gallon Bottle",
+                      "Dispenser",
+                      "Hot&Cool Dispenser",
+                      "Manual Pump",
+                      "Manual Rak",
+                      "Other",
+                      "Payment Type",
+                      "Urgent Order",
+                      "Date of Order",
+                      "Time of Order",
+                      "Customer Message",
+                      "Assigned To",
+                      "Date of Delivery",
+                      "Edit",
+                      "Delivery Status",
+                      "Call"
                     ];
 
                     final rowData = [
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Cancelled", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Cancelled",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Pending", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Pending",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
                       [
-                        "1", "Dubai", "106", "Farhan", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "2",
-                        "Shadhiya STC", "12", "56", "1","1","------------","----------","-----------","------------",
-                        "Cash","Urgent Order", "12/11/2024","10.10 AM", "----------","Sales Manager","15/11/2024","Edit",
-                        "Delivered", "Call"
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Farhan",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "2",
+                        "Shadhiya STC",
+                        "12",
+                        "56",
+                        "1",
+                        "1",
+                        "------------",
+                        "----------",
+                        "-----------",
+                        "------------",
+                        "Cash",
+                        "Urgent Order",
+                        "12/11/2024",
+                        "10.10 AM",
+                        "----------",
+                        "Sales Manager",
+                        "15/11/2024",
+                        "Edit",
+                        "Delivered",
+                        "Call"
                       ],
-
                     ];
 
                     final List<TableRow> dataRows = [];
@@ -601,10 +819,12 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                       scrollDirection: Axis.vertical,
                       child: Table(
                         border: const TableBorder.symmetric(
-                          inside: BorderSide(color: Colors.transparent, width: 1),
+                          inside:
+                              BorderSide(color: Colors.transparent, width: 1),
                         ),
                         columnWidths: {
-                          for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                          for (int i = 0; i < headings.length; i++)
+                            i: const FixedColumnWidth(150),
                         },
                         children: [
                           _buildTableRow(headings, isHeading: true),
@@ -616,158 +836,203 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
                 ),
               ),
             ),
-            Consumer<MainProvider>(
-                builder: (context,val,child) {
-                  return Container(
-                    // height: height / 12,
-                    // padding: EdgeInsets.only(left: height / 97),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+            Consumer<MainProvider>(builder: (context, val, child) {
+              return Container(
+                // height: height / 12,
+                // padding: EdgeInsets.only(left: height / 97),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    InkWell(
+                      onTap: () {
+                        val.previousPage();
+                      },
+                      child: Icon(
+                        Icons.arrow_back_ios_rounded,
+                        size: 15,
+                      ),
                     ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+                    SizedBox(width: 20),
+                    Row(
                       children: [
-                        InkWell(
-                          onTap: () {
-                            val.previousPage();
-                          },
-                          child: Icon(Icons.arrow_back_ios_rounded,size: 15,),
-                        ),
-                        SizedBox(width: 20),
-                        Row(
-                          children: [
-                            if (val.currentPage > 1)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  '1',
-                                  style: TextStyle(
-                                    fontWeight: 1 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: 1 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            if (val.currentPage > 2)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  '2',
-                                  style: TextStyle(
-                                    fontWeight: 2 == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: 2 == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
-
-                            if (val.currentPage > 3 && val.totalPages > 5)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text("..."),
-                              ),
-
-                            // This condition ensures we only show the previous pages relevant to the current page
-                            if (val.currentPage > 3)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  (val.currentPage - 2).toString(),
-                                  style: TextStyle(
-                                    fontWeight: (val.currentPage - 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: (val.currentPage - 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
-                            if (val.currentPage > 2)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  (val.currentPage - 1).toString(),
-                                  style: TextStyle(
-                                    fontWeight: (val.currentPage - 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: (val.currentPage - 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
-
-                            Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                              child: Text(
-                                val.currentPage.toString(),
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xffEE2724),
-                                ),
+                        if (val.currentPage > 1)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              '1',
+                              style: TextStyle(
+                                fontWeight: 1 == val.currentPage
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: 1 == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
                               ),
                             ),
+                          ),
+                        if (val.currentPage > 2)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              '2',
+                              style: TextStyle(
+                                fontWeight: 2 == val.currentPage
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: 2 == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
 
-                            // Make sure to check totalPages to prevent index out of bounds
-                            if (val.currentPage < val.totalPages)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  (val.currentPage + 1).toString(),
-                                  style: TextStyle(
-                                    fontWeight: (val.currentPage + 1) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: (val.currentPage + 1) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
+                        if (val.currentPage > 3 && val.totalPages > 5)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text("..."),
+                          ),
 
-                            if (val.currentPage < val.totalPages - 1)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  (val.currentPage + 2).toString(),
-                                  style: TextStyle(
-                                    fontWeight: (val.currentPage + 2) == val.currentPage ? FontWeight.bold : FontWeight.normal,
-                                    color: (val.currentPage + 2) == val.currentPage ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
+                        // This condition ensures we only show the previous pages relevant to the current page
+                        if (val.currentPage > 3)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              (val.currentPage - 2).toString(),
+                              style: TextStyle(
+                                fontWeight:
+                                    (val.currentPage - 2) == val.currentPage
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                color: (val.currentPage - 2) == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
                               ),
+                            ),
+                          ),
+                        if (val.currentPage > 2)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              (val.currentPage - 1).toString(),
+                              style: TextStyle(
+                                fontWeight:
+                                    (val.currentPage - 1) == val.currentPage
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                color: (val.currentPage - 1) == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
 
-                            if (val.currentPage < val.totalPages - 3)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text("..."),
-                              ),
-                            if (val.totalPages > 5)
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 4.0),
-                                child: Text(
-                                  val.totalPages.toString(),
-                                  style: TextStyle(
-                                    fontWeight: val.currentPage == val.totalPages ? FontWeight.bold : FontWeight.normal,
-                                    color: val.currentPage == val.totalPages ? Color(0xffEE2724) : Colors.black,
-                                  ),
-                                ),
-                              ),
-                          ],
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                          child: Text(
+                            val.currentPage.toString(),
+                            style: TextStyle(
+                              fontWeight: FontWeight.bold,
+                              color: Color(0xffEE2724),
+                            ),
+                          ),
                         ),
-                        SizedBox(width: 20),
 
-                        InkWell(
-                          onTap: () {
-                            val.nextPage();
-                          },
-                          child: Icon(Icons.arrow_forward_ios_outlined,size: 15,),
-                        ),
+                        // Make sure to check totalPages to prevent index out of bounds
+                        if (val.currentPage < val.totalPages)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              (val.currentPage + 1).toString(),
+                              style: TextStyle(
+                                fontWeight:
+                                    (val.currentPage + 1) == val.currentPage
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                color: (val.currentPage + 1) == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
+
+                        if (val.currentPage < val.totalPages - 1)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              (val.currentPage + 2).toString(),
+                              style: TextStyle(
+                                fontWeight:
+                                    (val.currentPage + 2) == val.currentPage
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                color: (val.currentPage + 2) == val.currentPage
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
+
+                        if (val.currentPage < val.totalPages - 3)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text("..."),
+                          ),
+                        if (val.totalPages > 5)
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 4.0),
+                            child: Text(
+                              val.totalPages.toString(),
+                              style: TextStyle(
+                                fontWeight: val.currentPage == val.totalPages
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
+                                color: val.currentPage == val.totalPages
+                                    ? Color(0xffEE2724)
+                                    : Colors.black,
+                              ),
+                            ),
+                          ),
                       ],
                     ),
-                  );
-                }
-            ),
+                    SizedBox(width: 20),
+                    InkWell(
+                      onTap: () {
+                        val.nextPage();
+                      },
+                      child: Icon(
+                        Icons.arrow_forward_ios_outlined,
+                        size: 15,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
           ],
         ),
       ),
     );
   }
+
   Widget _buildSummaryCard(
-      String title,
-      String number,
-      Color color,
-      double screenWidth,
-      double fontSize,
-      ) {
+    String title,
+    String number,
+    Color color,
+    double screenWidth,
+    double fontSize,
+  ) {
     return Container(
       width: screenWidth * 0.2,
       padding: EdgeInsets.all(screenWidth / 100),
@@ -780,7 +1045,8 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(fontSize: fontSize,color: grey5454,fontWeight: wt400),
+            style: TextStyle(
+                fontSize: fontSize, color: grey5454, fontWeight: wt400),
           ),
           const SizedBox(height: 5),
           Text(
@@ -796,17 +1062,14 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
     );
   }
 
-
   TableRow _buildTableRow(
-      List<String> cells, {
-        required bool isHeading,
-        bool isOddRow = false,
-      }) {
+    List<String> cells, {
+    required bool isHeading,
+    bool isOddRow = false,
+  }) {
     return TableRow(
       decoration: BoxDecoration(
-        color: isHeading
-            ? blueDDF3
-            : (isOddRow ? whiteF4F4 : whiteFFFF),
+        color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
         Widget content;
@@ -906,7 +1169,8 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
               },
               child: Container(
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.blueAccent,
                   borderRadius: BorderRadius.circular(8),
@@ -955,6 +1219,4 @@ class PhoneOrdersForCustomerCareManager extends StatelessWidget {
       }).toList(),
     );
   }
-
-
 }

@@ -3,8 +3,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/main.dart';
 
 class Information_TransparentContainerCCManager extends StatelessWidget {
   const Information_TransparentContainerCCManager({
@@ -41,13 +41,18 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                   )
                 ],
               ),
-              CircleAvatar(
-                backgroundColor: grey.withOpacity(.2),
-                radius: 17,
-                child: Icon(
-                  Icons.close,
-                  color: whiteFFFF,
-                  size: 17,
+              InkWell(
+                onTap: () {
+                  back(context);
+                },
+                child: CircleAvatar(
+                  backgroundColor: grey.withOpacity(.2),
+                  radius: 17,
+                  child: Icon(
+                    Icons.close,
+                    color: whiteFFFF,
+                    size: 17,
+                  ),
                 ),
               )
             ],

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -76,13 +77,19 @@ class ChangeRollDialog extends StatelessWidget {
                 children: [
                   Expanded(
                       child: SecondaryButton_Widget(
-                          text: "Cancel", onPressed: () {})),
+                          text: "Cancel",
+                          onPressed: () {
+                            back(context);
+                          })),
                   SizedBox(
                     width: 18,
                   ),
                   Expanded(
-                      child:
-                          PrimaryButton_Widget(text: "Save", onPressed: () {}))
+                      child: PrimaryButton_Widget(
+                          text: "Save",
+                          onPressed: () {
+                            back(context);
+                          }))
                 ],
               ),
             ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/fontSize.dart';
@@ -23,7 +24,8 @@ class OtherCalls extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: basePadding,vertical: basePadding),
+        padding: EdgeInsets.symmetric(
+            horizontal: basePadding, vertical: basePadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -43,10 +45,15 @@ class OtherCalls extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.arrow_back_ios_new,
-                      color: grey4F4F,
-                      size: baseIconSize,
+                    InkWell(
+                      onTap: () {
+                        back(context);
+                      },
+                      child: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: grey4F4F,
+                        size: baseIconSize,
+                      ),
                     ),
                     SizedBox(width: basePadding),
                     Expanded(
@@ -89,12 +96,15 @@ class OtherCalls extends StatelessWidget {
                     ),
                     child: TextField(
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: baseIconSize),
+                        prefixIcon: Icon(Icons.search,
+                            color: grey9B9B, size: baseIconSize),
                         hintText: "Search Customer Name , Id",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: baseFontSize),
+                        hintStyle:
+                            TextStyle(color: grey9B9B, fontSize: baseFontSize),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0, horizontal: 16),
                         alignLabelWithHint: true,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(30),
@@ -109,247 +119,243 @@ class OtherCalls extends StatelessWidget {
                 // Date Fields
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusFromDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusFromDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusFromDate,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusFromDate,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
 
                 // Follow Up Date
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,val,child) {
-                        return InkWell(
-                          onTap: (){
-                            val.selectCusToDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child: Consumer<MainProvider>(builder: (context, val, child) {
+                    return InkWell(
+                      onTap: () {
+                        val.selectCusToDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Text(
-                                    val.formattedCusToDate,
-                                    style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Text(
+                                val.formattedCusToDate,
+                                style: TextStyle(
+                                    fontSize: baseFontSize, color: grey5454),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusWeekDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusWeekDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusWeek,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusWeek,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 Flexible(
                   flex: 3,
-                  child: Consumer<MainProvider>(
-                      builder: (context,value,child) {
-                        return InkWell(
-                          onTap: (){
-                            value.selectCusMonthDate(context);
-                          },
-                          child: Container(
-                            height: 41,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(30),
-                              color: whiteFFFF,
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4,
-                                  offset: const Offset(0, 2),
-                                ),
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.2),
-                                  blurRadius: 6,
-                                  spreadRadius: -0.25,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
+                  child:
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                    return InkWell(
+                      onTap: () {
+                        value.selectCusMonthDate(context);
+                      },
+                      child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(30),
+                          color: whiteFFFF,
+                          border: Border.all(color: grey9B9B),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.calendar_month_outlined, size: baseIconSize, color: grey5454),
-                                sizedBoxWT5,
-                                Flexible(
-                                  child: Consumer<MainProvider>(
-                                      builder: (context,value,child) {
-                                        return Text(
-                                          value.formattedCusMonth,
-                                          style: TextStyle(fontSize: baseFontSize, color: grey5454),
-                                          overflow: TextOverflow.ellipsis,
-                                        );
-                                      }
-                                  ),
-                                ),
-                              ],
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.2),
+                              blurRadius: 6,
+                              spreadRadius: -0.25,
+                              offset: const Offset(0, 4),
                             ),
-                          ),
-                        );
-                      }
-                  ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.calendar_month_outlined,
+                                size: baseIconSize, color: grey5454),
+                            sizedBoxWT5,
+                            Flexible(
+                              child: Consumer<MainProvider>(
+                                  builder: (context, value, child) {
+                                return Text(
+                                  value.formattedCusMonth,
+                                  style: TextStyle(
+                                      fontSize: baseFontSize, color: grey5454),
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              }),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
                 ),
                 sizedBoxWT5,
                 // Dropdowns
-                Consumer<MainProvider>(
-                    builder: (context,value1,child) {
-                      return Flexible(
-                        flex: 2,
-                        child: buildDropdownField(
-                          'Select Region',
-                          ['Region 1', 'Region 2', 'Region 3'],
-                          value1.selectedRegionNotifier,
-                              (value) {},
-                          double.infinity,
-                          41,
-                          baseFontSize,
-                          baseIconSize,
-                        ),
-                      );
-                    }
-                ),
+                Consumer<MainProvider>(builder: (context, value1, child) {
+                  return Flexible(
+                    flex: 2,
+                    child: buildDropdownField(
+                      'Select Region',
+                      ['Region 1', 'Region 2', 'Region 3'],
+                      value1.selectedRegionNotifier,
+                      (value) {},
+                      double.infinity,
+                      41,
+                      baseFontSize,
+                      baseIconSize,
+                    ),
+                  );
+                }),
                 sizedBoxWT5,
 
-                Consumer<MainProvider>(
-                    builder: (context,value2,child) {
-                      return Flexible(
-                        flex: 2,
-                        child: buildDropdownField(
-                          'Select Route',
-                          ['Route 1', 'Route 2', 'Route 3'],
-                          value2.selectedRouteNotifier,
-                              (value) {},
-                          double.infinity,
-                          41,
-                          baseFontSize,
-                          baseIconSize,
-                        ),
-                      );
-                    }
-                ),
+                Consumer<MainProvider>(builder: (context, value2, child) {
+                  return Flexible(
+                    flex: 2,
+                    child: buildDropdownField(
+                      'Select Route',
+                      ['Route 1', 'Route 2', 'Route 3'],
+                      value2.selectedRouteNotifier,
+                      (value) {},
+                      double.infinity,
+                      41,
+                      baseFontSize,
+                      baseIconSize,
+                    ),
+                  );
+                }),
                 sizedBoxWT5,
 
                 // Search Button
@@ -390,37 +396,36 @@ class OtherCalls extends StatelessWidget {
                 sizedBoxWT5,
 
                 // Replay Button
-                Consumer<MainProvider>(
-                    builder: (context,value,child) {
-                      return InkWell(
-                        onTap: (){
-                          value.rePlayCus();
-                        },
-                        child: Container(
-                          width: 40,
-                          height: 40,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: blue3F9D,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.1),
-                                blurRadius: 4,
-                                offset: const Offset(0, 2),
-                              ),
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.2),
-                                blurRadius: 6,
-                                spreadRadius: -0.25,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
+                Consumer<MainProvider>(builder: (context, value, child) {
+                  return InkWell(
+                    onTap: () {
+                      value.rePlayCus();
+                    },
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.1),
+                            blurRadius: 4,
+                            offset: const Offset(0, 2),
                           ),
-                          child: Icon(Icons.replay, color: whiteFFFF, size: baseIconSize),
-                        ),
-                      );
-                    }
-                ),
+                          BoxShadow(
+                            color: Colors.black.withOpacity(0.2),
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(Icons.replay,
+                          color: whiteFFFF, size: baseIconSize),
+                    ),
+                  );
+                }),
               ],
             ),
             sizedBoxHT20,
@@ -465,74 +470,189 @@ class OtherCalls extends StatelessWidget {
                 child: Consumer<MainProvider>(
                   builder: (context, val, _) {
                     final headings = [
-                      "SL.No", "Region", "Route", "Agent Name", "Customer Type",
-                      "Customer Name", "Customer ID", "Mobile Number", "Service Day", "Date", "Time",
+                      "SL.No",
+                      "Region",
+                      "Route",
+                      "Agent Name",
+                      "Customer Type",
+                      "Customer Name",
+                      "Customer ID",
+                      "Mobile Number",
+                      "Service Day",
+                      "Date",
+                      "Time",
                       "Customer Message",
                     ];
 
                     final rowData = [
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
-                      ],[
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
-                      ],[
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
                       [
-                        "1", "Dubai", "106", "Muhammed Ch", "Residence Customer",
-                        "Aflah Shadil", "10265", "+971 2-8765432", "Monday", "08/12/2024",
-                        "10:30 AM", "-------------",
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
                       ],
-
-
-
-
+                      [
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
+                      ],
+                      [
+                        "1",
+                        "Dubai",
+                        "106",
+                        "Muhammed Ch",
+                        "Residence Customer",
+                        "Aflah Shadil",
+                        "10265",
+                        "+971 2-8765432",
+                        "Monday",
+                        "08/12/2024",
+                        "10:30 AM",
+                        "-------------",
+                      ],
                     ];
 
                     final List<TableRow> dataRows = [];
@@ -547,13 +667,16 @@ class OtherCalls extends StatelessWidget {
                     }
 
                     return SingleChildScrollView(
-                      scrollDirection: Axis.vertical, // Enable vertical scrolling
+                      scrollDirection:
+                          Axis.vertical, // Enable vertical scrolling
                       child: Table(
                         border: const TableBorder.symmetric(
-                          inside: BorderSide(color: Colors.transparent, width: 1),
+                          inside:
+                              BorderSide(color: Colors.transparent, width: 1),
                         ),
                         columnWidths: {
-                          for (int i = 0; i < headings.length; i++) i: const FixedColumnWidth(150),
+                          for (int i = 0; i < headings.length; i++)
+                            i: const FixedColumnWidth(150),
                         },
                         children: [
                           _buildTableRow(headings, isHeading: true),
@@ -710,31 +833,29 @@ class OtherCalls extends StatelessWidget {
       ),
     );
   }
+
   TableRow _buildTableRow(
-      List<String> cells, {
-        required bool isHeading,
-        bool isOddRow = false,
-      }) {
+    List<String> cells, {
+    required bool isHeading,
+    bool isOddRow = false,
+  }) {
     return TableRow(
       decoration: BoxDecoration(
-        color: isHeading
-            ? blueDDF3
-            : (isOddRow ? whiteF4F4 : whiteFFFF),
+        color: isHeading ? blueDDF3 : (isOddRow ? whiteF4F4 : whiteFFFF),
       ),
       children: cells.map((cell) {
         Widget content;
-          content = Text(
-            cell,
-            textAlign: TextAlign.center,
-            softWrap: false,
-            overflow: TextOverflow.ellipsis,
-            style: GoogleFonts.poppins(
-              fontWeight: wt500,
-              fontSize: font12,
-              color: black1111,
-            ),
-          );
-
+        content = Text(
+          cell,
+          textAlign: TextAlign.center,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.poppins(
+            fontWeight: wt500,
+            fontSize: font12,
+            color: black1111,
+          ),
+        );
 
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
@@ -744,17 +865,13 @@ class OtherCalls extends StatelessWidget {
     );
   }
 
-
-
-
-
   Widget _buildSummaryCard(
-      String title,
-      String number,
-      Color color,
-      double screenWidth,
-      double fontSize,
-      ) {
+    String title,
+    String number,
+    Color color,
+    double screenWidth,
+    double fontSize,
+  ) {
     return Container(
       width: screenWidth * 0.2,
       padding: EdgeInsets.all(screenWidth / 100),
@@ -767,7 +884,8 @@ class OtherCalls extends StatelessWidget {
         children: [
           Text(
             title,
-            style: TextStyle(fontSize: fontSize,color: grey5454,fontWeight: wt400),
+            style: TextStyle(
+                fontSize: fontSize, color: grey5454, fontWeight: wt400),
           ),
           const SizedBox(height: 5),
           Text(

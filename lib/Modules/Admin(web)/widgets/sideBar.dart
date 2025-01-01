@@ -44,13 +44,13 @@ class SidebarForAdmin extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text_Widget(
-                      text: '+971-8765432',
+                      text: 'Muhammed Haneen',
                       fontSize: font14,
                       color: blue3F9D,
                       fontweight: wt600,
                     ),
                     Text_Widget(
-                      text: 'Store Manager',
+                      text: 'Admin',
                       fontSize: font14,
                       color: grey5454,
                       fontweight: wt600,

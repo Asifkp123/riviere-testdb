@@ -3,10 +3,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/countCategoryContainer.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/statistics_container.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/homePage.dart/widgets/tableSection.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/countCategoryContainer.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/statistics_container.dart';
+import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/tableSection.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AgentOverviewDashboardSection extends StatelessWidget {

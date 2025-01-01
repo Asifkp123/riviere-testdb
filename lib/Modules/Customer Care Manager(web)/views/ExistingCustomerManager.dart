@@ -3,13 +3,13 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ActivityLogs_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ConsumptionHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/CreditHistory_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ProductStatus_widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/ServiceAgreement_Widget.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ThreeDropDown_Containers.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/MarkVacation_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewConnections_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/OtherCall_showDialog.dart';
@@ -26,53 +26,49 @@ class ExistingCustomerManager extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print(width);
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
-              height: height / 9,
-              width: width / 1,
-              color: whiteFFFF,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 35, vertical: 26),
+              child: Center(
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Image.asset(
-                      "assets/riviere.png",
-                      scale: 3,
-                    ),
+                    Container(
+                        height: 55,
+                        child: Image.asset("assets/rivier_new.png")),
                     Row(
                       children: [
                         Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text_Widget(
-                              text: "Muhammed Naushad Para...",
-                              fontSize: font11,
+                              text: 'Muhammed Naushad Para...',
+                              fontSize: font14,
+                              color: const Color(0xFF122CB1),
                               fontweight: wt600,
-                              color: blue3F9D,
                             ),
                             Text_Widget(
-                              text: " +971 2-8765432",
-                              fontSize: font11,
+                              text: '+971 2-8765432',
+                              fontSize: font14,
+                              color: grey5454,
                               fontweight: wt600,
-                              color: blue3F9D,
-                            )
+                            ),
                           ],
                         ),
+                        SizedBox(
+                          width: 8,
+                        ),
                         CircleAvatar(
-                          backgroundColor: whiteFFFF,
-                          child: Image.asset(
-                            "assets/person.png",
-                            scale: 2,
-                          ),
-                        )
+                          radius: 18,
+                          backgroundImage: AssetImage('assets/person.png'),
+                        ),
                       ],
-                    ),
+                    )
                   ],
                 ),
               ),
@@ -91,12 +87,32 @@ class ExistingCustomerManager extends StatelessWidget {
                     fit: BoxFit.fill,
                   )),
               child: Center(
-                child: Text_Widget(
-                  text:
-                      "Like water, great support should be clear, essential, and reach everyone who needs it.",
-                  fontSize: font18,
-                  fontweight: wt600,
-                  color: whiteFFFF,
+                child: Row(
+                  children: [
+                    sizedBoxWT15,
+                    InkWell(
+                      onTap: () {
+                        back(context);
+                      },
+                      child: Icon(
+                        Icons.keyboard_arrow_left_outlined,
+                        color: whiteFFFF,
+                        size: 40,
+                      ),
+                    ),
+                    Expanded(
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Text_Widget(
+                          text:
+                              "Like water, great support should be clear, essential, and reach everyone who needs it.",
+                          fontSize: font27,
+                          fontweight: wt600,
+                          color: whiteFFFF,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

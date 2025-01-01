@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/views/FOC%20RequestScreen/FOC%20Reque
 import 'package:riviere/Modules/Admin(web)/views/addBuildingScreen/addBuildingScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/addCustomerTypeScreen/addCustomerType.dart';
 import 'package:riviere/Modules/Admin(web)/views/addRegionScreen/addRegionScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/addCouponScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/couponsScreen/couponsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/offersScreen/addOfferScreen.dart';
@@ -16,6 +17,8 @@ import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.d
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
+import '../addStaffScreen/addStaffScreen.dart';
+import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 
@@ -24,22 +27,16 @@ class HomeScreenForAdmin extends StatelessWidget {
     AddProductScreen(),
     AddCouponScreen(),
     AddOfferScreen(),
-    Center(
-      child: Text('Staffs'),
-    ),
+    AddStaffScreen(),
     CouponsScreen(),
     ProductScreen(),
-    Center(
-      child: Text('Company Adjustments'),
-    ),
+    CompanyAdjustmentsForAdmin(),
     FOCRequestScreen(),
     ManageNotificationsScreen(),
     OffersScreen(),
     ReportsScreen(),
     CustomerScreen(),
-    Center(
-      child: Text('Add Routs'),
-    ),
+    AddRoutesScreen(),
     AddRegionScreen(),
     AddBuildingScreen(),
     AddCustomerTypeScreen(),
