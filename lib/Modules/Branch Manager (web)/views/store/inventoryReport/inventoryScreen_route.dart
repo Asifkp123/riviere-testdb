@@ -4,12 +4,14 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class InventoryScreenWithOut extends StatelessWidget {
-  InventoryScreenWithOut({super.key});
+class InventoryscreenRoute extends StatelessWidget {
+  InventoryscreenRoute({super.key});
+
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -21,19 +23,24 @@ class InventoryScreenWithOut extends StatelessWidget {
     'Date',
     'Time',
     'Particular',
-    'Quantity',
+    'Loaded',
+    'UnLoaded',
     'Balance'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
+    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
+
 
 
     [
@@ -41,6 +48,7 @@ class InventoryScreenWithOut extends StatelessWidget {
       '',
       '',
       '',
+      '400',
       '400',
       '652',
     ],
@@ -108,7 +116,7 @@ class InventoryScreenWithOut extends StatelessWidget {
                   if (rows[index][0] == 'Total') {
                     return DataRow(
                       color: MaterialStateProperty.all(
-                        index.isEven ? Colors.white : whiteF5F5,
+                        const Color(0xffEBEBEB), // Fixed color for "Total" row
                       ),
                       cells: [
                         DataCell(Text(
@@ -120,15 +128,27 @@ class InventoryScreenWithOut extends StatelessWidget {
                           ),
                         )),
                         ...rows[index]
-                            .sublist(1) // Skip the first cell as "Total" is handled separately
-                            .map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                            color: black2129,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ))),
+                            .sublist(1)
+                            .asMap()
+                            .entries
+                            .map((entry) {
+                          final cell = entry.value;
+                          final columnIndex = entry.key + 1;
+                          return DataCell(
+                            Text(
+                              cell,
+                              textAlign: _isAlignedRight(columnIndex, columns)
+                                  ? TextAlign.end
+                                  : TextAlign.start,
+                              style: const TextStyle(
+                                color: black2129,
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          );
+                        })
+                            .toList(),
                       ],
                     );
                   }
@@ -142,18 +162,32 @@ class InventoryScreenWithOut extends StatelessWidget {
                       DataCell(Text(
                         '${index + 1}',
                         style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
+                          color: Color(0xFF545454),
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
                       )),
-                      ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: const TextStyle(
-                          // color: Color(0xFF545454),
-                            color: black2129,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400),
-                      ))),
+                      ...rows[index]
+                          .asMap()
+                          .entries
+                          .map((entry) {
+                        final cell = entry.value;
+                        final columnIndex = entry.key;
+                        return DataCell(
+                          Text(
+                            cell,
+                            textAlign: _isAlignedRight(columnIndex, columns)
+                                ? TextAlign.end
+                                : TextAlign.start,
+                            style: const TextStyle(
+                              color: black2129,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        );
+                      })
+                          .toList(),
                     ],
                   );
                 },
@@ -163,6 +197,15 @@ class InventoryScreenWithOut extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  bool _isAlignedRight(int columnIndex, List<String> columns) {
+    // Define the columns to align to the right
+    final alignedColumns = ['Loaded', 'UnLoaded', 'Balance'];
+    if (columnIndex < columns.length) {
+      return alignedColumns.contains(columns[columnIndex]);
+    }
+    return false;
   }
 
 
@@ -218,7 +261,7 @@ class InventoryScreenWithOut extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final homeProvider = Provider.of<AdminControllerTwo>(context);
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       body: Padding(
@@ -232,8 +275,8 @@ class InventoryScreenWithOut extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<AdminWebController>(
-              builder: (context, filterProvider, child) {
+            child: Consumer<InventoryControllers>(
+              builder: (context, inventoryPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(
@@ -305,72 +348,6 @@ class InventoryScreenWithOut extends StatelessWidget {
                             child: Row(
                               children: [
                                 SizedBox(
-                                  width: 300, // Fixed width for FromDate
-                                  child: InkWell(
-                                    onTap: () {
-                                      homeProvider.selectFromDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: black5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            homeProvider.formattedSelectedFromDate,
-                                            style: TextStyle(fontSize: 15),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                SizedBox(
-                                  width: 300, // Fixed width for ToDate
-                                  child: InkWell(
-                                    onTap: () {
-                                      homeProvider.selectToDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(12),
-                                        color: Colors.white,
-                                        border: Border.all(color: Colors.grey),
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: black5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            homeProvider.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                SizedBox(
                                   width: 300, // Fixed width for Route 109
                                   child: CustomAutocomplete(
                                     showTitle: false,
@@ -394,6 +371,73 @@ class InventoryScreenWithOut extends StatelessWidget {
                                   ),
                                 ),
                                 SizedBox(width: 16.0),
+                                SizedBox(
+                                  width: 300, // Fixed width for FromDate
+                                  child: InkWell(
+                                    onTap: () {
+                                      inventoryPro.selectFromDate(context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                        border: Border.all(color: Colors.grey),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.calendar_month,
+                                            color: black5454,
+                                            size: 24,
+                                          ),
+                                          SizedBox(width: 5),
+                                          Text("From Date",
+                                            // inventoryPro.formattedSelectedToDate,
+                                            style: TextStyle(fontSize: 15),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 16.0),
+                                SizedBox(
+                                  width: 300, // Fixed width for ToDate
+                                  child: InkWell(
+                                    onTap: () {
+                                      inventoryPro.selectToDate(context);
+                                    },
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(12),
+                                        color: Colors.white,
+                                        border: Border.all(color: Colors.grey),
+                                      ),
+                                      child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Icon(
+                                            Icons.calendar_month,
+                                            color: black5454,
+                                            size: 24,
+                                          ),
+                                          SizedBox(width: 5),
+                                          Text("To Date",
+                                            // inventoryPro.formattedSelectedToDate,
+                                            style: TextStyle(fontSize: 15),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                SizedBox(width: 16.0),
+
                                 Flexible(
                                   flex: 2, // Larger width for Filled 5 Gallon Bottle
                                   fit: FlexFit.tight,

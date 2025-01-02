@@ -7,6 +7,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -31,10 +32,10 @@ import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreements_with_new.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryScreen_All.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventoryOut.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventory_In.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_All.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventoryOut.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventory_In.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Sales/toggle Page.dart';
@@ -190,6 +191,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => BranchController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => InventoryControllers(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => ServiceAgreementController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -201,7 +208,7 @@ class MyApp extends StatelessWidget {
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
         // home: HomePage(),
-        home: TogglePage(),
+        // home: TogglePage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
@@ -212,6 +219,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
         home: InventoryscreenTabbar(),
+
       ),
     );
   }

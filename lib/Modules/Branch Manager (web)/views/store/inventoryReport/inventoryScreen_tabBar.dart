@@ -7,10 +7,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_lost.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_return.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreements_with_new.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/store/inventoryScreen_warehouse.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/store/inventoryReport/inventoryScreen_warehouse.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../Constants/myColors.dart';
+import '../../../../../Constants/myColors.dart';
 import 'inventoryScreen_All.dart';
 import 'inventoryScreen_inventoryOut.dart';
 import 'inventoryScreen_inventory_In.dart';
