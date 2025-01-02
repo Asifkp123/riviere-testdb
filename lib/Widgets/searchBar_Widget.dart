@@ -8,6 +8,7 @@ import '../Constants/myColors.dart';
 
 class SearchBar_Widget extends StatelessWidget {
   final double? length;
+  final double? boxHeight;
   final Color? iconColor;
   final String? label;
   final String? hintText;
@@ -17,11 +18,15 @@ class SearchBar_Widget extends StatelessWidget {
   final Widget? suffixIcon;
   final String? selectedContainer; // New parameter
   final Widget? containerWidget;
-
+  final Color? borderColor;
+  final double? borderRadius;
+  final double? iconSize;
+  final double? fontSize;
 
   const SearchBar_Widget({
     super.key,
     this.length,
+    this.boxHeight,
     this.iconColor,
     this.label,
     this.textColor,
@@ -30,7 +35,11 @@ class SearchBar_Widget extends StatelessWidget {
     this.controller,
     this.onChanged,
     this.selectedContainer,
-    this.containerWidget,// Add this to the constructor
+    this.containerWidget,
+   this.borderRadius,
+    this.borderColor,
+    this.iconSize,
+    this.fontSize
 
   });
 
@@ -39,7 +48,7 @@ class SearchBar_Widget extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SizedBox(
-      height: height / 15,
+      height: boxHeight??height / 15,
       width: length ?? width / 1,
       child: TextField(
         controller: controller,
@@ -51,7 +60,7 @@ class SearchBar_Widget extends StatelessWidget {
           hintText: label,
           hintStyle: GoogleFonts.poppins(
             textStyle: TextStyle(
-              fontSize: font14,
+              fontSize: fontSize??font14,
               fontWeight: wt400,
               color: textColor ?? grey5454,
             ),
@@ -60,26 +69,29 @@ class SearchBar_Widget extends StatelessWidget {
               Icon(
                 Icons.search,
                 color: iconColor ?? black0000,
+                size: iconSize,
               ),
           suffixIcon: suffixIcon,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: greyDEDEDE,
-              width: 1.0,
-            ),
-          ),
+    borderSide:  BorderSide(
+      color:  borderColor??greyDEDEDE,
+      width: 1.0,
+    ),
+            borderRadius: BorderRadius.circular((borderRadius??12),
+
+          ),),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(
-              color: greyDEDEDE,
-              width: 1.0,
-            ),
-          ),
+           borderSide:  BorderSide(
+            color:  borderColor??greyDEDEDE,
+           width: 1.0,
+           ),
+            borderRadius: BorderRadius.circular((borderRadius??12),
+
+          ),),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(borderRadius??12),
             borderSide: BorderSide(
-              color: greyDEDEDE,
+              color: borderColor??greyDEDEDE,
               width: 1,
             ),
           ),

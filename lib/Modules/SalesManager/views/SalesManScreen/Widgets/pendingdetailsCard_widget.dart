@@ -12,6 +12,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
 
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
@@ -228,7 +229,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
               const SizedBox(
                 height: 14,
               ),
-              if (controller.isOrderListVisible) OrderCardList(),
+              if (controller.isOrderListVisible) FloordetailslistWidget(),
             ],
           ),
     );

@@ -921,7 +921,7 @@ class RouteDetailsScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
+                  Image.asset('assets/images/buildingSettings.png',scale: 4,color: blue3F9D,),
                 const SizedBox(width: 3),
                 Text_Widget(text: 'Building Settings', fontSize: 14, fontweight: wt500,color: blue3F9D,),
               ],

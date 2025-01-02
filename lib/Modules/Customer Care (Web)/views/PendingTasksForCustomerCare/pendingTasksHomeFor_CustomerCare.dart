@@ -1,14 +1,13 @@
-
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTaskCallBackFor_CC.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksCancelledOrdersFor_CC.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Customer Care Manager(web)/views/Pending tasks/pending_task_call_back.dart';
-import '../../../Customer Care Manager(web)/views/Pending tasks/pending_task_cancelledOrders.dart';
 import '../../../Customer Care Manager(web)/widgets/CustomPendingTaskTabBar.dart';
 import '../../../Customer Care Manager(web)/widgets/customTabsWithSpacesForAssignedtoCallCenter.dart';
 
@@ -25,226 +24,228 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     final mProvider = Provider.of<MainProvider>(context);
     final selectedCategory = mProvider.selectedPTCategory;
 
-    return LayoutBuilder(
-        builder: (context, constraints) {
+    return LayoutBuilder(builder: (context, constraints) {
+      // Define breakpoints
+      final isDesktop = constraints.maxWidth > 1200;
+      final isTablet =
+          constraints.maxWidth <= 1200 && constraints.maxWidth > 600;
+      final isMobile = constraints.maxWidth <= 600;
 
+      final double standardFontSize =
+          isDesktop ? 14.0 : (isTablet ? 13.0 : 12.0);
+      final double standardIconSize =
+          isDesktop ? 18.0 : (isTablet ? 16.0 : 14.0);
+      const double standardHeight = 41.0;
+      const double standardHeightForHeadLine = 82.0;
+      final double standardPadding = isDesktop ? 16.0 : (isTablet ? 12.0 : 8.0);
+      const double standardBorderRadius = 30.0;
 
-
-          // Define breakpoints
-          final isDesktop = constraints.maxWidth > 1200;
-          final isTablet = constraints.maxWidth <= 1200 && constraints.maxWidth > 600;
-          final isMobile = constraints.maxWidth <= 600;
-
-          final double standardFontSize = isDesktop ? 14.0 : (isTablet ? 13.0 : 12.0);
-          final double standardIconSize = isDesktop ? 18.0 : (isTablet ? 16.0 : 14.0);
-          const double standardHeight = 41.0;
-          const double standardHeightForHeadLine = 82.0;
-          final double standardPadding = isDesktop ? 16.0 : (isTablet ? 12.0 : 8.0);
-          const double standardBorderRadius = 30.0;
-
-          return Scaffold(
-            backgroundColor: whiteF4F4,
-            body: Padding(
-              padding: EdgeInsets.all(standardPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  sizedBoxHT10,
-                  // Header container
-                  Container(
-                    height: standardHeightForHeadLine,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: standardPadding,
-                      vertical: standardPadding / 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(
-                          standardBorderRadius),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      children: [
-                        MouseRegion(
-                          cursor: SystemMouseCursors.click,
-                          child: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: grey4F4F,
-                            size: standardIconSize,
-                          ),
+      return Scaffold(
+        backgroundColor: whiteF4F4,
+        body: Padding(
+          padding: EdgeInsets.all(standardPadding),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              sizedBoxHT10,
+              // Header container
+              Container(
+                height: standardHeightForHeadLine,
+                padding: EdgeInsets.symmetric(
+                  horizontal: standardPadding,
+                  vertical: standardPadding / 2,
+                ),
+                decoration: BoxDecoration(
+                  color: whiteFFFF,
+                  borderRadius: BorderRadius.circular(standardBorderRadius),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: InkWell(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: Icon(
+                          Icons.arrow_back_ios_new,
+                          color: grey4F4F,
+                          size: standardIconSize,
                         ),
-                        SizedBox(width: standardPadding),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Text_Widget(
-                            text: "Pending Task",
-                            fontSize: standardFontSize * 1.2,
-                            fontweight: FontWeight.w600,
-                            color: black1111,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
-                  sizedBoxHT20,
-                  CustomPendingTaskTabs(
-                    onCategorySelected: (category) =>
-                        mProvider.setSelectedCategory(category), pendingTasksFrom: true,
-                  ),
-                  if (selectedCategory !=
-                      'Assigned to Call Center') sizedBoxHT20,
-                  if (selectedCategory != 'Assigned to Call Center')
-                    Consumer<MainProvider>(
-                        builder: (context, mProvider, child) {
-                          final selectedCategory = mProvider.selectedPTCategory;
-                          if (selectedCategory == 'Assigned to Call Center') {
-                            return const SizedBox.shrink();
-                          }
-
-                          return Column(
-                            children: [
-                              Container(
-                                width: double.infinity,
-                                constraints: BoxConstraints(
-                                  maxWidth: constraints.maxWidth - (standardPadding * 2),
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    // Search field
-                                    Flexible(
-                                      flex: 3,
-                                      child: buildSearchField(
-                                        45,
-                                        30,
-                                        constraints.maxWidth * 0.011,
-                                        constraints.maxWidth * 0.012,
-                                      ),
-                                    ),
-
-                                    // Date fields group
-                                    Flexible(
-                                      flex: 8,
-                                      child: Row(
-                                        children: buildDateFields(
-                                          context,
-                                          mProvider,
-                                          41.0,  // height
-                                          30.0,  // borderRadius
-                                          18.0,  // iconSize
-                                          14.0,  // fontSize
-                                          0.0,   // width
-                                        ).map((widget) => Expanded(
-                                          child: widget,
-                                        )).toList(),
-                                      ),
-                                    ),
-
-                                    // Region Dropdown
-                                    Flexible(
-                                      flex: 2,
-                                      child: Consumer<MainProvider>(
-                                        builder: (context, value1, child) {
-                                          return buildDropdownField(
-                                            'Select Region',
-                                            ['Region 1', 'Region 2', 'Region 3'],
-                                            value1.selectedRegionNotifier,
-                                                (value) {},
-                                            double.infinity,
-                                            41.0,  // height
-                                            14.0,  // fontSize (though we're using fixed size now)
-                                            18.0,  // iconSize
-                                          );
-                                        },
-                                      ),
-                                    ),
-
-                                    // Route Dropdown
-                                    Flexible(
-                                      flex: 2,
-                                      child: Container(
-                                        margin: const EdgeInsets.only(right: 8),
-                                        child: Consumer<MainProvider>(
-                                          builder: (context, value2, child) {
-                                            return buildDropdownField(
-                                              'Select Route',
-                                              ['Route 1', 'Route 2', 'Route 3'],
-                                              value2.selectedRouteNotifier,
-                                                  (value) {},
-                                              double.infinity,
-                                              41.0,  // height
-                                              14.0,  // fontSize (though we're using fixed size now)
-                                              18.0,  // iconSize
-                                            );
-                                          },
-                                        ),
-                                      ),
-                                    ),
-
-                                    // Search Button
-                                    Flexible(
-                                      flex: 2,
-                                      child: Container(
-                                        margin: const EdgeInsets.only(right: 8),
-                                        child: buildSearchButton(
-                                          41,
-                                          30,
-                                          14.0,
-                                          18.0,
-                                        ),
-                                      ),
-                                    ),
-
-                                    // Replay Button
-                                    Flexible(
-                                      flex: 1,
-                                      child: Consumer<MainProvider>(
-                                        builder: (context, value, child) {
-                                          return buildReplayButton(
-                                            value,
-                                            41,
-                                            constraints.maxWidth * 0.011, // Dynamic icon size
-                                          );
-                                        },
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            ],
-                          );
-                        }
+                    SizedBox(width: standardPadding),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text_Widget(
+                        text: "Pending Task",
+                        fontSize: standardFontSize * 1.2,
+                        fontweight: FontWeight.w600,
+                        color: black1111,
+                      ),
                     ),
-                  sizedBoxHT20,
-                  _getContentForSelectedCategory(
-                    Provider
-                        .of<MainProvider>(context)
-                        .selectedPTCategory,
-                    Provider.of<MainProvider>(context),
-                  ),
-                  buildPagination(
-                    context,
-                    Provider.of<MainProvider>(context),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          );
-        }
-    );
+              sizedBoxHT20,
+              CustomPendingTaskTabs(
+                onCategorySelected: (category) =>
+                    mProvider.setSelectedCategory(category),
+                pendingTasksFrom: true,
+              ),
+              if (selectedCategory != 'Assigned to Call Center') sizedBoxHT20,
+              if (selectedCategory != 'Assigned to Call Center')
+                Consumer<MainProvider>(builder: (context, mProvider, child) {
+                  final selectedCategory = mProvider.selectedPTCategory;
+                  if (selectedCategory == 'Assigned to Call Center') {
+                    return const SizedBox.shrink();
+                  }
+
+                  return Column(
+                    children: [
+                      Container(
+                        width: double.infinity,
+                        constraints: BoxConstraints(
+                          maxWidth:
+                              constraints.maxWidth - (standardPadding * 2),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            // Search field
+                            Flexible(
+                              flex: 3,
+                              child: buildSearchField(
+                                45,
+                                30,
+                                constraints.maxWidth * 0.011,
+                                constraints.maxWidth * 0.012,
+                              ),
+                            ),
+
+                            // Date fields group
+                            Flexible(
+                              flex: 8,
+                              child: Row(
+                                children: buildDateFields(
+                                  context,
+                                  mProvider,
+                                  41.0, // height
+                                  30.0, // borderRadius
+                                  18.0, // iconSize
+                                  14.0, // fontSize
+                                  0.0, // width
+                                )
+                                    .map((widget) => Expanded(
+                                          child: widget,
+                                        ))
+                                    .toList(),
+                              ),
+                            ),
+
+                            // Region Dropdown
+                            Flexible(
+                              flex: 2,
+                              child: Consumer<MainProvider>(
+                                builder: (context, value1, child) {
+                                  return buildDropdownField(
+                                    'Select Region',
+                                    ['Region 1', 'Region 2', 'Region 3'],
+                                    value1.selectedRegionNotifier,
+                                    (value) {},
+                                    double.infinity,
+                                    41.0, // height
+                                    14.0, // fontSize (though we're using fixed size now)
+                                    18.0, // iconSize
+                                  );
+                                },
+                              ),
+                            ),
+
+                            // Route Dropdown
+                            Flexible(
+                              flex: 2,
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 8),
+                                child: Consumer<MainProvider>(
+                                  builder: (context, value2, child) {
+                                    return buildDropdownField(
+                                      'Select Route',
+                                      ['Route 1', 'Route 2', 'Route 3'],
+                                      value2.selectedRouteNotifier,
+                                      (value) {},
+                                      double.infinity,
+                                      41.0, // height
+                                      14.0, // fontSize (though we're using fixed size now)
+                                      18.0, // iconSize
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+
+                            // Search Button
+                            Flexible(
+                              flex: 2,
+                              child: Container(
+                                margin: const EdgeInsets.only(right: 8),
+                                child: buildSearchButton(
+                                  41,
+                                  30,
+                                  14.0,
+                                  18.0,
+                                ),
+                              ),
+                            ),
+
+                            // Replay Button
+                            Flexible(
+                              flex: 1,
+                              child: Consumer<MainProvider>(
+                                builder: (context, value, child) {
+                                  return buildReplayButton(
+                                    value,
+                                    41,
+                                    constraints.maxWidth *
+                                        0.011, // Dynamic icon size
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    ],
+                  );
+                }),
+              sizedBoxHT20,
+              _getContentForSelectedCategory(
+                Provider.of<MainProvider>(context).selectedPTCategory,
+                Provider.of<MainProvider>(context),
+              ),
+              buildPagination(
+                context,
+                Provider.of<MainProvider>(context),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget buildDropdownField(
-      String hint,
-      List<String> items,
-      ValueNotifier<String?> selectedValue,
-      Function(String?) onChanged,
-      double width,
-      double height,
-      double fontSize,
-      double iconSize,
-      ) {
+    String hint,
+    List<String> items,
+    ValueNotifier<String?> selectedValue,
+    Function(String?) onChanged,
+    double width,
+    double height,
+    double fontSize,
+    double iconSize,
+  ) {
     // Fixed font size for consistency
     const double fixedFontSize = 14.0;
 
@@ -278,18 +279,15 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
             hint: Text(
               hint,
               style: const TextStyle(
-                fontSize: fixedFontSize,  // Fixed font size
+                fontSize: fixedFontSize, // Fixed font size
                 color: grey5454,
               ),
               overflow: TextOverflow.ellipsis,
             ),
-            icon: Icon(
-                Icons.keyboard_arrow_down,
-                size: iconSize,
-                color: grey5454
-            ),
+            icon: Icon(Icons.keyboard_arrow_down,
+                size: iconSize, color: grey5454),
             style: const TextStyle(
-              fontSize: fixedFontSize,  // Fixed font size
+              fontSize: fixedFontSize, // Fixed font size
               color: grey5454,
             ),
             dropdownColor: whiteFFFF,
@@ -300,7 +298,7 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
                 child: Text(
                   item,
                   style: const TextStyle(
-                    fontSize: fixedFontSize,  // Fixed font size
+                    fontSize: fixedFontSize, // Fixed font size
                     color: grey5454,
                   ),
                   overflow: TextOverflow.ellipsis,
@@ -314,17 +312,15 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     );
   }
 
-
-
   List<Widget> buildDateFields(
-      BuildContext context,
-      MainProvider mProvider,
-      double height,
-      double borderRadius,
-      double iconSize,
-      double fontSize,
-      double width,
-      ) {
+    BuildContext context,
+    MainProvider mProvider,
+    double height,
+    double borderRadius,
+    double iconSize,
+    double fontSize,
+    double width,
+  ) {
     // Define fixed font size
     const double fixedFontSize = 14.0;
 
@@ -334,11 +330,11 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         child: buildDateField(
           context,
           mProvider.formattedCusFromDate,
-              () => mProvider.selectCusFromDate(context),
+          () => mProvider.selectCusFromDate(context),
           height,
           borderRadius,
           iconSize,
-          fixedFontSize,  // Use fixed font size
+          fixedFontSize, // Use fixed font size
           width,
         ),
       ),
@@ -347,11 +343,11 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         child: buildDateField(
           context,
           mProvider.formattedCusToDate,
-              () => mProvider.selectCusToDate(context),
+          () => mProvider.selectCusToDate(context),
           height,
           borderRadius,
           iconSize,
-          fixedFontSize,  // Use fixed font size
+          fixedFontSize, // Use fixed font size
           width,
         ),
       ),
@@ -360,11 +356,11 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         child: buildDateField(
           context,
           mProvider.formattedCusWeek,
-              () => mProvider.selectCusWeekDate(context),
+          () => mProvider.selectCusWeekDate(context),
           height,
           borderRadius,
           iconSize,
-          fixedFontSize,  // Use fixed font size
+          fixedFontSize, // Use fixed font size
           width,
         ),
       ),
@@ -373,11 +369,11 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         child: buildDateField(
           context,
           mProvider.formattedCusMonth,
-              () => mProvider.selectCusMonthDate(context),
+          () => mProvider.selectCusMonthDate(context),
           height,
           borderRadius,
           iconSize,
-          fixedFontSize,  // Use fixed font size
+          fixedFontSize, // Use fixed font size
           width,
         ),
       ),
@@ -385,15 +381,15 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
   }
 
   Widget buildDateField(
-      BuildContext context,
-      String dateText,
-      VoidCallback onTap,
-      double height,
-      double borderRadius,
-      double iconSize,
-      double fontSize,
-      double? width,
-      ) {
+    BuildContext context,
+    String dateText,
+    VoidCallback onTap,
+    double height,
+    double borderRadius,
+    double iconSize,
+    double fontSize,
+    double? width,
+  ) {
     return Container(
       height: height,
       decoration: BoxDecoration(
@@ -424,21 +420,18 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(
-                    Icons.calendar_month_outlined,
-                    size: iconSize,
-                    color: grey5454
-                ),
+                Icon(Icons.calendar_month_outlined,
+                    size: iconSize, color: grey5454),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     dateText,
                     style: const TextStyle(
-                      fontSize: 14.0,  // Hardcoded to exactly 14
+                      fontSize: 14.0, // Hardcoded to exactly 14
                       color: grey5454,
                     ),
                     overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,  // Center align the text
+                    textAlign: TextAlign.center, // Center align the text
                   ),
                 ),
               ],
@@ -449,7 +442,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     );
   }
 
-  Widget buildSearchButton(double height, double borderRadius, double iconSize, double fontSize) {
+  Widget buildSearchButton(
+      double height, double borderRadius, double iconSize, double fontSize) {
     const double fixedFontSize = 14.0;
     return Container(
       height: height,
@@ -517,7 +511,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     );
   }
 
-  Widget _getContentForSelectedCategory(String category,MainProvider mProvider) {
+  Widget _getContentForSelectedCategory(
+      String category, MainProvider mProvider) {
     switch (category) {
       case "Call Back":
         return const PendingTaskCallBackForCC();
@@ -530,7 +525,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     }
   }
 
-  Widget buildSearchField(double height, double borderRadius, double iconSize, double fontSize) {
+  Widget buildSearchField(
+      double height, double borderRadius, double iconSize, double fontSize) {
     return Container(
       height: height,
       margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -560,7 +556,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
           hintStyle: TextStyle(color: grey9B9B, fontSize: fontSize),
           filled: true,
           fillColor: Colors.white,
-          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
+          contentPadding:
+              const EdgeInsets.symmetric(vertical: 0, horizontal: 8),
           alignLabelWithHint: true,
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(borderRadius),
@@ -600,7 +597,8 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
     );
   }
 
-  Widget _paginationButton({required IconData icon, required VoidCallback onTap}) {
+  Widget _paginationButton(
+      {required IconData icon, required VoidCallback onTap}) {
     return InkWell(
       onTap: onTap,
       child: Icon(icon, size: 15),
@@ -615,8 +613,12 @@ class PendingTasksHomeForCustomerCare extends StatelessWidget {
         child: Text(
           '$i',
           style: TextStyle(
-            fontWeight: i == mProvider.currentPage ? FontWeight.bold : FontWeight.normal,
-            color: i == mProvider.currentPage ? const Color(0xffEE2724) : Colors.black,
+            fontWeight: i == mProvider.currentPage
+                ? FontWeight.bold
+                : FontWeight.normal,
+            color: i == mProvider.currentPage
+                ? const Color(0xffEE2724)
+                : Colors.black,
           ),
         ),
       ));

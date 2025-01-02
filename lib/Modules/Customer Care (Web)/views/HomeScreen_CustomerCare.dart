@@ -9,9 +9,15 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/Offers
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Container/waterCombinations_TransparentContainer.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/ExistingCustomer_showDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/showDialogs/NewCustomer_showDialog.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/AdvancedSearch.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/ExistingCustomer_Details.dart';
-import 'package:riviere/Modules/Customer%20Care%20(Web)/views/activities_all_tab_screen_for_care.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/PendingTasksForCustomerCare/pendingTasksHomeFor_CustomerCare.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/active_customers_screen.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/callLoggs/call_loggs.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/service_agremen_screen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'activities_custom_tab_care_web.dart';
 
 class HomeScreen_CustomerCare extends StatelessWidget {
   const HomeScreen_CustomerCare({super.key});
@@ -136,30 +142,36 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
-                                        Container(
-                                          width: width / 12,
-                                          height: height / 20,
-                                          decoration: BoxDecoration(
-                                              color: blue3F9D,
-                                              borderRadius:
-                                                  BorderRadius.circular(15)),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              Text_Widget(
-                                                text: "Search",
-                                                fontSize: font10,
-                                                fontweight: wt500,
-                                                color: whiteFFFF,
-                                              ),
-                                              sizedBoxWT3,
-                                              Icon(
-                                                Icons.search,
-                                                color: whiteFFFF,
-                                                size: 15,
-                                              )
-                                            ],
+                                        InkWell(
+                                          onTap: () {
+                                            callNext(ExistingCustomer_Details(),
+                                                context);
+                                          },
+                                          child: Container(
+                                            width: width / 12,
+                                            height: height / 20,
+                                            decoration: BoxDecoration(
+                                                color: blue3F9D,
+                                                borderRadius:
+                                                    BorderRadius.circular(15)),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text_Widget(
+                                                  text: "Search",
+                                                  fontSize: font10,
+                                                  fontweight: wt500,
+                                                  color: whiteFFFF,
+                                                ),
+                                                sizedBoxWT3,
+                                                Icon(
+                                                  Icons.search,
+                                                  color: whiteFFFF,
+                                                  size: 15,
+                                                )
+                                              ],
+                                            ),
                                           ),
                                         )
                                       ],
@@ -171,7 +183,10 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                               Row(
                                 children: [
                                   InkWell(
-                                    // onTap: ActivitiesAllTabScreenForCare(),
+                                    onTap: () {
+                                      callNext(ActivitiesCustomTabCareWeb(),
+                                          context);
+                                    },
                                     child: Container(
                                       width: width / 7.1,
                                       height: height / 16,
@@ -209,71 +224,88 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     ),
                                   ),
                                   sizedBoxWT10,
-                                  Container(
-                                    width: width / 7.1,
-                                    height: height / 16,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: -4,
-                                            blurRadius: 13,
-                                            offset: Offset(0, 5),
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(
+                                          PendingTasksHomeForCustomerCare(),
+                                          context);
+                                    },
+                                    child: Container(
+                                      width: width / 7.1,
+                                      height: height / 16,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
+                                              spreadRadius: -4,
+                                              blurRadius: 13,
+                                              offset: Offset(0, 5),
+                                            ),
+                                          ]),
+                                      // color: whiteFFFF,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/icons/pendingTaskBlue.png",
+                                            scale: 5.5,
                                           ),
-                                        ]),
-                                    // color: whiteFFFF,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          "assets/icons/pendingTaskBlue.png",
-                                          scale: 5.5,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: "Pending Task",
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: black0000,
-                                        )
-                                      ],
+                                          sizedBoxWT5,
+                                          Text_Widget(
+                                            text: "Pending Task",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: black0000,
+                                          )
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT10,
-                                  Container(
-                                    width: width / 7.1,
-                                    height: height / 16,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: -4,
-                                            blurRadius: 13,
-                                            offset: Offset(0, 5),
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(
+                                          ActiveCustomersScreen(), context);
+                                    },
+                                    child: Container(
+                                      width: width / 7.1,
+                                      height: height / 16,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
+                                              spreadRadius: -4,
+                                              blurRadius: 13,
+                                              offset: Offset(0, 5),
+                                            ),
+                                          ]),
+                                      // color: whiteFFFF,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/icons/activeCustomers.png",
+                                            scale: 5.5,
                                           ),
-                                        ]),
-                                    // color: whiteFFFF,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          "assets/icons/activeCustomers.png",
-                                          scale: 5.5,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: "Active Customers",
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: black0000,
-                                        )
-                                      ],
+                                          sizedBoxWT5,
+                                          Text_Widget(
+                                            text: "Active Customers",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: black0000,
+                                          )
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
@@ -281,37 +313,44 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                               sizedBoxHT15,
                               Row(
                                 children: [
-                                  Container(
-                                    width: width / 4.6,
-                                    height: height / 16,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: -4,
-                                            blurRadius: 13,
-                                            offset: Offset(0, 5),
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(CallLoggs(), context);
+                                    },
+                                    child: Container(
+                                      width: width / 4.6,
+                                      height: height / 16,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
+                                              spreadRadius: -4,
+                                              blurRadius: 13,
+                                              offset: Offset(0, 5),
+                                            ),
+                                          ]),
+                                      // color: whiteFFFF,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/icons/call_log.png",
+                                            scale: 5.5,
                                           ),
-                                        ]),
-                                    // color: whiteFFFF,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          "assets/icons/call_log.png",
-                                          scale: 5.5,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: "Call Logs",
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: black0000,
-                                        )
-                                      ],
+                                          sizedBoxWT5,
+                                          Text_Widget(
+                                            text: "Call Logs",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: black0000,
+                                          )
+                                        ],
+                                      ),
                                     ),
                                   ),
                                   sizedBoxWT10,
@@ -395,30 +434,36 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                           // next column
                           Column(
                             children: [
-                              Container(
-                                height: height / 12,
-                                width: width / 2.25,
-                                decoration: BoxDecoration(
-                                    color: blueF3FF,
-                                    borderRadius: BorderRadius.circular(12)),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 10),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Image.asset(
-                                        "assets/icons/AdvancedSearch.png",
-                                        scale: 5.5,
-                                      ),
-                                      sizedBoxWT8,
-                                      Text_Widget(
-                                        text: "Advanced Search",
-                                        fontSize: font12,
-                                        fontweight: wt600,
-                                        color: blue3F9D,
-                                      ),
-                                    ],
+                              InkWell(
+                                onTap: () {
+                                  callNext(AdvancedSearch(), context);
+                                },
+                                child: Container(
+                                  height: height / 12,
+                                  width: width / 2.25,
+                                  decoration: BoxDecoration(
+                                      color: blueF3FF,
+                                      borderRadius: BorderRadius.circular(12)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Image.asset(
+                                          "assets/icons/AdvancedSearch.png",
+                                          scale: 5.5,
+                                        ),
+                                        sizedBoxWT8,
+                                        Text_Widget(
+                                          text: "Advanced Search",
+                                          fontSize: font12,
+                                          fontweight: wt600,
+                                          color: blue3F9D,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -518,37 +563,44 @@ class HomeScreen_CustomerCare extends StatelessWidget {
                                     ),
                                   ),
                                   sizedBoxWT10,
-                                  Container(
-                                    width: width / 7.1,
-                                    height: height / 16,
-                                    decoration: BoxDecoration(
-                                        color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: Colors.grey.withOpacity(0.5),
-                                            spreadRadius: -4,
-                                            blurRadius: 13,
-                                            offset: Offset(0, 5),
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(ServiceAgremenScreen(), context);
+                                    },
+                                    child: Container(
+                                      width: width / 7.1,
+                                      height: height / 16,
+                                      decoration: BoxDecoration(
+                                          color: whiteFFFF,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          boxShadow: [
+                                            BoxShadow(
+                                              color:
+                                                  Colors.grey.withOpacity(0.5),
+                                              spreadRadius: -4,
+                                              blurRadius: 13,
+                                              offset: Offset(0, 5),
+                                            ),
+                                          ]),
+                                      // color: whiteFFFF,
+                                      child: Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Image.asset(
+                                            "assets/icons/agreement.png",
+                                            scale: 5.5,
                                           ),
-                                        ]),
-                                    // color: whiteFFFF,
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Image.asset(
-                                          "assets/icons/agreement.png",
-                                          scale: 5.5,
-                                        ),
-                                        sizedBoxWT5,
-                                        Text_Widget(
-                                          text: "Agreements",
-                                          fontSize: font11,
-                                          fontweight: wt600,
-                                          color: black0000,
-                                        )
-                                      ],
+                                          sizedBoxWT5,
+                                          Text_Widget(
+                                            text: "Agreements",
+                                            fontSize: font11,
+                                            fontweight: wt600,
+                                            color: black0000,
+                                          )
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],

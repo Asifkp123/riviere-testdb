@@ -28,7 +28,8 @@ class Text_Widget extends StatelessWidget {
     return Text(
       text,style: GoogleFonts.poppins(
         textStyle: TextStyle(
-          color: color??black0000,
+
+            color: color??black0000,
           fontWeight:fontweight??wt400,
           fontSize: fontSize,
           overflow: textOverflow
