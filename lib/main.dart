@@ -201,7 +201,7 @@ class MyApp extends StatelessWidget {
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
         // home: HomePage(),
-        home: TogglePage(),
+        // home: TogglePage(),
         home: SalesExecutiveview(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
@@ -212,7 +212,7 @@ class MyApp extends StatelessWidget {
         // home: SalesByCardForCashier(),
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
-        home: InventoryscreenTabbar(),
+        // home: InventoryscreenTabbar(),
       ),
     );
   }
