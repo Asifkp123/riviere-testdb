@@ -290,7 +290,6 @@ class SalesManagerHomeScreen extends StatelessWidget {
               }),
 
               const SizedBox(height: 16),
-
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text("Today's Overview",

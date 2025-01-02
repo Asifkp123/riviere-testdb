@@ -762,7 +762,8 @@ class ReportsScreen extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(16),
                         width: MediaQuery.of(context).size.width - 32,
-                        child: Row(
+                        child:
+                        Row(
                           children: [
                             'Sales',
                             'New Customer',
