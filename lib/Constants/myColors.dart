@@ -9,6 +9,7 @@ const black2129 = Color(0xff2B2129);
 const black1616 = Color(0xff161616);
 const black454F = Color(0xff49454F);
 const black1B1F = Color(0xff1C1B1F);
+const black5454 = Color(0xff545454);
 const whiteFFFF = Colors.white;
 const whiteop2FF = Color(0x44FFFFFF);
 const whiteFAFA = Color(0xffFAFAFA);
