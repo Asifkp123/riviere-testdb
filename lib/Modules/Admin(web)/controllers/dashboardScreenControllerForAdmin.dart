@@ -15,6 +15,21 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  String _currentServiceTab = 'New';
+  String get currentServiceTab=>_currentServiceTab;
+
+  void updateServiceTab(String item) {
+    _currentServiceTab = item;
+    notifyListeners();
+  }
+  String _currentCustomerTab = 'Active Customers';
+  String get currentCustomerTab=>_currentCustomerTab;
+
+  void updateCustomerTab(String item) {
+    _currentCustomerTab = item;
+    notifyListeners();
+  }
+
 
   String _selectedEmp = 'All';
 

@@ -16,6 +16,7 @@ class TextFormField_Widget extends StatefulWidget {
   final Color? titleColor;
   final InputDecoration? decoration;
   final Color? borderColor;
+  final double? fieldHeight;
 
   const TextFormField_Widget({
     super.key,
@@ -28,7 +29,8 @@ class TextFormField_Widget extends StatefulWidget {
     this.onChanged,
     this.decoration,
     this.titleColor,
-    this.borderColor
+    this.borderColor,
+    this.fieldHeight
   });
 
   @override
@@ -67,7 +69,7 @@ class _TextFormField_WidgetState extends State<TextFormField_Widget> {
         // Container for TextFormField
         Container(
           padding: EdgeInsets.only(bottom: 10),
-          height: height / 18.7,
+          height: widget.fieldHeight??height / 18.7,
           width: widget.length ?? width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
