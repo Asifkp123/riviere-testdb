@@ -142,6 +142,7 @@ class _HomePageState extends State<HomePage>
         padding: const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
         child: SizedBox(
           height: 80,
+          
           child: Row(
             children: [
               Expanded(

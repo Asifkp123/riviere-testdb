@@ -5,24 +5,24 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/views/new%20enquiry/all_new_enquiry_for_admin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../Constants/fontSize.dart';
+
 import '../../../../Constants/fontWeights.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_controllers.dart';
 import '../../widgets/custom_dropdown_widget.dart';
 import '../../widgets/filter_buttons_for_admin.dart';
 
-
 // ignore: must_be_immutable
 class NewEnquiresForAdmin extends StatelessWidget {
-   NewEnquiresForAdmin({super.key});
+  NewEnquiresForAdmin({super.key});
 
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
+
   List<String> enquiryBy = [
     'Sales Executive',
     'Call Center',
@@ -120,14 +120,14 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
                       children: [
                         Expanded(
-                          child:Align(
+                          child: Align(
                             alignment: Alignment.centerLeft,
                             child: FilterButtonsForAdmin(
                               unSelectedColor: whiteFFFF,
@@ -150,12 +150,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             GestureDetector(
-                              onTap: (){
+                              onTap: () {
                                 dateProvider.selectFromDate(context);
                               },
                               child: Container(
-                                width: width/6.90,
-                                padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
+                                width: width / 6.90,
+                                padding: EdgeInsets.only(
+                                    top: width / 128,
+                                    bottom: width / 128,
+                                    left: width / 80,
+                                    right: width / 80),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(30),
                                   border: Border.all(color: grey9B9B, width: 1),
@@ -177,16 +181,23 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 ),
                                 child: Center(
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     // mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text_Widget(text:  dateProvider.fromDate != null
-                                          ? DateFormat('dd/MM/yyyy').format(dateProvider.fromDate!)
-                                          : 'From Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
+                                      Text_Widget(
+                                        text: dateProvider.fromDate != null
+                                            ? DateFormat('dd/MM/yyyy')
+                                                .format(dateProvider.fromDate!)
+                                            : 'From Date',
+                                        fontSize: width / 91.83,
+                                        fontweight: wt400,
+                                        color: grey5454,
+                                      ),
                                       sizedBoxWT10,
-                                       Icon(
+                                      Icon(
                                         Icons.calendar_month,
-                                        size: width/53.33,
+                                        size: width / 53.33,
                                         color: black1111,
                                       ),
                                     ],
@@ -196,12 +207,16 @@ class NewEnquiresForAdmin extends StatelessWidget {
                             ),
                             sizedBoxWT10,
                             GestureDetector(
-                              onTap: (){
+                              onTap: () {
                                 dateProvider.selectToDate(context);
                               },
                               child: Container(
-                                width: width/6.90,
-                                padding:  EdgeInsets.only(top: width/128,bottom: width/128,left: width/80,right: width/80),
+                                width: width / 6.90,
+                                padding: EdgeInsets.only(
+                                    top: width / 128,
+                                    bottom: width / 128,
+                                    left: width / 80,
+                                    right: width / 80),
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(30),
                                   border: Border.all(color: grey9B9B, width: 1),
@@ -223,16 +238,23 @@ class NewEnquiresForAdmin extends StatelessWidget {
                                 ),
                                 child: Center(
                                   child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     // mainAxisSize: MainAxisSize.min,
                                     children: [
-                                      Text_Widget(text:  dateProvider.toDate != null
-                                          ? DateFormat('dd/MM/yyyy').format(dateProvider.toDate!)
-                                          : 'To Date', fontSize: width/91.83, fontweight: wt400, color: grey5454,),
+                                      Text_Widget(
+                                        text: dateProvider.toDate != null
+                                            ? DateFormat('dd/MM/yyyy')
+                                                .format(dateProvider.toDate!)
+                                            : 'To Date',
+                                        fontSize: width / 91.83,
+                                        fontweight: wt400,
+                                        color: grey5454,
+                                      ),
                                       sizedBoxWT10,
                                       Icon(
                                         Icons.calendar_month,
-                                        size: width/53.33,
+                                        size: width / 53.33,
                                         color: black1111,
                                       ),
                                     ],
@@ -247,44 +269,53 @@ class NewEnquiresForAdmin extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       crossAxisAlignment: CrossAxisAlignment.end,
-
                       children: [
-                        Expanded(
+                        SizedBox(
+                          width: 400,
                           child: Row(
                             children: [
-                              CustomAutocomplete(
-                                width: width/6.90,
-                                title: "",
-                                hintText: "Select Routes",
-                                options: generateRoutes(),
-                                onSelected: (String selection) {},
-                                borderRadius: 30,
-                                borderColor: grey9B9B,
-                                showShadow: true,
+                              Expanded(
+                                child: CustomAutocomplete(
+                                  showTitle: false,
+                                  title: "",
+                                  hintText: "Select Routes",
+                                  hintTextSize: 16,
+                                  options: generateRoutes(),
+                                  onSelected: (String selection) {},
+                                  borderRadius: 30,
+                                  borderColor: grey9B9B,
+                                  showShadow: true,
+                                ),
                               ),
                               sizedBoxWT10,
-                              CustomDropdownWidget(
-                                title: '',
-                                borderColor: grey9B9B,
-                                borderRadius: 30,
-                                width: width/6.90,
-                                label: 'Enquiry By',
-                                textColor: grey5454,
-                                fontSize: font14,
-                                fontWeight: wt400,
-                                items: const [
-                                  'Sales Executives',
-                                  'Call Center',
-                                  'SalesMan',
-                                ],
-                                showShadow: true,
+                              Expanded(
+                                child: CustomDropdownWidget(
+                                  title: '',
+                                  showTitle: false,
+                                  borderColor: grey9B9B,
+                                  borderRadius: 30,
+                                  width: 200,
+                                  label: 'Enquiry By',
+                                  textColor: grey5454,
+                                  fontSize: 16,
+                                  fontWeight: wt400,
+                                  items: const [
+                                    'Sales Executives',
+                                    'Call Center',
+                                    'SalesMan',
+                                  ],
+                                  showShadow: true,
+                                ),
                               ),
                             ],
                           ),
                         ),
                         Container(
-                          width: width/9.14,
-                          padding: EdgeInsets.symmetric(horizontal: width/106.6,vertical: width/128),
+                          height: 50,
+                          width: 200,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: width / 106.6,
+                          ),
                           decoration: BoxDecoration(
                             color: blue3F9D,
                             borderRadius: BorderRadius.circular(30),
@@ -300,18 +331,23 @@ class NewEnquiresForAdmin extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Image.asset("assets/images/excel icon.png",width:width/53.33,height: width/53.33,),
-                              SizedBox(width: width/300,),
+                              Image.asset(
+                                "assets/images/excel icon.png",
+                                width: 35,
+                                height: 35,
+                              ),
+                              SizedBox(
+                                width: width / 300,
+                              ),
                               Text_Widget(
                                 text: "Download",
-                                fontSize: width/80,
+                                fontSize: 18,
                                 fontweight: wt500,
                                 color: whiteFFFF,
                               ),
                             ],
                           ),
                         )
-
                       ],
                     ),
                   ],

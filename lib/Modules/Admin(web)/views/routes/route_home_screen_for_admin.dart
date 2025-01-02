@@ -1,24 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../controllers/admin_controllers.dart';
-import '../../widgets/filter_buttons_for_admin.dart';
-import '../new enquiry/all_new_enquiry_for_admin.dart';
+import '../../widgets/filter_buttonsnew_enquiry_for_admin.dart';
 
 class RouteHomeScreenForAdmin extends StatelessWidget {
-   RouteHomeScreenForAdmin({super.key});
+  RouteHomeScreenForAdmin({super.key});
 
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
+
   List<String> enquiryBy = [
     'Sales Executive',
     'Call Center',
@@ -193,9 +195,10 @@ class RouteHomeScreenForAdmin extends StatelessWidget {
     }
   }
 }
-Widget abuDhabiContent(BuildContext context) {
-  var width = MediaQuery.of(context).size.width;
 
+Widget abuDhabiContent(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
+  var width = MediaQuery.of(context).size.width;
 
   List<Map<String, dynamic>> routeData = [
     {
@@ -240,7 +243,6 @@ Widget abuDhabiContent(BuildContext context) {
         'salesExecutive3': 'Yusuf Ali',
       }
     },
-
   ];
 
   return Column(
@@ -251,87 +253,91 @@ Widget abuDhabiContent(BuildContext context) {
         itemCount: routeData.length,
         itemBuilder: (context, index) {
           var route = routeData[index];
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.grey.shade200),
-              ),
-              child: Column(
-                children: [
-
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(
-                        color: blueF3FF,
-                        borderRadius: BorderRadius.circular(8),
+          return InkWell(
+            onTap: () {
+              provider.showRouteScreen();
+            },
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.grey.shade200),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: blueF3FF,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            _buildInfoItem(
+                              icon: 'assets/icons/routeIcon.png',
+                              label: 'Rout ${route['routeNumber']}',
+                              width: width,
+                            ),
+                            _buildInfoItem(
+                              icon: 'assets/images/location.png',
+                              label: route['location'],
+                              width: width,
+                            ),
+                            _buildInfoItem(
+                              icon: 'assets/icons/buildingblackicon.png',
+                              label: 'Buildings',
+                              value: route['buildings'],
+                              width: width,
+                            ),
+                            _buildInfoItem(
+                              icon: 'assets/icons/personWithCircle.png',
+                              label: 'Customers',
+                              value: route['customers'],
+                              width: width,
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
+                    ),
+
+                    // Team information
+                    Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: Table(
+                        columnWidths: const {
+                          0: FlexColumnWidth(1),
+                          1: FlexColumnWidth(1.5),
+                          2: FlexColumnWidth(1),
+                          3: FlexColumnWidth(1.5),
+                        },
                         children: [
-                          _buildInfoItem(
-                            icon: 'assets/icons/routeIcon.png',
-                            label: 'Rout ${route['routeNumber']}',
-                            width: width,
+                          _buildTableRow(
+                            'Driver',
+                            route['team']['driver'],
+                            'Salesman 1',
+                            route['team']['salesman1'],
                           ),
-                          _buildInfoItem(
-                            icon: 'assets/images/location.png',
-                            label: route['location'],
-                            width: width,
+                          _buildTableRow(
+                            'Salesman 2',
+                            route['team']['salesman2'],
+                            'Sales Executive 1',
+                            route['team']['salesExecutive1'],
                           ),
-                          _buildInfoItem(
-                            icon: 'assets/icons/buildingblackicon.png',
-                            label: 'Buildings',
-                            value: route['buildings'],
-                            width: width,
-                          ),
-                          _buildInfoItem(
-                            icon: 'assets/icons/personWithCircle.png',
-                            label: 'Customers',
-                            value: route['customers'],
-                            width: width,
+                          _buildTableRow(
+                            'Sales Executive 2',
+                            route['team']['salesExecutive2'],
+                            'Sales Executive 3',
+                            route['team']['salesExecutive3'],
                           ),
                         ],
                       ),
                     ),
-                  ),
-
-                  // Team information
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Table(
-                      columnWidths: const {
-                        0: FlexColumnWidth(1),
-                        1: FlexColumnWidth(1.5),
-                        2: FlexColumnWidth(1),
-                        3: FlexColumnWidth(1.5),
-                      },
-                      children: [
-                        _buildTableRow(
-                          'Driver',
-                          route['team']['driver'],
-                          'Salesman 1',
-                          route['team']['salesman1'],
-                        ),
-                        _buildTableRow(
-                          'Salesman 2',
-                          route['team']['salesman2'],
-                          'Sales Executive 1',
-                          route['team']['salesExecutive1'],
-                        ),
-                        _buildTableRow(
-                          'Sales Executive 2',
-                          route['team']['salesExecutive2'],
-                          'Sales Executive 3',
-                          route['team']['salesExecutive3'],
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
@@ -353,8 +359,8 @@ Widget _buildInfoItem({
       children: [
         Image.asset(
           icon,
-          height: width/64,
-          width: width/64,
+          height: width / 64,
+          width: width / 64,
         ),
         const SizedBox(width: 5),
         Text(
@@ -387,25 +393,23 @@ Widget _buildInfoItem({
 }
 
 TableRow _buildTableRow(
-    String label1,
-    String value1,
-    String label2,
-    String value2,
-    ) {
+  String label1,
+  String value1,
+  String label2,
+  String value2,
+) {
   TextStyle labelStyle = GoogleFonts.poppins(
-    textStyle:  const TextStyle(
-      fontSize: 12,
-      fontWeight: FontWeight.w400,
-      color: Colors.black54,
-    )
-  );
-  TextStyle valueStyle =  GoogleFonts.poppins(
-    textStyle: const TextStyle(
-      fontSize: 14,
-      fontWeight: FontWeight.w500,
-      color: Colors.black,
-    )
-  );
+      textStyle: const TextStyle(
+    fontSize: 12,
+    fontWeight: FontWeight.w400,
+    color: Colors.black54,
+  ));
+  TextStyle valueStyle = GoogleFonts.poppins(
+      textStyle: const TextStyle(
+    fontSize: 14,
+    fontWeight: FontWeight.w500,
+    color: Colors.black,
+  ));
 
   return TableRow(
     children: [
@@ -418,11 +422,9 @@ TableRow _buildTableRow(
         child: Container(
           height: 33,
           decoration: BoxDecoration(
-            color: whiteFAFA,
-            borderRadius: BorderRadius.circular(18)
-          ),
+              color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
           child: Padding(
-            padding: const EdgeInsets.only(left: 8,top: 6,bottom: 6),
+            padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
             child: Text(value1, style: valueStyle),
           ),
         ),
@@ -435,11 +437,9 @@ TableRow _buildTableRow(
       Container(
         height: 33,
         decoration: BoxDecoration(
-            color: whiteFAFA,
-            borderRadius: BorderRadius.circular(18)
-        ),
+            color: whiteFAFA, borderRadius: BorderRadius.circular(18)),
         child: Padding(
-          padding: const EdgeInsets.only(left: 8,top: 6,bottom: 6),
+          padding: const EdgeInsets.only(left: 8, top: 6, bottom: 6),
           child: Text(value2, style: valueStyle),
         ),
       ),

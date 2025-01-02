@@ -114,7 +114,9 @@ class CouponsScreen extends StatelessWidget {
                   text: 'Add Coupon',
                   fontSize: 19,
                   fontweight: wt500,
-                  onPressed: () {},
+                  onPressed: () {
+                    provider.showAddCouponScreen();
+                  },
                   height: 50,
                 )
               ],
