@@ -210,7 +210,7 @@ class MyApp extends StatelessWidget {
         // home: HomePage(),
         // home: TogglePage(),
         // home: TogglePage(),
-        home: SalesExecutiveview(),
+        // home: SalesExecutiveview(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
