@@ -1873,6 +1873,49 @@ class RouteDetailScreenForAdmin extends StatelessWidget {
                   },
                 ),
                 SizedBox(height:height/50),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(child: Text_Widget(text: 'Driver', fontSize: width/120)),
+                    InkWell(
+                      onTap: () {},
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: width/106,vertical: height/400),
+                        decoration: BoxDecoration(
+                            borderRadius:  BorderRadius.circular(width/64),
+                            border: Border.all(color: blue3F9D)
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(CupertinoIcons.add_circled,color: blue3F9D,size: width/128,),
+                            SizedBox(width: width/384,),
+                            Text_Widget(text: 'Add Building', fontSize: width/137,color: blue3F9D,)
+                          ],
+                        ),
+                      ),
+                    ),
+                    sizedBoxWT8,
+
+                    InkWell(
+                      onTap: (){},
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: width/106,vertical: height/400),
+                        decoration: BoxDecoration(
+                            borderRadius:  BorderRadius.circular(width/64),
+                            border: Border.all(color: blue3F9D)
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.settings_outlined,color: blue3F9D,size: width/128,),
+                            SizedBox(width: width/384,),
+                            Text_Widget(text: 'Building Settings', fontSize: width/137,color: blue3F9D,)
+                          ],
+                        ),
+                      ),
+                    )
+                  ],
+                ),
+                sizedBoxHT18,
 
                 _buildBuildingContainers(context),
 
