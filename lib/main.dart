@@ -23,8 +23,19 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Sales/toggle Page.dart';
+import 'Modules/Branch Manager (web)/views/Missing_Adjustment.dart';
+import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
+import 'Modules/Branch Manager (web)/views/Route.dart';
+import 'Modules/Branch Manager (web)/Sales/sales normalView.dart';
+import 'Modules/Branch Manager (web)/views/homeScreen.dart';
+import 'Modules/Branch Manager (web)/views/service agreements.dart';
+import 'Modules/Branch Manager (web)/Sales/staticView.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer Care Manager(web)/views/homePage.dart/home_page.dart';
+import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -152,6 +163,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => HomeScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => BranchController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -162,7 +176,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: HomePage(),
+        home: TogglePage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

@@ -123,7 +123,6 @@ class _HomePageState extends State<HomePage>
                 height: 40,
               ),
               // Tab View
-
               SizedBox(
                 height: MediaQuery.of(context).size.height, // Fixed height,
                 child: TabBarView(
