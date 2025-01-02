@@ -3,13 +3,13 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Admin(web)/controllers/admin_controllers.dart';
-import '../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
-import '../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
+import '../../../SalesManager/views/Routes/homeScreen/statistics_view_screen.dart';
 
 class Staticview extends StatelessWidget {
   List<String> allDays = ['Route', 'Monday', 'Tuesday', 'Wednesday','Thursday','Friday','Saturday','Sunday'];

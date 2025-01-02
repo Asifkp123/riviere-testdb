@@ -38,14 +38,14 @@ import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen
 import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/Sales/toggle Page.dart';
+import 'Modules/Branch Manager (web)/Sales/Route/route.dart';
+import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Executive.dart';
+import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales ExecutiveView.dart';
 import 'Modules/Branch Manager (web)/views/Missing_Adjustment.dart';
 import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Route.dart';
-import 'Modules/Branch Manager (web)/Sales/sales normalView.dart';
 import 'Modules/Branch Manager (web)/views/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/service agreements.dart';
-import 'Modules/Branch Manager (web)/Sales/staticView.dart';
 import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -209,6 +209,8 @@ class MyApp extends StatelessWidget {
         // home: NavBarScreen(),
         // home: HomePage(),
         // home: TogglePage(),
+        // home: TogglePage(),
+        home: SalesExecutiveview(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
@@ -220,6 +222,7 @@ class MyApp extends StatelessWidget {
         // home: NewCustomer(),
         home: InventoryscreenTabbar(),
 
+        // home: InventoryscreenTabbar(),
       ),
     );
   }
