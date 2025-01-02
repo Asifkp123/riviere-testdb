@@ -23,10 +23,22 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'Modules/Branch Manager (web)/views/newCustomer.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreements_with_new.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryScreen_All.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventoryOut.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventory_In.dart';
+import 'Modules/Branch Manager (web)/views/store/inventoryScreen_tabBar.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import 'Modules/Customer Care Manager(web)/views/homePage.dart/home_page.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -164,13 +176,17 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: HomePage(),
+        // home: HomePage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
         // home: BuildingSettings(),
+        // home: SalesByCardForCashier(),
+        // home: ServiceAgreementTabBar(),
+        // home: NewCustomer(),
+        home: InventoryscreenTabbar(),
       ),
     );
   }
