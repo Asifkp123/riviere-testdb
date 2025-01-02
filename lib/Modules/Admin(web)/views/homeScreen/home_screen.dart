@@ -17,7 +17,11 @@ import 'package:riviere/Modules/Admin(web)/views/phoneOrders/phone_orders_home_f
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/addProductScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/productsScreen/productsScreen.dart';
 import 'package:riviere/Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'package:riviere/Modules/Admin(web)/widgets/sideBar.dart';
 
 import '../addStaffScreen/addStaffScreen.dart';
@@ -25,6 +29,7 @@ import '../companyAdjustmentScreen/companyAdjustmentScreen.dart';
 import '../customersScreen/cusomerScreen.dart';
 import '../manageNotificationScreen/manageNotificationsScreee.dart';
 import '../new enquiry/new_enquires_for_admin.dart';
+import '../routes/routeDetailScreen_for_admin.dart';
 
 class HomeScreenForAdmin extends StatelessWidget {
   final List<Widget> sections = [
@@ -74,29 +79,31 @@ class HomeScreenForAdmin extends StatelessWidget {
                           : sidebarProvider.showEnquiryDetail == true &&
                                   sidebarProvider.selectedIndex == 0
                               ? NewEnquiryDetailsForAdmin()
-                              : sidebarProvider.showEnquiryDetail == true &&
+                              : sidebarProvider.showServiceAgreement == true &&
                                       sidebarProvider.selectedIndex == 2
-                                  ? NewEnquiryDetailsForAdmin()
-                                  : sidebarProvider.showEnquiryDetail == true &&
+                                  ? ServiceAgreementScreenForAdmin()
+                                  : sidebarProvider.showMissingAdjustment ==
+                                              true &&
                                           sidebarProvider.selectedIndex == 2
-                                      ? NewEnquiryDetailsForAdmin()
-                                      : sidebarProvider.showEnquiryDetail ==
+                                      ? MissingAdjustmentsForAdmin()
+                                      : sidebarProvider
+                                                      .showProductSalesReport ==
                                                   true &&
                                               sidebarProvider.selectedIndex == 2
-                                          ? NewEnquiryDetailsForAdmin()
-                                          : sidebarProvider.showEnquiryDetail ==
+                                          ? ProductWiseSalesReportForAdmin()
+                                          : sidebarProvider.showBuildSettings ==
                                                       true &&
                                                   sidebarProvider
                                                           .selectedIndex ==
                                                       2
-                                              ? NewEnquiryDetailsForAdmin()
+                                              ? BuildingSettingsForAdmin()
                                               : sidebarProvider
-                                                              .showEnquiryDetail ==
+                                                              .showRouteDetail ==
                                                           true &&
                                                       sidebarProvider
                                                               .selectedIndex ==
                                                           2
-                                                  ? Rout()
+                                                  ? RouteDetailScreenForAdmin()
                                                   :
                                                   // : sidebarProvider.showTransferPreview == true &&
                                                   // sidebarProvider.selectedIndex == 1
