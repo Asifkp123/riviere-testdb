@@ -1,17 +1,9 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
 import '../../../Constants/SizedBox.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Customer Care Manager(web)/views/activities_all_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_locationshifted_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_newcustomer_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_onvacation_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_other_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_pending_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_phoneorders_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_splitaccount_tab_screen.dart';
-import '../../Customer Care Manager(web)/views/activities_ticketraised_tab_screen.dart';
 import 'activites_ticketraised_tab_screen_for_care.dart';
 import 'activities_all_tab_screen_for_care.dart';
 import 'activities_existingcustomer_tab_screen_for_care.dart';
@@ -27,36 +19,51 @@ class ActivitiesCustomTabCareWeb extends StatefulWidget {
   const ActivitiesCustomTabCareWeb({super.key});
 
   @override
-  State<ActivitiesCustomTabCareWeb> createState() => _ActivitiesCustomTabCareWebState();
+  State<ActivitiesCustomTabCareWeb> createState() =>
+      _ActivitiesCustomTabCareWebState();
 }
 
-class _ActivitiesCustomTabCareWebState extends State<ActivitiesCustomTabCareWeb> {
+class _ActivitiesCustomTabCareWebState
+    extends State<ActivitiesCustomTabCareWeb> {
   int selectedTabIndex = 0;
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10,),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 10,
+        ),
         child: Column(
           children: [
             sizedBoxHT16,
             Container(
-              height: height/10,
-              padding: const EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+              height: height / 10,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               decoration: BoxDecoration(
-                  color: whiteFFFF,
-                  borderRadius: BorderRadius.circular(30)
-              ),
+                  color: whiteFFFF, borderRadius: BorderRadius.circular(30)),
               child: Padding(
                 padding: const EdgeInsets.only(left: 15),
                 child: Row(
                   children: [
-                    const Icon(Icons.arrow_back_ios_new, color:grey4F4F,size: 15,),
+                    InkWell(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: const Icon(
+                          Icons.arrow_back_ios_new,
+                          color: grey4F4F,
+                          size: 15,
+                        )),
                     const SizedBox(width: 10),
-                    Text_Widget(text: "Activities", fontSize: 14,fontweight: FontWeight.w600,color: black1111,)
+                    Text_Widget(
+                      text: "Activities",
+                      fontSize: 14,
+                      fontweight: FontWeight.w600,
+                      color: black1111,
+                    )
                   ],
                 ),
               ),
@@ -112,7 +119,7 @@ class _ActivitiesCustomTabCareWebState extends State<ActivitiesCustomTabCareWeb>
                   image: "assets/images/otherr.png",
                   label: "Other",
                   index: 7,
-                ) ,
+                ),
                 _buildTab(
                   iconsize: 4,
                   image: "assets/images/group_add.png",
@@ -151,8 +158,13 @@ class _ActivitiesCustomTabCareWebState extends State<ActivitiesCustomTabCareWeb>
     );
   }
 
-  Widget _buildTab({required String label, required int index, required String image ,required double iconsize,}) {
-    var width =MediaQuery.of(context).size.width;
+  Widget _buildTab({
+    required String label,
+    required int index,
+    required String image,
+    required double iconsize,
+  }) {
+    var width = MediaQuery.of(context).size.width;
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -177,16 +189,19 @@ class _ActivitiesCustomTabCareWebState extends State<ActivitiesCustomTabCareWeb>
             ),
           ],
           borderRadius: BorderRadius.circular(16),
-
         ),
         child: Row(
           children: [
-            Image.asset(image,scale: iconsize,color: selectedTabIndex == index ? Colors.white : grey5454,),
+            Image.asset(
+              image,
+              scale: iconsize,
+              color: selectedTabIndex == index ? Colors.white : grey5454,
+            ),
             sizedBoxWT5,
             Text(
               label,
               style: TextStyle(
-                fontSize: width/105,
+                fontSize: width / 105,
                 color: selectedTabIndex == index ? Colors.white : grey5454,
                 fontWeight: FontWeight.w400,
               ),
@@ -202,23 +217,32 @@ class TabContent extends StatelessWidget {
   final String tabName;
 
   TabContent({required this.tabName});
-  ScrollController verticalScrollCT= ScrollController();
+  ScrollController verticalScrollCT = ScrollController();
 
   @override
   Widget build(BuildContext context) {
-    var height =MediaQuery.of(context).size.height;
-    var width =MediaQuery.of(context).size.width;
-    return tabName=="All"?ActivitiesAllTabScreenForCare():
-    tabName=="Pending"?ActivitiesPendingTabScreenForCare():
-    tabName=="Tickets Raised"?ActivitesTicketraisedTabScreenForCare():
-    tabName=="Phone Orders"?ActivitiesPhoneordersTabScreenForCare():
-    tabName=="Location Shifted"?ActivitiesLocationshiftedTabScreenForCare():
-    tabName=="On vacation"?ActivitiesOnvacationTabScreenForCare():
-    tabName=="Split Account"?ActivitiesSplitaccountTabScreenForCare():
-    tabName=="Other"?ActivitiesOtherTabScreenForCare():
-    tabName=="New Customer"?ActivitiesNewcustomerTabScreenForCare():
-    tabName=="Existing Customer"?ActivitiesExistingTabScreenForCare():
-    ActivitiesAllTabScreenForCare();
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return tabName == "All"
+        ? ActivitiesAllTabScreenForCare()
+        : tabName == "Pending"
+            ? ActivitiesPendingTabScreenForCare()
+            : tabName == "Tickets Raised"
+                ? ActivitesTicketraisedTabScreenForCare()
+                : tabName == "Phone Orders"
+                    ? ActivitiesPhoneordersTabScreenForCare()
+                    : tabName == "Location Shifted"
+                        ? ActivitiesLocationshiftedTabScreenForCare()
+                        : tabName == "On vacation"
+                            ? ActivitiesOnvacationTabScreenForCare()
+                            : tabName == "Split Account"
+                                ? ActivitiesSplitaccountTabScreenForCare()
+                                : tabName == "Other"
+                                    ? ActivitiesOtherTabScreenForCare()
+                                    : tabName == "New Customer"
+                                        ? ActivitiesNewcustomerTabScreenForCare()
+                                        : tabName == "Existing Customer"
+                                            ? ActivitiesExistingTabScreenForCare()
+                                            : ActivitiesAllTabScreenForCare();
   }
 }
-

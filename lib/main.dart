@@ -5,6 +5,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
+import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -33,12 +35,31 @@ import 'Modules/Branch Manager (web)/views/store/inventoryScreen_All.dart';
 import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventoryOut.dart';
 import 'Modules/Branch Manager (web)/views/store/inventoryScreen_inventory_In.dart';
 import 'Modules/Branch Manager (web)/views/store/inventoryScreen_tabBar.dart';
+import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Sales/toggle Page.dart';
+import 'Modules/Branch Manager (web)/views/Missing_Adjustment.dart';
+import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
+import 'Modules/Branch Manager (web)/views/Route.dart';
+import 'Modules/Branch Manager (web)/Sales/sales normalView.dart';
+import 'Modules/Branch Manager (web)/views/homeScreen.dart';
+import 'Modules/Branch Manager (web)/views/service agreements.dart';
+import 'Modules/Branch Manager (web)/Sales/staticView.dart';
+import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/views_serviceAgreements/newServiceAgreements_for_admin.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
 import 'Modules/Customer Care Manager(web)/views/homePage.dart/home_page.dart';
+import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
+import 'Modules/Sales Executive/views/homeScreen/home_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -166,6 +187,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => HomeScreenController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => BranchController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -177,6 +201,7 @@ class MyApp extends StatelessWidget {
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
         // home: HomePage(),
+        home: TogglePage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
