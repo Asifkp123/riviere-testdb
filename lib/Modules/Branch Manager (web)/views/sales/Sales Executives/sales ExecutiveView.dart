@@ -8,11 +8,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Widgets/Pending cards.dart';
 import 'Widgets/cards.dart';
 

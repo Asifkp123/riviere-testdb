@@ -8,16 +8,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Admin(web)/controllers/admin_controllers.dart';
-import '../../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
-import '../../Widgets/Route DropDown.dart';
-
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../Admin(web)/controllers/admin_controllers.dart';
 class NormalView extends StatelessWidget {
   const NormalView({super.key});
 
@@ -27,8 +19,8 @@ class NormalView extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<AdminController>(
         builder: (context1,value,child) {
-          String selectedCategory =
-              value.selectedRouteCategoryForMissingOrExcessAdjust;
+          String? selectedCategory =
+              value?.selectedRouteCategoryForMissingOrExcessAdjust;
           double dateContainerWidth = selectedCategory == 'Excess'
               ? width / 4
               : width / 10.14;

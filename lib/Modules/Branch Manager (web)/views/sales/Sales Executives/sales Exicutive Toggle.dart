@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
-
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
 import 'Widgets/sales Executive Toggle Lists.dart';
 
 class SalesExecutiveToggle extends StatefulWidget {

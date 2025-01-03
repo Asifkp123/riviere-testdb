@@ -28,8 +28,6 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
-import 'Modules/Branch Manager (web)/Sales/Route/sales normalView.dart';
-import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Exicutive Toggle.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
 import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
@@ -44,9 +42,6 @@ import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen
 import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/Sales/Route/route.dart';
-import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Executive.dart';
-import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales ExecutiveView.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Route.dart';
@@ -213,7 +208,7 @@ class MyApp extends StatelessWidget {
         // home: HomePage(),
         // home: TogglePage(),
         home: Missingpage(),
-        home: HomeScreenForAdmin(),
+        // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
@@ -221,7 +216,7 @@ class MyApp extends StatelessWidget {
         // home: SplashScreen(),
         // home: BuildingSettings(),
         // home: SalesByCardForCashier(),
-        home: ServiceAgreementTabBar(),
+        // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
         // home: CreateRoutesScreen(),
         // home: ServiceAgreementTabBar(),
