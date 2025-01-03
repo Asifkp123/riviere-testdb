@@ -1,16 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class InventoryscreenRoute extends StatelessWidget {
-  InventoryscreenRoute({super.key});
+class InventoryscreenWarehouse extends StatelessWidget {
+  InventoryscreenWarehouse({super.key});
 
   List<String> generateRoutes() {
     return List.generate(
@@ -28,20 +25,18 @@ class InventoryscreenRoute extends StatelessWidget {
     'Balance'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-    ['30/09/2024','8:30 AM','Route-121', '200','', '1485'],
-    ['30/09/2024','8:30 AM','Route-121', '','200', '5485'],
-    ['30/09/2024','8:30 AM','Route-121', '','180', '5405'],
-
-
+    ['30/09/2024','8:30 AM','Dubai', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Sharjah', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Al Ain', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Al Ain', '200','', '1485'],
+    ['30/09/2024','8:30 AM','Sharjah', '','200', '5485'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
+    ['30/09/2024','8:30 AM','Dubai', '','180', '5405'],
 
     [
       'Total',
@@ -207,7 +202,6 @@ class InventoryscreenRoute extends StatelessWidget {
     }
     return false;
   }
-
 
   Widget _buildPagination() {
     return Container(
@@ -395,7 +389,7 @@ class InventoryscreenRoute extends StatelessWidget {
                                           SizedBox(width: 5),
                                           Text("From Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15),
+                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -428,7 +422,7 @@ class InventoryscreenRoute extends StatelessWidget {
                                           SizedBox(width: 5),
                                           Text("To Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15),
+                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],

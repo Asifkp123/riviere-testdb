@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -27,6 +28,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
+import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
@@ -197,6 +200,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => ServiceAgreementController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => SalesController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -218,9 +224,10 @@ class MyApp extends StatelessWidget {
         // home: SplashScreen(),
         // home: BuildingSettings(),
         // home: SalesByCardForCashier(),
-        // home: ServiceAgreementTabBar(),
+        home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
-        home: InventoryscreenTabbar(),
+        // home: CreateRoutesScreen(),
+        // home: ServiceAgreementTabBar(),
 
         // home: InventoryscreenTabbar(),
       ),
