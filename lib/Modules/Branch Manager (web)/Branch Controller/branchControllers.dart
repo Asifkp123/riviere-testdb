@@ -4,25 +4,28 @@ class BranchController extends ChangeNotifier{
 
 
   // increment and decre... function for Missing Adjustment page
+  List<int> values = List.generate(5, (index) => 0); // Initial values set to 0 for 5 items
 
-  int value = 0;
-  bool isProcessing = false;
+  // Increment function for a specific index
+  void increment(int index) {
+    values[index]++;
+    notifyListeners(); // Notify widgets to rebuild
+  }
 
-  // Increment function
-  void increment() {
-    value++;
+  // Decrement function for a specific index
+  void decrement(int index) {
+    if (values[index] > 0) {
+      values[index]--;
+    }
     notifyListeners();
   }
 
-  // Decrement function
-  void decrement() {
-    isProcessing = true;
-    if (value > 0) {
-      value--;
-    }
-    notifyListeners();
+  List<bool> isAdjusted = List.generate(5, (index) => false);
 
-}
+  void markAsAdjusted(int index) {
+    isAdjusted[index] = true; // Mark this index as adjusted
+    notifyListeners(); // Notify widgets to rebuild
+  }
 
 
 // Date picker for Branch home page
@@ -179,6 +182,26 @@ class BranchController extends ChangeNotifier{
     }
   }
 
+  ///route for Missing Excess
 
+  String _selectedRouteCategoryForBranchMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust =>
+      _selectedRouteCategoryForBranchMissingOrExcessAdjust;
+
+  final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+  int get selectedRoutePageIndexForMissingOrExcessAdjust =>
+      _selectedRoutePageIndexForMissingOrExcessAdjust;
+
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForBranchMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+  int _selectedPageIndex = 0;
+  int get selectedPageIndex => _selectedPageIndex;
+
+  void setPageIndex(int index) {
+    _selectedPageIndex = index;
+    notifyListeners();
+  }
 
 }
