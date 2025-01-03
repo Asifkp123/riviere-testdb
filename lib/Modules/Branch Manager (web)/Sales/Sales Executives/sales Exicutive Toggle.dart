@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import 'Widgets/sales Executive Toggle Lists.dart';
 
 class SalesExecutiveToggle extends StatefulWidget {
   const SalesExecutiveToggle({super.key});
@@ -9,7 +15,7 @@ class SalesExecutiveToggle extends StatefulWidget {
 }
 
 class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
-  int selectedIndex = 1;
+  int selectedIndex = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -34,21 +40,52 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          _buildToggleButton(0, 'Active',count: 50),
-                          const SizedBox(width: 8),
-                          _buildToggleButton(1, 'Vacation', count: 50),
-                          const SizedBox(width: 8),
-                          _buildToggleButton(2, 'Leave',count: 50),
-                        ],
-                      ),
-                    ],
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8),
+                              width: 380,
+                              height: 45,
+                              decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(10),
+                                  border: Border.all(
+                                      color: CupertinoColors.inactiveGray
+                                          .withOpacity(0.34))),
+                              child: Center(
+                                child: Row(
+                                  children: [
+                                    _buildToggleButton(0, 'Active',count: 50),
+                                    const SizedBox(width: 8),
+                                    _buildToggleButton(1, 'Vacation', count: 50),
+                                    const SizedBox(width: 8),
+                                    _buildToggleButton(2, 'Leave',count: 50),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT12,
+                        Text(
+                          "Sales Executives",
+                          style: GoogleFonts.poppins(
+                            fontSize: font13,
+                            fontWeight: wt400,
+                            color: Colors.black,
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        if (selectedIndex == 0) buildActiveGrid(context),
+                        if (selectedIndex == 1) buildActiveGrid(context),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -71,7 +108,7 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(15),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -107,4 +144,5 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
         ),
       ),
     );
-  }}
+  }
+}

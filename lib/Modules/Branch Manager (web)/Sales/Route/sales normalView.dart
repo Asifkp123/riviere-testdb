@@ -55,57 +55,6 @@ class NormalView extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Flexible(
-                                child: SizedBox(
-                                  width: width / 2.31,
-                                  child: CustomToggleSwitchForRoute(
-                                    selectedContainerColor: blue8ED0,
-                                    categories: const ['Normal View', 'Static View'],
-                                    selectedCategory: selectedCategory,
-                                    onCategorySelected: (category) {
-                                      value.setRouteCategoryForMissingOrExcessAdjust(category);
-                                    },
-                                    onToggleIndexChanged: (index) {
-                                      value.setPageIndex;
-                                    },
-                                  ),
-                                ),
-                              ),
-                              Flexible(
-                                child: Row(
-                                    children: [
-                                      Container(
-                                        width: width / 3.3,
-                                        height: height / 17,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(color: Color(0xFF9B9B9B)),
-                                        ),
-                                        child: TextField(
-                                          decoration: InputDecoration(
-                                            prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                                            hintText: "Search Customer ",
-                                            hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                                            filled: true,
-                                            fillColor: Colors.transparent,
-                                            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                                            alignLabelWithHint: true,
-                                            border: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(30),
-                                              borderSide: BorderSide.none,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                    ),
-                              ),
-                            ],
-                          ),
                           Padding(
                             padding: EdgeInsets.all(20),
                             child: SizedBox(
@@ -264,3 +213,5 @@ Widget _buildDataColumn(String text) {
     ],
   );
 }
+
+

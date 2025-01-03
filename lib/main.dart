@@ -26,6 +26,10 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
+import 'Modules/Branch Manager (web)/Sales/Route/sales normalView.dart';
+import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Exicutive Toggle.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
@@ -40,11 +44,11 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Sales/Route/route.dart';
 import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Executive.dart';
 import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales ExecutiveView.dart';
-import 'Modules/Branch Manager (web)/views/Missing_Adjustment.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Route.dart';
 import 'Modules/Branch Manager (web)/views/homeScreen.dart';
-import 'Modules/Branch Manager (web)/views/service agreements.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/service agreements.dart';
 import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -202,7 +206,7 @@ class MyApp extends StatelessWidget {
         // home: NavBarScreen(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: SalesExecutiveview(),
+        home: Missingpage(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
