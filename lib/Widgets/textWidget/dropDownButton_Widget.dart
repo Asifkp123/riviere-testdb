@@ -116,6 +116,7 @@ class DropDownButton_Widget extends StatefulWidget {
   final double? width;
   final Color? borderColor;
   final double? borderRadius;
+  final double? height;
 
   const DropDownButton_Widget({
     super.key,
@@ -133,6 +134,7 @@ class DropDownButton_Widget extends StatefulWidget {
     this.width,
     this.borderColor,
     this.borderRadius,
+    this.height
   });
 
   @override
@@ -168,7 +170,7 @@ class _DropDownButton_WidgetState extends State<DropDownButton_Widget> {
           ),
         if (widget.title != null) const SizedBox(height: 1),
         Container(
-          height: 44,
+          height:widget.height?? 44,
           width: widget.width,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(widget.borderRadius ?? 15),

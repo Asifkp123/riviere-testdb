@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import 'new_enquiry_details_for_admin.dart';
-
 Widget allContent(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
   var width = MediaQuery.of(context).size.width;
   List<String> customerNames = [
     'Muhammed Irfan',
@@ -37,8 +37,8 @@ Widget allContent(BuildContext context) {
             return Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: InkWell(
-                onTap: (){
-                  callNext(const NewEnquiryDetailsForAdmin(), context);
+                onTap: () {
+                  provider.showEnquiryDetailScreen();
                 },
                 child: Container(
                   padding: const EdgeInsets.all(8),
@@ -60,66 +60,63 @@ Widget allContent(BuildContext context) {
                                 sizedBoxWT10,
                                 Text(customerNames[index],
                                     style: GoogleFonts.poppins(
-                                      textStyle: TextStyle(
-                                          fontSize: width / 80,
-                                          fontWeight: FontWeight.w500,color: black0000)
-                                    )),
+                                        textStyle: TextStyle(
+                                            fontSize: width / 80,
+                                            fontWeight: FontWeight.w500,
+                                            color: black0000))),
                               ],
                             ),
                             sizedBoxHT10,
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-
-                               Row(
-                                 children: [
-                                   Image.asset('assets/icons/buildingblackicon.png',
-                                       width: width / 67.36),
-                                   sizedBoxWT10,
-                                   Text('Shadiya Building',
-                                       style: GoogleFonts.poppins(
-                                           textStyle: TextStyle(
-                                               fontSize: width / 80,
-                                               fontWeight: wt600,
-                                               color: black1111)
-                                       )),
-                                 ],
-                               ),
-                               Row(
-                                 children: [
-                                   Image.asset('assets/icons/mage_building-b.png',
-                                       width: width / 67.36),
-                                   sizedBoxWT3,
-                                   Text('101',
-                                       style: GoogleFonts.poppins(
-                                           textStyle: TextStyle(
-                                               fontSize: width / 91.42,
-                                               color: black1111)
-                                       )),
-                                   sizedBoxWT10
-                                 ],
-                               ),
-
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                        'assets/icons/buildingblackicon.png',
+                                        width: width / 67.36),
+                                    sizedBoxWT10,
+                                    Text('Shadiya Building',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: width / 80,
+                                                fontWeight: wt600,
+                                                color: black1111))),
+                                  ],
+                                ),
+                                Row(
+                                  children: [
+                                    Image.asset(
+                                        'assets/icons/mage_building-b.png',
+                                        width: width / 67.36),
+                                    sizedBoxWT3,
+                                    Text('101',
+                                        style: GoogleFonts.poppins(
+                                            textStyle: TextStyle(
+                                                fontSize: width / 91.42,
+                                                color: black1111))),
+                                    sizedBoxWT10
+                                  ],
+                                ),
                               ],
                             ),
                             sizedBoxHT10,
                             Row(
                               children: _buildDetailsRow(width),
                             ),
-                           sizedBoxHT10,
+                            sizedBoxHT10,
                             Row(
                               children: [
                                 Text('Enquiry By',
                                     style: GoogleFonts.poppins(
-                                      textStyle: TextStyle(
-                                          fontSize: width / 91.42,
-                                          color: grey5454)
-                                    )),
+                                        textStyle: TextStyle(
+                                            fontSize: width / 91.42,
+                                            color: grey5454))),
                                 sizedBoxWT3,
                                 Text('Muhammed Irfan',
                                     style: GoogleFonts.poppins(
-                                      textStyle: TextStyle(fontSize: width / 91.42)
-                                    )),
+                                        textStyle: TextStyle(
+                                            fontSize: width / 91.42))),
                               ],
                             ),
                           ],
@@ -130,10 +127,9 @@ Widget allContent(BuildContext context) {
                         children: [
                           Text('20/06/2024 10:56 AM',
                               style: GoogleFonts.poppins(
-                                textStyle: TextStyle(
-                                    fontSize: width / 91.42,
-                                    color: black1111)
-                              )),
+                                  textStyle: TextStyle(
+                                      fontSize: width / 91.42,
+                                      color: black1111))),
                           sizedBoxHT5,
                           Row(
                             children: [
@@ -196,12 +192,10 @@ List<Widget> _buildHeaderItems(double width) {
                 sizedBoxWT5,
                 Text(item['text']!,
                     style: GoogleFonts.poppins(
-                      textStyle: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            fontSize: width / 110.42,
-                            fontWeight: FontWeight.w400)
-                      )
-                    )),
+                        textStyle: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                fontSize: width / 110.42,
+                                fontWeight: FontWeight.w400)))),
                 sizedBoxWT5,
               ],
             ),
@@ -231,16 +225,14 @@ List<Widget> _buildDetailsRow(double width) {
               color: detail['isBlue'] ? blue8ED0 : null,
             ),
             sizedBoxWT5,
-            Text(
-              detail['text'],
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: width / 91.42,
-                  fontWeight: FontWeight.w400,
-                  color: detail['isBlue'] ? blue8ED0 : black1111,
-                ),
-              )
-            ),
+            Text(detail['text'],
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: width / 91.42,
+                    fontWeight: FontWeight.w400,
+                    color: detail['isBlue'] ? blue8ED0 : black1111,
+                  ),
+                )),
             sizedBoxWT5,
           ])
       .toList();

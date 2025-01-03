@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -14,10 +15,14 @@ class AddCouponScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: Appbar_Widget(
         title: 'Add Coupon',
+        onBackPressed: () {
+          provider.backToPreviousScreen();
+        },
         fontSize: 16,
         fontWeight: wt600,
       ),

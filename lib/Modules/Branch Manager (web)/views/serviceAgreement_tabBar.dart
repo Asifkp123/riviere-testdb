@@ -18,7 +18,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
 
   Widget _getTableForFilter(String filter, BuildContext context) {
     switch (filter) {
-      case 'All':
+      case 'New':
         return ServiceAgreementsWithNew();
       case 'Extra':
         return ServiceAgreementWithExtra();
@@ -29,7 +29,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
       case 'Cancel':
         return ServiceAgreementWithCancel();
       default:
-        return Center(child: Text('Invalid Filter'));
+        return Center(child: Text('Invalid Filter')
+        );
     }
   }
 

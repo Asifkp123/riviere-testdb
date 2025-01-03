@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
@@ -88,10 +87,19 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _currentCustomerTab = 'Active Customers';
+  String get currentCustomerTab=>_currentCustomerTab;
+
+  void updateCustomerTab(String item) {
+    _currentCustomerTab = item;
+    notifyListeners();
+  }
+
 
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
+  bool isSameAsMobileTwo = false;
   bool isExistingCustomer = false;
   bool isBachelor = false;
   void updateMobileNumber(String number) {
@@ -101,6 +109,7 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   bool isBachelorSelected = false;
   bool isExistingCustomerSelected = false;
 
@@ -113,6 +122,12 @@ class MainProvider with ChangeNotifier {
   // Toggle for Existing Customer
   void toggleExistingCustomerSelection(bool value) {
     isExistingCustomerSelected = value;
+    notifyListeners();
+  }
+
+  void toggleSameAsMobileTwo(bool value) {
+    isSameAsMobileTwo = value;
+    whatsappNumber = isSameAsMobileTwo ? mobileNumber : '';
     notifyListeners();
   }
 
@@ -131,7 +146,6 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
-
 
   bool isExpanded = false;
   void toggle() {
@@ -1058,6 +1072,4 @@ class MainProvider with ChangeNotifier {
     _selectedServiceTechPageIndex = index;
     notifyListeners();
   }
-
-
 }

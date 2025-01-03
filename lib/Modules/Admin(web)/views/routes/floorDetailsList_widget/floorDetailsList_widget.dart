@@ -66,7 +66,7 @@ class FloordetailslistWidget extends StatelessWidget {
               SizedBox(height: height / 75,),
               Row(
                 children: [
-                  Icon(CupertinoIcons.building_2_fill,
+                  Icon(Icons.corporate_fare_outlined,
                     color: black0000, size: width / 106.66,),
                   SizedBox(width: width / 192,),
                   Text_Widget(text: 'Shadiya Buliding - 101 A',
