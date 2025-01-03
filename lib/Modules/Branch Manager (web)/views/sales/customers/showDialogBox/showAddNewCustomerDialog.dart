@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -15,17 +16,15 @@ import '../../../../../../Widgets/locationTextfield_Widget.dart';
 import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../Widgets/textformfieldWidgets/customizedFormField2.dart';
+import '../../../../../Sales Executive/controller/homeScreenController.dart';
 
 void showAddNewCustomerDialog(
     BuildContext context) {
+  final countProvider =
+  Provider.of<SalesExecutiveHomeScreenController>(context);
   var height = MediaQuery
-      .of(context)
-      .size
-      .height;
-  var width = MediaQuery
-      .of(context)
-      .size
-      .width;
+      .of(context).size.height;
+  var width = MediaQuery.of(context).size.width;
   showDialog(
       context: context,
       builder: (BuildContext context) {
@@ -509,7 +508,7 @@ void showAddNewCustomerDialog(
                       color: whiteFFFF,
                     ),
                     child: Center(child: Text_Widget(text: 'Order', fontSize: font14,fontweight: wt600,)),
-                    
+
                   ),
                   SizedBox(height: height/50,),
 
@@ -537,6 +536,142 @@ void showAddNewCustomerDialog(
                       ),
                       child: const CalendarTextfield_Widget()),
 
+                  Container(
+                   // margin: const EdgeInsets.only(right: 16, left: 16, top: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Column(
+                      children: [
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text_Widget(
+                              text: 'Water Dispenser',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                            Text_Widget(
+                              text: '50 AED',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: blue3F9D,
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            SizedBox(
+                              width: width / 3.7,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.tag,
+                                    size: 24,
+                                    color: black0000,
+                                  ),
+                                  Text_Widget(
+                                    text: 'Sales',
+                                    fontSize: font16,
+                                    fontweight: wt600,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            SizedBox(
+                              width: width / 3.4,
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      countProvider.decrementSale();
+                                    },
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                  Text_Widget(
+                                    text: countProvider.saleCount.toString(),
+                                    fontSize: font22,
+                                    fontweight: wt500,
+                                  ),
+                                  InkWell(
+                                    onTap: () {
+                                      countProvider.incrementSale();
+                                    },
+                                    child: const CircleAvatar(
+                                      radius: 15,
+                                      backgroundColor: blueF3FF,
+                                      child: Icon(
+                                        CupertinoIcons.plus,
+                                        color: blue3F9D,
+                                        size: 18,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        const Divider(
+                          color: grey9B9B,
+                          thickness: 1,
+                        ),
+                        Consumer<MainProvider>(builder: (context, value, child) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: <Widget>[
+                              Transform.scale(
+                                scale: 1.3,
+                                child: Radio<String>(
+                                  value: 'Sale',
+                                  activeColor: blue3F9D,
+                                  groupValue: value.selectedValue,
+                                  onChanged: value.setSelectedValue,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: 'Sale',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                              Transform.scale(
+                                scale: 1.3,
+                                child: Radio<String>(
+                                  value: 'Facility',
+                                  activeColor: blue3F9D,
+                                  groupValue: value.selectedValue,
+                                  onChanged: value.setSelectedValue,
+                                ),
+                              ),
+                              Text_Widget(
+                                text: 'Facility',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              ),
+                            ],
+                          );
+                        }),
+                      ],
+                    ),
+                  ),
+
 
 
 
@@ -549,3 +684,4 @@ void showAddNewCustomerDialog(
         );
       });
 }
+
