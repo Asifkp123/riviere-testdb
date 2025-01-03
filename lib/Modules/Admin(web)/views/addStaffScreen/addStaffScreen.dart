@@ -1,19 +1,39 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/tabScreens.dart';
 import 'package:riviere/Modules/Admin(web)/views/addStaffScreen/widgets/tabbars.dart';
-import 'package:riviere/Modules/Admin(web)/views/manageNotificationScreen/createNotificationScreen.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 class AddStaffScreen extends StatelessWidget {
   AddStaffScreen({super.key});
+  List<String> employeeTypes = [
+    'Select Job Role',
+    'Sales Executive',
+    'Salesman',
+    'Driver',
+    'Store Operator',
+    'CC Agent',
+    'Cashier',
+    'Head Cashier',
+    'Finance Manager',
+    'Service Technician',
+    'Sales Manager',
+    'CC Manager',
+    'Store Manager',
+    'Branch Manager',
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +194,319 @@ class AddStaffScreen extends StatelessWidget {
                     fontSize: 19,
                     fontweight: wt500,
                     onPressed: () {
-                      callNext(CreateNotificationScreen(), context);
+                      showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return AlertDialog(
+                              backgroundColor: whiteF4F4,
+                              title: Align(
+                                  alignment: Alignment.topCenter,
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(),
+                                      Text_Widget(
+                                        text: "Add Staff",
+                                        fontSize: 22,
+                                        fontweight: wt500,
+                                      ),
+                                      InkWell(
+                                        onTap: () {
+                                          back(context);
+                                        },
+                                        child: CircleAvatar(
+                                            backgroundColor: Colors.white,
+                                            child: Center(
+                                                child:
+                                                    Icon(Icons.close_rounded))),
+                                      ),
+                                    ],
+                                  )),
+                              content: SizedBox(
+                                width: 900,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                          borderRadius:
+                                              BorderRadius.circular(30),
+                                          color: Colors.white),
+                                      height: 120,
+                                      width: 120,
+                                      child: Center(
+                                        child: Icon(
+                                          size: 55,
+                                          Icons.person,
+                                          color: greyEAED,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      height: 15,
+                                    ),
+                                    Container(
+                                      width: 130,
+                                      padding: EdgeInsets.symmetric(
+                                          vertical: 8, horizontal: 10),
+                                      decoration: BoxDecoration(
+                                          border: Border.all(
+                                              color: greyDADA, width: .5),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          color: Colors.white),
+                                      child: Center(
+                                          child: Text_Widget(
+                                        text: 'Upload Photo',
+                                        fontSize: 14,
+                                        fontweight: wt500,
+                                        color: blue3F9D,
+                                      )),
+                                    ),
+                                    SizedBox(
+                                      height: 16,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                            child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Padding(
+                                              padding: const EdgeInsets.only(
+                                                  left: 8.0),
+                                              child: Text(
+                                                'Job Role',
+                                                style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey[600]),
+                                              ),
+                                            ),
+                                            SizedBox(
+                                              height: 1,
+                                            ),
+                                            Container(
+                                              height: 47,
+                                              width: double.infinity,
+                                              margin: EdgeInsets.symmetric(
+                                                  horizontal: 4),
+                                              padding: EdgeInsets.all(8),
+                                              decoration: BoxDecoration(
+                                                color: Colors.white,
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                              ),
+                                              child: Consumer<AdminController>(
+                                                builder: (context,
+                                                    categoryProvider, child) {
+                                                  return DropdownButtonHideUnderline(
+                                                    child:
+                                                        DropdownButton<String>(
+                                                      dropdownColor:
+                                                          Colors.white,
+                                                      value: categoryProvider
+                                                          .selectedEmployeeType,
+                                                      items: employeeTypes
+                                                          .map((category) {
+                                                        return DropdownMenuItem<
+                                                            String>(
+                                                          value: category,
+                                                          child: Text(
+                                                            category,
+                                                            style: TextStyle(
+                                                                fontSize: 16,
+                                                                color: Colors
+                                                                    .black),
+                                                          ),
+                                                        );
+                                                      }).toList(),
+                                                      onChanged: (value) {
+                                                        categoryProvider
+                                                            .updateEmployeeType(
+                                                                value!);
+                                                      },
+                                                      icon: Icon(
+                                                          Icons
+                                                              .keyboard_arrow_down_outlined,
+                                                          color: Colors.black),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            ),
+                                          ],
+                                        )),
+                                        SizedBox(
+                                          width: 16,
+                                        ),
+                                        Expanded(
+                                          child: buildTextField("Region",
+                                              'Dubai', null, null, null),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(
+                                      height: 14,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: buildTextField(
+                                              'Employee ID',
+                                              'Enter employee id',
+                                              null,
+                                              null,
+                                              null),
+                                        ),
+                                        SizedBox(
+                                          width: 16,
+                                        ),
+                                        Expanded(
+                                          child: buildTextField('Route',
+                                              'Enter Route', null, null, null),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(
+                                      height: 14,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: buildTextField(
+                                              'Staff Name',
+                                              'Enter staff name',
+                                              null,
+                                              null,
+                                              null),
+                                        ),
+                                        SizedBox(
+                                          width: 16,
+                                        ),
+                                        Expanded(
+                                          child: buildTextField(
+                                              'Emirates ID',
+                                              'Enter emirates id',
+                                              null,
+                                              null,
+                                              null),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(
+                                      height: 14,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: buildTextField(
+                                              'Phone Number',
+                                              'Enter phone number',
+                                              null,
+                                              null,
+                                              null),
+                                        ),
+                                        SizedBox(
+                                          width: 16,
+                                        ),
+                                        Expanded(
+                                          child: SizedBox(),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(
+                                      height: 14,
+                                    ),
+                                    Consumer<MainProvider>(
+                                      builder: (context, value, child) {
+                                        return Row(
+                                          children: [
+                                            Transform.scale(
+                                              scale: 0.9,
+                                              child: Checkbox(
+                                                value: value.isSameAsMobileTwo,
+                                                onChanged: (bool? value1) {
+                                                  value.toggleSameAsMobileTwo(
+                                                      value1!);
+                                                },
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          4.0), // Optional, for rounded edges
+                                                ),
+                                                activeColor:
+                                                    blue3F9D, // Color when selected
+                                                checkColor: Colors
+                                                    .white, // Color of the checkmark
+                                                side: BorderSide(
+                                                    color:
+                                                        grey9F9F), // Border color when unselected
+                                              ),
+                                            ),
+                                            Text(
+                                                'WhatsApp number same as above',
+                                                style: GoogleFonts.poppins(
+                                                    textStyle: TextStyle(
+                                                  color: black0000,
+                                                  fontWeight: wt500,
+                                                  fontSize: font12,
+                                                ))),
+                                          ],
+                                        );
+                                      },
+                                    ),
+                                    SizedBox(
+                                      height: 14,
+                                    ),
+                                    Row(
+                                      children: [
+                                        Expanded(
+                                          child: buildTextField(
+                                              'Whatsapp Number',
+                                              'Enter whatsapp number',
+                                              null,
+                                              null,
+                                              null),
+                                        ),
+                                        SizedBox(
+                                          width: 16,
+                                        ),
+                                        Expanded(
+                                          child: SizedBox(),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              actions: <Widget>[
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: SecondaryButton_Widget(
+                                        text: 'Cancel',
+                                        onPressed: () {
+                                          back(context);
+                                        },
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 16,
+                                    ),
+                                    Expanded(
+                                      child: PrimaryButton_Widget(
+                                          text: 'Submit',
+                                          onPressed: () {
+                                            back(context);
+                                          }),
+                                    ),
+                                  ],
+                                )
+                              ],
+                            );
+                          });
                     },
                     height: 50,
                   )
@@ -293,4 +625,47 @@ class NotificationCard extends StatelessWidget {
       ),
     );
   }
+}
+
+Widget buildTextField(
+    String label, String hint, double? width, double? height, int? maxline) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Padding(
+        padding: const EdgeInsets.only(left: 8.0),
+        child: Text(
+          label,
+          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
+        ),
+      ),
+      SizedBox(
+        height: 1,
+      ),
+      Container(
+        width: width ?? double.infinity,
+        margin: EdgeInsets.symmetric(horizontal: 4),
+        padding: EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: SizedBox(
+          height: height ?? 30,
+          child: TextField(
+            maxLines: maxline ?? 1,
+            decoration: InputDecoration(
+              contentPadding: EdgeInsets.only(left: 0),
+              hintText: hint,
+              border: OutlineInputBorder(borderSide: BorderSide.none),
+            ),
+            onChanged: (text) {
+              // Handle the text input
+              print('Input: $text');
+            },
+          ),
+        ),
+      ),
+    ],
+  );
 }

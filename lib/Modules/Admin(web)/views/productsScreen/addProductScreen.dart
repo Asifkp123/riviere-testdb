@@ -9,15 +9,21 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
+
 class AddProductScreen extends StatelessWidget {
   const AddProductScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: Appbar_Widget(
         title: 'Add Product',
+        onBackPressed: () {
+          provider.backToPreviousScreen();
+        },
         fontSize: 16,
         fontWeight: wt600,
       ),

@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:flutter/rendering.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class InventoryScreenWithIn extends StatelessWidget {
- InventoryScreenWithIn({super.key});
+import '../../../../../Constants/myColors.dart';
+import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../Branch Controller/salesController.dart';
+
+class NewCustomerScreen extends StatelessWidget {
+  NewCustomerScreen({super.key});
   List<String> generateRoutes() {
     return List.generate(
       55,
@@ -19,186 +19,146 @@ class InventoryScreenWithIn extends StatelessWidget {
   }
 
   List<String> allColumns = [
-    'Date',
-    'Time',
-    'Particular',
-    'Quantity',
-    'Balance'
+    'Route',
+    'Customer',
+    'Joined Date',
+    'Sales Executive',
+    'Initial Bottles',
+    'DSR Bottles',
+    'This Week',
+    'Last Week',
+    '2nd Last week'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-    ['30/09/2024','10:30 AM','Particular Unit DXB', '100', '1485'],
-
-
-    [
-      'Total',
-      '',
-      '',
-      '',
-      '400',
-      '652',
-    ],
+    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2',],
+    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
+    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
+    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
+    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
+    ['109', 'Faris KP', '08/12/2024/', 'Muhammed RC', '2','2','2','2','2'],
+    ['108', 'Rahman TH','07/12/2024', 'Mustafa', '2','2','2','2','2'],
+    ['108', 'Mustafa','07/12/2024', 'Faris KP', '2','2','2','2','2'],
+    ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2','2','2','2','2'],
+    ['109', 'Faris KP','08/12/2024/', 'Muhammed RC', '2','2','2','2','2',],
+    ['108', 'Rahman TH', '07/12/2024', 'Mustafa', '2','2','2','2','2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
+    ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
   ];
- Widget _buildDataTable(
-     List<String> columns, List<List<String>> rows, BuildContext context) {
-   final double tableWidth = MediaQuery.of(context).size.width - 32;
 
-   return SizedBox(
-     width: double.infinity,
-     child: SingleChildScrollView(
-       scrollDirection: Axis.horizontal,
-       child: ConstrainedBox(
-         constraints: BoxConstraints(minWidth: tableWidth),
-         child: Theme(
-           data: Theme.of(context).copyWith(
-             dataTableTheme: DataTableThemeData(
-               headingTextStyle: const TextStyle(
-                 fontSize: 14,
-                 fontWeight: FontWeight.w500,
-                 color: Colors.white,
-               ),
-               dataTextStyle: const TextStyle(fontSize: 14),
-               horizontalMargin: 12,
-               columnSpacing: 20,
-               dividerThickness: 0.5,
-               headingRowColor: MaterialStateProperty.all(blueF3FF),
-             ),
-           ),
-           child: DataTable(
-             border: TableBorder.all(
-               color: Colors.white,
-               width: 1.5,
-             ),
-             decoration: const BoxDecoration(
-               color: Colors.white,
-             ),
-             columns: [
-               const DataColumn(
-                 label: Text(
-                   'SL',
-                   style: TextStyle(
-                       color: black2129,
-                       fontSize: 16,
-                       fontWeight: FontWeight.w600),
-                 ),
-               ),
-               ...columns.map((column) {
-                 return DataColumn(
-                   label: Text(
-                     column,
-                     style: const TextStyle(
-                         color: black2129,
-                         fontSize: 16,
-                         fontWeight: FontWeight.w600),
-                   ),
-                 );
-               }),
-             ],
-             rows: List.generate(
-               rows.length,
-                   (index) {
-                 // Check if the first cell is "Total"
-                 if (rows[index][0] == 'Total') {
-                   return DataRow(
-                     color: MaterialStateProperty.all(
-                       const Color(0xffEBEBEB), // Fixed color for "Total" row
-                     ),
-                     cells: [
-                       DataCell(Text(
-                         'Total',
-                         style: const TextStyle(
-                           color: black2129,
-                           fontSize: 14,
-                           fontWeight: FontWeight.w600,
-                         ),
-                       )),
-                       ...rows[index]
-                           .sublist(1)
-                           .asMap()
-                           .entries
-                           .map((entry) {
-                         final cell = entry.value;
-                         final columnIndex = entry.key + 1;
-                         return DataCell(
-                           Text(
-                             cell,
-                             textAlign: _isAlignedRight(columnIndex, columns)
-                                 ? TextAlign.end
-                                 : TextAlign.start,
-                             style: const TextStyle(
-                               color: black2129,
-                               fontSize: 14,
-                               fontWeight: FontWeight.w600,
-                             ),
-                           ),
-                         );
-                       })
-                           .toList(),
-                     ],
-                   );
-                 }
+  Widget _buildDataTable(
+      List<String> columns, List<List<String>> rows, BuildContext context) {
+    final double tableWidth = MediaQuery.of(context).size.width - 32;
 
-                 // Normal rows with SL number
-                 return DataRow(
-                   color: MaterialStateProperty.all(
-                     index.isEven ? Colors.white : whiteF5F5,
-                   ),
-                   cells: [
-                     DataCell(Text(
-                       '${index + 1}',
-                       style: const TextStyle(
-                         color: Color(0xFF545454),
-                         fontSize: 14,
-                         fontWeight: FontWeight.w600,
-                       ),
-                     )),
-                     ...rows[index]
-                         .asMap()
-                         .entries
-                         .map((entry) {
-                       final cell = entry.value;
-                       final columnIndex = entry.key;
-                       return DataCell(
-                         Text(
-                           cell,
-                           textAlign: _isAlignedRight(columnIndex, columns)
-                               ? TextAlign.end
-                               : TextAlign.start,
-                           style: const TextStyle(
-                             color: black2129,
-                             fontSize: 14,
-                             fontWeight: FontWeight.w400,
-                           ),
-                         ),
-                       );
-                     })
-                         .toList(),
-                   ],
-                 );
-               },
-             ),
-           ),
-         ),
-       ),
-     ),
-   );
- }
+    return SizedBox(
+      width: double.infinity,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minWidth: tableWidth),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              dataTableTheme: DataTableThemeData(
+                headingTextStyle: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                ),
+                dataTextStyle: const TextStyle(fontSize: 14),
+                horizontalMargin: 12,
+                columnSpacing: 20,
+                dividerThickness: 0.5,
+                headingRowColor: MaterialStateProperty.all(blue8ED0),
+              ),
+            ),
+            child: DataTable(
+              border: TableBorder.all(
+                color: Colors.white,
+                width: 1.5,
+              ),
+              decoration: const BoxDecoration(
+                color: Colors.white,
+              ),
+              columns: [
+                ...columns.map((column) {
+                  Widget label = Text(
+                    column,
+                    style: const TextStyle(
+                      color: whiteFFFF,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  );
 
- bool _isAlignedRight(int columnIndex, List<String> columns) {
-   // Define the columns to align to the right
-   final alignedColumns = ['Loaded', 'UnLoaded', 'Balance'];
-   if (columnIndex < columns.length) {
-     return alignedColumns.contains(columns[columnIndex]);
-   }
-   return false;
- }
+                  // Check if we need to add the sort icon
+                  if (['Joined Date', 'Initial Bottles','DSR Bottles', 'This Week', 'Last Week', '2nd Last week'].contains(column)) {
+                    label = Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        label,
+                        sizedBoxWT10, // Add spacing between text and icon
+                        Image.asset(
+                          'assets/icons/sortIcon.png',
+                          height: 16, // Adjust icon size as needed
+                          width: 16,
+                        ),
+                      ],
+                    );
+                  }
+
+                  return DataColumn(
+                    label: label,
+                  );
+                }),
+              ],
+              rows: List.generate(
+                rows.length,
+                    (index) {
+                  return DataRow(
+                    color: MaterialStateProperty.all(
+                      index.isEven ? Colors.white : whiteF5F5,
+                    ),
+                    cells: [
+                      ...rows[index].asMap().entries.map((entry) {
+                        final cell = entry.value;
+                        final columnIndex = entry.key;
+                        return DataCell(
+                          Text(
+                            cell,
+                            textAlign: _isAlignedRight(columnIndex, columns)
+                                ? TextAlign.end
+                                : TextAlign.start,
+                            style: const TextStyle(
+                              color: black2129,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w400,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+
+  bool _isAlignedRight(int columnIndex, List<String> columns) {
+    // Define the columns to align to the right
+    final alignedColumns = ['Initial Bottles',
+      'DSR Bottles',
+      'This Week',
+      'Last Week',
+      '2nd Last week'];
+    if (columnIndex < columns.length) {
+      return alignedColumns.contains(columns[columnIndex]);
+    }
+    return false;
+  }
 
 
   Widget _buildPagination() {
@@ -267,8 +227,8 @@ class InventoryScreenWithIn extends StatelessWidget {
                 topRight: Radius.circular(12),
               ),
             ),
-            child: Consumer<InventoryControllers>(
-              builder: (context, inventoryPro, child) {
+            child: Consumer<SalesController>(
+              builder: (context, salesPro, child) {
                 return Padding(
                   padding: const EdgeInsets.all(15),
                   child: Column(
@@ -367,7 +327,7 @@ class InventoryScreenWithIn extends StatelessWidget {
                                   width: 300, // Fixed width for FromDate
                                   child: InkWell(
                                     onTap: () {
-                                      inventoryPro.selectFromDate(context);
+                                      salesPro.selectFromDate(context);
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -387,7 +347,7 @@ class InventoryScreenWithIn extends StatelessWidget {
                                           SizedBox(width: 5),
                                           Text("From Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15),
+                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -400,7 +360,7 @@ class InventoryScreenWithIn extends StatelessWidget {
                                   width: 300, // Fixed width for ToDate
                                   child: InkWell(
                                     onTap: () {
-                                      inventoryPro.selectToDate(context);
+                                      salesPro.selectToDate(context);
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -420,7 +380,7 @@ class InventoryScreenWithIn extends StatelessWidget {
                                           SizedBox(width: 5),
                                           Text("To Date",
                                             // inventoryPro.formattedSelectedToDate,
-                                            style: TextStyle(fontSize: 15),
+                                            style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                         ],
@@ -452,14 +412,9 @@ class InventoryScreenWithIn extends StatelessWidget {
                             ),
                           ),
                         ],
-                      ),
-
-
-                      sizedBoxHT10,
-
+                      ), sizedBoxHT10,
                       // Data Table
                       _buildDataTable(allColumns, allRows, context),
-
                       // Pagination
                       Padding(
                         padding: const EdgeInsets.all(16),

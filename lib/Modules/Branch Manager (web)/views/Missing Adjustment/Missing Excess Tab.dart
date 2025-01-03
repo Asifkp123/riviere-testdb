@@ -8,15 +8,16 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Constants/my_functions.dart';
-import '../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Admin(web)/controllers/admin_controllers.dart';
-import '../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
-import '../Widgets/Route DropDown.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Admin(web)/controllers/admin_controllers.dart';
+import '../../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
+import '../../Widgets/Route DropDown.dart';
+import '../../Widgets/Tab Bar For Missing,Excess.dart';
 
 class MissingAdjustment extends StatelessWidget {
   const MissingAdjustment({super.key});
@@ -30,7 +31,7 @@ class MissingAdjustment extends StatelessWidget {
         builder: (context1,branchValue,child) {
           return Consumer<MainProvider>(
             builder: (context2,mainPro,child) {
-              return Consumer<AdminController>(
+              return Consumer<BranchController>(
                 builder: (context3,value,child) {
                   String selectedCategory =
                       value.selectedRouteCategoryForMissingOrExcessAdjust;
@@ -130,7 +131,7 @@ class MissingAdjustment extends StatelessWidget {
                                         Flexible(
                                           child: SizedBox(
                                             width: width / 2.31,
-                                            child: CustomToggleSwitchForRoute(
+                                            child: CustomToggleBrachSwitchForRoute(
                                               selectedContainerColor: blue8ED0,
                                               categories: const ['Missing', 'Excess'],
                                               selectedCategory: selectedCategory,

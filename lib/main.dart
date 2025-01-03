@@ -6,8 +6,8 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'package:riviere/Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -26,7 +26,12 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
+import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
+import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
+import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
@@ -38,14 +43,11 @@ import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen
 import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/Sales/Route/route.dart';
-import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Executive.dart';
-import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales ExecutiveView.dart';
-import 'Modules/Branch Manager (web)/views/Missing_Adjustment.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Route.dart';
 import 'Modules/Branch Manager (web)/views/homeScreen.dart';
-import 'Modules/Branch Manager (web)/views/service agreements.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/service agreements.dart';
 import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -53,22 +55,15 @@ import 'Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart
 import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/views_serviceAgreements/newServiceAgreements_for_admin.dart';
-import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
-import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
-import 'Modules/Customer Care Manager(web)/views/homePage.dart/home_page.dart';
-import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
-import 'Modules/Sales Executive/serviceAgreements_Screen.dart';
-import 'Modules/Sales Executive/views/homeScreen/home_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
-
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -198,6 +193,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => ServiceAgreementController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => SalesController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -208,7 +206,11 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: CustomersScreenBm(),
+        // home: HomeScreenForAdmin(),
+        // home: HomePage(),
+        // home: TogglePage(),
+        home: Missingpage(),
+        // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
@@ -218,7 +220,9 @@ class MyApp extends StatelessWidget {
         // home: SalesByCardForCashier(),
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
-
+        // home: CreateRoutesScreen(),
+        // home: ServiceAgreementTabBar(),
+        // home: NewCustomer(),
 
         // home: InventoryscreenTabbar(),
       ),

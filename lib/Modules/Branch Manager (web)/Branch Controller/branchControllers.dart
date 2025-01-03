@@ -179,6 +179,26 @@ class BranchController extends ChangeNotifier{
     }
   }
 
+  ///route for Missing Excess
 
+  String _selectedRouteCategoryForBranchMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust =>
+      _selectedRouteCategoryForBranchMissingOrExcessAdjust;
+
+  final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+  int get selectedRoutePageIndexForMissingOrExcessAdjust =>
+      _selectedRoutePageIndexForMissingOrExcessAdjust;
+
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForBranchMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+  int _selectedPageIndex = 0;
+  int get selectedPageIndex => _selectedPageIndex;
+
+  void setPageIndex(int index) {
+    _selectedPageIndex = index;
+    notifyListeners();
+  }
 
 }

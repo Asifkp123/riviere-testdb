@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
@@ -50,15 +50,16 @@ class CustomerDetailsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(double width, BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
         InkWell(
             onTap: () {
-              back(context);
+              provider.backToPreviousScreen();
             },
-            child: Icon(Icons.arrow_back_ios_new, size: width / 53.33)),
+            child: Icon(Icons.arrow_back_ios_new, size: 22)),
         sizedBoxWT5,
-        Text_Widget(text: 'Customer Details', fontSize: width / 58.18),
+        Text_Widget(text: 'Customer Details', fontSize: 22),
       ],
     );
   }

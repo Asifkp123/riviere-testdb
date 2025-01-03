@@ -15,21 +15,22 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+
   String _currentServiceTab = 'New';
-  String get currentServiceTab=>_currentServiceTab;
+  String get currentServiceTab => _currentServiceTab;
 
   void updateServiceTab(String item) {
     _currentServiceTab = item;
     notifyListeners();
   }
+
   String _currentCustomerTab = 'Active Customers';
-  String get currentCustomerTab=>_currentCustomerTab;
+  String get currentCustomerTab => _currentCustomerTab;
 
   void updateCustomerTab(String item) {
     _currentCustomerTab = item;
     notifyListeners();
   }
-
 
   String _selectedEmp = 'All';
 
@@ -218,15 +219,75 @@ class DashboardScreenControllerForAdmin with ChangeNotifier {
     notifyListeners();
   }
 
-  bool? showRouteBottleStoreWeb;
+  bool? showCustomerDetails;
+  bool? showAddProduct;
+  bool? showAddCoupon;
+  bool? showEnquiryDetail;
+  bool? showRouteDetail;
+  bool? showServiceAgreement;
+  bool? showMissingAdjustment;
+  bool? showProductSalesReport;
+  bool? showBuildSettings;
 
-  void showRouteBottleStoreWebScreen() {
-    showRouteBottleStoreWeb = true;
+  void showBuildSettingsScreen() {
+    showBuildSettings = true;
+    notifyListeners();
+  }
+
+  void showProductSalesReportScreen() {
+    showProductSalesReport = true;
+    notifyListeners();
+  }
+
+  void showServiceAgreementScreen() {
+    showServiceAgreement = true;
+    notifyListeners();
+  }
+
+  void showMissingAdjustmentScreen() {
+    showMissingAdjustment = true;
+    notifyListeners();
+  }
+
+  void showRouteScreen() {
+    showRouteDetail = true;
+    notifyListeners();
+  }
+
+  void showAddCouponScreen() {
+    showAddCoupon = true;
+    notifyListeners();
+  }
+
+  void showEnquiryDetailScreen() {
+    showEnquiryDetail = true;
+    notifyListeners();
+  }
+
+  void showCustomerDetailScreen() {
+    showCustomerDetails = true;
+    notifyListeners();
+  }
+
+  void showAddProductScreen() {
+    showAddProduct = true;
+    notifyListeners();
+  }
+
+  void backToRoutScreen() {
+    showServiceAgreement = false;
+    showMissingAdjustment = false;
+    showProductSalesReport = false;
+    showBuildSettings = false;
     notifyListeners();
   }
 
   void backToPreviousScreen() {
-    showRouteBottleStoreWeb = false;
+    showRouteDetail = false;
+    showEnquiryDetail = false;
+    showAddCoupon = false;
+    showAddProduct = false;
+    showCustomerDetails = false;
     notifyListeners();
   }
 
