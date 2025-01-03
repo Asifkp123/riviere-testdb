@@ -96,6 +96,15 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedLocation = '';
+
+  String get selectedLocation => _selectedLocation;
+
+  void updateLocation(String location) {
+    _selectedLocation = location;
+    notifyListeners();
+  }
+
 
   String mobileNumber = '';
   String whatsappNumber = '';
@@ -139,6 +148,36 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+  bool isNewBachelor = false;
+  void toggleNewCustomerBachelor(bool value) {
+    isNewBachelor = value;
+    notifyListeners();
+  }
+
+  bool isExistingNewCustomer = false;
+  void toggleNewCustomerExisting(bool value) {
+    isExistingNewCustomer = value;
+    notifyListeners();
+  }
+
+  bool isVeryArgentOrder = false;
+  void toggleArgentOrder(bool value) {
+    isVeryArgentOrder = value;
+    notifyListeners();
+  }
+
+  bool isCallCenterTeam = false;
+  void toggleCallCenterTeam(bool value) {
+    isCallCenterTeam = value;
+    notifyListeners();
+  }
+
+  bool isSalesmanager = false;
+  void toggleSalesmanager(bool value) {
+    isSalesmanager = value;
+    notifyListeners();
+  }
+
 
 
   bool isExpanded = false;
