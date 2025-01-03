@@ -26,9 +26,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
-import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
+
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
@@ -191,7 +189,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
-        home: HomeScreenForAdmin(),
+        // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),

@@ -4,9 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../SalesManager/Widgets/custom_autocomplete_search.dart';
-import '../../Branch Controller/salesController.dart';
+
+import '../../../../../Constants/myColors.dart';
+import '../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../../../Branch Controller/salesController.dart';
+
 class NewCustomerScreen extends StatelessWidget {
   NewCustomerScreen({super.key});
   List<String> generateRoutes() {
