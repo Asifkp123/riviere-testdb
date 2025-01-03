@@ -399,10 +399,15 @@ class ActiveCustomersScreenBm extends StatelessWidget {
                                         Column(
                                           mainAxisAlignment: MainAxisAlignment.start,
                                           children: [
-                                            Text_Widget(text:
-                                            "Location",
-                                              fontSize: font12,
-                                              color: grey9B9B,
+                                            Row(
+                                                children: [
+                                                sizedBoxWT10,
+                                                Text_Widget(text:
+                                                "Location",
+                                                  fontSize: font12,
+                                                  color: grey9B9B,
+                                                ),
+                                              ],
                                             ),
                                             const SizedBox(
                                               height: 2,
