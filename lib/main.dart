@@ -26,6 +26,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
@@ -205,6 +206,7 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
+        // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
         home: Missingpage(),
