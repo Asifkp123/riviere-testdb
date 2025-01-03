@@ -29,10 +29,9 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
-import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Widgets/MissingList.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
@@ -209,7 +208,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: Missingpage(),
+        home: MissingAdjustmentTabBar(),
         // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),

@@ -1,19 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
-import 'Widgets/sales Executive Toggle Lists.dart';
+import 'Widgets/salesManActiveList.dart';
+import 'Widgets/salesManLeaveList.dart';
+import 'Widgets/salesManVacationList.dart';
 
-class SalesExecutiveToggle extends StatefulWidget {
-  const SalesExecutiveToggle({super.key});
+
+class SalesMenToggle extends StatefulWidget {
+  const SalesMenToggle({super.key});
 
   @override
-  State<SalesExecutiveToggle> createState() => _SalesExecutiveToggleState();
+  State<SalesMenToggle> createState() => _SalesMenToggleState();
 }
 
-class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
+class _SalesMenToggleState extends State<SalesMenToggle> {
   int selectedIndex = 0;
 
   @override
@@ -73,7 +77,7 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                         ),
                         sizedBoxHT12,
                         Text(
-                          "Sales Executives",
+                          "Sales Men",
                           style: GoogleFonts.poppins(
                             fontSize: font13,
                             fontWeight: wt400,
@@ -81,8 +85,9 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        if (selectedIndex == 0) buildActiveGrid(context),
-                        if (selectedIndex == 1) buildActiveGrid(context),
+                        if (selectedIndex == 0) SalesMenBuildActiveGrid(context),
+                        if (selectedIndex == 1) SalesMenbuildVacationGrid(context),
+                        if (selectedIndex == 2) SalesMenbuildLeaveGrid(context),
                       ],
                     ),
                   ),
