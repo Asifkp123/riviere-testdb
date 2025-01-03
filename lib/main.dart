@@ -6,6 +6,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -27,14 +28,19 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 
+import 'Modules/Admin(web)/views/FOC RequestScreen/ApprovedFOCRequestsScreen.dart';
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
 import 'Modules/Branch Manager (web)/Sales/Route/sales normalView.dart';
 import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Exicutive Toggle.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Service_Status.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
-import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
+// import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
+// import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
+import 'Modules/Branch Manager (web)/views/sales/Create Routes/createRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
@@ -63,8 +69,14 @@ import 'Modules/Admin(web)/views/routes/views_serviceAgreements/newServiceAgreem
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Sales Executive/phoneOrder_Screen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/Salesman/views/currentStatusScreen/couponBookReport.dart';
+import 'Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
+import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
+import 'Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
+import 'Modules/Salesman/views/homeScreen/views/phoneOrderScreen/service_screen_for_phone_orders.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -201,6 +213,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => CRMController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -214,8 +229,8 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: Missingpage(),
-        home: HomeScreenForAdmin(),
+        // home: Missingpage(),
+        // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
@@ -223,8 +238,10 @@ class MyApp extends StatelessWidget {
         // home: SplashScreen(),
         // home: BuildingSettings(),
         // home: SalesByCardForCashier(),
-        home: ServiceAgreementTabBar(),
-        // home: NewCustomer(),
+        // home: Approvedfocrequestsscreen(),
+        // home: ServiceScreenForPhoneOrders(),
+        // home: PhoneOrderScreen(),
+        home: ServiceStatus(),
         // home: CreateRoutesScreen(),
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),

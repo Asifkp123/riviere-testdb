@@ -87,7 +87,8 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       valueListenable: _selectedFilter,
                       builder: (context, selectedFilter, child) {
                         final isSelected = selectedFilter == filter;
-                        return Container(
+                        return
+                          Container(
                           height: 45,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 8),
