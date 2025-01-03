@@ -2,7 +2,8 @@
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 
-import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+
 
 Widget buildBuildingContainers(BuildContext context) {
   return Row(
