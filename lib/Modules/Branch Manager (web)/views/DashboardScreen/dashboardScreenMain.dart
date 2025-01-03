@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -35,9 +36,7 @@ class DashboardScreenForBM extends StatelessWidget {
     Center(
       child: Text('Create Route'),
     ),
-    Center(
-      child: Text('Dashboard'),
-    ),
+    DashboardScreenForCMR(),
     Center(
       child: Text('Total Raised Tickets'),
     ),
