@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+
 import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
 class Product {
   final String image;
@@ -20,7 +22,6 @@ class Product {
 
 class ProductWiseSalesReportForAdmin extends StatelessWidget {
   ProductWiseSalesReportForAdmin({super.key});
-
 
   final List<Product> petBottlesData = [
     const Product(
@@ -80,7 +81,6 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
       count: '350',
       amount: 2000,
     ),
-
   ];
 
   @override
@@ -131,7 +131,8 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildDateSelection(BuildContext context, double width, double height) {
+  Widget _buildDateSelection(
+      BuildContext context, double width, double height) {
     return Row(
       children: [
         Expanded(
@@ -181,8 +182,6 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
     return "${date.day}/${date.month}/${date.year}";
   }
 
-
-
   Widget _buildDateButton({
     required double width,
     required double height,
@@ -216,16 +215,14 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
                 size: width / 60,
               ),
             ),
-            Text(
-              text,
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: width / 100,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF545454),
-                ),
-              )
-            ),
+            Text(text,
+                style: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: width / 100,
+                    fontWeight: FontWeight.w500,
+                    color: const Color(0xFF545454),
+                  ),
+                )),
           ],
         ),
       ),
@@ -314,44 +311,38 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
       children: [
         Expanded(
           flex: 2,
-          child: Text(
-            'Product',
-            style:  GoogleFonts.poppins(
-              textStyle: const TextStyle(
-                color: Color(0xFF545454),
-                fontWeight: FontWeight.w500,
-                fontSize: 14,
-              ),
-            )
-          ),
-        ),
-        Expanded(
-          child: Center(
-            child: Text(
-              'Quantity',
+          child: Text('Product',
               style: GoogleFonts.poppins(
-                textStyle:   const TextStyle(
+                textStyle: const TextStyle(
                   color: Color(0xFF545454),
                   fontWeight: FontWeight.w500,
                   fontSize: 14,
                 ),
-              )
-            ),
+              )),
+        ),
+        Expanded(
+          child: Center(
+            child: Text('Quantity',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                )),
           ),
         ),
         Expanded(
           child: Align(
             alignment: Alignment.centerRight,
-            child: Text(
-              'Amount',
-              style: GoogleFonts.poppins(
-                textStyle:  const TextStyle(
-                  color: Color(0xFF545454),
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                ),
-              )
-            ),
+            child: Text('Amount',
+                style: GoogleFonts.poppins(
+                  textStyle: const TextStyle(
+                    color: Color(0xFF545454),
+                    fontWeight: FontWeight.w500,
+                    fontSize: 14,
+                  ),
+                )),
           ),
         ),
       ],
@@ -376,45 +367,39 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
                   width: width,
                   height: height,
                 ),
-                Text(
-                  product.text,
-                  style:  GoogleFonts.poppins(
-                    textStyle: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  )
-                ),
+                Text(product.text,
+                    style: GoogleFonts.poppins(
+                      textStyle: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    )),
               ],
             ),
           ),
           Expanded(
             child: Center(
-              child: Text(
-                product.count,
-                style: GoogleFonts.poppins(
-                  textStyle:  const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                )
-              ),
+              child: Text(product.count,
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  )),
             ),
           ),
           Expanded(
             child: Align(
               alignment: Alignment.centerRight,
-              child: Text(
-                '${product.amount.toStringAsFixed(0)} AED',
-                style: GoogleFonts.poppins(
-                  textStyle: const TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14,
-                  ),
-                )
-              ),
+              child: Text('${product.amount.toStringAsFixed(0)} AED',
+                  style: GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14,
+                    ),
+                  )),
             ),
           ),
         ],
@@ -422,7 +407,8 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildProductImage(String image, {
+  Widget _buildProductImage(
+    String image, {
     required double width,
     required double height,
   }) {
@@ -450,23 +436,22 @@ class ProductWiseSalesReportForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
         InkWell(
-          onTap: () => Navigator.pop(context),
+          onTap: () => provider.backToRoutScreen(),
           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
         ),
         const SizedBox(width: 5),
-        Text(
-          'Product wise sales Report',
-          style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: width / 71.11,
-              fontWeight: FontWeight.w500,
-              color: Colors.black,
-            ),
-          )
-        ),
+        Text('Product wise sales Report',
+            style: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: width / 71.11,
+                fontWeight: FontWeight.w500,
+                color: Colors.black,
+              ),
+            )),
       ],
     );
   }

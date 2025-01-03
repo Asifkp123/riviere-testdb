@@ -27,6 +27,24 @@ class AdminController with ChangeNotifier {
     notifyListeners();
   }
 
+  String _selectedMineralCompanies = 'Current Supplier';
+
+  String get selectedMineralCompanies => _selectedMineralCompanies;
+
+  void updateCurrentSupplier(String newCategory) {
+    _selectedMineralCompanies = newCategory;
+    notifyListeners();
+  }
+
+  String _selectedEmployeeType = 'Select Job Role';
+
+  String get selectedEmployeeType => _selectedEmployeeType;
+
+  void updateEmployeeType(String newCategory) {
+    _selectedEmployeeType = newCategory;
+    notifyListeners();
+  }
+
   String _selectedCategory = 'Pet Bottles';
 
   String get selectedCategory => _selectedCategory;
@@ -168,7 +186,6 @@ class AdminController with ChangeNotifier {
 
   List<int> get counts => _counts;
 
-
   void incrementCount(int index) {
     _counts[index]++;
     notifyListeners();
@@ -181,14 +198,11 @@ class AdminController with ChangeNotifier {
     }
   }
 
-
   DateTime? _selectedProductWiseFromDate;
   DateTime? _selectedCProductWiseToDate;
 
-
   DateTime? get selectedProductWiseFromDate => _selectedProductWiseFromDate;
   DateTime? get selectedProductWiseToDate => _selectedCProductWiseToDate;
-
 
   Future<void> selectProductWiseFromDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
@@ -217,5 +231,4 @@ class AdminController with ChangeNotifier {
       notifyListeners();
     }
   }
-
 }

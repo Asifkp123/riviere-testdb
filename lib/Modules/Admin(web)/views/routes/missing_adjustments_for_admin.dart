@@ -4,13 +4,14 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/Widgets/CustomTabBar_ForRoute.dart';
 import '../../../SalesManager/controllers/salesmanager_Home_Screen_Controller.dart';
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
 class MissingAdjustmentsForAdmin extends StatelessWidget {
   const MissingAdjustmentsForAdmin({super.key});
@@ -27,10 +28,8 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
             String selectedCategory =
                 value.selectedRouteCategoryForMissingOrExcessAdjust;
 
-
-            double dateContainerWidth = selectedCategory == 'Excess'
-                ? width / 4
-                : width / 10.14;
+            double dateContainerWidth =
+                selectedCategory == 'Excess' ? width / 4 : width / 10.14;
 
             return SingleChildScrollView(
               child: Column(
@@ -38,8 +37,7 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                   _buildHeader(context, width),
                   sizedBoxHT20,
                   Container(
-
-                    padding:  EdgeInsets.all(width/80),
+                    padding: EdgeInsets.all(width / 80),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(12),
                       color: whiteFFFF,
@@ -58,7 +56,9 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                   categories: const ['Missing', 'Excess'],
                                   selectedCategory: selectedCategory,
                                   onCategorySelected: (category) {
-                                    value.setRouteCategoryForMissingOrExcessAdjust(category);
+                                    value
+                                        .setRouteCategoryForMissingOrExcessAdjust(
+                                            category);
                                   },
                                   onToggleIndexChanged: (index) {
                                     value.setPageIndex;
@@ -77,7 +77,8 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                     padding: EdgeInsets.all(width / 160),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(width / 106.66),
+                                        borderRadius: BorderRadius.circular(
+                                            width / 106.66),
                                         border: Border.all(color: whiteEBEB)),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -89,22 +90,26 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                         ),
                                         sizedBoxWT8,
                                         Flexible(
-                                          child: mainPro.selectedFromDateMA != null
+                                          child: mainPro.selectedFromDateMA !=
+                                                  null
                                               ? Text(
-                                            DateFormat('dd/MM/yyyy')
-                                                .format(mainPro.selectedFromDateMA!),
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: width / 91.42,
-                                            ),
-                                          )
+                                                  DateFormat('dd/MM/yyyy')
+                                                      .format(mainPro
+                                                          .selectedFromDateMA!),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: width / 91.42,
+                                                  ),
+                                                )
                                               : Text("From Date",
-                                              overflow: TextOverflow.ellipsis,
-                                              style: GoogleFonts.poppins(
-                                                color: grey5454,
-                                                fontWeight: wt400,
-                                                fontSize: width / 91.42,
-                                              )),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts.poppins(
+                                                    color: grey5454,
+                                                    fontWeight: wt400,
+                                                    fontSize: width / 91.42,
+                                                  )),
                                         ),
                                       ],
                                     ),
@@ -119,7 +124,8 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                     padding: EdgeInsets.all(width / 160),
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
-                                        borderRadius: BorderRadius.circular(width / 106.66),
+                                        borderRadius: BorderRadius.circular(
+                                            width / 106.66),
                                         border: Border.all(color: whiteEBEB)),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -131,22 +137,26 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
                                         ),
                                         sizedBoxWT8,
                                         Flexible(
-                                          child: mainPro.selectedToDateMA != null
+                                          child: mainPro.selectedToDateMA !=
+                                                  null
                                               ? Text(
-                                            DateFormat('dd/MM/yyyy')
-                                                .format(mainPro.selectedToDateMA!),
-                                            overflow: TextOverflow.ellipsis,
-                                            style: GoogleFonts.poppins(
-                                              fontSize: width / 91.42,
-                                            ),
-                                          )
+                                                  DateFormat('dd/MM/yyyy')
+                                                      .format(mainPro
+                                                          .selectedToDateMA!),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: width / 91.42,
+                                                  ),
+                                                )
                                               : Text("To Date",
-                                              overflow: TextOverflow.ellipsis,
-                                              style: GoogleFonts.poppins(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w400,
-                                                fontSize: width / 91.42,
-                                              )),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: GoogleFonts.poppins(
+                                                    color: grey5454,
+                                                    fontWeight: FontWeight.w400,
+                                                    fontSize: width / 91.42,
+                                                  )),
                                         ),
                                       ],
                                     ),
@@ -171,10 +181,11 @@ class MissingAdjustmentsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
         InkWell(
-          onTap: () => back(context),
+          onTap: () => provider.backToRoutScreen(),
           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
         ),
         sizedBoxWT5,
@@ -299,237 +310,236 @@ Widget missingViewScreen(BuildContext context) {
         ),
       ),
       sizedBoxHT10,
-      Consumer<AdminController>(
-        builder: (context,adPro,child) {
-          return ListView.builder(
-            itemCount: 4,
-            physics: const NeverScrollableScrollPhysics(),
-            shrinkWrap: true,
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Container(
-                  padding: EdgeInsets.all(width / 80),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(width / 106.66),
-                    border: Border.all(color: whiteEBEB),
-                    color: whiteFFFF,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        flex: 1,
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Flexible(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                            'assets/images/location.png',
-                                            width: width / 53.33,
-                                            height: width / 53.33,
-                                            color: black1111,
-                                          ),
-                                          sizedBoxWT5,
-                                          Flexible(
-                                            child: Text_Widget(
-                                              text: 'Dubai',
-                                              fontSize: width / 91.42,
-                                              fontweight: wt600,
-                                              color: black1111,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                      sizedBoxHT20,
-                                      Text_Widget(
-                                        text: 'Arif Khan',
-                                        fontSize: width / 91.42,
-                                        fontweight: wt500,
-                                        color: grey5454,
-                                      )
-                                    ],
-                                  ),
-                                ),
-                                Flexible(
-                                  child: Column(
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Image.asset(
-                                            'assets/icons/routeIcon.png',
-                                            width: width / 53.33,
-                                            height: width / 53.33,
-                                            color: black1111,
-                                          ),
-                                          sizedBoxWT5,
-                                          Flexible(
-                                            // Added Flexible
-                                            child: Text_Widget(
-                                              text: 'Route 109',
-                                              fontSize: width / 91.42,
-                                              fontweight: wt600,
-                                              color: black1111,
-                                            ),
-                                          )
-                                        ],
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.end,
+      Consumer<AdminController>(builder: (context, adPro, child) {
+        return ListView.builder(
+          itemCount: 4,
+          physics: const NeverScrollableScrollPhysics(),
+          shrinkWrap: true,
+          itemBuilder: (context, index) {
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Container(
+                padding: EdgeInsets.all(width / 80),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(width / 106.66),
+                  border: Border.all(color: whiteEBEB),
+                  color: whiteFFFF,
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Flexible(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text_Widget(
-                                      text: '40 AED',
-                                      fontSize: width / 91.42,
-                                      fontweight: wt500,
-                                      color: red3B30,
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                          'assets/images/location.png',
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          color: black1111,
+                                        ),
+                                        sizedBoxWT5,
+                                        Flexible(
+                                          child: Text_Widget(
+                                            text: 'Dubai',
+                                            fontSize: width / 91.42,
+                                            fontweight: wt600,
+                                            color: black1111,
+                                          ),
+                                        )
+                                      ],
                                     ),
                                     sizedBoxHT20,
                                     Text_Widget(
-                                      text: '23/08/2025',
+                                      text: 'Arif Khan',
                                       fontSize: width / 91.42,
-                                      color: grey5454,
                                       fontweight: wt500,
+                                      color: grey5454,
                                     )
                                   ],
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                      sizedBoxWT20,
-                      Expanded(
-                        flex: 1,
-                        child: Column(
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Flexible(
-                                  child: Text_Widget(
-                                    text: 'Filled Five Gallon Bottle',
-                                    fontSize: width / 91.42,
-                                    fontweight: wt600,
-                                    color: black1111,
-                                  ),
-                                ),
-                                Row(
+                              ),
+                              Flexible(
+                                child: Column(
                                   children: [
-                                    GestureDetector(
-                                      onTap: () => adPro.decrementCount(index),
-                                      child: Container(
-                                        height: width / 42.66,
-                                        width: width / 42.66,
-                                        decoration: const BoxDecoration(
-                                          color: blueF3FF,
-                                          shape: BoxShape.circle,
+                                    Row(
+                                      children: [
+                                        Image.asset(
+                                          'assets/icons/routeIcon.png',
+                                          width: width / 53.33,
+                                          height: width / 53.33,
+                                          color: black1111,
                                         ),
-                                        child: Icon(
-                                          CupertinoIcons.minus,
-                                          size: width / 87.07,
-                                        ),
-                                      ),
-                                    ),
-                                    sizedBoxWT10,
-                                    Text_Widget(
-                                      text:  adPro.counts[index].toString(),
-                                      fontSize: width / 80,
-                                      fontweight: wt500,
-                                      color: black1111,
-                                    ),
-                                    sizedBoxWT10,
-                                    GestureDetector(
-                                      onTap: () => adPro.incrementCount(index),
-                                      child: Container(
-                                        height: width / 42.66,
-                                        width: width / 42.66,
-                                        decoration: const BoxDecoration(
-                                          color: blueF3FF,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Icon(
-                                          CupertinoIcons.add,
-                                          size: width / 87.07,
-                                        ),
-                                      ),
+                                        sizedBoxWT5,
+                                        Flexible(
+                                          // Added Flexible
+                                          child: Text_Widget(
+                                            text: 'Route 109',
+                                            fontSize: width / 91.42,
+                                            fontweight: wt600,
+                                            color: black1111,
+                                          ),
+                                        )
+                                      ],
                                     ),
                                   ],
                                 ),
-                              ],
-                            ),
-                            const SizedBox(height: 20),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: width / 256,
-                                      horizontal: width / 67.36,
-                                    ),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(45.71),
-                                        border: Border.all(
-                                            color: grey5454, width: 0.6)),
-                                    child: Center(
-                                        child: Text_Widget(
-                                      text: 'Reject',
-                                      fontSize: width / 91.42,
-                                      fontweight: wt600,
-                                      color: red3B30,
-                                    )),
+                              ),
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Text_Widget(
+                                    text: '40 AED',
+                                    fontSize: width / 91.42,
+                                    fontweight: wt500,
+                                    color: red3B30,
                                   ),
-                                ),
-                                SizedBox(width: width / 128),
-                                Expanded(
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      vertical: width / 256,
-                                      horizontal: width / 67.36,
-                                    ),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(45.71),
-                                        border: Border.all(
-                                            color: grey5454, width: 0.6)),
-                                    child: Center(
-                                        child: Text_Widget(
-                                      text: 'Approve',
-                                      fontSize: width / 91.42,
-                                      fontweight: wt600,
-                                      color: greenC759,
-                                    )),
-                                  ),
-                                )
-                              ],
-                            )
-                          ],
-                        ),
+                                  sizedBoxHT20,
+                                  Text_Widget(
+                                    text: '23/08/2025',
+                                    fontSize: width / 91.42,
+                                    color: grey5454,
+                                    fontweight: wt500,
+                                  )
+                                ],
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    sizedBoxWT20,
+                    Expanded(
+                      flex: 1,
+                      child: Column(
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Flexible(
+                                child: Text_Widget(
+                                  text: 'Filled Five Gallon Bottle',
+                                  fontSize: width / 91.42,
+                                  fontweight: wt600,
+                                  color: black1111,
+                                ),
+                              ),
+                              Row(
+                                children: [
+                                  GestureDetector(
+                                    onTap: () => adPro.decrementCount(index),
+                                    child: Container(
+                                      height: width / 42.66,
+                                      width: width / 42.66,
+                                      decoration: const BoxDecoration(
+                                        color: blueF3FF,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        CupertinoIcons.minus,
+                                        size: width / 87.07,
+                                      ),
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  Text_Widget(
+                                    text: adPro.counts[index].toString(),
+                                    fontSize: width / 80,
+                                    fontweight: wt500,
+                                    color: black1111,
+                                  ),
+                                  sizedBoxWT10,
+                                  GestureDetector(
+                                    onTap: () => adPro.incrementCount(index),
+                                    child: Container(
+                                      height: width / 42.66,
+                                      width: width / 42.66,
+                                      decoration: const BoxDecoration(
+                                        color: blueF3FF,
+                                        shape: BoxShape.circle,
+                                      ),
+                                      child: Icon(
+                                        CupertinoIcons.add,
+                                        size: width / 87.07,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: width / 256,
+                                    horizontal: width / 67.36,
+                                  ),
+                                  decoration: BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.circular(45.71),
+                                      border: Border.all(
+                                          color: grey5454, width: 0.6)),
+                                  child: Center(
+                                      child: Text_Widget(
+                                    text: 'Reject',
+                                    fontSize: width / 91.42,
+                                    fontweight: wt600,
+                                    color: red3B30,
+                                  )),
+                                ),
+                              ),
+                              SizedBox(width: width / 128),
+                              Expanded(
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: width / 256,
+                                    horizontal: width / 67.36,
+                                  ),
+                                  decoration: BoxDecoration(
+                                      borderRadius:
+                                          BorderRadius.circular(45.71),
+                                      border: Border.all(
+                                          color: grey5454, width: 0.6)),
+                                  child: Center(
+                                      child: Text_Widget(
+                                    text: 'Approve',
+                                    fontSize: width / 91.42,
+                                    fontweight: wt600,
+                                    color: greenC759,
+                                  )),
+                                ),
+                              )
+                            ],
+                          )
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-              );
-            },
-          );
-        }
-      )
+              ),
+            );
+          },
+        );
+      })
     ],
   );
 }
 
 Widget excessViewScreen(BuildContext context) {
-
   var width = MediaQuery.of(context).size.width;
   List<String> routeHeads = [
     "Route 105",
@@ -630,89 +640,90 @@ Widget excessViewScreen(BuildContext context) {
         ),
       ),
       sizedBoxHT10,
-     ListView.builder(
-       itemCount: routeHeads.length,
-       shrinkWrap: true,
-       physics: const NeverScrollableScrollPhysics(),
-       itemBuilder: (context, index) {
-       return  Padding(
-         padding: const EdgeInsets.only(bottom: 10),
-         child: Container(
-           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
-           decoration: BoxDecoration(
-             borderRadius: BorderRadius.circular(12),
-             border: Border.all(color: whiteEBEB),
-             color: whiteFFFF,
-           ),
-           child: Column(
-             mainAxisAlignment: MainAxisAlignment.spaceBetween,
-             crossAxisAlignment: CrossAxisAlignment.start,
-             children: [
-               Row(
-                 mainAxisAlignment: MainAxisAlignment.start,
-                 children: [
-                   Image.asset(
-                     "assets/images/routeimg.png",
-                     scale: 3.3,
-                     color: black0000,
-                   ),
-                   SizedBox(
-                     width: 4,
-                   ),
-                   Text(
-                     routeHeads[index],
-                     style: GoogleFonts.poppins(
-                       color: black1111,
-                       fontWeight: FontWeight.w600,
-                       fontSize: 13,
-                     ),
-                   )
-                 ],
-               ),
-               SizedBox(
-                 height: 8,
-               ),
-               Text("23/08/2025",
-                   style: GoogleFonts.poppins(
-                     color: grey5454,
-                     fontWeight: FontWeight.w400,
-                     fontSize: 13,
-                   )),
-               SizedBox(
-                 height: 8,
-               ),
-               Divider(
-                 height: 0.04,
-                 color: grey9B9B.withOpacity(0.4),
-               ),
-               SizedBox(
-                 height: 8,
-               ),
-               Row(
-                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                 children: [
-                   Text("Filled Five Gallon Bottle",
-                       style: GoogleFonts.poppins(
-                         color: black1111,
-                         fontWeight: FontWeight.w500,
-                         fontSize: 13,
-                       )),
-                   Padding(
-                     padding: const EdgeInsets.only(right: 10),
-                     child: Text("2",
-                         style: GoogleFonts.poppins(
-                           color: black1111,
-                           fontWeight: FontWeight.w500,
-                           fontSize: 13,
-                         )),
-                   )
-                 ],
-               ),
-             ],
-           ),
-         ),
-       );
-     },)
+      ListView.builder(
+        itemCount: routeHeads.length,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: whiteEBEB),
+                color: whiteFFFF,
+              ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      Image.asset(
+                        "assets/images/routeimg.png",
+                        scale: 3.3,
+                        color: black0000,
+                      ),
+                      SizedBox(
+                        width: 4,
+                      ),
+                      Text(
+                        routeHeads[index],
+                        style: GoogleFonts.poppins(
+                          color: black1111,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
+                      )
+                    ],
+                  ),
+                  SizedBox(
+                    height: 8,
+                  ),
+                  Text("23/08/2025",
+                      style: GoogleFonts.poppins(
+                        color: grey5454,
+                        fontWeight: FontWeight.w400,
+                        fontSize: 13,
+                      )),
+                  SizedBox(
+                    height: 8,
+                  ),
+                  Divider(
+                    height: 0.04,
+                    color: grey9B9B.withOpacity(0.4),
+                  ),
+                  SizedBox(
+                    height: 8,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text("Filled Five Gallon Bottle",
+                          style: GoogleFonts.poppins(
+                            color: black1111,
+                            fontWeight: FontWeight.w500,
+                            fontSize: 13,
+                          )),
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: Text("2",
+                            style: GoogleFonts.poppins(
+                              color: black1111,
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13,
+                            )),
+                      )
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      )
     ],
   );
 }

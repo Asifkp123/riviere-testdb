@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../../Constants/fontWeights.dart';
 import '../../controllers/admin_controllers.dart';
 
@@ -35,7 +36,7 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   children: [
-                    _buildHeader(width,context),
+                    _buildHeader(width, context),
                     sizedBoxHT20,
                     _buildCustomerDetailsCard(context, controller.isExpanded),
                   ],
@@ -48,14 +49,15 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(double width,BuildContext context) {
+  Widget _buildHeader(double width, BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
-       InkWell(
-         onTap: (){
-           back(context);
-         },
-           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33)),
+        InkWell(
+            onTap: () {
+              provider.backToPreviousScreen();
+            },
+            child: Icon(Icons.arrow_back_ios_new, size: width / 53.33)),
         sizedBoxWT5,
         Text_Widget(text: 'New Enquiry', fontSize: width / 58.18),
       ],
@@ -72,7 +74,8 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
           if (isExpanded)
             _buildInfoItem(
               label: 'Remarks',
-              value: 'Business customer - deliver during office hours (10 AM - 4 PM)',
+              value:
+                  'Business customer - deliver during office hours (10 AM - 4 PM)',
             ),
           sizedBoxHT10,
           _buildViewToggleButton(),
@@ -84,7 +87,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
 
   Widget _buildCustomerInfoGrid(bool isExpanded) {
     final List<Widget> column1BaseItems = [
-      _buildInfoItem(label: 'Customer Status', value: 'Active', valueColor: greenCB00, valueWeight: wt700),
+      _buildInfoItem(
+          label: 'Customer Status',
+          value: 'Active',
+          valueColor: greenCB00,
+          valueWeight: wt700),
       _buildInfoItem(label: 'Phone Number 1', value: '+054 839 2339'),
       _buildInfoItem(label: 'Phone Number 4', value: '+054 839 2339'),
     ];
@@ -99,7 +106,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column2BaseItems = [
-      _buildInfoItem(label: 'Weekly Average Consumption', value: '14', valueColor: blue8ED0, valueWeight: wt700),
+      _buildInfoItem(
+          label: 'Weekly Average Consumption',
+          value: '14',
+          valueColor: blue8ED0,
+          valueWeight: wt700),
       _buildInfoItem(label: 'Phone Number 2', value: '+054 839 2339'),
       _buildInfoItem(label: 'WhatsApp Number', value: '+054 839 2339'),
     ];
@@ -114,7 +125,11 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
     ];
 
     final List<Widget> column3BaseItems = [
-      _buildInfoItem(label: 'Customer Price', value: '6.5 AED', valueColor: blue3F9D, valueWeight: wt700),
+      _buildInfoItem(
+          label: 'Customer Price',
+          value: '6.5 AED',
+          valueColor: blue3F9D,
+          valueWeight: wt700),
       _buildInfoItem(label: 'Phone Number 3', value: '+054 839 2339'),
       _buildInfoItem(label: 'Joined Date', value: '12-02-2022'),
     ];
@@ -130,11 +145,17 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Expanded(child: _buildInfoColumn(column1BaseItems, isExpanded ? column1ExpandedItems : [])),
+        Expanded(
+            child: _buildInfoColumn(
+                column1BaseItems, isExpanded ? column1ExpandedItems : [])),
         sizedBoxWT20,
-        Expanded(child: _buildInfoColumn(column2BaseItems, isExpanded ? column2ExpandedItems : [])),
+        Expanded(
+            child: _buildInfoColumn(
+                column2BaseItems, isExpanded ? column2ExpandedItems : [])),
         sizedBoxWT20,
-        Expanded(child: _buildInfoColumn(column3BaseItems, isExpanded ? column3ExpandedItems : [])),
+        Expanded(
+            child: _buildInfoColumn(
+                column3BaseItems, isExpanded ? column3ExpandedItems : [])),
       ],
     );
   }
@@ -161,7 +182,9 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 7),
             decoration: const BoxDecoration(
               color: whiteF4F4,
-              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(16),bottomRight:Radius.circular(16) ),
+              borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -217,7 +240,4 @@ class NewEnquiryDetailsForAdmin extends StatelessWidget {
       ),
     );
   }
-
-
-
 }

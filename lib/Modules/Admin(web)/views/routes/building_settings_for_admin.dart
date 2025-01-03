@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
+
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
-
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
 
 class BuildingSettingsForAdmin extends StatelessWidget {
   const BuildingSettingsForAdmin({super.key});
@@ -36,13 +37,14 @@ class BuildingSettingsForAdmin extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, double width) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Row(
       children: [
         InkWell(
-          onTap: () => back(context),
+          onTap: () => provider.backToRoutScreen(),
           child: Icon(Icons.arrow_back_ios_new, size: width / 53.33),
         ),
-       sizedBoxWT5,
+        sizedBoxWT5,
         Text_Widget(
           text: 'Building Settings',
           fontSize: width / 71.11,
@@ -71,7 +73,8 @@ class BuildingSettingsForAdmin extends StatelessWidget {
           sizedBoxHT8,
           _buildCardRow(width, blue3F9D, [114]),
           sizedBoxHT8,
-          _buildAlignedCardColumn(width, orange770A, [115, 116, 117], isEnd: true),
+          _buildAlignedCardColumn(width, orange770A, [115, 116, 117],
+              isEnd: true),
           sizedBoxHT8,
           _buildCardRow(width, blue3F9D, [118]),
           sizedBoxHT20,
@@ -94,50 +97,53 @@ class BuildingSettingsForAdmin extends StatelessWidget {
   Widget _buildLegendItem(String text, Color color) {
     return Row(
       children: [
-        Container(color: color, padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 1.5)),
+        Container(
+            color: color,
+            padding: const EdgeInsets.symmetric(horizontal: 38, vertical: 1.5)),
         sizedBoxWT3,
         CircleAvatar(backgroundColor: color, radius: 2),
         sizedBoxWT3,
-        Text_Widget(text: text, fontSize: font12, fontweight: wt600, color: color),
+        Text_Widget(
+            text: text, fontSize: font12, fontweight: wt600, color: color),
       ],
     );
   }
 
   Widget _buildCardColumn(double width, Color color, List<int> numbers) {
     return Column(
-
       mainAxisAlignment: MainAxisAlignment.start,
       children: numbers
           .map((number) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child:Align(
-          alignment: Alignment.centerLeft,
-          child: BuildSettingsCard(
-            itemColor: color,
-            number: number,
-            cardWidth: width / 3.87,
-          ),
-        ),
-      ))
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: BuildSettingsCard(
+                    itemColor: color,
+                    number: number,
+                    cardWidth: width / 3.87,
+                  ),
+                ),
+              ))
           .toList(),
     );
   }
 
-
-  Widget _buildAlignedCardColumn(double width, Color color, List<int> numbers, {bool isEnd = false}) {
+  Widget _buildAlignedCardColumn(double width, Color color, List<int> numbers,
+      {bool isEnd = false}) {
     return Row(
-      mainAxisAlignment: isEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
+      mainAxisAlignment:
+          isEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
         Column(
           children: numbers
               .map((number) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: BuildSettingsCard(
-              itemColor: color,
-              number: number,
-              cardWidth: width / 3.87,
-            ),
-          ))
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: BuildSettingsCard(
+                      itemColor: color,
+                      number: number,
+                      cardWidth: width / 3.87,
+                    ),
+                  ))
               .toList(),
         ),
       ],
@@ -148,13 +154,13 @@ class BuildingSettingsForAdmin extends StatelessWidget {
     return Row(
       children: numbers
           .map((number) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: BuildSettingsCard(
-          itemColor: color,
-          number: number,
-          cardWidth: width / 3.87,
-        ),
-      ))
+                padding: const EdgeInsets.only(right: 8),
+                child: BuildSettingsCard(
+                  itemColor: color,
+                  number: number,
+                  cardWidth: width / 3.87,
+                ),
+              ))
           .toList(),
     );
   }
@@ -162,7 +168,12 @@ class BuildingSettingsForAdmin extends StatelessWidget {
   Widget _buildActionButtons() {
     return Row(
       children: [
-        Expanded(child: SecondaryButton_Widget(text: 'Cancel', onPressed: () {},backgroundColor: whiteF4F4,)),
+        Expanded(
+            child: SecondaryButton_Widget(
+          text: 'Cancel',
+          onPressed: () {},
+          backgroundColor: whiteF4F4,
+        )),
         sizedBoxWT20,
         Expanded(child: PrimaryButton_Widget(text: 'Submit', onPressed: () {})),
       ],

@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/dashboardScreenControllerForAdmin.dart';
+
 class ProductScreen extends StatelessWidget {
   ProductScreen({super.key});
-  
+
   List<String> petBottles = [
     'assets/adminImages/petbottle.png',
     'assets/adminImages/petbottle.png',
@@ -57,6 +60,7 @@ class ProductScreen extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForAdmin>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -139,7 +143,9 @@ class ProductScreen extends StatelessWidget {
                     text: 'Add Product',
                     fontSize: 19,
                     fontweight: wt500,
-                    onPressed: () {},
+                    onPressed: () {
+                      provider.showAddProductScreen();
+                    },
                     height: 50,
                   )
                 ],
