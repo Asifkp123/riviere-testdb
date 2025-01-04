@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 
@@ -9,9 +10,7 @@ import '../../../../Constants/myColors.dart';
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    Center(
-      child: Text('Dashboard'),
-    ),
+    AgentScreen(),
     Center(
       child: Text('Reports'),
     ),

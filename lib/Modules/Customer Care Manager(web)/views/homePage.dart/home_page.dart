@@ -11,14 +11,16 @@ import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/off
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/water_Transperent_Container_CCManager.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class HomePageForCustomerCareManager extends StatefulWidget {
+  const HomePageForCustomerCareManager({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<HomePageForCustomerCareManager> createState() =>
+      _HomePageForCustomerCareManagerState();
 }
 
-class _HomePageState extends State<HomePage>
+class _HomePageForCustomerCareManagerState
+    extends State<HomePageForCustomerCareManager>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
@@ -141,7 +143,6 @@ class _HomePageState extends State<HomePage>
         padding: const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
         child: SizedBox(
           height: 80,
-          
           child: Row(
             children: [
               Expanded(
