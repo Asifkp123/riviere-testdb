@@ -63,7 +63,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
           child: Column(
             children: [
               Container(
-                height: height / 13,
+                height: 50,
                 width: width,
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.only(
@@ -78,7 +78,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                     "Like water, great support should be clear, essential, and reach everyone who needs it.",
                     style: GoogleFonts.poppins(
                       fontWeight: FontWeight.w600,
-                      fontSize: width / 80,
+                      fontSize: 15,
                       color: whiteFFFF,
                     ),
                   ),
@@ -110,7 +110,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                 borderRadius: 18,
               ),
               SizedBox(
-                height: height / 15,
+                height: 15,
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -121,8 +121,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                       callNext(CashierSettlementreport(), context);
                     },
                     child: Container(
-                        height: height / 20,
-                        width: width / 8,
+                        padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: DecorationImage(
@@ -134,7 +133,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                             Icon(
                               Icons.list_alt,
                               color: whiteFFFF,
-                              size: width / 90,
+                              size: 20,
                             ),
                             SizedBox(
                               width: 5,
@@ -143,7 +142,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                               "Settlement Report",
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w500,
-                                fontSize: width / 100,
+                                fontSize: 14,
                                 color: whiteFFFF,
                               ),
                             ),
@@ -158,8 +157,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                       callNext(CreditSettlementScreen(), context);
                     },
                     child: Container(
-                        height: height / 20,
-                        width: width / 8,
+                       padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: DecorationImage(
@@ -171,7 +169,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                             Icon(
                               Icons.credit_card,
                               color: whiteFFFF,
-                              size: width / 90,
+                              size: 20,
                             ),
                             SizedBox(
                               width: 5,
@@ -180,7 +178,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
                               "Credit Settlement",
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w500,
-                                fontSize: width / 100,
+                                fontSize: 14,
                                 color: whiteFFFF,
                               ),
                             ),
@@ -225,8 +223,8 @@ class CustomAutocompleteweb extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          height: height / 10,
-          width: width / 2,
+          height: 85,
+          width: 600,
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           decoration: BoxDecoration(
             border: Border(
@@ -271,7 +269,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                   labelText: labelText,
                   labelStyle: TextStyle(
                     color: Color(0xFF545454),
-                    fontSize: width / 90,
+                    fontSize: 12,
                     fontFamily: 'Poppins',
                     fontWeight: FontWeight.w400,
                   ),
@@ -280,8 +278,8 @@ class CustomAutocompleteweb extends StatelessWidget {
                       fieldFocusNode.requestFocus();
                     },
                     child: Container(
-                        height: height / 20,
-                        width: width / 10,
+                        height:40,
+                        width: 116,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
                           color: blue2C3F,
@@ -293,7 +291,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                               "Search",
                               style: GoogleFonts.poppins(
                                 fontWeight: FontWeight.w500,
-                                fontSize: width / 100,
+                                fontSize: 14,
                                 color: whiteFFFF,
                               ),
                             ),
@@ -303,7 +301,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                             Icon(
                               Icons.search_rounded,
                               color: whiteFFFF,
-                              size: width / 100,
+                              size: 15,
                             )
                           ],
                         )),
@@ -311,7 +309,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                 ),
                 style: TextStyle(
                   fontWeight: FontWeight.w500,
-                  fontSize: width / 80,
+                  fontSize: 14,
                   color: black1111,
                 ),
               );
