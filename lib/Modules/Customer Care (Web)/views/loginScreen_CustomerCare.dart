@@ -10,8 +10,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-class loginScreen_CustomerCare extends StatelessWidget {
-  const loginScreen_CustomerCare({super.key});
+class LoginScreen_CustomerCare extends StatelessWidget {
+  const LoginScreen_CustomerCare({super.key});
 
   @override
   Widget build(BuildContext context) {
