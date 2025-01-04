@@ -40,7 +40,7 @@ class CustomerDetailsActivity extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text:  value.FfromDateCustomer != null
+                                text:  value.fromDateCustomer != null
                                   ? "${value.fromDateCustomer!.day}/${value.fromDateCustomer!.month}/${value.fromDateCustomer!.year}"
                                   : 'From Date', fontSize: 14,fontweight: wt400,color: grey5454,),
                               const Icon(Icons.calendar_month_outlined,),
