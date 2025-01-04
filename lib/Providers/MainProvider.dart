@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../Modules/SalesManager/modelsScreen/percentage_Model.dart';
 
@@ -80,9 +79,36 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  String _currentServiceTab = 'New';
+  String get currentServiceTab=>_currentServiceTab;
+
+  void updateServiceTab(String item) {
+    _currentServiceTab = item;
+    notifyListeners();
+  }
+
+  String _currentCustomerTab = 'Active Customers';
+  String get currentCustomerTab=>_currentCustomerTab;
+
+  void updateCustomerTab(String item) {
+    _currentCustomerTab = item;
+    notifyListeners();
+  }
+
+  String _selectedLocation = '';
+
+  String get selectedLocation => _selectedLocation;
+
+  void updateLocation(String location) {
+    _selectedLocation = location;
+    notifyListeners();
+  }
+
+
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
+  bool isSameAsMobileTwo = false;
   bool isExistingCustomer = false;
   bool isBachelor = false;
   void updateMobileNumber(String number) {
@@ -92,6 +118,7 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
+
   bool isBachelorSelected = false;
   bool isExistingCustomerSelected = false;
 
@@ -104,6 +131,12 @@ class MainProvider with ChangeNotifier {
   // Toggle for Existing Customer
   void toggleExistingCustomerSelection(bool value) {
     isExistingCustomerSelected = value;
+    notifyListeners();
+  }
+
+  void toggleSameAsMobileTwo(bool value) {
+    isSameAsMobileTwo = value;
+    whatsappNumber = isSameAsMobileTwo ? mobileNumber : '';
     notifyListeners();
   }
 
@@ -120,6 +153,35 @@ class MainProvider with ChangeNotifier {
 
   void toggleBachelor(bool value) {
     isBachelor = value;
+    notifyListeners();
+  }
+  bool isNewBachelor = false;
+  void toggleNewCustomerBachelor(bool value) {
+    isNewBachelor = value;
+    notifyListeners();
+  }
+
+  bool isExistingNewCustomer = false;
+  void toggleNewCustomerExisting(bool value) {
+    isExistingNewCustomer = value;
+    notifyListeners();
+  }
+
+  bool isVeryArgentOrder = false;
+  void toggleArgentOrder(bool value) {
+    isVeryArgentOrder = value;
+    notifyListeners();
+  }
+
+  bool isCallCenterTeam = false;
+  void toggleCallCenterTeam(bool value) {
+    isCallCenterTeam = value;
+    notifyListeners();
+  }
+
+  bool isSalesmanager = false;
+  void toggleSalesmanager(bool value) {
+    isSalesmanager = value;
     notifyListeners();
   }
 
@@ -595,6 +657,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
   Future<void> selectCusWeekDate(BuildContext context) async {
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -1048,6 +1111,4 @@ class MainProvider with ChangeNotifier {
     _selectedServiceTechPageIndex = index;
     notifyListeners();
   }
-
-
 }

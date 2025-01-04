@@ -311,6 +311,7 @@ class EmployeesTab extends StatelessWidget {
 
   final List<String> employees = [
     'All',
+    'Salesman',
     'Sales Executive',
     'Driver',
     'Store Operator',
@@ -329,66 +330,63 @@ class EmployeesTab extends StatelessWidget {
   Widget build(BuildContext context) {
     final filterProvider =
         Provider.of<DashboardScreenControllerForAdmin>(context);
-    return Expanded(
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: employees.map((employee) {
-            return Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: GestureDetector(
-                onTap: () {
-                  filterProvider.setSelectedEmp(employee);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                        color: filterProvider.selectedEmp == employee
-                            ? blue3F9D
-                            : Colors.grey,
-                        width: 1),
-                    color: filterProvider.selectedEmp == employee
-                        ? blue3F9D
-                        : Colors.white,
-                  ),
-                  child: Center(
-                    child: Row(
-                      children: [
-                        Text(
-                          employee,
-                          style: TextStyle(
-                            color: filterProvider.selectedEmp == employee
-                                ? Colors.white
-                                : Colors.black,
-                          ),
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: employees.map((employee) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: GestureDetector(
+              onTap: () {
+                filterProvider.setSelectedEmp(employee);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                      color: filterProvider.selectedEmp == employee
+                          ? blue3F9D
+                          : Colors.grey,
+                      width: 1),
+                  color: filterProvider.selectedEmp == employee
+                      ? blue3F9D
+                      : Colors.white,
+                ),
+                child: Center(
+                  child: Row(
+                    children: [
+                      Text(
+                        employee,
+                        style: TextStyle(
+                          color: filterProvider.selectedEmp == employee
+                              ? Colors.white
+                              : Colors.black,
                         ),
-                        filterProvider.selectedEmp == employee
-                            ? Container(
-                                margin: EdgeInsets.only(left: 10),
-                                decoration: BoxDecoration(
-                                    color: Colors.white24,
-                                    borderRadius: BorderRadius.circular(15)),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 3, horizontal: 8),
-                                child: Center(
-                                  child: Text(
-                                    filterProvider.notificationsCount
-                                        .toString(),
-                                    style: TextStyle(color: Colors.white),
-                                  ),
+                      ),
+                      filterProvider.selectedEmp == employee
+                          ? Container(
+                              margin: EdgeInsets.only(left: 10),
+                              decoration: BoxDecoration(
+                                  color: Colors.white24,
+                                  borderRadius: BorderRadius.circular(15)),
+                              padding: EdgeInsets.symmetric(
+                                  vertical: 3, horizontal: 8),
+                              child: Center(
+                                child: Text(
+                                  filterProvider.notificationsCount.toString(),
+                                  style: TextStyle(color: Colors.white),
                                 ),
-                              )
-                            : SizedBox()
-                      ],
-                    ),
+                              ),
+                            )
+                          : SizedBox()
+                    ],
                   ),
                 ),
               ),
-            );
-          }).toList(),
-        ),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

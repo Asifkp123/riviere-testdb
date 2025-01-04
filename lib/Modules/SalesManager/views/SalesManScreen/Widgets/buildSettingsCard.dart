@@ -8,30 +8,33 @@ import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanContro
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class BuildSettingsCard extends StatelessWidget {
-  final Color ItemColor;
+  final Color itemColor;
   final int number;
+  final double? cardWidth;
 
   const BuildSettingsCard({
     super.key,
-    required this.ItemColor,
+    required this.itemColor,
     required this.number,
+    this.cardWidth,
   });
 
   @override
   Widget build(BuildContext context) {
-    final width = MediaQuery.of(context).size.width;
+    final width = cardWidth ?? MediaQuery.of(context).size.width / 1.2;
 
     return Container(
-      width: width / 1.2,
+      width: width,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(18),
-          color: whiteFFFF,
-          image: new DecorationImage(
-            image: new AssetImage("assets/deliverInfoCardBgImage.png"),
-            scale: 3,
-            fit: BoxFit.fill,
-          )),
+        borderRadius: BorderRadius.circular(18),
+        color: whiteFFFF,
+        image: const DecorationImage(
+          image: AssetImage("assets/deliverInfoCardBgImage.png"),
+          scale: 3,
+          fit: BoxFit.fill,
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -42,14 +45,14 @@ class BuildSettingsCard extends StatelessWidget {
                 text: "$number A",
                 fontSize: font17,
                 fontweight: wt700,
-                color: ItemColor,
+                color: itemColor,
               ),
               Text_Widget(
                 text: "SHADIYA STC BUILDING",
                 fontSize: font17,
                 fontweight: wt700,
-                color: ItemColor,
-              )
+                color: itemColor,
+              ),
             ],
           ),
           Row(
@@ -57,19 +60,20 @@ class BuildSettingsCard extends StatelessWidget {
               Image.asset(
                 "assets/icons/water_bottle.png",
                 scale: 2.5,
-                color: ItemColor,
+                color: itemColor,
               ),
               sizedBoxWT8,
               Text_Widget(
                 text: "100",
                 fontSize: font16,
                 fontweight: wt600,
-                color: ItemColor,
-              )
+                color: itemColor,
+              ),
             ],
-          )
+          ),
         ],
       ),
     );
   }
 }
+

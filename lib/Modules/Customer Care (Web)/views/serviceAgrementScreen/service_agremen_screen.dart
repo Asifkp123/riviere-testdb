@@ -10,7 +10,6 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScr
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/views/return_service_agreement_screen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/views/serviceAgrementScreen/widgets/serviceAgrementScreenTabBar.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/views/cancelAgreementScreen/cancelAgreement.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ServiceAgremenScreen extends StatelessWidget {
@@ -35,7 +34,10 @@ class ServiceAgremenScreen extends StatelessWidget {
                 children: [
                   sizedBoxWT40,
                   IconButton(
-                      onPressed: () {}, icon: Icon(Icons.keyboard_arrow_left)),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      icon: Icon(Icons.keyboard_arrow_left)),
                   sizedBoxWT20,
                   Text_Widget(
                       text: "Service Agreement",

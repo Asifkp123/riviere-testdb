@@ -8,6 +8,9 @@ import '../../../Constants/fontWeights.dart';
 class CustomAutocomplete extends StatelessWidget {
   final String title;
   final String hintText;
+  final double? hintTextSize;
+  final Color? hintTextColor;
+  final FontWeight? hintTextWeight;
   final List<String> options;
   final void Function(String) onSelected;
   final TextStyle? titleStyle;
@@ -35,6 +38,9 @@ class CustomAutocomplete extends StatelessWidget {
     this.width,
     this.showShadow = false,
     this.backgroundColor,
+    this.hintTextSize,
+    this.hintTextColor,
+    this.hintTextWeight,
   });
 
   @override
@@ -123,10 +129,10 @@ class CustomAutocomplete extends StatelessWidget {
                   ),
                   hintText: hintText,
                   hintStyle: TextStyle(
-                    color: const Color(0xFF545454),
-                    fontSize: width / 91.42,
+                    color: hintTextColor ?? Color(0xFF545454),
+                    fontSize: hintTextSize ?? width / 91.42,
                     fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w400,
+                    fontWeight: hintTextWeight ?? FontWeight.w400,
                   ),
                   suffixIcon: GestureDetector(
                     onTap: () {

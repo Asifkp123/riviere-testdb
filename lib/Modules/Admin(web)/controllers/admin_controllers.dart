@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class AdminController with ChangeNotifier {
   int _selectedIndex = 0;
@@ -23,6 +24,24 @@ class AdminController with ChangeNotifier {
 
   void updateRegion(String newRegion) {
     _selectedRegion = newRegion;
+    notifyListeners();
+  }
+
+  String _selectedMineralCompanies = 'Current Supplier';
+
+  String get selectedMineralCompanies => _selectedMineralCompanies;
+
+  void updateCurrentSupplier(String newCategory) {
+    _selectedMineralCompanies = newCategory;
+    notifyListeners();
+  }
+
+  String _selectedEmployeeType = 'Select Job Role';
+
+  String get selectedEmployeeType => _selectedEmployeeType;
+
+  void updateEmployeeType(String newCategory) {
+    _selectedEmployeeType = newCategory;
     notifyListeners();
   }
 
@@ -93,6 +112,122 @@ class AdminController with ChangeNotifier {
     );
     if (picked != null && picked != _toDate) {
       _toDate = picked;
+      notifyListeners();
+    }
+  }
+
+  ///route
+
+  String _selectedRouteCategoryForMissingOrExcessAdjust = "Missing";
+  String get selectedRouteCategoryForMissingOrExcessAdjust =>
+      _selectedRouteCategoryForMissingOrExcessAdjust;
+
+  final int _selectedRoutePageIndexForMissingOrExcessAdjust = 0;
+  int get selectedRoutePageIndexForMissingOrExcessAdjust =>
+      _selectedRoutePageIndexForMissingOrExcessAdjust;
+
+  void setRouteCategoryForMissingOrExcessAdjust(String category) {
+    _selectedRouteCategoryForMissingOrExcessAdjust = category;
+    notifyListeners();
+  }
+
+  int _selectedPageIndex = 0;
+  int get selectedPageIndex => _selectedPageIndex;
+
+  void setPageIndex(int index) {
+    _selectedPageIndex = index;
+    notifyListeners();
+  }
+
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateMA;
+  DateTime? selectedToDateMA;
+
+  Future<void> selectFromDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<AdminController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateMA) {
+      dateProvider.adminFromDateMA(picked);
+    }
+  }
+
+  Future<void> selectToDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<AdminController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateMA) {
+      dateProvider.adminToDateMA(picked);
+    }
+  }
+
+  void adminFromDateMA(DateTime? date) {
+    selectedFromDateMA = date;
+    notifyListeners();
+  }
+
+  void adminToDateMA(DateTime? date) {
+    selectedToDateMA = date;
+    notifyListeners();
+  }
+
+  ///increment / decrement count
+  final List<int> _counts = List.generate(4, (index) => 1);
+
+  List<int> get counts => _counts;
+
+  void incrementCount(int index) {
+    _counts[index]++;
+    notifyListeners();
+  }
+
+  void decrementCount(int index) {
+    if (_counts[index] > 0) {
+      _counts[index]--;
+      notifyListeners();
+    }
+  }
+
+  DateTime? _selectedProductWiseFromDate;
+  DateTime? _selectedCProductWiseToDate;
+
+  DateTime? get selectedProductWiseFromDate => _selectedProductWiseFromDate;
+  DateTime? get selectedProductWiseToDate => _selectedCProductWiseToDate;
+
+  Future<void> selectProductWiseFromDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedProductWiseFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedProductWiseFromDate) {
+      _selectedProductWiseFromDate = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectProductWiseToDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedCProductWiseToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (picked != null && picked != _selectedCProductWiseToDate) {
+      _selectedCProductWiseToDate = picked;
       notifyListeners();
     }
   }
