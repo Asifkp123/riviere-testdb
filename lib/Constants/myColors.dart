@@ -79,6 +79,7 @@ const blueFAFC = Color(0xffE6FAFC);
 const blueE0F4 = Color(0xffCEE0F4);
 const blueDAEE = Color(0xffDAEEF8);
 const blueF0FA = Color(0xffDBF0FA);
+
 const green7100 = Color(0xff3B7100);
 const greenE100 = Color(0xff1EE100);
 const greenFFBA = Color(0xffBAFFBA);
@@ -98,6 +99,8 @@ const green01AD = Color(0xff01AD45);
 const green35CB = Color(0xff35CB00);
 const green80FFBA = Color(0x80BAFFBA);
 const green3F9D2C = Color(0xff3F9D2C);
+const green35CB00 = Color(0xff35CB00);
+
 const greenFFD9 = Color(0xffD9FFD9);
 const greenFFDD = Color(0xffDDFFDD);
 const greenF0CC = Color(0xffDEF0CC);
