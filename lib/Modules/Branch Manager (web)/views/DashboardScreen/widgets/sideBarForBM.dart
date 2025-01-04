@@ -66,7 +66,9 @@ class SidebarForBM extends StatelessWidget {
               side: BorderSide(color: Colors.transparent),
             ),
             backgroundColor: Colors.white,
-            initiallyExpanded: sidebarProvider.isHomeToggleExpanded,
+            initiallyExpanded: sidebarProvider.selectedIndex == 0
+                ? sidebarProvider.isHomeToggleExpanded
+                : false,
             title: Container(
               padding: EdgeInsets.symmetric(horizontal: 10),
               width: 250,

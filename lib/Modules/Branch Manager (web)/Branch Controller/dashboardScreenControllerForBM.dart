@@ -1,12 +1,28 @@
 import 'package:flutter/material.dart';
 
 class DashboardScreenControllerForBM with ChangeNotifier {
-  int? notificationsCount;
-  int? employeeCount;
-  int? totalCount;
-  int? missingAdjustmentCount;
-  int? lostAdjustmentCount;
-  int? customersCount;
+  final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
+  String _selectedJobRole = 'Job Role 1';
+  late TabController _tabController;
+
+  String get selectedJobRole => _selectedJobRole;
+
+  TabController get tabController => _tabController;
+
+  void initTabController(TickerProvider vsync) {
+    _tabController = TabController(length: 2, vsync: vsync);
+    notifyListeners();
+  }
+
+  void disposeTabController() {
+    _tabController.dispose();
+  }
+
+  void selectJobRole(String jobRole) {
+    _selectedJobRole = jobRole;
+    notifyListeners();
+  }
+
   int _selectedIndex = 0;
 
   bool _isHomeToggleExpanded = true;
