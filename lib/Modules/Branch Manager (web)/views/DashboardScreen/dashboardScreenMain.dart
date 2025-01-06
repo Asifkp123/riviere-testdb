@@ -1,6 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/companyAdjustmentDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/corporateCustomerDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/couponBookDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/dashboardSection.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/maintananceChargeDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/penaltyDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByCardDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByCashDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByCreditScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByOfflineCuponDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByOnlineDetailScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalReceivedAmountScreenForFM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalSalesAmountDetailScreenForFM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
@@ -11,9 +24,7 @@ import '../../../../Constants/myColors.dart';
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
     AgentScreen(),
-    Center(
-      child: Text('Reports'),
-    ),
+    DashboardScreenForAccInBM(),
     Center(
       child: Text('Routes'),
     ),
@@ -69,9 +80,7 @@ class DashboardScreenForBM extends StatelessWidget {
     Center(
       child: Text('agents'),
     ),
-    Center(
-      child: Text('Dashboard'),
-    ),
+    DashboardScreenForAccInBM(),
     Center(
       child: Text('Head vcashier'),
     ),
@@ -153,8 +162,57 @@ class DashboardScreenForBM extends StatelessWidget {
                   //         2
                   //     ? RouteDetailScreenForAdmin()
                   //     :
-
-                  sections[sidebarProvider.selectedIndex],
+                  sidebarProvider.showSalesByCard == true &&
+                          sidebarProvider.selectedIndex == 21
+                      ? SalesByCardDetailScreen()
+                      : sidebarProvider.showSalesByCash == true &&
+                              sidebarProvider.selectedIndex == 21
+                          ? SalesByCashDetailScreen()
+                          : sidebarProvider.showSalesByCreditDetailScreen == true &&
+                                  sidebarProvider.selectedIndex == 21
+                              ? SalesByCreditDetailScreen()
+                              : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
+                                          true &&
+                                      sidebarProvider.selectedIndex == 21
+                                  ? SalesByOnlineDetailScreen()
+                                  : sidebarProvider.showCompanyAdjustmentDetailScreen ==
+                                              true &&
+                                          sidebarProvider.selectedIndex == 21
+                                      ? CompanyAdjustmentDetailScreen()
+                                      : sidebarProvider.showPenaltyDetailScreen ==
+                                                  true &&
+                                              sidebarProvider.selectedIndex ==
+                                                  21
+                                          ? PenaltyDetailScreen()
+                                          : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
+                                                      true &&
+                                                  sidebarProvider.selectedIndex ==
+                                                      21
+                                              ? SalesByOfflineDetailScreen()
+                                              : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                                          true &&
+                                                      sidebarProvider.selectedIndex ==
+                                                          21
+                                                  ? CorporateCustomerDetailScreen()
+                                                  : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                              true &&
+                                                          sidebarProvider
+                                                                  .selectedIndex ==
+                                                              21
+                                                      ? MaintenanceChargeDetailScreen()
+                                                      : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                                  true &&
+                                                              sidebarProvider
+                                                                      .selectedIndex ==
+                                                                  21
+                                                          ? CouponBookSaleDetailScreen()
+                                                          : sidebarProvider.showTotalSalesAmountDetailScreen ==
+                                                                      true &&
+                                                                  sidebarProvider.selectedIndex == 21
+                                                              ? TotalSalesAmountDetailScreenForBM()
+                                                              : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 21
+                                                                  ? TotalRecievedAmountDetailScreenForBM()
+                                                                  : sections[sidebarProvider.selectedIndex],
               //     Center(
               //   child: Text('Main Content'),
               // ),

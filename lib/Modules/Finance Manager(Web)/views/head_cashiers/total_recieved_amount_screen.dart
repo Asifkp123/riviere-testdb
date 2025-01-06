@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 
 class TotalReceivedAmountScreen extends StatelessWidget {
@@ -80,15 +83,8 @@ class TotalReceivedAmountScreen extends StatelessWidget {
               (header) => Expanded(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(
-                header,
-                textAlign: TextAlign.start,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black,
-                ),
-              ),
+              child:
+              Text_Widget(text: header, fontSize: font16,fontweight:wt600,textAlign: TextAlign.start,)
             ),
           ),
         )
@@ -118,33 +114,26 @@ class TotalReceivedAmountScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        Text_Widget(text:
                           payment[key] ?? '',
-                          style: const TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w500,
-                            color: Colors.black,
-                          ),
+                          fontSize: font14,
+                            fontweight: wt500,
                         ),
-                        const Text(
+                        Text_Widget(text:
                           "Region",
-                          style: TextStyle(
-                            fontSize: 12,
+                            fontSize: font12,
                             color: Colors.grey,
-                          ),
+
                         ),
                       ],
                     ),
                   ),
                 ]
                     : [
-                  Text(
-                    payment[key] ?? '',
-                    style: const TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: Colors.black,
-                    ),
+                  Text_Widget(text:
+                  payment[key] ?? '',
+                    fontSize: font14,
+                    fontweight: wt500,
                   ),
                 ],
               ),
