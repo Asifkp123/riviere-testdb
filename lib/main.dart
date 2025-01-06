@@ -28,38 +28,10 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-
-import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
-import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
-import 'Modules/Branch Manager (web)/views/CRM/customerOnVacationScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/CRM/locationShiftedScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/CRM/newCustomerScreenCRM_BM.dart';
-import 'Modules/Branch Manager (web)/views/CRM/pendingTaskScreen/pendingTaskScreenCRM_BM.dart';
-import 'Modules/Branch Manager (web)/views/CRM/splitAccountScreenCRM_BM.dart';
-//import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-//import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
-import 'Modules/Branch Manager (web)/views/Store/RouteScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/Store/branchRouteScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/newCustomer.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreements_with_new.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_All.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventoryOut.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventory_In.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
-import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
-import 'Modules/Branch Manager (web)/views/customer_detailsscreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
-import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
-import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
