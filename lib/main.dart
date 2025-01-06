@@ -31,12 +31,16 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/cashierScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/headCashierScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/recievedAmountScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/salesAmountScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/customerOnVacationScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/locationShiftedScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/newCustomerScreenCRM_BM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/pendingTaskScreen/pendingTaskScreenCRM_BM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/splitAccountScreenCRM_BM.dart';
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
+//import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
 //import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
 //import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/RouteScreen_BM.dart';
@@ -59,6 +63,8 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
+import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -219,7 +225,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: RouteScreenBm(),
+        home: RecievedAmountScreenBM(),
         // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
