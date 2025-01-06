@@ -29,9 +29,17 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
 import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
+import 'Modules/Branch Manager (web)/views/CRM/customerOnVacationScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/CRM/locationShiftedScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/CRM/newCustomerScreenCRM_BM.dart';
+import 'Modules/Branch Manager (web)/views/CRM/pendingTaskScreen/pendingTaskScreenCRM_BM.dart';
+import 'Modules/Branch Manager (web)/views/CRM/splitAccountScreenCRM_BM.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
 //import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
 //import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
+import 'Modules/Branch Manager (web)/views/Store/RouteScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/Store/branchRouteScreen_BM.dart';
+import 'Modules/Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
@@ -209,7 +217,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: (),
+        home: RouteScreenBm(),
         // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),

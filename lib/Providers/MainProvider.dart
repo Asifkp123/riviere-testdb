@@ -79,11 +79,21 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  String _currentServiceTab = 'New';
-  String get currentServiceTab=>_currentServiceTab;
+  // Map<String, dynamic> _currentPendingTaskTab = {'icon': Icons.add, 'label': 'Call Back'};
+  //
+  // Map<String, dynamic> get currentPendingTaskTab => _currentPendingTaskTab;
+  //
+  // void updatePendingTaskTab(Map<String, dynamic> item) {
+  //   if (_currentPendingTaskTab['label'] != item['label']) {
+  //     _currentPendingTaskTab = item;
+  //     notifyListeners(); // Notify listeners only if the tab changes
+  //   }
+  // }
+  String _currentPendingTaskTab = 'Call Back';
+  String get currentPendingTaskTab=>_currentPendingTaskTab;
 
-  void updateServiceTab(String item) {
-    _currentServiceTab = item;
+  void updatePendingTaskTab(String item) {
+    _currentPendingTaskTab = item;
     notifyListeners();
   }
 
@@ -685,6 +695,396 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  DateTime? selectedEnquiryDate2;
+  void selectedNewEnquiryDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedEnquiryDate2 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedEnquiryDate2 = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedFollowUpDate2;
+  void selectedNewFollowUpDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedFollowUpDate2 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedFollowUpDate2 = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedFromDate1;
+  void fromDateOnVacation(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDate1 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedFromDate1 = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedToDate1;
+
+  void toDateOnVacation(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedToDate1 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedToDate1 = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedStartDate1;
+  DateTime? selectedEndDate1;
+
+  void weekFromDateOnVacation(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStartDate1 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStartDate1 = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedEndDate1 = selectedStartDate1!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedMonthDate1;
+
+  void monthDateOnVacation(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedMonthDate1 ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedMonthDate1 = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthStartDate1() {
+    if (selectedMonthDate1 != null) {
+      return DateTime(selectedMonthDate1!.year, selectedMonthDate1!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getMonthEndDate1() {
+    if (selectedMonthDate1 != null) {
+      return DateTime(selectedMonthDate1!.year, selectedMonthDate1!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+  DateTime? selectedSplitFromDate;
+  void fromDateSplitAccount(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedSplitToDate;
+
+  void toDateSplitAccount(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedSplitStartDate;
+  DateTime? selectedSplitEndDate;
+
+  void weekFromDateSplitAccount(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedSplitEndDate = selectedSplitStartDate!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedSplitMonthDate;
+  void monthDateSplitAccount(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitMonthDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedSplitMonthDate = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getSplitMonthStartDate() {
+    if (selectedSplitMonthDate != null) {
+      return DateTime(selectedSplitMonthDate!.year, selectedSplitMonthDate!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getSplitMonthEndDate() {
+    if (selectedSplitMonthDate != null) {
+      return DateTime(selectedSplitMonthDate!.year, selectedSplitMonthDate!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+  DateTime? selectedPendingTaskFromDate;
+  void fromDatePendingTask(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPendingTaskFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPendingTaskFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedPendingTaskToDate;
+
+  void toDatePendingtask(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPendingTaskToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPendingTaskToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedPendingStartDate;
+  DateTime? selectedPendingEndDate;
+
+  void weekFromDatePendingTask(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPendingStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPendingStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedPendingEndDate = selectedPendingStartDate!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedPendingMonthDate;
+  void monthDatePendingTask(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPendingMonthDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedPendingMonthDate = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getPendingMonthStartDate() {
+    if (selectedPendingMonthDate != null) {
+      return DateTime(selectedPendingMonthDate!.year, selectedPendingMonthDate!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getPendingMonthEndDate() {
+    if (selectedPendingMonthDate != null) {
+      return DateTime(selectedPendingMonthDate!.year, selectedPendingMonthDate!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+
+
+  DateTime? selectedServiceReportFromDate;
+  void fromDateServiceReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedServiceReportFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedServiceReportFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedServiceReportToDate;
+
+  void toDateServiceReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedServiceReportToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedServiceReportToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
+  DateTime? selectedStatusFromDate;
+  void fromDateCurrentStatus(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStatusFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStatusFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedStatusToDate;
+
+  void toDateCurrentStatus(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStatusToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStatusToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
+
+
+  DateTime? selectedFromDateNew;
+  void selectedLocFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateNew ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedFromDateNew = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedToDateNew;
+
+  void selectedLocToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateNew ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedToDateNew = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedStartDate;
+  DateTime? selectedEndDate;
+
+  void selectLocWeekFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedEndDate = selectedStartDate!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+
+  DateTime? selectedMonthDateNew;
+  void selectedLocMonthDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedMonthDateNew ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedMonthDateNew = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthStartDate() {
+    if (selectedMonthDateNew != null) {
+      return DateTime(selectedMonthDateNew!.year, selectedMonthDateNew!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getMonthEndDate() {
+    if (selectedMonthDateNew != null) {
+      return DateTime(selectedMonthDateNew!.year, selectedMonthDateNew!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+
+
 
   String get formattedCusFromDate {
     if (_selectedCusFromDate != null) {
