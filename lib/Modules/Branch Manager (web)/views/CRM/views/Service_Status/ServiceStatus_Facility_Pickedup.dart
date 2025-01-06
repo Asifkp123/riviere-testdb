@@ -1,20 +1,20 @@
-///
 import 'package:flutter/material.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/fontSize.dart';
-import '../../../../../Constants/fontWeights.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Constants/my_functions.dart';
+import 'ServiceStatus_Facility_CustomerDetails.dart';
 
-class ServiceStatus extends StatelessWidget {
-  const ServiceStatus({super.key});
+class Facility_PickUp extends StatelessWidget {
+  const Facility_PickUp({super.key});
 
   @override
   Widget build(BuildContext context) {
-
-
-    List<String> categoryname=["Picked Up","Serviced", "Pending","Returned","In Progress", "Completed","Postponed","Completed","Completed"];
+    List<String> categoryname=["Picked Up","Picked Up","Serviced", "Pending","Returned","In Progress", "Completed","Postponed",];
+    List<String> filteredCategory = categoryname.where((category) => category == "Picked Up").toList();
 
     Color getCategoryContainerColor(String category) {
       switch (category) {
@@ -22,8 +22,7 @@ class ServiceStatus extends StatelessWidget {
         case 'Pending':
         case 'In Progress':
         case 'Postponed':
-          // return const Color(0xffff0000 ); // Light Yellow
-          return const Color(0xFFFFF8E1); // Light Yellow
+           return const Color(0xFFFFF8E1); // Light Yellow
         case 'Serviced':
         case 'Returned':
         case 'Completed':
@@ -43,6 +42,7 @@ class ServiceStatus extends StatelessWidget {
         case 'Serviced':
         case 'Returned':
         case 'Completed':
+        case 'Completed':
           return Colors.green; // Green
         default:
           return Colors.black; // Default color
@@ -60,7 +60,7 @@ class ServiceStatus extends StatelessWidget {
         case 'Postponed':
           return "assets/images/postponedTime.png";
         case 'Serviced':
-          return "assets/icons/power-service-report.png";
+          return "assets/icons/power-service-green.png";
         case 'Returned':
           return "assets/images/truck-return.png";
         case 'Completed':
@@ -69,206 +69,30 @@ class ServiceStatus extends StatelessWidget {
           return "assets/icons/default.png"; // Default icon
       }
     }
-
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Column(
-            children: [
-
-            Row(
-              children: [
-                Expanded(
+    return  Scaffold(
+      body: Column(
+        children: [
+          MasonryGridView.count(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            crossAxisCount: 2,
+            mainAxisSpacing: 18,
+            crossAxisSpacing: 25,
+            itemCount: filteredCategory.length,
+            itemBuilder: (context, index) {
+              String category=filteredCategory[index];
+              return
+                InkWell(
+                  onTap: () {
+                    callNext(
+                        ServiceStatusFacilityCustomerDetails(
+                          categoryName:category,
+                          categoryColor: getCategoryContainerColor(category),
+                          categoryIcon:getCategoryIcon(category),
+                          categoryNameTextColor:getCategoryTextColor(category),
+                        ), context) ;
+                  },
                   child: Container(
-                  height: 45,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                      color: blue8ED0 ,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: whiteEBEB),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 4), // Changes position of shadow
-                        ),
-                      ]
-                  ),
-                  child:
-                      Center(
-                        child: Text(
-                          "All",
-                          style: TextStyle(
-                            color: Colors.white,
-
-                          ),
-
-                                          ),
-                      ),
-                            ),
-                ),
-                Expanded(
-                  child: Container(
-                  height: 45,
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  decoration: BoxDecoration(
-                      color: whiteFFFF ,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: whiteEBEB),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 2,
-                          offset: const Offset(0, 4), // Changes position of shadow
-                        ),
-                      ]
-                  ),
-                  child:
-                      Center(
-                        child: Text_Widget(text: "Picked Up",fontSize: 14,fontweight: FontWeight.w600, ),
-                      ),
-                            ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 45,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF ,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child:
-                    Center(
-                      child: Text_Widget(text: "Pending",fontSize: 14,fontweight: FontWeight.w600, ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 45,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF ,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child:
-                    Center(
-                      child: Text_Widget(text: "In Progress",fontSize: 14,fontweight: FontWeight.w600, ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 45,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF ,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child:
-                    Center(
-                      child: Text_Widget(text: "Postponed",fontSize: 14,fontweight: FontWeight.w600, ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 45,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF ,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child:
-                    Center(
-                      child: Text_Widget(text: "Serviced",fontSize: 14,fontweight: FontWeight.w600, ),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: Container(
-                    height: 45,
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF ,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child:
-                    Center(
-                      child: Text_Widget(text: "Return",fontSize: 14,fontweight: FontWeight.w600, ),
-                    ),
-                  ),
-                ),
-
-              ],
-            ),
-
-              sizedBoxHT10,
-              MasonryGridView.count(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisCount: 2,
-                mainAxisSpacing: 18,
-                crossAxisSpacing: 25,
-                itemCount: 6,
-                itemBuilder: (context, index) {
-                  return Container(
                     decoration: BoxDecoration(
                       border: Border.all(color: whiteEBEB),
                       borderRadius: BorderRadius.circular(10),
@@ -278,7 +102,6 @@ class ServiceStatus extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -328,7 +151,6 @@ class ServiceStatus extends StatelessWidget {
                             ),
                           ],
                         ),
-
                         sizedBoxHT8,
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,13 +213,139 @@ class ServiceStatus extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT8,
+                        if (categoryname[index] == "In Progress") ...[
+
+                          // Second container for "Postponed" status
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: blueDBF3,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: black1111,
+                                        size: 20,
+                                      ),
+                                      Text_Widget(
+                                        text: "04-11-2024",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/pendingTime.png",
+                                        scale: 3.5,
+                                        color: black1111,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      const Text_Widget(
+                                        text: "12:30 PM",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      )
+                                    ],
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          ),
+
+                        ],
+                        sizedBoxHT10,
+                        if (categoryname[index] == "Postponed") ...[
+                          // First container for "Postponed" status
+                          Container(
+                            width: 400,
+                            // margin: const EdgeInsets.symmetric(horizontal: 13),
+                            // padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 6),
+                            decoration: BoxDecoration(
+                              color: whiteF4F5,
+                              borderRadius: BorderRadius.circular(42),
+                            ),
+                            child: const Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text_Widget(
+                                text: 'Awaiting required spare parts or materials.',
+                                fontSize: 12,
+                                fontweight: FontWeight.w400,
+                                color: yellowF395,
+                              ),
+                            ),
+                          ),
+                          sizedBoxHT5,
+                          // Second container for "Postponed" status
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                            width: 200,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(15),
+                              color: blueDBF3,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.calendar_month_outlined,
+                                        color: black1111,
+                                        size: 20,
+                                      ),
+                                      Text_Widget(
+                                        text: "04-11-2024",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      )
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(
+                                  child: Row(
+                                    children: [
+                                      Image.asset(
+                                        "assets/images/pendingTime.png",
+                                        scale: 3.5,
+                                        color: black1111,
+                                      ),
+                                      const SizedBox(width: 3),
+                                      const Text_Widget(
+                                        text: "12:30 PM",
+                                        fontSize: 10,
+                                        fontweight: FontWeight.w400,
+                                        color: black1111,
+                                      )
+                                    ],
+                                  ),
+                                ),
+
+                              ],
+                            ),
+                          ),
+                          sizedBoxHT5,
+                        ],
                         Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12),
                             color: const Color.fromARGB(125, 244, 244, 245),
                           ),
-                          padding:
-                          const EdgeInsets.symmetric(vertical: 7, horizontal: 13),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
@@ -471,12 +419,10 @@ class ServiceStatus extends StatelessWidget {
                                               ),
                                             ],
                                           ),
-
                                         ],
                                       ),
                                     ],
                                   ),
-
                                 ],
                               ),
                             ],
@@ -484,14 +430,16 @@ class ServiceStatus extends StatelessWidget {
                         ),
                       ],
                     ),
-                  );
-                },
-              ),
-            ],
+                  ),
+                );
+            },
           ),
-        ),
+        ],
       ),
-    );
-  }
-}
 
+    );
+
+  }
+
+
+}
