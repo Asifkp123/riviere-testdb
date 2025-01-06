@@ -870,6 +870,22 @@ class MainProvider with ChangeNotifier {
 
 
 
+  DateTime? selectedCashierDate;
+  void dateCashier(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedCashierDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedCashierDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
   DateTime? selectedPendingTaskFromDate;
   void fromDatePendingTask(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
