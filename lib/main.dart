@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_controllers.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenControllerForAdmin.dart';
-import 'package:riviere/Modules/Admin(web)/views/homeScreen/home_screen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -51,19 +53,10 @@ import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen
 import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
-import 'Modules/Branch Manager (web)/views/Product_wise_sales_Report.dart';
-import 'Modules/Branch Manager (web)/views/Route.dart';
-import 'Modules/Branch Manager (web)/views/homeScreen.dart';
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/service agreements.dart';
-import 'Modules/Admin(web)/views/phoneOrders/phone_orders_home_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/product_wise_sales_report_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/views_serviceAgreements/newServiceAgreements_for_admin.dart';
+import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'Modules/Branch Manager (web)/views/customer_detailsscreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -202,7 +195,16 @@ class MyApp extends StatelessWidget {
           create: (context) => ServiceAgreementController(),
         ),
         ChangeNotifierProvider(
+          create: (context) => DashboardScreenControllerForBM(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SideBarController(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => SalesController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => CRMController(),
         ),
       ],
       child: MaterialApp(
@@ -226,9 +228,6 @@ class MyApp extends StatelessWidget {
         // home: SplashScreen(),
         // home: BuildingSettings(),
         // home: SalesByCardForCashier(),
-        // home: ServiceAgreementTabBar(),
-        // home: NewCustomer(),
-        // home: CreateRoutesScreen(),
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
 

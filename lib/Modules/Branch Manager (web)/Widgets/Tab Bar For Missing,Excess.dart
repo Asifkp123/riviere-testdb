@@ -22,7 +22,6 @@ class CustomToggleBrachSwitchForRoute extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-
       padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
       decoration: BoxDecoration(
           color: whiteFFFF,
@@ -30,7 +29,6 @@ class CustomToggleBrachSwitchForRoute extends StatelessWidget {
       ),
 
       child: Container(
-
         width: double.infinity,
         decoration: BoxDecoration(
           border: Border.all(

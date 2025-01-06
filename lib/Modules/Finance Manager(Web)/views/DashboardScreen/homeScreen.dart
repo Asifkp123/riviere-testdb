@@ -42,7 +42,7 @@ import '../finance_settlement_report.dart';
 import '../head_cashiers/widgets/couponBookDetailScreenHC.dart';
 import '../head_cashiers/widgets/salesByCreditScreenHC.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreenForFinanceManager extends StatelessWidget {
   final List<Widget> sections = [
     Dashboardsection(),
     HeadCashiersHome(),

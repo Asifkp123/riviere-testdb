@@ -276,7 +276,8 @@ class ServiceAgreementWithCancel extends StatelessWidget {
               ValueListenableBuilder<int>(
                 valueListenable: expandedIndex,
                 builder: (context, _expandedIndex, child) {
-                  return MasonryGridView.count(
+                  return
+                    MasonryGridView.count(
                     shrinkWrap: true,
                     crossAxisCount: 2,
                     mainAxisSpacing: 18,

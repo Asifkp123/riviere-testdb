@@ -16,14 +16,14 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Widgets/Pending cards.dart';
 import 'Widgets/cards.dart';
 
-class SalesExecutiveview extends StatefulWidget {
-  const SalesExecutiveview({super.key});
+class SalesExecutiveviewActive extends StatefulWidget {
+  const SalesExecutiveviewActive({super.key});
 
   @override
-  State<SalesExecutiveview> createState() => _SalesExecutiveviewState();
+  State<SalesExecutiveviewActive> createState() => _SalesExecutiveviewActiveState();
 }
 
-class _SalesExecutiveviewState extends State<SalesExecutiveview> {
+class _SalesExecutiveviewActiveState extends State<SalesExecutiveviewActive> {
   List<String> names =[
     "Muhammed Irfan",
     "Muhammed Irfan",
