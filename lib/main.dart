@@ -72,6 +72,7 @@ import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Cashier(Web)/Views/cashier_settlementreport.dart';
 import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
 import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import 'Modules/Customer App/views/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
 import 'Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
@@ -230,6 +231,9 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => CRMController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => CustomerController(),
         ),
       ],
       child: MaterialApp(
