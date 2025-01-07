@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/appbarWithblue.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 
@@ -15,6 +16,16 @@ import '../../../Constants/my_functions.dart';
 import '../../../Widgets/containerWidgets/circular_indicator_widget.dart';
 import '../../Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import '../../Customer Care Manager(web)/views/widgets/categoryContainer.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
+import '../../../Customer Care Manager(web)/views/widgets/categoryContainer.dart';
+import '../Missing Adjustment/Missing Excess Tab.dart';
+import 'Product_wise_sales_Report.dart';
 
 class homeScreen extends StatelessWidget {
   List<String> images = ["assets/images/notePad.png"];
@@ -1369,6 +1380,950 @@ class homeScreen extends StatelessWidget {
                                             fontWeight: FontWeight.w500,
                                             fontSize: 11,
                                           )),
+                                                // Pending Column
+                                                Expanded(
+                                                  child: Column(
+                                                    children: [
+                                                      Text(
+                                                        "Pending",
+                                                        style: GoogleFonts.inter(
+                                                          color: greyDEDEDE,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 10,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        "300",
+                                                        style: GoogleFonts.inter(
+                                                          color: whiteFFFF,
+                                                          fontWeight:
+                                                              FontWeight.w700,
+                                                          fontSize: 16,
+                                                        ),
+                                                      ),
+                                                      Text(
+                                                        "2050",
+                                                        style: GoogleFonts.inter(
+                                                          color: whiteFFFF,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 20,
+                                    ),
+                                    ant.Container(
+                                      width: 400,
+                                      // color: Colors.red,
+                                      color: Colors.transparent,
+                                      child: ant.Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text("Today's Overview",
+                                              style: GoogleFonts.inter(
+                                                color: black1111,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14,
+                                              )),
+                                          sizedBoxHT10,
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
+                                            children: [
+                                              SizedBox(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height: 12,
+                                                      width: 12,
+                                                      decoration: BoxDecoration(
+                                                          shape: BoxShape.circle,
+                                                          color: blueDBF3,
+                                                          border: Border.all(
+                                                              color: black0000
+                                                                  .withOpacity(
+                                                                      0.04),
+                                                              width: 1)),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 3,
+                                                    ),
+                                                    Text("Total",
+                                                        style: GoogleFonts.inter(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ))
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                width: 10,
+                                              ),
+                                              SizedBox(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height: 12,
+                                                      width: 12,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: green34C7,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 3,
+                                                    ),
+                                                    Text("Delivered",
+                                                        style: GoogleFonts.inter(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ))
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                width: 10,
+                                              ),
+                                              SizedBox(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height: 12,
+                                                      width: 12,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: blue32AD,
+                                                      ),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 3,
+                                                    ),
+                                                    Text("Pending",
+                                                        style: GoogleFonts.inter(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ))
+                                                  ],
+                                                ),
+                                              ),
+                                              const SizedBox(
+                                                width: 10,
+                                              ),
+                                              SizedBox(
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
+                                                  children: [
+                                                    Container(
+                                                      height: 12,
+                                                      width: 12,
+                                                      decoration: BoxDecoration(
+                                                        shape: BoxShape.circle,
+                                                        color: Colors.red[400],
+                                                      ),
+                                                    ),
+                                                    const SizedBox(
+                                                      width: 3,
+                                                    ),
+                                                    Text("Cancelled",
+                                                        style: GoogleFonts.inter(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                          fontSize: 12,
+                                                        ))
+                                                  ],
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          Consumer<MainProvider>(
+                                            builder: (context, provider, _) {
+                                              return SizedBox(
+                                                child: ListView.separated(
+                                                  separatorBuilder:
+                                                      (BuildContext context,
+                                                          int index) {
+                                                    return const SizedBox(
+                                                      height: 6,
+                                                    );
+                                                  },
+                                                  itemCount:
+                                                      provider.progressBars.length,
+                                                  shrinkWrap: true,
+                                                  physics:
+                                                      const NeverScrollableScrollPhysics(),
+                                                  padding: EdgeInsets
+                                                      .zero, // Add this to remove default padding
+                                                  itemBuilder: (context, index) {
+                                                    final progressBarItem = provider
+                                                        .progressBars[index];
+                                                    return Column(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment.start,
+                                                      children: [
+                                                        Container(
+                                                          width: width,
+                                                          height: 40,
+                                                          padding: const EdgeInsets
+                                                              .symmetric(
+                                                              horizontal: 8,
+                                                              vertical: 10),
+                                                          decoration: BoxDecoration(
+                                                              borderRadius:
+                                                                  BorderRadius
+                                                                      .circular(6),
+                                                              // color: Colors.yellow,
+                                                              color: Colors
+                                                                  .transparent),
+                                                          child: Row(
+                                                            children: [
+                                                              SizedBox(
+                                                                width: 53,
+                                                                child: Column(
+                                                                  mainAxisAlignment:
+                                                                      MainAxisAlignment
+                                                                          .center,
+                                                                  // mainAxisSize: MainAxisSize.min,
+                                                                  children: [
+                                                                    index == 0
+                                                                        ? Image
+                                                                            .asset(
+                                                                            "assets/images/buildings.png",
+                                                                            scale:
+                                                                                6,
+                                                                          )
+                                                                        : index == 1
+                                                                            ? Image
+                                                                                .asset(
+                                                                                "assets/images/user-group.png",
+                                                                                color:
+                                                                                    blue2C3F,
+                                                                                scale:
+                                                                                    5,
+                                                                              )
+                                                                            : index ==
+                                                                                    2
+                                                                                ? Image.asset(
+                                                                                    "assets/images/waterbottle.png",
+                                                                                    scale: 5,
+                                                                                  )
+                                                                                : index == 3
+                                                                                    ? Image.asset(
+                                                                                        "assets/images/orderbox.png",
+                                                                                        scale: 5,
+                                                                                      )
+                                                                                    : Image.asset(
+                                                                                        "assets/images/petBottle.png",
+                                                                                        scale: 5,
+                                                                                      ),
+                                                                    Flexible(
+                                                                      child: Text(
+                                                                        productType[
+                                                                            index],
+                                                                        style: GoogleFonts
+                                                                            .inter(
+                                                                          color:
+                                                                              grey5454,
+                                                                          fontWeight:
+                                                                              FontWeight
+                                                                                  .w500,
+                                                                          fontSize:
+                                                                              7.50,
+                                                                        ),
+                                                                        overflow:
+                                                                            TextOverflow
+                                                                                .visible,
+                                                                        maxLines: 1,
+                                                                      ),
+                                                                    )
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                              const SizedBox(
+                                                                width: 5,
+                                                              ),
+                                                              Expanded(
+                                                                flex: 78,
+                                                                child: Stack(
+                                                                  children: [
+                                                                    Container(
+                                                                      width: width /
+                                                                          1.5,
+                                                                      height: 22,
+                                                                      decoration:
+                                                                          BoxDecoration(
+                                                                        borderRadius:
+                                                                            BorderRadius
+                                                                                .circular(4),
+                                                                        color: Colors
+                                                                                .grey[
+                                                                            300],
+                                                                      ),
+                                                                    ),
+                                                                    Row(
+                                                                      children: [
+                                                                        Expanded(
+                                                                          flex: progressBarItem
+                                                                              .percentage1
+                                                                              .toInt(),
+                                                                          child:
+                                                                              Container(
+                                                                            height:
+                                                                                22,
+                                                                            decoration:
+                                                                                BoxDecoration(
+                                                                              color:
+                                                                                  green34C7,
+                                                                              borderRadius:
+                                                                                  BorderRadius.horizontal(
+                                                                                left:
+                                                                                    const Radius.circular(4),
+                                                                                right:
+                                                                                    Radius.circular(
+                                                                                  progressBarItem.percentage2 == 0 && progressBarItem.percentage3 == 0 ? 4 : 0,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                            child:
+                                                                                Align(
+                                                                              alignment:
+                                                                                  Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage1 != 0
+                                                                                  ? Padding(
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
+                                                                                  : const SizedBox(),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                        // Second Section
+                                                                        Expanded(
+                                                                          flex: progressBarItem
+                                                                              .percentage2
+                                                                              .toInt(),
+                                                                          child: Container(
+                                                                            height: 22,
+                                                                            color: Colors
+                                                                                .red
+                                                                                .shade400,
+                                                                            child:
+                                                                                Align(
+                                                                              alignment:
+                                                                                  Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage2 != 0
+                                                                                  ? Padding(
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
+                                                                                  : const SizedBox(),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                        // Third Section
+                                                                        Expanded(
+                                                                          flex: progressBarItem
+                                                                              .percentage3
+                                                                              .toInt(),
+                                                                          child:
+                                                                              Container(
+                                                                            height:
+                                                                                22,
+                                                                            decoration:
+                                                                                BoxDecoration(
+                                                                              color:
+                                                                                  blue32AD,
+                                                                              borderRadius:
+                                                                                  BorderRadius.horizontal(
+                                                                                right:
+                                                                                    const Radius.circular(4),
+                                                                                left:
+                                                                                    Radius.circular(
+                                                                                  progressBarItem.percentage1 == 0 && progressBarItem.percentage2 == 0 ? 4 : 0,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                            child:
+                                                                                Align(
+                                                                              alignment:
+                                                                                  Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage3 != 0
+                                                                                  ? Padding(
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
+                                                                                  : const SizedBox(),
+                                                                            ),
+                                                                          ),
+                                                                        ),
+                                                                      ],
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                              const SizedBox(
+                                                                width: 5,
+                                                              ),
+                                                              Container(
+                                                                padding:
+                                                                    const EdgeInsets
+                                                                        .symmetric(
+                                                                        horizontal:
+                                                                            8,
+                                                                        vertical:
+                                                                            2),
+                                                                decoration: BoxDecoration(
+                                                                    borderRadius:
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                                5),
+                                                                    color:
+                                                                        blueDBF3),
+                                                                child: Text("180",
+                                                                    style:
+                                                                        GoogleFonts
+                                                                            .inter(
+                                                                      color:
+                                                                          black1111,
+                                                                      fontWeight:
+                                                                          FontWeight
+                                                                              .w500,
+                                                                      fontSize: 12,
+                                                                    )),
+                                                              )
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    );
+                                                  },
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT18,
+                              ant.Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 10),
+                                child: Expanded(
+                                  child: Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.start,
+                                    children: [
+                                      InkWell(
+                                        onTap: () {
+                                          // callNext(const AssignedToMeScreen(), context);
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/activeCustomers.png",
+                                                scale: 4.6,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text("118",
+                                                      style: GoogleFonts.inter(
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                  Text("New Customer",
+                                                      style: GoogleFonts.inter(
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 10,
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: width/66,),
+                                      InkWell(
+                                        onTap: () {
+                                          // callNext(const AssignedToMeScreen(), context);
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/person3.png",
+                                                scale: 4.6,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text("280",
+                                                      style: GoogleFonts.inter(
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                      )),
+                                                  Text("Enquiries",
+                                                      style: GoogleFonts.inter(
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 10,
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: width/66,),
+                                      InkWell(
+                                        onTap: () {
+                                          callNext(MissingAdjustmentAndExcessTabBar(), context);
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                "assets/images/notePad.png",
+                                                scale: 5,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text("402",
+                                                      style: GoogleFonts.inter(
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                      )),
+                                                  Text("Service Agreement",
+                                                      style: GoogleFonts.inter(
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 10,
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: width/66,),
+                                      InkWell(
+                                        onTap: () {
+                                          callNext( MissingAdjustmentAndExcessTabBar(), context);
+                                        },
+                                        child: Container(
+                                          width: 150,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                "assets/images/playlist_add_check.png",
+                                                scale: 4.6,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text("78",
+                                                      style: GoogleFonts.inter(
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                      )),
+                                                  Text("Missing Adjustment",
+                                                      style: GoogleFonts.inter(
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 10,
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: width/66,),
+                                      InkWell(
+                                        onTap: () {
+                                          callNext(const ProductWiseSalesReport(), context);
+                                        },
+                                        child: Container(
+                                          width: 155,
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 10, vertical: 12),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.center,
+                                            children: [
+                                              Image.asset(
+                                                "assets/icons/Product Sale.png",
+                                                scale: 5.6,
+                                              ),
+                                              const SizedBox(
+                                                width: 5,
+                                              ),
+                                              Column(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.start,
+                                                children: [
+                                                  Text("1,200 AED",
+                                                      style: GoogleFonts.inter(
+                                                        color: black1111,
+                                                        fontWeight: FontWeight.w600,
+                                                        fontSize: 16,
+                                                      )),
+                                                  Text("Product Sales Report ",
+                                                      style: GoogleFonts.inter(
+                                                        color: grey5454,
+                                                        fontWeight: FontWeight.w500,
+                                                        fontSize: 10,
+                                                      )),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT16,
+                              ant.Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: Text(
+                                  "Accounts",
+                                  style: TextStyle(
+                                      fontSize: font12, color: Colors.black),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: ant.Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Expanded(
+                                      flex: 2,
+                                      child: Container(
+                                        width: width,
+                                        height: 80,
+                                        decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: CupertinoColors.inactiveGray
+                                                    .withOpacity(0.34),
+                                                width: 1)),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "13.360 AED",
+                                              style: GoogleFonts.inter(
+                                                color: blue2C3F,
+                                                fontSize: font24,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+
+                                            Text("Total Sales Amount",
+                                                style: GoogleFonts.inter(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 10,
+                                                )),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 2,
+                                      child: Container(
+                                        width: width,
+                                        height: 80,
+                                        decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius: BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: CupertinoColors.inactiveGray
+                                                    .withOpacity(0.34),
+                                                width: 1)),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "10.460 AED",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.green,
+                                                fontSize: font24,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            Text("Total Recieved Amount",
+                                                style: GoogleFonts.inter(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 10,
+                                                )),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT16,
+                              ant.Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: Text(
+                                  "Store",
+                                  style: TextStyle(
+                                      fontSize: font12, color: Colors.black),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              ant.Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 13),
+                                child: Container(
+                                  width: width,
+                                  height: 94,
+                                  // padding: const EdgeInsets.symmetric(
+                                  //     horizontal: 10, vertical: 12),
+                                  decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                          color: CupertinoColors.inactiveGray
+                                              .withOpacity(0.34),
+                                          width: 1)),
+                                  child: ant.Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 5),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text("Five Gallon Bottle",
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 11,
+                                            )),
+                                        sizedBoxHT12,
+                                        Row(
+                                          children: [
+                                            Container(
+                                              height: 35,
+                                              width: 40,
+                                              decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
+                                                  color: Colors.transparent,
+                                                  border: Border.all(
+                                                      color: CupertinoColors
+                                                          .inactiveGray
+                                                          .withOpacity(0.10),
+                                                      width: 1),
+                                                  image: DecorationImage(
+                                                    image: AssetImage(
+                                                        "assets/Bottle.png"),
+                                                    scale: 2,
+                                                  )),
+                                            ),
+                                            sizedBoxWT8,
+                                            Text("Five Gallon Bottle",
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                )),
+                                            Spacer(),
+                                            Text("2000",
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.black,
+                                                  fontWeight: FontWeight.w600,
+                                                  fontSize: 12,
+                                                )),
+                                          ],
+                                        )
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              sizedBoxHT10,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 13),
+                                child: Container(
+                                  width: width,
+                                  height: 250,
+                                  decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(10),
+                                      border: Border.all(
+                                          color: CupertinoColors.inactiveGray
+                                              .withOpacity(0.34),
+                                          width: 1)),
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 5),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text("Pet Bottles",
+                                            style: GoogleFonts.inter(
+                                              color: grey5454,
+                                              fontWeight: FontWeight.w500,
+                                              fontSize: 11,
+                                            )),
 
                                       // Pet Bottles list Starting .......
                                       sizedBoxHT12,
