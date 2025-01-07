@@ -25,10 +25,11 @@ class SalesByCardDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenController>(context);
-    return Padding(
+    return Scaffold(body:
+        Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
       child:
-          Consumer<FinanceManagerController>(builder: (context, value, child) {
+      Consumer<FinanceManagerController>(builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Row(
           children: [
@@ -86,7 +87,7 @@ class SalesByCardDetailScreen extends StatelessWidget {
           ],
         );
       }),
-    );
+    ));
   }
 
   Widget _getContentForSelectedCategory(String category, BuildContext context) {

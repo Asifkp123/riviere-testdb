@@ -4,9 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/AgentOverViewStaticsection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/addStaffDialog.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/agent_overView_dashboard_section.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/agent_overview_static_section.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/agentOverViewDashboardSectionForCRM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class AgentScreen extends StatefulWidget {
@@ -166,7 +166,7 @@ class _AgentScreenState extends State<AgentScreen>
                 physics: NeverScrollableScrollPhysics(),
                 controller: provider.tabController,
                 children: [
-                  AgentOverviewDashboardSection(showDatepicker: false),
+                  AgentOverviewDashboardSectionForCRM(showDatepicker: false),
                   const AgentOverviewStaticSection(),
                 ],
               ),

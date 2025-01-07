@@ -351,6 +351,28 @@ class BranchController extends ChangeNotifier{
 
 
 
+  String selectedFilter = "ALL";
+
+  void updateFilter(String filter) {
+    selectedFilter = filter;
+    notifyListeners();
+  }
+
+
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date) {
+    selectedsettlementdate = date;
+    notifyListeners();
+  }
+
+
+  String selectedcreditsettlementdate = '';
+
+  void selectCreditSettlementDate(String date) {
+    selectedcreditsettlementdate = date;
+    notifyListeners();
+  }
 
 
 
