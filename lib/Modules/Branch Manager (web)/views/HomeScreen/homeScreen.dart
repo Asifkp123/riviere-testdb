@@ -9,14 +9,16 @@ import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/appbarWidget/app
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
-import '../../../Constants/fontWeights.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Constants/my_functions.dart';
-import '../../../Widgets/containerWidgets/circular_indicator_widget.dart';
-import '../../Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
-import '../../Customer Care Manager(web)/views/widgets/categoryContainer.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../Customer Care Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
+import '../../../Customer Care Manager(web)/views/widgets/categoryContainer.dart';
+import '../Missing Adjustment/Missing Excess Tab.dart';
+import 'Product_wise_sales_Report.dart';
 
 class homeScreen extends StatelessWidget {
   List<String> images = ["assets/images/notePad.png"];
@@ -889,7 +891,7 @@ class homeScreen extends StatelessWidget {
                                 child: Expanded(
                                   child: Row(
                                     mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
+                                        MainAxisAlignment.start,
                                     children: [
                                       InkWell(
                                         onTap: () {
@@ -929,19 +931,23 @@ class homeScreen extends StatelessWidget {
                                                         fontWeight: FontWeight.w600,
                                                         fontSize: 16,
                                                       ),
+                                                    overflow: TextOverflow.ellipsis,
                                                   ),
                                                   Text("New Customer",
                                                       style: GoogleFonts.inter(
                                                         color: grey5454,
                                                         fontWeight: FontWeight.w500,
                                                         fontSize: 10,
-                                                      )),
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ],
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
+                                      SizedBox(width: width/66,),
                                       InkWell(
                                         onTap: () {
                                           // callNext(const AssignedToMeScreen(), context);
@@ -985,16 +991,19 @@ class homeScreen extends StatelessWidget {
                                                         color: grey5454,
                                                         fontWeight: FontWeight.w500,
                                                         fontSize: 10,
-                                                      )),
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ],
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
+                                      SizedBox(width: width/66,),
                                       InkWell(
                                         onTap: () {
-                                          // callNext(const AssignedToMeScreen(), context);
+                                          callNext(MissingAdjustmentAndExcessTabBar(), context);
                                         },
                                         child: Container(
                                           width: 150,
@@ -1015,7 +1024,7 @@ class homeScreen extends StatelessWidget {
                                             children: [
                                               Image.asset(
                                                 "assets/images/notePad.png",
-                                                scale: 4.6,
+                                                scale: 5,
                                               ),
                                               const SizedBox(
                                                 width: 5,
@@ -1035,16 +1044,19 @@ class homeScreen extends StatelessWidget {
                                                         color: grey5454,
                                                         fontWeight: FontWeight.w500,
                                                         fontSize: 10,
-                                                      )),
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ],
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
+                                      SizedBox(width: width/66,),
                                       InkWell(
                                         onTap: () {
-                                          // callNext(const AssignedToMeScreen(), context);
+                                          callNext( MissingAdjustmentAndExcessTabBar(), context);
                                         },
                                         child: Container(
                                           width: 150,
@@ -1085,16 +1097,19 @@ class homeScreen extends StatelessWidget {
                                                         color: grey5454,
                                                         fontWeight: FontWeight.w500,
                                                         fontSize: 10,
-                                                      )),
+                                                      ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
                                                 ],
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
+                                      SizedBox(width: width/66,),
                                       InkWell(
                                         onTap: () {
-                                          // callNext(const AssignedToMeScreen(), context);
+                                          callNext(const ProductWiseSalesReport(), context);
                                         },
                                         child: Container(
                                           width: 155,

@@ -565,6 +565,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
       },
       child: Container(
         height: 30,
+        // width: 50,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
@@ -589,7 +590,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)
                       : Colors.grey[300],
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(5),
                 ),
                 child: Text(
                   count.toString(),
