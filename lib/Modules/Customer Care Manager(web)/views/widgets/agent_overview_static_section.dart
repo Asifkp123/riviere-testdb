@@ -5,12 +5,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/DropDouwnButtonExapmle.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/EditProfileDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/changeRollDialog.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/countCategoryContainer.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/widgets/widget_for_customer_care_manager.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -38,11 +37,10 @@ class _AgentOverviewStaticSectionState
         Row(
           children: [
             Expanded(
-              flex: 14,
               child: Row(
                 children: [
-                  Expanded(
-                    flex: 3,
+                  SizedBox(
+                    width: 400,
                     child: Container(
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(26.0),
@@ -87,127 +85,151 @@ class _AgentOverviewStaticSectionState
                   ),
                   const SizedBox(width: 16.0),
                   Expanded(
-                      flex: 1,
-                      child: DropdownButtonExample(
-                        options: ['Job Roll', 'Telephone', 'Watti', 'Both'],
-                        initialValue: 'Job Roll',
-                      )),
-                  const SizedBox(width: 16.0),
-                  Expanded(
-                      flex: 1,
-                      child: DropdownButtonExample(
-                        options: ['Location', 'India', 'UAE'],
-                        initialValue: 'Location',
-                      )),
-                  const SizedBox(width: 16.0),
-                  Expanded(
-                      flex: 1,
-                      child: DropdownButtonExample(
-                        options: ['Status', 'Active', 'Leave', 'Vacation'],
-                        initialValue: 'Status',
-                      )),
-                  SizedBox(width: 16.0),
-                  Expanded(
-                    flex: 1,
-                    child: InkWell(
-                      onTap: () {
-                        homeProvider.selectDay(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Colors.white, // Replace with your actual color
-                          border: Border.all(
-                              color: Colors
-                                  .grey), // Replace with your actual color
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.calendar_today,
-                              size: 24,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              homeProvider.formattedSelectedDay,
-                              style: TextStyle(
-                                fontSize: 15,
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                              width: 150,
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Job Roll',
+                                  'Telephone',
+                                  'Watti',
+                                  'Both'
+                                ],
+                                initialValue: 'Job Roll',
+                              )),
+                          const SizedBox(width: 16.0),
+                          SizedBox(
+                              width: 150,
+                              child: DropdownButtonExample(
+                                options: ['Location', 'India', 'UAE'],
+                                initialValue: 'Location',
+                              )),
+                          const SizedBox(width: 16.0),
+                          SizedBox(
+                              width: 150,
+                              child: DropdownButtonExample(
+                                options: [
+                                  'Status',
+                                  'Active',
+                                  'Leave',
+                                  'Vacation'
+                                ],
+                                initialValue: 'Status',
+                              )),
+                          SizedBox(width: 16.0),
+                          SizedBox(
+                            width: 150,
+                            child: InkWell(
+                              onTap: () {
+                                homeProvider.selectDay(context);
+                              },
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  color: Colors
+                                      .white, // Replace with your actual color
+                                  border: Border.all(
+                                      color: Colors
+                                          .grey), // Replace with your actual color
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_today,
+                                      size: 24,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      homeProvider.formattedSelectedDay,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 16.0),
-                  Expanded(
-                    flex: 1,
-                    child: InkWell(
-                      onTap: () {
-                        homeProvider.selectWeek(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: whiteFFFF,
-                          border: Border.all(color: grey9B9B),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.date_range,
-                              size: 24,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              homeProvider.formattedSelectedWeek,
-                              style: TextStyle(fontSize: 15),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 16.0),
-                  // Expanded(flex: 3, child: SizedBox()),
-                  Expanded(
-                    flex: 1,
-                    child: InkWell(
-                      onTap: () {
-                        homeProvider.selectMonth(context);
-                      },
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(30),
-                          color: Colors.white, // Replace with your actual color
-                          border: Border.all(
-                              color: Colors
-                                  .grey), // Replace with your actual color
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.calendar_month_outlined,
-                              size: 24,
-                            ),
-                            SizedBox(width: 5),
-                            Text(
-                              homeProvider.formattedSelectedMonth,
-                              style: TextStyle(
-                                fontSize: 15,
+                          ),
+                          SizedBox(width: 16.0),
+                          SizedBox(
+                            width: 150,
+                            child: InkWell(
+                              onTap: () {
+                                homeProvider.selectWeek(context);
+                              },
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  color: whiteFFFF,
+                                  border: Border.all(color: grey9B9B),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.date_range,
+                                      size: 24,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      homeProvider.formattedSelectedWeek,
+                                      style: TextStyle(fontSize: 15),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
                               ),
-                              overflow: TextOverflow.ellipsis,
                             ),
-                          ],
-                        ),
+                          ),
+                          SizedBox(width: 16.0),
+                          // Expanded(flex: 3, child: SizedBox()),
+                          SizedBox(
+                            width: 150,
+                            child: InkWell(
+                              onTap: () {
+                                homeProvider.selectMonth(context);
+                              },
+                              child: Container(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(30),
+                                  color: Colors
+                                      .white, // Replace with your actual color
+                                  border: Border.all(
+                                      color: Colors
+                                          .grey), // Replace with your actual color
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.calendar_month_outlined,
+                                      size: 24,
+                                    ),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      homeProvider.formattedSelectedMonth,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -216,52 +238,49 @@ class _AgentOverviewStaticSectionState
             ),
             SizedBox(width: 16.0),
             // Expanded(flex: 2, child: SizedBox()),
-            Expanded(
-              flex: 2,
-              child: Row(
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 12),
-                      decoration: BoxDecoration(
-                          color: blue3F9D,
-                          borderRadius: BorderRadius.circular(27)),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.search,
-                            color: whiteFFFF,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(
-                            text: 'Search',
-                            fontSize: 15,
-                            fontweight: FontWeight.w500,
-                            color: whiteF4F4,
-                          )
-                        ],
-                      ),
+            Row(
+              children: [
+                SizedBox(
+                  width: 150,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(27)),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.search,
+                          color: whiteFFFF,
+                        ),
+                        sizedBoxWT5,
+                        Text_Widget(
+                          text: 'Search',
+                          fontSize: 15,
+                          fontweight: FontWeight.w500,
+                          color: whiteF4F4,
+                        )
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 16.0),
-                  Expanded(
-                    flex: 1,
-                    child: Container(
-                        padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: blue3F9D,
-                        ),
-                        child: Icon(
-                          Icons.replay,
-                          size: 30,
-                          color: whiteFFFF,
-                        )),
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 16.0),
+                SizedBox(
+                  width: 50,
+                  child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: blue3F9D,
+                      ),
+                      child: Icon(
+                        Icons.replay,
+                        size: 30,
+                        color: whiteFFFF,
+                      )),
+                ),
+              ],
             ),
           ],
         ),
