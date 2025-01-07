@@ -10,6 +10,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/getOtpScreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -59,6 +60,7 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'Modules/Branch Manager (web)/views/customer_detailsscreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
@@ -228,8 +230,8 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
         // home: Missingpage(),
         // home: HomeScreenForAdmin(),
-        home: MissingAdjustmentTabBar(),
-        home: (),
+        // home: MissingAdjustmentTabBar(),
+        // home: (),
         // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
@@ -241,7 +243,7 @@ class MyApp extends StatelessWidget {
         // home: Approvedfocrequestsscreen(),
         // home: ServiceScreenForPhoneOrders(),
         // home: PhoneOrderScreen(),
-        home: ServiceStatus(),
+        // home: ServiceStatus(),
         // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
         // home: CreateRoutesScreen(),
@@ -249,7 +251,7 @@ class MyApp extends StatelessWidget {
         // home: FacilityInProgressServiceDetailsScreen(),
         // home: ExistingCustomer_Details(),
         // home: InventoryscreenTabbar(),
-        home: ServiceStatusTabbar(),
+        home: Getotpscreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
 
