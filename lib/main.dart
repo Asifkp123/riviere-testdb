@@ -61,6 +61,7 @@ import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.d
 import 'Modules/Branch Manager (web)/views/customer_detailsscreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
+import 'Modules/Customer App/views/Login Screen/bestOfferScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
@@ -228,7 +229,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: RecievedAmountScreenBM(),
+        // home: RecievedAmountScreenBM(),
         // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
@@ -241,7 +242,7 @@ class MyApp extends StatelessWidget {
         // home: NewCustomer(),
 
         // home: InventoryscreenTabbar(),
-        home: Getotpscreen(),
+        home: BestofferScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
 
