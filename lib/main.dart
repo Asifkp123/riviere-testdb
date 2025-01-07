@@ -72,6 +72,7 @@ import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Cashier(Web)/Views/cashier_settlementreport.dart';
 import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
 import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import 'Modules/Customer App/views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
 import 'Modules/Customer Care (Web)/views/HomeScreen_CustomerCare.dart';
 import 'Modules/Customer Care (Web)/views/active_customers_screen.dart';
@@ -243,9 +244,9 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: MissingAdjustmentAndExcessTabBar(),
+        home: BottomNavigationBarForCustomerApp(),
         // home: HomeScreenForAdmin(),
-        home: SalesByCardDetailScreenBranch(),
+        // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
