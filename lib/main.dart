@@ -74,6 +74,8 @@ import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
+import 'Modules/store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
+import 'Modules/store manager (Web)/views/storeOperator/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -216,6 +218,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CRMController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => CustomerController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -226,6 +231,12 @@ class MyApp extends StatelessWidget {
         ),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
+        // home: HomeScreenForAdmin(),
+        // home: HomePage(),
+        // home: TogglePage(),
+        home: BottomNavigationBarForCustomerApp(),
+        // home: HomeScreenForAdmin(),
+        // home: SalesByCardDetailScreenBranch(),
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
