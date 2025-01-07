@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/Dashboar
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporateCustomerScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/payment_history.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/creditsettlement_branch.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/headCashierScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/head_cashiers_info.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_recieved_amount_all.dart';
@@ -31,6 +32,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cas
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCreditScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/settlementreport_branch.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
@@ -99,12 +101,8 @@ class DashboardScreenForBM extends StatelessWidget {
     ),
     DashboardScreenForAccInBM(),
     HeadCashierScreenBM(),
-    Center(
-      child: Text('Seetlmner redpcas'),
-    ),
-    Center(
-      child: Text('create '),
-    ),
+    SettlementreportBranch()
+,    CreditsettlementBranch(),
     CorporateCustomersScreen(),
     Center(
       child: Text('current'),
