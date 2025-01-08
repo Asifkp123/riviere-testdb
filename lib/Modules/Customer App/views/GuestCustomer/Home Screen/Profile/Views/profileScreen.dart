@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';  // Make sure this widget exists
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/myColors.dart';
+import '../../../../../../../Constants/SizedBox.dart';
+import '../../../../../../../Constants/myColors.dart';  // Make sure this widget exists
+
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: whiteFFFF,
       appBar: AppBar(
         title: Text_Widget(text: "Profile", fontSize: 18,fontweight: FontWeight.w500),
         centerTitle: true,
@@ -28,11 +31,20 @@ class ProfileScreen extends StatelessWidget {
           ),
           Text_Widget(text: "Guest", fontSize: 16,fontweight: FontWeight.w600,color: black1111,),
           Card(
-            shape: Border.all(),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10)
+            ),
+           
+
             color: whiteFFFF,
             child: ListTile(
               title: Text_Widget(text: "Customer Support", fontSize: 14,fontweight: FontWeight.w500,),
-              subtitle: Text_Widget(text: "Tap to any kind of customer support", fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+              subtitle: Row(
+                children: [
+                  Image.asset("assets/images/customer_support.png",scale: 4,),
+                  Text_Widget(text: "Tap to any kind of customer support", fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                ],
+              ),
             ),
           )
         ],
