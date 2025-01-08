@@ -14,6 +14,25 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/Dashboar
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/salesByOnlineDetailScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalReceivedAmountScreenForFM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/views/totalSalesAmountDetailScreenForFM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporateCustomerScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/corporateCustomer/payment_history.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/creditsettlement_branch.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/headCashierScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/head_cashiers_info.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_recieved_amount_all.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/total_sales_amount_for_head_cashiers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/companyAdjustmentDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/corporateCustomerDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/couponBookDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/maintananceChargeDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/penaltyDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCardDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCashDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByCreditScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/settlementreport_branch.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
@@ -81,18 +100,10 @@ class DashboardScreenForBM extends StatelessWidget {
       child: Text('agents'),
     ),
     DashboardScreenForAccInBM(),
-    Center(
-      child: Text('Head vcashier'),
-    ),
-    Center(
-      child: Text('Seetlmner redpcas'),
-    ),
-    Center(
-      child: Text('create '),
-    ),
-    Center(
-      child: Text('corporas'),
-    ),
+    HeadCashierScreenBM(),
+    SettlementreportBranch()
+,    CreditsettlementBranch(),
+    CorporateCustomersScreen(),
     Center(
       child: Text('current'),
     ),
@@ -123,96 +134,82 @@ class DashboardScreenForBM extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child:
-                  // sidebarProvider.showCustomerDetails == true &&
-                  //     sidebarProvider.selectedIndex == 11
-                  //     ? CustomerDetailsForAdmin()
-                  //     : sidebarProvider.showAddProduct == true &&
-                  //     sidebarProvider.selectedIndex == 5
-                  //     ? AddProductScreen()
-                  //     : sidebarProvider.showAddCoupon == true &&
-                  //     sidebarProvider.selectedIndex == 4
-                  //     ? AddCouponScreen()
-                  //     : sidebarProvider.showEnquiryDetail == true &&
-                  //     sidebarProvider.selectedIndex == 0
-                  //     ? NewEnquiryDetailsForAdmin()
-                  //     : sidebarProvider.showServiceAgreement == true &&
-                  //     sidebarProvider.selectedIndex == 2
-                  //     ? ServiceAgreementScreenForAdmin()
-                  //     : sidebarProvider.showMissingAdjustment ==
-                  //     true &&
-                  //     sidebarProvider.selectedIndex == 2
-                  //     ? MissingAdjustmentsForAdmin()
-                  //     : sidebarProvider
-                  //     .showProductSalesReport ==
-                  //     true &&
-                  //     sidebarProvider.selectedIndex == 2
-                  //     ? ProductWiseSalesReportForAdmin()
-                  //     : sidebarProvider.showBuildSettings ==
-                  //     true &&
-                  //     sidebarProvider
-                  //         .selectedIndex ==
-                  //         2
-                  //     ? BuildingSettingsForAdmin()
-                  //     : sidebarProvider
-                  //     .showRouteDetail ==
-                  //     true &&
-                  //     sidebarProvider
-                  //         .selectedIndex ==
-                  //         2
-                  //     ? RouteDetailScreenForAdmin()
-                  //     :
-                  sidebarProvider.showSalesByCard == true &&
+              child: sidebarProvider.showSalesByCard == true &&
+                      sidebarProvider.selectedIndex == 21
+                  ? SalesByCardDetailScreen()
+                  : sidebarProvider.showSalesByCash == true &&
                           sidebarProvider.selectedIndex == 21
-                      ? SalesByCardDetailScreen()
-                      : sidebarProvider.showSalesByCash == true &&
+                      ? SalesByCashDetailScreen()
+                      : sidebarProvider.showSalesByCreditDetailScreen == true &&
                               sidebarProvider.selectedIndex == 21
-                          ? SalesByCashDetailScreen()
-                          : sidebarProvider.showSalesByCreditDetailScreen == true &&
+                          ? SalesByCreditDetailScreen()
+                          : sidebarProvider.showSalesByOnlineCouponDetailScreen == true &&
                                   sidebarProvider.selectedIndex == 21
-                              ? SalesByCreditDetailScreen()
-                              : sidebarProvider.showSalesByOnlineCouponDetailScreen ==
-                                          true &&
+                              ? SalesByOnlineDetailScreen()
+                              : sidebarProvider.showCompanyAdjustmentDetailScreen == true &&
                                       sidebarProvider.selectedIndex == 21
-                                  ? SalesByOnlineDetailScreen()
-                                  : sidebarProvider.showCompanyAdjustmentDetailScreen ==
-                                              true &&
+                                  ? CompanyAdjustmentDetailScreen()
+                                  : sidebarProvider.showPenaltyDetailScreen == true &&
                                           sidebarProvider.selectedIndex == 21
-                                      ? CompanyAdjustmentDetailScreen()
-                                      : sidebarProvider.showPenaltyDetailScreen ==
-                                                  true &&
+                                      ? PenaltyDetailScreen()
+                                      : sidebarProvider.showSalesByOfflineCouponDetailScreen == true &&
                                               sidebarProvider.selectedIndex ==
                                                   21
-                                          ? PenaltyDetailScreen()
-                                          : sidebarProvider.showSalesByOfflineCouponDetailScreen ==
-                                                      true &&
+                                          ? SalesByOfflineDetailScreen()
+                                          : sidebarProvider.showCorporateCustomersDetailScreen == true &&
                                                   sidebarProvider.selectedIndex ==
                                                       21
-                                              ? SalesByOfflineDetailScreen()
-                                              : sidebarProvider.showCorporateCustomersDetailScreen ==
+                                              ? CorporateCustomerDetailScreen()
+                                              : sidebarProvider.showMaintenanceChargeDetailScreen ==
                                                           true &&
                                                       sidebarProvider.selectedIndex ==
                                                           21
-                                                  ? CorporateCustomerDetailScreen()
-                                                  : sidebarProvider.showMaintenanceChargeDetailScreen ==
+                                                  ? MaintenanceChargeDetailScreen()
+                                                  : sidebarProvider.showCouponBookSaleDetailScreen ==
                                                               true &&
-                                                          sidebarProvider
-                                                                  .selectedIndex ==
+                                                          sidebarProvider.selectedIndex ==
                                                               21
-                                                      ? MaintenanceChargeDetailScreen()
-                                                      : sidebarProvider.showCouponBookSaleDetailScreen ==
+                                                      ? CouponBookSaleDetailScreen()
+                                                      : sidebarProvider.showTotalSalesAmountDetailScreen ==
                                                                   true &&
-                                                              sidebarProvider
-                                                                      .selectedIndex ==
+                                                              sidebarProvider.selectedIndex ==
                                                                   21
-                                                          ? CouponBookSaleDetailScreen()
-                                                          : sidebarProvider.showTotalSalesAmountDetailScreen ==
+                                                          ? TotalSalesAmountDetailScreenForBM()
+                                                          : sidebarProvider.showTotalReceivedDetailScreen ==
                                                                       true &&
                                                                   sidebarProvider.selectedIndex == 21
-                                                              ? TotalSalesAmountDetailScreenForBM()
-                                                              : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 21
-                                                                  ? TotalRecievedAmountDetailScreenForBM()
-                                                                  : sections[sidebarProvider.selectedIndex],
+                                                              ? TotalRecievedAmountDetailScreenForBM():sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 22
+                  ? TotalSalesAmountForHeadCashiers()
+                  : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 22
+                  ? TotalRecievedAmountAll()
+                  : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 22
+                  ? SalesByCardDetailScreenHC()
+                  : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 22
+                  ? SalesByCashDetailScreenHC()
+                  : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? SalesByCreditDetailScreenHC()
+                  : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? SalesByOnlineDetailScreenHC()
+                  : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? CompanyAdjustmentDetailScreenHC()
+                  : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? PenaltyDetailScreenHC()
+                  : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? SalesByOfflineDetailScreenHC()
+                  : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? CorporateCustomerDetailScreenHC()
+                  : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? MaintenanceChargeDetailScreenHC()
+                  : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 22
+                  ? CouponBookSaleDetailScreenHC()
+
+                                                              : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 22
+                                                                  ? HeadCashiersInfo()
+                                                                  : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 25
+                                                                      ? PaymentHistory()
+                                                                      : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 25
+                                                                          ? CorporateCustomer2DetailScreen()
+                                                                          : sections[sidebarProvider.selectedIndex],
               //     Center(
               //   child: Text('Main Content'),
               // ),

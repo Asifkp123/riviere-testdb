@@ -4,11 +4,11 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Providers/MainProvider.dart';
-import '../../../Constants/SizedBox.dart';
-import '../../../Constants/myColors.dart';
-import '../../../Constants/my_functions.dart';
-import '../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
+import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../Widgets/textWidget/texts_Widget.dart';
 
 class RoutePage extends StatelessWidget {
   const RoutePage({super.key});

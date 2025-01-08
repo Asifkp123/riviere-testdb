@@ -342,7 +342,7 @@ class AgentOverviewDashboardSectionForCRM extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5.0),
             child: Row(
               children: [
-                Expanded(flex: 3, child: StatisticsContainer()),
+                SizedBox(width: 400, child: StatisticsContainer()),
                 SizedBox(
                   width: 15,
                 ),

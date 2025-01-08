@@ -14,15 +14,8 @@ import '../../Widgets/Tab Bar For Missing,Excess.dart';
 import 'Widgets/ExcessList.dart';
 import 'Widgets/MissingList.dart';
 
-class MissingAdjustmentTabBar extends StatefulWidget {
-  const MissingAdjustmentTabBar({super.key});
-
-  @override
-  State<MissingAdjustmentTabBar> createState() => _MissingAdjustmentTabBarState();
-}
-
-class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
-  String selectedCategory = "Missing";
+class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
+   MissingAdjustmentAndExcessTabBar({super.key});
 
   List<String> bottleCount =[
     "2",
@@ -34,7 +27,6 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
     "1",
     "4",
   ];
-
 
   @override
   Widget build(BuildContext context) {
@@ -142,16 +134,13 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
                                           child:
                                           CustomToggleMissingExcess(
                                             categories: const ['Missing', 'Excess'],
-                                            selectedCategory: selectedCategory,
-                                            selectedContainerColor: blue8ED0,  // Your color constant
+                                            selectedCategory: branchValue.selectedCategoryForMissingExcessPage,
+                                            selectedContainerColor: blue8ED0,
                                             onCategorySelected: (category) {
-                                              setState(() {
-                                                selectedCategory = category;
-                                              });
+                                              branchValue.setSelectedCattegory(category);
                                             },
                                             onToggleIndexChanged: (index) {
-                                              // Handle index change if needed
-                                              branchValue.setPageIndex(index);
+                                              branchValue.setPageIndexForMissingExcess(index);
                                             },
                                           )
                                         ),
@@ -209,13 +198,17 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
                                                               ? Text(DateFormat('dd/MM/yyyy')
                                                               .format(branchValue
                                                               .selectedFromDateMissingpage!))
-                                                              : Text("From Date",
-                                                              style: GoogleFonts.poppins(
-                                                                color: grey5454,
-                                                                fontWeight:
-                                                                FontWeight.w400,
-                                                                fontSize: 14,
-                                                              )),
+                                                              : Flexible(
+                                                                child: Text("From Date",
+                                                                style: GoogleFonts.poppins(
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                  FontWeight.w400,
+                                                                  fontSize: 14,
+                                                                ),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ),
                                                           const Icon(
                                                             Icons.calendar_month,
                                                             color: grey5454,
@@ -253,13 +246,17 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
                                                               ? Text(DateFormat('dd/MM/yyyy')
                                                               .format(branchValue
                                                               .selectedToDateMissingpage!))
-                                                              : Text("To Date",
-                                                              style: GoogleFonts.poppins(
-                                                                color: grey5454,
-                                                                fontWeight:
-                                                                FontWeight.w400,
-                                                                fontSize: 14,
-                                                              )),
+                                                              : Flexible(
+                                                                child: Text("To Date",
+                                                                style: GoogleFonts.poppins(
+                                                                  color: grey5454,
+                                                                  fontWeight:
+                                                                  FontWeight.w400,
+                                                                  fontSize: 14,
+                                                                ),
+                                                                  overflow: TextOverflow.ellipsis,
+                                                                ),
+                                                              ),
                                                           const Icon(
                                                             Icons.calendar_month,
                                                             color: grey5454,
@@ -275,7 +272,7 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
                                     ],
                                   ),
                                 ),
-                                selectedCategory == "Missing"
+                                branchValue.selectedCategoryForMissingExcessPage == "Missing"
                                     ? MissingbuildListWidget(context,branchValue)
                                     : ExcessgbuildListWidget(context,branchValue,bottleCount),
                               ],
@@ -294,7 +291,6 @@ class _MissingAdjustmentTabBarState extends State<MissingAdjustmentTabBar> {
     );
   }
 }
-
 
 class CustomToggleMissingExcess extends StatefulWidget {
   final List<String> categories;
@@ -332,7 +328,7 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
       height: 45,
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: widget.categories.asMap().entries.map((entry) {
