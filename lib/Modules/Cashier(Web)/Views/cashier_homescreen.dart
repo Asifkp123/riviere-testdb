@@ -101,7 +101,7 @@ class CashierHomeScreen extends StatelessWidget {
                       horizontal: width / 80, vertical: 12),
                   height: height / 10,
                   width: width,
-                  decoration: BoxDecoration(color: blue2C3F),
+                  decoration: const BoxDecoration(color: blue2C3F),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -121,7 +121,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue008E),
                                     child: Image.asset(
@@ -140,7 +140,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: greyE8E8),
                                     child: Icon(
@@ -168,7 +168,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue008E),
                                     child: Image.asset(
@@ -187,7 +187,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: greyE8E8),
                                     child: Icon(
@@ -215,7 +215,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue008E),
                                     child: Image.asset(
@@ -234,7 +234,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: greyE8E8),
                                     child: Icon(
@@ -262,7 +262,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: blue008E),
                                     child: Image.asset(
@@ -281,7 +281,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   Container(
                                     height: 30,
                                     width: width / 50,
-                                    decoration: BoxDecoration(
+                                    decoration: const BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: greyE8E8),
                                     child: Icon(
@@ -308,7 +308,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 width: width / 8,
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(9),
-                                    image: DecorationImage(
+                                    image: const DecorationImage(
                                         image: AssetImage(
                                             "assets/images/settlebg.png"),
                                         fit: BoxFit.cover)),
@@ -320,7 +320,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       color: whiteFFFF,
                                       size: width / 90,
                                     ),
-                                    SizedBox(
+                                    const SizedBox(
                                       width: 5,
                                     ),
                                     Text(
@@ -340,7 +340,7 @@ class CashierHomeScreen extends StatelessWidget {
                           Container(
                             height: 30,
                             width: width / 40,
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                                 shape: BoxShape.circle, color: blueDBF3),
                             child: Icon(
                               Icons.remove,
@@ -359,7 +359,7 @@ class CashierHomeScreen extends StatelessWidget {
                             child: Container(
                               height: 30,
                               width: width / 40,
-                              decoration: BoxDecoration(
+                              decoration: const BoxDecoration(
                                   shape: BoxShape.circle, color: redDD100),
                               child: Icon(
                                 Icons.close,
@@ -391,7 +391,7 @@ class CashierHomeScreen extends StatelessWidget {
                         Row(
                           children: [
                             Container(
-                              padding: EdgeInsets.symmetric(vertical: 12),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
                               width: width / 7.5,
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
@@ -423,7 +423,7 @@ class CashierHomeScreen extends StatelessWidget {
                             SizedBox(
                               width: width / 30,
                             ),
-                            DatePicker(),
+                            const DatePicker(),
                           ],
                         ),
                       ],
@@ -432,7 +432,7 @@ class CashierHomeScreen extends StatelessWidget {
                       height: height / 20,
                     ),
                     GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                           // childAspectRatio: 3.5,
                           crossAxisSpacing: 14,
                           crossAxisCount: 3,
@@ -447,29 +447,29 @@ class CashierHomeScreen extends StatelessWidget {
                             if (index == 0) {
                               // provider.showHeadCashierTotalSales();
                               callNext(
-                                  TotalReceivedAmountForCashier(), context);
+                                  const TotalReceivedAmountForCashier(), context);
                             } else if (index == 1) {
                               // provider.showTotalReceivedScreen();
-                              callNext(TotalSalesAmountForCashier(), context);
+                              callNext(const TotalSalesAmountForCashier(), context);
                             } else if (index == 2) {
-                              callNext(SalesByCashForCashier(), context);
+                              callNext(const SalesByCashForCashier(), context);
                             } else if (index == 3) {
-                              callNext(SalesByCreditForCashier(), context);
+                              callNext(const SalesByCreditForCashier(), context);
                             } else if (index == 4) {
-                              callNext(SalesByOfflineCouponCashier(), context);
+                              callNext(const SalesByOfflineCouponCashier(), context);
                             } else if (index == 5) {
-                              callNext(SalesByOnlineCouponCashier(), context);
+                              callNext(const SalesByOnlineCouponCashier(), context);
                             } else if (index == 6) {
-                              callNext(SalesByCardForCashier(), context);
+                              callNext(const SalesByCardForCashier(), context);
                             } else if (index == 7) {
-                              callNext(PenaltyForCashier(), context);
+                              callNext(const PenaltyForCashier(), context);
                             } else if (index == 8) {
-                              callNext(CompanyAdjustmentForCashier(), context);
+                              callNext(const CompanyAdjustmentForCashier(), context);
                             } else if (index == 9) {
-                              callNext(CorporateCustomersForCashier(), context);
+                              callNext(const CorporateCustomersForCashier(), context);
                             } else if (index == 10) {
                             } else if (index == 11) {
-                              callNext(CouponBookSaleForCashier(), context);
+                              callNext(const CouponBookSaleForCashier(), context);
                             }
                             // gridcount[index]==0?callNext(const TotalSalesAmountForHeadCashiers(), context):null;
                             // print('dnfdkjdf'+gridcount[index]);
@@ -524,7 +524,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           CrossAxisAlignment.start,
                                       children: [
                                         Container(
-                                          padding: EdgeInsets.symmetric(
+                                          padding: const EdgeInsets.symmetric(
                                               horizontal: 10, vertical: 5),
                                           decoration: BoxDecoration(
                                             color: whiteEBEB,
@@ -538,7 +538,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                 headimage[index],
                                                 scale: 3.8,
                                               ),
-                                              SizedBox(
+                                              const SizedBox(
                                                   width: 5), // Adjust spacing
                                               Text_Widget(
                                                 text: headname[index],
@@ -696,7 +696,7 @@ class CashierHomeScreen extends StatelessWidget {
                     SizedBox(
                       height: height / 40,
                     ),
-                    Divider(
+                    const Divider(
                       color: greyB2B2,
                     ),
                     SizedBox(
@@ -724,7 +724,7 @@ class CashierHomeScreen extends StatelessWidget {
                         ),
                         Container(
                           width: width / 2.3,
-                          padding: EdgeInsets.symmetric(vertical: 10),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(9),
                               color: blue008E),
@@ -760,15 +760,15 @@ class CashierHomeScreen extends StatelessWidget {
                               physics: const NeverScrollableScrollPhysics(),
                               itemBuilder: (BuildContext context, int index) {
                                 return Container(
-                                  margin: EdgeInsets.only(bottom: 8),
-                                  padding: EdgeInsets.symmetric(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.symmetric(
                                       horizontal: 10, vertical: 8),
                                   width: width / 10,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(11),
                                     color: whiteFFFF,
                                     boxShadow: [
-                                      BoxShadow(
+                                      const BoxShadow(
                                         color: Color(
                                             0x1A000000), // Shadow color with 10% opacity (0x1A)
                                         offset: Offset(0,
@@ -817,7 +817,7 @@ class CashierHomeScreen extends StatelessWidget {
                                           ),
                                           Container(
                                             width: width / 10,
-                                            decoration: BoxDecoration(
+                                            decoration: const BoxDecoration(
                                               color: whiteFFFF,
                                               border: Border(
                                                 bottom: BorderSide(
@@ -901,7 +901,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                 (context) =>
                                                                     AlertDialog(
                                                               contentPadding:
-                                                                  EdgeInsets
+                                                                  const EdgeInsets
                                                                       .all(10),
                                                               backgroundColor:
                                                                   whiteFFFF,
@@ -917,11 +917,11 @@ class CashierHomeScreen extends StatelessWidget {
                                                                     Container(
                                                                       width: double
                                                                           .infinity,
-                                                                      padding: EdgeInsets.symmetric(
+                                                                      padding: const EdgeInsets.symmetric(
                                                                           vertical:
                                                                               12),
                                                                       decoration:
-                                                                          BoxDecoration(
+                                                                          const BoxDecoration(
                                                                         borderRadius:
                                                                             BorderRadius.only(
                                                                           bottomRight:
@@ -963,12 +963,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             black1111,
                                                                       ),
                                                                     ),
-                                                                    SizedBox(
+                                                                    const SizedBox(
                                                                       height:
                                                                           30,
                                                                     ),
                                                                     Container(
-                                                                      padding: EdgeInsets.symmetric(
+                                                                      padding: const EdgeInsets.symmetric(
                                                                           horizontal:
                                                                               10),
                                                                       height:
@@ -984,7 +984,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                         borderRadius:
                                                                             BorderRadius.circular(9),
                                                                         boxShadow: [
-                                                                          BoxShadow(
+                                                                          const BoxShadow(
                                                                             color:
                                                                                 Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
                                                                             offset:
@@ -1016,12 +1016,12 @@ class CashierHomeScreen extends StatelessWidget {
                                                                         ),
                                                                       ),
                                                                     ),
-                                                                    SizedBox(
+                                                                    const SizedBox(
                                                                       height:
                                                                           30,
                                                                     ),
                                                                     Container(
-                                                                      padding: EdgeInsets.symmetric(
+                                                                      padding: const EdgeInsets.symmetric(
                                                                           horizontal:
                                                                               10),
                                                                       height:
@@ -1057,7 +1057,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                         ),
                                                                       ),
                                                                     ),
-                                                                    SizedBox(
+                                                                    const SizedBox(
                                                                       height:
                                                                           30,
                                                                     ),
@@ -1076,7 +1076,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                             width:
                                                                                 width / 10,
                                                                             padding:
-                                                                                EdgeInsets.symmetric(vertical: 12),
+                                                                                const EdgeInsets.symmetric(vertical: 12),
                                                                             decoration: BoxDecoration(
                                                                                 borderRadius: BorderRadius.circular(42),
                                                                                 color: whiteFFFF,
@@ -1095,7 +1095,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                                           width:
                                                                               width / 10,
                                                                           padding:
-                                                                              EdgeInsets.symmetric(vertical: 12),
+                                                                              const EdgeInsets.symmetric(vertical: 12),
                                                                           decoration:
                                                                               BoxDecoration(
                                                                             borderRadius:
@@ -1195,12 +1195,12 @@ class CashierHomeScreen extends StatelessWidget {
                               children: [
                                 Container(
                                   width: width / 8,
-                                  padding: EdgeInsets.symmetric(vertical: 15),
+                                  padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(9),
                                     color: whiteFFFF,
                                     boxShadow: [
-                                      BoxShadow(
+                                      const BoxShadow(
                                         color: Color(
                                             0x21000000), // Shadow color with 12.5% opacity (#00000021)
                                         offset: Offset(0,
@@ -1250,7 +1250,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 ),
                                 Container(
                                   width: width / 8,
-                                  padding: EdgeInsets.symmetric(vertical: 15),
+                                  padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(9),
                                       color: orangeFFDFBC,
@@ -1294,7 +1294,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 ),
                                 Container(
                                   width: width / 8,
-                                  padding: EdgeInsets.symmetric(vertical: 15),
+                                  padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(9),
                                       color: orangeFFDFBC,
@@ -1340,7 +1340,7 @@ class CashierHomeScreen extends StatelessWidget {
                             ),
                             Container(
                               width: width / 2.3,
-                              padding: EdgeInsets.symmetric(vertical: 15),
+                              padding: const EdgeInsets.symmetric(vertical: 15),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
                                 color: blue2C3F,
@@ -1366,7 +1366,7 @@ class CashierHomeScreen extends StatelessWidget {
                               },
                               child: Container(
                                 width: width / 2.3,
-                                padding: EdgeInsets.symmetric(vertical: 15),
+                                padding: const EdgeInsets.symmetric(vertical: 15),
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(42),
                                     color: blueDBF3,
