@@ -9,8 +9,8 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crm
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
-import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/getOtpScreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -31,20 +31,13 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
-import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
-import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
-import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_info.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
-import 'Modules/store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
-import 'Modules/store manager (Web)/views/storeOperator/store_operators_screen.dart';
 import 'Providers/MainProvider.dart';
 
 void main() async {
@@ -198,32 +191,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
 
-
-        home: ReferandearnCustomer(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: ServiceAgreementTabBar(),
-        // home: NewCustomer(),
-
-        // home: InventoryscreenTabbar(),
-        // home: HotCoolDispenserScreen(),
-         // home: ServiceStatusCustomerDetails(),
-        // home: ServiceTechnicianHomeScreen(),
-
-
+        home: CashierSearchscreen(),
       ),
     );
   }

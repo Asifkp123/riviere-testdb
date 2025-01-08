@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
-import '../../../Home Screen/Coupon/CouponPage.dart';
+import '../../Coupon/CouponPage.dart';
 import 'Five GallonBottle Page.dart';
 import 'Home Screen.dart';
 
@@ -45,21 +44,20 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
               selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
-                  color: blue2C3F,
-                  fontSize: width/28.45,
-                  fontWeight: wt600,
+                color: blue2C3F,
+                fontSize: width / 28.45,
+                fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
-                  color: blue2C3F,
-                  fontSize: width/28.45,
+                color: blue2C3F,
+                fontSize: width / 28.45,
                 fontWeight: wt600,
               ),
               items: [
-
                 //Home.........
                 BottomNavigationBarItem(
                   icon: Container(
-                    width: width/7.67,
+                    width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 0
@@ -70,7 +68,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 0
-                            ?blue2C3F
+                            ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
                       ),
@@ -88,7 +86,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                 //SubScr.........
                 BottomNavigationBarItem(
                   icon: Container(
-                    width: width/7.67,
+                    width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 1
@@ -99,7 +97,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 1
-                            ?blue2C3F
+                            ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
                       ),
@@ -117,7 +115,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                 //Coupon.........
                 BottomNavigationBarItem(
                   icon: Container(
-                    width: width/7.67,
+                    width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 2
@@ -128,7 +126,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 2
-                            ?blue2C3F
+                            ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
                       ),
@@ -146,7 +144,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                 // cart.........
                 BottomNavigationBarItem(
                   icon: Container(
-                    width: width/7.67,
+                    width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 3
@@ -157,7 +155,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 3
-                            ?blue2C3F
+                            ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
                       ),
@@ -175,7 +173,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                 // Profile.....
                 BottomNavigationBarItem(
                   icon: Container(
-                    width: width/7.67,
+                    width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
                       color: customerValue.currentIndex == 4
@@ -186,7 +184,7 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
                         customerValue.currentIndex == 4
-                            ?blue2C3F
+                            ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
                       ),
