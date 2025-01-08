@@ -33,6 +33,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
@@ -204,7 +205,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: BottomNavigationBarForCustomerApp(),
+        home: ReferandearnCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
