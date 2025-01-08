@@ -32,6 +32,7 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/views/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/views/Home Screen/View/hotCoolDispenser.dart';
+import 'Modules/Customer App/views/Home Screen/View/profileScreen.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
@@ -203,7 +204,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: BottomNavigationBarForCustomerApp(),
+        // home: BottomNavigationBarForCustomerApp(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
@@ -217,7 +218,7 @@ class MyApp extends StatelessWidget {
         // home: NewCustomer(),
 
         // home: InventoryscreenTabbar(),
-        home: BestofferScreen(),
+        home: ProfileScreen(),
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
