@@ -14,7 +14,7 @@ class ReferandearnCustomer extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar: AppBar(
-        title: Text_Widget(text: "Best Offers", fontSize: 18,fontweight: FontWeight.w500),
+        title: Text_Widget(text: "Refer & Earn", fontSize: 18,fontweight: FontWeight.w500),
         centerTitle: true,
         backgroundColor: const Color(0xFFF9F9F9),
         leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
@@ -46,7 +46,42 @@ class ReferandearnCustomer extends StatelessWidget {
               width: width,
               padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
               decoration: BoxDecoration(
+                color: greyF4F4,
                 borderRadius: BorderRadius.circular(50)
+              ),
+              child:  Row(
+                children: [
+                  Text_Widget(text: "128RIV0089",
+                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                    decoration: BoxDecoration(
+                        color: blue2C3F.withOpacity(0.1),
+                        borderRadius: BorderRadius.circular(50)
+                    ),
+                    child:  Row(
+                      children: [
+                        Icon(Icons.content_copy,color: blue2C3F,size: 15,),
+                        sizedBoxWT8,
+                        Text_Widget(text: "Copy",
+                          fontSize: 14,fontweight: FontWeight.w400,color: blue2C3F,),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    height: 30,
+                    width: 30,
+                    decoration: BoxDecoration(
+                        color: blue2C3F,
+                      shape: BoxShape.circle
+                    ),
+                    child:  Row(mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.share,color: blue2C3F,size: 15,),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
 
