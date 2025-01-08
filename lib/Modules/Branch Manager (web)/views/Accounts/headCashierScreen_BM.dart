@@ -2,7 +2,6 @@
 
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
