@@ -1,9 +1,10 @@
 
 import 'package:flutter/material.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';  // Make sure this widget exists
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/myColors.dart';
+import '../../../../../../../Constants/SizedBox.dart';
+import '../../../../../../../Constants/myColors.dart';  // Make sure this widget exists
+
 
 class BestofferScreen extends StatelessWidget {
   const BestofferScreen({super.key});

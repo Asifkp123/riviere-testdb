@@ -3,13 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-import '../../../../../Constants/myColors.dart';
 
-class FiveGallonBottlePage extends StatelessWidget {
-  List<String> downNmae = [
-    "item", "item", "item", "item",
+class CouponPage extends StatelessWidget {
+  List<String>downNmae=[
+    "item",  "item",  "item",  "item",
   ];
-  FiveGallonBottlePage({super.key});
+   CouponPage({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +19,7 @@ class FiveGallonBottlePage extends StatelessWidget {
       appBar: AppBar(
         centerTitle: true,
         title: Text(
-          'Five Gallon Bottle',
+          'Coupons',
           style: GoogleFonts.poppins(
             color: Colors.black,
             fontWeight: wt500,
@@ -41,117 +40,21 @@ class FiveGallonBottlePage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          padding:  EdgeInsets.symmetric(horizontal: 8),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
+            // crossAxisAlignment: CrossAxisAlignment.start,
+            // mainAxisAlignment: MainAxisAlignment.start,
             children: [
-              Stack(
-                children: [
-                  Container(
-                    // width: width,
-                    height: height / 2.66,
-                    decoration: BoxDecoration(
-                      image: DecorationImage(
-                        image: AssetImage('assets/gallonBlueBackGround.png'),
-                        fit: BoxFit.cover,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    padding: EdgeInsets.symmetric(horizontal: 13, vertical: 66),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '5 Gallon\nBottles',
-                          style: GoogleFonts.poppins(
-                            fontSize: width / 10,
-                            fontWeight: wt700,
-                            color: Colors.white,
-                            height: 1.1,
-                          ),
-                        ),
-                        SizedBox(height: 16),
-                        Row(
-                          children: [
-                            Text(
-                              '6.5 AED ',
-                              style: GoogleFonts.poppins(
-                                fontSize: width / 20,
-                                fontWeight: wt600,
-                                color: Colors.black,
-                              ),
-                            ),
-                            Text(
-                              '7 AED',
-                              style: GoogleFonts.poppins(
-                                fontSize: width / 22,
-                                fontWeight: wt500,
-                                decoration: TextDecoration.lineThrough,
-                                color: Colors.black54,
-                              ),
-                            ),
-                            SizedBox(width: 8),
-                            Text(
-                              '10% off',
-                              style: GoogleFonts.poppins(
-                                  fontSize: width / 26,
-                                  color: Colors.yellow,
-                                  fontWeight: wt900
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          '20 AED Deposit amount',
-                          style: GoogleFonts.poppins(
-                            fontSize: width / 20,
-                            color: Colors.black87,
-                          ),
-                        ),
-                        Spacer(),
-                        SizedBox(
-                          width: width / 2.20,
-                          height: 50,
-                          child: ElevatedButton(
-                            onPressed: () {},
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: blue3F9D,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(34),
-                              ),
-                            ),
-                            child: Text(
-                              'Order Now',
-                              style: GoogleFonts.poppins(
-                                fontSize: width / 24,
-                                fontWeight: wt500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    child: Padding(
-                      padding: EdgeInsets.all(8.0),
-                      child: Text(
-                        "420 AED",
-                        style: GoogleFonts.balooChettan2(
-                            color: Colors.white,
-                            fontSize: font22,
-                            fontWeight: wt800
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              Center(child: Text("Using coupons, you will be able to pay and receive \n"
+                  "      our products at the lowest possible price.",
+              style: GoogleFonts.poppins(
+                fontWeight: wt300,
+                fontSize: width/28.56,
+                color: Colors.black
               ),
-              SizedBox(height: height / 56.78),
+              ),
+              ),
+              SizedBox(height: 23,),
               Stack(
                 children: [
                   Container(
@@ -224,16 +127,16 @@ class FiveGallonBottlePage extends StatelessWidget {
                                           Container(
                                             width: width / 5.68,
                                             decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(34),
-                                                color: Colors.red.withOpacity(0.15)
+                                              borderRadius: BorderRadius.circular(34),
+                                              color: Colors.red.withOpacity(0.15),
                                             ),
                                             child: Center(
                                               child: Text(
                                                 "Add-Ons",
                                                 style: GoogleFonts.poppins(
-                                                    fontSize: width / 29.99,
-                                                    color: Color(0xffD64700).withOpacity(1),
-                                                    fontWeight: wt400
+                                                  fontSize: width / 29.99,
+                                                  color: Color(0xffD64700).withOpacity(1),
+                                                  fontWeight: wt400,
                                                 ),
                                               ),
                                             ),
@@ -268,16 +171,27 @@ class FiveGallonBottlePage extends StatelessWidget {
                                   scale: 6.5,
                                 ),
                               ),
+                              // Positioned Price Text
                               Positioned(
                                 left: width / 2.56,
                                 bottom: height / 2.40,
                                 child: Text(
                                   "420 AED",
                                   style: GoogleFonts.balooChettan2(
-                                      color: Colors.white,
-                                      fontSize: font22,
-                                      fontWeight: wt800
+                                    color: Colors.white,
+                                    fontSize: font22,
+                                    fontWeight: wt800,
                                   ),
+                                ),
+                              ),
+                              // Add the GIF Positioned on the left
+                              Positioned(
+                                left: -20,
+                                top: height / 8,
+                                child: Image.asset(
+                                  "assets/gif/offer.gif",
+                                  width: 50,
+                                  height: 50,
                                 ),
                               ),
                             ],

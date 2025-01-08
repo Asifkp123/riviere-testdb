@@ -30,11 +30,11 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
-import 'Modules/Customer App/views/Customer Controller/CustomerApp Controller.dart';
-import 'Modules/Customer App/views/Home Screen/View/hotCoolDispenser.dart';
-import 'Modules/Customer App/views/Home Screen/View/profileScreen.dart';
+import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/profileScreen.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
-import 'Modules/Customer App/views/Home Screen/View/bestOfferScreen.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
@@ -204,7 +204,9 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        // home: BottomNavigationBarForCustomerApp(),
+
+
+
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),

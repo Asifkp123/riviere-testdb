@@ -4,8 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-import '../../../../../../Constants/myColors.dart';
-import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+
 
 class LocationSelectionWidget extends StatelessWidget {
    LocationSelectionWidget({super.key});

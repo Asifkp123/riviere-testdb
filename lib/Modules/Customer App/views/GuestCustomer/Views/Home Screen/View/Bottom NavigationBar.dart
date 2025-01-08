@@ -3,9 +3,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../Customer Controller/CustomerApp Controller.dart';
-import '../Coupon/CouponPage.dart';
+
+import '../../../../../../../Constants/myColors.dart';
+import '../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../Home Screen/Coupon/CouponPage.dart';
 import 'Five GallonBottle Page.dart';
 import 'Home Screen.dart';
 
