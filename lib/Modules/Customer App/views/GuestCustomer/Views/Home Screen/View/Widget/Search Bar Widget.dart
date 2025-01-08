@@ -4,7 +4,8 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-import '../../../../../../Constants/myColors.dart';
+import '../../../../../../../../Constants/myColors.dart';
+
 
 Widget SearchBarWidgetForCustomerApp(BuildContext context){
   double width = MediaQuery.of(context).size.width;

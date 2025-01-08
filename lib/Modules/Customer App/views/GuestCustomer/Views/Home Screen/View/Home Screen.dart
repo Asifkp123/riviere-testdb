@@ -3,13 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/Customer%20App/views/Home%20Screen/View/Widget/LastList%20Widget.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../Customer Controller/CustomerApp Controller.dart';
+import '../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Home Screen.dart';
 import 'Widget/Carousal Builder.dart';
 import 'Widget/CustomerSupport Container Widget.dart';
+import 'Widget/LastList Widget.dart';
 import 'Widget/LocationSelection Widget.dart';
 import 'Widget/Search Bar Widget.dart';
 
@@ -364,6 +363,7 @@ List<String>comListImage=[
           //CustommerSupport Container
               SizedBox(height: height/58.87,),
               CustomerSupportContainer(),
+
 
               //last List....
               SizedBox(height: height/23.87,),

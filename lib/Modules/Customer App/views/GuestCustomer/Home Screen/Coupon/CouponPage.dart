@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-import '../../../../../Constants/myColors.dart';
 
 class CouponPage extends StatelessWidget {
   List<String>downNmae=[

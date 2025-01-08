@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
 
-import '../../../../../Constants/myColors.dart';
 
 class FiveGallonBottlePage extends StatelessWidget {
   List<String> downNmae = [
