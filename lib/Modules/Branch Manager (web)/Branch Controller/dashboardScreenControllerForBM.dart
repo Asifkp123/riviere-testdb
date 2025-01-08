@@ -194,7 +194,7 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   }
 
   void showCompanyAdjustmentScreenHC() {
-    showCompanyAdjustmentDetailScreen = true;
+    showCompanyAdjustmentDetailScreenHC = true;
     notifyListeners();
   }
 
