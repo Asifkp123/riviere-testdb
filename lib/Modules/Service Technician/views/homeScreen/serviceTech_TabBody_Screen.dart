@@ -386,7 +386,8 @@ class IssueCard extends StatelessWidget {
                 onTap:(){
                   dateTimeUpdateAlertDialog(context,'Postponed');
                 },
-                child: Container(
+                child:
+                Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8,vertical: 5),
                   width: width/1.5,
                   decoration: BoxDecoration(
@@ -3035,7 +3036,6 @@ Widget _getContentForInPostponedSelectedCategoryForServiceTech(String category,B
       return const Center(child: Text("No Data Available"));
   }
 }
-
 
 class IssueListScreenInPostponed extends StatelessWidget {
   final List<Map<String, dynamic>> issues = [
