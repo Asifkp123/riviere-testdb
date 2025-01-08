@@ -300,7 +300,7 @@ class CashierHomeScreen extends StatelessWidget {
                       Row(
                         children: [
                           InkWell(
-                            onTap: (){
+                            onTap: () {
                               callNext(CreditSettlementScreen(), context);
                             },
                             child: Container(
@@ -351,15 +351,21 @@ class CashierHomeScreen extends StatelessWidget {
                           SizedBox(
                             width: width / 60,
                           ),
-                          Container(
-                            height: 30,
-                            width: width / 40,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle, color: redDD100),
-                            child: Icon(
-                              Icons.close,
-                              color: whiteFFFF,
-                              size: width / 80,
+                          InkWell(
+                            onTap: () {
+                              Navigator.pop(context);
+                              Navigator.pop(context);
+                            },
+                            child: Container(
+                              height: 30,
+                              width: width / 40,
+                              decoration: BoxDecoration(
+                                  shape: BoxShape.circle, color: redDD100),
+                              child: Icon(
+                                Icons.close,
+                                color: whiteFFFF,
+                                size: width / 80,
+                              ),
                             ),
                           ),
                         ],
@@ -431,7 +437,7 @@ class CashierHomeScreen extends StatelessWidget {
                           crossAxisSpacing: 14,
                           crossAxisCount: 3,
                           mainAxisSpacing: 14,
-                          mainAxisExtent: 140),
+                          mainAxisExtent: 150),
                       physics: const NeverScrollableScrollPhysics(),
                       itemCount: headname.length,
                       shrinkWrap: true,
