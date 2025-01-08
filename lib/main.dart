@@ -41,9 +41,6 @@ import 'Modules/Finance Manager(Web)/views/head_cashiers/head_cashiers_info.dart
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Service Technician/views/homeScreen/facilityInProgressServiceDetails_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Modules/store manager (Web)/views/currentStatusScreen/current_status_storemanager.dart';
@@ -206,14 +203,9 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        // home: BottomNavigationBarForCustomerApp(),
+        home: BottomNavigationBarForCustomerApp(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
-        // home: RecievedAmountScreenBM(),
-        // home: HomeScreenForAdmin(),
         // home: NavBarScreen(),
         // home:  BottomNavigation(),
         // home: BottomNavigation(),
