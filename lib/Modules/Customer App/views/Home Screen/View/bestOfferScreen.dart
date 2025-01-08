@@ -1,0 +1,550 @@
+
+import 'package:flutter/material.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';  // Make sure this widget exists
+
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/myColors.dart';
+
+class BestofferScreen extends StatelessWidget {
+  const BestofferScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    List<String>offerImg=[
+      "assets/bottletank.png",
+      "assets/bottletank.png",
+      "assets/bottletank.png",
+    ];
+    List<String>bottleName=[
+      "28 bottle + Cooler",
+      "28 bottle + Cooler",
+      "28 bottle + Cooler",
+    ];
+    List<String>coupenName=[
+      "28 Coupons + Hot & Cool Dispenser",
+      "28 Coupons + Hot & Cool Dispenser",
+      "28 Coupons + Hot & Cool Dispenser",
+    ];
+    List<String>price=[
+      "360 AED ",
+      "360 AED ",
+      "360 AED ",
+    ];
+    List<String>priceone=[
+      "425 AED ",
+      "425 AED ",
+      "425 AED ",
+    ];
+    List<String> gallonFree=[
+      "10 Gallon Free",
+      "10 Gallon Free",
+      "10 Gallon Free",
+    ];
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor:whiteFFFF,
+        appBar: AppBar(
+          title: Text_Widget(text: "Best Offers", fontSize: 18,fontweight: FontWeight.w500),
+          centerTitle: true,
+          backgroundColor: const Color(0xFFF9F9F9),
+          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          elevation: 0,
+        ),
+        body:
+        Stack(
+          children:[
+            SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                child: Column(
+                  children: [
+                    sizedBoxHT10,
+                    Stack(
+                      children: [
+                        // Gradient background container
+                        Container(
+                          height: height / 2.5,
+                          width: width,
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.only(
+                              topLeft: Radius.circular(20),
+                              topRight: Radius.circular(20),
+                            ),
+                            // gradient: LinearGradient(
+                            //   colors: [
+                            //     Color(0xffB2F3FE),
+                            //     Color(0xFFB2F3FE),
+                            //     Color(0xFFB2F3FE),
+                            //     Color(0xff35B0F6),
+                            //     Color(0xFF96E3FF),
+                            //     Color(0xFFB2F3FE),
+                            //   ],
+                            //   begin: Alignment.topLeft,
+                            //   end: Alignment.bottomRight,
+                            // ),
+                          ),
+                          child: Image.asset("assets/bottle group.png",fit: BoxFit.fill,),
+                        ),
+                        
+                        // Water drop image with transparency
+                        // Positioned.fill(
+                        //   child: Opacity(
+                        //     opacity: 0.7, // Adjust opacity for transparency
+                        //     child: Image.asset(
+                        //       "assets/images/waterDrops.png",
+                        //       fit: BoxFit.fill,
+                        //     ),
+                        //   ),
+                        // ),
+                        // Additional image placed above the water drop image
+                        // Positioned(
+                        //   top: 50, // Adjust the position as needed
+                        //   left: 0,
+                        //   right: 0,
+                        //   child: Image.asset(
+                        //     "assets/bottle group.png",
+                        //     fit: BoxFit.contain, // Adjust fit as needed
+                        //   ),
+                        // ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+                    // Price and Details Section
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Left Column
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              "365 AED",
+                              style: const TextStyle(
+                                fontSize: 29,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              "Buy 56 Bottle 365 AED",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Container(
+                              height: height / 20,
+                              width: width / 4,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF8E1),
+                                borderRadius: BorderRadius.circular(26),
+                              ),
+                              child: Center(
+                                child: Text(
+                                  "Add-One",
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w400,
+                                    color: Color(0xFFD64700),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(
+                              "8 FIVE GALLON +",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black,
+                              ),
+                            ),
+                            Text(
+                              "DISPENSER FREE",
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w400,
+                                color: Colors.black,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(width: 10),
+                        // Right Column
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              height: height / 15,
+                              width: width / 2,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(26),
+                                border: Border.all(color: const Color(0xFFEBEBEB)),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1F000000),
+                                    offset: Offset(0, -1),
+                                    blurRadius: 16.6,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 13),
+                                      child: Text(
+                                        "Quantity",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 20),
+                                    CircleAvatar(
+                                      maxRadius: 15,
+                                      backgroundColor: blue8ED0,
+                                      child: const Icon(Icons.remove,
+                                          color: Colors.white),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    const Text(
+                                      "2",
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    CircleAvatar(
+                                      maxRadius: 15,
+                                      backgroundColor:blue8ED0,
+                                      child:
+                                      const Icon(Icons.add, color: Colors.white),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    // Description Text
+                    Text(
+                      "The perfect combination of a durable, reusable five-gallon water bottle and a sleek, compact mini water dispenser, designed to provide a convenient, eco-friendly, and space-saving solution for accessing fresh, clean drinking water, whether at home, in the office, or on the go.",
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.black,
+                      ),
+                      textAlign: TextAlign.justify,
+                    ),
+                    sizedBoxHT10,
+                    Padding(
+                      padding: const EdgeInsets.only(left: 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: const [
+                          BulletPoint(text: 'Unique Quality Of Minerals'),
+                          BulletPoint(text: 'BPA Free Bottles'),
+                          BulletPoint(text: 'Low Sodium'),
+                          BulletPoint(text: 'BPA Free Bottles'),
+                          BulletPoint(text: 'Free Home Delivery'),
+                        ],
+                      ),
+                    ),
+                    sizedBoxHT10,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: greyEDED,
+                          ),
+                        ),
+                        sizedBoxWT10,
+                        Text_Widget(
+                          text: "Similar Products",
+                          fontSize: 14,
+                          fontweight: FontWeight.w500,
+                          color: grey5454,
+                        ),
+                        sizedBoxWT10,
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: greyEDED,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    sizedBoxHT15,
+                    ListView.builder(
+                      shrinkWrap: true,
+                        physics: ScrollPhysics(),
+                        itemCount: coupenName.length,
+                        itemBuilder:(context, index) {
+                          return Padding(
+                            padding: const EdgeInsets.all(5),
+                            child: Container(
+                              height: height/5,
+                              width: width,
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(color:whiteF3F3),
+                                  // border: Border.all(color: const Color(0xFFEBEBEB)),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: whiteFFFF,
+                                      // color: Color(0x1F000000),
+                                      offset: Offset(0, -1),
+                                      blurRadius: 16.6,
+                                    ),
+                                  ],
+                                ),
+                              child:Row(
+                                children: [
+                                  Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Container(
+                                        height: height/5.8,
+                                        width: width/3.5,
+                                        decoration: BoxDecoration(
+                                          image: DecorationImage(image: AssetImage(offerImg[index]),fit: BoxFit.fill)
+                                        ),
+
+
+                                      ),
+
+                                    ],
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.all(4),
+                                    child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Padding(
+                                          padding: const EdgeInsets.only(left:110),
+                                          child: Container(
+                                            height: height / 25,
+                                            width: width / 3.5,
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFFFF8E1),
+                                              borderRadius: BorderRadius.circular(26),
+                                            ),
+                                            child: Center(
+                                              child: Text(gallonFree[index],
+                                                style: const TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: Color(0xFFD64700),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        Text_Widget(text: bottleName[index], fontSize: 13,fontweight: FontWeight.w600,color: black1111,),
+                                        Text_Widget(text: coupenName[index], fontSize: 11,fontweight: FontWeight.w400,color: Color(0xff1C526A),),
+                                        // Text_Widget(text: price[index]+priceone[index], fontSize: 18,fontweight: FontWeight.w800,color: black1111,),
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: price[index], // The price text
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: black1111,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: priceone[index], // The price one text
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.w400,
+                                                  color: black1111,
+                                                  decoration: TextDecoration.lineThrough, // Adds a line above the text
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+
+                                        Padding(
+                                          padding: const EdgeInsets.only(left: 90),
+                                          child: Container(
+                                            height: height / 22,
+                                            width: width / 3,
+                                            decoration: BoxDecoration(
+                                              color: blue2C3F, // Blue background
+                                              borderRadius: BorderRadius.circular(50), // Rounded corners
+                                            ),
+                                            child: Center(
+                                              child: Text(
+                                                'Buy Now',
+                                                style: TextStyle(
+                                                  color: Colors.white, // White text color
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                ],
+                              )
+                            ),
+
+                          );
+                        }, ),
+
+                    sizedBoxHT25
+
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child:
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Adjust spacing between the containers
+                children: [
+                  // Go to Cart Container
+                  Container(
+                    height: height / 14,
+                    width: width / 2.4,
+                    padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                    decoration: BoxDecoration(
+                      color: whiteFFFF, // White background
+                      borderRadius: BorderRadius.circular(50), // Rounded corners
+                      border: Border.all(color: whiteFFFF, width: 2), // White border
+                    ),
+                    child: Center(
+                      child: Text_Widget( // Assuming Text_Widget exists and works properly
+                        text: 'Go to Cart',
+                        color: blue2C3F, // Blue text color
+                        fontSize: 16,
+                        fontweight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  // Buy Now Container
+                  Container(
+                    height: height / 14,
+                    width: width / 2,
+                    decoration: BoxDecoration(
+                      color: blue2C3F, // Blue background
+                      borderRadius: BorderRadius.circular(50), // Rounded corners
+                    ),
+                    child: Center(
+                      child: Text(
+                        'Buy Now',
+                        style: TextStyle(
+                          color: Colors.white, // White text color
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+
+          ]
+
+        ),
+      ),
+    );
+  }
+}
+class BulletPoint extends StatelessWidget {
+  final String text;
+
+  const BulletPoint({Key? key, required this.text}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 3.0), // Adjust the bullet's position
+            child: const Icon(
+              Icons.circle,
+              size: 8,
+              color: blue2C3F,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w300,
+                color: Colors.black, // Updated to a valid color
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+// class BulletPoint extends StatelessWidget {
+//   final String text;
+//
+//   const BulletPoint({Key? key, required this.text}) : super(key: key);
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Padding(
+//       padding: const EdgeInsets.symmetric(vertical: 4.0),
+//       child: Row(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           const Icon(
+//             Icons.circle,
+//             size: 8,
+//             color: Colors.blue,
+//           ),
+//           const SizedBox(width: 8),
+//           Flexible(
+//             child: Text(
+//               text,
+//               style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w300,color: black1111),
+//             ),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+

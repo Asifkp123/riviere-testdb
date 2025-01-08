@@ -92,7 +92,8 @@ class FacilityTabBar extends StatelessWidget {
                   builder: (context, selectedFilter, child) {
                     final isSelected = selectedFilter == filter;
                     final count = _counts[filter] ?? 0; // Get count for the filter
-                    return Container(
+                    return
+                      Container(
                       height: 45,
                       margin: const EdgeInsets.symmetric(horizontal: 4),
                       padding: const EdgeInsets.symmetric(horizontal: 8),

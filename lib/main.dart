@@ -28,40 +28,12 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
-
-import 'Modules/Admin(web)/views/reportsScreen/reportsScreen.dart';
-import 'Modules/Admin(web)/views/routes/floorDetailsList_widget/floorDetailsList_widget.dart';
-// import 'Modules/Branch Manager (web)/Sales/Route/sales normalView.dart';
-// import 'Modules/Branch Manager (web)/Sales/Sales Executives/sales Exicutive Toggle.dart';
-import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
-import 'Modules/Branch Manager (web)/views/CRM/views/Service_Status/ServiceStatus_Facility_CustomerDetails.dart';
-import 'Modules/Branch Manager (web)/views/CRM/views/Service_Status/Service_Status_Facility.dart';
-import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
-// import 'Modules/Branch Manager (web)/views/Missing Adjustment/MissingPage.dart';
-// import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-// import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
-//import 'Modules/Branch Manager (web)/Sales/Create Routes/createRoutesScreen.dart';
-//import 'Modules/Branch Manager (web)/Sales/New Customers/newCustomerScreen.dart';
-import 'Modules/Branch Manager (web)/views/Store/RouteScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/Store/branchRouteScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/Store/currentStatusScreen_BM.dart';
-import 'Modules/Branch Manager (web)/views/newCustomer.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_with_lost.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreement_with_return.dart';
-import 'Modules/Branch Manager (web)/views/serviceAgreements_with_new.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_All.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventoryOut.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_inventory_In.dart';
-import 'Modules/Branch Manager (web)/views/store/inventoryReport/inventoryScreen_tabBar.dart';
-import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
-import 'Modules/Branch Manager (web)/views/customer_detailsscreen.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Customer App/views/Customer Controller/CustomerApp Controller.dart';
+import 'Modules/Customer App/views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
-import 'Modules/Customer App/views/Login Screen/bestOfferScreen.dart';
+import 'Modules/Customer App/views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/Views/totalReceivedAmountScreenForFM.dart';
@@ -234,7 +206,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-        home: BottomNavigationBarForCustomerApp(),
+        // home: BottomNavigationBarForCustomerApp(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: HomeScreenForAdmin(),
@@ -254,6 +226,7 @@ class MyApp extends StatelessWidget {
 
         // home: InventoryscreenTabbar(),
         home: BestofferScreen(),
+        // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
 

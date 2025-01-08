@@ -28,6 +28,7 @@ const greyDADA = Color(0xffDADADA);
 const greyF6F6E = Color(0xff6F6F6E);
 const white24 = Colors.white24;
 const greyEBEB = Color(0xffEBEBEB);
+const greyEDED = Color(0xffEDEDED);
 const grey5A5A = Color(0xff5A5A5A);
 const grey8585 = Color(0xff858585);
 const grey8787 = Color(0xff878787);
