@@ -163,6 +163,8 @@ const orange9500 = Color(0xffFF9500);
 const orangeFFDFBC = Color(0xffFFDFBC);
 const orangeF67F00 = Color(0xffF67F00);
 const orangeE6D2 = Color(0xffFEE6D2);
+const orangeBEB500 = Color(0xffBEB500);
+
 const orangeD64700 = Color(0xffD64700);
 const orangeF4E5 = Color(0xffFFDF4E5);
 const orange9501 = Color(0xffF39501);
@@ -195,4 +197,5 @@ const greenC5000 = Color(0xff2BC500);
 const green00B315 = Color(0xff00B315);
 const greenF5E9 = Color(0xffE5F5E9);
 const green9E2D = Color(0xff009E2D);
+const green00A82A = Color(0xff00A82A);
 

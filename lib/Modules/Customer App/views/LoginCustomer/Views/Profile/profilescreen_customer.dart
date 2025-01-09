@@ -52,7 +52,8 @@ class ProfilescreenCustomer extends StatelessWidget {
           child: Consumer<CustomerController>(
             builder: (context,val,child) {
               return Column(
-                children: [Stack(
+                children: [
+                  Stack(
                     children: [
                   Container(padding: EdgeInsets.only(top: 70),
                     child:
