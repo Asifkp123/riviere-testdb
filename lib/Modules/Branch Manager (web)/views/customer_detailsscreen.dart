@@ -42,9 +42,7 @@ class CustomerDetailsscreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     ValueNotifier<int> expandedIndex = ValueNotifier<int>(-1);
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(

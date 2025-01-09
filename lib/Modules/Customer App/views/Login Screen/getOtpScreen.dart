@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
+import '../../../../Constants/fontSize.dart';
+import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 
@@ -11,121 +16,196 @@ class Getotpscreen extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      body: Container(
-        height: height,
-        width: width,
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/gif/customerAppbg.gif"),
-            fit: BoxFit.fill,
-          ),
-          // color: Colors.blue.withOpacity(0.8),
-        ),
-        child: Padding(
-          padding: EdgeInsets.only(top: height / 9),
-          child: Container(
-            height: height / 2,
-            width: width / 2,
-            decoration: BoxDecoration(
-              image: DecorationImage(
-                  image: AssetImage("assets/images/location_bg.png")),
+    return GestureDetector(
+onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        body: Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            image: DecorationImage(
+              image: AssetImage("assets/gif/customerAppbg.gif"),
+              fit: BoxFit.fill,
             ),
-            child: Padding(
-              padding: EdgeInsets.only(left: width / 10, right: width / 10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: height / 4,
-                  ),
-                  RichText(
-                    text: TextSpan(
-                      children: [
-                        TextSpan(
-                          text: "Enter Your",
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                            color: blue9CFE, // Blue color for "Enter Your"
-                          ),
-                        ),
-                        TextSpan(
-                          text: " Mobile",
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white, // White color for "Mobile"
-                          ),
-                        ),
-                        TextSpan(
-                          text: " number",
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white, // White color for this part
-                          ),
-                        ),
-                        TextSpan(
-                          text: " for OTP",
-                          style: TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: blue9CFE, // Blue color for OTP
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            // color: Colors.blue.withOpacity(0.8),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(top: height / 9),
+            child: Container(
+              height: height / 2,
+              width: width / 2,
+              decoration: BoxDecoration(
+                image: DecorationImage(
+                    image: AssetImage("assets/images/location_bg.png")),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20),
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
 
-
-                  SizedBox(
-                    height: height / 20,
-                  ),
-
-
-                  Container(
-                    height: height / 15,
-                    width: width,
-                    decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(50)),
-                    child: Center(
+                      SizedBox(
+                        height: height / 2,
+                      ),
+                      RichText(
+                        text: TextSpan(
+                          children: [
+                            TextSpan(
+                              text: "Enter Your",
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                                color: blue9CFE, // Blue color for "Enter Your"
+                                  fontFamily: GoogleFonts.poppins().fontFamily
+                              ),
+                            ),
+                            TextSpan(
+                              text: " Mobile",
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                                fontFamily: GoogleFonts.poppins().fontFamily// White color for "Mobile"
+                              ),
+                            ),
+                            TextSpan(
+                              text: " \nnumber",
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                  fontFamily: GoogleFonts.poppins().fontFamily/// White color for this part
+                              ),
+                            ),
+                            TextSpan(
+                              text: " for OTP",
+                              style: TextStyle(
+                                fontSize: 24,
+                                fontWeight: FontWeight.w700,
+                                color: blue9CFE, // Blue color for OTP
+                                  fontFamily: GoogleFonts.poppins().fontFamily,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      sizedBoxHT20,
+                      CustomTextFormField_Widget(
+                        title: 'Mobile Number',
+                        keyboardType: TextInputType.phone,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(10),
+                        ],
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter your phone number';
+                          } else if (value.length != 10) {
+                            return 'Phone number must be 10 digits long';
+                          }
+                          return null;
+                        },),
+                      sizedBoxHT10,
+                  
+                      RoundedButton(width: width, text: "Get OTP"),
+                      sizedBoxHT15,
+                      Center(
                         child: Text_Widget(
-                      text: "Add current location",
-                      fontSize: 16,
-                      fontweight: FontWeight.w600,
-                      color: whiteFFFF,
-                    )),
+                                              text: "Don't You Have Account?",
+                                              fontSize: 14,
+                                              fontweight: FontWeight.w400,
+                                              color: whiteFFFF,
+                                              // textAlign: TextAlign.center,
+                                            ),
+                      ),
+                  
+                      Center(
+                          child: Text(
+                        "Register",
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: blueB1FF,
+                            decoration: TextDecoration.underline,
+                            decorationColor: blueB1FF),
+                      )),
+                      // SizedBox(
+                      //   height: height / 25,
+                      // )
+                    ],
                   ),
-                  sizedBoxHT15,
-                  Center(
-                      child: Text_Widget(
-                    text: "Don't You Have Account?",
-                    fontSize: 14,
-                    fontweight: FontWeight.w400,
-                    color: whiteFFFF,
-                  )),
-
-                  Center(
-                      child: Text(
-                    "Register",
-                    style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: blueB1FF,
-                        decoration: TextDecoration.underline,
-                        decorationColor: blueB1FF),
-                  )),
-                  SizedBox(
-                    height: height / 25,
-                  )
-                ],
+                ),
               ),
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+class CustomTextFormField_Widget extends StatelessWidget {
+  final TextEditingController? controller;
+  // final String hintText;
+  final String? Function(String?) validator;
+  final TextInputType? keyboardType;
+  final String? title;
+  final String? hintText;
+  final List<TextInputFormatter>? inputFormatters;
+  final ValueChanged<String>? onChanged;
+
+
+  const CustomTextFormField_Widget({
+    super.key,
+    this.controller,
+    // required this.hintText,
+    required this.validator,
+    this.keyboardType,
+    this.title,
+    this.inputFormatters,
+    this.onChanged,
+    this.hintText,
+
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Container(
+      height: height / 15.3,
+      width: double.infinity,
+      padding:  EdgeInsets.only(top: 10,bottom: 5),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        color: whiteFFFF,
+      ),
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType ?? TextInputType.name,
+        decoration: InputDecoration(
+          label:Text_Widget(text:title!,fontSize: font12,color: grey9B9B,) ,
+          hintText: hintText,
+          hintStyle: TextStyle(
+              fontSize: font12, fontWeight: wt400, color: grey9B9B),
+          // hintText: hintText,
+          labelStyle: GoogleFonts.poppins(
+            textStyle: TextStyle(
+              fontSize: font16,
+              color: black0000,
+            ),
+          ),
+          floatingLabelBehavior: FloatingLabelBehavior.always,
+
+          border: const OutlineInputBorder(
+            borderSide: BorderSide.none,
+          ),
+        ),
+        inputFormatters: inputFormatters,
+        validator: validator,
+        onChanged: onChanged,
       ),
     );
   }

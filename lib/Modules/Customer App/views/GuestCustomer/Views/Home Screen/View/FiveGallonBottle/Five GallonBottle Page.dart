@@ -88,7 +88,7 @@ class FiveGallonBottlePage extends StatelessWidget {
                                 fontSize: width / 22,
                                 fontWeight: wt500,
                                 decoration: TextDecoration.lineThrough,
-                                color: Colors.black54,
+                                color: Colors.white,
                               ),
                             ),
                             SizedBox(width: 8),
@@ -135,8 +135,8 @@ class FiveGallonBottlePage extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    right: 0,
-                    top: 0,
+                    right: width/34.56,
+                    top: height/34.56,
                     child: Padding(
                       padding: EdgeInsets.all(8.0),
                       child: Text(
@@ -278,6 +278,15 @@ class FiveGallonBottlePage extends StatelessWidget {
                                       fontSize: font22,
                                       fontWeight: wt800
                                   ),
+                                ),
+                              ),
+                              Positioned(
+                                left: width/44.56,
+                                bottom: height / 2.80,
+                                child: Image.asset(
+                                  "assets/gif/offer.gif",
+                                  width: 120,
+                                  height: 120,
                                 ),
                               ),
                             ],

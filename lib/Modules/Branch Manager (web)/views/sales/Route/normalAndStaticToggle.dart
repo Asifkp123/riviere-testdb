@@ -43,7 +43,9 @@ class NormalAndStatic extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchController>(
       builder: (context,branchValue,child) {
-        return Scaffold(body:
+        return Scaffold(
+            backgroundColor: Colors.white,
+            body:
         SingleChildScrollView(
           child: Column(
             children: [

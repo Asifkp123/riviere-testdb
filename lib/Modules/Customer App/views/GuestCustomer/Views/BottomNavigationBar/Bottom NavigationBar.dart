@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-
-import '../../../../../../../Constants/myColors.dart';
-import '../../../../../Customer Controller/CustomerApp Controller.dart';
-import '../../Coupon/CouponPage.dart';
-import 'Five GallonBottle Page.dart';
-import 'Home Screen.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../Home Screen/View/Accessories/Payment/PaymentPage.dart';
+import '../Home Screen/View/AddToCart/cart Page.dart';
+import '../Home Screen/View/Coupon/CouponPage.dart';
+import '../Home Screen/View/HomePage/Home Screen.dart';
 
 class BottomNavigationBarForCustomerApp extends StatelessWidget {
   BottomNavigationBarForCustomerApp({super.key});
@@ -24,10 +24,10 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.currentIndex,
             children: [
-              CouponPage(),
-              FiveGallonBottlePage(),
-              CouponPage(),
               HomeScreenForCustomerApp(),
+              HomeScreenForCustomerApp(),
+              CouponPage(),
+              addToCart(),
               HomeScreenForCustomerApp(),
             ],
           ),

@@ -3,14 +3,18 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import '../../../../../../../Constants/myColors.dart';
-import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
+import '../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../Accessories/Accessories Page.dart';
+import '../Coupon/CouponPage.dart';
 import 'Home Screen.dart';
-import 'Widget/Carousal Builder.dart';
-import 'Widget/CustomerSupport Container Widget.dart';
-import 'Widget/LastList Widget.dart';
-import 'Widget/LocationSelection Widget.dart';
-import 'Widget/Search Bar Widget.dart';
+import '../Widget/Carousal Builder.dart';
+import '../Widget/CustomerSupport Container Widget.dart';
+import '../Widget/LastList Widget.dart';
+import '../Widget/LocationSelection Widget.dart';
+import '../Widget/Search Bar Widget.dart';
 
 class HomeScreenForCustomerApp extends StatelessWidget {
 List<String> imageForGrid=[
@@ -50,10 +54,23 @@ List<String>comListSub=[
   "Fueling the Passion",
 ];
 List<String>comListImage=[
-  "assets/waterboyImage.png",
-  "assets/waterboyImage.png",
+  "assets/icons/watterboyImage.png",
+  "assets/icons/watterboyImage.png",
 ];
-
+List<String>lastListSubTexts=[
+  "very kick, every goal, every triumph begins with hydration\n"
+      "Stay on top of your game by staying hydrated\n"
+      "One sip at a time, conquer the field!",
+  "very kick, every goal, every triumph begins with hydration\n"
+      "Stay on top of your game by staying hydrated\n"
+      "One sip at a time, conquer the field!",
+];
+final List<Widget> pages = [
+  CouponPage(),
+  FiveGallonBottlePage(),
+  AccessoriesPage(),
+  FiveGallonBottlePage(),
+];
 
 
    HomeScreenForCustomerApp({super.key});
@@ -146,35 +163,40 @@ List<String>comListImage=[
                     ),
                     itemCount: imageForGrid.length,
                     itemBuilder: (context, index) {
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: grey5A5A,width: 0.10),
-                          borderRadius: BorderRadius.circular(33),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.blue.withOpacity(0.2), // Blue shadow
-                              offset: Offset(0, 4),
-                              blurRadius: 10,
-                              spreadRadius: -4,
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Image.asset(
-                              imageForGrid[index],
-                              fit: BoxFit.scaleDown,
-                              scale: index == 1 ? 4 : 3.78,
-                            ),
-                            Text(gridNames[index],
-                            style: GoogleFonts.balooChettan2(
-                              fontSize: width/24.56,
-                              color: blue3F9D,
-                              fontWeight: wt900
-                            ),
-                            )
-                          ],
+                      return InkWell(
+                        onTap: () {
+                          callNext(pages[index], context);
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            border: Border.all(color: grey5A5A,width: 0.10),
+                            borderRadius: BorderRadius.circular(33),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.blue.withOpacity(0.2), // Blue shadow
+                                offset: Offset(0, 4),
+                                blurRadius: 10,
+                                spreadRadius: -4,
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            children: [
+                              Image.asset(
+                                imageForGrid[index],
+                                fit: BoxFit.scaleDown,
+                                scale: index == 1 ? 4 : 3.78,
+                              ),
+                              Text(gridNames[index],
+                              style: GoogleFonts.balooChettan2(
+                                fontSize: width/24.56,
+                                color: blue3F9D,
+                                fontWeight: wt900
+                              ),
+                              )
+                            ],
+                          ),
                         ),
                       );
                     },
@@ -260,7 +282,7 @@ List<String>comListImage=[
                                       topRight: Radius.circular(28),
                                     ),
                                     child: Image.asset(
-                                      "assets/watterImage.png",
+                                      "assets/watterbackground.png",
                                       fit: BoxFit.fill,
                                     ),
                                   ),
@@ -343,12 +365,12 @@ List<String>comListImage=[
                           ),
                           // Add the GIF Positioned on the left
                           Positioned(
-                            left: -20,
-                            top: height / 8,
+                            left: width/44.56,
+                            bottom: height / 2.80,
                             child: Image.asset(
                               "assets/gif/offer.gif",
-                              width: 50,
-                              height: 50,
+                              width: 120,
+                              height: 120,
                             ),
                           ),
                         ],
@@ -367,7 +389,7 @@ List<String>comListImage=[
 
               //last List....
               SizedBox(height: height/23.87,),
-              LastList(lastImage,lastListNmaes),
+              LastList(),
 
               SizedBox(height: height/23.87,),
               Center(
@@ -402,7 +424,7 @@ List<String>comListImage=[
 
               SizedBox(height: height/23.87,),
               Container(
-                height: height / 2.67,
+                height: height / 2.99,
                 color: Colors.transparent,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
@@ -410,7 +432,7 @@ List<String>comListImage=[
                   itemBuilder: (context, index) {
                     return Container(
                       margin: EdgeInsets.symmetric(horizontal: 8.0),
-                      width: width / 1.20,
+                      width: width / 1.10,
                       decoration: BoxDecoration(
                         image: DecorationImage(
                           image: AssetImage(comListImage[index]),
@@ -418,59 +440,44 @@ List<String>comListImage=[
                         ),
                         borderRadius: BorderRadius.circular(16.0),
                       ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Stack(
                         children: [
-                          // Main Text
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              comListNmae[index],
-                              style: GoogleFonts.poppins(
-                                color: blue3F9D,
-                                fontSize: font22,
-                                fontWeight: wt900,
-                                shadows: [
-                                  Shadow(
-                                    offset: Offset(0, 1),
-                                    blurRadius: 3,
-                                    color: Colors.black.withOpacity(0.8),
+                          Positioned(
+                            bottom: height/19.56,
+                            left: width/20.45,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                // Main Text
+                                Text(
+                                  comListNmae[index],
+                                  style: GoogleFonts.poppins(
+                                    color: blue3F9D,
+                                    fontSize: font24,
+                                    fontWeight: wt900,
                                   ),
-                                ],
-                              ),
-                              textAlign: TextAlign.start,
+                                  textAlign: TextAlign.start,
+                                ),
+                                SizedBox(height: 8.0),
+                                // Bottom Text
+                                Text(
+                                  lastListSubTexts[index],
+                                  style: GoogleFonts.poppins(
+                                    color: Colors.black,
+                                    fontSize: width / 33.45,
+                                    fontWeight: wt300,
+                                  ),
+                                  textAlign: TextAlign.start,
+                                ),
+                              ],
                             ),
                           ),
-                          SizedBox(height: 8.0),
-                          // Bottom Text
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                            child: Text(
-                              'Bottom Text', // Replace with your bottom text
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                shadows: [
-                                  Shadow(
-                                    offset: Offset(0, 1),
-                                    blurRadius: 2,
-                                    color: Colors.black.withOpacity(0.7),
-                                  ),
-                                ],
-                              ),
-                              textAlign: TextAlign.start,
-                            ),
-                          ),
-                          SizedBox(height: 16.0),
                         ],
                       ),
                     );
                   },
                 ),
               ),
-
 
 
             ],
