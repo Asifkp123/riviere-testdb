@@ -1,11 +1,11 @@
 
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../../../Constants/SizedBox.dart';
-import '../../../../../../../Constants/myColors.dart';  // Make sure this widget exists
-
-
+import '../../../../../../../Constants/myColors.dart';
+import '../../../../../Customer Controller/CustomerApp Controller.dart';
 class BestofferScreen extends StatelessWidget {
   const BestofferScreen({super.key});
 
@@ -59,7 +59,7 @@ class BestofferScreen extends StatelessWidget {
           children:[
             SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 15),
                 child: Column(
                   children: [
                     sizedBoxHT10,
@@ -90,27 +90,7 @@ class BestofferScreen extends StatelessWidget {
                           ),
                           child: Image.asset("assets/bottle group.png",fit: BoxFit.fill,),
                         ),
-                        
-                        // Water drop image with transparency
-                        // Positioned.fill(
-                        //   child: Opacity(
-                        //     opacity: 0.7, // Adjust opacity for transparency
-                        //     child: Image.asset(
-                        //       "assets/images/waterDrops.png",
-                        //       fit: BoxFit.fill,
-                        //     ),
-                        //   ),
-                        // ),
-                        // Additional image placed above the water drop image
-                        // Positioned(
-                        //   top: 50, // Adjust the position as needed
-                        //   left: 0,
-                        //   right: 0,
-                        //   child: Image.asset(
-                        //     "assets/bottle group.png",
-                        //     fit: BoxFit.contain, // Adjust fit as needed
-                        //   ),
-                        // ),
+
                       ],
                     ),
                     const SizedBox(height: 16),
@@ -184,7 +164,7 @@ class BestofferScreen extends StatelessWidget {
                           children: [
                             Container(
                               height: height / 15,
-                              width: width / 2,
+                              width: width / 2.1,
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(26),
@@ -199,7 +179,7 @@ class BestofferScreen extends StatelessWidget {
                               ),
                               child: Center(
                                 child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                                   children: [
                                     const Padding(
                                       padding: EdgeInsets.only(left: 13),
@@ -212,28 +192,54 @@ class BestofferScreen extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    const SizedBox(width: 20),
-                                    CircleAvatar(
-                                      maxRadius: 15,
-                                      backgroundColor: blue8ED0,
-                                      child: const Icon(Icons.remove,
-                                          color: Colors.white),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    const Text(
-                                      "2",
-                                      style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    CircleAvatar(
-                                      maxRadius: 15,
-                                      backgroundColor:blue8ED0,
-                                      child:
-                                      const Icon(Icons.add, color: Colors.white),
-                                    ),
+                                    Consumer<CustomerController>(
+                                        builder: (context,custController,child) {
+                                          return Row(
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () {
+                                                  custController.decrement();
+                                                },
+                                                child: Container(
+                                                  height:25,
+                                                  width:25 ,
+                                                  decoration: BoxDecoration(
+                                                      color: blue8ED0,
+                                                      borderRadius: BorderRadius.circular(20)
+                                                  ),
+                                                  child: Center(child: Icon(Icons.remove, color: Colors.white)),
+
+                                                ),
+                                              ),
+                                              SizedBox(width: 10),
+                                              Text(
+                                                "${custController.quantity}",
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
+                                                ),
+                                              ),
+                                              SizedBox(width: 10),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  custController.increment();
+                                                },
+                                                child: Container(
+                                                  height:25,
+                                                  width:25 ,
+                                                  decoration: BoxDecoration(
+                                                      color: blue8ED0,
+                                                      borderRadius: BorderRadius.circular(20)
+                                                  ),
+                                                  child: Center(child: Icon(Icons.add, color: Colors.white)),
+
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }
+                                    )
+
                                   ],
                                 ),
                               ),
@@ -341,7 +347,7 @@ class BestofferScreen extends StatelessWidget {
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
                                         Padding(
-                                          padding: const EdgeInsets.only(left:110),
+                                          padding: const EdgeInsets.only(left:100),
                                           child: Container(
                                             height: height / 25,
                                             width: width / 3.5,
@@ -388,7 +394,7 @@ class BestofferScreen extends StatelessWidget {
                                         ),
 
                                         Padding(
-                                          padding: const EdgeInsets.only(left: 90),
+                                          padding: const EdgeInsets.only(left: 80),
                                           child: Container(
                                             height: height / 22,
                                             width: width / 3,
@@ -452,24 +458,8 @@ class BestofferScreen extends StatelessWidget {
                     ),
                   ),
                   // Buy Now Container
-                  Container(
-                    height: height / 14,
-                    width: width / 2,
-                    decoration: BoxDecoration(
-                      color: blue2C3F, // Blue background
-                      borderRadius: BorderRadius.circular(50), // Rounded corners
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Buy Now',
-                        style: TextStyle(
-                          color: Colors.white, // White text color
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                  ),
+                  RoundedButton(width: width/2, text: "Buy Now")
+
                 ],
               ),
             ),
@@ -494,7 +484,7 @@ class BulletPoint extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(top: 3.0), // Adjust the bullet's position
+            padding: const EdgeInsets.only(top: 5.0), // Adjust the bullet's position
             child: const Icon(
               Icons.circle,
               size: 8,
@@ -518,34 +508,4 @@ class BulletPoint extends StatelessWidget {
   }
 }
 
-
-// class BulletPoint extends StatelessWidget {
-//   final String text;
-//
-//   const BulletPoint({Key? key, required this.text}) : super(key: key);
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Padding(
-//       padding: const EdgeInsets.symmetric(vertical: 4.0),
-//       child: Row(
-//         crossAxisAlignment: CrossAxisAlignment.start,
-//         children: [
-//           const Icon(
-//             Icons.circle,
-//             size: 8,
-//             color: Colors.blue,
-//           ),
-//           const SizedBox(width: 8),
-//           Flexible(
-//             child: Text(
-//               text,
-//               style: const TextStyle(fontSize: 12,fontWeight: FontWeight.w300,color: black1111),
-//             ),
-//           ),
-//         ],
-//       ),
-//     );
-//   }
-// }
 

@@ -33,6 +33,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: Colors.white,
       body: Consumer<MainProvider>(
         builder: (context2,mainPro,child) {
           return Consumer<BranchController>(
