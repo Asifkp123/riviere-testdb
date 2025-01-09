@@ -11,6 +11,24 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
+  //for increment and decrement for operations
+
+  int _quantity = 1;
+
+  int get quantity => _quantity;
+
+  void increment() {
+    _quantity++;
+    notifyListeners();
+  }
+
+  void decrement() {
+    if (_quantity > 1) {
+      _quantity--;
+      notifyListeners();
+    }
+  }
+
 
 
   final List<int> _counts = List.generate(4, (index) => 1);

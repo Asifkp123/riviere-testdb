@@ -32,10 +32,21 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
+import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentFailScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentSuccessScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscribeNowScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscriptionScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
+import 'Modules/Customer App/views/GuestCustomer/Home Screen/Profile/Views/profileScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
@@ -195,6 +206,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CustomerController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => ServiceArgmntController(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -220,10 +234,10 @@ class MyApp extends StatelessWidget {
         // home: SplashScreen(),
         // home: BuildingSettings(),
         // home: SalesByCardForCashier(),
-        // home: ServiceAgreementTabBar(),
         // home: NewCustomer(),
 
         // home: InventoryscreenTabbar(),
+        // home: SubscriptionScreen(),
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
