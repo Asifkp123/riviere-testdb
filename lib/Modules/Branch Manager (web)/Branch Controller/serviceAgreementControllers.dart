@@ -1,7 +1,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class ServiceAgreementController extends ChangeNotifier{
+class ServiceArgmntController extends ChangeNotifier{
   //Date picker for servicee agreement  Screen
 
   DateTime? _selectedFromDate;
