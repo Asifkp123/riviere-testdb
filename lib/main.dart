@@ -49,10 +49,12 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolD
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/profilescreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -224,7 +226,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: ShiftlocCustomer(),
+        home: InvoiceCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),

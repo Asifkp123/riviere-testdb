@@ -184,7 +184,7 @@ class PreviouslocCustomer extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
           child: InkWell(
             onTap: (){
-              callNext(ShiftlocCustomer, context);
+              callNext(ShiftlocCustomer(), context);
             },
             child: Container(
               padding: EdgeInsets.symmetric(vertical: 15),

@@ -1,0 +1,946 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../LoginCustomer/Views/Profile/referandearn_customer.dart';
+
+class ProfilescreenSubscriber extends StatelessWidget {
+   ProfilescreenSubscriber({super.key});
+
+  final List<String> gridimg = [
+    'assets/icons/vac.png',
+    'assets/icons/currency_exchange_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
+    'assets/icons/gpp_bad_24dp_E8EAED_FILL0_wght300_GRAD0_opsz24 1.png',
+    'assets/icons/do_not_disturb_on.png',
+  ];
+
+  final List<String> gridtitle = [
+    'Mark Vacation',
+    'Shift Location',
+    'Register a Complaint',
+    'DND\nDo not Disturb',
+  ];
+
+
+   final List<String> demoImage = [
+     'assets/icons/package_2.png',
+     'assets/icons/update.png',
+     'assets/icons/activity.png',
+     'assets/icons/archive.png',
+     'assets/icons/support_agent.png',
+   ];
+
+   final List<String> head = [
+     'My Orders',
+     'Consumption History',
+     'Service Agreements',
+     'In Hand Products',
+     'Customer Support',
+   ];
+   final List<String> headitem = [
+     'Tap to see your orders',
+     'Tap to see all consumption history',
+     'Tap to see all consumption history',
+     'TTap to see all Assets & Accessories',
+     'Tap to any kind of customer support',
+   ];
+
+  @override
+  Widget build(BuildContext context) {
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: whiteFFFF,
+        appBar: AppBar(
+          title: Text_Widget(text: "Profile", fontSize: 18,fontweight: FontWeight.w500),
+          centerTitle: true,
+          backgroundColor: const Color(0xFFF9F9F9),
+          elevation: 0,
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+            child: Consumer<CustomerController>(
+              builder: (context,val,child) {
+                return Consumer<CustomerController>(
+                  builder: (context,val,child) {
+                    return Column(
+                      children: [
+                        Stack(
+                          children: [
+                            Container(padding: EdgeInsets.only(top: 70),
+                              child:
+                              Container(
+                                width: width,
+                                padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+                                decoration: BoxDecoration(
+                                  color: blueDBF3FF, // Background color of the container
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                // color: whiteFFFF,
+                                child: Column(mainAxisSize: MainAxisSize.min,   crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    // val.isExpandedsub?SizedBox():Align(
+                                    //   alignment: Alignment.topRight,
+                                    //   child: Container(
+                                    //     width: width/2.8,
+                                    //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                    //     decoration: BoxDecoration(
+                                    //         borderRadius: BorderRadius.circular(21),
+                                    //         color: whiteFFFF
+                                    //     ),
+                                    //     child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                    //       children: [
+                                    //         Icon(Icons.edit_outlined,color: blue2C3F,size: 15,),
+                                    //         sizedBoxWT5,
+                                    //         Text_Widget(text: "Edit Request",
+                                    //           fontSize: 12,fontweight: FontWeight.w400,color: blue2C3F,),
+                                    //       ],
+                                    //     ),
+                                    //   ),
+                                    // ),
+                                    Align(
+                                      alignment: Alignment.topRight,
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Service Day: ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 10,
+                                                color: black1111,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: "Monday",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 14,
+                                                color: black1111,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 35,),
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Asif Saheer KP ",
+                                              fontSize: 20,fontweight: FontWeight.w600,color: black1111,),
+                                            Text_Widget(text: "+971 2-8765432  ",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                            sizedBoxHT5,
+                                            RichText(
+                                              text: TextSpan(
+                                                children: [
+                                                  TextSpan(
+                                                    text: "Customer ID : ",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 12,
+                                                      color: black1111,
+                                                      fontWeight: FontWeight.w400,
+                                                    ),
+                                                  ),
+                                                  TextSpan(
+                                                    text: "894610",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 12,
+                                                      color: black1111,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                        InkWell(
+                                          onTap: (){
+                                            val.toggleSub();
+
+                                          },
+                                          child: val.isExpandedsub?Container(
+                                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(21),
+                                                border: Border.all(color: blue2C3F)
+                                            ),
+                                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text_Widget(text: "Show More",
+                                                  fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
+                                              ],
+                                            ),
+                                          ):SizedBox(),
+                                        )
+                                      ],
+                                    ),
+                                    val.isExpandedsub==true?SizedBox():Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        sizedBoxHT10,
+                                        Text_Widget(text: "Building Name",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                        sizedBoxHT5,
+                                        Text_Widget(text: "Shadhiya STC Building",
+                                          fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT10,
+                                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Region",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "Dubai",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Route",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "105",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Floor",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "12",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Room Number",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "313",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Service Day",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "Wednesday",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Next Service date",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "10/12/2024",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            SizedBox()
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          children: [
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Bottle Prize",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "6.5 AED",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text_Widget(text: "Customer ID",
+                                                  fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                                sizedBoxHT5,
+                                                Text_Widget(text: "12546",
+                                                  fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                              ],
+                                            ),
+                                            SizedBox()
+                                          ],
+                                        ),
+                                        sizedBoxHT15,
+                                        Text_Widget(text: "WhatsApp Number",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                        sizedBoxHT5,
+                                        Text_Widget(text: "+0548392361",
+                                          fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT15,
+                                        Text_Widget(text: "Location",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                        sizedBoxHT5,
+                                        Text_Widget(text: "Location Name",
+                                          fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT15,
+                                        Text_Widget(text: "Street Name ",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                        sizedBoxHT5,
+                                        Text_Widget(text: "Street Name",
+                                          fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT15,
+                                        Text_Widget(text: "Main Road",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                        sizedBoxHT5,
+                                        Text_Widget(text: "Road Name",
+                                          fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT20,
+                                        Center(
+                                          child: InkWell(
+                                            onTap: (){
+                                              val.toggleSub();
+                                            },
+                                            child: Container(
+                                              width: width/4,
+                                              padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                                              decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(21),
+                                                  border: Border.all(color: blue2C3F)
+                                              ),
+                                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                                children: [
+                                                  Text_Widget(text: "Show Less",
+                                                    fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        )
+
+                                      ],
+                                    ),
+
+
+
+
+
+
+
+
+                                  ],
+                                ),
+                              ),
+
+
+                            ),
+                            Positioned(
+                                top:0,left: 33,
+                                // bottom: ,
+                                child: Container(
+                                  height: 142,
+                                  width: 142,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: whiteFFFF,
+                                  ),
+
+                                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Container(
+                                        height: 135,
+                                        width: 135,
+                                        decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            image: DecorationImage(image: AssetImage("assets/images/profimggg.png"),fit: BoxFit.contain)
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )),
+                            Positioned(top: 20,right: 0,
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                  decoration: BoxDecoration(
+                                    color: blue2C3F,
+                                    borderRadius: BorderRadius.circular(70),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(Icons.account_balance_wallet,color: whiteFFFF,),
+                                      sizedBoxWT5,
+                                      Text_Widget(text: "My Wallet",
+                                        fontSize: 14,fontweight: FontWeight.w600,color: whiteFFFF,),
+                                    ],
+                                  ),
+                                ))
+                          ],
+                        ),
+                        sizedBoxHT15,
+                        Container(
+                          width: width,
+                          padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+                          decoration: BoxDecoration(
+                            color: blueDBF3FF, // Background color of the container
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Column(mainAxisSize: MainAxisSize.min,   crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(text: "There are three methods to validate a coupon",
+                                fontSize: 13,fontweight: FontWeight.w500,color: black1111,),
+                              sizedBoxHT15,
+                              Container(
+                                padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(17),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: RichText(
+                                        text: TextSpan(
+                                          children: [
+                                            TextSpan(
+                                              text: "Auto Validation: ",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: black1111,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                            TextSpan(
+                                              text: "The coupon is "
+                                                  "automatically validated through either OTP "
+                                                  "verification or notification confirmation"
+                                                  ", allowing the salesman to validate without "
+                                                  "additional input.",
+                                              style: GoogleFonts.poppins(
+                                                fontSize: 12,
+                                                color: black1111,
+                                                fontWeight: FontWeight.w400,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Transform.scale(
+                                      scale: 0.8,
+                                      child: Switch(
+                                        value: val.isautoval,
+                                        onChanged: (value) {
+                                          val.toggleautoval(value);
+                                        },
+                                        activeColor: whiteFFFF,
+                                        activeTrackColor: blue3F9D,
+                                        inactiveTrackColor: Colors.grey,
+                                        inactiveThumbColor:whiteFFFF,
+                                      ),
+                                    ),
+
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT15,
+                              InkWell(
+                                onTap: (){
+                                  val.togglemethod();
+
+                                },
+                                child: val.isExpandedmethod?SizedBox():Center(
+                                  child: Container(
+                                    width: width/4,
+                                    padding: EdgeInsets.symmetric(vertical: 10),
+                                    decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(21),
+                                        border: Border.all(color: blue2C3F)
+                                    ),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text_Widget(text: "Show More",
+                                          fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                             val.isExpandedmethod==true?Column(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(17),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: "Notification Validation: ",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: "A notification and confirmation message will appear. Verify it to complete the process.",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Transform.scale(
+                                          scale: 0.8,
+                                          child: Switch(
+                                            value: val.isnotif,
+                                            onChanged: (value) {
+                                              val.togglenot(value);
+                                            },
+                                            activeColor: whiteFFFF,
+                                            activeTrackColor: blue3F9D,
+                                            inactiveTrackColor: Colors.grey,
+                                            inactiveThumbColor:whiteFFFF,
+                                          ),
+                                        ),
+
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT15,
+                                  Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(17),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: RichText(
+                                            text: TextSpan(
+                                              children: [
+                                                TextSpan(
+                                                  text: "OTP Verification: ",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                                ),
+                                                TextSpan(
+                                                  text: "Share the received OTP with the salesman for validation.",
+                                                  style: GoogleFonts.poppins(
+                                                    fontSize: 12,
+                                                    color: black1111,
+                                                    fontWeight: FontWeight.w400,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        Transform.scale(
+                                          scale: 0.8,
+                                          child: Switch(
+                                            value: val.isotp,
+                                            onChanged: (value) {
+                                              val.toggleotp(value);
+                                            },
+                                            activeColor: whiteFFFF,
+                                            activeTrackColor: blue3F9D,
+                                            inactiveTrackColor: Colors.grey,
+                                            inactiveThumbColor:whiteFFFF,
+                                          ),
+                                        ),
+
+                                      ],
+                                    ),
+                                  ),
+                                  sizedBoxHT15,
+                                  InkWell(
+                                    onTap: (){
+                                      val.togglemethod();
+
+                                    },
+                                    child: val.isExpandedmethod?Container(
+                                      width: width/4,
+                                      padding: EdgeInsets.symmetric(vertical: 10),
+                                      decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(21),
+                                          border: Border.all(color: blue2C3F)
+                                      ),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          Text_Widget(text: "Show Less",
+                                            fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
+                                        ],
+                                      ),
+                                    ):SizedBox(),
+                                  ),
+                                ],
+                              ): SizedBox()
+
+
+
+
+
+
+
+
+
+
+                            ],
+                          ),
+                        ),
+                        sizedBoxHT15,
+                        InkWell(
+                          onTap: (){
+                            callNext(ReferandearnCustomer(), context);
+                          },
+                          child: Container(
+                            width: width,
+                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                            decoration: BoxDecoration(
+                                color: blueDBF3FF,
+                                borderRadius: BorderRadius.circular(20)
+                            ),
+                            child:  Row(
+                              children: [
+                                Image.asset("assets/icons/share-02.png",scale: 4,),
+                                sizedBoxWT10,
+                                Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text_Widget(text: "Refer & Earn",
+                                      fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                    Text_Widget(text: "Earn Five Gallon Free",
+                                      fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                                  ],
+                                ),
+                                Spacer(),
+                                Container(
+                                  padding: EdgeInsets.symmetric(horizontal: 12,vertical: 8),
+                                  decoration: BoxDecoration(
+                                      color: blue2C3F,
+                                      borderRadius: BorderRadius.circular(39)
+                                  ),
+                                  child:  Row(
+                                    children: [
+                                      Text_Widget(text: "Share",
+                                        fontSize: 13,fontweight: FontWeight.w500,color: Colors.white,),
+                                      sizedBoxWT8,
+                                      Icon(Icons.share,color: Colors.white,size: 15,),
+
+                                    ],
+                                  ),
+                                ),
+
+
+
+
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT15,
+                        GridView.builder(
+                          itemCount: gridtitle.length,
+                          shrinkWrap: true,
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                              crossAxisCount: 2,
+                              mainAxisExtent: 50,
+                              mainAxisSpacing: 10,
+                              crossAxisSpacing: 10),
+                          itemBuilder: (context, index) =>
+                              Container(
+                            width: width/2,
+                            padding: EdgeInsets.only(left: 10,),
+                            decoration: BoxDecoration(
+                              color: Colors.white, // Background color
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0x1A000000), // Matches #0000000F
+                                  offset: Offset(0, 0), // Centered shadow (no offset)
+                                  blurRadius: 10, // Blur effect
+                                  spreadRadius: 0.2, // Slight expansion of shadow
+                                ),
+                              ],
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Row(
+                              children: [
+                               Image.asset(gridimg[index],scale: 4,),
+                                SizedBox(width: 4,),
+                                Text_Widget(text: gridtitle[index],
+                                  fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+
+                              ],
+                            ),
+                          ),
+                        ),
+                        sizedBoxHT15,
+                        SizedBox(
+                          child: ListView.builder(
+                              itemCount: head.length,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemBuilder: (BuildContext context, int index) {
+
+                                return InkWell(
+                                  onTap: (){
+
+                                  },
+                                  child: Container(
+                                      padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                                      margin: const EdgeInsets.symmetric(vertical: 5),
+                                      width: width,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(20),
+                                        color: whiteFFFF,
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Color(0x0F000000), // Equivalent to #0000000F (6% opacity black)
+                                            blurRadius: 10.0, // Matches the 10px blur radius in CSS
+                                            spreadRadius: 0.2, // Matches the 0.2px spread radius in CSS
+                                            offset: Offset(0, 0), // Matches the x (0px) and y (0px) offsets
+                                          ),
+                                        ],
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text_Widget(text: head[index],
+                                                fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                              sizedBoxHT5,
+                                              Row(
+                                                children: [
+                                                  Image.asset(demoImage[index],scale: 4,),
+                                                  sizedBoxWT5,
+                                                  Text_Widget(text: headitem[index],
+                                                    fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                                                ],
+                                              ),
+                                            ],
+                                          ),
+                                          Spacer(),
+                                          Icon(Icons.keyboard_arrow_right)
+
+
+
+                                        ],
+                                      )
+
+                                  ),
+                                );
+                              }
+                          ),
+                        ),
+                        InkWell(
+                          onTap: (){
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/privacy.png",scale: 4,),
+                                  sizedBoxWT8,
+                                  Text_Widget(text: "Privacy Policy",
+                                    fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                  Spacer(),
+                                  Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        ),
+                        InkWell(
+                          onTap: (){
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/information-circle.png",scale: 4,),
+                                  sizedBoxWT5,
+                                  Text_Widget(text: "Term and Conditions",
+                                    fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                  Spacer(),
+                                  Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        ),
+                        InkWell(
+                          onTap: (){
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/contactus.png",scale: 4,),
+                                  sizedBoxWT5,
+                                  Text_Widget(text: "Contact Us",
+                                    fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                  Spacer(),
+                                  Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        ),
+                        InkWell(
+                          onTap: (){
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/aboutus.png",scale: 4,),
+                                  sizedBoxWT5,
+                                  Text_Widget(text: "About Us",
+                                    fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                  Spacer(),
+                                  Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        ),
+                        InkWell(
+                          onTap: (){
+                          },
+                          child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                              margin: const EdgeInsets.symmetric(vertical: 5),
+                              width: width,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                              ),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/icons/return.png",scale: 4,),
+                                  sizedBoxWT5,
+                                  Text_Widget(text: "Return and Cancellation Policy",
+                                    fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                  Spacer(),
+                                  Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        ),
+                        sizedBoxWT25,
+                        Center(
+                          child: Container(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              width: width/2.5,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(20),
+                                color: whiteFFFF,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Color(0x0F000000), // Equivalent to #0000000F
+                                    offset: Offset(0, 0), // No horizontal or vertical offset
+                                    blurRadius: 10, // Blur radius
+                                    spreadRadius: 0.2, // Spread radius
+                                  ),
+                                ],
+                              ),
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text_Widget(text: "Log Out",
+                                    fontSize: 14,fontweight: FontWeight.w500,color: redF575A,),
+                                  sizedBoxWT5,
+                                  Image.asset("assets/icons/log.png",scale: 4,),
+
+
+
+
+
+                                ],
+                              )
+
+                          ),
+                        )
+
+
+                      ],
+                    );
+                  }
+                );
+              }
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

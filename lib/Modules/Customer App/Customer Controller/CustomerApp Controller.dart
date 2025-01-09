@@ -83,12 +83,57 @@ class CustomerController extends ChangeNotifier{
   }
 
 
-  bool _isChecked = false;
 
-  bool get isChecked => _isChecked;
+  int? _selectedIndex;
 
-  void toggleCheckbox(bool? value) {
-    _isChecked = value ?? false;
+  int? get selectedIndex => _selectedIndex;
+
+  void selectIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+
+
+  bool isExpandedsub = false;
+
+  void toggleSub() {
+    isExpandedsub = !isExpandedsub;
+    notifyListeners();
+  }
+
+
+  bool _isautoval = false;
+  bool get isautoval => _isautoval;
+
+  void toggleautoval(bool value) {
+    _isautoval = value;
+    notifyListeners();
+  }
+
+  bool _isnot = false;
+  bool get isnotif => _isnot;
+
+  void togglenot(bool value) {
+    _isnot = value;
+    notifyListeners();
+  }
+
+
+  bool _isotp = false;
+  bool get isotp => _isotp;
+
+  void toggleotp(bool value) {
+    _isotp = value;
+    notifyListeners();
+  }
+
+
+
+  bool isExpandedmethod = false;
+
+  void togglemethod() {
+    isExpandedmethod = !isExpandedmethod;
     notifyListeners();
   }
 

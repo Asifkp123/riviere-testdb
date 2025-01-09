@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
 
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/Branch Controller/branchControllers.dart';
@@ -56,30 +57,35 @@ class ShiftlocCustomer extends StatelessWidget {
                                 image: AssetImage("assets/gif/loc.gif"),
                                 fit: BoxFit.fill)),
                       ),
-                      Container(
-                        width: width / 2.5,
-                        padding: EdgeInsets.symmetric(vertical: 10),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color:
-                              Colors.white, // Background color of the container
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(
-                                  0x1A000000), // Equivalent to #0000001A
-                              offset: Offset(
-                                  0, 0), // Horizontal and vertical offsets
-                              blurRadius: 0, // No blur
-                              spreadRadius: 1, // Spread outward by 1px
+                      InkWell(
+                        onTap: (){
+                          callNext(PreviouslocCustomer(), context);
+                        },
+                        child: Container(
+                          width: width / 2.5,
+                          padding: EdgeInsets.symmetric(vertical: 10),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color:
+                                Colors.white, // Background color of the container
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(
+                                    0x1A000000), // Equivalent to #0000001A
+                                offset: Offset(
+                                    0, 0), // Horizontal and vertical offsets
+                                blurRadius: 0, // No blur
+                                spreadRadius: 1, // Spread outward by 1px
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              text: "Previous Locations",
+                              fontSize: 12,
+                              fontweight: FontWeight.w600,
+                              color: blue2C3F,
                             ),
-                          ],
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Previous Locations",
-                            fontSize: 12,
-                            fontweight: FontWeight.w600,
-                            color: blue2C3F,
                           ),
                         ),
                       ),
@@ -380,6 +386,10 @@ class ShiftlocCustomer extends StatelessWidget {
 void alertloc(
   BuildContext context,
 ) {
+  List<String> names = [
+    "Carry it with you.",
+    "Give over the items to the salesman.",
+  ];
   var width = MediaQuery.of(context).size.width;
   var height = MediaQuery.of(context).size.height;
 
@@ -393,6 +403,7 @@ void alertloc(
         fontweight: FontWeight.w600,
         color: black1111,
       ),
+      insetPadding: EdgeInsets.symmetric(horizontal: 8,vertical: 0),
       contentPadding: EdgeInsets.symmetric(horizontal: 15, vertical: 15),
       backgroundColor: whiteFFFF,
       content: Container(
@@ -403,7 +414,7 @@ void alertloc(
             mainAxisSize: MainAxisSize.min,
             children: [
               SizedBox(
-                width: width / 1,
+                width: width / 0.5,
                 child: Text_Widget(
                   textAlign: TextAlign.center,
                   text:
@@ -422,74 +433,65 @@ void alertloc(
                 color: black1111,
               ),
               sizedBoxHT10,
-
-
-              Container(
-                  width: width,
-                  padding: EdgeInsets.symmetric(horizontal: 10,vertical: 8),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20),
-                    color: Colors.white, // Background color of the container
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0x1A000000), // Equivalent to #0000000F
-                        offset: Offset(0, 0), // No horizontal or vertical offset
-                        blurRadius: 10, // Creates a 10px blur
-                        spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
-                      ),
-                    ],
-                  ),
-                  child:Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text_Widget(text: "Carry it with you.",
-                        fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                      Transform.scale(
-                        scale: 1.2,
-                        child: Checkbox(
-                          activeColor: green34C7 ,
-                          shape: const CircleBorder(),
-                          checkColor: Colors.white,
-                          value: val.isChecked,
-                          side: const BorderSide(color: grey9B9B, width: 1),
-                          onChanged: val.toggleCheckbox,
+              ListView.builder(
+                shrinkWrap: true,
+                itemCount: names.length,
+                itemBuilder: (context, index) {
+                  return Consumer<CustomerController>(
+                    builder: (context, val, child) {
+                      return Container(
+                        width: width,
+                        margin: EdgeInsets.only(bottom: 10),
+                        padding: EdgeInsets.symmetric( vertical: 5),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: Colors.white, // Background color of the container
+                          boxShadow: [
+                            BoxShadow(
+                              color:
+                              const Color(0x1A000000), // Equivalent to #0000000F
+                              offset:
+                              Offset(0, 0), // No horizontal or vertical offset
+                              blurRadius: 10, // Creates a 10px blur
+                              spreadRadius:
+                              0.2, // Spreads the shadow outward by 0.2px
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
-              ),
-              sizedBoxHT10,
-              Container(
-                width: width,
-                padding: EdgeInsets.symmetric(horizontal: 10,vertical: 8),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(20),
-                  color: Colors.white, // Background color of the container
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0x1A000000), // Equivalent to #0000000F
-                      offset: Offset(0, 0), // No horizontal or vertical offset
-                      blurRadius: 10, // Creates a 10px blur
-                      spreadRadius: 0.2, // Spreads the shadow outward by 0.2px
-                    ),
-                  ],
-                ),
-                child:Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text_Widget(text: "Give over the items to the salesman.",
-                      fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                    Transform.scale(
-                      scale: 1.2,
-                      child: Checkbox(
-                        activeColor: green34C7 ,
-                        shape: const CircleBorder(),
-                        checkColor: Colors.white,
-                        value: val.isChecked,
-                        side: const BorderSide(color: grey9B9B, width: 1),
-                        onChanged: val.toggleCheckbox,
-                      ),
-                    ),
-                  ],
-                ),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.only(left: 8.0),
+                              child: Text_Widget(
+                                text: names[index],
+                                fontSize: 14,
+                                fontweight: FontWeight.w400,
+                                color: black1111,
+                              ),
+                            ),
+                            Transform.scale(
+                              scale: 1.2,
+                              child: Checkbox(
+                                activeColor: green34C7,
+                                shape: const CircleBorder(),
+                                checkColor: Colors.white,
+                                value: val.selectedIndex == index,
+                                side: const BorderSide(
+                                    color: grey9B9B, width: 1),
+                                onChanged: (bool? value) {
+                                  if (value == true) {
+                                    val.selectIndex(index);
+                                  }
+                                },
+                              ),
+                            ),
+                          ],
+
+                        ),
+                      );
+                    },
+                  );
+                },
               ),
             ],
           );
