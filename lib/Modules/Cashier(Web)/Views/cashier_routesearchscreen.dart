@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Widgets/searchSelectField.dart';
 
 import '../../../Constants/fontWeights.dart';
 import 'cashier_homescreen.dart';
@@ -98,17 +99,7 @@ class CashierRoutesearchscreen extends StatelessWidget {
               SizedBox(
                 height: height / 18,
               ),
-              CustomAutocompleteweb(
-                height: 40,
-                labelText: "Search Route",
-                options: [
-                  'Route 105 A',
-                  'Route 105 B',
-                  'Route 105 C',
-                ],
-                onSelected: (String selection) {},
-                borderRadius: 18,
-              ),
+              SearchSelectWidget(),
               SizedBox(
                 height: 15,
               ),
@@ -121,7 +112,8 @@ class CashierRoutesearchscreen extends StatelessWidget {
                       callNext(CashierSettlementreport(), context);
                     },
                     child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: DecorationImage(
@@ -157,7 +149,8 @@ class CashierRoutesearchscreen extends StatelessWidget {
                       callNext(CreditSettlementScreen(), context);
                     },
                     child: Container(
-                       padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(9),
                             image: DecorationImage(
@@ -260,25 +253,38 @@ class CustomAutocompleteweb extends StatelessWidget {
               FocusNode fieldFocusNode,
               VoidCallback onFieldSubmitted,
             ) {
-              return TextField(
-                textAlign: TextAlign.left,
-                focusNode: fieldFocusNode,
-                controller: fieldTextEditingController,
-                decoration: InputDecoration(
-                  border: InputBorder.none,
-                  labelText: labelText,
-                  labelStyle: TextStyle(
-                    color: Color(0xFF545454),
-                    fontSize: 12,
-                    fontFamily: 'Poppins',
-                    fontWeight: FontWeight.w400,
+              return Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      textAlign: TextAlign.left,
+                      focusNode: fieldFocusNode,
+                      controller: fieldTextEditingController,
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        labelText: labelText,
+                        labelStyle: TextStyle(
+                          color: Color(0xFF545454),
+                          fontSize: 12,
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.w400,
+                        ),
+                        // suffixIcon:
+                      ),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 14,
+                        color: black1111,
+                      ),
+                    ),
                   ),
-                  suffixIcon: GestureDetector(
+                  GestureDetector(
                     onTap: () {
                       fieldFocusNode.requestFocus();
+                      callNext(CashierHomeScreen(), context);
                     },
                     child: Container(
-                        height:40,
+                        height: 40,
                         width: 116,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(30),
@@ -306,12 +312,7 @@ class CustomAutocompleteweb extends StatelessWidget {
                           ],
                         )),
                   ),
-                ),
-                style: TextStyle(
-                  fontWeight: FontWeight.w500,
-                  fontSize: 14,
-                  color: black1111,
-                ),
+                ],
               );
             },
             onSelected: onSelected,

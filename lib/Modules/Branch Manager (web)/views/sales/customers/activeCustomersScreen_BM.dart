@@ -30,8 +30,6 @@ class ActiveCustomersScreenBm extends StatelessWidget {
     var height=MediaQuery.of(context).size.height;
     final countProvider =Provider.of<SalesExecutiveHomeScreenController>(context);
 
-
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(

@@ -1,7 +1,5 @@
 import 'dart:math';
-import 'package:flutter/material.dart';
 
-import 'dart:math';
 import 'package:flutter/material.dart';
 
 class GaugePainter extends CustomPainter {
@@ -14,14 +12,15 @@ class GaugePainter extends CustomPainter {
     final double startAngle = pi; // 180 degrees (semi-circle start)
     final double sweepAngle = pi; // 180 degrees for the entire arc
 
-    final Offset center = Offset(size.width / 2, size.height); // Center of the arc
+    final Offset center =
+        Offset(size.width / 2, size.height); // Center of the arc
     final double radius = size.width / 2; // Radius of the arc
 
     // Background Arc (light blue)
     final Paint backgroundArc = Paint()
       ..color = const Color(0xFFBFE1FD) // Light blue color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 30;
+      ..strokeWidth = 45;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -35,7 +34,7 @@ class GaugePainter extends CustomPainter {
     final Paint foregroundArc = Paint()
       ..color = const Color(0xFF0071E3) // Blue color for progress
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 30;
+      ..strokeWidth = 45;
 
     final double completedSweep = (sweepAngle * percentage) / 100;
     canvas.drawArc(
@@ -48,15 +47,15 @@ class GaugePainter extends CustomPainter {
 
     // Pointer (thin angled line)
     final double pointerAngle = startAngle + completedSweep;
-    final double pointerLength = radius + 21; // Extend beyond the arc slightly
+    final double pointerLength = radius + 30; // Extend beyond the arc slightly
     final Paint pointerPaint = Paint()
       ..color = const Color(0xFFA9DFD8) // Pointer matches light blue
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
 
     final Offset pointerStart = Offset(
-      center.dx + (radius - 21) * cos(pointerAngle),
-      center.dy + (radius - 21) * sin(pointerAngle),
+      center.dx + (radius - 30) * cos(pointerAngle),
+      center.dy + (radius - 30) * sin(pointerAngle),
     );
 
     final Offset pointerEnd = Offset(

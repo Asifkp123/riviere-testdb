@@ -10,6 +10,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../Cashier(Web)/Views/cashier_searchscreen.dart';
+
 class LoginScreen_CustomerCare extends StatelessWidget {
   const LoginScreen_CustomerCare({super.key});
 
@@ -138,7 +140,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                     text: "Log In",
                     width: width / 2.8,
                     onPressed: () {
-                      callNext(HomeScreen_CustomerCare(), context);
+                      callNext(CashierSearchscreen(), context);
                     },
                   ),
                 ],
