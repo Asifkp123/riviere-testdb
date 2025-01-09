@@ -107,6 +107,9 @@ Widget sizedBoxWT10 = const SizedBox(
 );Widget sizedBoxWT12 = const SizedBox(
   width: 12,
 );
+Widget sizedBoxWT14 = const SizedBox(
+  width: 14,
+);
 Widget sizedBoxWT15 = const SizedBox(
   width: 15,
 );Widget sizedBoxWT16 = const SizedBox(

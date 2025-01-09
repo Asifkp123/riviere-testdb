@@ -216,6 +216,7 @@ class MyApp extends StatelessWidget {
         ), ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -231,7 +232,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-
+        home: PreviouslocCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
