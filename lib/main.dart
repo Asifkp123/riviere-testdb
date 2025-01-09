@@ -36,7 +36,6 @@ import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
