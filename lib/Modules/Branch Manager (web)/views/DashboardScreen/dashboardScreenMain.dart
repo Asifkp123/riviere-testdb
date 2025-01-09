@@ -41,6 +41,13 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Ope
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Create%20Routes/createRoutesScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20Men%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -49,27 +56,13 @@ class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
     HomeScreen(),
     ServiceReportScreenBm(),
-    Center(
-      child: Text('Routes'),
-    ),
-    Center(
-      child: Text('Sales Executives'),
-    ),
-    Center(
-      child: Text('Salesmen'),
-    ),
-    Center(
-      child: Text('Drivers'),
-    ),
-    Center(
-      child: Text('Customers'),
-    ),
-    Center(
-      child: Text('New Customers'),
-    ),
-    Center(
-      child: Text('Create Route'),
-    ),
+    NormalAndStatic(),
+    SalesExecutiveToggle(),
+    SalesMenToggle(),
+    DriverToggle(),
+    CustomersScreenBm(),
+    NewCustomerScreen(),
+    CreateRoutesScreen(),
     DashboardScreenForCMR(),
     Center(
       child: Text('Total Raised Tickets'),
