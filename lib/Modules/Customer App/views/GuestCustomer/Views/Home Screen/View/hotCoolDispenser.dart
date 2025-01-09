@@ -427,7 +427,7 @@ class HotCoolDispenserScreen extends StatelessWidget {
                     ),
                   ),
                   // Buy Now Container
-                  RoundedButton(width: width/2, text: "Buy Now")
+                  RoundedBlueButton(width: width/2, text: "Buy Now")
                 ],
               ),
             ),

@@ -39,6 +39,7 @@ import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
+import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentFailScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentSuccessScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscribeNowScreen.dart';
@@ -50,10 +51,14 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolD
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -208,6 +213,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
+        ), ChangeNotifierProvider(
+          create: (context) => SubscriberController(),
         ),
       ],
       child: MaterialApp(
@@ -241,6 +248,7 @@ class MyApp extends StatelessWidget {
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
+        home: PreviousVacationScreen(),
 
 
       ),

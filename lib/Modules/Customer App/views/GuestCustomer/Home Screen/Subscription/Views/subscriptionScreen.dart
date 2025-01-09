@@ -208,7 +208,7 @@ class SubscriptionScreen extends StatelessWidget {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedButton( width: width, text: "Subscribe Now"),
+                child: RoundedBlueButton( width: width, text: "Subscribe Now"),
               )
             ],
           ),
