@@ -132,8 +132,7 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                 return Column(
                   children: [
                     Container(
-                      // width: 540,
-                      // height: 170,
+                      margin: EdgeInsets.all(5),
                       decoration: BoxDecoration(
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(10),

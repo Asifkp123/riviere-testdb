@@ -21,6 +21,7 @@ class ProductWiseSalesReport extends StatelessWidget {
     return Consumer<BranchController>(
       builder: (context,branchValue,child) {
         return Scaffold(
+            backgroundColor: Colors.white,
             body: SingleChildScrollView(
               child: Column(
                 children: [

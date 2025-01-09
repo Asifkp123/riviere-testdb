@@ -3,25 +3,54 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
+// Lists for different price details
+final List<String> lastListNames = [
+  "Hot & Cool Dispenser",
+  "Hot & Cool Dispenser",
+  "Hot & Cool Dispenser",
+];
 
+final List<String> actualPrices = [
+  "365",
+  "275",
+  "185 ",
+];
 
-Widget LastList(List<String> image,List<String> lastListNames){
+final List<String> originalPrices = [
+  "400",
+  "300",
+  "200",
+];
+
+final List<String> offerPercentages = [
+  "8.75% off",
+  "8.33% off",
+  "7.50% off",
+];
+
+final List<String> image = [
+  "assets/hot_and_cool_dispenser[1].png",
+  "assets/hot_and_cool_dispenser[1].png",
+  "assets/hot_and_cool_dispenser[1].png",
+];
+
+Widget LastList() {
   return LayoutBuilder(
     builder: (context, constraints) {
       final width = constraints.maxWidth;
-      final itemWidth = width * 0.4; // Each item takes 40% of screen width
+      final height = constraints.maxWidth;
       return Container(
-        height: width * 0.6,
+        height: width * 0.7,
         child: ListView.builder(
           scrollDirection: Axis.horizontal,
           padding: EdgeInsets.all(width * 0.02),
           itemBuilder: (context, index) {
             return Container(
-              width: width*0.5,
+              width: width * 0.5,
               margin: EdgeInsets.only(right: width * 0.02),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(width * 0.02),
+                borderRadius: BorderRadius.circular(width * 0.03),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withOpacity(0.05),
@@ -34,58 +63,75 @@ Widget LastList(List<String> image,List<String> lastListNames){
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Product Image
-                  Container(
-                    height: width * 0.37,
-                    margin: EdgeInsets.symmetric(
-                      vertical: width * 0.02,
-                      horizontal: width * 0.02,
-                    ),
-                    child: Image.asset(
-                      image[index],scale: 4,
-                      // fit: BoxFit.contain,
-                    ),
+                  Stack(
+                    children: [
+                      Container(
+                        height: width * 0.37,
+                        margin: EdgeInsets.symmetric(
+                          vertical: width * 0.05,
+                          horizontal: width * 0.02,
+                        ),
+                        child: Image.asset(
+                          image[index],
+                          scale: 4,
+                        ),
+                      ),
+                      Positioned(
+                        left: width/89.56,
+                        bottom: height / 4.80,
+                        child: Image.asset(
+                          "assets/gif/offer.gif",
+                          width: 80,
+                          height: 80,
+                        ),
+                      ),
+                    ],
                   ),
-
                   // Product Details
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: width * 0.02),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Product Name
                         Text(
                           lastListNames[index],
                           style: GoogleFonts.poppins(
                             fontSize: width * 0.04,
-                            fontWeight: wt400
+                            fontWeight: wt400,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                         SizedBox(height: width * 0.01),
+                        // Original Price and Offer Row
                         Row(
                           children: [
+                            // Current Price
                             Text(
-                              '365',
-                              style: TextStyle(
+                              actualPrices[index],
+                              style: GoogleFonts.poppins(
                                 fontSize: width * 0.039,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: wt600,
+                                color: Colors.black,
                               ),
                             ),
                             SizedBox(width: width * 0.02),
                             Text(
-                              '400',
-                              style: TextStyle(
-                                fontSize: width * 0.039,
+                              originalPrices[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: width * 0.035,
                                 color: Colors.grey,
                                 decoration: TextDecoration.lineThrough,
                               ),
                             ),
                             SizedBox(width: width * 0.02),
                             Text(
-                              "8.75 % off",
-                              style: TextStyle(
-                                fontSize: width * 0.039,
-                                color: Color(0xffD64700).withOpacity(1),
+                              offerPercentages[index],
+                              style: GoogleFonts.poppins(
+                                fontSize: width * 0.035,
+                                color: Color(0xffD64700),
+                                fontWeight: FontWeight.w500,
                               ),
                             ),
                           ],
