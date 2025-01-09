@@ -667,6 +667,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                         GridView.builder(
                           itemCount: gridtitle.length,
                           shrinkWrap: true,
+                          physics: NeverScrollableScrollPhysics(),
                           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                               crossAxisCount: 2,
                               mainAxisExtent: 50,
