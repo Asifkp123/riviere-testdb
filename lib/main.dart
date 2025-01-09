@@ -53,6 +53,7 @@ import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_custom
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -223,7 +224,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: PreviouslocCustomer(),
+        home: ShiftlocCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),

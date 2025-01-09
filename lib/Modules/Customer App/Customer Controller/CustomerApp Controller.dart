@@ -82,4 +82,14 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
+
+  bool _isChecked = false;
+
+  bool get isChecked => _isChecked;
+
+  void toggleCheckbox(bool? value) {
+    _isChecked = value ?? false;
+    notifyListeners();
+  }
+
 }
