@@ -97,6 +97,97 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   bool? showHeadCashierInfoScreen;
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
+  bool? showProductWiseSalesReport;
+  bool? showNewCustomer;
+  bool? showServiceAgreement;
+  bool? showMissingAdjustment;
+  bool? showTotalRaisedTickets;
+
+  bool? showPhoneOrder;
+  bool? showSalesExecutiveActive;
+  bool? showSalesExecutiveVacation;
+  bool? showSalesExecutiveLeave;
+  bool? showSalesmanActive;
+  bool? showSalesmanVacation;
+  bool? showSalesmanLeave;
+  bool? showDriverActive;
+  bool? showDriverVacation;
+  bool? showDriverLeave;
+
+  void showDriverLeaveDetailScreen() {
+    showDriverLeave = true;
+    notifyListeners();
+  }
+
+  void showDriverVacationDetailScreen() {
+    showDriverVacation = true;
+    notifyListeners();
+  }
+
+  void showDriverActiveDetailScreen() {
+    showDriverActive = true;
+    notifyListeners();
+  }
+
+  void showSalesmanLeaveDetailScreen() {
+    showSalesmanLeave = true;
+    notifyListeners();
+  }
+
+  void showSalesmanVacationDetailScreen() {
+    showSalesmanVacation = true;
+    notifyListeners();
+  }
+
+  void showSalesmanActiveDetailScreen() {
+    showSalesmanActive = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveLeaveDetailScreen() {
+    showSalesExecutiveLeave = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveVacationDetailScreen() {
+    showSalesExecutiveVacation = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveActiveDetailScreen() {
+    showSalesExecutiveActive = true;
+    notifyListeners();
+  }
+
+  void showPhoneOrderScreen() {
+    showPhoneOrder = true;
+    notifyListeners();
+  }
+
+  void showTotalRaisedTicketsScreen() {
+    showTotalRaisedTickets = true;
+    notifyListeners();
+  }
+
+  void showMissingAdjustmentScreen() {
+    showMissingAdjustment = true;
+    notifyListeners();
+  }
+
+  void showServiceAgreementScreen() {
+    showServiceAgreement = true;
+    notifyListeners();
+  }
+
+  void showNewCustomerScreen() {
+    showNewCustomer = true;
+    notifyListeners();
+  }
+
+  void showProductWiseSalesReportScreen() {
+    showProductWiseSalesReport = true;
+    notifyListeners();
+  }
 
   void showSalesByCardScreen() {
     showSalesByCard = true;
@@ -262,6 +353,19 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showDriverActive = false;
+    showDriverVacation = false;
+    showDriverLeave = false;
+    showNewCustomer = false;
+    showSalesExecutiveLeave = false;
+    showSalesExecutiveVacation = false;
+    showSalesExecutiveActive = false;
+    showSalesmanLeave = false;
+    showSalesmanVacation = false;
+    showSalesmanActive = false;
+    showMissingAdjustment = false;
+    showServiceAgreement = false;
+    showProductWiseSalesReport = false;
     showTotalReceivedDetailScreen = false;
     showTotalSalesAmountDetailScreen = false;
     showCouponBookSaleDetailScreen = false;

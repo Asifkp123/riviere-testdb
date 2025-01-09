@@ -7,10 +7,9 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/PhoneOrdersforCustomerCareManager.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/circular_indicator_widget.dart';
@@ -30,6 +29,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, mainPro, child) {
@@ -894,7 +894,8 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
-                                        // callNext(const AssignedToMeScreen(), context);
+                                        provider.showNewCustomerScreen();
+                                        //callNext(const AssignedToMeScreen(), context);
                                       },
                                       child: Container(
                                         width: 150,
@@ -1005,6 +1006,7 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
+                                        provider.showServiceAgreementScreen();
                                         // callNext(const AssignedToMeScreen(), context);
                                       },
                                       child: Container(
@@ -1060,6 +1062,7 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
+                                        provider.showMissingAdjustmentScreen();
                                         // callNext(const AssignedToMeScreen(), context);
                                       },
                                       child: Container(
@@ -1115,7 +1118,8 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
-                                        // callNext(const AssignedToMeScreen(), context);
+                                        provider
+                                            .showProductWiseSalesReportScreen();
                                       },
                                       child: Container(
                                         width: 155,
@@ -1189,74 +1193,84 @@ class HomeScreen extends StatelessWidget {
                                 children: [
                                   Expanded(
                                     flex: 2,
-                                    child: Container(
-                                      width: width,
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                          color: Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                              color: CupertinoColors
-                                                  .inactiveGray
-                                                  .withOpacity(0.34),
-                                              width: 1)),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "13.360 AED",
-                                            style: GoogleFonts.inter(
-                                              color: blue2C3F,
-                                              fontSize: font32,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          Text("Total Sales Amount",
+                                    child: InkWell(
+                                      onTap: () {
+                                        provider.showTotalSalesAmountScreen();
+                                      },
+                                      child: Container(
+                                        width: width,
+                                        height: 80,
+                                        decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: CupertinoColors
+                                                    .inactiveGray
+                                                    .withOpacity(0.34),
+                                                width: 1)),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "13.360 AED",
                                               style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 12,
-                                              )),
-                                        ],
+                                                color: blue2C3F,
+                                                fontSize: font32,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text("Total Sales Amount",
+                                                style: GoogleFonts.inter(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                )),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
                                   SizedBox(width: 10),
                                   Expanded(
                                     flex: 2,
-                                    child: Container(
-                                      width: width,
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                          color: Colors.transparent,
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          border: Border.all(
-                                              color: CupertinoColors
-                                                  .inactiveGray
-                                                  .withOpacity(0.34),
-                                              width: 1)),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            "10.460 AED",
-                                            style: GoogleFonts.inter(
-                                              color: Colors.green,
-                                              fontSize: font32,
-                                              fontWeight: FontWeight.w800,
-                                            ),
-                                          ),
-                                          Text("Total Recieved Amount",
+                                    child: InkWell(
+                                      onTap: () {
+                                        provider.showTotalReceivedScreen();
+                                      },
+                                      child: Container(
+                                        width: width,
+                                        height: 80,
+                                        decoration: BoxDecoration(
+                                            color: Colors.transparent,
+                                            borderRadius:
+                                                BorderRadius.circular(10),
+                                            border: Border.all(
+                                                color: CupertinoColors
+                                                    .inactiveGray
+                                                    .withOpacity(0.34),
+                                                width: 1)),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                              "10.460 AED",
                                               style: GoogleFonts.inter(
-                                                color: grey5454,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 12,
-                                              )),
-                                        ],
+                                                color: Colors.green,
+                                                fontSize: font32,
+                                                fontWeight: FontWeight.w800,
+                                              ),
+                                            ),
+                                            Text("Total Recieved Amount",
+                                                style: GoogleFonts.inter(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w500,
+                                                  fontSize: 12,
+                                                )),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1769,6 +1783,7 @@ class HomeScreen extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
+                                        provider.showTotalRaisedTicketsScreen();
                                         // callNext(TicketsRaisedScreen(), context);
                                       },
                                       child: const CategoryContainer(
@@ -1792,9 +1807,8 @@ class HomeScreen extends StatelessWidget {
                                   ),
                                   Expanded(
                                     child: InkWell(
-                                      onTap: () => callNext(
-                                          PhoneOrdersForCustomerCareManager(),
-                                          context),
+                                      onTap: () =>
+                                          provider.showPhoneOrderScreen(),
                                       child: const CategoryContainer(
                                         completedVisibility: false,
                                         scale: 0.8,
