@@ -31,10 +31,14 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/couponUsage.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/orderDetails_customerApp.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/serviceAgreement.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -183,6 +187,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => CustomerController(),
         ),
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -191,8 +196,7 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-
-        home: CashierSearchscreen(),
+        home: couponUsage(),
       ),
     );
   }
