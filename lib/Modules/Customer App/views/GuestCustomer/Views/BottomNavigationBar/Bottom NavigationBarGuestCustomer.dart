@@ -7,10 +7,10 @@ import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../Home Screen/View/Accessories/Payment/PaymentPage.dart';
 import '../Home Screen/View/AddToCart/cart Page.dart';
 import '../Home Screen/View/Coupon/CouponPage.dart';
-import '../Home Screen/View/HomePage/Home Screen.dart';
+import '../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 
-class BottomNavigationBarForCustomerApp extends StatelessWidget {
-  BottomNavigationBarForCustomerApp({super.key});
+class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
+  BottomNavigationBarForGuestCustomerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -24,11 +24,11 @@ class BottomNavigationBarForCustomerApp extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.currentIndex,
             children: [
-              HomeScreenForCustomerApp(),
-              HomeScreenForCustomerApp(),
+              HomeScreenForGuestCustomerApp(),
+              HomeScreenForGuestCustomerApp(),
               CouponPage(),
               addToCart(),
-              HomeScreenForCustomerApp(),
+              HomeScreenForGuestCustomerApp(),
             ],
           ),
 

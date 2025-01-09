@@ -9,14 +9,14 @@ import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Accessories/Accessories Page.dart';
 import '../Coupon/CouponPage.dart';
-import 'Home Screen.dart';
+import 'HomeScreenForGuestCustomerApp.dart';
 import '../Widget/Carousal Builder.dart';
 import '../Widget/CustomerSupport Container Widget.dart';
 import '../Widget/LastList Widget.dart';
 import '../Widget/LocationSelection Widget.dart';
 import '../Widget/Search Bar Widget.dart';
 
-class HomeScreenForCustomerApp extends StatelessWidget {
+class HomeScreenForGuestCustomerApp extends StatelessWidget {
 List<String> imageForGrid=[
   "assets/Coupons For Grid.png",
   "assets/galonBottle For Grid.png",
@@ -73,7 +73,7 @@ final List<Widget> pages = [
 ];
 
 
-   HomeScreenForCustomerApp({super.key});
+   HomeScreenForGuestCustomerApp({super.key});
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
