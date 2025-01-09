@@ -1,6 +1,9 @@
+
+
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 
 class CustomerController extends ChangeNotifier{
+
 
   // Bottom Navigation Bar For CustomerApp
   int _currentIndex = 0;
@@ -30,7 +33,6 @@ class CustomerController extends ChangeNotifier{
   }
 
 
-
   final List<int> _counts = List.generate(4, (index) => 1);
 
   List<int> get counts => _counts;
@@ -47,14 +49,12 @@ class CustomerController extends ChangeNotifier{
     }
   }
 
-
   bool isExpanded = false;
 
   void toggle() {
     isExpanded = !isExpanded;
     notifyListeners();
   }
-
 
 
   String _selectedtab = "All Orders";
@@ -65,6 +65,8 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
+
+
   int _selectedIndextab = 0; // Default: No subject selected
   int get selectedIndexTab => _selectedIndextab;
 
@@ -72,8 +74,6 @@ class CustomerController extends ChangeNotifier{
     _selectedIndextab = index;
     notifyListeners();
   }
-
-
 
   bool isExpandedprof = false;
 
@@ -136,5 +136,21 @@ class CustomerController extends ChangeNotifier{
     isExpandedmethod = !isExpandedmethod;
     notifyListeners();
   }
+
+  // bool isExtraExpanded(int index) => _isExpandedList[index];
+  // bool isCancelExpanded(int index) => _isExpandedList[index];
+  // bool isLostExpanded(int index) => _isExpandedList[index];
+  // bool isReturnExpanded(int index) => _isExpandedList[index];
+  // List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+  //
+  // bool isExpanded(int index) => _isExpandedList[index];
+  // void toggle(int index) {
+  //   _isExpandedList[index] = !_isExpandedList[index];
+  //   notifyListeners();
+  // }
+
+//service agreement tabs
+  String _selectedCustomerAppCategory = "New";
+  String get selectedCustomerAppCategory => _selectedCustomerAppCategory;
 
 }
