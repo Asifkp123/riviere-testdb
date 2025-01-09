@@ -28,7 +28,7 @@ class CouponPage extends StatelessWidget {
         ),
         backgroundColor: Colors.white,
         leading: IconButton(
-          icon: Icon(
+          icon: const Icon(
             Icons.arrow_back_ios_new,
             color: Colors.black,
             size: 18,
@@ -40,7 +40,7 @@ class CouponPage extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding:  EdgeInsets.symmetric(horizontal: 8),
+          padding:  const EdgeInsets.symmetric(horizontal: 8),
           child: Column(
             // crossAxisAlignment: CrossAxisAlignment.start,
             // mainAxisAlignment: MainAxisAlignment.start,
@@ -54,7 +54,7 @@ class CouponPage extends StatelessWidget {
               ),
               ),
               ),
-              SizedBox(height: 23,),
+              const SizedBox(height: 23,),
               Stack(
                 children: [
                   Container(
@@ -64,7 +64,7 @@ class CouponPage extends StatelessWidget {
                       scrollDirection: Axis.horizontal,
                       children: List.generate(downNmae.length, (subIndex) {
                         return Container(
-                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          margin: const EdgeInsets.symmetric(horizontal: 8),
                           width: width / 1.55,
                           child: Stack(
                             alignment: Alignment.center,
@@ -86,21 +86,22 @@ class CouponPage extends StatelessWidget {
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
                                           colors: [
-                                            Color(0xFFE0F7FA),
+                                            const Color(0xFFE0F7FA),
                                             Colors.blue.withOpacity(0.44),
                                           ],
                                           begin: Alignment.centerLeft,
                                           end: Alignment.centerRight,
                                         ),
-                                        borderRadius: BorderRadius.only(
+                                        borderRadius: const BorderRadius.only(
                                           topLeft: Radius.circular(28),
                                           topRight: Radius.circular(28),
                                         ),
                                       ),
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.only(
+                                        borderRadius: const BorderRadius.only(
                                           topLeft: Radius.circular(28),
                                           topRight: Radius.circular(28),
+                                          
                                         ),
                                         child: Image.asset(
                                           "assets/watterImage.png",
@@ -109,9 +110,9 @@ class CouponPage extends StatelessWidget {
                                       ),
                                     ),
                                     // Spacer for the overlapped image
-                                    SizedBox(height: 40),
+                                    const SizedBox(height: 40),
                                     Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 12),
+                                      padding: const EdgeInsets.symmetric(horizontal: 12),
                                       child: Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         mainAxisAlignment: MainAxisAlignment.start,
@@ -135,7 +136,7 @@ class CouponPage extends StatelessWidget {
                                                 "Add-Ons",
                                                 style: GoogleFonts.poppins(
                                                   fontSize: width / 29.99,
-                                                  color: Color(0xffD64700).withOpacity(1),
+                                                  color: const Color(0xffD64700).withOpacity(1),
                                                   fontWeight: wt400,
                                                 ),
                                               ),
@@ -149,7 +150,7 @@ class CouponPage extends StatelessWidget {
                                               fontWeight: FontWeight.w400,
                                             ),
                                           ),
-                                          SizedBox(height: 2),
+                                          const SizedBox(height: 2),
                                           Text(
                                             "COOLER FREE",
                                             style: GoogleFonts.poppins(
