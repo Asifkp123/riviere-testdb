@@ -49,4 +49,16 @@ class SubscriberController extends ChangeNotifier{
     }
   }
 
+  ///for  vacation withdrawal instruction
+
+  int? _selectedIndex;
+
+  int? get selectedIndex => _selectedIndex;
+
+  void selectIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+
 }

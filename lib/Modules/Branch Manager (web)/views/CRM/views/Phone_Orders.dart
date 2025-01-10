@@ -177,6 +177,31 @@ class PhoneOrders extends StatelessWidget {
 
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Container(
+                        height: 80,
+                        padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          color: whiteFFFF,
+                          border: Border.all(color: whiteEBEB),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(0, 4), // Changes position of shadow
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          children: [
+                            Image.asset("assets/icons/navigate.png",),
+                            Text_Widget(text: "Phone Orders", fontSize: 18,fontweight: FontWeight.w500,)
+                          ],
+                        ),
+                      ),
                       sizedBoxHT20,
                       Consumer<CRMController>(
                         builder: (context, crmPro, child) {
@@ -348,33 +373,33 @@ class PhoneOrders extends StatelessWidget {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(width: 16.0),
-                                    Expanded(
-                                      child: Container(
-                                        height: 50,
-                                        width: 200,
-                                        decoration: BoxDecoration(
-                                          borderRadius: BorderRadius.circular(20),
-                                          color: whiteFFFF,
-                                          border: Border.all(color: grey),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.grey.withOpacity(0.1),
-                                              spreadRadius: 1,
-                                              blurRadius: 2,
-                                              offset: const Offset(0, 4),
-                                            ),
-                                          ],
-                                        ),
-                                        child: DropDownButton_Widget(
-                                          items: ['Dubai', 'Ajman', 'Abu Dubai',],
-                                          label: 'Select Region',
-                                          fontSize: 12,
-                                          fontWeight: wt400,
-                                          textColor: black1111,
-                                        ),
-                                      ),
-                                    ),
+                                    SizedBox(width: 150),
+                                    // Expanded(
+                                    //   child: Container(
+                                    //     height: 50,
+                                    //     width: 200,
+                                    //     decoration: BoxDecoration(
+                                    //       borderRadius: BorderRadius.circular(20),
+                                    //       color: whiteFFFF,
+                                    //       border: Border.all(color: grey),
+                                    //       boxShadow: [
+                                    //         BoxShadow(
+                                    //           color: Colors.grey.withOpacity(0.1),
+                                    //           spreadRadius: 1,
+                                    //           blurRadius: 2,
+                                    //           offset: const Offset(0, 4),
+                                    //         ),
+                                    //       ],
+                                    //     ),
+                                    //     child: DropDownButton_Widget(
+                                    //       items: ['Dubai', 'Ajman', 'Abu Dubai',],
+                                    //       label: 'Select Region',
+                                    //       fontSize: 12,
+                                    //       fontWeight: wt400,
+                                    //       textColor: black1111,
+                                    //     ),
+                                    //   ),
+                                    // ),
                                     SizedBox(width: 16.0),
                                     Expanded(
                                       child: Container(

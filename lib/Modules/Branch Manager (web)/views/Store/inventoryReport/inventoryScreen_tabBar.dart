@@ -55,31 +55,31 @@ InventoryscreenTabbar({super.key});
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Container(
-              height: 80,
-              padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                color: whiteFFFF,
-                border: Border.all(color: whiteEBEB),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey.withOpacity(0.1),
-                    spreadRadius: 1,
-                    blurRadius: 2,
-                    offset: const Offset(0, 4), // Changes position of shadow
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.start,
-                children: [
-                  Image.asset("assets/icons/navigate.png",),
-                  Text_Widget(text: "Service Agreements", fontSize: 21,fontweight: FontWeight.w500,)
-                ],
-              ),
-            ),
+            // Container(
+            //   height: 80,
+            //   padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+            //
+            //   decoration: BoxDecoration(
+            //     borderRadius: BorderRadius.circular(12),
+            //     color: whiteFFFF,
+            //     border: Border.all(color: whiteEBEB),
+            //     boxShadow: [
+            //       BoxShadow(
+            //         color: Colors.grey.withOpacity(0.1),
+            //         spreadRadius: 1,
+            //         blurRadius: 2,
+            //         offset: const Offset(0, 4), // Changes position of shadow
+            //       ),
+            //     ],
+            //   ),
+            //   child: Row(
+            //     mainAxisAlignment: MainAxisAlignment.start,
+            //     children: [
+            //       Image.asset("assets/icons/navigate.png",),
+            //       Text_Widget(text: "Service Agreements", fontSize: 21,fontweight: FontWeight.w500,)
+            //     ],
+            //   ),
+            // ),
             sizedBoxHT20,
             Row(
               children: filters.map((filter) {

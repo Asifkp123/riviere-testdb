@@ -33,6 +33,8 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -232,7 +234,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: PreviouslocCustomer(),
+        // home: PreviouslocCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
@@ -250,6 +252,9 @@ class MyApp extends StatelessWidget {
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         home: PreviousVacationScreen(),
+        // home: ServiceAgreementTabBar(),
+        // home: TotalRaisedTickets(),
+        // home: InventoryscreenTabbar(),
 
 
       ),
