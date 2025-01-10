@@ -254,7 +254,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: InvoiceCustomer(),
+        home: DashboardScreenForBM(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
