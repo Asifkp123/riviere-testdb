@@ -40,6 +40,16 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild UI
   }
 
+
+  bool _isDoNotDisturb = false;
+  bool get isDoNotDisturb => _isDoNotDisturb;
+
+  void toggleDoNotDisturb(bool value) {
+    _isDoNotDisturb = value;
+    notifyListeners();
+  }
+
+
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
     notifyListeners(); // Notify listeners to rebuild
