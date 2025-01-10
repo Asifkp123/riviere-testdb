@@ -237,9 +237,6 @@ class MyApp extends StatelessWidget {
         ),
 
         ChangeNotifierProvider(
-          create: (context) => LogInController(),
-        ),
-        ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
       ],
@@ -250,9 +247,6 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home: In_hand_Products(),
-
-        home: DashboardScreenForBM(),
         // home:  BottomNavigation(),
         // home: NavBarScreen(),
         // home: HomeScreenForAdmin(),
@@ -260,7 +254,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        // home: InvoiceCustomer(),
+        home: InvoiceCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
