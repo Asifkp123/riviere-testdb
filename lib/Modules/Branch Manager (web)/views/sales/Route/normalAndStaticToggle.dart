@@ -90,21 +90,22 @@ class NormalAndStatic extends StatelessWidget {
                                     )
                                   ),
                                 ),
+                                sizedBoxWT30,
                                 Flexible(
                                   child: Row(
                                     children: [
                                       Container(
                                         width: width / 3.3,
-                                        height: height / 17,
+                                        height: height / 18,
                                         decoration: BoxDecoration(
                                           color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(10),
-                                          border: Border.all(color: Color(0xFF9B9B9B)),
+                                          borderRadius: BorderRadius.circular(17),
+                                          border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.23)),
                                         ),
                                         child: TextField(
                                           decoration: InputDecoration(
                                             prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                                            hintText: "Search Customer ",
+                                            hintText: "Search Route",
                                             hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
                                             filled: true,
                                             fillColor: Colors.transparent,
@@ -123,17 +124,7 @@ class NormalAndStatic extends StatelessWidget {
                               ],
                             ),
                           ),
-                          sizedBoxHT15,
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                            child: Text("Routes",
-                              style: GoogleFonts.poppins(
-                                fontWeight: FontWeight.w400,
-                                color: Colors.black,
-                                fontSize: font15,
-                              ),
-                            ),
-                          ),
+
                           sizedBoxHT15,
                           branchValue.selectedCategoryForNormalExcess  == "Normal View"
                               ? normalViewList(context,branchValue)
@@ -190,7 +181,7 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
       height: 45,
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: CupertinoColors.inactiveGray.withOpacity(0.45),width: 0.20)
       ),
       child: Row(

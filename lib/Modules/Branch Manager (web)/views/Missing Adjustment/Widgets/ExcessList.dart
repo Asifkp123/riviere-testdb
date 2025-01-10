@@ -121,88 +121,86 @@ Widget ExcessgbuildListWidget(
           ),
           Padding(
               padding: EdgeInsets.only(right: 88),
-              child: SizedBox(
-                height: height,
-                child: MasonryGridView(
-                  gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                  ),
-                  children: List.generate(8, (index){
-                    return Column(
-                      children: [
-                        sizedBoxHT15,
-                        Container(
-                          width: 540,
-                          height: 120,
-                          decoration: BoxDecoration(
-                              color: Colors.transparent,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                  color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                              )
-                          ),
-                          child: Padding(
-                            padding:  EdgeInsets.symmetric(horizontal: 9,vertical: 8),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Image.asset("assets/icons/routeIcon.png",scale: 3,),
-                                    sizedBoxWT8,
-                                    Text("Route 106",
-                                      style: GoogleFonts.poppins(
-                                          fontSize: font13,
-                                          color: Colors.black,
-                                          fontWeight: wt600
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                sizedBoxHT5,
-                                Text("23/08/2025",
-                                  style: GoogleFonts.poppins(
-                                      fontSize: font13,
-                                      color: Colors.grey.withOpacity(1),
-                                      fontWeight: wt300
-                                  ),
-                                ),
-                                sizedBoxHT5,
-                                Divider(
-                                  color: Colors.grey.withOpacity(0.56),
-                                  thickness: 1,
-                                  indent: 5,
-                                  endIndent: 5,
-                                ),
-                                sizedBoxHT5,
-                                Row(
-                                  children: [
-                                    Text("Filled Five Gallon Bottle",
-                                      style: GoogleFonts.poppins(
-                                          fontSize: font13,
-                                          color: Colors.black,
-                                          fontWeight: wt400
-                                      ),
-                                    ),
-                                    Spacer(),
-                                    Text(numbers[index],
-                                      style: GoogleFonts.poppins(
-                                        fontSize: font14,
+              child: MasonryGridView(
+                shrinkWrap: true,
+                gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                ),
+                children: List.generate(8, (index){
+                  return Column(
+                    children: [
+                      sizedBoxHT15,
+                      Container(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                        margin: EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                            color: Colors.transparent,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(
+                                color: CupertinoColors.inactiveGray.withOpacity(0.34)
+                            )
+                        ),
+                        child: Padding(
+                          padding:  EdgeInsets.symmetric(horizontal: 9,vertical: 8),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Image.asset("assets/icons/routeIcon.png",scale: 3,),
+                                  sizedBoxWT8,
+                                  Text("Route 106",
+                                    style: GoogleFonts.poppins(
+                                        fontSize: font13,
                                         color: Colors.black,
-                                        fontWeight: wt400,
-                                      ),
-                                    )
-                                  ],
+                                        fontWeight: wt600
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT5,
+                              Text("23/08/2025",
+                                style: GoogleFonts.poppins(
+                                    fontSize: font13,
+                                    color: Colors.grey.withOpacity(1),
+                                    fontWeight: wt300
                                 ),
-                              ],
-                            ),
+                              ),
+                              sizedBoxHT5,
+                              Divider(
+                                color: Colors.grey.withOpacity(0.56),
+                                thickness: 1,
+                                indent: 5,
+                                endIndent: 5,
+                              ),
+                              sizedBoxHT5,
+                              Row(
+                                children: [
+                                  Text("Filled Five Gallon Bottle",
+                                    style: GoogleFonts.poppins(
+                                        fontSize: font13,
+                                        color: Colors.black,
+                                        fontWeight: wt400
+                                    ),
+                                  ),
+                                  Spacer(),
+                                  Text(numbers[index],
+                                    style: GoogleFonts.poppins(
+                                      fontSize: font14,
+                                      color: Colors.black,
+                                      fontWeight: wt400,
+                                    ),
+                                  )
+                                ],
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    );
-                  }
-                  ),
+                      ),
+                    ],
+                  );
+                }
                 ),
               )
           )

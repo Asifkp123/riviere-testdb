@@ -7,8 +7,7 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Container Widgets.dart';
-
-Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
+Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Column(
@@ -112,18 +111,19 @@ Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
               child: Column(
                 children: [
                   Container_Widget_For_SalesReport(
-                      backgroundColor: greenF0CC,
-                      title: 'Sales By Card',
-                      paymentData: '170 AED',
-                      countData: '20',
-                      textColor: green7100,
+                    backgroundColor: greenF0CC,
+                    title: 'Sales By Card',
+                    paymentData: '170 AED',
+                    countData: '20',
+                    textColor: green7100,
                   ),
                   Container_Widget_For_SalesReport(
-                      backgroundColor: blueE0F4,
-                      title: 'Sale By Offline Coupon',
-                      paymentData: '170',
-                      countData: '20',
-                      textColor: blue51C2),
+                    backgroundColor: blueE0F4,
+                    title: 'Sale By Offline Coupon',
+                    paymentData: '170',
+                    countData: '20',
+                    textColor: blue51C2,
+                  ),
                 ],
               ),
             ),
@@ -131,23 +131,26 @@ Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
               child: Column(
                 children: [
                   Container_Widget_For_SalesReport(
-                      backgroundColor: blueF1F5,
-                      title: 'Sales By Credit',
-                      paymentData: '245',
-                      countData: '30',
-                      textColor: blueAFC2),
+                    backgroundColor: blueF1F5,
+                    title: 'Sales By Credit',
+                    paymentData: '245',
+                    countData: '30',
+                    textColor: blueAFC2,
+                  ),
                   Container_Widget_For_SalesReport(
-                      backgroundColor: yellowFFC1,
-                      title: 'Sale by Online coupon',
-                      paymentData: '340',
-                      countData: '40',
-                      textColor: yellowB500),
+                    backgroundColor: yellowFFC1,
+                    title: 'Sale by Online coupon',
+                    paymentData: '340',
+                    countData: '40',
+                    textColor: yellowB500,
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
+      sizedBoxHT20,
       SizedBox(
         width: width / 1.11,
         child: Row(
@@ -175,11 +178,10 @@ Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
           ],
         ),
       ),
-      //Cash Payments devider
+      //Cash Payments Divider
       sizedBoxHT10,
       Container(
         width: width,
-        height: 240,
         color: Colors.transparent,
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -188,18 +190,19 @@ Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
               child: Column(
                 children: [
                   Container_Widget_For_SalesReport(
-                      backgroundColor: orangeE6D2,
-                      title: 'Sales By Cash',
-                      paymentData: '1,360',
-                      countData: '160',
-                      textColor: orange770A,
+                    backgroundColor: orangeE6D2,
+                    title: 'Sales By Cash',
+                    paymentData: '1,360',
+                    countData: '160',
+                    textColor: orange770A,
                   ),
                   Container_Widget_For_SalesReport(
-                      backgroundColor: Color(0xffACFF95),
-                      title: 'Company Adjustment',
-                      paymentData: '- 85 AED',
-                      countData: '10',
-                      textColor: Color(0xff2BC500)),
+                    backgroundColor: Color(0xffACFF95),
+                    title: 'Company Adjustment',
+                    paymentData: '- 85 AED',
+                    countData: '10',
+                    textColor: Color(0xff2BC500),
+                  ),
                 ],
               ),
             ),
@@ -207,36 +210,41 @@ Widget DashboardListFor_SalesExecutive(BuildContext context,int index) {
               child: Column(
                 children: [
                   Container_Widget_For_SalesReport(
-                      backgroundColor: Color(0xffFFCFCF),
-                      title: 'Penalty',
-                      paymentData: '+ 85 AED',
-                      countData: '10',
-                      textColor: Color(0xffFF0000)),
-                  Container(
-                    height: height / 6.3,
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Color(0xffDBF3FF),
-                    ),
-                    margin: const EdgeInsets.all(17),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: 'Total Cash Payable',
-                            fontSize: font14,
-                            fontweight: wt700,
-                            color: Color(0xff545454),
-                          ),
-                          Text_Widget(
-                            text: '2,000 AED ',
-                            fontSize: font14,
-                             fontweight: wt800,
-                            color: Color(0xff2C3F9D),
-                          ),
-                        ],
+                    backgroundColor: Color(0xffFFCFCF),
+                    title: 'Penalty',
+                    paymentData: '+ 85 AED',
+                    countData: '10',
+                    textColor: Color(0xffFF0000),
+                  ),
+                  SizedBox(height: 16), // Add spacing for better layout
+                  Padding(
+                    padding: const EdgeInsets.all(13.0),
+                    child: Container(
+                      height: 100,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: Color(0xffDBF3FF),
+                      ),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min, // Avoid unnecessary stretching
+                          children: [
+                            Text_Widget(
+                              text: 'Total Cash Payable',
+                              fontSize: font14,
+                              fontweight: wt700,
+                              color: Color(0xff545454),
+                            ),
+                            SizedBox(height: 8), // Add spacing between text widgets
+                            Text_Widget(
+                              text: '2,000 AED',
+                              fontSize: font14,
+                              fontweight: wt800,
+                              color: Color(0xff2C3F9D),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

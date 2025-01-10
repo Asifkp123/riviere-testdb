@@ -146,6 +146,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                           )
                                         ),
                                       ),
+                                      SizedBox(width: width/55.56,),
                                       Expanded(
                                         flex: 1,
                                         child:
@@ -171,7 +172,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                                         textColor: black1111,
                                                       )),
                                                 ),
-                                                sizedBoxWT30,
+                                                sizedBoxWT20,
                                                 Flexible(
                                                   flex: 1,
                                                   child: InkWell(
@@ -219,7 +220,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                                                     ),
                                                   ),
                                                 ),
-                                                sizedBoxWT30,
+                                                sizedBoxWT20,
                                                 Flexible(
                                                   flex: 1,
                                                   child: InkWell(
@@ -326,10 +327,10 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4,horizontal: 4),
-      height: 45,
+      height: 50,
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.14),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: widget.categories.asMap().entries.map((entry) {
@@ -354,10 +355,10 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
                 alignment: Alignment.center,
                 child: Text(
                   category,
-                  style: TextStyle(
+                  style: GoogleFonts.poppins(
                     color: isSelected ? Colors.white : grey5454,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),

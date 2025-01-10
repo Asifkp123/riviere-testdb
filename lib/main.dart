@@ -44,6 +44,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For L
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/couponUsage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/orderDetails_customerApp.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/serviceAgreement.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/In_hand_Products.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -210,9 +211,9 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        home: In_hand_Products(),
+        // home: In_hand_Products(),
 
-        home: BottomNavigationBarForLoginCustomer(),
+        home: DashboardScreenForBM(),
       ),
     );
   }

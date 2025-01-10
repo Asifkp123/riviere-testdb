@@ -105,7 +105,7 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                               style: GoogleFonts.inter(
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
-                                fontSize: width / 142.22,
+                                fontSize: 14,
                               ),
                             ),
                           ],
@@ -121,10 +121,11 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
         sizedBoxHT15,
         Padding(
           padding: EdgeInsets.only(right: 77),
-          child: SizedBox(
-            height: height,
+          child: Container(
+            width: width/1.80,
             child: MasonryGridView(
               mainAxisSpacing: 14,
+              shrinkWrap: true,
               gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
               ),
@@ -132,7 +133,7 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                 return Column(
                   children: [
                     Container(
-                      margin: EdgeInsets.all(5),
+                      margin: EdgeInsets.all(10),
                       decoration: BoxDecoration(
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(10),

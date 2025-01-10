@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import '../../ActivityLogsPage.dart';
 import '../../SubscriptionPendingPage.dart';
 import '../Home Screen/HomeScreenForLoginCustomerApp.dart';
@@ -23,7 +24,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.currentIndex,
             children: [
-              ActivitylogsPage(),
+              PreviousComplaintPage(),
               SubscriptionPendingPage(),
               HomeScreenForLoginCustomerApp(),
               HomeScreenForLoginCustomerApp(),

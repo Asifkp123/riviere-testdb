@@ -98,4 +98,16 @@ class CustomerController extends ChangeNotifier{
   String _selectedCustomerAppCategory = "New";
   String get selectedCustomerAppCategory => _selectedCustomerAppCategory;
 
+  // service and pending change for previous complainPage
+
+  // Maintain the status of each complaint (initially all are 'Pending')
+  List<String> complaintStatus = List.generate(4, (_) => "Pending");
+
+  // Function to change the status to 'Serviced' and notify listeners
+  void changeStatusToServiced(int index) {
+    complaintStatus[index] = "Serviced";
+    notifyListeners();  // Notify all listeners (widgets) to rebuild
+  }
+
+
 }
