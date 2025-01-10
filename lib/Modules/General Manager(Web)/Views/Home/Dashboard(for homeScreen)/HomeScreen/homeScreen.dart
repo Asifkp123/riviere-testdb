@@ -8,10 +8,14 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Widgets/containerWidgets/circular_indicator_widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Controllers/dashboardScreenControllerForGM.dart';
+import '../../../../Controllers/generalcontroller.dart';
 import '../dashboradScreenForGM.dart';
 
 class HomeScreen_GM extends StatelessWidget {
@@ -29,11 +33,11 @@ class HomeScreen_GM extends StatelessWidget {
       'Phone Orders',
       'PetBottles'
     ];
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Consumer<MainProvider>(builder: (context, mainPro, child) {
-      return Consumer<BranchController>(builder: (context, branchValue, child) {
+      return Consumer<GeneralController>(builder: (context, generalValue, child) {
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
@@ -75,8 +79,8 @@ class HomeScreen_GM extends StatelessWidget {
                                     child: Column(
                                       children: [
                                         InkWell(
-                                          onTap: () => branchValue
-                                              .fromeDatepickerForBranchHome(
+                                          onTap: () => generalValue
+                                              .fromeDatepickerForGeneralHome(
                                               context),
                                           child: Container(
                                             width: double.infinity,
@@ -96,11 +100,11 @@ class HomeScreen_GM extends StatelessWidget {
                                               MainAxisAlignment
                                                   .spaceBetween,
                                               children: [
-                                                branchValue.selectedFromDateBranchHome !=
+                                                generalValue.selectedFromDateBranchHome !=
                                                     null
                                                     ? Text(DateFormat(
                                                     'dd/MM/yyyy')
-                                                    .format(branchValue
+                                                    .format(generalValue
                                                     .selectedFromDateBranchHome!))
                                                     : Text("From Date",
                                                     style:
@@ -120,8 +124,8 @@ class HomeScreen_GM extends StatelessWidget {
                                         ),
                                         sizedBoxHT15,
                                         InkWell(
-                                          onTap: () => branchValue
-                                              .ToDatepickerForBranchHome(
+                                          onTap: () => generalValue
+                                              .ToDatepickerForGeneralHome(
                                               context),
                                           child: Container(
                                             width: double.infinity,
@@ -141,11 +145,11 @@ class HomeScreen_GM extends StatelessWidget {
                                               MainAxisAlignment
                                                   .spaceBetween,
                                               children: [
-                                                branchValue.selectedToDateBranchHome !=
+                                                generalValue.selectedToDateBranchHome !=
                                                     null
                                                     ? Text(DateFormat(
                                                     'dd/MM/yyyy')
-                                                    .format(branchValue
+                                                    .format(generalValue
                                                     .selectedToDateBranchHome!))
                                                     : Text("To Date",
                                                     style:
@@ -1118,8 +1122,7 @@ class HomeScreen_GM extends StatelessWidget {
                                   Expanded(
                                     child: InkWell(
                                       onTap: () {
-                                        provider
-                                            .showProductWiseSalesReportScreen();
+                                        provider.showProductWiseSalesReportScreen();
                                       },
                                       child: Container(
                                         width: 155,
@@ -1167,6 +1170,74 @@ class HomeScreen_GM extends StatelessWidget {
                                             ),
                                           ],
                                         ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT29,
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 15),
+                              child: Text_Widget(
+                                text: "CRM",
+                                fontweight: wt500,
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                            ),
+                            sizedBoxHT10,
+                            Padding(
+                              padding:
+                              const EdgeInsets.symmetric(horizontal: 10.0),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: () {
+                                        provider.showTotalRaisedTicketsScreen();
+                                        // callNext(TicketsRaisedScreen(), context);
+                                      },
+                                      child: const CategoryContainerGM(
+                                        completedVisibility: false,
+                                        scale: 4,
+                                        iconColor: Color(0xFFED5802),
+                                        cancelledVisibility: false,
+                                        deleverdVisibility: true,
+                                        pendingVisibility: true,
+                                        totalVisibility: true,
+                                        cancelledCount: 0,
+                                        deliveredCount: 600,
+                                        pendingCount: 200,
+                                        categoryTitle: 'Total Raised Tickets',
+                                        iconBgColor:
+                                        Color.fromARGB(26, 219, 128, 0),
+                                        iconImg: 'assets/icons/ticket.png',
+                                        totalCount: 800,
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: InkWell(
+                                      onTap: () =>
+                                          provider.showPhoneOrderScreen(),
+
+                                      child: const CategoryContainerGM(
+                                        completedVisibility: false,
+                                        scale: 0.8,
+                                        iconColor: blue66FF,
+                                        cancelledVisibility: true,
+                                        deleverdVisibility: true,
+                                        pendingVisibility: true,
+                                        totalVisibility: true,
+                                        cancelledCount: 2,
+                                        deliveredCount: 60,
+                                        pendingCount: 22,
+                                        categoryTitle: 'Phone Orders',
+                                        iconBgColor:
+                                        Color.fromARGB(20, 0, 102, 255),
+                                        iconImg: 'assets/icons/order.png',
+                                        totalCount: 600,
                                       ),
                                     ),
                                   ),
@@ -1764,73 +1835,7 @@ class HomeScreen_GM extends StatelessWidget {
                               ),
                             ),
 
-                            sizedBoxHT29,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 15),
-                              child: Text_Widget(
-                                text: "CRM",
-                                fontweight: wt500,
-                                fontSize: 16,
-                                color: Colors.black,
-                              ),
-                            ),
-                            sizedBoxHT10,
-                            Padding(
-                              padding:
-                              const EdgeInsets.symmetric(horizontal: 10.0),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: InkWell(
-                                      onTap: () {
-                                        provider.showTotalRaisedTicketsScreen();
-                                        // callNext(TicketsRaisedScreen(), context);
-                                      },
-                                      child: const CategoryContainer(
-                                        completedVisibility: false,
-                                        scale: 4,
-                                        iconColor: Color(0xFFED5802),
-                                        cancelledVisibility: false,
-                                        deleverdVisibility: true,
-                                        pendingVisibility: true,
-                                        totalVisibility: true,
-                                        cancelledCount: 0,
-                                        deliveredCount: 600,
-                                        pendingCount: 200,
-                                        categoryTitle: 'Total Raised Tickets',
-                                        iconBgColor:
-                                        Color.fromARGB(26, 219, 128, 0),
-                                        iconImg: 'assets/icons/ticket.png',
-                                        totalCount: 800,
-                                      ),
-                                    ),
-                                  ),
-                                  Expanded(
-                                    child: InkWell(
-                                      onTap: () =>
-                                          provider.showPhoneOrderScreen(),
-                                      child: const CategoryContainerGM(
-                                        completedVisibility: false,
-                                        scale: 0.8,
-                                        iconColor: blue66FF,
-                                        cancelledVisibility: true,
-                                        deleverdVisibility: true,
-                                        pendingVisibility: true,
-                                        totalVisibility: true,
-                                        cancelledCount: 2,
-                                        deliveredCount: 60,
-                                        pendingCount: 22,
-                                        categoryTitle: 'Phone Orders',
-                                        iconBgColor:
-                                        Color.fromARGB(20, 0, 102, 255),
-                                        iconImg: 'assets/icons/order.png',
-                                        totalCount: 600,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+
                           ],
                         ),
                       ),

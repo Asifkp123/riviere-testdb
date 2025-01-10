@@ -67,9 +67,11 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/C
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -233,6 +235,10 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => GeneralController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => DashboardScreenControllerForGM(),
+        ),
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -265,7 +271,8 @@ class MyApp extends StatelessWidget {
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
-        home: HomeScreen(),
+        // home: HomeScreen(),
+        home: HomeScreen_GM(),
 
 
       ),

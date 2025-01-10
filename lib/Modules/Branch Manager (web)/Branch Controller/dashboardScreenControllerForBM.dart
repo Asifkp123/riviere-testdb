@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
 class DashboardScreenControllerForBM with ChangeNotifier {
+
   final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
   String _selectedJobRole = 'Job Role 1';
   late TabController _tabController;
