@@ -35,7 +35,9 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
@@ -68,8 +70,12 @@ import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScr
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -248,7 +254,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: CreditsettlementBranch(),
+        home: PayhistGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),

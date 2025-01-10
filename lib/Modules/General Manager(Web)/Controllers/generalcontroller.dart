@@ -10,6 +10,63 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
+  String selectedFilter = "ALL";
+
+
+  void updateFilter(String filter) {
+    selectedFilter = filter;
+    notifyListeners();
+  }
+
+
+  String selectedcredit = "ALL";
+
+
+  void updateCreditfilt(String filter) {
+    selectedcredit = filter;
+    notifyListeners();
+  }
+
+
+
+  String selectedcustfilt = "ALL";
+
+
+  void updateCustfilt(String filter) {
+    selectedcustfilt = filter;
+    notifyListeners();
+  }
+
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date) {
+    selectedsettlementdate = date;
+    notifyListeners();
+  }
+
+  bool _isExpanded = false;
+
+  bool get isExpanded => _isExpanded;
+
+  void toggleExpansion() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+
+  int _selectedIndex = -1;
+
+  int get selectedIndex => _selectedIndex;
+
+  void updateSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+  bool isSelected(int index) {
+    return _selectedIndex == index;
+  }
+
 
 
 }
