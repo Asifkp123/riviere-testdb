@@ -149,6 +149,7 @@ const red1AD64700 = Color(0x1AD64700);
 const red04700 = Color(0xffD64700);
 const grey5555 = Color(0xff585555);
 const yellowFF00 = Color(0xffFBFF00);
+const grey7A7A = Color(0xff7A7A7A);
 
 const redFF0000=Color(0xffFF0000);
 const redF575A = Color(0xffFF575A);

@@ -14,6 +14,7 @@ double font17 = 17;
 // double font18=18;
 double font19 = 19;
 double font20 = 20;
+double font21 = 21;
 double font22 = 22;
 double font24 = 24;
 double font27 = 27;

@@ -103,6 +103,48 @@ class GeneralController extends ChangeNotifier {
   }
 
 
+  // for  product wise  sales report
+
+  DateTime? selectedFromDateProductPage;
+  DateTime? selectedToDateProductPage;
+
+  Future<void> fromeDatepickerForProductPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateProductPage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateProductPage) {
+      selectedFromDateProductPage = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForProductPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateProductPage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateProductPage) {
+      selectedToDateProductPage = picked;
+      notifyListeners();
+    }
+  }
+
+  /// filterbutton for homescreen
+
+  String selectedFilterBtn = "ALL";
+
+
+  void updateFilterBtn(String filter) {
+    selectedFilterBtn = filter;
+    notifyListeners();
+  }
 
 }
 
