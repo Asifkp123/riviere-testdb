@@ -1,16 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
+import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/fontSize.dart';
-import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
-import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Sales Executives/Widgets/Pending cards.dart';
@@ -69,7 +66,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
   int selectedIndex = 1;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForBM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -97,7 +94,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
                       children: [
                         InkWell(
                           onTap: () {
-                            back(context);
+                            provider.backToPreviousScreen();
                           },
                           child: Container(
                             height: 30,

@@ -1,8 +1,10 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -27,7 +29,14 @@ class NewCustomer extends StatelessWidget {
   ];
   List<List<String>> allRows = [
     ['109', 'Muhammed AI Waris', '08/12/2024', 'Rahman KP', '2', '2'],
-    ['109','Faris KP','08/12/2024','Muhammed RC','2','2',],
+    [
+      '109',
+      'Faris KP',
+      '08/12/2024',
+      'Muhammed RC',
+      '2',
+      '2',
+    ],
     [
       '108',
       'Rahman TH',
@@ -209,7 +218,7 @@ class NewCustomer extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   // Check if the first cell is "Total"
                   if (rows[index][0] == 'Total') {
                     return DataRow(
@@ -226,14 +235,15 @@ class NewCustomer extends StatelessWidget {
                           ),
                         )),
                         ...rows[index]
-                            .sublist(1) // Skip the first cell as "Total" is handled separately
+                            .sublist(
+                                1) // Skip the first cell as "Total" is handled separately
                             .map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+                                  cell,
+                                  style: const TextStyle(
+                                      color: Color(0xFF545454),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                ))),
                       ],
                     );
                   }
@@ -252,12 +262,12 @@ class NewCustomer extends StatelessWidget {
                             fontWeight: FontWeight.w600),
                       )),
                       ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ))),
+                            cell,
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ))),
                     ],
                   );
                 },
@@ -268,7 +278,6 @@ class NewCustomer extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildPagination() {
     return Container(
@@ -320,199 +329,260 @@ class NewCustomer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+
     final homeProvider = Provider.of<AdminControllerTwo>(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F4F4),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: SingleChildScrollView(
-          child: Container(
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(12),
-                topRight: Radius.circular(12),
+      backgroundColor: whiteFFFF,
+      body: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 17),
+            child: Container(
+              height: 60,
+              padding: const EdgeInsets.symmetric(
+                horizontal: 14,
+                vertical: 4,
               ),
-            ),
-            child: Consumer<AdminWebController>(
-              builder: (context, filterProvider, child) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    sizedBoxHT10,
-
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            flex: 14,
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  flex: 1,
-                                  child: InkWell(
-                                    onTap: () {
-                                      homeProvider.selectFromDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        color: Colors
-                                            .white, // Replace with your actual color
-                                        border: Border.all(
-                                            color: Colors
-                                                .grey), // Replace with your actual color
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: grey5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            homeProvider
-                                                .formattedSelectedFromDate,
-                                            style: TextStyle(
-                                              fontSize: 15,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                Expanded(
-                                  flex: 1,
-                                  child: InkWell(
-                                    onTap: () {
-                                      homeProvider.selectToDate(context);
-                                    },
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          vertical: 12),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(30),
-                                        color: Colors
-                                            .white, // Replace with your actual color
-                                        border: Border.all(
-                                            color: Colors
-                                                .grey), // Replace with your actual color
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                            Icons.calendar_month,
-                                            color: grey5454,
-                                            size: 24,
-                                          ),
-                                          SizedBox(width: 5),
-                                          Text(
-                                            homeProvider
-                                                .formattedSelectedToDate,
-                                            style: TextStyle(
-                                              fontSize: 15,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 16.0),
-                                Expanded(
-                                    flex: 1,
-                                    child: CustomAutocomplete(
-                                      showTitle: false,
-                                      title: "",
-                                      hintText: "Route 109",
-                                      options: const [
-                                        '101',
-                                        '102',
-                                        '103',
-                                        '104',
-                                        '105',
-                                        '106',
-                                        '109',
-                                      ],
-                                      onSelected: (String selection) {},
-                                      borderRadius: 30,
-                                      borderColor: grey,
-                                    )),
-                                SizedBox(width: 16.0),
-                                Expanded(
-                                    flex: 1,
-                                    child: DropdownButtonExample(
-                                      options: [
-                                        'Sales Excecutive',
-                                        'All',
-                                      ],
-                                      initialValue: 'Sales Excecutive',
-                                    )),
-                              ],
-                            ),
-                          ),
-
-                          SizedBox(width: 10.0),
-
-                          Container(
-                            padding: EdgeInsets.symmetric(vertical: 12,horizontal: 100),
-                            decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(27),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.search,
-                                  color: whiteFFFF,
-                                ),
-                                sizedBoxWT5,
-                                Text_Widget(
-                                  text: 'Search',
-                                  fontSize: 15,
-                                  fontweight: FontWeight.w500,
-                                  color: whiteF4F4,
-                                ),
-                              ],
-                            ),
-                          ),
-
-
-                        ],
+              decoration: BoxDecoration(
+                  color: Colors
+                      .transparent, // Changed transparent to Colors.transparent
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.start,
+                children: [
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Container(
+                      height: 40,
+                      width: 40,
+                      decoration: BoxDecoration(
+                          color: Colors.white,
+                          border: Border.all(
+                              color: CupertinoColors.inactiveGray
+                                  .withOpacity(0.34)),
+                          shape: BoxShape.circle),
+                      child: Icon(
+                        Icons.arrow_back_ios_new,
+                        color: grey4F4F,
+                        size: 16,
                       ),
                     ),
-
-                    sizedBoxHT10,
-
-                    // Data Table
-                    _buildDataTable(allColumns, allRows, context),
-
-                    // Pagination
-                    Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: _buildPagination(),
+                  ),
+                  sizedBoxWT15,
+                  Expanded(
+                    flex: 3,
+                    child: Text_Widget(
+                      text: "New Customers",
+                      fontSize: 18,
+                      fontweight: FontWeight.w600,
+                      color: black1111,
                     ),
-                  ],
-                );
-              },
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                child: Container(
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
+                    ),
+                  ),
+                  child: Consumer<AdminWebController>(
+                    builder: (context, filterProvider, child) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          sizedBoxHT10,
+
+                          Padding(
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 16.0),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  flex: 14,
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        flex: 1,
+                                        child: InkWell(
+                                          onTap: () {
+                                            homeProvider
+                                                .selectFromDate(context);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 12),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              color: Colors
+                                                  .white, // Replace with your actual color
+                                              border: Border.all(
+                                                  color: Colors
+                                                      .grey), // Replace with your actual color
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.calendar_month,
+                                                  color: grey5454,
+                                                  size: 24,
+                                                ),
+                                                SizedBox(width: 5),
+                                                Text(
+                                                  homeProvider
+                                                      .formattedSelectedFromDate,
+                                                  style: TextStyle(
+                                                    fontSize: 15,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 16.0),
+                                      Expanded(
+                                        flex: 1,
+                                        child: InkWell(
+                                          onTap: () {
+                                            homeProvider.selectToDate(context);
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                                vertical: 12),
+                                            decoration: BoxDecoration(
+                                              borderRadius:
+                                                  BorderRadius.circular(30),
+                                              color: Colors
+                                                  .white, // Replace with your actual color
+                                              border: Border.all(
+                                                  color: Colors
+                                                      .grey), // Replace with your actual color
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.calendar_month,
+                                                  color: grey5454,
+                                                  size: 24,
+                                                ),
+                                                SizedBox(width: 5),
+                                                Text(
+                                                  homeProvider
+                                                      .formattedSelectedToDate,
+                                                  style: TextStyle(
+                                                    fontSize: 15,
+                                                  ),
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 16.0),
+                                      Expanded(
+                                          flex: 1,
+                                          child: CustomAutocomplete(
+                                            showTitle: false,
+                                            title: "",
+                                            hintText: "Route 109",
+                                            options: const [
+                                              '101',
+                                              '102',
+                                              '103',
+                                              '104',
+                                              '105',
+                                              '106',
+                                              '109',
+                                            ],
+                                            onSelected: (String selection) {},
+                                            borderRadius: 30,
+                                            borderColor: grey,
+                                          )),
+                                      SizedBox(width: 16.0),
+                                      Expanded(
+                                          flex: 1,
+                                          child: DropdownButtonExample(
+                                            options: [
+                                              'Sales Excecutive',
+                                              'All',
+                                            ],
+                                            initialValue: 'Sales Excecutive',
+                                          )),
+                                    ],
+                                  ),
+                                ),
+                                SizedBox(width: 10.0),
+                                Container(
+                                  padding: EdgeInsets.symmetric(
+                                      vertical: 12, horizontal: 100),
+                                  decoration: BoxDecoration(
+                                    color: blue3F9D,
+                                    borderRadius: BorderRadius.circular(27),
+                                  ),
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(
+                                        Icons.search,
+                                        color: whiteFFFF,
+                                      ),
+                                      sizedBoxWT5,
+                                      Text_Widget(
+                                        text: 'Search',
+                                        fontSize: 15,
+                                        fontweight: FontWeight.w500,
+                                        color: whiteF4F4,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          sizedBoxHT10,
+
+                          // Data Table
+                          _buildDataTable(allColumns, allRows, context),
+
+                          // Pagination
+                          Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: _buildPagination(),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
-
 }
