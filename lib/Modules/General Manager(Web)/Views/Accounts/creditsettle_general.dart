@@ -20,6 +20,7 @@ class CreditsettlementGen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
         child: Consumer<GeneralController>(
@@ -39,7 +40,7 @@ class CreditsettlementGen extends StatelessWidget {
                         width: 1,
                       ),
                     ),
-                    child: Column(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
                           children: [
@@ -138,7 +139,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: grey5454,
                                         fontWeight: FontWeight.w400,
-                                        fontSize: width / 100,
+                                        fontSize: 15,
                                       ),
                                     ),
                                     Text(
@@ -146,7 +147,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: blue2C3F,
                                         fontWeight: FontWeight.w700,
-                                        fontSize: width / 100,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -168,7 +169,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: grey5454,
                                         fontWeight: FontWeight.w400,
-                                        fontSize: width / 100,
+                                        fontSize: 15,
                                       ),
                                     ),
                                     Text(
@@ -176,7 +177,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: blue2C3F,
                                         fontWeight: FontWeight.w700,
-                                        fontSize: width / 100,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -198,7 +199,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: grey5454,
                                         fontWeight: FontWeight.w400,
-                                        fontSize: width / 100,
+                                        fontSize: 15,
                                       ),
                                     ),
                                     Text(
@@ -206,7 +207,7 @@ class CreditsettlementGen extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: blue2C3F,
                                         fontWeight: FontWeight.w700,
-                                        fontSize: width / 100,
+                                        fontSize: 14,
                                       ),
                                     ),
                                   ],
@@ -216,59 +217,62 @@ class CreditsettlementGen extends StatelessWidget {
                           ],
                         ),
                         sizedBoxHT15,
-                        Row(
-                          children: [
-                            FilterButton(
-                              label: "All",
-                              isSelected: val.selectedcustfilt == "ALL",
-                              onTap: () => val.updateCustfilt("ALL"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Abu Dhabi",
-                              isSelected: val.selectedcustfilt == "Abu Dhabi",
-                              onTap: () => val.updateCustfilt("Abu Dhabi"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Dubai",
-                              isSelected: val.selectedcustfilt == "Dubai",
-                              onTap: () => val.updateCustfilt("Dubai"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Sharjah",
-                              isSelected: val.selectedcustfilt == "Sharjah",
-                              onTap: () => val.updateCustfilt("Sharjah"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Umm Al Qaiwain",
-                              isSelected: val.selectedcustfilt == "Umm Al Qaiwain",
-                              onTap: () => val.updateCustfilt("Umm Al Qaiwain"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Fujairah",
-                              isSelected: val.selectedFilter == "Fujairah",
-                              onTap: () => val.updateCustfilt("Fujairah"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Ajman",
-                              isSelected: val.selectedFilter == "Ajman",
-                              onTap: () => val.updateCustfilt("Ajman"),
-                            ),
-                            sizedBoxWT5,
-                            FilterButton(
-                              label: "Ras Al Khaimah",
-                              isSelected: val.selectedFilter == "Ras Al Khaimah",
-                              onTap: () => val.updateCustfilt("Ras Al Khaimah"),
-                            ),
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              FilterButton(
+                                label: "All",
+                                isSelected: val.selectedcustfilt == "ALL",
+                                onTap: () => val.updateCustfilt("ALL"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Abu Dhabi",
+                                isSelected: val.selectedcustfilt == "Abu Dhabi",
+                                onTap: () => val.updateCustfilt("Abu Dhabi"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Dubai",
+                                isSelected: val.selectedcustfilt == "Dubai",
+                                onTap: () => val.updateCustfilt("Dubai"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Sharjah",
+                                isSelected: val.selectedcustfilt == "Sharjah",
+                                onTap: () => val.updateCustfilt("Sharjah"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Umm Al Qaiwain",
+                                isSelected: val.selectedcustfilt == "Umm Al Qaiwain",
+                                onTap: () => val.updateCustfilt("Umm Al Qaiwain"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Fujairah",
+                                isSelected: val.selectedcustfilt == "Fujairah",
+                                onTap: () => val.updateCustfilt("Fujairah"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Ajman",
+                                isSelected: val.selectedcustfilt == "Ajman",
+                                onTap: () => val.updateCustfilt("Ajman"),
+                              ),
+                              sizedBoxWT5,
+                              FilterButton(
+                                label: "Ras Al Khaimah",
+                                isSelected: val.selectedcustfilt == "Ras Al Khaimah",
+                                onTap: () => val.updateCustfilt("Ras Al Khaimah"),
+                              ),
 
 
 
-                          ],
+                            ],
+                          ),
                         ),
                         sizedBoxHT15,
                         Flexible(
@@ -350,7 +354,7 @@ class CreditsettlementGen extends StatelessWidget {
                                                         style: GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight: FontWeight.w500,
-                                                          fontSize: width / 120,
+                                                          fontSize: 12,
                                                         ),
                                                       ),
                                                     ),

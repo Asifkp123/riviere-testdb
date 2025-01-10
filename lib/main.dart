@@ -254,7 +254,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: PayhistGen(),
+        home: RoutescreenGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
