@@ -35,9 +35,11 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
-import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -45,7 +47,6 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
@@ -64,8 +65,12 @@ import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dar
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -249,7 +254,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        // home: InvoiceCustomer(),
+        home: PayhistGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
@@ -266,8 +271,6 @@ class MyApp extends StatelessWidget {
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
-        // home: HomeScreen(),
-        home: HomeScreen_GM(),
 
 
       ),

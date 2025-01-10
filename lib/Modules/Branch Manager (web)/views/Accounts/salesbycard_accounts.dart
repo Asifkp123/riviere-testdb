@@ -160,19 +160,19 @@ class SalesByCardDetailScreenBranch extends StatelessWidget {
                                         ],
                                       ),
                                       sizedBoxWT10,
-                                      FilterButton(
+                                      FilterButtonCard(
                                         label: "All",
                                         isSelected: val.selectedFilter == "ALL",
                                         onTap: () => val.updateFilter("ALL"),
                                       ),
                                       sizedBoxWT5,
-                                      FilterButton(
+                                      FilterButtonCard(
                                         label: "Ariff Muhammed",
                                         isSelected: val.selectedFilter == "Ariff Muhammed",
                                         onTap: () => val.updateFilter("Ariff Muhammed"),
                                       ),
                                       sizedBoxWT5,
-                                      FilterButton(
+                                      FilterButtonCard(
                                         label: "Zainul Abidin",
                                         isSelected: val.selectedFilter == "Zainul Abidin",
                                         onTap: () => val.updateFilter("Zainul Abidin"),
@@ -526,12 +526,12 @@ Widget _buildSalesmanCard(String title, String value, Color valueColor) {
 
 
 
-class FilterButton extends StatelessWidget {
+class FilterButtonCard extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
-  FilterButton({required this.label, required this.isSelected, required this.onTap});
+  FilterButtonCard({required this.label, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
