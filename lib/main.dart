@@ -47,12 +47,6 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentFailScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentSuccessScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscribeNowScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscriptionScreen.dart';
-// import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Profile/Views/profileScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
