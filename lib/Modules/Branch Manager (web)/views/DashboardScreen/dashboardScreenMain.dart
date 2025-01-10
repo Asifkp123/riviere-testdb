@@ -78,7 +78,7 @@ import '../sales/sales Report for Sales Exicutive/sales Report TabBars For Sales
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    SalesReportTabBarForSalesExicutive(),
+    MissingAdjustmentAndExcessTabBar(),
     ServiceReportScreenBm(),
     NormalAndStatic(),
     SalesExecutiveToggle(),
