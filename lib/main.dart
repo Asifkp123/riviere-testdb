@@ -35,12 +35,8 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
-import 'Modules/Branch Manager (web)/views/activity_screen.dart';
-import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
-import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
-import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
@@ -49,14 +45,6 @@ import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/couponUsage.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/orderDetails_customerApp.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/serviceAgreement.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/In_hand_Products.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentFailScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentSuccessScreen.dart';
@@ -69,6 +57,7 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolD
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
@@ -79,6 +68,9 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/C
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
+import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -239,6 +231,13 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => GeneralController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => DashboardScreenControllerForGM(),
+        ),
+
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
