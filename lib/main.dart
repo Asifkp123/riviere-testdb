@@ -75,6 +75,11 @@ import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/productWiseSalesReport.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/routeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Store/InventoryReport/Inventorscreenware_gen.dart';
+import 'Modules/General Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
+import 'Modules/General Manager(Web)/Views/Store/routescreenview_gen.dart';
+import 'Modules/General Manager(Web)/Views/Store/routestore_gen.dart';
+import 'Modules/General Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -257,7 +262,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        // home: RoutescreenGen(),
+        home: InventoryReportTabGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
