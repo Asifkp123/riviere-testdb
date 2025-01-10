@@ -40,6 +40,16 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild UI
   }
 
+
+  bool _isDoNotDisturb = false;
+  bool get isDoNotDisturb => _isDoNotDisturb;
+
+  void toggleDoNotDisturb(bool value) {
+    _isDoNotDisturb = value;
+    notifyListeners();
+  }
+
+
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
     notifyListeners(); // Notify listeners to rebuild
@@ -720,6 +730,37 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  DateTime? selectedReportFromDate;
+  void fromDateReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedReportFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedReportFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedReportToDate;
+
+  void toDateReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedReportToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedReportToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
 
   DateTime? selectedEnquiryDate2;
   void selectedNewEnquiryDate(BuildContext context) async {
