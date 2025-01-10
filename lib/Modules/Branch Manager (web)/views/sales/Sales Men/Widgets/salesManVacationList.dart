@@ -1,14 +1,11 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
-
-import '../sales MenView_Vacation.dart';
-
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
 Widget SalesMenbuildVacationGrid(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Container(
@@ -23,7 +20,8 @@ Widget SalesMenbuildVacationGrid(BuildContext context) {
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => callNext(SalesMenViewVacation(), context),
+          onTap: () => provider
+              .showSalesmanVacationDetailScreen(), //callNext(SalesMenViewVacation(), context),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,

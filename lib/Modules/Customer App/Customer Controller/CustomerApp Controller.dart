@@ -1,6 +1,7 @@
 
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
 
 class CustomerController extends ChangeNotifier{
 
@@ -82,6 +83,61 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();
   }
 
+
+
+  int? _selectedIndex;
+
+  int? get selectedIndex => _selectedIndex;
+
+  void selectIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+
+
+  bool isExpandedsub = false;
+
+  void toggleSub() {
+    isExpandedsub = !isExpandedsub;
+    notifyListeners();
+  }
+
+
+  bool _isautoval = false;
+  bool get isautoval => _isautoval;
+
+  void toggleautoval(bool value) {
+    _isautoval = value;
+    notifyListeners();
+  }
+
+  bool _isnot = false;
+  bool get isnotif => _isnot;
+
+  void togglenot(bool value) {
+    _isnot = value;
+    notifyListeners();
+  }
+
+
+  bool _isotp = false;
+  bool get isotp => _isotp;
+
+  void toggleotp(bool value) {
+    _isotp = value;
+    notifyListeners();
+  }
+
+
+
+  bool isExpandedmethod = false;
+
+  void togglemethod() {
+    isExpandedmethod = !isExpandedmethod;
+    notifyListeners();
+  }
+
   // bool isExtraExpanded(int index) => _isExpandedList[index];
   // bool isCancelExpanded(int index) => _isExpandedList[index];
   // bool isLostExpanded(int index) => _isExpandedList[index];
@@ -97,6 +153,17 @@ class CustomerController extends ChangeNotifier{
 //service agreement tabs
   String _selectedCustomerAppCategory = "New";
   String get selectedCustomerAppCategory => _selectedCustomerAppCategory;
+
+  /// for  complaint registration
+  int _selectedOption = 0; // Track the selected radio button
+
+  int get selectedOption => _selectedOption;
+
+  void updateSelectedOption(int value) {
+    _selectedOption = value;
+    notifyListeners(); // Notify listeners to update the UI
+  }
+
 
   // service and pending change for previous complainPage
 

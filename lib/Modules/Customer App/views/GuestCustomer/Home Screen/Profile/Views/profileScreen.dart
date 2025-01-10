@@ -146,7 +146,7 @@ class ProfileScreen extends StatelessWidget {
               // RoundedButton at the bottom
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedButton(
+                child: RoundedBlueButton(
                   width: width / 2,
                   text: 'Join with Us',
 

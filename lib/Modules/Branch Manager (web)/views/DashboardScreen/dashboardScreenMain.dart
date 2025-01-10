@@ -33,14 +33,43 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cas
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/settlementreport_branch.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/customerOnVacationScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/locationShiftedScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/newCustomerScreenCRM_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/pendingTaskScreen/pendingTaskScreenCRM_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/splitAccountScreenCRM_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/view/serviceReportScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Phone_Orders.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Total_Raised_Tickets.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/newCustomer.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Create%20Routes/createRoutesScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Leave.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Vacation.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Active.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Leave.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Vacation.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20Men%20Toggle.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Leave.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -51,61 +80,29 @@ class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
     SalesReportTabBarForSalesExicutive(),
     ServiceReportScreenBm(),
-    Center(
-      child: Text('Routes'),
-    ),
-    Center(
-      child: Text('Sales Executives'),
-    ),
-    Center(
-      child: Text('Salesmen'),
-    ),
-    Center(
-      child: Text('Drivers'),
-    ),
-    Center(
-      child: Text('Customers'),
-    ),
-    Center(
-      child: Text('New Customers'),
-    ),
-    Center(
-      child: Text('Create Route'),
-    ),
+    NormalAndStatic(),
+    SalesExecutiveToggle(),
+    SalesMenToggle(),
+    DriverToggle(),
+    CustomersScreenBm(),
+    NewCustomerScreen(),
+    CreateRoutesScreen(),
     DashboardScreenForCMR(),
-    Center(
-      child: Text('Total Raised Tickets'),
-    ),
-    Center(
-      child: Text('Phon orders'),
-    ),
-    Center(
-      child: Text('service'),
-    ),
-    Center(
-      child: Text('local'),
-    ),
-    Center(
-      child: Text('new customer'),
-    ),
-    Center(
-      child: Text('on vacation'),
-    ),
-    Center(
-      child: Text('split account'),
-    ),
+    TotalRaisedTickets(),
+    PhoneOrders(),
+    ServiceStatusTabbar(),
+    SplitAccountscreencrmBm(),
+    NewCustomerScreencrmBm(),
+    CustomerOnVacationScreenBm(),
+    LocationShiftedScreenBm(),
     Center(
       child: Text('other call'),
     ),
     Center(
       child: Text('Existing customer'),
     ),
-    Center(
-      child: Text('pending task'),
-    ),
-    Center(
-      child: Text('agents'),
-    ),
+    PendingTaskScreenCRMBM(),
+    AgentScreen(),
     DashboardScreenForAccInBM(),
     HeadCashierScreenBM(),
     SettlementreportBranch(),
@@ -133,7 +130,57 @@ class DashboardScreenForBM extends StatelessWidget {
             sizedBoxWT10,
             // Main Content
             Expanded(
-              child: sidebarProvider.showSalesByCard == true &&
+              child:sidebarProvider.showPhoneOrder ==
+                  true &&
+                  sidebarProvider.selectedIndex ==
+                      0
+                  ? PhoneOrders():sidebarProvider.showTotalRaisedTickets ==
+            true &&
+            sidebarProvider.selectedIndex ==
+                0
+                ? TotalRaisedTickets():  sidebarProvider.showPhoneOrder ==
+                  true &&
+                  sidebarProvider.selectedIndex ==
+                      0
+                  ? TotalSalesAmountDetailScreenForBM():
+          sidebarProvider.showTotalSalesAmountDetailScreen ==
+                  true &&
+                  sidebarProvider.selectedIndex ==
+                      0
+                  ? TotalSalesAmountDetailScreenForBM()
+                  : sidebarProvider.showTotalReceivedDetailScreen ==
+                  true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? TotalRecievedAmountDetailScreenForBM():
+              sidebarProvider.showProductWiseSalesReport == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? ProductWiseSalesReport():
+              sidebarProvider.showNewCustomer == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? NewCustomer(): sidebarProvider.showServiceAgreement == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? ServiceAgreementTabBar(): sidebarProvider.showMissingAdjustment == true &&
+                  sidebarProvider.selectedIndex == 0
+                  ? MissingAdjustmentAndExcessTabBar():sidebarProvider.showSalesExecutiveActive == true &&
+                  sidebarProvider.selectedIndex == 3
+                  ? SalesExecutiveviewActive():sidebarProvider.showSalesExecutiveVacation == true &&
+                  sidebarProvider.selectedIndex == 3
+                  ? SalesExecutiveviewVacation():sidebarProvider.showSalesExecutiveLeave == true &&
+                  sidebarProvider.selectedIndex == 3
+                  ? SalesExecutiveViewLeave():sidebarProvider.showSalesmanActive == true &&
+                  sidebarProvider.selectedIndex == 4
+                  ? SalesMenviewActive():sidebarProvider.showSalesmanVacation == true &&
+                  sidebarProvider.selectedIndex == 4
+                  ? SalesMenViewVacation():sidebarProvider.showSalesmanLeave == true &&
+                  sidebarProvider.selectedIndex == 4
+                  ? SalesMenViewLeave():sidebarProvider.showDriverActive == true &&
+                  sidebarProvider.selectedIndex == 5
+                  ? DriverViewActive():sidebarProvider.showDriverVacation == true &&
+                  sidebarProvider.selectedIndex == 5
+                  ? DriverViewLeave():sidebarProvider.showDriverLeave == true &&
+                  sidebarProvider.selectedIndex == 5
+                  ? DriverViewVacation():
+              sidebarProvider.showSalesByCard == true &&
                       sidebarProvider.selectedIndex == 21
                   ? SalesByCardDetailScreen()
                   : sidebarProvider.showSalesByCash == true &&

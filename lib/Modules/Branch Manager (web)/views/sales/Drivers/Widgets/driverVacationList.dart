@@ -1,12 +1,11 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Vacation.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
 Widget DriverVacationGrid(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Container(
@@ -21,7 +20,8 @@ Widget DriverVacationGrid(BuildContext context) {
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => callNext(DriverViewVacation(), context),
+          onTap: () => provider
+              .showDriverVacationDetailScreen(), //callNext(DriverViewVacation(), context),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
