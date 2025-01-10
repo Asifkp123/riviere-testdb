@@ -40,6 +40,7 @@ import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart
 import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -72,6 +73,8 @@ import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/productWiseSalesReport.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/routeScreen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -254,7 +257,7 @@ class MyApp extends StatelessWidget {
         // home: TogglePage(),
 
 
-        home: PayhistGen(),
+        // home: PayhistGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
@@ -271,6 +274,11 @@ class MyApp extends StatelessWidget {
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
+        // home: ProductWiseSalesReportGM(),
+        // home: HomeScreen_GM(),
+        // home: RouteScreenGM(),
+        // home: SettlementreportGen(),
+        home: MissingAdjustmentAndExcessTabBar(),
 
 
       ),

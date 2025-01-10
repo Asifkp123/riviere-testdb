@@ -10,8 +10,9 @@ import '../../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../Controllers/generalcontroller.dart';
-class Productwisesalesreport extends StatelessWidget {
-  const Productwisesalesreport({super.key});
+import '../../../../Widgets/filterButton.dart';
+class ProductWiseSalesReportGM extends StatelessWidget {
+  const ProductWiseSalesReportGM({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +100,51 @@ class Productwisesalesreport extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Row(
+                                children: [
+                                  FilterButton(
+                                    label: "All",
+                                    isSelected: generalValue.selectedFilterBtn == "ALL",
+                                    onTap: () => generalValue.updateFilterBtn("ALL"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Dubai",
+                                    isSelected: generalValue.selectedFilterBtn == "Dubai",
+                                    onTap: () => generalValue.updateFilterBtn("Dubai"),
+                                  ),
+
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Abu Dhabi",
+                                    isSelected: generalValue.selectedFilterBtn == "Abu Dhabi",
+                                    onTap: () => generalValue.updateFilterBtn("Abu Dhabi"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Al Ain",
+                                    isSelected: generalValue.selectedFilterBtn == "Al Ain",
+                                    onTap: () => generalValue.updateFilterBtn("Al Ain"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Sharjah",
+                                    isSelected: generalValue.selectedFilterBtn == "Sharjah",
+                                    onTap: () => generalValue.updateFilterBtn("Sharjah"),
+                                  ),
+                                  sizedBoxWT10,
+
+                                  FilterButton(
+                                    label: "Ajman",
+                                    isSelected: generalValue.selectedFilterBtn == "Ajman",
+                                    onTap: () => generalValue.updateFilterBtn("Ajman"),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT10,
                             Row(
                               children: [
                                 Expanded(
@@ -302,7 +348,191 @@ class Productwisesalesreport extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT10,
+                            ///
+                            Padding(
+                              padding:
+                              const EdgeInsets.symmetric(horizontal: 13),
+                              child: Container(
+                                width: width,
+                                height: 250,
+                                decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: CupertinoColors.inactiveGray
+                                            .withOpacity(0.34),
+                                        width: 1)),
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 5),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    crossAxisAlignment:
+                                    CrossAxisAlignment.start,
+                                    children: [
+                                      Text("Pet Bottles",
+                                          style: GoogleFonts.inter(
+                                            color: grey5454,
+                                            fontWeight: FontWeight.w500,
+                                            fontSize: 14,
+                                          )),
 
+                                      // Pet Bottles list Starting .......
+                                      sizedBoxHT12,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            height: 35,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                color: Colors.transparent,
+                                                border: Border.all(
+                                                    color: CupertinoColors
+                                                        .inactiveGray
+                                                        .withOpacity(0.10),
+                                                    width: 1),
+                                                image: DecorationImage(
+                                                  image: AssetImage(
+                                                      "assets/images/dispossibleBottle.png"),
+                                                  scale: 2,
+                                                )),
+                                          ),
+                                          sizedBoxWT8,
+                                          Text("200 ml x 1 Carton",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("4000",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14,
+                                              )),
+                                        ],
+                                      ),
+                                      sizedBoxHT18,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            height: 35,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                color: Colors.transparent,
+                                                border: Border.all(
+                                                    color: CupertinoColors
+                                                        .inactiveGray
+                                                        .withOpacity(0.10),
+                                                    width: 1),
+                                                image: DecorationImage(
+                                                  image: AssetImage(
+                                                      "assets/images/dispossibleBottle.png"),
+                                                  scale: 2,
+                                                )),
+                                          ),
+                                          sizedBoxWT8,
+                                          Text("330 ml x 24 Pcs",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("4000",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14,
+                                              )),
+                                        ],
+                                      ),
+                                      sizedBoxHT18,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            height: 35,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                color: Colors.transparent,
+                                                border: Border.all(
+                                                    color: CupertinoColors
+                                                        .inactiveGray
+                                                        .withOpacity(0.10),
+                                                    width: 1),
+                                                image: DecorationImage(
+                                                  image: AssetImage(
+                                                      "assets/images/dispossibleBottle.png"),
+                                                  scale: 2,
+                                                )),
+                                          ),
+                                          sizedBoxWT8,
+                                          Text("500 ml x 24 Pcs",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("4000",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14,
+                                              )),
+                                        ],
+                                      ),
+                                      sizedBoxHT18,
+                                      Row(
+                                        children: [
+                                          Container(
+                                            height: 35,
+                                            width: 40,
+                                            decoration: BoxDecoration(
+                                                borderRadius:
+                                                BorderRadius.circular(10),
+                                                color: Colors.transparent,
+                                                border: Border.all(
+                                                    color: CupertinoColors
+                                                        .inactiveGray
+                                                        .withOpacity(0.10),
+                                                    width: 1),
+                                                image: DecorationImage(
+                                                  image: AssetImage(
+                                                      "assets/images/dispossibleBottle.png"),
+                                                  scale: 2,
+                                                )),
+                                          ),
+                                          sizedBoxWT8,
+                                          Text("1.5 Ltr x 12 Pcs",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("4000",
+                                              style: GoogleFonts.inter(
+                                                color: Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                                fontSize: 14,
+                                              )),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            ///
                             // Accessories List Starting.......
                             sizedBoxHT10,
                             Padding(
@@ -536,3 +766,4 @@ class Productwisesalesreport extends StatelessWidget {
     });
   }
 }
+

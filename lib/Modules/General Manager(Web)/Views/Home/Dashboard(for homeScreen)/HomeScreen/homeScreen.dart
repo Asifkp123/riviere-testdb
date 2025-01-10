@@ -16,6 +16,7 @@ import '../../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../Controllers/generalcontroller.dart';
+import '../../../../Widgets/filterButton.dart';
 import '../dashboradScreenForGM.dart';
 
 class HomeScreen_GM extends StatelessWidget {
@@ -69,6 +70,51 @@ class HomeScreen_GM extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Row(
+                                children: [
+                                  FilterButton(
+                                    label: "All",
+                                    isSelected: generalValue.selectedFilterBtn == "ALL",
+                                    onTap: () => generalValue.updateFilterBtn("ALL"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Dubai",
+                                    isSelected: generalValue.selectedFilterBtn == "Dubai",
+                                    onTap: () => generalValue.updateFilterBtn("Dubai"),
+                                  ),
+
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Abu Dhabi",
+                                    isSelected: generalValue.selectedFilterBtn == "Abu Dhabi",
+                                    onTap: () => generalValue.updateFilterBtn("Abu Dhabi"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Al Ain",
+                                    isSelected: generalValue.selectedFilterBtn == "Al Ain",
+                                    onTap: () => generalValue.updateFilterBtn("Al Ain"),
+                                  ),
+                                  sizedBoxWT10,
+                                  FilterButton(
+                                    label: "Sharjah",
+                                    isSelected: generalValue.selectedFilterBtn == "Sharjah",
+                                    onTap: () => generalValue.updateFilterBtn("Sharjah"),
+                                  ),
+                                  sizedBoxWT10,
+
+                                  FilterButton(
+                                    label: "Ajman",
+                                    isSelected: generalValue.selectedFilterBtn == "Ajman",
+                                    onTap: () => generalValue.updateFilterBtn("Ajman"),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT20,
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 8.0),
