@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_cancel.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_extra.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_lost.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_return.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreements_with_new.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
 import '../../../Constants/myColors.dart';
-import 'package:flutter/material.dart';
 
 class ServiceAgreementTabBar extends StatelessWidget {
   ServiceAgreementTabBar({super.key});
 
-  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('New'); // Default filter
+  final ValueNotifier<String> _selectedFilter =
+      ValueNotifier<String>('New'); // Default filter
 
   Widget _getTableForFilter(String filter, BuildContext context) {
     switch (filter) {
@@ -29,20 +30,14 @@ class ServiceAgreementTabBar extends StatelessWidget {
       case 'Cancel':
         return ServiceAgreementWithCancel();
       default:
-        return Center(child: Text('Invalid Filter')
-        );
+        return Center(child: Text('Invalid Filter'));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final filters = [
-      'New',
-      'Extra',
-      'Return',
-      'Lost',
-      'Cancel'
-    ];
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final filters = ['New', 'Extra', 'Return', 'Lost', 'Cancel'];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -53,7 +48,6 @@ class ServiceAgreementTabBar extends StatelessWidget {
             Container(
               height: 80,
               padding: EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-              
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 color: whiteFFFF,
@@ -70,8 +64,19 @@ class ServiceAgreementTabBar extends StatelessWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Image.asset("assets/icons/navigate.png",),
-                  Text_Widget(text: "Service Agreements", fontSize: 21,fontweight: FontWeight.w500,)
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Image.asset(
+                      "assets/icons/navigate.png",
+                    ),
+                  ),
+                  Text_Widget(
+                    text: "Service Agreements",
+                    fontSize: 18,
+                    fontweight: FontWeight.w500,
+                  )
                 ],
               ),
             ),
@@ -87,24 +92,23 @@ class ServiceAgreementTabBar extends StatelessWidget {
                       valueListenable: _selectedFilter,
                       builder: (context, selectedFilter, child) {
                         final isSelected = selectedFilter == filter;
-                        return
-                          Container(
+                        return Container(
                           height: 45,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           padding: const EdgeInsets.symmetric(horizontal: 8),
                           decoration: BoxDecoration(
-                            color: isSelected ? blue8ED0 : whiteFFFF,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: whiteEBEB),
+                              color: isSelected ? blue8ED0 : whiteFFFF,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: whiteEBEB),
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.grey.withOpacity(0.1),
                                   spreadRadius: 1,
                                   blurRadius: 2,
-                                  offset: const Offset(0, 4), // Changes position of shadow
+                                  offset: const Offset(
+                                      0, 4), // Changes position of shadow
                                 ),
-                              ]
-                          ),
+                              ]),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.center,
@@ -119,15 +123,16 @@ class ServiceAgreementTabBar extends StatelessWidget {
                               Text(
                                 filter,
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.black,
-
+                                  color:
+                                      isSelected ? Colors.white : Colors.black,
                                 ),
                               ),
                               SizedBox(width: 8),
                               Text(
                                 "30", // Replace with Text_Widget if necessary
                                 style: TextStyle(
-                                  color: isSelected ? Colors.white : Colors.black,
+                                  color:
+                                      isSelected ? Colors.white : Colors.black,
                                   fontSize: 14,
                                 ),
                               ),
@@ -155,7 +160,6 @@ class ServiceAgreementTabBar extends StatelessWidget {
   }
 }
 
-
 class CustomTab extends StatelessWidget {
   final String iconPath;
   final String label;
@@ -173,7 +177,8 @@ class CustomTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final TabController controller = DefaultTabController.of(context)!;
-    final bool isSelected = controller.index == index; // Compare with the current tab index
+    final bool isSelected =
+        controller.index == index; // Compare with the current tab index
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -196,7 +201,7 @@ class CustomTab extends StatelessWidget {
           width: 24, // Increase size of the count container
           height: 22,
           decoration: BoxDecoration(
-            color: isSelected ? blue32AD :  greyDADA, // Change count background
+            color: isSelected ? blue32AD : greyDADA, // Change count background
             borderRadius: BorderRadius.circular(5),
           ),
           child: Center(
@@ -204,7 +209,9 @@ class CustomTab extends StatelessWidget {
               count,
               style: TextStyle(
                 fontSize: 14, // Increase count font size
-                color: isSelected ? whiteFFFF : Colors.grey[700], // Change count text color
+                color: isSelected
+                    ? whiteFFFF
+                    : Colors.grey[700], // Change count text color
               ),
             ),
           ),
@@ -213,4 +220,3 @@ class CustomTab extends StatelessWidget {
     );
   }
 }
-

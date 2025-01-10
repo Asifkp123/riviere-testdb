@@ -109,7 +109,7 @@ onTap: () => FocusScope.of(context).unfocus(),
                         },),
                       sizedBoxHT10,
                   
-                      RoundedButton(width: width, text: "Get OTP"),
+                      RoundedBlueButton(width: width, text: "Get OTP"),
                       sizedBoxHT15,
                       Center(
                         child: Text_Widget(

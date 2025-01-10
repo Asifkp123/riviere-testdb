@@ -1,6 +1,7 @@
 
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
 
 class CustomerController extends ChangeNotifier{
 
@@ -152,5 +153,16 @@ class CustomerController extends ChangeNotifier{
 //service agreement tabs
   String _selectedCustomerAppCategory = "New";
   String get selectedCustomerAppCategory => _selectedCustomerAppCategory;
+
+  /// for  complaint registration
+  int _selectedOption = 0; // Track the selected radio button
+
+  int get selectedOption => _selectedOption;
+
+  void updateSelectedOption(int value) {
+    _selectedOption = value;
+    notifyListeners(); // Notify listeners to update the UI
+  }
+
 
 }

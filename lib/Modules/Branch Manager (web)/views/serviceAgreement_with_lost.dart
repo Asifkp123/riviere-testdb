@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
+import '../../SalesManager/Widgets/custom_autocomplete_search.dart';
+import '../Branch Controller/serviceAgreementControllers.dart';
 class ServiceAgreementWithLost extends StatelessWidget {
   const ServiceAgreementWithLost({super.key});
 
@@ -28,157 +31,168 @@ class ServiceAgreementWithLost extends StatelessWidget {
           child: Column(
             children: [
               sizedBoxHT20,
-              Row(
-                children: [
-
-                  Container(
-                    width: width / 2.3,
-                    height: height / 17,
-
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
-                          ),
-                        ]
-                    ),
-                    child: TextField(
-                      decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                        hintText: "Search Customer ",
-                        hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                        alignLabelWithHint: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  sizedBoxWT20,
-                  Expanded(
-                    child: Container(
-                      width: width / 9.3,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          //   BoxShadow(
-                          //     color: whiteEBEB,
-                          //     blurRadius: 4,
-                          //     offset: const Offset(0, 2),
-                          //   ),
-                          BoxShadow(
-                            color: whiteEBEB,
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text_Widget(
-                            text: "Route 109",
-                            fontSize:14,
-                            fontweight: FontWeight.w500,
-                            color: grey5454,
-                          ),
-                          SizedBox(width: 8),
-                          Icon(Icons.keyboard_arrow_down_outlined,
-                              color: Colors.black, size: width / 70),
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT20,
-                  Expanded(
-                    child: Container(
-                      width: width / 9.3,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: whiteEBEB),
-                        boxShadow: [
-                          // BoxShadow(
-                          //   color: whiteEBEB,
-                          //   blurRadius: 4,
-                          //   offset: const Offset(0, 2),
-                          // ),
-                          BoxShadow(
-                            color: whiteEBEB,
-                            blurRadius: 6,
-                            spreadRadius: -0.25,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined,
-                              color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text_Widget(
-                            text: "From Date",
-                            fontSize: 14,
-                            fontweight: FontWeight.w500,
-                            color: grey5454,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                  sizedBoxWT20,
-                  Expanded(
-                    child: Container(
-                      width: width / 9.3,
-                      height: height / 17,
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: whiteEBEB),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.grey.withOpacity(0.1),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(0, 4), // Changes position of shadow
+              Consumer<ServiceArgmntController>(
+                  builder: (context,servicePro,child) {
+                    return Row(
+                      children: [
+                        Container(
+                          width: width / 2.3,
+                          height: 48,
+                          decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: whiteEBEB),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.grey.withOpacity(0.1),
+                                  spreadRadius: 1,
+                                  blurRadius: 2,
+                                  offset: const Offset(
+                                      0, 4), // Changes position of shadow
+                                ),
+                              ]),
+                          child: TextField(
+                            decoration: InputDecoration(
+                              prefixIcon:
+                              Icon(Icons.search, color: grey9B9B, size: 20),
+                              hintText: "Search Customer ",
+                              hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
+                              filled: true,
+                              fillColor: Colors.white,
+                              contentPadding: const EdgeInsets.symmetric(
+                                  vertical: 0, horizontal: 16),
+                              alignLabelWithHint: true,
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(30),
+                                borderSide: BorderSide.none,
+                              ),
                             ),
-                          ]
+                          ),
+                        ),
 
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.calendar_month_outlined,
-                              color: Colors.black, size: width / 70),
-                          SizedBox(width: 8),
-                          Text_Widget(
-                            text: "To Date",
-                            color: grey5454,
-                            fontSize: 14,
-                            fontweight: FontWeight.w500,
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                        sizedBoxWT20,
+                        SizedBox(
+                          width: 300, // Fixed width for Route 109
+                          child: CustomAutocomplete(
+                            showTitle: false,
+                            title: "",
+                            hintText: "Route 109",
+                            hintTextWeight: FontWeight.w400,
+                            hintTextSize: 16,
+                            hintTextColor: black5454,
+                            options: const [
+                              '101',
+                              '102',
+                              '103',
+                              '104',
+                              '105',
+                              '106',
+                              '109',
+                            ],
+                            onSelected: (String selection) {},
+                            borderRadius: 12,
+                            borderColor: whiteEBEB,
+                          ),
+                        ),
+                        sizedBoxWT20,
+                        Expanded(
+                          child: SizedBox(
+                            width: 300,
+                            // Fixed width for FromDate
+                            height:48,
+                            child: InkWell(
+                              onTap: () {
+                                servicePro.selectFromDate(context);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: Colors.white,
+                                  border: Border.all(color: whiteEBEB),
+                                  boxShadow: [
+                                    // BoxShadow(
+                                    //   color: whiteEBEB,
+                                    //   blurRadius: 4,
+                                    //   offset: const Offset(0, 2),
+                                    // ),
+                                    BoxShadow(
+                                      color: whiteEBEB,
+                                      blurRadius: 6,
+                                      spreadRadius: -0.25,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.calendar_month_outlined,
+                                        color: Colors.black, size: 18),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      "From Date",
+                                      // inventoryPro.formattedSelectedToDate,
+                                      style: TextStyle(fontSize: 15),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        sizedBoxWT20,
+                        Expanded(
+                          child: SizedBox(
+                            width: 300,
+                            // Fixed width for FromDate
+                            height:48,
+                            child: InkWell(
+                              onTap: () {
+                                servicePro.selectToDate(context);
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(12),
+                                  color: Colors.white,
+                                  border: Border.all(color: whiteEBEB),
+                                  boxShadow: [
+                                    // BoxShadow(
+                                    //   color: whiteEBEB,
+                                    //   blurRadius: 4,
+                                    //   offset: const Offset(0, 2),
+                                    // ),
+                                    BoxShadow(
+                                      color: whiteEBEB,
+                                      blurRadius: 6,
+                                      spreadRadius: -0.25,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.calendar_month_outlined,
+                                        color: Colors.black, size: 18),
+                                    SizedBox(width: 5),
+                                    Text(
+                                      "To Date",
+                                      // inventoryPro.formattedSelectedToDate,
+                                      style: TextStyle(fontSize: 15),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
               ),
               sizedBoxHT25,
               Row(

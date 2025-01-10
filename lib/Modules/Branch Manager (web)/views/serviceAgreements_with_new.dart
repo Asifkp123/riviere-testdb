@@ -35,11 +35,12 @@ class ServiceAgreementsWithNew extends StatelessWidget {
               sizedBoxHT20,
               Consumer<ServiceArgmntController>(
                   builder: (context, servicePro, child) {
-                return Row(
+                return
+                  Row(
                   children: [
                     Container(
                       width: width / 2.3,
-                      height: height / 17,
+                      height: 48,
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(10),
@@ -73,92 +74,35 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                     ),
 
                     sizedBoxWT20,
-                    Expanded(
-                      child: Container(
-                        width: width / 9.3,
-                        height: height / 17,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: whiteEBEB),
-                          boxShadow: [
-                            //   BoxShadow(
-                            //     color: whiteEBEB,
-                            //     blurRadius: 4,
-                            //     offset: const Offset(0, 2),
-                            //   ),
-                            BoxShadow(
-                              color: whiteEBEB,
-                              blurRadius: 6,
-                              spreadRadius: -0.25,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Text_Widget(
-                              text: "Route 109",
-                              fontSize: 14,
-                              fontweight: FontWeight.w500,
-                              color: grey5454,
-                            ),
-                            SizedBox(width: 8),
-                            Icon(Icons.keyboard_arrow_down_outlined,
-                                color: Colors.black, size: width / 70),
-                          ],
-                        ),
+                    SizedBox(
+                      width: 300, // Fixed width for Route 109
+                      child: CustomAutocomplete(
+                        showTitle: false,
+                        title: "",
+                        hintText: "Route 109",
+                        hintTextWeight: FontWeight.w400,
+                        hintTextSize: 16,
+                        hintTextColor: black5454,
+                        options: const [
+                          '101',
+                          '102',
+                          '103',
+                          '104',
+                          '105',
+                          '106',
+                          '109',
+                        ],
+                        onSelected: (String selection) {},
+                        borderRadius: 12,
+                        borderColor: whiteEBEB,
                       ),
                     ),
-                    // SingleChildScrollView(
-                    //   child: Column(
-                    //     children: [
-                    //       Expanded(
-                    //         child: Container(
-                    //           height: height / 20,
-                    //           width: 300,
-                    //           decoration: BoxDecoration(
-                    //             borderRadius: BorderRadius.circular(12),
-                    //             color: Colors.white,
-                    //             border: Border.all(color: whiteEBEB),
-                    //             boxShadow: [
-                    //               BoxShadow(
-                    //                 color: whiteEBEB,
-                    //                 blurRadius: 6,
-                    //                 spreadRadius: -0.25,
-                    //                 offset: const Offset(0, 4),
-                    //               ),
-                    //             ],
-                    //           ),
-                    //           child: CustomAutocomplete(
-                    //             showTitle: false,
-                    //             title: "",
-                    //             hintText: "Route 109",
-                    //             hintTextWeight: FontWeight.w500,
-                    //             hintTextSize: 14,
-                    //             hintTextColor: black5454,
-                    //             options: const [
-                    //               'All',
-                    //               'Route 109',
-                    //             ],
-                    //             onSelected: (String selection) {},
-                    //             borderRadius: 12,
-                    //             borderColor: whiteEBEB,
-                    //           ),
-                    //         ),
-                    //       ),
-                    //     ],
-                    //   ),
-                    // ),
-
-
                     sizedBoxWT20,
                     Expanded(
                       child: SizedBox(
                         width: 300,
                         // Fixed width for FromDate
-                        height:height/17,
+                        height:48,
                         child: InkWell(
                           onTap: () {
                             servicePro.selectFromDate(context);
@@ -206,7 +150,7 @@ class ServiceAgreementsWithNew extends StatelessWidget {
                       child: SizedBox(
                         width: 300,
                         // Fixed width for FromDate
-                        height:height/17,
+                        height:48,
                         child: InkWell(
                           onTap: () {
                             servicePro.selectToDate(context);
