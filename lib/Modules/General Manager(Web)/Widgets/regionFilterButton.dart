@@ -4,12 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../Constants/SizedBox.dart';
 import '../../../Constants/myColors.dart';
-class FilterButton extends StatelessWidget {
+class RegionFilterButton extends StatelessWidget {
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
 
-  FilterButton({required this.label, required this.isSelected, required this.onTap});
+  RegionFilterButton({required this.label, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
