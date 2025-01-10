@@ -33,31 +33,17 @@ class SidebarForBM extends StatelessWidget {
         // crossAxisAlignment: CrossAxisAlignment.start,
         // mainAxisSize: MainAxisSize.max,
         children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: Colors.white,
-                backgroundImage: AssetImage('assets/person.png'),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(
-                    text: 'Muhammed Haneen',
-                    fontSize: font14,
-                    color: blue3F9D,
-                    fontweight: wt600,
-                  ),
-                  Text_Widget(
-                    text: 'Admin',
-                    fontSize: font14,
-                    color: grey5454,
-                    fontweight: wt600,
-                  ),
-                ],
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0, top: 15),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Image.asset(
+                  'assets/rivier_new.png',
+                  scale: 5,
+                ),
+              ],
+            ),
           ),
           sizedBoxHT25,
           ExpansionTile(
@@ -77,8 +63,9 @@ class SidebarForBM extends StatelessWidget {
                   sidebarProvider.isHomeToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.home,
+                  Image.asset(
+                    'assets/BranchManager/HomeIcon.png',
+                    scale: 4,
                     color: sidebarProvider.isHomeToggleExpanded
                         ? Colors.white
                         : grey5454,
@@ -140,8 +127,9 @@ class SidebarForBM extends StatelessWidget {
                   sidebarProvider.isSalesToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.home,
+                  Image.asset(
+                    'assets/BranchManager/SalesIcon.png',
+                    scale: 4,
                     color: sidebarProvider.isSalesToggleExpanded
                         ? whiteFFFF
                         : grey5454,
@@ -237,8 +225,9 @@ class SidebarForBM extends StatelessWidget {
               color: sidebarProvider.isCRMToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.home,
+                  Image.asset(
+                    'assets/BranchManager/CRMIcon.png',
+                    scale: 4,
                     color: sidebarProvider.isCRMToggleExpanded
                         ? whiteFFFF
                         : grey5454,
@@ -369,8 +358,9 @@ class SidebarForBM extends StatelessWidget {
               color: provider.isAccountsToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.home,
+                  Image.asset(
+                    'assets/BranchManager/AccountsIcon.png',
+                    scale: 4,
                     color: provider.isAccountsToggleExpanded
                         ? whiteFFFF
                         : grey5454,
@@ -451,8 +441,9 @@ class SidebarForBM extends StatelessWidget {
               color: provider.isStoreToggleExpanded ? blue3F9D : whiteFFFF,
               child: Row(
                 children: [
-                  Icon(
-                    Icons.home,
+                  Image.asset(
+                    'assets/BranchManager/StoreIcon.png',
+                    scale: 4,
                     color:
                         provider.isStoreToggleExpanded ? whiteFFFF : grey5454,
                   ),
@@ -509,6 +500,35 @@ class SidebarForBM extends StatelessWidget {
                 title: 'Store Operators',
               ),
             ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(left: 15.0),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Colors.white,
+                  backgroundImage: AssetImage('assets/person.png'),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text_Widget(
+                      text: 'Muhammed Haneen',
+                      fontSize: font14,
+                      color: blue3F9D,
+                      fontweight: wt600,
+                    ),
+                    Text_Widget(
+                      text: 'Branch Manager',
+                      fontSize: font14,
+                      color: grey5454,
+                      fontweight: wt600,
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
