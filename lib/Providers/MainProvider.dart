@@ -129,6 +129,16 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  bool isSameAsMobileCA = false;
+  String mobileNumberCA = '';
+  String whatsappNumberCA = '';
+  void toggleSameAsMobileCA(bool value) {
+    isSameAsMobileCA = value;
+    whatsappNumber = isSameAsMobileCA ? mobileNumber : '';
+    notifyListeners();
+  }
+
   bool isBachelorSelected = false;
   bool isExistingCustomerSelected = false;
 
