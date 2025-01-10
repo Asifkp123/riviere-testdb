@@ -25,6 +25,21 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  String currentInformationTab = 'All';
+
+  void updateInformationTab(String tab) {
+    currentInformationTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
+  String currentReportTab = 'Sales';
+
+  void updateReportTab(String tab) {
+    currentReportTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
     notifyListeners(); // Notify listeners to rebuild
