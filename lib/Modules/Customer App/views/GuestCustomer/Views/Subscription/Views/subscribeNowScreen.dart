@@ -243,7 +243,7 @@ class SubscribeNowScreen extends StatelessWidget {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedButton(
+                child: RoundedBlueButton(
                     width: width,
                     text: "Procced to Checkout",
                 ),

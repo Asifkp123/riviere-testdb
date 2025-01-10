@@ -25,6 +25,31 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+  String currentInformationTab = 'All';
+
+  void updateInformationTab(String tab) {
+    currentInformationTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
+  String currentReportTab = 'Sales';
+
+  void updateReportTab(String tab) {
+    currentReportTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
+
+  bool _isDoNotDisturb = false;
+  bool get isDoNotDisturb => _isDoNotDisturb;
+
+  void toggleDoNotDisturb(bool value) {
+    _isDoNotDisturb = value;
+    notifyListeners();
+  }
+
+
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
     notifyListeners(); // Notify listeners to rebuild
@@ -126,6 +151,16 @@ class MainProvider with ChangeNotifier {
     if (isSameAsMobile) {
       whatsappNumber = number;
     }
+    notifyListeners();
+  }
+
+
+  bool isSameAsMobileCA = false;
+  String mobileNumberCA = '';
+  String whatsappNumberCA = '';
+  void toggleSameAsMobileCA(bool value) {
+    isSameAsMobileCA = value;
+    whatsappNumber = isSameAsMobileCA ? mobileNumber : '';
     notifyListeners();
   }
 
@@ -695,6 +730,37 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+
+  DateTime? selectedReportFromDate;
+  void fromDateReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedReportFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedReportFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedReportToDate;
+
+  void toDateReport(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedReportToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedReportToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
 
   DateTime? selectedEnquiryDate2;
   void selectedNewEnquiryDate(BuildContext context) async {
