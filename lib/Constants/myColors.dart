@@ -147,6 +147,8 @@ const redD8D8 = Color(0xffFFD8D8);
 const redDD100 = Color(0xffD10000);
 const red1AD64700 = Color(0x1AD64700);
 const red04700 = Color(0xffD64700);
+const grey5555 = Color(0xff585555);
+const yellowFF00 = Color(0xffFBFF00);
 
 const redFF0000=Color(0xffFF0000);
 const redF575A = Color(0xffFF575A);
