@@ -1176,6 +1176,40 @@ class HomeScreen_GM extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            sizedBoxHT16,
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 15),
+                              child:
+
+                              Text_Widget(
+                                text: "Accounts",
+                                fontweight: wt500,
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),
+                            ),
+                            sizedBoxHT10,
+
+                             Padding(
+                               padding: const EdgeInsets.symmetric(horizontal: 18),
+                               child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Expanded(child: buildCityCard("Dubai", "50,000 AED", width,)),
+                                  sizedBoxWT15,
+                                  Expanded(child: buildCityCard("Abu Dhabi", "10,000 AED", width,)),
+                                  sizedBoxWT15,
+                                  Expanded(child: buildCityCard("Sharjah", "10,000 AED", width,)),
+                                  sizedBoxWT15,
+                                  Expanded(child: buildCityCard("Ajman", "10,000 AED", width,)),
+                                  sizedBoxWT15,
+                                  Expanded(child: buildCityCard("Al Ain", "10,000 AED", width,)),
+                                  sizedBoxWT15,
+                                  Expanded(child: buildCityCard("Dubai", "10,000 AED", width,)),
+                                 
+                                ],
+                                                           ),
+                             ),
                             sizedBoxHT29,
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 15),
@@ -1244,119 +1278,17 @@ class HomeScreen_GM extends StatelessWidget {
                                 ],
                               ),
                             ),
+
                             sizedBoxHT16,
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 15),
-                              child: Text(
-                                "Accounts",
-                                style: TextStyle(
-                                    fontWeight: wt500,
-                                    fontSize: font14,
-                                    color: Colors.black),
-                              ),
-                            ),
-                            sizedBoxHT10,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 15),
-                              child: Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.spaceEvenly,
-                                children: [
-                                  Expanded(
-                                    flex: 2,
-                                    child: InkWell(
-                                      onTap: () {
-                                        provider.showTotalSalesAmountScreen();
-                                      },
-                                      child: Container(
-                                        width: width,
-                                        height: 80,
-                                        decoration: BoxDecoration(
-                                            color: Colors.transparent,
-                                            borderRadius:
-                                            BorderRadius.circular(10),
-                                            border: Border.all(
-                                                color: CupertinoColors
-                                                    .inactiveGray
-                                                    .withOpacity(0.34),
-                                                width: 1)),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              "13.360 AED",
-                                              style: GoogleFonts.inter(
-                                                color: blue2C3F,
-                                                fontSize: font32,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            Text("Total Sales Amount",
-                                                style: GoogleFonts.inter(
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                )),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  SizedBox(width: 10),
-                                  Expanded(
-                                    flex: 2,
-                                    child: InkWell(
-                                      onTap: () {
-                                        provider.showTotalReceivedScreen();
-                                      },
-                                      child: Container(
-                                        width: width,
-                                        height: 80,
-                                        decoration: BoxDecoration(
-                                            color: Colors.transparent,
-                                            borderRadius:
-                                            BorderRadius.circular(10),
-                                            border: Border.all(
-                                                color: CupertinoColors
-                                                    .inactiveGray
-                                                    .withOpacity(0.34),
-                                                width: 1)),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                              "10.460 AED",
-                                              style: GoogleFonts.inter(
-                                                color: Colors.green,
-                                                fontSize: font32,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                            Text("Total Recieved Amount",
-                                                style: GoogleFonts.inter(
-                                                  color: grey5454,
-                                                  fontWeight: FontWeight.w500,
-                                                  fontSize: 12,
-                                                )),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            sizedBoxHT16,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 15),
-                              child: Text(
-                                "Store",
-                                style: TextStyle(
-                                    fontSize: font14, color: Colors.black),
-                              ),
-                            ),
+                              child:
+                              Text_Widget(
+                                text: "Store",
+                                fontweight: wt500,
+                                fontSize: 16,
+                                color: Colors.black,
+                              ),                            ),
                             sizedBoxHT10,
                             Padding(
                               padding:
@@ -1488,7 +1420,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           Spacer(),
-                                          Text("2000",
+                                          Text("4000",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w600,
@@ -1525,7 +1457,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           Spacer(),
-                                          Text("2000",
+                                          Text("4000",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w600,
@@ -1562,7 +1494,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           Spacer(),
-                                          Text("2000",
+                                          Text("4000",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w600,
@@ -1599,7 +1531,7 @@ class HomeScreen_GM extends StatelessWidget {
                                                 fontSize: 14,
                                               )),
                                           Spacer(),
-                                          Text("2000",
+                                          Text("4000",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w600,
@@ -1849,4 +1781,38 @@ class HomeScreen_GM extends StatelessWidget {
       });
     });
   }
+}
+Widget buildCityCard(String cityName, String amount, double width) {
+  return Container(
+    width: width / 4.3,
+    padding: EdgeInsets.all(width / 91.42),
+    decoration: BoxDecoration(
+      color: blueDAEE,
+      borderRadius: BorderRadius.circular(width / 128),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          cityName,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.poppins(
+            color: grey5454,
+            fontWeight: FontWeight.w400,
+            fontSize: 21,
+          ),
+        ),
+        SizedBox(height: width / 128), // Adjust spacing
+        Text(
+          amount,
+          overflow: TextOverflow.ellipsis,
+          style: GoogleFonts.poppins(
+            color: black1111,
+            fontWeight: FontWeight.w600,
+            fontSize: 18,
+          ),
+        ),
+      ],
+    ),
+  );
 }
