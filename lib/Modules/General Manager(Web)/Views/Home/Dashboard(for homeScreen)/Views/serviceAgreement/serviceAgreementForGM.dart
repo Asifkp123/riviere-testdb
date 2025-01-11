@@ -3,24 +3,26 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/serviceAgreement/returnServiceAgreementGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+// import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/serviceAgreement/returnServiceAgreementGM.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Controllers/dashboardScreenControllerForGM.dart';
 import 'cancelServiceAgreementGM.dart';
 import 'extraServiceAgreementGM.dart';
 import 'lostServiceAgreementGM.dart';
 import 'newServiceAgreementGM.dart';
+
 class ServiceAgreementForGM extends StatelessWidget {
   const ServiceAgreementForGM({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       // appBar: AppBar(
@@ -108,7 +110,6 @@ class ServiceAgreementForGM extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Column(
                     children: [
-        
                       SizedBox(
                         height: height / 29,
                       ),
@@ -133,6 +134,7 @@ class ServiceAgreementForGM extends StatelessWidget {
     );
   }
 }
+
 class FilterButtons extends StatelessWidget {
   FilterButtons({
     Key? key,
@@ -145,8 +147,7 @@ class FilterButtons extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
 
-    final filterProvider =
-    Provider.of<DashboardScreenControllerForGM>(context);
+    final filterProvider = Provider.of<DashboardScreenControllerForGM>(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: categories.map((category) {
