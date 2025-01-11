@@ -10,51 +10,51 @@ import '../../../../../../Constants/fontWeights.dart';
 Widget Settled_ListFor_SalesExecutive(BuildContext context,){
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Column(
-    children: [
-      Center(
-        child: Container(
-          height: height / 8.3,
-          width: width / 1.02,
-          margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 0.6,
-                blurRadius: 2,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text_Widget(
-                text: '1,360 AED',
-                fontSize: 26,
-                fontweight: FontWeight.w800,
-                color: Colors.blue.shade900,
-              ),
-              Text_Widget(
-                text: 'Total Sales Amount',
-                fontSize: 12,
-                fontweight: FontWeight.w500,
-                color: Colors.blue.shade900,
-              ),
-            ],
+  return SingleChildScrollView(
+    child: Column(
+      children: [
+        Center(
+          child: Container(
+            height: height / 8.3,
+            width: width / 1.02,
+            margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.3),
+                  spreadRadius: 0.6,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text_Widget(
+                  text: '1,360 AED',
+                  fontSize: 26,
+                  fontweight: FontWeight.w800,
+                  color: Colors.blue.shade900,
+                ),
+                Text_Widget(
+                  text: 'Total Sales Amount',
+                  fontSize: 12,
+                  fontweight: FontWeight.w500,
+                  color: Colors.blue.shade900,
+                ),
+              ],
+            ),
           ),
         ),
-      ),
-      sizedBoxHT10,
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Container(
-          height: 400,
+        sizedBoxHT10,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: ListView.builder(
             itemCount: 5,
+            shrinkWrap: true,
             itemBuilder: (context, index) {
               return Container(
                 margin: EdgeInsets.only(bottom: 14),
@@ -154,14 +154,14 @@ Widget Settled_ListFor_SalesExecutive(BuildContext context,){
                                 Text_Widget(text: '2',
                                   fontSize:font12 ,
                                   fontweight: wt500,),
-
+    
                                 sizedBoxWT15,
                                 Image.asset("assets/icons/book .png",width: 15,),
                                 SizedBox(width: 4,),
                                 Text_Widget(text: '5',
                                   fontSize:font12 ,
                                   fontweight: wt500,),
-
+    
                                 sizedBoxWT15,
                                 Image.asset("assets/icons/bedList.png",width: 15,),
                                 SizedBox(width: 4,),
@@ -228,8 +228,8 @@ Widget Settled_ListFor_SalesExecutive(BuildContext context,){
             },
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 
 }

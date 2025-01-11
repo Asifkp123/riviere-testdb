@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class GeneralController extends ChangeNotifier {
 
@@ -8,6 +9,121 @@ class GeneralController extends ChangeNotifier {
   void selectCreditSettlementDate(String date) {
     selectedcreditsettlementdate = date;
     notifyListeners();
+  }
+
+  // Toggle for sales exicutive active,vacation,leave  GM.........
+  int _selectedSalesIndex = 0;
+
+  int get selectedSalesIndex => _selectedSalesIndex;
+
+  void updateSelectedSalesIndex(int index) {
+    _selectedSalesIndex = index;
+    notifyListeners();
+  }
+
+  // Region selection
+  void updateSelection(int index) {
+    notifyListeners();
+  }
+
+  //Rigio selection index
+  int selectedIndex = -1;
+
+  void setSelectedIndex(int index) {
+    selectedIndex = index;
+    notifyListeners();
+  }
+
+  // Toggle For SalesExicutive view Gm
+
+  int _selectedToggleIndex = 0;
+  int get selectedToggleIndex => _selectedToggleIndex;
+
+  void updateToggleIndex(int index) {
+    _selectedToggleIndex = index;
+    notifyListeners();
+  }
+
+  //Customer Toggle
+
+  String _currentCustomerTab = 'Active Customers';
+  String get currentCustomerTab => _currentCustomerTab;
+
+  void updateCustomerTab(String item) {
+    _currentCustomerTab = item;
+    notifyListeners();
+  }
+
+  String _selectedEmp = 'All';
+
+  String get selectedEmp => _selectedEmp;
+
+  void setSelectedEmp(String employee) {
+    _selectedEmp = employee;
+    notifyListeners();
+  }
+  String selectedcreditsettlementdatee = '';
+
+  void selectCreditSettlementDatee(String date) {
+    selectedcreditsettlementdate = date;
+    notifyListeners();
+  }
+
+  String selectedFilter = "ALL";
+
+
+  void updateFilter(String filter) {
+    selectedFilter = filter;
+    notifyListeners();
+  }
+
+
+  String selectedcredit = "ALL";
+
+
+  void updateCreditfilt(String filter) {
+    selectedcredit = filter;
+    notifyListeners();
+  }
+
+
+
+  String selectedcustfilt = "ALL";
+
+
+  void updateCustfilt(String filter) {
+    selectedcustfilt = filter;
+    notifyListeners();
+  }
+
+  String selectedsettlementdate = '';
+
+  void selectSettlementDate(String date) {
+    selectedsettlementdate = date;
+    notifyListeners();
+  }
+
+  bool _isExpanded = false;
+
+  bool get isExpanded => _isExpanded;
+
+  void toggleExpansion() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+
+  int _selectedIndex = -1;
+
+  int get selectedIndexx => _selectedIndex;
+
+  void updateSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+  bool isSelected(int index) {
+    return _selectedIndex == index;
   }
 
   // Date picker for Branch home page
@@ -46,6 +162,394 @@ class GeneralController extends ChangeNotifier {
   }
 
 
+  // for  product wise  sales report
+
+  DateTime? selectedFromDateProductPage;
+  DateTime? selectedToDateProductPage;
+
+  Future<void> fromeDatepickerForProductPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateProductPage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateProductPage) {
+      selectedFromDateProductPage = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForProductPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateProductPage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateProductPage) {
+      selectedToDateProductPage = picked;
+      notifyListeners();
+    }
+  }
+
+  /// filterbutton for homescreen
+
+  String selectedFilterBtn = "ALL";
+
+
+  void updateFilterBtn(String filter) {
+    selectedFilterBtn = filter;
+    notifyListeners();
+  }
+
+
+
+
+  DateTime? selectedStatusFromDate;
+  void fromDateCurrentStatus(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStatusFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStatusFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedStatusToDate;
+
+  void toDateCurrentStatus(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedStatusToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedStatusToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
+  String selectedFiltersts = "ALL";
+
+
+  void updateFilterStatus(String filter) {
+    selectedFiltersts = filter;
+    notifyListeners();
+  }
+
+
+
+  DateTime? _selectedFromDate;
+  DateTime? _selectedToDate;
+
+  DateTime? get selectedFromDate => _selectedFromDate;
+  DateTime? get selectedToDate => _selectedToDate;
+
+  String get formattedSelectedFromDate => _selectedFromDate != null
+      ? "${_selectedFromDate!.day}/${_selectedFromDate!.month}/${_selectedFromDate!.year}"
+      : "From Date";
+
+  String get formattedSelectedToDate => _selectedToDate != null
+      ? "${_selectedToDate!.day}/${_selectedToDate!.month}/${_selectedToDate!.year}"
+      : "To Date";
+
+  Future<void> selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+
+
+  // Tab bar for Missing And ExcessPage
+  String _selectedCategoryForMissingExcess = "Missing";
+  int _pageIndex = 0;
+
+  String get selectedCategoryForMissingExcessPage => _selectedCategoryForMissingExcess;
+
+  void setSelectedCattegory(String category) {
+    if (_selectedCategoryForMissingExcess != category) {
+      _selectedCategoryForMissingExcess = category;
+      notifyListeners();
+    }
+  }
+
+  int get pageIndex => _pageIndex;
+
+  void setPageIndexForMissingExcess(int index) {
+    if (_pageIndex != index) {
+      _pageIndex = index;
+      notifyListeners();
+    }
+  }
+
+
+
+
+  DateTime? selectedFromDateMissingpage;
+  DateTime? selectedToDateMissingpage;
+
+  Future<void> fromeDatepickerForMissingpage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateMissingpage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateMissingpage) {
+      selectedFromDateMissingpage = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForMissingpage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateMissingpage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateMissingpage) {
+      selectedToDateMissingpage = picked;
+      notifyListeners();
+    }
+  }
+
+
+
+  // increment and decre... function for Missing Adjustment page
+  List<int> values = List.generate(
+      5, (index) => 0); // Initial values set to 0 for 5 items
+
+  // Increment function for a specific index
+  void increment(int index) {
+    values[index]++;
+    notifyListeners(); // Notify widgets to rebuild
+  }
+
+  // Decrement function for a specific index
+  void decrement(int index) {
+    if (values[index] > 0) {
+      values[index]--;
+    }
+    notifyListeners();
+  }
+
+  List<bool> isAdjusted = List.generate(5, (index) => false);
+
+  void markAsAdjusted(int index) {
+    isAdjusted[index] = true; // Mark this index as adjusted
+    notifyListeners(); // Notify widgets to rebuild
+  }
+
+
+  //for missing adjustment
+
+  // int _count = 1; // Initial count value
+  //
+  // int get count => _count;
+  //
+  // void incrementMA() {
+  //   _count++;
+  //   notifyListeners(); // Notify listeners about state changes
+  // }
+  //
+  // void decrementMA() {
+  //   if (_count > 0) {
+  //     _count--;
+  //     notifyListeners(); // Notify listeners about state changes
+  //   }
+  // }
+  final Map<int, int> _itemCounts = {}; // Map to store counts for each item
+
+  int getCount(int index) => _itemCounts[index] ?? 1; // Default count is 1
+
+  void incrementMA(int index) {
+    _itemCounts[index] = (_itemCounts[index] ?? 1) + 1;
+    notifyListeners();
+  }
+
+  void decrementMA(int index) {
+    if ((_itemCounts[index] ?? 1) > 0) {
+      _itemCounts[index] = ((_itemCounts[index]! - 1).clamp(0, double.infinity)).toInt();
+      notifyListeners();
+    }
+  }
+
+  ///for sales route
+
+
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateMA;
+  DateTime? selectedToDateMA;
+
+  Future<void> selectFromDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateMA) {
+      dateProvider.adminFromDateMA(picked);
+    }
+  }
+
+  Future<void> selectToDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateMA) {
+      dateProvider.adminToDateMA(picked);
+    }
+  }
+
+  void adminFromDateMA(DateTime? date) {
+    selectedFromDateMA = date;
+    notifyListeners();
+  }
+
+  void adminToDateMA(DateTime? date) {
+    selectedToDateMA = date;
+    notifyListeners();
+  }
+
+
+
+
+  int _selectedIndexsales = 0;
+
+  int get selectedIndexsales => _selectedIndexsales;
+
+  void setSelectedIndexSales(int index) {
+    _selectedIndexsales = index;
+    notifyListeners(); //
+  }
+
+
+  TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
+  TextEditingController toDateControllerForSalesReportTab = TextEditingController();
+
+  DateTime? selectedFromDateSalesReportTab;
+  DateTime? selectedToDateSalesReportTab;
+
+  Future<void> fromeDatepickerForSalesReportTabPage(
+      BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesReportTab) {
+      selectedFromDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForSalesReportTabPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesReportTab) {
+      selectedToDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+
+  String _currentItem = 'Creditors';
+  String get currentItem => _currentItem;
+
+  // Function to update the selected tab
+  void creditReportScreenTabString(String tabName) {
+    _currentItem = tabName;
+    notifyListeners();
+  }
+// Date Picker For New Customer
+
+  Future<void> selectFromDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+// Region Selection For NewCustomer
+
+
+  //Rigio selection index
+  int selectedIndexForNewCustomer = -1;
+
+  void setSelectedIndexForCustomer(int index) {
+    selectedIndexForNewCustomer = index;
+    notifyListeners();
+  }
 
 }
 

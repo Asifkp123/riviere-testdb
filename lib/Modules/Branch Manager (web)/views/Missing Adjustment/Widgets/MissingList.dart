@@ -105,7 +105,7 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
                               style: GoogleFonts.inter(
                                 color: grey5454,
                                 fontWeight: FontWeight.w500,
-                                fontSize: width / 142.22,
+                                fontSize: 14,
                               ),
                             ),
                           ],
@@ -119,248 +119,234 @@ Widget MissingbuildListWidget(BuildContext context, BranchController branchValue
           ),
         ),
         sizedBoxHT15,
-        Padding(
-          padding: EdgeInsets.only(right: 77),
-          child: SizedBox(
-            height: height,
-            child: MasonryGridView(
-              mainAxisSpacing: 14,
-              gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-              ),
-              children: List.generate(5, (index) {
-                return Column(
-                  children: [
-                    Container(
-                      margin: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        color: Colors.transparent,
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(
-                          color: CupertinoColors.inactiveGray.withOpacity(0.34),
-                        ),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.start,
+        MasonryGridView(
+          mainAxisSpacing: 14,
+          shrinkWrap: true,
+          gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+          ),
+          children: List.generate(5, (index) {
+            return Column(
+              children: [
+                Container(
+                  margin: EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.transparent,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      children: [
+                        Row(
                           children: [
-                            Row(
-                              children: [
-                                Image.asset(
-                                  "assets/icons/routeIcon.png",
-                                  scale: 3,
-                                ),
-                                sizedBoxWT8,
-                                Text(
-                                  "Route 106",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: font13,
-                                    color: Colors.black,
-                                    fontWeight: wt600,
-                                  ),
-                                ),
-                                Spacer(),
-                                if (branchValue.isAdjusted[index]) Spacer(),
-                                if (branchValue.isAdjusted[index])
-                                  Container(
-                                    child: RichText(
-                                      text: TextSpan(
-                                        style: GoogleFonts.poppins(
-                                          fontSize: font13,
-                                        ),
-                                        children: [
-                                          TextSpan(
-                                            text: "60 AED ",
-                                            style: TextStyle(color: Colors.green),
-                                          ),
-                                          TextSpan(
-                                            text: "- ",
-                                            style: TextStyle(color: Colors.black),
-                                          ),
-                                          TextSpan(
-                                            text: "40 AED ",
-                                            style: TextStyle(color: Colors.red),
-                                          ),
-                                          TextSpan(
-                                            text: "= ",
-                                            style: TextStyle(color: Colors.black),
-                                          ),
-                                          TextSpan(
-                                            text: "20 AED",
-                                            style: TextStyle(color: Colors.black),
-                                          ),
-                                        ],
-                                      ),
-                                      // overflow: TextOverflow.ellipsis,
-                                    ),
-                                  )
-                                else
-                                  RichText(
-                                    text: TextSpan(
-                                      style: GoogleFonts.poppins(
-                                        fontSize: font13,
-                                      ),
-                                      children: [
-                                        TextSpan(
-                                          text: "40 AED",
-                                          style: TextStyle(color: Colors.red),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                              ],
+                            Image.asset(
+                              "assets/icons/routeIcon.png",
+                              scale: 3,
                             ),
-                            sizedBoxHT5,
+                            sizedBoxWT8,
                             Text(
-                              "23/08/2025",
+                              "Route 106",
                               style: GoogleFonts.poppins(
                                 fontSize: font13,
-                                color: Colors.grey.withOpacity(1),
-                                fontWeight: wt300,
+                                color: Colors.black,
+                                fontWeight: wt600,
                               ),
                             ),
-                            sizedBoxHT5,
+                            Spacer(),
+                            if (branchValue.isAdjusted[index]) Spacer(),
                             if (branchValue.isAdjusted[index])
                               Container(
-                                width: 500,
-                                height: 37,
-                                decoration: BoxDecoration(
-                                  color: Color(0xEBEBEB).withOpacity(1),
-                                  borderRadius: BorderRadius.circular(17),
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  "Adjusted",
-                                  style: TextStyle(
-                                    color: Colors.black,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w600,
+                                child: RichText(
+                                  text: TextSpan(
+                                    style: GoogleFonts.poppins(
+                                      fontSize: font13,
+                                    ),
+                                    children: [
+                                      TextSpan(
+                                        text: "60 AED ",
+                                        style: TextStyle(color: Colors.green),
+                                      ),
+                                      TextSpan(
+                                        text: "- ",
+                                        style: TextStyle(color: Colors.black),
+                                      ),
+                                      TextSpan(
+                                        text: "40 AED ",
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                      TextSpan(
+                                        text: "= ",
+                                        style: TextStyle(color: Colors.black),
+                                      ),
+                                      TextSpan(
+                                        text: "20 AED",
+                                        style: TextStyle(color: Colors.black),
+                                      ),
+                                    ],
                                   ),
+                                  // overflow: TextOverflow.ellipsis,
                                 ),
                               )
                             else
-                              Container(
-                                width: 535,
-                                height: 95,
-                                color: Colors.transparent,
-                                child: Column(
+                              RichText(
+                                text: TextSpan(
+                                  style: GoogleFonts.poppins(
+                                    fontSize: font13,
+                                  ),
                                   children: [
-                                    Divider(
-                                      color: Colors.grey.withOpacity(0.56),
-                                      thickness: 1,
-                                      indent: 5,
-                                      endIndent: 5,
-                                    ),
-                                    sizedBoxHT5,
-                                    Row(
-                                      children: [
-                                        Flexible(
-                                          child: Text(
-                                            "Filled Five Gallon Bottle",
-                                            style: GoogleFonts.poppins(
-                                              fontSize: font13,
-                                              color: Colors.black,
-                                              fontWeight: wt400,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                        ),
-                                        Spacer(),
-                                        Center(
-                                          child: Row(
-                                            mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                            children: [
-                                              SizedBox(
-                                                width: 30,
-                                                height: 30,
-                                                child: IconButton(
-                                                  padding: EdgeInsets.zero,
-                                                  constraints: BoxConstraints(),
-                                                  onPressed: () =>
-                                                      branchValue.decrement(index),
-                                                  icon: Center(child: Icon(Icons.remove)),
-                                                  color: Colors.black,
-                                                  style: ButtonStyle(
-                                                    backgroundColor:
-                                                    MaterialStateProperty.all(
-                                                        Color(0xffDBF3FF)),
-                                                    shape: MaterialStateProperty.all(
-                                                      CircleBorder(),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              SizedBox(width: 20),
-                                              Text(
-                                                branchValue.values[index].toString(),
-                                                style: TextStyle(
-                                                    fontSize: font16, fontWeight: wt400),
-                                              ),
-                                              SizedBox(width: 20),
-                                              SizedBox(
-                                                width: 30,
-                                                height: 30,
-                                                child: IconButton(
-                                                  padding: EdgeInsets.zero,
-                                                  constraints: BoxConstraints(),
-                                                  onPressed: () =>
-                                                      branchValue.increment(index),
-                                                  icon: Icon(Icons.add),
-                                                  color: Colors.black,
-                                                  style: ButtonStyle(
-                                                    backgroundColor:
-                                                    MaterialStateProperty.all(
-                                                        Color(0xffDBF3FF)),
-                                                    shape: MaterialStateProperty.all(
-                                                      CircleBorder(),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    sizedBoxHT5,
-                                    Center(
-                                      child: InkWell(
-                                        onTap: () => branchValue.markAsAdjusted(index),
-                                        child: Container(
-                                          width: 500,
-                                          height: 37,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xff008ED0).withOpacity(1),
-                                            borderRadius: BorderRadius.circular(17),
-                                          ),
-                                          alignment: Alignment.center,
-                                          child: Text(
-                                            "Send Approval Request",
-                                            style: TextStyle(
-                                              color: Colors.white,
-                                              fontSize: 12,
-                                              fontWeight: wt400,
-                                            ),
-                                            textAlign: TextAlign.center,
-                                          ),
-                                        ),
-                                      ),
+                                    TextSpan(
+                                      text: "40 AED",
+                                      style: TextStyle(color: Colors.red),
                                     ),
                                   ],
                                 ),
                               ),
                           ],
                         ),
-                      ),
+                        sizedBoxHT5,
+                        Text(
+                          "23/08/2025",
+                          style: GoogleFonts.poppins(
+                            fontSize: font13,
+                            color: Colors.grey.withOpacity(1),
+                            fontWeight: wt300,
+                          ),
+                        ),
+                        sizedBoxHT5,
+                        if (branchValue.isAdjusted[index])
+                          Container(
+                            width: width,
+                            height: 37,
+                            decoration: BoxDecoration(
+                              color: Color(0xEBEBEB).withOpacity(1),
+                              borderRadius: BorderRadius.circular(17),
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              "Adjusted",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          )
+                        else
+                          Column(
+                            children: [
+                              Divider(
+                                color: Colors.grey.withOpacity(0.56),
+                                thickness: 1,
+                                indent: 5,
+                                endIndent: 5,
+                              ),
+                              sizedBoxHT5,
+                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      "Filled Five Gallon Bottle",
+                                      style: GoogleFonts.poppins(
+                                        fontSize: font13,
+                                        color: Colors.black,
+                                        fontWeight: wt400,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+
+                                  Row(
+                                    mainAxisAlignment:
+                                    MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 30,
+                                        height: 30,
+                                        child: IconButton(
+                                          padding: EdgeInsets.zero,
+                                          constraints: BoxConstraints(),
+                                          onPressed: () =>
+                                              branchValue.decrement(index),
+                                          icon: Center(child: Icon(Icons.remove)),
+                                          color: Colors.black,
+                                          style: ButtonStyle(
+                                            backgroundColor:
+                                            MaterialStateProperty.all(
+                                                Color(0xffDBF3FF)),
+                                            shape: MaterialStateProperty.all(
+                                              CircleBorder(),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(width: 20),
+                                      Text(
+                                        branchValue.values[index].toString(),
+                                        style: TextStyle(
+                                            fontSize: font16, fontWeight: wt400),
+                                      ),
+                                      SizedBox(width: 20),
+                                      SizedBox(
+                                        width: 30,
+                                        height: 30,
+                                        child: IconButton(
+                                          padding: EdgeInsets.zero,
+                                          constraints: BoxConstraints(),
+                                          onPressed: () =>
+                                              branchValue.increment(index),
+                                          icon: Icon(Icons.add),
+                                          color: Colors.black,
+                                          style: ButtonStyle(
+                                            backgroundColor:
+                                            MaterialStateProperty.all(
+                                                Color(0xffDBF3FF)),
+                                            shape: MaterialStateProperty.all(
+                                              CircleBorder(),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                              sizedBoxHT5,
+                              InkWell(
+                                onTap: () => branchValue.markAsAdjusted(index),
+                                child: Container(
+                                  width: double.maxFinite,
+                                  height: 37,
+                                  decoration: BoxDecoration(
+                                    color: Color(0xff008ED0).withOpacity(1),
+                                    borderRadius: BorderRadius.circular(17),
+                                  ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    "Send Approval Request",
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 12,
+                                      fontWeight: wt400,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                      ],
                     ),
-                  ],
-                );
-              }),
-            ),
-          ),
+                  ),
+                ),
+              ],
+            );
+          }),
         ),
       ],
     ),

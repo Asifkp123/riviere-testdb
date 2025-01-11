@@ -411,7 +411,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                                         left: width /
                                                                             120),
                                                                 child: Text(
-                                                                  "1",
+                                                                  (index + 1).toString(),
                                                                   style: GoogleFonts
                                                                       .poppins(
                                                                     color:
@@ -1244,16 +1244,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 18,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),
@@ -1261,16 +1261,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),
@@ -1278,16 +1278,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 8,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),
@@ -1295,16 +1295,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 9,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: width / 135,
                                                         ),
                                                       ),
@@ -1312,16 +1312,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 9,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),
@@ -1329,16 +1329,16 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 9,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: black1111,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),
@@ -1346,7 +1346,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1357,7 +1357,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1366,7 +1366,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1377,7 +1377,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1388,7 +1388,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1397,7 +1397,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1408,7 +1408,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1419,7 +1419,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1428,7 +1428,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1439,7 +1439,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1450,7 +1450,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1459,7 +1459,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1470,7 +1470,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 8,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1481,7 +1481,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1490,7 +1490,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1501,99 +1501,30 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
-                                                      color: blueDBF3,
-                                                      child: RichText(
-                                                        text: TextSpan(
-                                                          children: [
-                                                            TextSpan(
-                                                              text: '1700',
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    wt700,
-                                                                color: blue2C3F,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text: ' AED',
-                                                              style: TextStyle(
-                                                                fontSize: 9,
-                                                                fontWeight:
-                                                                    wt700,
-                                                                color: blue2C3F,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Container(
-                                                      width: width / 6,
-                                                      alignment:
-                                                          Alignment.center,
-                                                      height: height / 20,
-                                                      color: blueDBF3,
-                                                      child: RichText(
-                                                        text: TextSpan(
-                                                          children: [
-                                                            TextSpan(
-                                                              text: '1700',
-                                                              style: TextStyle(
-                                                                fontSize: 12,
-                                                                fontWeight:
-                                                                    wt700,
-                                                                color: blue2C3F,
-                                                              ),
-                                                            ),
-                                                            TextSpan(
-                                                              text: ' AED',
-                                                              style: TextStyle(
-                                                                fontSize: 9,
-                                                                fontWeight:
-                                                                    wt700,
-                                                                color: blue2C3F,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                    ),
-                                                    Container(
-                                                      width: width / 6,
-                                                      alignment:
-                                                          Alignment.center,
-                                                      height: height / 20,
-                                                      color: blueDBF3,
+                                                      color:blueDBF3,
                                                       child: Padding(
-                                                        padding:
-                                                            EdgeInsets.only(
-                                                                right:
-                                                                    width / 15),
+                                                        padding: const EdgeInsets.only(left: 15),
                                                         child: RichText(
                                                           text: TextSpan(
                                                             children: [
                                                               TextSpan(
                                                                 text: '1700',
-                                                                style:
-                                                                    TextStyle(
+                                                                style: TextStyle(
                                                                   fontSize: 12,
                                                                   fontWeight:
-                                                                      wt700,
-                                                                  color:
-                                                                      blue2C3F,
+                                                                  wt700,
+                                                                  color: blue2C3F,
                                                                 ),
                                                               ),
                                                               TextSpan(
                                                                 text: ' AED',
-                                                                style:
-                                                                    TextStyle(
+                                                                style: TextStyle(
                                                                   fontSize: 9,
                                                                   fontWeight:
-                                                                      wt700,
-                                                                  color:
-                                                                      blue2C3F,
+                                                                  wt700,
+                                                                  color: blue2C3F,
                                                                 ),
                                                               ),
                                                             ],
@@ -1604,7 +1535,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                     Container(
                                                       width: width / 6,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.center,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: RichText(
@@ -1615,7 +1546,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 12,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1624,7 +1555,7 @@ class SettlementreportBranch extends StatelessWidget {
                                                               style: TextStyle(
                                                                 fontSize: 9,
                                                                 fontWeight:
-                                                                    wt700,
+                                                                wt700,
                                                                 color: blue2C3F,
                                                               ),
                                                             ),
@@ -1633,18 +1564,93 @@ class SettlementreportBranch extends StatelessWidget {
                                                       ),
                                                     ),
                                                     Container(
+                                                      width: width / 6,
+                                                      alignment:
+                                                      Alignment.center,
+                                                      height: height / 20,
+                                                      color: blueDBF3,
+                                                      child: Padding(
+                                                        padding:
+                                                        EdgeInsets.only(
+                                                            right:
+                                                            width / 20),
+                                                        child: RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: '1700',
+                                                                style:
+                                                                TextStyle(
+                                                                  fontSize: 12,
+                                                                  fontWeight:
+                                                                  wt700,
+                                                                  color:
+                                                                  blue2C3F,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: ' AED',
+                                                                style:
+                                                                TextStyle(
+                                                                  fontSize: 9,
+                                                                  fontWeight:
+                                                                  wt700,
+                                                                  color:
+                                                                  blue2C3F,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Container(
+                                                      width: width / 6,
+                                                      alignment:
+                                                      Alignment.centerLeft,
+                                                      height: height / 20,
+                                                      color: blueDBF3,
+                                                      child: Padding(
+                                                        padding: const EdgeInsets.only(left: 15),
+                                                        child: RichText(
+                                                          text: TextSpan(
+                                                            children: [
+                                                              TextSpan(
+                                                                text: '1700',
+                                                                style: TextStyle(
+                                                                  fontSize: 12,
+                                                                  fontWeight:
+                                                                  wt700,
+                                                                  color: blue2C3F,
+                                                                ),
+                                                              ),
+                                                              TextSpan(
+                                                                text: ' AED',
+                                                                style: TextStyle(
+                                                                  fontSize: 9,
+                                                                  fontWeight:
+                                                                  wt700,
+                                                                  color: blue2C3F,
+                                                                ),
+                                                              ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Container(
                                                       width: width / 5,
                                                       alignment:
-                                                          Alignment.centerLeft,
+                                                      Alignment.centerLeft,
                                                       height: height / 20,
                                                       color: blueDBF3,
                                                       child: Text(
                                                         "",
                                                         style:
-                                                            GoogleFonts.poppins(
+                                                        GoogleFonts.poppins(
                                                           color: Colors.black,
                                                           fontWeight:
-                                                              FontWeight.w500,
+                                                          FontWeight.w500,
                                                           fontSize: 12,
                                                         ),
                                                       ),

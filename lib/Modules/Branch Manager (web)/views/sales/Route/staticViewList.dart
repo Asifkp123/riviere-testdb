@@ -15,10 +15,10 @@ Widget staticList(
   var height = MediaQuery.of(context).size.width;
   double responsiveWidth = width * 0.7;
 
-  return Column(
+  return  Column(
     children: [
       Padding(
-        padding: EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+        padding:  EdgeInsets.symmetric(horizontal: 17,vertical: 12),
         child: Container(
           width: width,
           height: height,
@@ -26,9 +26,11 @@ Widget staticList(
               color: Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                  color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                  color: CupertinoColors.inactiveGray.withOpacity(0.34)
+              )
+          ),
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            padding:  EdgeInsets.symmetric(horizontal: 12,vertical: 6),
             child: SingleChildScrollView(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -37,46 +39,39 @@ Widget staticList(
                   sizedBoxHT15,
                   Row(
                     children: [
-                      Text(
-                        "Routes",
+                      Text("Routes",
                         style: GoogleFonts.poppins(
                           fontWeight: FontWeight.w400,
                           color: Colors.black,
                           fontSize: font15,
                         ),
                       ),
-                      SizedBox(width: responsiveWidth),
-                      InkWell(
-                        onTap: () {},
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 8, vertical: 5),
-                          decoration: BoxDecoration(
-                              color: blue3F9D,
-                              borderRadius: BorderRadius.circular(30)),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.add_circle_outline_outlined,
-                                color: whiteFFFF,
-                                size: 16,
-                              ),
-                              sizedBoxWT5,
-                              Text_Widget(
-                                text: 'Create Route',
-                                fontSize: 14,
-                                fontweight: wt500,
-                                color: whiteFFFF,
-                              )
-                            ],
-                          ),
+                     Spacer(),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                            color: blue3F9D, borderRadius: BorderRadius.circular(30)),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.add_circle_outline_outlined,
+                              color: whiteFFFF,
+                              size: 16,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(
+                              text: 'Create Route',
+                              fontSize: 14,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            )
+                          ],
                         ),
                       ),
                     ],
                   ),
                   sizedBoxHT15,
-                  buildDataTable(
-                      allDays, allRows.cast<List<String>>(), context),
+                  buildDataTable(allDays, allRows.cast<List<String>>(),context),
                 ],
               ),
             ),

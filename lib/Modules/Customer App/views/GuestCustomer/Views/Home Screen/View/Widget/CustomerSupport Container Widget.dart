@@ -31,6 +31,10 @@ Widget CustomerSupportContainer (){
                   offset: Offset(0, 4),
                 ),
               ],
+              image: DecorationImage(
+                  fit: BoxFit.cover,
+                  image: AssetImage("assets/maskLoginPage.png")
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,9 +146,12 @@ Widget CustomerSupportContainer (){
           Positioned(
             right: width * 0.002,
             top: -(imageSize * 0.02),
-            child: Image.asset(
-              'assets/CustomerSupport.png',
-              scale: 3.98,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(15),
+              child: Image.asset(
+                'assets/CustomerSupport.png',
+                scale: 3.98,
+              ),
             ),
           ),
           // Positioned(

@@ -1,29 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart'; // Ensure provider is imported
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
+import '../../../Branch Controller/branchControllers.dart';
 import 'Widgets/salesExecutiveActiveLists.dart';
 import 'Widgets/salesExecutiveVacationList.dart';
 
-class SalesExecutiveToggle extends StatefulWidget {
+
+class SalesExecutiveToggle extends StatelessWidget {
   const SalesExecutiveToggle({super.key});
 
   @override
-  State<SalesExecutiveToggle> createState() => _SalesExecutiveToggleState();
-}
-
-class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
-  int selectedIndex = 0;
-
-  @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    var height = MediaQuery
+        .of(context)
+        .size
+        .height;
+    var width = MediaQuery
+        .of(context)
+        .size
+        .width;
 
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -51,8 +54,8 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                           children: [
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: 8),
-                              width: 380,
-                              height: 45,
+                              width:490,
+                              height: 55,
                               decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(10),
@@ -62,11 +65,26 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                               child: Center(
                                 child: Row(
                                   children: [
-                                    _buildToggleButton(0, 'Active',count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      0,
+                                      'Active',
+                                      count: 50,
+                                    ),
                                     const SizedBox(width: 8),
-                                    _buildToggleButton(1, 'Vacation', count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      1,
+                                      'Vacation',
+                                      count: 50,
+                                    ),
                                     const SizedBox(width: 8),
-                                    _buildToggleButton(2, 'Leave',count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      2,
+                                      'Leave',
+                                      count: 50,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -83,9 +101,20 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        if (selectedIndex == 0) salesExecutiveBuildActiveGrid(context),
-                        if (selectedIndex == 1) salesExecutiveBuildVacationGrid(context),
-                        if (selectedIndex == 2) salesExecutiveBuildLeaveGrid(context),
+                        Consumer<BranchController>(
+                          builder: (context, branchController, _) {
+                            final selectedIndex =
+                                branchController.selectedSalesIndex;
+                            if (selectedIndex == 0) {
+                              return salesExecutiveBuildActiveGrid(context);
+                            } else if (selectedIndex == 1) {
+                              return salesExecutiveBuildVacationGrid(context);
+                            } else if (selectedIndex == 2) {
+                              return salesExecutiveBuildLeaveGrid(context);
+                            }
+                            return const SizedBox();
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -97,35 +126,39 @@ class _SalesExecutiveToggleState extends State<SalesExecutiveToggle> {
       ),
     );
   }
-  Widget _buildToggleButton(int index, String text, {int? count}) {
-    final isSelected = selectedIndex == index;
+  Widget _buildToggleButton(BuildContext context, int index, String text,
+      {int? count}) {
+    final branchController = Provider.of<BranchController>(context);
+    final isSelected = branchController.selectedSalesIndex == index;
 
     return GestureDetector(
       onTap: () {
-        setState(() {
-          selectedIndex = index;
-        });
+        branchController.updateSelectedSalesIndex(index);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        height: 40,
+        width: 150,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               text,
               style: TextStyle(
                 color: isSelected ? Colors.white : Colors.black,
                 fontWeight: FontWeight.w500,
+                fontSize: 14
               ),
             ),
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)
