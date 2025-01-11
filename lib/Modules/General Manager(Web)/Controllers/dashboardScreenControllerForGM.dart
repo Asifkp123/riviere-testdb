@@ -419,7 +419,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 }
 
-class SideBarController with ChangeNotifier {
+class SideBarControllerForGM with ChangeNotifier {
   bool _isAccountsToggleExpanded = false;
 
   bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
