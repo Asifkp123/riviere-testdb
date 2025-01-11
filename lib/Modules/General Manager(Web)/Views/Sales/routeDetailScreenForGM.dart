@@ -1174,7 +1174,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text_Widget(
-                          text: 'Sales Executives', fontSize: width / 120),
+                          text: 'Sales Executives', fontSize: 16,fontweight: FontWeight.w400,color: black1111,),
                       Container(
                         padding: EdgeInsets.symmetric(
                             horizontal: width / 106, vertical: height / 400),
