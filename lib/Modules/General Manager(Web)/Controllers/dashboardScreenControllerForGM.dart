@@ -1,14 +1,82 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'package:flutter/material.dart';
 
-class DashboardScreenControllerForGM extends ChangeNotifier{
-  bool? showPhoneOrder;
-  bool? showServiceAgreement;
-  bool? showMissingAdjustment;
-  bool? showTotalRaisedTickets;
-  bool? showNewCustomer;
-  bool? showProductWiseSalesReport;
-  bool? showTotalSalesAmountDetailScreen;
-  bool? showTotalReceivedDetailScreen;
+class DashboardScreenControllerForGM with ChangeNotifier {
+  String _currentServiceTab = 'New';
+  String get currentServiceTab => _currentServiceTab;
+
+  void updateServiceTab(String item) {
+    _currentServiceTab = item;
+    notifyListeners();
+  }
+
+  final List<String> jobRoles = ['Job Role 1', 'Job Role 2', 'Job Role 3'];
+  String _selectedJobRole = 'Job Role 1';
+  late TabController _tabController;
+
+  String get selectedJobRole => _selectedJobRole;
+
+  TabController get tabController => _tabController;
+
+  void initTabController(TickerProvider vsync) {
+    _tabController = TabController(length: 2, vsync: vsync);
+    notifyListeners();
+  }
+
+  String _selectedTab = 'All';
+
+  String get selectedTab => _selectedTab;
+
+  void selectTab(String tab) {
+    _selectedTab = tab;
+    notifyListeners();
+  }
+
+  void disposeTabController() {
+    _tabController.dispose();
+    notifyListeners();
+  }
+
+  void selectJobRole(String jobRole) {
+    _selectedJobRole = jobRole;
+    notifyListeners();
+  }
+
+//
+  int _selectedIndex = 0;
+
+  bool _isHomeToggleExpanded = true;
+
+  bool get isHomeToggleExpanded => _isHomeToggleExpanded;
+
+  void homeToggleExpansion() {
+    _isHomeToggleExpanded = !_isHomeToggleExpanded;
+    notifyListeners();
+  }
+
+  bool _isSalesToggleExpanded = false;
+
+  bool get isSalesToggleExpanded => _isSalesToggleExpanded;
+
+  void salesToggleExpansion() {
+    _isSalesToggleExpanded = !_isSalesToggleExpanded;
+    notifyListeners();
+  }
+
+  bool _isCRMToggleExpanded = false;
+
+  bool get isCRMToggleExpanded => _isCRMToggleExpanded;
+
+  void crmToggleExpansion() {
+    _isCRMToggleExpanded = !_isCRMToggleExpanded;
+    notifyListeners();
+  }
+
+  int get selectedIndex => _selectedIndex;
+
+  void setSelectedIndex(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 
   bool? showSalesByCardHC;
   bool? showSalesByCashHC;
@@ -30,11 +98,20 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
   bool? showCorporateCustomersDetailScreen;
   bool? showMaintenanceChargeDetailScreen;
   bool? showCouponBookSaleDetailScreen;
+  bool? showTotalSalesAmountDetailScreen;
+  bool? showTotalReceivedDetailScreen;
   bool? showCorporateCustomer2DetailScreen;
   bool? showPaymentHistoryScreen;
   bool? showHeadCashierInfoScreen;
   bool? showHeadCashierTotalSalesScreen;
   bool? showHeadCashierTotalReceivedScreen;
+  bool? showProductWiseSalesReport;
+  bool? showNewCustomer;
+  bool? showServiceAgreement;
+  bool? showMissingAdjustment;
+  bool? showTotalRaisedTickets;
+
+  bool? showPhoneOrder;
   bool? showSalesExecutiveActive;
   bool? showSalesExecutiveVacation;
   bool? showSalesExecutiveLeave;
@@ -44,16 +121,67 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
   bool? showDriverActive;
   bool? showDriverVacation;
   bool? showDriverLeave;
+  bool? showReportScreen;
+
+  void showReportDetailsScreenScreen() {
+    showReportScreen = true;
+    notifyListeners();
+  }
+
+  void showDriverLeaveDetailScreen() {
+    showDriverLeave = true;
+    notifyListeners();
+  }
+
+  void showDriverVacationDetailScreen() {
+    showDriverVacation = true;
+    notifyListeners();
+  }
+
+  void showDriverActiveDetailScreen() {
+    showDriverActive = true;
+    notifyListeners();
+  }
+
+  void showSalesmanLeaveDetailScreen() {
+    showSalesmanLeave = true;
+    notifyListeners();
+  }
+
+  void showSalesmanVacationDetailScreen() {
+    showSalesmanVacation = true;
+    notifyListeners();
+  }
+
+  void showSalesmanActiveDetailScreen() {
+    showSalesmanActive = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveLeaveDetailScreen() {
+    showSalesExecutiveLeave = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveVacationDetailScreen() {
+    showSalesExecutiveVacation = true;
+    notifyListeners();
+  }
+
+  void showSalesExecutiveActiveDetailScreen() {
+    showSalesExecutiveActive = true;
+    notifyListeners();
+  }
 
   void showPhoneOrderScreen() {
     showPhoneOrder = true;
     notifyListeners();
   }
+
   void showTotalRaisedTicketsScreen() {
     showTotalRaisedTickets = true;
     notifyListeners();
   }
-
 
   void showMissingAdjustmentScreen() {
     showMissingAdjustment = true;
@@ -74,16 +202,172 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
     showProductWiseSalesReport = true;
     notifyListeners();
   }
+
+  void showSalesByCardScreen() {
+    showSalesByCard = true;
+    notifyListeners();
+  }
+
+  void showSalesByCashScreen() {
+    showSalesByCash = true;
+    notifyListeners();
+  }
+
+  void showPenaltyScreen() {
+    showPenaltyDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showOfflineCouponScreen() {
+    showSalesByOfflineCouponDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showOnlineCouponScreen() {
+    showSalesByOnlineCouponDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showCompanyAdjustmentScreen() {
+    showCompanyAdjustmentDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showSalesByCreditScreen() {
+    showSalesByCreditDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showCorporateCustomersScreen() {
+    showCorporateCustomersDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showMaintenanceChargeScreen() {
+    showMaintenanceChargeDetailScreen = true;
+    notifyListeners();
+  }
+
+  void showHeadCashierTotalReceived() {
+    showHeadCashierTotalReceivedScreen = true;
+    notifyListeners();
+  }
+
+  void showHeadCashierTotalSales() {
+    showHeadCashierTotalSalesScreen = true;
+    notifyListeners();
+  }
+
+  void showHeadCashierInfo() {
+    showHeadCashierInfoScreen = true;
+    notifyListeners();
+  }
+
+  void showPaymentHistory() {
+    showPaymentHistoryScreen = true;
+    notifyListeners();
+  }
+
+  void showCorporateCustomer2Screen() {
+    showCorporateCustomer2DetailScreen = true;
+    notifyListeners();
+  }
+
+  void showSalesByCardScreenHC() {
+    showSalesByCardHC = true;
+    notifyListeners();
+  }
+
+  void showSalesByCashScreenHC() {
+    showSalesByCashHC = true;
+    notifyListeners();
+  }
+
+  void showPenaltyScreenHC() {
+    showPenaltyDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showOfflineCouponScreenHC() {
+    showSalesByOfflineCouponDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showOnlineCouponScreenHC() {
+    showSalesByOnlineCouponDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showCompanyAdjustmentScreenHC() {
+    showCompanyAdjustmentDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showSalesByCreditScreenHC() {
+    showSalesByCreditDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showCorporateCustomersScreenHC() {
+    showCorporateCustomersDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showMaintenanceChargeScreenHC() {
+    showMaintenanceChargeDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showCouponBookSaleScreenHC() {
+    showCouponBookSaleDetailScreenHC = true;
+    notifyListeners();
+  }
+
+  void showCouponBookSaleScreen() {
+    showCouponBookSaleDetailScreen = true;
+    notifyListeners();
+  }
+
   void showTotalSalesAmountScreen() {
     showTotalSalesAmountDetailScreen = true;
     notifyListeners();
   }
+
   void showTotalReceivedScreen() {
     showTotalReceivedDetailScreen = true;
     notifyListeners();
   }
 
+  void backToPreviousCustomerScreen() {
+    showPaymentHistoryScreen = false;
+    notifyListeners();
+  }
+
+  void backToPreviousHeadCashierTabSubScreen() {
+    showHeadCashierInfoScreen = false;
+    notifyListeners();
+  }
+
+  void backToPreviousHeadCashierInfoScreen() {
+    showHeadCashierTotalSalesScreen = false;
+    showHeadCashierTotalReceivedScreen = false;
+
+    showCouponBookSaleDetailScreenHC = false;
+    showMaintenanceChargeDetailScreenHC = false;
+    showSalesByCreditDetailScreenHC = false;
+    showCorporateCustomersDetailScreenHC = false;
+    showCompanyAdjustmentDetailScreenHC = false;
+    showSalesByOnlineCouponDetailScreenHC = false;
+    showSalesByOfflineCouponDetailScreenHC = false;
+    showSalesByCashHC = false;
+    showSalesByCardHC = false;
+    showPenaltyDetailScreenHC = false;
+
+    notifyListeners();
+  }
+
   void backToPreviousScreen() {
+    showReportScreen = false;
     showDriverActive = false;
     showDriverVacation = false;
     showDriverLeave = false;
@@ -116,20 +400,41 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
     notifyListeners();
   }
 
-  void backToRoutScreen() {
-    showServiceAgreement = false;
-    showMissingAdjustment = false;
-    // showProductSalesReport = false;
-    // showBuildSettings = false;
-    notifyListeners();
-  }
-  String _currentServiceTab = 'New';
-  String get currentServiceTab => _currentServiceTab;
+  String _selectedCity = 'All';
 
-  void updateServiceTab(String item) {
-    _currentServiceTab = item;
+  String get selectedCity => _selectedCity;
+
+  void setSelectedCity(String city) {
+    _selectedCity = city;
     notifyListeners();
   }
 
+  DateTime _selectedDate = DateTime.now();
 
+  DateTime get selectedDate => _selectedDate;
+
+  void updateDate(DateTime newDate) {
+    _selectedDate = newDate;
+    notifyListeners();
+  }
+}
+
+class SideBarController with ChangeNotifier {
+  bool _isAccountsToggleExpanded = false;
+
+  bool get isAccountsToggleExpanded => _isAccountsToggleExpanded;
+
+  void accountsToggleExpansion() {
+    _isAccountsToggleExpanded = !_isAccountsToggleExpanded;
+    notifyListeners();
+  }
+
+  bool _isStoreToggleExpanded = false;
+
+  bool get isStoreToggleExpanded => _isStoreToggleExpanded;
+
+  void storeToggleExpansion() {
+    _isStoreToggleExpanded = !_isStoreToggleExpanded;
+    notifyListeners();
+  }
 }
