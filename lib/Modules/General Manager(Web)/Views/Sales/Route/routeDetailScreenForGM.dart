@@ -1,9 +1,10 @@
-
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/showDialog/addSalesExecutiveDialogGM.dart';
 
@@ -17,6 +18,8 @@ import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
 import '../../../Controllers/dashboardScreenControllerForGM.dart';
+import '../../../Widgets/pendingDetailsCardGM.dart';
+import 'buildSettingsScreenGM.dart';
 class RouteDetailScreenForGM extends StatelessWidget {
    RouteDetailScreenForGM({super.key});
   GeneralController mainPro = GeneralController();
@@ -2168,7 +2171,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                     sizedBoxWT8,
                     InkWell(
                       onTap: () {
-                        provider.showBuildSettingsScreen();
+                        callNext(BuildSettingsScreenGM(), context);
+                        // provider.showBuildSettingsScreen();
                       },
                       child: Padding(
                         padding: const EdgeInsets.only(right: 23),
@@ -2217,7 +2221,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: PendingDetailsCardWidget(
+          child: PendingDetailsCardGM(
             showFloorToggleButton: true,
             showDeliveryButton: true,
             bottleCount: '100',

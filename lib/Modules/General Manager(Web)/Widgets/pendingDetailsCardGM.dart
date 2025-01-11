@@ -13,7 +13,7 @@ import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Views/Sales/Route/floorDetailsListGM.dart';
-class PendingDetailsCardWidget extends StatelessWidget {
+class PendingDetailsCardGM extends StatelessWidget {
   final String locationName;
   final String bottleCount;
   final bool showDeliveryButton;
@@ -23,7 +23,7 @@ class PendingDetailsCardWidget extends StatelessWidget {
   final Color? shareToDriveButtonTextColor;
   final Color? shareToDriveButtonIconColor;
 
-  const PendingDetailsCardWidget({
+  const PendingDetailsCardGM({
     super.key,
     required this.locationName,
     required this.bottleCount,

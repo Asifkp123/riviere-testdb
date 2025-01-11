@@ -8,7 +8,8 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
+// import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -89,6 +90,7 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/routeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/buildSettingsScreenGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -276,9 +278,10 @@ class MyApp extends StatelessWidget {
 
         // home: ServiceReportScreenCRMGM(),
 
-        home: DashboardScreenForBM(),
+        // home: DashboardScreenForBM(),
         //
-        // home: RouteDetailScreenForGM(),
+        home: RouteDetailScreenForGM(),
+        // home: RouteScreenGM(),
       ),
     );
   }
