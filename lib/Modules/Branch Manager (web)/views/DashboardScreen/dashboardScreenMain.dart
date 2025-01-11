@@ -76,12 +76,13 @@ import '../../../../Constants/myColors.dart';
 import '../../../General Manager(Web)/Views/Customer/CustomerToggle.dart';
 import '../../../General Manager(Web)/Views/Sales/Driver GM/Driver Toggle GM.dart';
 import '../../../General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
+import '../../../Sales Executive/customerDetails_Screen.dart';
 
 
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    HomeScreen(),
+    CustomerDetailsScreen(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),
