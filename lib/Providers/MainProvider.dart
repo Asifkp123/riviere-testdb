@@ -760,6 +760,36 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  DateTime? selectedEnquiryDateGM;
+  void selectedNewEnquiryDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedEnquiryDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedEnquiryDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedFollowUpDateGM;
+  void selectedNewFollowUpDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedFollowUpDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedFollowUpDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
 
 
   DateTime? selectedEnquiryDate2;
@@ -863,6 +893,238 @@ class MainProvider with ChangeNotifier {
     return DateTime.now();
   }
 
+
+
+  DateTime? selectedOnVacFromDateGM;
+  void fromDateOnVacationGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedOnVacFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedOnVacFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedOnVacToDateGM;
+
+  void toDateOnVacationGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedOnVacToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedOnVacToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedOnVacStartDateGM;
+  DateTime? selectedOnVAnEndDateGM;
+
+  void weekFromDateOnVacationGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedOnVacStartDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedOnVacStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedOnVAnEndDateGM = selectedOnVacStartDateGM!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedOnVacMonthDateGM;
+
+  void monthDateOnVacationGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedOnVacMonthDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedOnVacMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthOnVanStartDateGM() {
+    if (selectedOnVacMonthDateGM != null) {
+      return DateTime(selectedOnVacMonthDateGM!.year, selectedOnVacMonthDateGM!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getOnVacMonthEndDateGM() {
+    if (selectedOnVacMonthDateGM != null) {
+      return DateTime(selectedOnVacMonthDateGM!.year, selectedOnVacMonthDateGM!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+
+  DateTime? selectedPhOrdFromDateGM;
+  void fromDatePhoneOrderGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPhOrdFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPhOrdFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedPhOrdToDateGM;
+
+  void toDatePhOrdGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPhOrdToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPhOrdToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedPhOrdStartDateGM;
+  DateTime? selectedPhOrdEndDateGM;
+
+  void weekFromDatePhoneOrderGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPhOrdStartDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedPhOrdStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedPhOrdEndDateGM = selectedPhOrdStartDateGM!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedPhOrdMonthDateGM;
+
+  void monthDatePhoneOrderGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedPhOrdMonthDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedPhOrdMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthPhOrdStartDateGM() {
+    if (selectedPhOrdMonthDateGM != null) {
+      return DateTime(selectedPhOrdMonthDateGM!.year, selectedPhOrdMonthDateGM!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getPhOrdMonthEndDateGM() {
+    if (selectedPhOrdMonthDateGM != null) {
+      return DateTime(selectedPhOrdMonthDateGM!.year, selectedPhOrdMonthDateGM!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+  DateTime? selectedTicketFromDateGM;
+  void fromDateTicketGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedTicketFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedTicketFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedTicketToDateGM;
+
+  void toDateTicketGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedTicketToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedTicketToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedTicketStartDateGM;
+  DateTime? selectedTicketEndDateGM;
+
+  void weekFromDateTicketGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedTicketStartDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedTicketStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedTicketEndDateGM = selectedTicketStartDateGM!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedTicketMonthDateGM;
+
+  void monthDateTicketGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedTicketMonthDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedTicketMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthTicketStartDateGM() {
+    if (selectedTicketMonthDateGM != null) {
+      return DateTime(selectedTicketMonthDateGM!.year, selectedTicketMonthDateGM!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getTicketMonthEndDateGM() {
+    if (selectedTicketMonthDateGM != null) {
+      return DateTime(selectedTicketMonthDateGM!.year, selectedTicketMonthDateGM!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+
+
+
+
   DateTime? selectedSplitFromDate;
   void fromDateSplitAccount(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -933,6 +1195,83 @@ class MainProvider with ChangeNotifier {
     }
     return DateTime.now();
   }
+
+
+
+  // Split Account Date Section In GM
+
+  DateTime? selectedSplitFromDateGM;
+  void fromDateSplitAccountGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedSplitToDateGM;
+
+  void toDateSplitAccountGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedSplitStartDateGM;
+  DateTime? selectedSplitEndDateGM;
+
+  void weekFromDateSplitAccountGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitStartDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSplitStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedSplitEndDateGM = selectedSplitStartDateGM!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  DateTime? selectedSplitMonthDateGM;
+  void monthDateSplitAccountGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSplitMonthDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedSplitMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getSplitMonthStartDateGM() {
+    if (selectedSplitMonthDateGM != null) {
+      return DateTime(selectedSplitMonthDateGM!.year, selectedSplitMonthDateGM!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getSplitMonthEndDateGM() {
+    if (selectedSplitMonthDateGM != null) {
+      return DateTime(selectedSplitMonthDateGM!.year, selectedSplitMonthDateGM!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
 
 
 
@@ -1159,6 +1498,82 @@ class MainProvider with ChangeNotifier {
   DateTime getMonthEndDate() {
     if (selectedMonthDateNew != null) {
       return DateTime(selectedMonthDateNew!.year, selectedMonthDateNew!.month + 1, 0);
+    }
+    return DateTime.now();
+  }
+
+
+
+  DateTime? selectedShiftFromDate;
+  void selectedLocFromDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedShiftFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedShiftFromDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedShiftToDate;
+
+  void selectedLocToDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedShiftToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedShiftToDate = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+  DateTime? selectedShiftStartDate;
+  DateTime? selectedShiftEndDate;
+
+  void selectLocWeekFromDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedShiftStartDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedShiftStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedShiftEndDate = selectedShiftStartDate!.add(Duration(days: 6));
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+
+  DateTime? selectedMonthDateGM;
+  void selectedLocMonthDateGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedMonthDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      // Set the selected date to the first day of the selected month
+      selectedMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      notifyListeners(); // Notify widgets of changes
+    }
+  }
+  // Get the first and last day of the selected month
+  DateTime getMonthStartDateGM() {
+    if (selectedMonthDateGM != null) {
+      return DateTime(selectedMonthDateGM!.year, selectedMonthDateGM!.month, 1);
+    }
+    return DateTime.now();
+  }
+  DateTime getMonthEndDateGM() {
+    if (selectedMonthDateGM != null) {
+      return DateTime(selectedMonthDateGM!.year, selectedMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
