@@ -1,7 +1,8 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -21,8 +22,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
-
       body: Column(
         children: [
           const SizedBox(height: 10),
@@ -35,8 +36,7 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                   image: AssetImage(
                     "assets/images/blueBgBox.png",
                   ),
-                  fit: BoxFit.fitWidth
-              ),
+                  fit: BoxFit.fitWidth),
               borderRadius: BorderRadius.circular(80),
             ),
             child: Column(
@@ -56,8 +56,9 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                     Container(
                       width: 300,
                       decoration: BoxDecoration(
-                        color:whiteFAFA,
-                        borderRadius: BorderRadius.circular(10), // Updated border radius
+                        color: whiteFAFA,
+                        borderRadius:
+                            BorderRadius.circular(10), // Updated border radius
                         image: const DecorationImage(
                           image: AssetImage("assets/images/whiteBgBox.png"),
                           fit: BoxFit.fitWidth,
@@ -99,8 +100,9 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                     Container(
                       width: 300,
                       decoration: BoxDecoration(
-                        color:whiteFAFA,
-                        borderRadius: BorderRadius.circular(10), // Updated border radius
+                        color: whiteFAFA,
+                        borderRadius:
+                            BorderRadius.circular(10), // Updated border radius
                         image: const DecorationImage(
                           image: AssetImage("assets/images/whiteBgBox.png"),
                           fit: BoxFit.fitWidth,
@@ -142,12 +144,12 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                     Container(
                       width: 300,
                       decoration: BoxDecoration(
-                        color:whiteFAFA,
-                        borderRadius: BorderRadius.circular(10), // Updated border radius
+                        color: whiteFAFA,
+                        borderRadius:
+                            BorderRadius.circular(10), // Updated border radius
                         image: const DecorationImage(
                           image: AssetImage("assets/images/whiteBgBox.png"),
-                          fit: BoxFit.fitWidth
-                          ,
+                          fit: BoxFit.fitWidth,
                         ),
                       ),
                       child: const Column(
@@ -185,13 +187,9 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                   ],
                 ),
                 sizedBoxHT15,
-
-
               ],
             ),
           ),
-
-
           const SizedBox(height: 20),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -205,7 +203,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                     selectedContainerColor: Colors.blue,
                     onCategorySelected: (category) {
                       setState(() {
-                        selectedCategory = category; // Update the selected category
+                        selectedCategory =
+                            category; // Update the selected category
                       });
                     },
                   ),
@@ -230,12 +229,14 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                     ),
                     child: TextField(
                       decoration: InputDecoration(
-                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                        prefixIcon:
+                            Icon(Icons.search, color: grey9B9B, size: 20),
                         hintText: "Search Customer Name, Product",
                         hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
                         filled: true,
                         fillColor: Colors.white,
-                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                        contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0, horizontal: 16),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(20),
                           borderSide: BorderSide.none,
@@ -249,7 +250,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                   flex: 1,
                   child: InkWell(
                     onTap: () {
-                      Provider.of<CRMController>(context, listen: false).selectFromDate(context);
+                      Provider.of<CRMController>(context, listen: false)
+                          .selectFromDate(context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -261,7 +263,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.calendar_month, color: black5454, size: 24),
+                          Icon(Icons.calendar_month,
+                              color: black5454, size: 24),
                           const SizedBox(width: 5),
                           Text(
                             "From Date",
@@ -281,7 +284,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                   flex: 1,
                   child: InkWell(
                     onTap: () {
-                      Provider.of<CRMController>(context, listen: false).selectToDate(context);
+                      Provider.of<CRMController>(context, listen: false)
+                          .selectToDate(context);
                     },
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -293,7 +297,8 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(Icons.calendar_month, color: black5454, size: 24),
+                          Icon(Icons.calendar_month,
+                              color: black5454, size: 24),
                           const SizedBox(width: 5),
                           Text(
                             "To Date",
@@ -311,31 +316,36 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
                 sizedBoxWT10,
                 Expanded(
                   flex: 1,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
-                    decoration: BoxDecoration(
-                      color: blue3F9D,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/icons/report.png", scale: 5),
-                        const SizedBox(width: 5),
-                        Text_Widget(
-                          text: 'Service Report',
-                          fontSize: 15,
-                          fontweight: FontWeight.w500,
-                          color: whiteF4F4,
-                        ),
-                      ],
+                  child: InkWell(
+                    onTap: () {
+                      provider.showReportDetailsScreenScreen();
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 12, horizontal: 15),
+                      decoration: BoxDecoration(
+                        color: blue3F9D,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/icons/report.png", scale: 5),
+                          const SizedBox(width: 5),
+                          Text_Widget(
+                            text: 'Service Report',
+                            fontSize: 15,
+                            fontweight: FontWeight.w500,
+                            color: whiteF4F4,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           ),
-
           const SizedBox(height: 10),
           Expanded(
             child: selectedCategory == "Facility"
@@ -379,11 +389,13 @@ class CustomToggle extends StatelessWidget {
           return Expanded(
             child: GestureDetector(
               onTap: () {
-                onCategorySelected(category); // Notify parent to update the category
+                onCategorySelected(
+                    category); // Notify parent to update the category
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: isSelected ? selectedContainerColor : Colors.transparent,
+                  color:
+                      isSelected ? selectedContainerColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
@@ -403,6 +415,3 @@ class CustomToggle extends StatelessWidget {
     );
   }
 }
-
-
-

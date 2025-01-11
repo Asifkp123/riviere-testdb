@@ -16,6 +16,7 @@ import '../../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../Controllers/generalcontroller.dart';
+import '../../../../Widgets/regionFilterButton.dart';
 import '../dashboradScreenForGM.dart';
 
 class HomeScreen_GM extends StatelessWidget {
@@ -32,6 +33,13 @@ class HomeScreen_GM extends StatelessWidget {
       'Bottles',
       'Phone Orders',
       'PetBottles'
+    ];
+    List<String> regionList=[
+      "Dubai",
+      "Abu Dhabi ",
+      "Al Ain ",
+      "Sharjah",
+      "Ajman"
     ];
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var height = MediaQuery.of(context).size.height;
@@ -62,6 +70,51 @@ class HomeScreen_GM extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              child: Row(
+                                children: [
+                                  RegionFilterButton(
+                                    label: "All",
+                                    isSelected: generalValue.selectedFilterBtn == "ALL",
+                                    onTap: () => generalValue.updateFilterBtn("ALL"),
+                                  ),
+                                  sizedBoxWT10,
+                                  RegionFilterButton(
+                                    label: "Dubai",
+                                    isSelected: generalValue.selectedFilterBtn == "Dubai",
+                                    onTap: () => generalValue.updateFilterBtn("Dubai"),
+                                  ),
+
+                                  sizedBoxWT10,
+                                  RegionFilterButton(
+                                    label: "Abu Dhabi",
+                                    isSelected: generalValue.selectedFilterBtn == "Abu Dhabi",
+                                    onTap: () => generalValue.updateFilterBtn("Abu Dhabi"),
+                                  ),
+                                  sizedBoxWT10,
+                                  RegionFilterButton(
+                                    label: "Al Ain",
+                                    isSelected: generalValue.selectedFilterBtn == "Al Ain",
+                                    onTap: () => generalValue.updateFilterBtn("Al Ain"),
+                                  ),
+                                  sizedBoxWT10,
+                                  RegionFilterButton(
+                                    label: "Sharjah",
+                                    isSelected: generalValue.selectedFilterBtn == "Sharjah",
+                                    onTap: () => generalValue.updateFilterBtn("Sharjah"),
+                                  ),
+                                  sizedBoxWT10,
+
+                                  RegionFilterButton(
+                                    label: "Ajman",
+                                    isSelected: generalValue.selectedFilterBtn == "Ajman",
+                                    onTap: () => generalValue.updateFilterBtn("Ajman"),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            sizedBoxHT20,
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 8.0),
@@ -1178,7 +1231,7 @@ class HomeScreen_GM extends StatelessWidget {
                             ),
                             sizedBoxHT16,
                             Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 15),
+                              padding: EdgeInsets.symmetric(horizontal: 13),
                               child:
 
                               Text_Widget(
@@ -1191,7 +1244,7 @@ class HomeScreen_GM extends StatelessWidget {
                             sizedBoxHT10,
 
                              Padding(
-                               padding: const EdgeInsets.symmetric(horizontal: 18),
+                               padding: const EdgeInsets.symmetric(horizontal: 13),
                                child: Row(
                                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
@@ -1766,6 +1819,52 @@ class HomeScreen_GM extends StatelessWidget {
                                 ),
                               ),
                             ),
+
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: ListView.separated(
+                          shrinkWrap: true,
+                          physics: ScrollPhysics(),
+
+                          itemBuilder: (context, index) {
+                            return Container(
+                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                              child: Row(
+                                children: [
+                                  Image.asset("assets/images/location.png",color: black1111,height: 14,),
+
+                                  SizedBox(width: 10),
+                                  Expanded(
+                                    child: Text(
+                                      regionList[index],
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
+                                        color: black1111,
+                                        fontFamily: GoogleFonts.inter().fontFamily
+                                      ),
+                                    ),
+                                  ),
+
+                                  Icon(
+                                    Icons.arrow_forward_ios,
+                                    color: black1111, // Customize the color as needed
+                                    size: 16,
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                          separatorBuilder: (context, index) {
+                            return Divider(
+                              thickness: 1,
+                              color: Colors.grey[300], // Customize the divider color as needed
+                              height: 1,
+                            );
+                          },
+                          itemCount: regionList.length,
+                        ),
+                      )
 
 
                           ],

@@ -19,6 +19,7 @@ class SettlementreportGen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteFFFF,
       body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
           child: Consumer<GeneralController>(
@@ -38,61 +39,64 @@ class SettlementreportGen extends StatelessWidget {
                           width: 1,
                         ),
                       ),
-                      child: Column(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
-                            children: [
-                              FilterButton(
-                                label: "All",
-                                isSelected: val.selectedFilter == "ALL",
-                                onTap: () => val.updateFilter("ALL"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Abu Dhabi",
-                                isSelected: val.selectedFilter == "Abu Dhabi",
-                                onTap: () => val.updateFilter("Abu Dhabi"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Dubai",
-                                isSelected: val.selectedFilter == "Dubai",
-                                onTap: () => val.updateFilter("Dubai"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Sharjah",
-                                isSelected: val.selectedFilter == "Sharjah",
-                                onTap: () => val.updateFilter("Sharjah"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Umm Al Qaiwain",
-                                isSelected: val.selectedFilter == "Umm Al Qaiwain",
-                                onTap: () => val.updateFilter("Umm Al Qaiwain"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Fujairah",
-                                isSelected: val.selectedFilter == "Fujairah",
-                                onTap: () => val.updateFilter("Fujairah"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Ajman",
-                                isSelected: val.selectedFilter == "Ajman",
-                                onTap: () => val.updateFilter("Ajman"),
-                              ),
-                              sizedBoxWT5,
-                              FilterButton(
-                                label: "Ras Al Khaimah",
-                                isSelected: val.selectedFilter == "Ras Al Khaimah",
-                                onTap: () => val.updateFilter("Ras Al Khaimah"),
-                              ),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            child: Row(
+                              children: [
+                                FilterButton(
+                                  label: "All",
+                                  isSelected: val.selectedFilter == "ALL",
+                                  onTap: () => val.updateFilter("ALL"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Abu Dhabi",
+                                  isSelected: val.selectedFilter == "Abu Dhabi",
+                                  onTap: () => val.updateFilter("Abu Dhabi"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Dubai",
+                                  isSelected: val.selectedFilter == "Dubai",
+                                  onTap: () => val.updateFilter("Dubai"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Sharjah",
+                                  isSelected: val.selectedFilter == "Sharjah",
+                                  onTap: () => val.updateFilter("Sharjah"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Umm Al Qaiwain",
+                                  isSelected: val.selectedFilter == "Umm Al Qaiwain",
+                                  onTap: () => val.updateFilter("Umm Al Qaiwain"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Fujairah",
+                                  isSelected: val.selectedFilter == "Fujairah",
+                                  onTap: () => val.updateFilter("Fujairah"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Ajman",
+                                  isSelected: val.selectedFilter == "Ajman",
+                                  onTap: () => val.updateFilter("Ajman"),
+                                ),
+                                sizedBoxWT5,
+                                FilterButton(
+                                  label: "Ras Al Khaimah",
+                                  isSelected: val.selectedFilter == "Ras Al Khaimah",
+                                  onTap: () => val.updateFilter("Ras Al Khaimah"),
+                                ),
 
 
 
-                            ],
+                              ],
+                            ),
                           ),
                           sizedBoxHT15,
                           Row(
@@ -123,7 +127,7 @@ class SettlementreportGen extends StatelessWidget {
                                     ),
                                   )),
                               Spacer(),
-                              DatePickersettlementBranch(),
+                              DatePickersettlementGen(),
                               SizedBox(
                                 width: width / 80,
                               ),
@@ -1741,8 +1745,8 @@ class SettlementreportGen extends StatelessWidget {
   }
 }
 
-class DatePickersettlementBranch extends StatelessWidget {
-  const DatePickersettlementBranch();
+class DatePickersettlementGen extends StatelessWidget {
+  const DatePickersettlementGen();
 
   @override
   Widget build(BuildContext context) {
@@ -1816,10 +1820,10 @@ class FilterButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? blue2C3F: Colors.white,
-          border: Border.all(color: isSelected?Colors.transparent:grey9B9B),
+          color: isSelected ? blue2C3F : Colors.white,
+          border: Border.all(color: isSelected? Colors.transparent:grey9B9B),
           borderRadius: BorderRadius.circular(30),
         ),
         child: Text(

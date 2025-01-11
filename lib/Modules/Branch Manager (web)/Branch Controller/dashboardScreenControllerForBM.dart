@@ -113,7 +113,12 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   bool? showDriverActive;
   bool? showDriverVacation;
   bool? showDriverLeave;
+  bool? showReportScreen;
 
+  void showReportDetailsScreenScreen() {
+    showReportScreen = true;
+    notifyListeners();
+  }
   void showDriverLeaveDetailScreen() {
     showDriverLeave = true;
     notifyListeners();
@@ -353,6 +358,7 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showReportScreen=false;
     showDriverActive = false;
     showDriverVacation = false;
     showDriverLeave = false;
