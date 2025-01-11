@@ -22,7 +22,7 @@ class _ServiceStatusTabbarState extends State<ServiceStatusTabbar> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
       body: Column(
         children: [

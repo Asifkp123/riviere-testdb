@@ -21,20 +21,20 @@ class _AgentScreenState extends State<AgentScreen>
   @override
   void initState() {
     super.initState();
-    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
+    Provider.of<DashboardScreenControllerForBM>(context, listen: false)
         .initTabController(this);
   }
 
   @override
   void dispose() {
-    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
+    Provider.of<DashboardScreenControllerForBM>(context, listen: false)
         .disposeTabController();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
 
     return Container(
       padding: EdgeInsets.all(10),

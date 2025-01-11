@@ -140,7 +140,7 @@ class ServiceReportScreenBm extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

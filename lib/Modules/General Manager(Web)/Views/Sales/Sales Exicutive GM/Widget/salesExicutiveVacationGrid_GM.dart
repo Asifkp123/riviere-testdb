@@ -8,7 +8,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import '../salesExecutive_View_Vacation_GM.dart';
 
 Widget salesExecutiveBuildVacationGridd_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

@@ -99,7 +99,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
   }
 
   Widget _buildCompanyInfo(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -167,7 +167,7 @@ class CorporateCustomer2DetailScreen extends StatelessWidget {
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForGM>(context);
+    final provider = Provider.of<DashboardScreenControllerForBM>(context);
     return InkWell(
       onTap: () {
         provider.showPaymentHistory();

@@ -8,7 +8,7 @@ import '../../../../../../Constants/my_functions.dart';
 import '../sales ExecutiveView_Active.dart';
 
 Widget salesExecutiveBuildActiveGrid(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

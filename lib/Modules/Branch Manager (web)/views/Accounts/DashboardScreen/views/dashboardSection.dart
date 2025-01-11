@@ -12,7 +12,7 @@ class DashboardScreenForAccInBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<DashboardScreenControllerForGM>(context);
+    final dateProvider = Provider.of<DashboardScreenControllerForBM>(context);
     return Container(
       height: double.infinity,
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -223,7 +223,7 @@ class FilterButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterProvider = Provider.of<DashboardScreenControllerForGM>(context);
+    final filterProvider = Provider.of<DashboardScreenControllerForBM>(context);
     return Row(
       children: cities.map((city) {
         return Padding(

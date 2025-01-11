@@ -30,6 +30,7 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
@@ -218,7 +219,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: DashboardScreenForGM(),
+        home: DashboardScreenForBM(),
       ),
     );
   }

@@ -9,7 +9,7 @@ import '../salesExecutive_View_Active_GM.dart';
 
 
 Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  final provider = Provider.of<DashboardScreenControllerForBM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

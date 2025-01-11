@@ -100,7 +100,7 @@ class _SalesExecutiveview_VacationState extends State<DriverViewVacation> {
   int selectedIndex = 1;
 
   @override
-  Widget build(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForGM>(context);
+  Widget build(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForBM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
