@@ -29,6 +29,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
@@ -79,6 +80,7 @@ import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeSc
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
@@ -258,9 +260,6 @@ class MyApp extends StatelessWidget {
         // home: HomeScreenForAdmin(),
         // home: HomePage(),
         // home: TogglePage(),
-
-
-        // home: PayhistGen(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
         // home: NavBarScreen(),
@@ -268,19 +267,8 @@ class MyApp extends StatelessWidget {
         // home: BottomNavigation(),
         // home: ServiceTechnicianHomeScreen(),
         // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: NewCustomer(),
-
-        // home: InventoryscreenTabbar(),
-
-        home: ComplaintRegistrationScreen(),
-
-
-
-
-
-        home: DashboardScreenForBM(),
+        home: BuildingSettings(),
+         // home: BuildingSettingsForAdmin(),
       ),
     );
   }
