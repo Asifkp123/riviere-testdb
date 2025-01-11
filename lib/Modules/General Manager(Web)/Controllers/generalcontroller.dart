@@ -511,8 +511,45 @@ class GeneralController extends ChangeNotifier {
     _currentItem = tabName;
     notifyListeners();
   }
+// Date Picker For New Customer
+
+  Future<void> selectFromDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+// Region Selection For NewCustomer
 
 
+  //Rigio selection index
+  int selectedIndexForNewCustomer = -1;
+
+  void setSelectedIndexForCustomer(int index) {
+    selectedIndexForNewCustomer = index;
+    notifyListeners();
+  }
 
 }
 
