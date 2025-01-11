@@ -36,7 +36,20 @@ import 'Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
+
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
+import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
+import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
@@ -219,9 +232,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForBM(),
         ),
-        // ChangeNotifierProvider(
-        //   create: (context) => SideBarController(),
-        // ),
+        ChangeNotifierProvider(
+          create: (context) => SideBarController(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
         ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
@@ -245,7 +261,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
