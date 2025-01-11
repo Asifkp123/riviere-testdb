@@ -33,7 +33,6 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
@@ -65,6 +64,7 @@ import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dar
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -205,9 +205,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForBM(),
         ),
-        ChangeNotifierProvider(
-          create: (context) => SideBarController(),
-        ),
+        // ChangeNotifierProvider(
+        //   create: (context) => SideBarController(),
+        // ),
         ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
@@ -231,6 +231,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
+        ),ChangeNotifierProvider(
+          create: (context) => ServiceAgreementControllerGM(),
         ),
 
       ],
@@ -266,7 +268,7 @@ class MyApp extends StatelessWidget {
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
 
-
+        home: DashboardScreenForBM(),
       ),
     );
   }
