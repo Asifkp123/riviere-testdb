@@ -767,6 +767,124 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+
+  DateTime? selectedSalesFromDateGM;
+  void fromDateSalesGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSalesFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSalesFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedSalesToDateGM;
+
+  void toDateSalesGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedSalesToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedSalesToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+  DateTime? selectedServiceFromDateGM;
+  void fromDateServiceGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedServiceFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedServiceFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedServiceToDateGM;
+
+  void toDateServiceGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedServiceToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedServiceToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+
+  DateTime? selectedCustomerFromDateGM;
+  void fromDateCustomerGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedCustomerFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedCustomerFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedCustomerToDateGM;
+
+  void toDateCustomerGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedCustomerToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedCustomerToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
+  DateTime? selectedComplaintsFromDateGM;
+  void fromDateComplaintsGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedComplaintsFromDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedComplaintsFromDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+  DateTime? selectedComplaintsToDateGM;
+
+  void toDateComplaintsGM(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: selectedComplaintsToDateGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (pickedDate != null) {
+      selectedComplaintsToDateGM = pickedDate;
+      notifyListeners(); // Notify widgets of the change
+    }
+  }
+
+
   DateTime? selectedEnquiryDateGM;
   void selectedNewEnquiryDateGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
