@@ -89,8 +89,8 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
-import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Route/buildSettingsScreenGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';

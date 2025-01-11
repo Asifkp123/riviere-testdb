@@ -12,7 +12,7 @@ import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
-import '../Views/Sales/floorDetailsListGM.dart';
+import '../Views/Sales/Route/floorDetailsListGM.dart';
 class PendingDetailsCardWidget extends StatelessWidget {
   final String locationName;
   final String bottleCount;
