@@ -47,6 +47,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboa
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/widgets/sideBarForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreen.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/homeScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/Store%20Operators/Store%20Operators.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRouteScreen_BM.dart';
@@ -70,16 +71,13 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
+
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../General Manager(Web)/Views/CRM/DashBorardScreen_GM/View/Customer Details_GM/CustomerDetailsGm.dart';
-import '../../../General Manager(Web)/Views/CRM/DashBorardScreen_GM/View/DashBoard/dashboardScreen_GM.dart';
-
-
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    CustomerDetailsScreen_BM(),
+    HomeScreen(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),

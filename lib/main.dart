@@ -10,10 +10,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
@@ -28,14 +28,6 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
-
-import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
-import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
-import 'Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
-import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
@@ -54,20 +46,6 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
-import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_customer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -90,15 +68,9 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
-import 'Modules/General Manager(Web)/Views/Home/ReportScreen/ReportScreenGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
+//import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';
-import 'Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
-import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -252,7 +224,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
         ChangeNotifierProvider(

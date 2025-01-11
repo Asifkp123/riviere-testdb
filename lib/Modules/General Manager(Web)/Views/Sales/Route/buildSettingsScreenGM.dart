@@ -3,14 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
-import '../../Controllers/dashboardScreenControllerForGM.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
+import '../../../Controllers/dashboardScreenControllerForGM.dart';
 class BuildSettingsScreenGM extends StatelessWidget {
   const BuildSettingsScreenGM({super.key});
 
