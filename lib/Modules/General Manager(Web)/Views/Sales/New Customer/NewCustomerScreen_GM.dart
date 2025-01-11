@@ -47,7 +47,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
     ['108', 'Mustafa', '07/12/2024', 'Faris KP', '2','2','2', '2','2'],
   ];
 
-  Widget _buildDataTable(
+  Widget _buildDataTableForGm(
       List<String> columns, List<List<String>> rows, BuildContext context) {
     final double tableWidth = MediaQuery.of(context).size.width - 32;
 
@@ -251,7 +251,6 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                       sizedBoxHT20,
                       Row(
                         children: [
-
                           SizedBox(
                             width: 300, // Fixed width for FromDate
                             child: InkWell(
@@ -274,9 +273,9 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                       size: 24,
                                     ),
                                     SizedBox(width: 5),
-                                    Text("From Date",
-                                      // inventoryPro.formattedSelectedToDate,
-                                      style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                    Text(
+                                      "From Date",
+                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: black5454),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -307,9 +306,9 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                                       size: 24,
                                     ),
                                     SizedBox(width: 5),
-                                    Text("To Date",
-                                      // inventoryPro.formattedSelectedToDate,
-                                      style: TextStyle(fontSize: 15,fontWeight: FontWeight.w600,color: black5454),
+                                    Text(
+                                      "To Date",
+                                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: black5454),
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ],
@@ -318,64 +317,91 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16.0),
-                          Expanded(
-                            flex: 14,
+                          SizedBox(
+                            width: 300,
+                            child: CustomAutocomplete_GM(
+                              showTitle: false,
+                              title: "",
+                              hintText: "Route 109",
+                              hintTextWeight: FontWeight.w600,
+                              hintTextSize: 16,
+                              hintTextColor: black5454,
+                              options: const ['101', '102', '103', '104', '105', '106', '109'],
+                              onSelected: (String selection) {},
+                              borderRadius: 12,
+                              borderColor: grey,
+                            ),
+                          ),
+                          SizedBox(width: 16.0),
+                          SizedBox(
+                            width: 300,
+                            child: CustomAutocomplete_GM(
+                              showTitle: false,
+                              title: "",
+                              hintText: "Sales Executive",
+                              hintTextWeight: FontWeight.w600,
+                              hintTextSize: 16,
+                              hintTextColor: black5454,
+                              options: const ["Sales Executive", "Sales Men", "Sales Driver"],
+                              onSelected: (String selection) {},
+                              borderRadius: 12,
+                              borderColor: grey,
+                            ),
+                          ),
+                          SizedBox(width: 16.0),  // Added spacing between Sales Executive and Search
+                          Container(
+                            height: 50,
+                            width: 200, // Added fixed width to match other containers
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF2C3F9D),
+                              borderRadius: BorderRadius.circular(8.0),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withOpacity(0.1),
+                                  blurRadius: 4.0,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
                             child: Row(
                               children: [
-                                SizedBox(
-                                  width: 300, // Fixed width for Route 109
-                                  child: CustomAutocomplete_GM(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Route 109",
-                                    hintTextWeight: FontWeight.w600,
-                                    hintTextSize: 16,
-                                    hintTextColor: black5454,
-                                    options: const [
-                                      '101',
-                                      '102',
-                                      '103',
-                                      '104',
-                                      '105',
-                                      '106',
-                                      '109',
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 12,
-                                    borderColor: grey,
+                                const Padding(
+                                  padding: EdgeInsets.only(left: 16.0),
+                                  child: Icon(
+                                    Icons.search,
+                                    color: Colors.white,
+                                    size: 24.0,
                                   ),
                                 ),
-                                SizedBox(width: 16.0),
-
-                                Flexible(
-                                  flex: 2, // Larger width for Filled 5 Gallon Bottle
-                                  fit: FlexFit.tight,
-                                  child: CustomAutocomplete_GM(
-                                    showTitle: false,
-                                    title: "",
-                                    hintText: "Sales Executive",
-                                    hintTextWeight: FontWeight.w600,
-                                    hintTextSize: 16,
-                                    hintTextColor: black5454,
-                                    options: const [
-                                      'Sales Executive',
-                                      'Sales Men',
-                                      'Driver',
-                                    ],
-                                    onSelected: (String selection) {},
-                                    borderRadius: 12,
-                                    borderColor: grey,
+                                Expanded(
+                                  child: TextField(
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16.0,
+                                    ),
+                                    decoration: InputDecoration(
+                                      hintText: 'Search',
+                                      hintStyle: TextStyle(
+                                        color: Colors.white.withOpacity(0.7),
+                                        fontSize: 16.0,
+                                      ),
+                                      border: InputBorder.none,
+                                      contentPadding: EdgeInsets.symmetric(horizontal: 12.0),
+                                    ),
+                                    onChanged: (value) {
+                                      // Add your search logic here
+                                      print('Search query: $value');
+                                    },
                                   ),
                                 ),
                               ],
                             ),
-                          ),
-
+                          )
                         ],
                       ),
-                      sizedBoxHT10,
+                      sizedBoxHT20,
                       // Data Table
-                      _buildDataTable(allColumns, allRows, context),
+                      _buildDataTableForGm(allColumns, allRows, context),
                       // Pagination
                       Padding(
                         padding: const EdgeInsets.all(16),
