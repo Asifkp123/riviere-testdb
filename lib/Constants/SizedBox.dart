@@ -2,6 +2,8 @@ import 'package:flutter/cupertino.dart';
 
 Widget sizedBoxHT3 = const SizedBox(
   height: 3,
+);Widget sizedBoxHT4 = const SizedBox(
+  height: 4,
 );
 Widget sizedBoxHT5 = const SizedBox(
   height: 5,
@@ -34,6 +36,8 @@ Widget sizedBoxHT18 = const SizedBox(
 );
 Widget sizedBoxHT20 = const SizedBox(
   height: 20,
+);Widget sizedBoxHT22 = const SizedBox(
+  height: 22,
 );
 Widget sizedBoxHT25 = const SizedBox(
   height: 25,

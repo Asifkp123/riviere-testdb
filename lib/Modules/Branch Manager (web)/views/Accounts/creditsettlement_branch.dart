@@ -133,7 +133,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: grey5454,
                                   fontWeight: FontWeight.w400,
-                                  fontSize: width / 100,
+                                  fontSize: 15,
                                 ),
                               ),
                               Text(
@@ -141,7 +141,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: blue2C3F,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: width / 100,
+                                  fontSize: 14,
                                 ),
                               ),
                             ],
@@ -163,7 +163,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: grey5454,
                                   fontWeight: FontWeight.w400,
-                                  fontSize: width / 100,
+                                  fontSize: 15,
                                 ),
                               ),
                               Text(
@@ -171,7 +171,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: blue2C3F,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: width / 100,
+                                  fontSize: 14,
                                 ),
                               ),
                             ],
@@ -193,7 +193,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: grey5454,
                                   fontWeight: FontWeight.w400,
-                                  fontSize: width / 100,
+                                  fontSize: 15,
                                 ),
                               ),
                               Text(
@@ -201,7 +201,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                 style: GoogleFonts.poppins(
                                   color: blue2C3F,
                                   fontWeight: FontWeight.w700,
-                                  fontSize: width / 100,
+                                  fontSize: 14,
                                 ),
                               ),
                             ],
@@ -290,7 +290,7 @@ class CreditsettlementBranch extends StatelessWidget {
                                               style: GoogleFonts.poppins(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: width / 120,
+                                                fontSize: 12,
                                               ),
                                             ),
                                           ),

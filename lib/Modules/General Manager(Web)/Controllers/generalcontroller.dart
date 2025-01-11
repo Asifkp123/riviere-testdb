@@ -63,6 +63,6 @@ class GeneralController extends ChangeNotifier {
   }
 
 
-}
 
+}
 

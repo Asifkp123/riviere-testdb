@@ -18,6 +18,7 @@ class RoutescreenGen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: whiteFFFF,
         body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
           child: Column(
