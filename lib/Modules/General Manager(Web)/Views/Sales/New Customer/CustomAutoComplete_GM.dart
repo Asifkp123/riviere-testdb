@@ -1,0 +1,203 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/myColors.dart';
+
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+
+class CustomAutocomplete_GM extends StatelessWidget {
+  final String title;
+  final String hintText;
+  final double? hintTextSize;
+  final Color? hintTextColor;
+  final FontWeight? hintTextWeight;
+  final List<String> options;
+  final void Function(String) onSelected;
+  final TextStyle? titleStyle;
+  final TextStyle? optionStyle;
+  final double borderRadius;
+  final double? width;
+  final double? height;
+  final Color? borderColor;
+  final bool showTitle;
+  final bool showShadow;
+  final Color? backgroundColor;
+
+  const CustomAutocomplete_GM({
+    super.key,
+    required this.title,
+    required this.hintText,
+    required this.options,
+    required this.onSelected,
+    this.titleStyle,
+    this.optionStyle,
+    this.borderRadius = 8.0,
+    this.height,
+    this.borderColor,
+    this.showTitle = true,
+    this.width,
+    this.showShadow = false,
+    this.backgroundColor,
+    this.hintTextSize,
+    this.hintTextColor,
+    this.hintTextWeight,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (showTitle) const SizedBox(height: 10),
+        if (showTitle)
+          Align(
+            alignment: const Alignment(-0.88, 0),
+            child: Text(
+              title,
+              style: titleStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      color: grey5454,
+                      fontSize: font13,
+                      fontWeight: wt400,
+                    ),
+                  ),
+            ),
+          ),
+        if (showTitle) const SizedBox(height: 1),
+        Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            color: backgroundColor ?? whiteFFFF,
+            borderRadius: BorderRadius.circular(borderRadius),
+            border: Border.all(color: borderColor ?? greyEBEB.withOpacity(0.12)),
+            boxShadow: showShadow
+                ? [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                offset: const Offset(0, 4),
+                blurRadius: 8,
+                spreadRadius: -1,
+              ),
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                offset: const Offset(0, 4),
+                blurRadius: 10,
+                spreadRadius: -1,
+              ),
+            ]
+                : [],
+          ),
+          child: Autocomplete<String>(
+            optionsBuilder: (TextEditingValue textEditingValue) {
+              return options
+                  .where((String option) => option
+                  .toLowerCase()
+                  .contains(textEditingValue.text.toLowerCase()))
+                  .toList();
+            },
+            displayStringForOption: (String option) => option,
+            fieldViewBuilder: (
+                BuildContext context,
+                TextEditingController fieldTextEditingController,
+                FocusNode fieldFocusNode,
+                VoidCallback onFieldSubmitted,
+                ) {
+              return TextField(
+                textAlign: TextAlign.left,
+                focusNode: fieldFocusNode,
+                controller: fieldTextEditingController,
+                decoration: InputDecoration(
+                  contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  border: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide:
+                    BorderSide(width: 0.5, color: Colors.transparent),
+                  ),
+                  focusedBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide:
+                    BorderSide(width: 0.5, color: Colors.transparent),
+                  ),
+                  enabledBorder: const OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderSide:
+                    BorderSide(width: 0.5, color: Colors.transparent),
+                  ),
+                  hintText: hintText,
+                  hintStyle: TextStyle(
+                    color: hintTextColor ?? Color(0xFF545454),
+                    fontSize: hintTextSize ?? width / 91.42,
+                    fontFamily: 'Poppins',
+                    fontWeight: hintTextWeight ?? FontWeight.w400,
+                  ),
+                  suffixIcon: GestureDetector(
+                    onTap: () {
+                      fieldFocusNode.requestFocus();
+                    },
+                    child: const Icon(Icons.keyboard_arrow_down,
+                        color: Color(0xFF545454)),
+                  ),
+                ),
+                style: const TextStyle(
+                  fontWeight: FontWeight.w400,
+                  fontSize: 14,
+                  color: Color(0xFF545454),
+                ),
+              );
+            },
+            onSelected: onSelected,
+            optionsViewBuilder: (
+                BuildContext context,
+                AutocompleteOnSelected<String> onSelected,
+                Iterable<String> options,
+                ) {
+              return Align(
+                alignment: Alignment.topLeft,
+                child: Material(
+                  child: Container(
+                    width: MediaQuery.of(context).size.width - 30,
+                    height: 200,
+                    color: Colors.white,
+                    child: ListView.builder(
+                      padding: const EdgeInsets.all(10.0),
+                      itemCount: options.length,
+                      itemBuilder: (BuildContext context, int index) {
+                        final String option = options.elementAt(index);
+                        return GestureDetector(
+                          onTap: () {
+                            onSelected(option);
+                          },
+                          child: Container(
+                            color: Colors.white,
+                            height: 50,
+                            width: MediaQuery.of(context).size.width - 30,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(option,
+                                    style: optionStyle ??
+                                        TextStyle(
+                                          fontWeight: wt500,
+                                          color: const Color(0xFF545454),
+                                        )),
+                                const SizedBox(height: 10),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
