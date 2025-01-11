@@ -9,10 +9,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crm
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
-import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
-import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/BottomNavigationBar/Bottom%20NavigationBar.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -234,10 +230,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
@@ -249,7 +245,6 @@ class MyApp extends StatelessWidget {
         ),ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
-
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -285,7 +280,7 @@ class MyApp extends StatelessWidget {
 
 
 
-
+        home: DashboardScreenForBM(),
       ),
     );
   }

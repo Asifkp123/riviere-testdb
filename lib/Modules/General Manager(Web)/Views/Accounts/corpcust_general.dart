@@ -18,6 +18,7 @@ class CorpcustGeneral extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         child: Consumer<GeneralController>(
@@ -42,61 +43,64 @@ class CorpcustGeneral extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Column(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        FilterButton(
-                          label: "All",
-                          isSelected: val.selectedcustfilt == "ALL",
-                          onTap: () => val.updateCustfilt("ALL"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Abu Dhabi",
-                          isSelected: val.selectedcustfilt == "Abu Dhabi",
-                          onTap: () => val.updateCustfilt("Abu Dhabi"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Dubai",
-                          isSelected: val.selectedcustfilt == "Dubai",
-                          onTap: () => val.updateCustfilt("Dubai"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Sharjah",
-                          isSelected: val.selectedcustfilt == "Sharjah",
-                          onTap: () => val.updateCustfilt("Sharjah"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Umm Al Qaiwain",
-                          isSelected: val.selectedcustfilt == "Umm Al Qaiwain",
-                          onTap: () => val.updateCustfilt("Umm Al Qaiwain"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Fujairah",
-                          isSelected: val.selectedcustfilt == "Fujairah",
-                          onTap: () => val.updateCustfilt("Fujairah"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Ajman",
-                          isSelected: val.selectedcustfilt == "Ajman",
-                          onTap: () => val.updateCustfilt("Ajman"),
-                        ),
-                        sizedBoxWT5,
-                        FilterButton(
-                          label: "Ras Al Khaimah",
-                          isSelected: val.selectedcustfilt == "Ras Al Khaimah",
-                          onTap: () => val.updateCustfilt("Ras Al Khaimah"),
-                        ),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          FilterButton(
+                            label: "All",
+                            isSelected: val.selectedcustfilt == "ALL",
+                            onTap: () => val.updateCustfilt("ALL"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Abu Dhabi",
+                            isSelected: val.selectedcustfilt == "Abu Dhabi",
+                            onTap: () => val.updateCustfilt("Abu Dhabi"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Dubai",
+                            isSelected: val.selectedcustfilt == "Dubai",
+                            onTap: () => val.updateCustfilt("Dubai"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Sharjah",
+                            isSelected: val.selectedcustfilt == "Sharjah",
+                            onTap: () => val.updateCustfilt("Sharjah"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Umm Al Qaiwain",
+                            isSelected: val.selectedcustfilt == "Umm Al Qaiwain",
+                            onTap: () => val.updateCustfilt("Umm Al Qaiwain"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Fujairah",
+                            isSelected: val.selectedcustfilt == "Fujairah",
+                            onTap: () => val.updateCustfilt("Fujairah"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Ajman",
+                            isSelected: val.selectedcustfilt == "Ajman",
+                            onTap: () => val.updateCustfilt("Ajman"),
+                          ),
+                          sizedBoxWT5,
+                          FilterButton(
+                            label: "Ras Al Khaimah",
+                            isSelected: val.selectedcustfilt == "Ras Al Khaimah",
+                            onTap: () => val.updateCustfilt("Ras Al Khaimah"),
+                          ),
 
 
 
-                      ],
+                        ],
+                      ),
                     ),
                     sizedBoxHT15,
                     Row(
