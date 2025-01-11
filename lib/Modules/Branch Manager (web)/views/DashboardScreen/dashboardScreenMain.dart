@@ -71,7 +71,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';

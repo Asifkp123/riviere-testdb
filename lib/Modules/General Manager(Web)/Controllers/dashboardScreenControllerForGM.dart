@@ -177,11 +177,11 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     showPhoneOrder = true;
     notifyListeners();
   }
-
   void showTotalRaisedTicketsScreen() {
     showTotalRaisedTickets = true;
     notifyListeners();
   }
+
 
   void showMissingAdjustmentScreen() {
     showMissingAdjustment = true;
@@ -332,7 +332,6 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     showTotalSalesAmountDetailScreen = true;
     notifyListeners();
   }
-
   void showTotalReceivedScreen() {
     showTotalReceivedDetailScreen = true;
     notifyListeners();
@@ -397,6 +396,19 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
+
+    notifyListeners();
+  }
+  bool? showBuildSettings;
+  bool? showProductSalesReport;
+
+
+  void showBuildSettingsScreen() {
+    showBuildSettings = true;
+    notifyListeners();
+  }
+  void showProductSalesReportScreen() {
+    showProductSalesReport = true;
     notifyListeners();
   }
 
@@ -438,3 +450,4 @@ class SideBarControllerForGM with ChangeNotifier {
     notifyListeners();
   }
 }
+

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class GeneralController extends ChangeNotifier {
 
@@ -6,6 +7,64 @@ class GeneralController extends ChangeNotifier {
   String selectedcreditsettlementdate = '';
 
   void selectCreditSettlementDate(String date) {
+    selectedcreditsettlementdate = date;
+    notifyListeners();
+  }
+
+  // Toggle for sales exicutive active,vacation,leave  GM.........
+  int _selectedSalesIndex = 0;
+
+  int get selectedSalesIndex => _selectedSalesIndex;
+
+  void updateSelectedSalesIndex(int index) {
+    _selectedSalesIndex = index;
+    notifyListeners();
+  }
+
+  // Region selection
+  void updateSelection(int index) {
+    notifyListeners();
+  }
+
+  //Rigio selection index
+  int selectedIndex = -1;
+
+  void setSelectedIndex(int index) {
+    selectedIndex = index;
+    notifyListeners();
+  }
+
+  // Toggle For SalesExicutive view Gm
+
+  int _selectedToggleIndex = 0;
+  int get selectedToggleIndex => _selectedToggleIndex;
+
+  void updateToggleIndex(int index) {
+    _selectedToggleIndex = index;
+    notifyListeners();
+  }
+
+  //Customer Toggle
+
+  String _currentCustomerTab = 'Active Customers';
+  String get currentCustomerTab => _currentCustomerTab;
+
+  void updateCustomerTab(String item) {
+    _currentCustomerTab = item;
+    notifyListeners();
+  }
+
+  String _selectedEmp = 'All';
+
+  String get selectedEmp => _selectedEmp;
+
+  void setSelectedEmp(String employee) {
+    _selectedEmp = employee;
+    notifyListeners();
+  }
+  String selectedcreditsettlementdatee = '';
+
+  void selectCreditSettlementDatee(String date) {
     selectedcreditsettlementdate = date;
     notifyListeners();
   }
@@ -56,7 +115,7 @@ class GeneralController extends ChangeNotifier {
 
   int _selectedIndex = -1;
 
-  int get selectedIndex => _selectedIndex;
+  int get selectedIndexx => _selectedIndex;
 
   void updateSelectedIndex(int index) {
     _selectedIndex = index;
@@ -349,6 +408,110 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  ///for sales route
+
+
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateMA;
+  DateTime? selectedToDateMA;
+
+  Future<void> selectFromDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateMA) {
+      dateProvider.adminFromDateMA(picked);
+    }
+  }
+
+  Future<void> selectToDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateMA) {
+      dateProvider.adminToDateMA(picked);
+    }
+  }
+
+  void adminFromDateMA(DateTime? date) {
+    selectedFromDateMA = date;
+    notifyListeners();
+  }
+
+  void adminToDateMA(DateTime? date) {
+    selectedToDateMA = date;
+    notifyListeners();
+  }
+
+
+
+
+  int _selectedIndexsales = 0;
+
+  int get selectedIndexsales => _selectedIndexsales;
+
+  void setSelectedIndexSales(int index) {
+    _selectedIndexsales = index;
+    notifyListeners(); //
+  }
+
+
+  TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
+  TextEditingController toDateControllerForSalesReportTab = TextEditingController();
+
+  DateTime? selectedFromDateSalesReportTab;
+  DateTime? selectedToDateSalesReportTab;
+
+  Future<void> fromeDatepickerForSalesReportTabPage(
+      BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesReportTab) {
+      selectedFromDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForSalesReportTabPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesReportTab) {
+      selectedToDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+
+  String _currentItem = 'Creditors';
+  String get currentItem => _currentItem;
+
+  // Function to update the selected tab
+  void creditReportScreenTabString(String tabName) {
+    _currentItem = tabName;
+    notifyListeners();
+  }
+
 
 
 }

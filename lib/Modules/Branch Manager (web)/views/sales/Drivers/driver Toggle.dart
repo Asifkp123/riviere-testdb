@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -9,14 +11,9 @@ import 'Widgets/driverActiveList.dart';
 import 'Widgets/driverLeaveList.dart';
 import 'Widgets/driverVacationList.dart';
 
-class DriverToggle extends StatefulWidget {
-  const DriverToggle({super.key});
+class DriverToggle extends StatelessWidget {
+   DriverToggle({super.key});
 
-  @override
-  State<DriverToggle> createState() => _DriverToggleState();
-}
-
-class _DriverToggleState extends State<DriverToggle> {
   int selectedIndex = 0;
 
   @override
@@ -25,6 +22,7 @@ class _DriverToggleState extends State<DriverToggle> {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
+      backgroundColor:Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
@@ -52,8 +50,8 @@ class _DriverToggleState extends State<DriverToggle> {
                           children: [
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: 8),
-                              width: 380,
-                              height: 45,
+                              width: 490,
+                              height: 55,
                               decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(10),
@@ -63,11 +61,26 @@ class _DriverToggleState extends State<DriverToggle> {
                               child: Center(
                                 child: Row(
                                   children: [
-                                    _buildToggleButton(0, 'Active',count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      0,
+                                      'Active',
+                                      count: 50,
+                                    ),
                                     const SizedBox(width: 8),
-                                    _buildToggleButton(1, 'Vacation', count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      1,
+                                      'Vacation',
+                                      count: 50,
+                                    ),
                                     const SizedBox(width: 8),
-                                    _buildToggleButton(2, 'Leave',count: 50),
+                                    _buildToggleButton(
+                                      context,
+                                      2,
+                                      'Leave',
+                                      count: 50,
+                                    ),
                                   ],
                                 ),
                               ),
@@ -84,9 +97,20 @@ class _DriverToggleState extends State<DriverToggle> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        if (selectedIndex == 0) DriverBuildActiveGrid(context),
-                        if (selectedIndex == 1) DriverVacationGrid(context),
-                        if (selectedIndex == 2) DriverBuildLeaveGrid(context),
+                        Consumer<BranchController>(
+                          builder: (context, gmValue, _) {
+                            final selectedIndex =
+                                gmValue.selectedSalesIndex;
+                            if (selectedIndex == 0) {
+                              return DriverBuildActiveGrid(context);
+                            } else if (selectedIndex == 1) {
+                              return DriverVacationGrid(context);
+                            } else if (selectedIndex == 2) {
+                              return DriverBuildLeaveGrid(context);
+                            }
+                            return const SizedBox();
+                          },
+                        ),
                       ],
                     ),
                   ),
@@ -98,35 +122,40 @@ class _DriverToggleState extends State<DriverToggle> {
       ),
     );
   }
-  Widget _buildToggleButton(int index, String text, {int? count}) {
-    final isSelected = selectedIndex == index;
+
+  Widget _buildToggleButton(BuildContext context, int index, String text,
+      {int? count}) {
+    final branchController = Provider.of<BranchController>(context);
+    final isSelected = branchController.selectedSalesIndex == index;
 
     return GestureDetector(
       onTap: () {
-        setState(() {
-          selectedIndex = index;
-        });
+        branchController.updateSelectedSalesIndex(index);
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        height: 40,
+        width: 150,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
-          borderRadius: BorderRadius.circular(15),
+          borderRadius: BorderRadius.circular(10),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               text,
               style: TextStyle(
-                color: isSelected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w500,
-              ),
+                  color: isSelected ? Colors.white : Colors.black,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 14),
             ),
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding:
+                const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)

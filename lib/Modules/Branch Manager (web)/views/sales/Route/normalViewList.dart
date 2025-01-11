@@ -17,19 +17,30 @@ Widget normalViewList(BuildContext context, BranchController branchValue) {
   var width = MediaQuery.of(context).size.width;
   return Padding(
     padding: EdgeInsets.all(20),
-    child: SizedBox(
-      height: height,
-      child: MasonryGridView(
-          gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-          ),
-          // mainAxisSpacing: 10,
-          crossAxisSpacing: 56,
-          children: List.generate(8, (index){
-            return Container(
-              height: 130,
-              width: 200,
-              // color: Colors.blue.withOpacity(0.45),
+    child: MasonryGridView(
+      shrinkWrap: true,
+        gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+        ),
+        // mainAxisSpacing: 10,
+        crossAxisSpacing: 56,
+        children: List.generate(8, (index){
+          return Container(
+            margin: EdgeInsets.all(6),
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 23),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.10),
+                    spreadRadius: 1,
+                    blurRadius: 8,
+                    offset: Offset(2, 4),
+                  ),
+                ],
+              ),
               child: Column(
                 children: [
                   buildRouteHeader(),
@@ -39,10 +50,10 @@ Widget normalViewList(BuildContext context, BranchController branchValue) {
                   buildDataRow(),
                 ],
               ),
-            );
-          }
-          )
-      ),
+            ),
+          );
+        }
+        )
     ),
   );
 

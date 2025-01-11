@@ -41,8 +41,7 @@ class Container_Widget_For_SalesReport extends StatelessWidget {
       Column(
         children: [
           Container(
-            height:height/19.1,
-            width: width/1.1,
+            padding: EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.only(
                   topRight:Radius.circular(15),
