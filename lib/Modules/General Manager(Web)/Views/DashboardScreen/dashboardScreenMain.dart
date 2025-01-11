@@ -59,6 +59,12 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/dashboardTabScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/corpcust_general.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/headCashiers.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/AgentScreen%20GM/AgentMainScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_For_Crm_GM/View/DashBoard/dashboardScreen_CRMGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/customerOnVacationCRM_GM.dart';
@@ -71,12 +77,18 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/wid
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ExistingCustomersGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/PendingTask.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/ReportScreenGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/othercallGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Driver%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/NewCustomerScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Exicutive%20GM/Sales%20Executive%20Toggle%20GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMen%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
@@ -84,13 +96,13 @@ import '../../../../../../Constants/myColors.dart';
 class DashboardScreenForGM extends StatelessWidget {
   final List<Widget> sections = [
     const DashboardScreen_GM(),
-    const ReportScreen_BM(),
+    const ReportScreen_GM(),
     RouteDetailScreenForGM(),
     const SalesExecutiveToggleGm(),
     const SalesMenToggleGm(),
     const DriverToggleGm(),
     const CustomersToggle_GM(),
-    NewCustomerScreen(), //pending
+    NewCustomerScreen_Gm(), //pending
 
     DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
@@ -103,17 +115,18 @@ class DashboardScreenForGM extends StatelessWidget {
     othercallGM(),
     existingcustomersGM(),
 
-     pensingTaskGM(),
-    const AgentScreen(),
-    const DashboardScreenForAccInBM(),
-    const HeadCashierScreenBM(),
-    SettlementreportBranch(),
-    CreditsettlementBranch(),
-    CorporateCustomersScreen(),
-    BranchRouteScreenBm(),
-    const CurrentStatusScreenBm(),
-    InventoryscreenTabbar(),
-    StoreOperatorsScreenBranch(),
+    pensingTaskGM(),
+    const AgentMainScreen_GM(),
+    const DashBoardTabScreenGM(),
+    HeadCashiersHomeGM(),
+    SettlementreportGen(),
+    CreditsettlementGen(),
+
+    CorpcustGeneral(),
+    StorecurrentstatusGen(),
+    const RoutestoreGen(),
+    InventoryReportTabGen(),
+    StoreOperatorScreenGM(),
   ];
 
   @override
