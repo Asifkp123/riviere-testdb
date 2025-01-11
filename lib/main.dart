@@ -37,41 +37,7 @@ import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dar
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
-import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/SalesManager/controllers/Route_Controllers.dart';
-import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
-import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
-import 'Providers/MainProvider.dart';
-
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-
-  if (kIsWeb) {
-    {
-      Firebase.initializeApp(
-          options: const FirebaseOptions(
-              apiKey: "AIzaSyCCwfmwK2dbwiL7jh9fsMELEUCrd0ZI3HE",
-              authDomain: "riviere-a1ff4.firebaseapp.com",
-              projectId: "riviere-a1ff4",
-              storageBucket: "riviere-a1ff4.firebasestorage.app",
-              messagingSenderId: "286707382981",
-              appId: "1:286707382981:web:7298337c5f310494ffceac",
-              measurementId: "G-1QNGDN12YY"));
-    }
-  } else {
-    Firebase.initializeApp();
-  }
-
-  runApp(const MyApp());
-}
-
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
+import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';Context context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(

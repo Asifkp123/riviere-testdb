@@ -7,16 +7,16 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/showDialog/addSalesExecutiveDialogGM.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
-import '../../../../Widgets/searchBar_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import '../../Controllers/dashboardScreenControllerForGM.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../Controllers/dashboardScreenControllerForGM.dart';
 class RouteDetailScreenForGM extends StatelessWidget {
    RouteDetailScreenForGM({super.key});
   GeneralController mainPro = GeneralController();
@@ -2225,7 +2225,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
             shareToDriveButtonName: 'Change Day or Route',
           ),
         ),
-      
+
       ],
     );
   }
