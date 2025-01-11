@@ -4,16 +4,15 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
-import '../../../Branch Controller/dashboardScreenControllerForBM.dart';
 
 class SidebarForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenControllerForGM>(context);
-    final provider = Provider.of<SideBarController>(context);
+    final provider = Provider.of<SideBarControllerForGM>(context);
     return Container(
       width: 300,
       height: double.infinity,

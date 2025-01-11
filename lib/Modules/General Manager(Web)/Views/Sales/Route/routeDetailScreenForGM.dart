@@ -7,16 +7,16 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/showDialog/addSalesExecutiveDialogGM.dart';
 
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Providers/MainProvider.dart';
-import '../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
-import '../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
-import '../../../../Widgets/searchBar_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
-import '../../Controllers/dashboardScreenControllerForGM.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
+import '../../../../../Widgets/containerWidgets/circular_indicator_widget.dart';
+import '../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../SalesManager/views/SalesManScreen/Widgets/pendingdetailsCard_widget.dart';
+import '../../../Controllers/dashboardScreenControllerForGM.dart';
 class RouteDetailScreenForGM extends StatelessWidget {
    RouteDetailScreenForGM({super.key});
   GeneralController mainPro = GeneralController();
@@ -1501,7 +1501,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text_Widget(text: 'Salesmen', fontSize: width / 120),
+                    Text_Widget(text: 'Salesmen',  fontSize: 16,fontweight: FontWeight.w400,color: black1111,),
                     InkWell(
                       onTap: () {
                         showAddSalesExicutiveDialogGM(context);
@@ -1832,7 +1832,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text_Widget(text: 'Driver', fontSize: width / 120),
+                    Text_Widget(text: 'Driver',  fontSize: 16,fontweight: FontWeight.w400,color: black1111,),
                     InkWell(
                       onTap: () => showAddSalesExicutiveDialogGM,
                       child: Container(
@@ -2163,61 +2163,38 @@ class RouteDetailScreenForGM extends StatelessWidget {
                   children: [
                     Expanded(
                         child:
-                        Text_Widget(text: 'Driver', fontSize: width / 120)),
-                    InkWell(
-                      onTap: () {},
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: width / 106, vertical: height / 400),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(width / 64),
-                            border: Border.all(color: blue3F9D)),
-                        child: Row(
-                          children: [
-                            Icon(
-                              CupertinoIcons.add_circled,
-                              color: blue3F9D,
-                              size: width / 128,
-                            ),
-                            SizedBox(
-                              width: width / 384,
-                            ),
-                            Text_Widget(
-                              text: 'Add Building',
-                              fontSize: width / 137,
-                              color: blue3F9D,
-                            )
-                          ],
-                        ),
-                      ),
-                    ),
+                        Text_Widget(text: 'Buildings',   fontSize: 16,fontweight: FontWeight.w400,color: black1111,)),
+
                     sizedBoxWT8,
                     InkWell(
                       onTap: () {
                         provider.showBuildSettingsScreen();
                       },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: width / 106, vertical: height / 400),
-                        decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(width / 64),
-                            border: Border.all(color: blue3F9D)),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.settings_outlined,
-                              color: blue3F9D,
-                              size: width / 128,
-                            ),
-                            SizedBox(
-                              width: width / 384,
-                            ),
-                            Text_Widget(
-                              text: 'Building Settings',
-                              fontSize: width / 137,
-                              color: blue3F9D,
-                            )
-                          ],
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 23),
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: width / 106, vertical: height / 400),
+                          decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(width / 64),
+                              border: Border.all(color: blue3F9D)),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.settings_outlined,
+                                color: blue3F9D,
+                                size: width / 128,
+                              ),
+                              SizedBox(
+                                width: width / 384,
+                              ),
+                              Text_Widget(
+                                text: 'Building Settings',
+                                fontSize: width / 137,
+                                color: blue3F9D,
+                              )
+                            ],
+                          ),
                         ),
                       ),
                     )
@@ -2248,18 +2225,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
             shareToDriveButtonName: 'Change Day or Route',
           ),
         ),
-        SizedBox(
-          width: 20,
-        ),
-        Expanded(
-          child: PendingDetailsCardWidget(
-            showFloorToggleButton: true,
-            showDeliveryButton: true,
-            bottleCount: '100',
-            locationName: '109 A - SHADIYA STC BUILDING',
-            shareToDriveButtonName: 'Change Day or Route',
-          ),
-        ),
+
       ],
     );
   }
