@@ -28,6 +28,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
@@ -50,6 +51,17 @@ import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/SalesReportTab/salesrepot_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
+import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -192,6 +204,9 @@ class MyApp extends StatelessWidget {
           create: (context) => SideBarController(),
         ),
         ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
         ChangeNotifierProvider(
@@ -214,7 +229,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
@@ -225,20 +241,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        home: SalesrepotGeneralTab(),
-         // home: BuildingSettingsForAdmin(),
+
+        home: DashboardScreenForBM(),
       ),
     );
   }
