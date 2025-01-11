@@ -38,7 +38,7 @@ class CustomTabBarForBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardScreenControllerForBM>(
+    return Consumer<DashboardScreenControllerForGM>(
       builder: (context, tabProvider, child) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,

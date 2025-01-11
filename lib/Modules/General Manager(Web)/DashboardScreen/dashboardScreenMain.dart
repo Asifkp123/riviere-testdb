@@ -116,7 +116,7 @@ class DashboardScreenForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForBM>(context);
+        Provider.of<DashboardScreenControllerForGM>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,

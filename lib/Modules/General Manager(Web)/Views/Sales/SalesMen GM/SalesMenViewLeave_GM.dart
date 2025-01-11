@@ -57,7 +57,7 @@ class SalesMenLeaveView_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

@@ -18,12 +18,12 @@ class TotalRecievedAmountDetailScreenForBM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForBM>(
+        child: Consumer<DashboardScreenControllerForGM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Column(
@@ -236,7 +236,7 @@ class TotalRecievedAmountDetailScreenForBM extends StatelessWidget {
   }
 
   Widget _buildHeaderWithBackButton(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(

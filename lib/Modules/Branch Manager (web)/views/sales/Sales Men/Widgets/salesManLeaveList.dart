@@ -8,7 +8,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import '../sales MenView_Leave.dart';
 
 Widget SalesMenbuildLeaveGrid(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

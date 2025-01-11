@@ -72,14 +72,15 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/c
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../General Manager(Web)/Views/CRM/AgentScreen GM/AgentMainScreen_GM.dart';
 import '../../../General Manager(Web)/Views/CRM/DashBorardScreen_GM/View/Customer Details_GM/CustomerDetailsGm.dart';
-import '../../../General Manager(Web)/Views/CRM/DashBorardScreen_GM/View/DashBoard/dashboardScreen_GM.dart';
+
 
 
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    CustomerDetailsScreen_BM(),
+    AgentMainScreen_GM(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),
@@ -118,7 +119,7 @@ class DashboardScreenForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForBM>(context);
+        Provider.of<DashboardScreenControllerForGM>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,

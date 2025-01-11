@@ -12,7 +12,7 @@ class SidebarForBM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
-        Provider.of<DashboardScreenControllerForBM>(context);
+        Provider.of<DashboardScreenControllerForGM>(context);
     final provider = Provider.of<SideBarController>(context);
     return Container(
       width: 300,

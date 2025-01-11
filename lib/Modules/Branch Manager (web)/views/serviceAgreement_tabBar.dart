@@ -36,7 +36,7 @@ class ServiceAgreementTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     final filters = ['New', 'Extra', 'Return', 'Lost', 'Cancel'];
 
     return Scaffold(

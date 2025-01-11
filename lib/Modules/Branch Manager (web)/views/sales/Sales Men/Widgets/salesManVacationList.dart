@@ -8,7 +8,7 @@ import '../../../../../../Constants/my_functions.dart';
 import '../sales MenView_Vacation.dart';
 
 Widget SalesMenbuildVacationGrid(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(

@@ -231,7 +231,7 @@ class MyApp extends StatelessWidget {
           create: (context) => ServiceAgreementController(),
         ),
         ChangeNotifierProvider(
-          create: (context) => DashboardScreenControllerForBM(),
+          create: (context) => DashboardScreenControllerForGM(),
         ),
         ChangeNotifierProvider(
           create: (context) => SideBarController(),

@@ -22,7 +22,7 @@ class CorporateCustomersScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<DashboardScreenControllerForBM>(
+      child: Consumer<DashboardScreenControllerForGM>(
           builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Container(

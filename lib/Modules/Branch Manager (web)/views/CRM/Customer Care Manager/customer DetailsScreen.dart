@@ -95,93 +95,101 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                        
+
                               Row(
                                 children: [
-                                  Container(
-                                    width: width / 7,
-                                    height: height / 17,
-                                    decoration: BoxDecoration(
-                                        color: blue8ED0,
-                                        borderRadius: BorderRadius.circular(5)),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.start,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        CircleAvatar(
-                                          radius: 15,
-                                          backgroundColor: blue3F9D,
-                                          child: Center(
-                                              child: Icon(
-                                                Icons.person_outline_outlined,
-                                                color: whiteFFFF,
-                                                size: 20,
-                                              )),
-                                        ),
-                                        sizedBoxWT10,
-                                        Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.center,
-                                          children: [
-                                            Text_Widget(
-                                              text: "055 7483347",
-                                              fontSize: font10,
-                                              fontweight: wt500,
-                                              color: whiteFFFF,
-                                            ),
-                                            Text_Widget(
-                                              text: "Muhammed Faris KK",
-                                              fontSize: font8,
-                                              fontweight: wt400,
-                                              color: whiteFFFF,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  Container(
-                                    width: width / 7,
-                                    height: height / 17,
-                                    decoration: BoxDecoration(
-                                        color: Colors.transparent,
-                                        borderRadius: BorderRadius.circular(5)),
-                                    child: Padding(
-                                      padding: const EdgeInsets.only(left: 10),
+                                  Expanded(
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(horizontal: 12),
+                                      width: width / 7,
+                                      height: height / 17,
+                                      decoration: BoxDecoration(
+                                          color: blue8ED0,
+                                          borderRadius: BorderRadius.circular(14)),
                                       child: Row(
+                                        mainAxisAlignment: MainAxisAlignment.start,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          CircleAvatar(
-                                            radius: 15,
-                                            backgroundColor: blueF3FF,
-                                            child: Center(
-                                                child: Icon(
-                                                  Icons.person_outline_outlined,
-                                                  color: blue3F9D,
-                                                  size: 20,
-                                                )),
+                                          Padding(
+                                            padding: const EdgeInsets.only(top: 12),
+                                            child: CircleAvatar(
+                                              radius: 15,
+                                              backgroundColor: blue3F9D,
+                                              child: Center(
+                                                  child: Icon(
+                                                    Icons.person_outline_outlined,
+                                                    color: whiteFFFF,
+                                                    size: 20,
+                                                  )),
+                                            ),
                                           ),
                                           sizedBoxWT10,
                                           Column(
-                                            crossAxisAlignment:
-                                            CrossAxisAlignment.start,
+                                            crossAxisAlignment: CrossAxisAlignment.start,
                                             mainAxisAlignment: MainAxisAlignment.center,
                                             children: [
                                               Text_Widget(
                                                 text: "055 7483347",
-                                                fontSize: font10,
+                                                fontSize: font12,
                                                 fontweight: wt500,
-                                                color: black1111,
+                                                color: whiteFFFF,
                                               ),
                                               Text_Widget(
-                                                text: "Al Waza",
-                                                fontSize: font8,
+                                                text: "Muhammed Faris KK",
+                                                fontSize: font12,
                                                 fontweight: wt400,
-                                                color: black1111,
+                                                color: whiteFFFF,
                                               ),
-                        
                                             ],
                                           ),
                                         ],
+                                      ),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Container(
+                                      width: width / 7,
+                                      height: height / 17,
+                                      decoration: BoxDecoration(
+                                          color: Colors.transparent,
+                                          borderRadius: BorderRadius.circular(5)),
+                                      child: Padding(
+                                        padding: const EdgeInsets.only(left: 10),
+                                        child: Row(
+                                          children: [
+                                            CircleAvatar(
+                                              radius: 15,
+                                              backgroundColor: blueF3FF,
+                                              child: Center(
+                                                  child: Icon(
+                                                    Icons.person_outline_outlined,
+                                                    color: blue3F9D,
+                                                    size: 20,
+                                                  )),
+                                            ),
+                                            sizedBoxWT10,
+                                            Column(
+                                              crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                              mainAxisAlignment: MainAxisAlignment.center,
+                                              children: [
+                                                Text_Widget(
+                                                  text: "055 7483347",
+                                                  fontSize: font14,
+                                                  fontweight: wt500,
+                                                  color: black1111,
+                                                ),
+                                                Text_Widget(
+                                                  text: "Al Waza",
+                                                  fontSize: font12,
+                                                  fontweight: wt400,
+                                                  color: Colors.black,
+                                                ),
+
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -238,8 +246,9 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           ),
                                         ),
                                         Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 13),
                                           height: height / 35,
-                                          width: width / 15,
+                                          // width: width / 15,
                                           decoration: BoxDecoration(
                                             color: orange9500.withAlpha(15),
                                             borderRadius: BorderRadius.circular(18),
@@ -295,7 +304,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    sizedBoxHT5,
+                                    sizedBoxHT12,
                                     //next
                                     Row(
                                       children: [
@@ -342,8 +351,9 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           ),
                                         ),
                                         Container(
+                                          padding: EdgeInsets.symmetric(horizontal: 13),
                                           height: height / 35,
-                                          width: width / 15,
+                                          // width: width / 15,
                                           decoration: BoxDecoration(
                                             color: Colors.green.withOpacity(0.10),
                                             borderRadius: BorderRadius.circular(18),
@@ -386,7 +396,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    sizedBoxHT5,
+                                    sizedBoxHT12,
                                     //next
                                     Row(
                                       children: [
@@ -482,7 +492,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         ),
                                       ],
                                     ),
-                                    sizedBoxHT5,
+                                    sizedBoxHT12,
                                     //next
                                     Row(
                                       children: [
@@ -524,6 +534,8 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                               ),
 
                               sizedBoxHT15,
+
+                              sizedBoxHT15,
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                                 decoration: BoxDecoration(
@@ -550,7 +562,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Sale : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -558,7 +570,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "04",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -571,7 +583,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Type : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -579,7 +591,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "Coupon",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -590,7 +602,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "Monday",
-                                          fontSize: font9,
+                                          fontSize: font14,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -604,7 +616,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "FOC : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -612,7 +624,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "01",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -625,7 +637,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Credit : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -633,7 +645,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "0 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -652,7 +664,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -660,7 +672,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "05",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -673,7 +685,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total Amount : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font13,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -681,7 +693,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "32 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -692,7 +704,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "09/12/2024  04:37 PM",
-                                          fontSize: font9,
+                                          fontSize: font10,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -701,7 +713,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              sizedBoxHT5,
+                              sizedBoxHT10,
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                                 decoration: BoxDecoration(
@@ -728,7 +740,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Sale : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -736,7 +748,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "04",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -749,7 +761,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Type : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -757,7 +769,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "Coupon",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -768,7 +780,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "Monday",
-                                          fontSize: font9,
+                                          fontSize: font14,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -782,7 +794,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "FOC : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -790,7 +802,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "01",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -803,7 +815,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Credit : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -811,7 +823,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "0 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -830,7 +842,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -838,7 +850,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "05",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -851,7 +863,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total Amount : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font13,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -859,7 +871,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "32 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -870,7 +882,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "09/12/2024  04:37 PM",
-                                          fontSize: font9,
+                                          fontSize: font10,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -879,7 +891,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                   ],
                                 ),
                               ),
-                              sizedBoxHT5,
+                              sizedBoxHT10,
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                                 decoration: BoxDecoration(
@@ -906,7 +918,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Sale : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -914,7 +926,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "04",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -927,7 +939,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Type : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -935,7 +947,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "Coupon",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -946,7 +958,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "Monday",
-                                          fontSize: font9,
+                                          fontSize: font14,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -960,7 +972,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "FOC : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -968,7 +980,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "01",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -981,7 +993,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Credit : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -989,7 +1001,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "0 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font14,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -1008,7 +1020,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font14,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -1016,7 +1028,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "05",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -1029,7 +1041,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                           text: TextSpan(
                                             text: "Total Amount : ",
                                             style: TextStyle(
-                                              fontSize: font10,
+                                              fontSize: font13,
                                               fontWeight: wt400,
                                               color: grey5454,
                                             ),
@@ -1037,7 +1049,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                               TextSpan(
                                                 text: "32 AED",
                                                 style: TextStyle(
-                                                  fontSize: font10,
+                                                  fontSize: font12,
                                                   fontWeight: wt600,
                                                   color: Colors.black,
                                                 ),
@@ -1048,7 +1060,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "09/12/2024  04:37 PM",
-                                          fontSize: font9,
+                                          fontSize: font10,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -1077,6 +1089,9 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                 ],
                               ),
                               sizedBoxHT15,
+
+
+                              sizedBoxHT15,
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
                                 decoration: BoxDecoration(
@@ -1101,21 +1116,21 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                       children: [
                                         Text_Widget(
                                           text: "Extra Agreement",
-                                          fontSize: font11,
+                                          fontSize: font14,
                                           fontweight: wt600,
                                           color: Colors.black,
                                         ),
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "Sale",
-                                          fontSize: font11,
+                                          fontSize: font12,
                                           fontweight: wt600,
                                           color: Colors.black,
                                         ),
                                         sizedBoxHT8,
                                         Text_Widget(
                                           text: "05-06-2024  04:37 PM",
-                                          fontSize: font9,
+                                          fontSize: font12,
                                           fontweight: wt400,
                                           color: grey5454,
                                         ),
@@ -1144,7 +1159,7 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                             style: TextStyle(
                                               fontWeight: FontWeight.normal,
                                               fontSize: 12,
-                                              color: Colors.red,
+                                              color: Colors.black,
                                             ),
                                           ),
                                         ],
@@ -1178,15 +1193,15 @@ class CustomerDetailsScreen_BM extends StatelessWidget {
                                       mainAxisAlignment: MainAxisAlignment.start,
                                       children: [
                                         Text_Widget(
-                                          text: "Extra Agreement",
-                                          fontSize: font11,
+                                          text: "Lost Agreement",
+                                          fontSize: font14,
                                           fontweight: wt600,
                                           color: Colors.black,
                                         ),
                                         sizedBoxHT8,
                                         Text_Widget(
-                                          text: "Sale",
-                                          fontSize: font11,
+                                          text: "Deposit",
+                                          fontSize: font12,
                                           fontweight: wt600,
                                           color: Colors.black,
                                         ),

@@ -46,7 +46,7 @@ Widget staticList(
                           fontSize: font15,
                         ),
                       ),
-                      SizedBox(width: responsiveWidth),
+                     Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
                         decoration: BoxDecoration(

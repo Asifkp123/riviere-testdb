@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 Widget detailScreen(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   List<String> name = [
     'Tech Innovations Inc.',
     'Future Solutions LLC',

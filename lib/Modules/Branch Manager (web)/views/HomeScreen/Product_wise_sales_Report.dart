@@ -94,7 +94,7 @@ class ProductWiseSalesReport extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
 
     return Consumer<BranchController>(builder: (context, branchValue, child) {
       return Scaffold(
