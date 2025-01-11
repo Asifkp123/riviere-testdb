@@ -28,6 +28,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -179,6 +180,9 @@ class MyApp extends StatelessWidget {
           create: (context) => SideBarController(),
         ),
         ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
         ChangeNotifierProvider(
@@ -201,7 +205,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
