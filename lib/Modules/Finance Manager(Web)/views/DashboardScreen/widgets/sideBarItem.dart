@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-class SidebarItem extends StatelessWidget {
+class SidebarItemGM extends StatelessWidget {
   final String icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
 
-  SidebarItem({
+  SidebarItemGM({
     required this.icon,
     required this.label,
     required this.selected,

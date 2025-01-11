@@ -51,6 +51,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/Account Dashboard Screen/views/dashboardSection.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
@@ -251,7 +252,7 @@ class MyApp extends StatelessWidget {
 
         // home: ServiceReportScreenCRMGM(),
 
-        home: DashboardScreenForAccInBM(),
+        home: DashboardScreenForAccInGM(),
         //
         // home: RouteDetailScreenForGM(),
       ),
