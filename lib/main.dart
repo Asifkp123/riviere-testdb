@@ -12,6 +12,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/sal
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Customer%20Care%20Manager/customer%20DetailsScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -30,16 +31,21 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
+
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -202,6 +208,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
+        ),ChangeNotifierProvider(
+          create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
       child: MaterialApp(
@@ -212,7 +220,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: CustomerDetailsScreen(),
+        home: DashboardScreenForBM(),
       ),
     );
   }

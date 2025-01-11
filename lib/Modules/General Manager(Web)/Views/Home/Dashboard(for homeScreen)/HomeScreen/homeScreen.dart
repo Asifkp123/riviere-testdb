@@ -1343,6 +1343,7 @@ class HomeScreen_GM extends StatelessWidget {
                                 color: Colors.black,
                               ),                            ),
                             sizedBoxHT10,
+                            //five gallon
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 13),
@@ -1415,6 +1416,7 @@ class HomeScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT10,
+                            //pet bootle
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 13),
@@ -1598,6 +1600,7 @@ class HomeScreen_GM extends StatelessWidget {
                               ),
                             ),
 
+                            //accessories
                             // Accessories List Starting.......
                             sizedBoxHT10,
                             Padding(
