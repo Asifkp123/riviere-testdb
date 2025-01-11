@@ -116,4 +116,20 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
     notifyListeners();
   }
 
+  void backToRoutScreen() {
+    showServiceAgreement = false;
+    showMissingAdjustment = false;
+    // showProductSalesReport = false;
+    // showBuildSettings = false;
+    notifyListeners();
+  }
+  String _currentServiceTab = 'New';
+  String get currentServiceTab => _currentServiceTab;
+
+  void updateServiceTab(String item) {
+    _currentServiceTab = item;
+    notifyListeners();
+  }
+
+
 }

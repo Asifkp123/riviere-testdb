@@ -33,6 +33,8 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
@@ -66,15 +68,19 @@ import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dar
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/MissingAdjustment/missingAdjustmentTabbar.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/productWiseSalesReport.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/routeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/newServiceAgreementGM.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -240,6 +246,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
+        ),ChangeNotifierProvider(
+          create: (context) => ServiceAgreementControllerGM(),
         ),
 
       ],
@@ -270,15 +278,12 @@ class MyApp extends StatelessWidget {
         // home: NewCustomer(),
 
         // home: InventoryscreenTabbar(),
-        // home: SubscriptionScreen(),
-        // home: HotCoolDispenserScreen(),
-         // home: ServiceStatusCustomerDetails(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: ProductWiseSalesReportGM(),
-        // home: HomeScreen_GM(),
-        // home: RouteScreenGM(),
-        // home: SettlementreportGen(),
-        home: MissingAdjustmentAndExcessTabBar(),
+
+        home: ComplaintRegistrationScreen(),
+
+
+
+
 
 
       ),

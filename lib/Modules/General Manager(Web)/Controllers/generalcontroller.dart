@@ -146,5 +146,123 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Tab bar for Missing And ExcessPage
+  String _selectedCategoryForMissingExcess = "Missing";
+  int _pageIndex = 0;
+
+  String get selectedCategoryForMissingExcessPage => _selectedCategoryForMissingExcess;
+
+  void setSelectedCattegory(String category) {
+    if (_selectedCategoryForMissingExcess != category) {
+      _selectedCategoryForMissingExcess = category;
+      notifyListeners();
+    }
+  }
+
+  int get pageIndex => _pageIndex;
+
+  void setPageIndexForMissingExcess(int index) {
+    if (_pageIndex != index) {
+      _pageIndex = index;
+      notifyListeners();
+    }
+  }
+
+
+
+
+  DateTime? selectedFromDateMissingpage;
+  DateTime? selectedToDateMissingpage;
+
+  Future<void> fromeDatepickerForMissingpage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateMissingpage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateMissingpage) {
+      selectedFromDateMissingpage = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForMissingpage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateMissingpage ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateMissingpage) {
+      selectedToDateMissingpage = picked;
+      notifyListeners();
+    }
+  }
+
+
+
+  // increment and decre... function for Missing Adjustment page
+  List<int> values = List.generate(
+      5, (index) => 0); // Initial values set to 0 for 5 items
+
+  // Increment function for a specific index
+  void increment(int index) {
+    values[index]++;
+    notifyListeners(); // Notify widgets to rebuild
+  }
+
+  // Decrement function for a specific index
+  void decrement(int index) {
+    if (values[index] > 0) {
+      values[index]--;
+    }
+    notifyListeners();
+  }
+
+  List<bool> isAdjusted = List.generate(5, (index) => false);
+
+  void markAsAdjusted(int index) {
+    isAdjusted[index] = true; // Mark this index as adjusted
+    notifyListeners(); // Notify widgets to rebuild
+  }
+
+
+  //for missing adjustment
+
+  // int _count = 1; // Initial count value
+  //
+  // int get count => _count;
+  //
+  // void incrementMA() {
+  //   _count++;
+  //   notifyListeners(); // Notify listeners about state changes
+  // }
+  //
+  // void decrementMA() {
+  //   if (_count > 0) {
+  //     _count--;
+  //     notifyListeners(); // Notify listeners about state changes
+  //   }
+  // }
+  final Map<int, int> _itemCounts = {}; // Map to store counts for each item
+
+  int getCount(int index) => _itemCounts[index] ?? 1; // Default count is 1
+
+  void incrementMA(int index) {
+    _itemCounts[index] = (_itemCounts[index] ?? 1) + 1;
+    notifyListeners();
+  }
+
+  void decrementMA(int index) {
+    if ((_itemCounts[index] ?? 1) > 0) {
+      _itemCounts[index] = ((_itemCounts[index]! - 1).clamp(0, double.infinity)).toInt();
+      notifyListeners();
+    }
+  }
+
+
 }
 

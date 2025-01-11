@@ -278,21 +278,21 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 11,
+                                                fontSize: 15,
                                               )),
                                           Spacer(),
                                           Text("Quantity ",
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 11,
+                                                fontSize: 14,
                                               )),
                                           Spacer(),
                                           Text("Amount",
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
-                                                fontSize: 11,
+                                                fontSize: 15,
                                               )),
                                         ],
                                       ),
@@ -370,12 +370,31 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      Text("Pet Bottles",
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 14,
-                                          )),
+                                      Row(
+                                        children: [
+                                          Text("Pet Bottles",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 15,
+                                              )),
+                                          Spacer(),
+                                          Text("Quantity ",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("Amount",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 15,
+                                              )),
+                                        ],
+                                      ),
+                                      //
 
                                       // Pet Bottles list Starting .......
                                       sizedBoxHT12,
@@ -550,18 +569,37 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                         width: 1)),
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 5),
+                                      horizontal: 12, vertical: 2),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.start,
                                     crossAxisAlignment:
                                     CrossAxisAlignment.start,
                                     children: [
-                                      Text("Accessories",
-                                          style: GoogleFonts.inter(
-                                            color: grey5454,
-                                            fontWeight: FontWeight.w500,
-                                            fontSize: 11,
-                                          )),
+                                      Row(
+                                        children: [
+                                          Text("Accessories",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 15,
+                                              )),
+                                          Spacer(),
+                                          Text("Quantity ",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 14,
+                                              )),
+                                          Spacer(),
+                                          Text("Amount",
+                                              style: GoogleFonts.inter(
+                                                color: grey5454,
+                                                fontWeight: FontWeight.w500,
+                                                fontSize: 15,
+                                              )),
+                                        ],
+                                      ),
+
 
                                       // Pet Bottles list Starting .......
                                       sizedBoxHT12,
