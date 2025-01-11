@@ -511,6 +511,104 @@ class GeneralController extends ChangeNotifier {
     _currentItem = tabName;
     notifyListeners();
   }
+// Date Picker For New Customer
+
+  Future<void> selectFromDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedFromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedFromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDatee(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: _selectedToDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      _selectedToDate = pickedDate;
+      notifyListeners();
+    }
+  }
+// Region Selection For NewCustomer
+
+
+  //Rigio selection index
+  int selectedIndexForNewCustomer = -1;
+
+  void setSelectedIndexForCustomer(int index) {
+    selectedIndexForNewCustomer = index;
+    notifyListeners();
+  }
+
+  bool isExpandedcustomer = false;
+
+  void toggleCustomer() {
+    isExpandedcustomer = !isExpandedcustomer;
+    notifyListeners();
+  }
+
+
+  DateTime? _fromDatecust;
+  DateTime? _toDatecust;
+
+  DateTime? get fromDateCustomer => _fromDatecust;
+  DateTime? get toDateCustomer => _toDatecust;
+
+  Future<void> selectFromDateCustomer(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDatecust ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _fromDatecust) {
+      _fromDatecust = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDateCustomer(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDatecust ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _toDatecust) {
+      _toDatecust = picked;
+      notifyListeners();
+    }
+  }
+
+
+  int _selectedSalesIndexsales = 0;
+
+  int get selectedSalesIndexSales => _selectedSalesIndexsales;
+
+  void updateSelectedSalesIndexSales(int index) {
+    _selectedSalesIndexsales = index;
+    notifyListeners();
+  }
+
+  int _selectedSalesIndexphoneOrder = 0;
+
+  int get selectedSalesIndexPhoneOrder => _selectedSalesIndexphoneOrder;
+
+  void updateSelectedSalesIndexPhoneOrder(int index) {
+    _selectedSalesIndexphoneOrder = index;
+    notifyListeners();
+  }
 
 
 

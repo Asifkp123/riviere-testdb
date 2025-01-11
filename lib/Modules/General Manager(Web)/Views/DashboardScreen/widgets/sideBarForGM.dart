@@ -4,19 +4,16 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../Branch Manager (web)/Branch Controller/dashboardScreenControllerForBM.dart';
-
-
-
-class SidebarForBM extends StatelessWidget {
+class SidebarForGM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sidebarProvider =
         Provider.of<DashboardScreenControllerForGM>(context);
-    final provider = Provider.of<SideBarController>(context);
+    final provider = Provider.of<SideBarControllerForGM>(context);
     return Container(
       width: 300,
       height: double.infinity,
@@ -99,14 +96,14 @@ class SidebarForBM extends StatelessWidget {
                   .homeToggleExpansion(); // Toggle the expansion state
             },
             children: [
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 0,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(0);
                 },
                 title: 'Dashboard',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 1,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(1);
@@ -163,49 +160,49 @@ class SidebarForBM extends StatelessWidget {
                   .salesToggleExpansion(); // Toggle the expansion state
             },
             children: [
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 2,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(2);
                 },
                 title: 'Routes',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 3,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(3);
                 },
                 title: 'Sales Executives',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 4,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(4);
                 },
                 title: 'Salesman',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 5,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(5);
                 },
                 title: 'Driver',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 6,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(6);
                 },
                 title: 'Customers',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 7,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(7);
                 },
                 title: 'New Customers',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 8,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(8);
@@ -261,84 +258,84 @@ class SidebarForBM extends StatelessWidget {
                   .crmToggleExpansion(); // Toggle the expansion state
             },
             children: [
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 9,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(9);
                 },
                 title: 'Dashboard',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 10,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(10);
                 },
                 title: 'Total Raised Tickets',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 11,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(11);
                 },
                 title: 'Phone Orders',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 12,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(12);
                 },
                 title: 'Service Status',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 13,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(13);
                 },
                 title: 'Location Shifted',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 14,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(14);
                 },
                 title: 'New Customer',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 15,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(15);
                 },
                 title: 'On Vacation',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 16,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(16);
                 },
                 title: 'Split Account',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 17,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(17);
                 },
                 title: 'Other Call',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 18,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(18);
                 },
                 title: 'Existing Customer',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 19,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(19);
                 },
                 title: 'Pending Task',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 20,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(20);
@@ -393,35 +390,35 @@ class SidebarForBM extends StatelessWidget {
               provider.accountsToggleExpansion(); // Toggle the expansion state
             },
             children: [
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 21,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(21);
                 },
                 title: 'Dashboard',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 22,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(22);
                 },
                 title: 'Head Cashier',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 23,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(23);
                 },
                 title: 'Settlement Reports',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 24,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(24);
                 },
                 title: 'Credit Settlement',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 25,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(25);
@@ -474,28 +471,28 @@ class SidebarForBM extends StatelessWidget {
               provider.storeToggleExpansion(); // Toggle the expansion state
             },
             children: [
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 26,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(26);
                 },
                 title: 'Current Status',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 27,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(27);
                 },
                 title: 'Routes',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 28,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(28);
                 },
                 title: 'Inventory Reports',
               ),
-              SideBarItemForBM(
+              SideBarItemForGM(
                 selected: sidebarProvider.selectedIndex == 29,
                 onTap: () {
                   sidebarProvider.setSelectedIndex(29);
@@ -523,7 +520,7 @@ class SidebarForBM extends StatelessWidget {
                       fontweight: wt600,
                     ),
                     Text_Widget(
-                      text: 'Branch Manager',
+                      text: 'General Manager',
                       fontSize: font14,
                       color: grey5454,
                       fontweight: wt600,
@@ -539,8 +536,8 @@ class SidebarForBM extends StatelessWidget {
   }
 }
 
-class SideBarItemForBM extends StatelessWidget {
-  const SideBarItemForBM(
+class SideBarItemForGM extends StatelessWidget {
+  const SideBarItemForGM(
       {super.key,
       required this.selected,
       required this.onTap,
