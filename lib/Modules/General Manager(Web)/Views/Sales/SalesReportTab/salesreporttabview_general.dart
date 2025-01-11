@@ -15,242 +15,244 @@ import '../../../../Branch Manager (web)/views/sales/sales Report for Sales Exic
 Widget SalesReportDashboardGeneral(BuildContext context,int index) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return Column(
-    children: [
-      // Open and Close Status Row
-      SizedBox(height: 10),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          // Store Status
-          Flexible(
-            child: Container(
+  return SingleChildScrollView(
+    child: Column(
+      children: [
+        // Open and Close Status Row
+        SizedBox(height: 10),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            // Store Status
+            Flexible(
+              child: Container(
+                height: height / 28.1,
+                width: width / 2.12,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: green00B315.withOpacity(0.10),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text_Widget(text: 'Store Status : ', fontSize: 14),
+                    Text_Widget(
+                      text: 'Closed',
+                      color: Colors.green.shade700,
+                      fontSize: 14,
+                      fontweight: FontWeight.w600,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            // Account Status
+            Container(
               height: height / 28.1,
-              width: width / 2.12,
+              width: width / 2.1,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: Colors.green.shade100,
+                color: green00B315.withOpacity(0.10),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text_Widget(text: 'Store Status : ', fontSize: 14),
+                  Text_Widget(text: 'Account Status : ', fontSize: 14),
                   Text_Widget(
                     text: 'Closed',
-                    color: Colors.green.shade700,
                     fontSize: 14,
                     fontweight: FontWeight.w600,
+                    color: Colors.green.shade700,
                   ),
                 ],
               ),
             ),
-          ),
-          // Account Status
-          Container(
-            height: height / 28.1,
-            width: width / 2.1,
+          ],
+        ),
+        // Total Sales Amount Container
+        Center(
+          child: Container(
+            height: height / 8.3,
+            width: width / 1.05,
+            margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: Colors.green.shade100,
+              borderRadius: BorderRadius.circular(15),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.3),
+                  spreadRadius: 0.6,
+                  blurRadius: 2,
+                  offset: const Offset(0, 1),
+                ),
+              ],
             ),
-            child: Row(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text_Widget(text: 'Account Status : ', fontSize: 14),
                 Text_Widget(
-                  text: 'Closed',
-                  fontSize: 14,
-                  fontweight: FontWeight.w600,
-                  color: Colors.green.shade700,
+                  text: '1,360 AED',
+                  fontSize: 26,
+                  fontweight: FontWeight.w800,
+                  color: Colors.blue.shade900,
+                ),
+                Text_Widget(
+                  text: 'Total Sales Amount',
+                  fontSize: 12,
+                  fontweight: FontWeight.w500,
+                  color: Colors.blue.shade900,
                 ),
               ],
             ),
           ),
-        ],
-      ),
-      // Total Sales Amount Container
-      Center(
-        child: Container(
-          height: height / 8.3,
-          width: width / 1.05,
-          margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(15),
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 0.6,
-                blurRadius: 2,
-                offset: const Offset(0, 1),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+        ),
+        Container(
+          width: width,
+          height: 240,
+          color: Colors.transparent,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text_Widget(
-                text: '1,360 AED',
-                fontSize: 26,
-                fontweight: FontWeight.w800,
-                color: Colors.blue.shade900,
+              Expanded(
+                child: Column(
+                  children: [
+                    Container_Widget_For_SalesReport(
+                      backgroundColor: greenF0CC,
+                      title: 'Sales By Card',
+                      paymentData: '170 AED',
+                      countData: '20',
+                      textColor: green7100,
+                    ),
+                    Container_Widget_For_SalesReport(
+                        backgroundColor: blueE0F4,
+                        title: 'Sale By Offline Coupon',
+                        paymentData: '170',
+                        countData: '20',
+                        textColor: blue51C2),
+                  ],
+                ),
               ),
-              Text_Widget(
-                text: 'Total Sales Amount',
-                fontSize: 12,
-                fontweight: FontWeight.w500,
-                color: Colors.blue.shade900,
+              Expanded(
+                child: Column(
+                  children: [
+                    Container_Widget_For_SalesReport(
+                        backgroundColor: blueF1F5,
+                        title: 'Sales By Credit',
+                        paymentData: '245',
+                        countData: '30',
+                        textColor: blueAFC2),
+                    Container_Widget_For_SalesReport(
+                        backgroundColor: yellowFFC1,
+                        title: 'Sale by Online coupon',
+                        paymentData: '340',
+                        countData: '40',
+                        textColor: yellowB500),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-      ),
-      Container(
-        width: width,
-        height: 240,
-        color: Colors.transparent,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: greenF0CC,
-                    title: 'Sales By Card',
-                    paymentData: '170 AED',
-                    countData: '20',
-                    textColor: green7100,
-                  ),
-                  Container_Widget_For_SalesReport(
-                      backgroundColor: blueE0F4,
-                      title: 'Sale By Offline Coupon',
-                      paymentData: '170',
-                      countData: '20',
-                      textColor: blue51C2),
-                ],
+        SizedBox(
+          width: width/1,
+          child: Row(
+            children: [
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(right: 10,left: 10),
+                  height: 1,
+                  color: greyB2B2,
+                ),
               ),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Container_Widget_For_SalesReport(
-                      backgroundColor: blueF1F5,
-                      title: 'Sales By Credit',
-                      paymentData: '245',
-                      countData: '30',
-                      textColor: blueAFC2),
-                  Container_Widget_For_SalesReport(
-                      backgroundColor: yellowFFC1,
-                      title: 'Sale by Online coupon',
-                      paymentData: '340',
-                      countData: '40',
-                      textColor: yellowB500),
-                ],
+              Text_Widget(
+                text: 'Cash Payments',
+                fontSize: font14,
+                fontweight: wt600,
+                color: black0000,
               ),
-            ),
-          ],
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.only(left: 10,right: 10),
+                  height: 1,
+                  color: greyB2B2,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-      SizedBox(
-        width: width / 1.11,
-        child: Row(
-          children: [
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.only(right: 10),
-                height: 1,
-                color: greyB2B2,
-              ),
-            ),
-            Text_Widget(
-              text: 'Cash Payments',
-              fontSize: font14,
-              fontweight: wt600,
-              color: black0000,
-            ),
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.only(left: 10),
-                height: 1,
-                color: greyB2B2,
-              ),
-            ),
-          ],
-        ),
-      ),
-      //Cash Payments devider
-      sizedBoxHT10,
-      Container(
-        width: width,
-        height: 240,
-        color: Colors.transparent,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Column(
-                children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: orangeE6D2,
-                    title: 'Sales By Cash',
-                    paymentData: '1,360',
-                    countData: '160',
-                    textColor: orange770A,
-                  ),
-                  Container_Widget_For_SalesReport(
-                      backgroundColor: Color(0xffACFF95),
-                      title: 'Company Adjustment',
-                      paymentData: '- 85 AED',
-                      countData: '10',
-                      textColor: Color(0xff2BC500)),
-                ],
-              ),
-            ),
-            Expanded(
-              child: Column(
-                children: [
-                  Container_Widget_For_SalesReport(
-                      backgroundColor: Color(0xffFFCFCF),
-                      title: 'Penalty',
-                      paymentData: '+ 85 AED',
-                      countData: '10',
-                      textColor: Color(0xffFF0000)),
-                  Container(
-                    height: height / 8,
-                    width: width / 1.1,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Color(0xffDBF3FF),
+        //Cash Payments devider
+        sizedBoxHT8,
+        Container(
+          width: width,
+          height: 240,
+          color: Colors.transparent,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Column(
+                  children: [
+                    Container_Widget_For_SalesReport(
+                      backgroundColor: orangeE6D2,
+                      title: 'Sales By Cash',
+                      paymentData: '1,360',
+                      countData: '160',
+                      textColor: orange770A,
                     ),
-                    margin: const EdgeInsets.all(17),
-                    child: Center(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text_Widget(
-                            text: 'Total Cash Payable',
-                            fontSize: font14,
-                            fontweight: wt700,
-                            color: Color(0xff545454),
-                          ),
-                          Text_Widget(
-                            text: '2,000 AED ',
-                            fontSize: font14,
-                            fontweight: wt800,
-                            color: Color(0xff2C3F9D),
-                          ),
-                        ],
+                    Container_Widget_For_SalesReport(
+                        backgroundColor: Color(0xffACFF95),
+                        title: 'Company Adjustment',
+                        paymentData: '- 85 AED',
+                        countData: '10',
+                        textColor: Color(0xff2BC500)),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: [
+                    Container_Widget_For_SalesReport(
+                        backgroundColor: Color(0xffFFCFCF),
+                        title: 'Penalty',
+                        paymentData: '+ 85 AED',
+                        countData: '10',
+                        textColor: Color(0xffFF0000)),
+                    Container(
+                      height: height / 7,
+                      width: width / 1.1,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(15),
+                        color: Color(0xffDBF3FF),
+                      ),
+                      margin: const EdgeInsets.only(left: 17,right: 17,top: 17),
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text_Widget(
+                              text: 'Total Cash Payable',
+                              fontSize: font14,
+                              fontweight: wt700,
+                              color: Color(0xff545454),
+                            ),
+                            Text_Widget(
+                              text: '2,000 AED ',
+                              fontSize: font14,
+                              fontweight: wt800,
+                              color: Color(0xff2C3F9D),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 

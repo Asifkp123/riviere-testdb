@@ -11,6 +11,7 @@ import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
 import '../../../Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 class BuildSettingsScreenGM extends StatelessWidget {
   const BuildSettingsScreenGM({super.key});
 
@@ -35,6 +36,38 @@ class BuildSettingsScreenGM extends StatelessWidget {
           ),
         ),
       ),
+      bottomNavigationBar: BottomAppBar(
+        color: whiteFFFF,
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SizedBox(
+                width: 284,
+
+                child: SecondaryButton_Widget(
+                  text: 'Cancel',
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+              sizedBoxWT10,
+              SizedBox(
+                width: 284,
+                child: PrimaryButton_Widget(
+                  text: "Submit",
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+
     );
   }
 
@@ -112,7 +145,7 @@ class BuildSettingsScreenGM extends StatelessWidget {
           sizedBoxHT8,
           _buildCardRow(width, blue3F9D, [118]),
           sizedBoxHT20,
-          _buildActionButtons(),
+          // _buildActionButtons(),
         ],
       ),
     );

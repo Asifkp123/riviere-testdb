@@ -25,23 +25,6 @@ class ServiceAgreementForGM extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: whiteFFFF,
-      // appBar: AppBar(
-      //   backgroundColor: whiteFFFF,
-      //   elevation: 0,
-      //   leading: IconButton(
-      //     onPressed: () {
-      //       provider.backToRoutScreen();
-      //     },
-      //     icon: Icon(CupertinoIcons.back),
-      //     color: black0000,
-      //     iconSize: width / 60,
-      //   ),
-      //   title: Text_Widget(
-      //     text: 'Service Agreements',
-      //     fontSize: width / 87,
-      //     fontweight: wt500,
-      //   ),
-      // ),
       body: SingleChildScrollView(
         child: Column(
           children: [
