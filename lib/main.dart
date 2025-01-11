@@ -89,14 +89,22 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
+import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/salesExecutive_View_Active_GM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/SalesReportTab/salesrepot_general.dart';
 import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/customerdetails_sales_general.dart';
+import 'Modules/General Manager(Web)/Views/Sales/customersales_general.dart';
 import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/salesPhoneOrdes_general.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';
 import 'Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'Modules/Salesman/views/customerScreen/views/customerDetailsScreen/phoneOrdersScreen_ForSalesman.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -276,7 +284,7 @@ class MyApp extends StatelessWidget {
 
         // home: ServiceReportScreenCRMGM(),
 
-        home: DashboardScreenForBM(),
+        home: SalesrepotGeneralTab(),
         //
         // home: RouteDetailScreenForGM(),
       ),
