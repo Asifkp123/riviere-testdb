@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
+import '../salesExecutive_View_Active_GM.dart';
 
 
 Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
@@ -15,14 +16,14 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
       itemCount: 8,
       shrinkWrap: true,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+        crossAxisCount: 1,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
         mainAxisExtent: 177,
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => callNext(SalesExecutiveviewActive(), context),
+          onTap: () => callNext(SalesExecutiveviewActiveView_GM(), context),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,

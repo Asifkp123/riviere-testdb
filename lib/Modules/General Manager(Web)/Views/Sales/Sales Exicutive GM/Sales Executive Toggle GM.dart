@@ -7,6 +7,8 @@ import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontro
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../Branch Manager (web)/views/sales/Sales Executives/Widgets/salesExecutiveVacationList.dart';
 import 'Widget/RegionWidget.dart';
 import 'Widget/salesExecutiveLeaveGrid_GM.dart';
 import 'Widget/salesExicutiveActiveGrid_GM.dart';
@@ -32,7 +34,7 @@ class SalesExecutiveToggleGm extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 12),
               child: Container(
                 width: width,
                 height: height,
@@ -50,10 +52,24 @@ class SalesExecutiveToggleGm extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
+                        Column(
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(child: RegionSelection("All", 0)),
+                                Expanded(child: RegionSelection("Dubai", 1)),
+                                Expanded(child: RegionSelection("Abu Dhabi", 2)),
+                                Expanded(child: RegionSelection("Al Ain", 3)),
+                                Expanded(child: RegionSelection("Sharjah", 4)),
+                                Expanded(child: RegionSelection("Ajman", 5)),
+                              ],
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 29,),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            RegionSelection(),
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: 8),
                               width:490,
@@ -91,9 +107,47 @@ class SalesExecutiveToggleGm extends StatelessWidget {
                                 ),
                               ),
                             ),
+                            sizedBoxWT15,
+                            Flexible(
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: width / 2.99,
+                                    height: height / 18,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      borderRadius: BorderRadius.circular(15),
+                                      border:
+                                      Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
+                                    ),
+                                    child: TextField(
+                                      decoration: InputDecoration(
+                                        prefixIcon: Icon(Icons.search,
+                                            color: grey9B9B, size: 20),
+                                        hintText:
+                                        "Search Name, EMP ID",
+                                        hintStyle: TextStyle(
+                                            color: grey9B9B, fontSize: 14),
+                                        filled: true,
+                                        fillColor: Colors.transparent,
+                                        contentPadding:
+                                        const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 16),
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(
+                                          borderRadius:
+                                          BorderRadius.circular(30),
+                                          borderSide: BorderSide.none,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
-                        sizedBoxHT12,
+                        sizedBoxHT15,
                         Text(
                           "Sales Executives",
                           style: GoogleFonts.poppins(
@@ -110,7 +164,7 @@ class SalesExecutiveToggleGm extends StatelessWidget {
                             if (selectedIndex == 0) {
                               return salesExecutiveBuildActiveGrid_GM(context);
                             } else if (selectedIndex == 1) {
-                              return salesExecutiveBuildVacationGrid_GM(context);
+                              return salesExecutiveBuildVacationGridd_GM(context);
                             } else if (selectedIndex == 2) {
                               return salesExecutiveBuildLeaveGrid_GM(context);
                             }

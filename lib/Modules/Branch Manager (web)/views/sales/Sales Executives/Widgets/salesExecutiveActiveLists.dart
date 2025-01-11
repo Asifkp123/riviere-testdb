@@ -15,7 +15,7 @@ Widget salesExecutiveBuildActiveGrid(BuildContext context) {
     itemCount: 8,
     shrinkWrap: true,
     gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: 2,
+      crossAxisCount: 1,
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
       mainAxisExtent: 177,

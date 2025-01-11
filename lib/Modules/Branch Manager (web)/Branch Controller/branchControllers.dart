@@ -469,5 +469,16 @@ class BranchController extends ChangeNotifier {
   }
 
 
+  // Toggle For SalesExicutive view
+
+  int _selectedToggleIndex = 0;
+  int get selectedToggleIndex => _selectedToggleIndex;
+
+  void updateToggleIndex(int index) {
+    _selectedToggleIndex = index;
+    notifyListeners();
+  }
+
+
 }
 

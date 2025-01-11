@@ -70,16 +70,17 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
-
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
-import '../HomeScreen/Product_wise_sales_Report.dart';
-import '../sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
+import '../../../General Manager(Web)/Views/Customer/CustomerToggle.dart';
+import '../../../General Manager(Web)/Views/Sales/Driver GM/Driver Toggle GM.dart';
+import '../../../General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
+
+
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    SalesExecutiveToggleGm(),
+    HomeScreen(),
     ServiceReportScreenBm(),
     NormalAndStatic(),
     SalesExecutiveToggle(),

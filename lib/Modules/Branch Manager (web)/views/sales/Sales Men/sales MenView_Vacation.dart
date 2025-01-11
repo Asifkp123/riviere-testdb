@@ -13,15 +13,9 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
 
-class SalesMenViewVacation extends StatefulWidget {
-  const SalesMenViewVacation({super.key});
+class SalesMenViewVacation extends StatelessWidget {
+   SalesMenViewVacation({super.key});
 
-  @override
-  State<SalesMenViewVacation> createState() =>
-      _SalesExecutiveview_VacationState();
-}
-
-class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
   List<String> names = [
     "Muhammed Irfan",
     "Muhammed Irfan",
@@ -47,6 +41,7 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
     "assets/icons/dnd list.png",
     "assets/icons/vacation list.png",
   ];
+
   List<String> listNames = [
     "Customer Name",
     "Phone Number",
@@ -62,6 +57,7 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
     "DND",
     "Vacation",
   ];
+
   int selectedIndex = 1;
 
   @override
@@ -146,242 +142,247 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                       children: [
                         // view container...............
                         sizedBoxHT16,
-                        Row(
-                          children: [
-                            Container(
-                              width: 650,
-                              decoration: BoxDecoration(
-                                color: Colors.transparent,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                    color: CupertinoColors.inactiveGray
-                                        .withOpacity(0.34)),
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 10, vertical: 15),
-                                child: Column(
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.start,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
+                        SizedBox(
+                          height: 180,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Left Profile Container
+                              Expanded(
+                                flex:2,
+                                child: Container(
+                                  width: 650,
+                                  decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: CupertinoColors.inactiveGray
+                                            .withOpacity(0.34)),
+                                  ),
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 15),
+                                    child: Column(
                                       children: [
-                                        Container(
-                                          height: 85,
-                                          width: width / 15.8,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
+                                        Row(
+                                          mainAxisAlignment:
+                                          MainAxisAlignment.start,
+                                          crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                          children: [
+                                            Container(
+                                              height: 85,
+                                              width:85,
+                                              decoration: BoxDecoration(
+                                                borderRadius:
                                                 BorderRadius.circular(20),
-                                            image: DecorationImage(
-                                              image: AssetImage(
-                                                  "assets/images/personimg.png"),
-                                              fit: BoxFit.fill,
+                                                image: DecorationImage(
+                                                  image: AssetImage(
+                                                      "assets/images/personimg.png"),
+                                                  fit: BoxFit.fill,
+                                                ),
+                                              ),
                                             ),
-                                          ),
-                                        ),
-                                        sizedBoxWT5,
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
+                                            sizedBoxWT5,
+                                            Expanded(
+                                              child: Column(
+                                                crossAxisAlignment:
                                                 CrossAxisAlignment.start,
-                                            children: [
-                                              Row(
-                                                mainAxisAlignment:
+                                                children: [
+                                                  Row(
+                                                    mainAxisAlignment:
                                                     MainAxisAlignment
                                                         .spaceBetween,
-                                                children: [
-                                                  Text_Widget(
-                                                    text: "Rehnman Ali",
-                                                    fontSize: 14,
-                                                    fontweight: FontWeight.w500,
-                                                    color: black1111,
+                                                    children: [
+                                                      Text_Widget(
+                                                        text: "Rehnman Ali",
+                                                        fontSize: 14,
+                                                        fontweight: FontWeight.w500,
+                                                        color: black1111,
+                                                      ),
+                                                      InkWell(
+                                                        onTap: () {},
+                                                        child: Image.asset(
+                                                          "assets/images/edits.png",
+                                                          scale: 4,
+                                                        ),
+                                                      ),
+                                                    ],
                                                   ),
-                                                  InkWell(
-                                                    onTap: () {},
-                                                    child: Image.asset(
-                                                      "assets/images/edits.png",
-                                                      scale: 4,
+                                                  RichText(
+                                                    text: TextSpan(
+                                                      children: [
+                                                        TextSpan(
+                                                          text: "EMP ID ",
+                                                          style:
+                                                          GoogleFonts.poppins(
+                                                            fontSize: 10,
+                                                            color: grey5454,
+                                                            fontWeight:
+                                                            FontWeight.w400,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: "1030",
+                                                          style:
+                                                          GoogleFonts.poppins(
+                                                            fontSize: 12,
+                                                            color: blue008E,
+                                                            fontWeight:
+                                                            FontWeight.w600,
+                                                          ),
+                                                        ),
+                                                      ],
+                                                    ),
+                                                  ),
+                                                  sizedBoxHT3,
+                                                  Text_Widget(
+                                                    text: "055 7483347",
+                                                    fontSize: 10,
+                                                    fontweight: FontWeight.w400,
+                                                    color: grey5454,
+                                                  ),
+                                                  sizedBoxHT3,
+                                                  Text_Widget(
+                                                    text: "EID 784 9876 1234567 1",
+                                                    fontSize: 10,
+                                                    fontweight: FontWeight.w400,
+                                                    color: grey5454,
+                                                  ),
+                                                  sizedBoxHT3,
+                                                  RichText(
+                                                    text: TextSpan(
+                                                      style: TextStyle(
+                                                        fontSize: 10,
+                                                        fontWeight: FontWeight.w400,
+                                                        color: Colors.grey,
+                                                      ),
+                                                      children: [
+                                                        TextSpan(
+                                                          text: "Start : ",
+                                                          style: TextStyle(
+                                                            fontSize: 11,
+                                                            fontWeight:
+                                                            FontWeight.w400,
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: "01-2-2014",
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                            FontWeight.w400,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: " End : ",
+                                                          style: TextStyle(
+                                                            fontSize: 11,
+                                                            fontWeight:
+                                                            FontWeight.w400,
+                                                            color: Colors.grey,
+                                                          ),
+                                                        ),
+                                                        TextSpan(
+                                                          text: "04-12-2024",
+                                                          style: TextStyle(
+                                                            fontSize: 13,
+                                                            fontWeight:
+                                                            FontWeight.w400,
+                                                            color: Colors.black,
+                                                          ),
+                                                        ),
+                                                      ],
                                                     ),
                                                   ),
                                                 ],
                                               ),
-                                              RichText(
-                                                text: TextSpan(
-                                                  children: [
-                                                    TextSpan(
-                                                      text: "EMP ID ",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        fontSize: 10,
-                                                        color: grey5454,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text: "1030",
-                                                      style:
-                                                          GoogleFonts.poppins(
-                                                        fontSize: 12,
-                                                        color: blue008E,
-                                                        fontWeight:
-                                                            FontWeight.w600,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              sizedBoxHT3,
-                                              Text_Widget(
-                                                text: "055 7483347",
-                                                fontSize: 10,
-                                                fontweight: FontWeight.w400,
-                                                color: grey5454,
-                                              ),
-                                              sizedBoxHT3,
-                                              Text_Widget(
-                                                text: "EID 784 9876 1234567 1",
-                                                fontSize: 10,
-                                                fontweight: FontWeight.w400,
-                                                color: grey5454,
-                                              ),
-                                              sizedBoxHT3,
-                                              RichText(
-                                                text: TextSpan(
-                                                  style: TextStyle(
-                                                    fontSize: 10,
-                                                    fontWeight: FontWeight.w400,
-                                                    color: Colors.grey,
-                                                  ),
-                                                  children: [
-                                                    TextSpan(
-                                                      text: "Start : ",
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text: "01-2-2014",
-                                                      style: TextStyle(
-                                                        fontSize: 13,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text: " End : ",
-                                                      style: TextStyle(
-                                                        fontSize: 11,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: Colors.grey,
-                                                      ),
-                                                    ),
-                                                    TextSpan(
-                                                      text: "04-12-2024",
-                                                      style: TextStyle(
-                                                        fontSize: 13,
-                                                        fontWeight:
-                                                            FontWeight.w400,
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ],
-                                          ),
+                                            ),
+                                          ],
                                         ),
-                                      ],
-                                    ),
-                                    Row(
-                                      children: [
-                                        Container(
-                                          height: 20,
-                                          width: 100,
-                                          decoration: BoxDecoration(
-                                            color:
+                                        Row(
+                                          children: [
+                                            Container(
+                                              height: 20,
+                                              width: 100,
+                                              decoration: BoxDecoration(
+                                                color:
                                                 Colors.yellow.withOpacity(0.30),
-                                            borderRadius:
+                                                borderRadius:
                                                 BorderRadius.circular(17),
-                                          ),
-                                          child: Center(
-                                            child: Text(
-                                              'On Vacation',
-                                              style: TextStyle(
-                                                color: Color(0xF49E01)
-                                                    .withOpacity(1),
-                                                fontWeight: FontWeight.bold,
-                                                fontSize: 11,
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  'On Vacation',
+                                                  style: TextStyle(
+                                                    color: Color(0xF49E01)
+                                                        .withOpacity(1),
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 11,
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: Row(
-                                            children: [
-                                              const Spacer(),
-                                              Image.asset(
-                                                'assets/whatsAppButton.png',
-                                                scale: 2.8,
+                                            Expanded(
+                                              child: Row(
+                                                children: [
+                                                  const Spacer(),
+                                                  Image.asset(
+                                                    'assets/whatsAppButton.png',
+                                                    scale: 2.8,
+                                                  ),
+                                                  const SizedBox(width: 5),
+                                                  Image.asset(
+                                                    'assets/callButton.png',
+                                                    scale: 2.8,
+                                                  ),
+                                                ],
                                               ),
-                                              const SizedBox(width: 5),
-                                              Image.asset(
-                                                'assets/callButton.png',
-                                                scale: 2.8,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          ],
+                                        )
                                       ],
-                                    )
-                                  ],
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                            sizedBoxWT20,
-                            Flexible(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
+                              const SizedBox(width: 40),
+                              // Right Side Containers
+                              Expanded(
+                                  flex: 1,
+                                  child: GridView(
+                                    shrinkWrap: true,
+                                    gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 2,
+                                        mainAxisExtent: 80,
+                                        crossAxisSpacing: 10,
+                                        mainAxisSpacing: 10),
                                     children: [
-                                      Flexible(
-                                        child: buildColumn(
-                                            "Sales Report",
-                                            "assets/icons/report.png",
-                                            100,
-                                            context,
-                                            () {}),
-                                      ),
-                                      sizedBoxWT10,
-                                      Flexible(
-                                        child: buildColumn(
-                                            "Customers",
-                                            "assets/icons/report.png",
-                                            100,
-                                            context,
-                                            () {}),
-                                      ),
+                                      buildColumn(
+                                          "Sales Report",
+                                          "assets/icons/report.png",
+                                          double.infinity,
+                                          context,
+                                              () {}),
+                                      buildColumn(
+                                          "Customers",
+                                          "assets/icons/report.png",
+                                          double.infinity,
+                                          context,
+                                              () {}),
+                                      buildColumn(
+                                          "Phone Orders",
+                                          "assets/icons/phoneorder.png",
+                                          double.infinity,
+                                          context,
+                                              () {}),
                                     ],
-                                  ),
-                                  buildColumn(
-                                      "Phone Orders",
-                                      "assets/icons/phoneorder.png",
-                                      100,
-                                      context,
-                                      () {}),
-                                ],
-                              ),
-                            ),
-                          ],
+                                  )),
+                            ],
+                          ),
                         ),
                         Row(
                           children: [
@@ -389,23 +390,26 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                               flex: 4,
                               child: Container(
                                   height: 110,
-                                  child: Expanded(child: HorizontalCalendar())),
+                                  child: Expanded(
+                                      child: HorizontalCalendar())),
                             ),
+                            SizedBox(width: 23,),
                             Expanded(
                               flex: 1,
                               child: Column(
                                 children: [
                                   InkWell(
                                     onTap: () => branchValue
-                                        .fromeDatepickerForBranchHome(context),
+                                        .fromeDatepickerForBranchHome(
+                                        context),
                                     child: Container(
-                                      width: 150,
+                                      // width: 170,
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 13, horizontal: 16),
                                       decoration: BoxDecoration(
                                           color: Colors.transparent,
                                           borderRadius:
-                                              BorderRadius.circular(14),
+                                          BorderRadius.circular(14),
                                           border: Border.all(
                                               color: CupertinoColors
                                                   .inactiveGray
@@ -413,19 +417,22 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                                               width: 1)),
                                       child: Row(
                                         mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
                                           branchValue.selectedFromDateBranchHome !=
-                                                  null
-                                              ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(branchValue
-                                                      .selectedFromDateBranchHome!))
+                                              null
+                                              ? Text(DateFormat(
+                                              'dd/MM/yyyy')
+                                              .format(branchValue
+                                              .selectedFromDateBranchHome!))
                                               : Text("From Date",
-                                                  style: GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                              style:
+                                              GoogleFonts.poppins(
+                                                color: grey5454,
+                                                fontWeight:
+                                                FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
                                           const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
@@ -436,17 +443,16 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                                   ),
                                   sizedBoxHT15,
                                   InkWell(
-                                    onTap: () =>
-                                        branchValue.ToDatepickerForBranchHome(
-                                            context),
+                                    onTap: () => branchValue
+                                        .ToDatepickerForBranchHome(context),
                                     child: Container(
-                                      width: 150,
+                                      // width: 170,
                                       padding: const EdgeInsets.symmetric(
                                           vertical: 13, horizontal: 16),
                                       decoration: BoxDecoration(
                                           color: Colors.transparent,
                                           borderRadius:
-                                              BorderRadius.circular(14),
+                                          BorderRadius.circular(14),
                                           border: Border.all(
                                               color: CupertinoColors
                                                   .inactiveGray
@@ -454,19 +460,22 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                                               width: 1)),
                                       child: Row(
                                         mainAxisAlignment:
-                                            MainAxisAlignment.spaceBetween,
+                                        MainAxisAlignment.spaceBetween,
                                         children: [
                                           branchValue.selectedToDateBranchHome !=
-                                                  null
-                                              ? Text(DateFormat('dd/MM/yyyy')
-                                                  .format(branchValue
-                                                      .selectedToDateBranchHome!))
+                                              null
+                                              ? Text(DateFormat(
+                                              'dd/MM/yyyy')
+                                              .format(branchValue
+                                              .selectedToDateBranchHome!))
                                               : Text("To Date",
-                                                  style: GoogleFonts.poppins(
-                                                    color: grey5454,
-                                                    fontWeight: FontWeight.w400,
-                                                    fontSize: 14,
-                                                  )),
+                                              style:
+                                              GoogleFonts.poppins(
+                                                color: grey5454,
+                                                fontWeight:
+                                                FontWeight.w400,
+                                                fontSize: 14,
+                                              )),
                                           const Icon(
                                             Icons.calendar_month,
                                             color: grey5454,
@@ -483,8 +492,8 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                         Row(
                           children: [
                             Container(
-                              width: 380,
-                              height: 40,
+                              width: 450,
+                              height: 60,
                               decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(10),
@@ -493,49 +502,54 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                                           .withOpacity(0.34))),
                               child: Center(
                                 child: Row(
-                                  mainAxisSize: MainAxisSize.min,
+                                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                   children: [
-                                    _buildToggleButton(0, 'Pending', count: 50),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(1, 'Completed',
+                                    const SizedBox(width: 13),
+                                    _buildToggleButton(
+                                        context, 0, 'Pending',
                                         count: 50),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(2, 'Cancelled',
+                                    const SizedBox(width: 25),
+                                    _buildToggleButton(
+                                        context, 1, 'Completed',
+                                        count: 50),
+                                    const SizedBox(width: 25),
+                                    _buildToggleButton(
+                                        context, 2, 'Cancelled',
                                         count: 50),
                                   ],
                                 ),
                               ),
                             ),
-                            sizedBoxWT15,
+                            SizedBox(width: 20,),
                             Flexible(
                               child: Row(
                                 children: [
                                   Container(
                                     width: width / 2.99,
-                                    height: height / 17,
+                                    height: height / 18,
                                     decoration: BoxDecoration(
                                       color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(10),
+                                      borderRadius: BorderRadius.circular(15),
                                       border:
-                                          Border.all(color: Color(0xFF9B9B9B)),
+                                      Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
                                     ),
                                     child: TextField(
                                       decoration: InputDecoration(
                                         prefixIcon: Icon(Icons.search,
                                             color: grey9B9B, size: 20),
                                         hintText:
-                                            "Search Name, Phone Number , ID, Building Name ",
+                                        "Search Name, Phone Number , ID, Building Name ",
                                         hintStyle: TextStyle(
                                             color: grey9B9B, fontSize: 14),
                                         filled: true,
                                         fillColor: Colors.transparent,
                                         contentPadding:
-                                            const EdgeInsets.symmetric(
-                                                vertical: 0, horizontal: 16),
+                                        const EdgeInsets.symmetric(
+                                            vertical: 0, horizontal: 16),
                                         alignLabelWithHint: true,
                                         border: OutlineInputBorder(
                                           borderRadius:
-                                              BorderRadius.circular(30),
+                                          BorderRadius.circular(30),
                                           borderSide: BorderSide.none,
                                         ),
                                       ),
@@ -544,11 +558,8 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                                 ],
                               ),
                             ),
+
                           ],
-                        ),
-                        SizedBox(
-                          height:
-                              10, // This is the SizedBoxHT10, you can adjust the height if needed
                         ),
                         Container(
                           height: 37,
@@ -560,7 +571,7 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                               return Padding(
                                 padding: const EdgeInsets.symmetric(
                                     horizontal:
-                                        8.0), // Adds space between items
+                                    8.0), // Adds space between items
                                 child: Row(
                                   children: [
                                     Image.asset(
@@ -579,7 +590,6 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
                             },
                           ),
                         ),
-
                         sizedBoxHT18,
                         buildBuildingContainers(context),
                       ],
@@ -594,18 +604,18 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
     });
   }
 
-  Widget _buildToggleButton(int index, String text, {int? count}) {
-    final isSelected = selectedIndex == index;
+  Widget _buildToggleButton(BuildContext context, int index, String text,
+      {int? count}) {
+    final generalController = Provider.of<BranchController>(context);
+    final isSelected = generalController.selectedToggleIndex == index;
 
     return GestureDetector(
       onTap: () {
-        setState(() {
-          selectedIndex = index;
-        });
+        generalController.updateToggleIndex(index);
       },
       child: Container(
-        height: 30,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        height: 45,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(9),
@@ -615,27 +625,26 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
           children: [
             Text(
               text,
-              style: TextStyle(
-                fontSize: 10,
+              style: GoogleFonts.poppins(
+                fontSize: 14,
                 color: isSelected ? Colors.white : Colors.black,
-                fontWeight: FontWeight.w500,
+                fontWeight: FontWeight.w400,
               ),
             ),
-            if (count != null) ...[
+            // Display count only if it's selected
+            if (isSelected && count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
-                  color: isSelected
-                      ? Colors.white.withOpacity(0.2)
-                      : Colors.grey[300],
+                  color: Colors.white.withOpacity(0.2),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   count.toString(),
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : Colors.black,
-                    fontSize: 8,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -645,5 +654,4 @@ class _SalesExecutiveview_VacationState extends State<SalesMenViewVacation> {
         ),
       ),
     );
-  }
-}
+  }}
