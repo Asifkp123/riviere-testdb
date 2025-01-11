@@ -11,15 +11,15 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/s
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/TextFormField_Widget.dart';
-import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../Widgets/calendarTextfield_Widget.dart';
-import '../../../../../Widgets/enableSwitch_Widget.dart';
-import '../../../../../Widgets/locationTextfield_Widget.dart';
-import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../../Sales Executive/controller/homeScreenController.dart';
+import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/TextFormField_Widget.dart';
+import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../../Widgets/calendarTextfield_Widget.dart';
+import '../../../../../../Widgets/enableSwitch_Widget.dart';
+import '../../../../../../Widgets/locationTextfield_Widget.dart';
+import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import '../../../../../Sales Executive/controller/homeScreenController.dart';
 
 class ActiveCustomersScreen_GM extends StatelessWidget {
   const ActiveCustomersScreen_GM({super.key});

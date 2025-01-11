@@ -5,11 +5,12 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_GM/View/DashBoard/Widget/Containers.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import 'Widget/Containers.dart';
 
-class DashboardScreen_GM extends StatelessWidget {
-  const DashboardScreen_GM({super.key});
+
+class DashboardScreen_CRMGM extends StatelessWidget {
+  const DashboardScreen_CRMGM({super.key});
 
   @override
   Widget build(BuildContext context) {
