@@ -219,10 +219,6 @@ class MyApp extends StatelessWidget {
         ),
 
         home: DashboardScreenForGM(),
-
-
-
-
       ),
     );
   }

@@ -5,9 +5,8 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_For_Crm_GM/View/DashBoard/Widget/Containers.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/dashboradScreenForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 
 class DashboardScreen_CRMGM extends StatelessWidget {
   const DashboardScreen_CRMGM({super.key});
@@ -24,13 +23,13 @@ class DashboardScreen_CRMGM extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 0.0),
               child: Container(
                   padding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+                      const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
                   decoration: BoxDecoration(
                       color: const Color(0xFFEBEBEB),
                       borderRadius: BorderRadius.circular(26)),
                   child: TextFormField(
                     decoration: InputDecoration(
-                      // contentPadding: EdgeInsets.all(16),
+                        // contentPadding: EdgeInsets.all(16),
                         hintStyle: const TextStyle(
                             fontSize: 12.5, fontWeight: FontWeight.w400),
                         hintText: 'Mobile Number or Customer ID',
@@ -66,8 +65,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
               onTap: () {
                 //  callNext(TicketsRaisedScreen(), context);
               },
-              child: const CategoryContainer_GM(
-                
+              child: CategoryContainerGM(
                 completedVisibility: false,
                 scale: 4,
                 iconColor: Color(0xFFED5802),
@@ -94,7 +92,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     onTap: () {
                       //  callNext(AgentOverviewScreenTwo(), context);
                     },
-                    child: const CategoryContainer_GM(
+                    child: const CategoryContainerGM(
                       completedVisibility: true,
                       scale: 1.2,
                       iconColor: blue8ED0,
@@ -120,7 +118,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     onTap: () {
                       //  callNext(AgentOverviewScreenTwo(), context);
                     },
-                    child: const CategoryContainer_GM(
+                    child: const CategoryContainerGM(
                       completedVisibility: true,
                       scale: 1.2,
                       iconColor: blue8ED0,
@@ -176,7 +174,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     InkWell(
                       // onTap: () => callNext(
                       //     const PhoneOrdersForCustomerCareManager(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         scale: 0.8,
                         iconColor: blue66FF,
@@ -195,7 +193,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       // onTap: () => callNext(LocationShiftedScreen(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: true,
                         scale: 1,
                         iconColor: Color(0xFF00C6E1),
@@ -214,7 +212,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       // onTap: () => callNext(const PendingTaskHomeScreen(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         scale: 1,
                         iconColor: Color(0xFFF49E01),
@@ -233,7 +231,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       // onTap: () => callNext(const NewCustomers(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         iconColor: blue3F9D,
                         cancelledVisibility: false,
@@ -251,7 +249,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       //  onTap: () => callNext(const OtherCalls(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         iconColor: black0000,
                         cancelledVisibility: false,
@@ -269,7 +267,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       // onTap: () => callNext(const CustomersOnVacation(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         scale: 1,
                         iconColor: Color(0xFFDBD300),
@@ -289,7 +287,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     InkWell(
                       // onTap: () =>
                       //     callNext(const ExistingCustomerManager(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         iconColor: Color(0xFFB11F9F),
                         cancelledVisibility: false,
@@ -307,7 +305,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                     ),
                     InkWell(
                       //onTap: () => callNext(SplitAccountScreen(), context),
-                      child: const CategoryContainer_GM(
+                      child: const CategoryContainerGM(
                         completedVisibility: false,
                         scale: 1,
                         iconColor: Color(0xFF200DED),
@@ -333,7 +331,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
             ),
             Padding(
               padding:
-              const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
+                  const EdgeInsets.only(left: 44.5, right: 44.5, bottom: 35),
               child: SizedBox(
                 height: 80,
                 child: Row(
@@ -346,7 +344,7 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
                             transitionDuration:
-                            const Duration(milliseconds: 700),
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
@@ -357,8 +355,8 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -379,20 +377,20 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
                             transitionDuration:
-                            const Duration(milliseconds: 700),
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
                                 alignment: Alignment.bottomCenter,
                                 child:
-                                Information_TransparentContainerCCManager(),
+                                    Information_TransparentContainerCCManager(),
                               );
                             },
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -413,20 +411,20 @@ class DashboardScreen_CRMGM extends StatelessWidget {
                             barrierDismissible: true,
                             barrierColor: Colors.black.withOpacity(0.7),
                             transitionDuration:
-                            const Duration(milliseconds: 700),
+                                const Duration(milliseconds: 700),
                             context: context,
                             pageBuilder: (context, anim1, anim2) {
                               return const Align(
                                 alignment: Alignment.bottomCenter,
                                 child:
-                                waterCombinations_TransparentContainerCCManager(),
+                                    waterCombinations_TransparentContainerCCManager(),
                               );
                             },
                             transitionBuilder: (context, anim1, anim2, child) {
                               return SlideTransition(
                                 position: Tween(
-                                    begin: const Offset(0, 1),
-                                    end: const Offset(0, 0))
+                                        begin: const Offset(0, 1),
+                                        end: const Offset(0, 0))
                                     .animate(anim1),
                                 child: child,
                               );
@@ -1086,7 +1084,7 @@ class waterCombinations_TransparentContainerCCManager extends StatelessWidget {
                         ),
                         Text_Widget(
                           text:
-                          "Promoting proper digestion as well effective regulation of\nstomach and intestinal acids.",
+                              "Promoting proper digestion as well effective regulation of\nstomach and intestinal acids.",
                           fontSize: font10,
                           fontweight: wt400,
                           color: whiteFFFF,
@@ -1129,7 +1127,7 @@ class waterCombinations_TransparentContainerCCManager extends StatelessWidget {
                         ),
                         Text_Widget(
                           text:
-                          "Essential for bone development healthy teeth & Prevention of osteoporosis. Beneficial for proper nerve and muscular impulse helps in control stress.",
+                              "Essential for bone development healthy teeth & Prevention of osteoporosis. Beneficial for proper nerve and muscular impulse helps in control stress.",
                           fontSize: font10,
                           fontweight: wt400,
                           color: whiteFFFF,
@@ -1172,7 +1170,7 @@ class waterCombinations_TransparentContainerCCManager extends StatelessWidget {
                         ),
                         Text_Widget(
                           text:
-                          "Riviere is rich in magnesium, which is essential for our health.",
+                              "Riviere is rich in magnesium, which is essential for our health.",
                           fontSize: font10,
                           fontweight: wt400,
                           color: whiteFFFF,
@@ -1297,7 +1295,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Flushing systems and maintaining treatment facilities \nto ensure safe drinking water.",
+                                  "Flushing systems and maintaining treatment facilities \nto ensure safe drinking water.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1331,7 +1329,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and expanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1365,7 +1363,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and expanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1435,7 +1433,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Flushing systems and maintaining treatment facilities \nto ensure safe drinking water.",
+                                  "Flushing systems and maintaining treatment facilities \nto ensure safe drinking water.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1469,7 +1467,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and expanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1503,7 +1501,7 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                             ),
                             Text_Widget(
                               text:
-                              "Enhancing our network with newer technology and expanded capacity.",
+                                  "Enhancing our network with newer technology and expanded capacity.",
                               fontSize: font11,
                               fontweight: wt400,
                               color: whiteFFFF,
@@ -1544,11 +1542,11 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                     ),
                     child: Center(
                         child: Text_Widget(
-                          text: "Add New Information +",
-                          fontSize: font14,
-                          fontweight: wt600,
-                          color: whiteFFFF,
-                        )),
+                      text: "Add New Information +",
+                      fontSize: font14,
+                      fontweight: wt600,
+                      color: whiteFFFF,
+                    )),
                   ),
                 ),
               ),
@@ -1564,16 +1562,16 @@ class Information_TransparentContainerCCManager extends StatelessWidget {
                   ),
                   child: Center(
                       child: Row(
-                        children: [
-                          // SwitchDemo(),
-                          Text_Widget(
-                            text: "View More",
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: blue3F9D,
-                          ),
-                        ],
-                      )),
+                    children: [
+                      // SwitchDemo(),
+                      Text_Widget(
+                        text: "View More",
+                        fontSize: font14,
+                        fontweight: wt600,
+                        color: blue3F9D,
+                      ),
+                    ],
+                  )),
                 ),
               ),
             ],
@@ -1709,11 +1707,11 @@ class AddInformationDialog extends StatelessWidget {
                 ),
                 child: Center(
                     child: Text_Widget(
-                      text: "Save",
-                      fontSize: font19,
-                      fontweight: wt500,
-                      color: whiteFFFF,
-                    )),
+                  text: "Save",
+                  fontSize: font19,
+                  fontweight: wt500,
+                  color: whiteFFFF,
+                )),
               ),
             ],
           ),

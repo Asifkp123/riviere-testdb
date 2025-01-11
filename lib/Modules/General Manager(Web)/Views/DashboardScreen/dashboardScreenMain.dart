@@ -63,8 +63,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_GM/View/DashBoard/dashboardScreen_CRMGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/Service_Status_Sale.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_For_Crm_GM/View/DashBoard/dashboardScreen_CRMGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/customerOnVacationCRM_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/locationShiftedScreenCRM_BM.dart';
@@ -94,15 +93,15 @@ class DashboardScreenForGM extends StatelessWidget {
     const CustomersToggle_GM(),
     NewCustomerScreen(), //pending
 
-    const DashboardScreen_CRMGM(),
+    DashboardScreen_CRMGM(),
     TicketsRaisedScreenCRMGM(),
     PhoneOrderScreenCRMGM(),
     const ServiceStatusTabbarGM(),
-
-    SplitAccountScreenCRMGM(),
+    LocationShiftedScreenCRMGM(),
     NewCustomerScreenCRMGM(),
     CustomerOnVacationScreenCRMGM(),
-    LocationShiftedScreenCRMGM(),
+    SplitAccountScreenCRMGM(),
+
     const Center(
       child: Text('other call'),
     ),
