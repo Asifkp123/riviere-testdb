@@ -36,8 +36,7 @@ class NewCustomerReportGM extends StatelessWidget {
     ['Al Ain', '40',  'Zayd Al Fadl', 'j548264', '08/12/2024','Rahman KP', '2','2','2','2','2', ],
     ['Ajman', '40',  'Zayd Al Fadl', 'j548264', '08/12/2024','Rahman KP', '2','2','2','2','2', ],
     ['Ajman', '222',  'Zayd Al Fadl', 'j548264', '08/12/2024','Rahman KP', '2','2','2','2','2',],
-    ['Total', '', '', '', '', '400', '652','','','','',''
-    ],
+
   ];
   @override
   Widget build(BuildContext context) {
@@ -61,7 +60,7 @@ class NewCustomerReportGM extends StatelessWidget {
                         builder: (context,value,child) {
                           return Expanded(
                             child: Container(
-                              height: 37.8,
+                              height: 41,
                               decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(25),
@@ -80,13 +79,13 @@ class NewCustomerReportGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   IconButton(onPressed: (){
-                                    value.fromDateReport(context);
+                                    value.fromDateCustomerGM(context);
 
                                   }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedReportFromDate != null
-                                        ? "${value.selectedReportFromDate!.day} - ${value.selectedReportFromDate!.month} - ${value.selectedReportFromDate!.year}"
+                                    text:  value.selectedCustomerFromDateGM != null
+                                        ? "${value.selectedCustomerFromDateGM!.day} - ${value.selectedCustomerFromDateGM!.month} - ${value.selectedCustomerFromDateGM!.year}"
                                         : "From date",
                                     color: grey5454,
                                     fontSize: 14,
@@ -103,7 +102,7 @@ class NewCustomerReportGM extends StatelessWidget {
                         builder: (context,value,child) {
                           return Expanded(
                             child: Container(
-                              height: 37.8,
+                              height: 41,
                               decoration: BoxDecoration(
                                   color: whiteFFFF,
                                   borderRadius: BorderRadius.circular(25),
@@ -122,13 +121,13 @@ class NewCustomerReportGM extends StatelessWidget {
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   IconButton(onPressed: (){
-                                    value.toDateReport(context);
+                                    value.toDateCustomerGM(context);
 
                                   }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
                                   SizedBox(width: 8),
                                   Text_Widget(
-                                    text:  value.selectedReportToDate != null
-                                        ? "${value.selectedReportToDate!.day} - ${value.selectedReportToDate!.month} - ${value.selectedReportToDate!.year}"
+                                    text:  value.selectedCustomerToDateGM != null
+                                        ? "${value.selectedCustomerToDateGM!.day} - ${value.selectedCustomerToDateGM!.month} - ${value.selectedCustomerToDateGM!.year}"
                                         : "To date",
                                     color: grey5454,
                                     fontSize: 14,
@@ -142,7 +141,7 @@ class NewCustomerReportGM extends StatelessWidget {
                     ),
                     sizedBoxWT12,
                     Expanded(child: Container(
-                      height: 37.8,
+                      height: 41,
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
@@ -166,7 +165,7 @@ class NewCustomerReportGM extends StatelessWidget {
                     )),
                     sizedBoxWT12,
                     Expanded(child: Container(
-                      height: 37.8,
+                      height: 41,
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
@@ -214,10 +213,24 @@ class NewCustomerReportGM extends StatelessWidget {
                       ),
                     ),),
                     sizedBoxWT12,
-                    CircleAvatar(
-                      backgroundColor: blue3F9D,
-                      radius: 22  ,
-                      child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
+                    Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: grey9B9B),
+                        shape:  BoxShape.circle,
+
+                        boxShadow: [
+                          BoxShadow(
+                            color: greyDADA,
+                            blurRadius: 1,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: CircleAvatar(
+                        backgroundColor: whiteFFFF,
+                        radius: 23 ,
+                        child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: black0000,)),
+                      ),
                     ),
 
                     sizedBoxWT12,
@@ -226,7 +239,7 @@ class NewCustomerReportGM extends StatelessWidget {
                       onPressed: (){},
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
-                        fixedSize: Size(200,37.9,),
+                        fixedSize: Size(200,42,),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,

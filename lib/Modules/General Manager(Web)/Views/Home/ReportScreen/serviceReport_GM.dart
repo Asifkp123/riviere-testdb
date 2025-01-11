@@ -29,35 +29,107 @@ class ServiceReportGM extends StatelessWidget {
     'Postponed Date',
     'Service Date',
     'Remark',
-    'Service Charge'
+    'Service Charge',
     'Returned Date',
     'Completed Date',
   ];
 
   List<List<String>> allRows = [
-    ['Hot& Cool Dispenser','Sale ',
+    ['Hot& Cool Dispenser',
+      'Sale ',
       'Over Heating ',
       'I received a water gallon that is leaking, causing inconvenience.',
       'Residence Customer',
       'Amina',
+      '',
       'A1B2C3',
-      'Dubai','102', 'Amina',
-      '30/09/2024', '10/10/2023', '20/02/2025', '20/02/2025','Motor Complaint','4AED','20/06/2025', '20/08/2025', ],
-    ['Hot& Cool Dispenser','Sale ',
+      'Dubai',
+      '102',
+      'Amina',
+      '30/09/2024',
+      '10/10/2023',
+      '20/02/2025',
+      '20/02/2025',
+      'Motor Complaint',
+      '4AED',
+      '20/06/2025',
+      '20/08/2025', ], ['Hot& Cool Dispenser',
+      'Sale ',
       'Over Heating ',
       'I received a water gallon that is leaking, causing inconvenience.',
       'Residence Customer',
       'Amina',
+      '',
       'A1B2C3',
-      'Dubai','102', 'Amina',
-      '30/09/2024', '10/10/2023', '20/02/2025', '20/02/2025','Motor Complaint','4AED','20/06/2025', '20/08/2025', ],['Hot& Cool Dispenser','Sale ',
+      'Dubai',
+      '102',
+      'Amina',
+      '30/09/2024',
+      '10/10/2023',
+      '20/02/2025',
+      '20/02/2025',
+      'Motor Complaint',
+      '4AED',
+      '20/06/2025',
+      '20/08/2025', ], ['Hot& Cool Dispenser',
+      'Sale ',
       'Over Heating ',
       'I received a water gallon that is leaking, causing inconvenience.',
       'Residence Customer',
       'Amina',
+      '',
       'A1B2C3',
-      'Dubai','102', 'Amina',
-      '30/09/2024', '10/10/2023', '20/02/2025', '20/02/2025','Motor Complaint','4AED','20/06/2025', '20/08/2025', ],];
+      'Dubai',
+      '102',
+      'Amina',
+      '30/09/2024',
+      '10/10/2023',
+      '20/02/2025',
+      '20/02/2025',
+      'Motor Complaint',
+      '4AED',
+      '20/06/2025',
+      '20/08/2025', ], ['Hot& Cool Dispenser',
+      'Sale ',
+      'Over Heating ',
+      'I received a water gallon that is leaking, causing inconvenience.',
+      'Residence Customer',
+      'Amina',
+      '',
+      'A1B2C3',
+      'Dubai',
+      '102',
+      'Amina',
+      '30/09/2024',
+      '10/10/2023',
+      '20/02/2025',
+      '20/02/2025',
+      'Motor Complaint',
+      '4AED',
+      '20/06/2025',
+      '20/08/2025', ], ['Hot& Cool Dispenser',
+      'Sale ',
+      'Over Heating ',
+      'I received a water gallon that is leaking, causing inconvenience.',
+      'Residence Customer',
+      'Amina',
+      '',
+      'A1B2C3',
+      'Dubai',
+      '102',
+      'Amina',
+      '30/09/2024',
+      '10/10/2023',
+      '20/02/2025',
+      '20/02/2025',
+      'Motor Complaint',
+      '4AED',
+      '20/06/2025',
+      '20/08/2025', ],
+    ['Total','','','','','','','','','','','','','','','','','','','',],
+
+
+  ];
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,7 +147,7 @@ class ServiceReportGM extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 41,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -94,13 +166,13 @@ class ServiceReportGM extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     IconButton(onPressed: (){
-                                      value.fromDateReport(context);
+                                      value.fromDateServiceGM(context);
 
                                     }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
                                     SizedBox(width: 8),
                                     Text_Widget(
-                                      text:  value.selectedReportFromDate != null
-                                          ? "${value.selectedReportFromDate!.day} - ${value.selectedReportFromDate!.month} - ${value.selectedReportFromDate!.year}"
+                                      text:  value.selectedServiceFromDateGM != null
+                                          ? "${value.selectedServiceFromDateGM!.day} - ${value.selectedServiceFromDateGM!.month} - ${value.selectedServiceFromDateGM!.year}"
                                           : "From date",
                                       color: grey5454,
                                       fontSize: 14,
@@ -117,7 +189,7 @@ class ServiceReportGM extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 41,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -136,13 +208,13 @@ class ServiceReportGM extends StatelessWidget {
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     IconButton(onPressed: (){
-                                      value.toDateReport(context);
+                                      value.toDateServiceGM(context);
 
                                     }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
                                     SizedBox(width: 8),
                                     Text_Widget(
-                                      text:  value.selectedReportToDate != null
-                                          ? "${value.selectedReportToDate!.day} - ${value.selectedReportToDate!.month} - ${value.selectedReportToDate!.year}"
+                                      text:  value.selectedServiceToDateGM != null
+                                          ? "${value.selectedServiceToDateGM!.day} - ${value.selectedServiceToDateGM!.month} - ${value.selectedServiceToDateGM!.year}"
                                           : "To date",
                                       color: grey5454,
                                       fontSize: 14,
@@ -156,7 +228,7 @@ class ServiceReportGM extends StatelessWidget {
                       ),
                       sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -180,7 +252,7 @@ class ServiceReportGM extends StatelessWidget {
                       )),
                       sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -202,8 +274,9 @@ class ServiceReportGM extends StatelessWidget {
                           textColor: black0000,)
                         ,
                       )),
+                      sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -251,10 +324,24 @@ class ServiceReportGM extends StatelessWidget {
                         ),
                       ),),
                       sizedBoxWT12,
-                      CircleAvatar(
-                        backgroundColor: blue3F9D,
-                        radius: 22  ,
-                        child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: grey9B9B),
+                          shape:  BoxShape.circle,
+
+                          boxShadow: [
+                            BoxShadow(
+                              color: greyDADA,
+                              blurRadius: 1,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: whiteFFFF,
+                          radius: 23 ,
+                          child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: black0000,)),
+                        ),
                       ),
 
                       sizedBoxWT12,
@@ -263,7 +350,7 @@ class ServiceReportGM extends StatelessWidget {
                         onPressed: (){},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
-                          fixedSize: Size(200,37.8,),
+                          fixedSize: Size(200,42,),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -356,36 +443,36 @@ class ServiceReportGM extends StatelessWidget {
                 rows.length,
                     (index) {
                   // Check if the first cell is "Total"
-                  if (rows[index][0] == 'Total') {
-                    return DataRow(
-                      color: MaterialStateProperty.all(
-                        const Color(0xffEBEBEB), // Fixed color for "Total" row
-                      ),
-                      cells: [
-                        DataCell(Text_Widget(text:
-                          'Total',
-                            fontSize: font14,
+                      if (rows[index][0] == 'Total') {
+                        return DataRow(
+                          color: MaterialStateProperty.all(
+                            const Color(0xffEBEBEB), // Fixed color for "Total" row
+                          ),
+                          cells: [
+                            DataCell(Text_Widget(text:
+                            'Total',
+                              fontSize: font14,
 
-                        )),
-                        ...rows[index]
-                            .sublist(1)
-                            .asMap()
-                            .entries
-                            .map((entry) {
-                          final cell = entry.value;
-                          final columnIndex = entry.key + 1;
-                          return DataCell(
-                            Text_Widget(text:
-                              cell,
-                                fontSize: font14,
+                            )),
+                            ...rows[index]
+                                .sublist(1)
+                                .asMap()
+                                .entries
+                                .map((entry) {
+                              final cell = entry.value;
+                              final columnIndex = entry.key + 1;
+                              return DataCell(
+                                Text_Widget(text:
+                                cell,
+                                  fontSize: font14,
 
-                            ),
-                          );
-                        })
-                            .toList(),
-                      ],
-                    );
-                  }
+                                ),
+                              );
+                            })
+                                .toList(),
+                          ],
+                        );
+                      }
 
                   // Normal rows with SL number
                   return DataRow(

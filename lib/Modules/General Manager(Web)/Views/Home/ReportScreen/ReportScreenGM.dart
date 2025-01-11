@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/salesReport_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/serviceReport_BM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/salesReport_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/serviceReport_GM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -32,11 +32,11 @@ class ReportScreen_GM extends StatelessWidget {
               sizedBoxHT35,
               Expanded(
                 child: value.currentReportTab == 'Sales'
-                    ? SalesReportBm()
+                    ? SalesReportGM()
                     : value.currentReportTab == 'New Customers'
                         ? NewCustomerReportGM()
                         : value.currentReportTab == 'Service'
-                            ? ServiceReportBm()
+                            ? ServiceReportGM()
                             : ComplaintsReportGM(),
               ),
               sizedBoxHT16,

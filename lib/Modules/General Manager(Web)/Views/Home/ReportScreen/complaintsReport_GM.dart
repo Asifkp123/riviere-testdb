@@ -1,10 +1,14 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Providers/MainProvider.dart';
+import '../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 class ComplaintsReportGM extends StatelessWidget {
   ComplaintsReportGM({super.key});
@@ -50,6 +54,235 @@ class ComplaintsReportGM extends StatelessWidget {
               //     border: Border.all(color: whiteEBEB)),
               child: Column(
                 children: [
+                  Row(
+                    children: [
+                      Consumer<MainProvider>(
+                          builder: (context,value,child) {
+                            return Expanded(
+                              child: Container(
+                                height: 41,
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(color: grey9B9B),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:grey9B9B.withOpacity(0.3),
+                                        spreadRadius: 0,
+                                        blurRadius: 1,
+                                        offset: const Offset(1, 3), // Changes position of shadow
+                                      ),
+                                    ]
+
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    IconButton(onPressed: (){
+                                      value.fromDateComplaintsGM(context);
+
+                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
+                                    SizedBox(width: 8),
+                                    Text_Widget(
+                                      text:  value.selectedComplaintsFromDateGM != null
+                                          ? "${value.selectedComplaintsFromDateGM!.day} - ${value.selectedComplaintsFromDateGM!.month} - ${value.selectedComplaintsFromDateGM!.year}"
+                                          : "From date",
+                                      color: grey5454,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w500,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxWT12,
+                      Consumer<MainProvider>(
+                          builder: (context,value,child) {
+                            return Expanded(
+                              child: Container(
+                                height: 41,
+                                decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(25),
+                                    border: Border.all(color: grey9B9B),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color:grey9B9B.withOpacity(0.3),
+                                        spreadRadius: 0,
+                                        blurRadius: 1,
+                                        offset: const Offset(1, 3), // Changes position of shadow
+                                      ),
+                                    ]
+
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    IconButton(onPressed: (){
+                                      value.toDateComplaintsGM(context);
+
+                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
+                                    SizedBox(width: 8),
+                                    Text_Widget(
+                                      text:  value.selectedComplaintsToDateGM != null
+                                          ? "${value.selectedComplaintsToDateGM!.day} - ${value.selectedComplaintsToDateGM!.month} - ${value.selectedComplaintsToDateGM!.year}"
+                                          : "To date",
+                                      color: grey5454,
+                                      fontSize: 14,
+                                      fontweight: FontWeight.w500,
+                                    )
+                                  ],
+                                ),
+                              ),
+                            );
+                          }
+                      ),
+                      sizedBoxWT12,
+                      Expanded(child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color:grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(1, 3), // Changes position of shadow
+                              ),
+                            ]
+                        ),
+                        child:
+                        DropDownButton_Widget(
+                          height: 35 ,
+                          items:  ['102','104','106','206',],
+                          label: 'Select Route',
+                          textColor: black0000,)
+                        ,
+                      )),
+                      sizedBoxWT12,
+                      Expanded(child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color:grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(1, 3), // Changes position of shadow
+                              ),
+                            ]
+                        ),
+                        child:
+                        DropDownButton_Widget(
+                          height: 35 ,
+                          items:  ['A','B','C','D',],
+                          label: 'Customer',
+                          textColor: black0000,)
+                        ,
+                      )),
+                      sizedBoxWT12,
+
+                      Expanded(child: Container(
+                        height: 41,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color:grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(1, 3), // Changes position of shadow
+                              ),
+                            ]
+                        ),
+                        child:
+                        DropDownButton_Widget(
+                          height: 35 ,
+                          items:  ['A','B','C','D',],
+                          label: 'Complaint Type',
+                          textColor: black0000,)
+                        ,
+                      )),
+                      Expanded(child: Container(
+                        width: 154,
+                        padding: EdgeInsets.symmetric(vertical: 9.5,),
+                        margin: EdgeInsets.symmetric(horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: blue3F9D, // Background color
+                          borderRadius: BorderRadius.circular(28), // Rounded corners
+                          boxShadow: [
+                            BoxShadow(
+                              color: greyDADA,
+                              blurRadius: 1,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.search_outlined, color: whiteFFFF), // Location icon
+                            SizedBox(width: 8),
+                            Text_Widget(text: 'Search', fontSize: font14,color: whiteFFFF, )
+                          ],
+                        ),
+                      ),),
+                      sizedBoxWT12,
+                      Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(color: grey9B9B),
+                          shape:  BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: greyDADA,
+                              blurRadius: 1,
+                              offset: Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: CircleAvatar(
+                          backgroundColor: whiteFFFF,
+                          radius: 23 ,
+                          child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: black0000,)),
+                        ),
+                      ),
+
+                      sizedBoxWT12,
+
+                      ElevatedButton(
+                        onPressed: (){},
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: blue3F9D,
+                          fixedSize: Size(200,42,),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Image.asset(
+                              'assets/icons/downloadicon.png',
+                              width: 24.0,
+                              height: 24.0,
+                            ),
+                            sizedBoxWT8,
+                            Text_Widget(text: 'Download', fontSize: font16,
+                              fontweight: wt500,color: whiteFFFF,),
+
+                          ],
+                        ),
+                      )
+                    ],
+                  ),
+                  sizedBoxHT18,
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
                     child: _buildDataTable(allColumns, allRows,context),

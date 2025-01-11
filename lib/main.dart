@@ -39,6 +39,7 @@ import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreement
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/DashboardScreen/views/dashboardSection.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
@@ -89,6 +90,7 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
+import 'Modules/General Manager(Web)/Views/Home/ReportScreen/ReportScreenGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -276,7 +278,7 @@ class MyApp extends StatelessWidget {
 
         // home: ServiceReportScreenCRMGM(),
 
-        home: DashboardScreenForBM(),
+        home: DashboardScreenForAccInBM(),
         //
         // home: RouteDetailScreenForGM(),
       ),
