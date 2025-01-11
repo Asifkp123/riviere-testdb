@@ -268,7 +268,7 @@ class MyApp extends StatelessWidget {
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
 
-        home: DashboardScreenForBM(),
+        // home: DashboardScreenForBM(),
       ),
     );
   }
