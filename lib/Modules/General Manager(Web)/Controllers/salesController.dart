@@ -174,4 +174,25 @@ class SalesController extends ChangeNotifier {
   //   print("Continuing with the selected buildings: $selectedBuildings");
   //   notifyListeners();
   // }
+
+  ///for sales route details
+
+  //linear progress
+
+
+  bool _isFloorListVisibleGM = false;
+  bool _isOrderListVisibleGM = false;
+
+  bool get isFloorListVisibleGM => _isFloorListVisibleGM;
+  bool get isOrderListVisibleGM => _isOrderListVisibleGM;
+
+  void toggleFloorListVisibilityGM() {
+    _isFloorListVisibleGM = !_isFloorListVisibleGM;
+    notifyListeners();
+  }
+
+  void toggleOrderListVisibilityGM() {
+    _isOrderListVisibleGM = !_isOrderListVisibleGM;
+    notifyListeners();
+  }
 }
