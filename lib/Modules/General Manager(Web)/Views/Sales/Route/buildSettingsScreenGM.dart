@@ -11,7 +11,7 @@ import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
 import '../../../Controllers/dashboardScreenControllerForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 class BuildSettingsScreenGM extends StatelessWidget {
   const BuildSettingsScreenGM({super.key});
 

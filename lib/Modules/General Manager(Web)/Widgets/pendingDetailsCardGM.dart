@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 
 
 import '../../../Constants/SizedBox.dart';

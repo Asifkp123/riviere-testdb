@@ -1,4 +1,4 @@
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';

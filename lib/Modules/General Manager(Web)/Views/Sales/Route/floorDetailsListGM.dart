@@ -6,7 +6,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 class FloorDetailsListGM extends StatelessWidget {
   const FloorDetailsListGM({super.key});
 
