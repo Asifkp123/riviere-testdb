@@ -77,8 +77,8 @@ class HomeScreen_GM extends StatelessWidget {
                                 children: [
                                   RegionFilterButton(
                                     label: "All",
-                                    isSelected: generalValue.selectedFilterBtn == "ALL",
-                                    onTap: () => generalValue.updateFilterBtn("ALL"),
+                                    isSelected: generalValue.selectedFilterBtn == "All",
+                                    onTap: () => generalValue.updateFilterBtn("All"),
                                   ),
                                   sizedBoxWT10,
                                   RegionFilterButton(
@@ -1234,41 +1234,49 @@ class HomeScreen_GM extends StatelessWidget {
                                 ],
                               ),
                             ),
+                            ///accounts
+
+
+
                             sizedBoxHT16,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 13),
-                              child:
+                            if(generalValue.selectedFilterBtn=="All")...[
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 13),
+                                child:
 
-                              Text_Widget(
-                                text: "Accounts",
-                                fontweight: wt500,
-                                fontSize: 16,
-                                color: Colors.black,
+                                Text_Widget(
+                                  text: "Accounts",
+                                  fontweight: wt500,
+                                  fontSize: 16,
+                                  color: Colors.black,
+                                ),
                               ),
-                            ),
-                            sizedBoxHT10,
+                              sizedBoxHT10,
 
-                             Padding(
-                               padding: const EdgeInsets.symmetric(horizontal: 13),
-                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(child: buildCityCard("Dubai", "50,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Abu Dhabi", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Sharjah", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Ajman", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Al Ain", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Dubai", "10,000 AED", width,)),
-                                 
-                                ],
-                                                           ),
-                             ),
-                            sizedBoxHT29,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 13),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(child: buildCityCard("Dubai", "50,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Abu Dhabi", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Sharjah", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Ajman", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Al Ain", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Dubai", "10,000 AED", width,)),
+
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT29,
+                            ],
+
+
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 15),
                               child: Text_Widget(

@@ -30,6 +30,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/addStaffScreen/addStaffScreen.dart';
 import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
@@ -44,6 +45,8 @@ import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_
 import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Service_Status/ServiceStatus_Sales_CustomerDetails.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
@@ -90,7 +93,9 @@ import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tab
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/homeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/routeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Route/addSalesmanScreenGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/buildSettingsScreenGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -278,10 +283,13 @@ class MyApp extends StatelessWidget {
 
         // home: ServiceReportScreenCRMGM(),
 
-        // home: DashboardScreenForBM(),
-        //
+        // home: RouteDetailScreenForAdmin(),
+        // home: AddSalesmanScreen(),
+        // home:RouteDetailScreenForAdmin(),
         home: RouteDetailScreenForGM(),
-        // home: RouteScreenGM(),
+        // home:ServicestatusSaleCustDetExp(categoryName: 'Serviced', categoryColor: Colors.red, categoryIcon: '', categoryNameTextColor: Colors.red,)
+
+        // home: HomeScreen_GM(),
       ),
     );
   }

@@ -195,4 +195,42 @@ class SalesController extends ChangeNotifier {
     _isOrderListVisibleGM = !_isOrderListVisibleGM;
     notifyListeners();
   }
+
+  /// for add salesman
+
+  int? _selectedSalesManIndex;
+
+  int? get selectedSalesManIndex => _selectedSalesManIndex;
+
+  void selectSalesManIndex(int index) {
+    _selectedSalesManIndex = index;
+    notifyListeners();
+  }
+
+  /// for select the  floor
+  // int? _expandedIndex;
+  //
+  // int? get expandedIndex => _expandedIndex;
+  //
+  // void toggleDropdownRoute(int index) {
+  //   if (_expandedIndex == index) {
+  //     _expandedIndex = null; // Collapse if already expanded
+  //   } else {
+  //     _expandedIndex = index; // Expand the selected dropdown
+  //   }
+  //   notifyListeners(); // Notify listeners to rebuild UI
+  // }
+
+  int? _expandedIndex;
+
+  int? get expandedIndex => _expandedIndex;
+
+  void toggleDropdownRoute(int index) {
+    if (_expandedIndex == index) {
+      _expandedIndex = null; // Collapse if already expanded
+    } else {
+      _expandedIndex = index; // Expand the selected dropdown
+    }
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
 }
