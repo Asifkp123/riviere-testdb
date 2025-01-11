@@ -25,6 +25,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool? showStoreOperatorGM;
+
+  void showStoreOperatorScreenGM() {
+    showStoreOperatorGM = true;
+    notifyListeners();
+  }
+
 
   String currentInformationTab = 'All';
 
