@@ -3,11 +3,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Customer%20Care%20Manager/Widget/Customer%20Details%20ViewMore.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Customer%20Care%20Manager/Widget/ProductStatusViewMore.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/Customerdetails_Viewmore.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Widgets/ProductStatus_ViewMore.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'Customer Details ViewMore.dart';
+import 'ProductStatusViewMore.dart';
 
 
 

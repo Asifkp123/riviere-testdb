@@ -1,23 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Customer Care (Web)/Widgets/Container/ProductStatus_widget.dart';
+import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
+import '../../../../../Constants/fontWeights.dart';
+import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
+import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Widget/Product StatusMainPage.dart';
 import 'Widget/ThreeDropDownBotton.dart';
 
-class CustomerDetailsScreen extends StatelessWidget {
-  const CustomerDetailsScreen({super.key});
+class CustomerDetailsScreen_BM extends StatelessWidget {
+  const CustomerDetailsScreen_BM({super.key});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
+      backgroundColor: Colors.white,
       body: SingleChildScrollView(
         child: Column(
           children: [
