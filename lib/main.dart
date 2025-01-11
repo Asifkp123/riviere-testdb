@@ -29,8 +29,12 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/homeScreen/home_screen.dart';
 import 'Modules/Admin(web)/views/routes/building_settings_for_admin.dart';
 import 'Modules/Admin(web)/views/routes/missing_adjustments_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/routeDetailScreen_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/route_home_screen_for_admin.dart';
+import 'Modules/Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 import 'Modules/Admin(web)/views/routes/views_serviceAgreements/ServiceAgreementScreen_for_admin.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
@@ -72,12 +76,7 @@ import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/MissingAdjustment/missingAdjustmentTabbar.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/productWiseSalesReport.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/routeScreen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/newServiceAgreementGM.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
+
 import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
@@ -86,10 +85,14 @@ import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
+
+import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';
+import 'Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
+import 'Modules/SalesManager/views/homeScreen.dart/route_Screen.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
@@ -264,20 +267,11 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        home: BuildingSettings(),
-         // home: BuildingSettingsForAdmin(),
+
+        // home: BuildSettingsScreenGM(),
+        //  home: RouteHomeScreenForAdmin(),
+        //  home: RouteDetailScreenForAdmin(),
+        home: RouteDetailScreenForGM(),
       ),
     );
   }

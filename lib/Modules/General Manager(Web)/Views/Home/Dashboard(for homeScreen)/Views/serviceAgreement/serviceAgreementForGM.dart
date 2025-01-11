@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/serviceAgreement/returnServiceAgreementGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/Views/serviceAgreement/returnServiceAgreementGM.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
@@ -50,7 +50,7 @@ class ServiceAgreementForGM extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 17),
                   child: Container(
-                    height: 60,
+                    height: 72,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
                       vertical: 4,

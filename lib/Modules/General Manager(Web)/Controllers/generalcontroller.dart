@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 class GeneralController extends ChangeNotifier {
 
@@ -348,6 +349,51 @@ class GeneralController extends ChangeNotifier {
       _itemCounts[index] = ((_itemCounts[index]! - 1).clamp(0, double.infinity)).toInt();
       notifyListeners();
     }
+  }
+
+  ///for sales route
+
+
+  TextEditingController fromDateController = TextEditingController();
+  TextEditingController toDateController = TextEditingController();
+
+  DateTime? selectedFromDateMA;
+  DateTime? selectedToDateMA;
+
+  Future<void> selectFromDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedFromDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedFromDateMA) {
+      dateProvider.adminFromDateMA(picked);
+    }
+  }
+
+  Future<void> selectToDateMA(BuildContext context) async {
+    final dateProvider = Provider.of<GeneralController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedToDateMA,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedToDateMA) {
+      dateProvider.adminToDateMA(picked);
+    }
+  }
+
+  void adminFromDateMA(DateTime? date) {
+    selectedFromDateMA = date;
+    notifyListeners();
+  }
+
+  void adminToDateMA(DateTime? date) {
+    selectedToDateMA = date;
+    notifyListeners();
   }
 
 

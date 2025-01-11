@@ -113,14 +113,27 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
     showPenaltyDetailScreen = false;
     showPaymentHistoryScreen = false;
     showCorporateCustomer2DetailScreen = false;
+
+    notifyListeners();
+  }
+  bool? showBuildSettings;
+  bool? showProductSalesReport;
+
+
+  void showBuildSettingsScreen() {
+    showBuildSettings = true;
+    notifyListeners();
+  }
+  void showProductSalesReportScreen() {
+    showProductSalesReport = true;
     notifyListeners();
   }
 
   void backToRoutScreen() {
     showServiceAgreement = false;
     showMissingAdjustment = false;
-    // showProductSalesReport = false;
-    // showBuildSettings = false;
+    showProductSalesReport = false;
+    showBuildSettings = false;
     notifyListeners();
   }
   String _currentServiceTab = 'New';
@@ -130,6 +143,8 @@ class DashboardScreenControllerForGM extends ChangeNotifier{
     _currentServiceTab = item;
     notifyListeners();
   }
+
+
 
 
 }

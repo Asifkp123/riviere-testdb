@@ -70,6 +70,7 @@ class HomeScreen_GM extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            ///for region filtering
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: Row(
@@ -115,6 +116,7 @@ class HomeScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT20,
+                            ///for calender,fromdate,todate
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 8.0),
@@ -227,6 +229,7 @@ class HomeScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT35,
+                            ///for percentage
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 13),
                               child: Row(
@@ -941,6 +944,8 @@ class HomeScreen_GM extends StatelessWidget {
                                 ],
                               ),
                             ),
+
+                            /// next
                             sizedBoxHT18,
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 10),
