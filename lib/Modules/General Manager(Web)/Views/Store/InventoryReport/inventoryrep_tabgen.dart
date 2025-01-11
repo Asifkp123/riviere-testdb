@@ -54,7 +54,7 @@ class InventoryReportTabGen extends StatelessWidget {
     ];
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor:whiteFFFF,
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
