@@ -57,12 +57,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/dri
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Vacation.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20Men%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
@@ -71,6 +69,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/widgets/sideBarForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Driver%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Exicutive%20GM/Sales%20Executive%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMen%20Toggle%20GM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -79,10 +81,10 @@ class DashboardScreenForGM extends StatelessWidget {
   final List<Widget> sections = [
     DashboardScreen_GM(),
     ReportScreen_BM(),
-    NormalAndStatic(),
-    SalesExecutiveToggle(),
-    SalesMenToggle(),
-    DriverToggle(),
+    RouteDetailScreenForGM(),
+    SalesExecutiveToggleGm(),
+    SalesMenToggleGm(),
+    DriverToggleGm(),
     CustomersScreenBm(),
     NewCustomerScreen(),
     CreateRoutesScreen(),
