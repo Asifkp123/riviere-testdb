@@ -73,11 +73,12 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
 import '../../../Salesman/views/homeScreen/homeScreen.dart';
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    HomeScreen(),
+    NewCustomerScreen_Gm(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),
