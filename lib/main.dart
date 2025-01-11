@@ -10,10 +10,10 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/das
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
@@ -38,17 +38,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
-import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
-import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
-import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
-import 'Modules/General Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
+
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -228,30 +218,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
 
-
-        home: ServiceReportScreenCRMGM(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: NewCustomer(),
-
-        // home: InventoryscreenTabbar(),
-        // home: SubscriptionScreen(),
-        // home: HotCoolDispenserScreen(),
-         // home: ServiceStatusCustomerDetails(),
-        // home: ServiceTechnicianHomeScreen(),
+        home: DashboardScreenForGM(),
       ),
     );
   }
