@@ -11,7 +11,6 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inv
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
-import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/BottomNavigationBar/Bottom%20NavigationBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
@@ -53,12 +52,7 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentFailScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Cart/Views/paymentSuccessScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscribeNowScreen.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Subscription/Views/subscriptionScreen.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
-import 'Modules/Customer App/views/GuestCustomer/Home Screen/Profile/Views/profileScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
@@ -82,7 +76,6 @@ import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
