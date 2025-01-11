@@ -496,7 +496,7 @@ class InventallGen extends StatelessWidget {
                                   width: 300, // Fixed width for FromDate
                                   child: InkWell(
                                     onTap: () {
-                                      genPro.selectFromDate(context);
+                                      // genPro.selectFromDate(context);
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -529,7 +529,7 @@ class InventallGen extends StatelessWidget {
                                   width: 300, // Fixed width for ToDate
                                   child: InkWell(
                                     onTap: () {
-                                      genPro.selectToDate(context);
+                                      // genPro.selectToDate(context);
                                     },
                                     child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 12),

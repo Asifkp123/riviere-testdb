@@ -86,6 +86,7 @@ import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
 import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
@@ -249,8 +250,7 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ),
-        ChangeNotifierProvider(
+        ), ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
         ChangeNotifierProvider(
@@ -274,10 +274,11 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: BuildSettingsScreenGM(),
-        //  home: RouteHomeScreenForAdmin(),
-        //  home: RouteDetailScreenForAdmin(),
-        home: RouteDetailScreenForGM(),
+        // home: ServiceReportScreenCRMGM(),
+
+        home: DashboardScreenForBM(),
+        //
+        // home: RouteDetailScreenForGM(),
       ),
     );
   }
