@@ -28,7 +28,20 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
+
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/corporateCustomer/corporate_customer_detail_screen.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
+import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/Product_wise_sales_Report.dart';
+import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
+import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
+import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
@@ -37,6 +50,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/SalesReportTab/salesrepot_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
@@ -190,6 +204,9 @@ class MyApp extends StatelessWidget {
           create: (context) => SideBarController(),
         ),
         ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
+        ChangeNotifierProvider(
           create: (context) => SalesController(),
         ),
         ChangeNotifierProvider(
@@ -212,7 +229,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
@@ -223,30 +241,8 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
 
-
-        home: ServiceReportScreenCRMGM(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: NewCustomer(),
-
-        // home: InventoryscreenTabbar(),
-        // home: SubscriptionScreen(),
-        // home: HotCoolDispenserScreen(),
-         // home: ServiceStatusCustomerDetails(),
-        // home: ServiceTechnicianHomeScreen(),
+        home: DashboardScreenForBM(),
       ),
     );
   }

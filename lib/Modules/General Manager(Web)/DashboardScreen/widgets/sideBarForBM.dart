@@ -7,6 +7,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../Branch Manager (web)/Branch Controller/dashboardScreenControllerForBM.dart';
+
 
 
 class SidebarForBM extends StatelessWidget {
