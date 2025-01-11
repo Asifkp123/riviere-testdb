@@ -409,5 +409,64 @@ class GeneralController extends ChangeNotifier {
   }
 
 
+
+
+  int _selectedIndexsales = 0;
+
+  int get selectedIndexsales => _selectedIndexsales;
+
+  void setSelectedIndexSales(int index) {
+    _selectedIndexsales = index;
+    notifyListeners(); //
+  }
+
+
+  TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
+  TextEditingController toDateControllerForSalesReportTab = TextEditingController();
+
+  DateTime? selectedFromDateSalesReportTab;
+  DateTime? selectedToDateSalesReportTab;
+
+  Future<void> fromeDatepickerForSalesReportTabPage(
+      BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesReportTab) {
+      selectedFromDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForSalesReportTabPage(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesReportTab ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesReportTab) {
+      selectedToDateSalesReportTab = picked;
+      notifyListeners();
+    }
+  }
+
+
+  String _currentItem = 'Creditors';
+  String get currentItem => _currentItem;
+
+  // Function to update the selected tab
+  void creditReportScreenTabString(String tabName) {
+    _currentItem = tabName;
+    notifyListeners();
+  }
+
+
+
 }
 
