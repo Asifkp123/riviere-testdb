@@ -78,6 +78,15 @@ import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeSc
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/routeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/newServiceAgreementGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/corpcust_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/payhist_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/techinnovationgen.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
+import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/homeScreen.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/Routes/BuildingSettings.dart';
