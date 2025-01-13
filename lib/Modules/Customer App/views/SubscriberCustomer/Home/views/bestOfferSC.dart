@@ -11,7 +11,7 @@ import '../../../../../../../Constants/myColors.dart';
 class BestOfferSC extends StatelessWidget {
   const BestOfferSC({super.key});
 
-  @override
+
   @override
   Widget build(BuildContext context) {
     List<String>offerImg=[
