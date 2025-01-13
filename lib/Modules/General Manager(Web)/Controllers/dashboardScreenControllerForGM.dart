@@ -122,9 +122,79 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   bool? showDriverVacation;
   bool? showDriverLeave;
   bool? showReportScreen;
+  bool? showRouteDetail;
+  bool? showTotalRaisedTicketsCRM;
 
-  void showReportDetailsScreenScreen() {
-    showReportScreen = true;
+  void showTotalRaisedTicketsScreenCRM() {
+    showTotalRaisedTicketsCRM = true;
+    notifyListeners();
+  }
+
+  bool? showPhoneOrderCMR;
+
+  void showPhoneOrderScreenCMR() {
+    showPhoneOrderCMR = true;
+    notifyListeners();
+  }
+
+  bool? showLocationShifted;
+
+  void showLocationShiftedScreen() {
+    showLocationShifted = true;
+    notifyListeners();
+  }
+
+  bool? showPendingTask;
+
+  void showPendingTaskScreen() {
+    showPendingTask = true;
+    notifyListeners();
+  }
+
+  bool? showNewCustomerCMR;
+
+  void showNewCustomerCMRScreen() {
+    showNewCustomerCMR = true;
+    notifyListeners();
+  }
+
+  bool? showOtherCall;
+
+  void showOtherCallScreen() {
+    showOtherCall = true;
+    notifyListeners();
+  }
+
+  bool? showCustomerOnvacation;
+
+  void showCustomerOnvacationScreen() {
+    showCustomerOnvacation = true;
+    notifyListeners();
+  }
+
+  bool? showExistingCustomer;
+
+  void showExistingCustomerScreen() {
+    showExistingCustomer = true;
+    notifyListeners();
+  }
+
+  bool? showSplitAccount;
+
+  void showSplitAccountScreen() {
+    showSplitAccount = true;
+    notifyListeners();
+  }
+
+  bool? showAgentScreen;
+
+  void showAgentDetailsScreen() {
+    showAgentScreen = true;
+    notifyListeners();
+  }
+
+  void showRouteDetailScreen() {
+    showRouteDetail = true;
     notifyListeners();
   }
 
@@ -177,11 +247,11 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     showPhoneOrder = true;
     notifyListeners();
   }
+
   void showTotalRaisedTicketsScreen() {
     showTotalRaisedTickets = true;
     notifyListeners();
   }
-
 
   void showMissingAdjustmentScreen() {
     showMissingAdjustment = true;
@@ -332,6 +402,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     showTotalSalesAmountDetailScreen = true;
     notifyListeners();
   }
+
   void showTotalReceivedScreen() {
     showTotalReceivedDetailScreen = true;
     notifyListeners();
@@ -366,7 +437,19 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showTotalRaisedTicketsCRM = false;
+    showPhoneOrderCMR = false;
+    showLocationShifted = false;
+    showPendingTask = false;
+    showNewCustomerCMR = false;
+    showOtherCall = false;
+    showCustomerOnvacation = false;
+    showExistingCustomer = false;
+    showAgentScreen = false;
+    showSplitAccount = false;
     showReportScreen = false;
+    showRouteDetail = false;
+
     showDriverActive = false;
     showDriverVacation = false;
     showDriverLeave = false;
@@ -399,14 +482,15 @@ class DashboardScreenControllerForGM with ChangeNotifier {
 
     notifyListeners();
   }
+
   bool? showBuildSettings;
   bool? showProductSalesReport;
-
 
   void showBuildSettingsScreen() {
     showBuildSettings = true;
     notifyListeners();
   }
+
   void showProductSalesReportScreen() {
     showProductSalesReport = true;
     notifyListeners();
@@ -450,4 +534,3 @@ class SideBarControllerForGM with ChangeNotifier {
     notifyListeners();
   }
 }
-

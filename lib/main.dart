@@ -20,6 +20,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
@@ -54,6 +55,7 @@ import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/sales/Create Routes/createRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -90,6 +92,8 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/salesControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/Account Dashboard Screen/views/dashboardSection.dart';
 import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Customer_Details_Service_Status_CRM_GM/Widget/CustomerdetailsViewCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
@@ -98,6 +102,7 @@ import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Sales Main/normalAndStaticToggle.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -240,9 +245,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => SideBarController(),
         ),
-        // ChangeNotifierProvider(
-        //   create: (context) => SalesController(),
-        // ),
+        ChangeNotifierProvider(
+          create: (context) => SalesController(),
+        ),
         ChangeNotifierProvider(
           create: (context) => CRMController(),
         ),
@@ -251,10 +256,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
@@ -265,9 +270,17 @@ class MyApp extends StatelessWidget {
           create: (context) => DashboardScreenControllerForGM(),
         ),
         ChangeNotifierProvider(
+          create: (context) => SalesControllerGM(),
+        ),
+
+        ChangeNotifierProvider(
           create: (context) => LogInController(),
         ),
 
+
+        ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

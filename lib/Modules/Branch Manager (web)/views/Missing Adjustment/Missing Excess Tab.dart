@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
@@ -30,7 +31,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) {final provider=Provider.of<DashboardScreenControllerForBM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -64,7 +65,7 @@ class MissingAdjustmentAndExcessTabBar extends StatelessWidget {
                             children: [
                               InkWell(
                                 onTap: () {
-                                  back(context);
+                                 provider.backToPreviousScreen();
                                 },
                                 child: Container(
                                   height: 30,
