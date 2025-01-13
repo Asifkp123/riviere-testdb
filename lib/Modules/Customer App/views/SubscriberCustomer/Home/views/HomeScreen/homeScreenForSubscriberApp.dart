@@ -24,7 +24,7 @@ import 'Widget/SearchBarForSubscriberApp.dart';
 import 'Widget/dynamicContainerSubApp.dart';
 
 
-class HomeScreenSubscriberApp extends StatelessWidget {
+class HomeScreenForSubscriberApp extends StatelessWidget {
 
   final SubscriberController subValue = SubscriberController();
 
@@ -84,7 +84,7 @@ class HomeScreenSubscriberApp extends StatelessWidget {
   ];
 
 
-  HomeScreenSubscriberApp({super.key});
+  HomeScreenForSubscriberApp({super.key});
   @override
 
   Widget build(BuildContext context) {

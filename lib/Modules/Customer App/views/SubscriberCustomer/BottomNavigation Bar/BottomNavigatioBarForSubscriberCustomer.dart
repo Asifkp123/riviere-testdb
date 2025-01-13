@@ -31,7 +31,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
               PaymentPageSubApp(),
               CouponPageSubApp(),
               CartpageSubApp(),
-              HomeScreenSubscriberApp(),
+              HomeScreenForSubscriberApp(),
             ],
           ),
 

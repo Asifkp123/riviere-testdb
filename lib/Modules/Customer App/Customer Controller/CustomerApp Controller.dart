@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 
 class CustomerController extends ChangeNotifier{
 
@@ -198,10 +200,14 @@ class CustomerController extends ChangeNotifier{
   int  thirdOtp = 333333;
   void pageNavigationForCustomerApp(BuildContext context){
     final enterOtp = otpControllerCA.text.trim();
+
     if(enterOtp == firstOtp.toString()){
-      callNextReplacement(HomeScreenForGuestCustomerApp,context);
+      callNextReplacement(HomeScreenForGuestCustomerApp(),context);
+    }else if(enterOtp == secondOtp.toString()){
+      callNextReplacement(HomeScreenForLoginCustomerApp(),context);
+    }else if(enterOtp == thirdOtp.toString()){
+      callNextReplacement(HomeScreenForSubscriberApp(),context);
     }
   }
-
-
+  notifyListeners();
 }

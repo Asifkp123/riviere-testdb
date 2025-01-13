@@ -147,7 +147,10 @@ class OtpScreenCA extends StatelessWidget {
                         fontSize: font16,
                         height: height/15.6,
                         width:width,
-                        onPressed: (){}),
+                        onPressed: (){
+                          value.pageNavigationForCustomerApp(context);
+                        }
+                    ),
                     sizedBoxHT45,
                     TextButton(
                         onPressed: () {},
