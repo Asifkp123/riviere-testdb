@@ -2,6 +2,9 @@
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
+import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 
 class CustomerController extends ChangeNotifier{
 
@@ -185,6 +188,19 @@ class CustomerController extends ChangeNotifier{
   void changeStatusToServiced(int index) {
     complaintStatus[index] = "Serviced";
     notifyListeners();  // Notify all listeners (widgets) to rebuild
+  }
+
+  // check page Navigation For CustomerApp otp page
+  TextEditingController otpControllerCA = TextEditingController();
+
+  int  firstOtp = 111111;
+  int  secondOtp = 222222;
+  int  thirdOtp = 333333;
+  void pageNavigationForCustomerApp(BuildContext context){
+    final enterOtp = otpControllerCA.text.trim();
+    if(enterOtp == firstOtp.toString()){
+      callNextReplacement(HomeScreenForGuestCustomerApp,context);
+    }
   }
 
 

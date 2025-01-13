@@ -66,6 +66,8 @@ import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import 'Modules/Customer App/views/Login Screen/getOtpScreen.dart';
+import 'Modules/Customer App/views/Login Screen/otpScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
@@ -290,7 +292,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: BottomNavigationBarForGuestCustomerApp(),
+        home: OtpScreenCA(),
 
       ),
     );
