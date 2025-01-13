@@ -16,7 +16,7 @@ Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
     child: MasonryGridView(
       shrinkWrap: true,
         gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: 2,
+          crossAxisCount: 1,
         ),
         // mainAxisSpacing: 10,
         crossAxisSpacing: 56,
@@ -28,7 +28,14 @@ Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.02),
+                    spreadRadius: 0.5,
+                    blurRadius: 4,
+                    offset: Offset(2, 4),
+                  ),
+                ],
               ),
               child: Column(
                 children: [
