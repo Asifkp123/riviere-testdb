@@ -55,14 +55,19 @@ class PaymentPageSubApp extends StatelessWidget {
               sizedBoxHT20,
               PaymentRadioButtonWidgetSubApp(context),
               sizedBoxHT10,
-              PaymentRadioButtonWidgetSubApp(context),
+              PayMentDetailsContainerSubApp(context),
               // paybotton
               sizedBoxHT15,
               Align(
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   onPressed: () {
-
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return DeliveryTimeDialogSubApp();
+                      },
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: blue2C3F,

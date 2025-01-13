@@ -4,14 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
-import '../../../Customer Controller/CustomerApp Controller.dart';
-import '../../GuestCustomer/Views/Home Screen/View/AddToCart/AddToCart.dart';
-import '../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
-import '../../GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
-import '../../LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../../GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
 import '../Cart/CartPageSubApp.dart';
 import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
+import '../PaymentPage/PaymentPageSubApp.dart';
 
 
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
@@ -30,8 +27,8 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.subscriberCurrentIndex,
             children: [
-              HomeScreenSubscriberApp(),
-              HomeScreenSubscriberApp(),
+              PaymentpageGuestApp(),
+              PaymentPageSubApp(),
               CouponPageSubApp(),
               CartpageSubApp(),
               HomeScreenSubscriberApp(),

@@ -17,8 +17,13 @@ import '../../../GuestCustomer/Views/Home Screen/View/Widget/LastList Widget.dar
 import '../../../GuestCustomer/Views/Home Screen/View/Widget/LocationSelection Widget.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Widget/Search Bar Widget.dart';
 import '../LoginCustomerController/LogInController.dart';
+import 'AccessoriesPageLogIn/accessoriesPageLogInApp.dart';
+import 'CouponPage/CouponPageLogInApp.dart';
+import 'FiveGallonBottlePageLogInApp/FiveGallonBottleLogInApp.dart';
+import 'Widget/LocationSelectionWidgetLogInApp.dart';
 import 'Widget/Phone OrderContainer.dart';
 import 'Widget/carousalForLoginCustomer.dart';
+import 'Widget/lastListLoginApp.dart';
 import 'Widget/left 2 Container.dart';
 
 class HomeScreenForLoginCustomerApp extends StatelessWidget {
@@ -74,10 +79,10 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
         "One sip at a time, conquer the field!",
   ];
   final List<Widget> pages = [
-    CouponPage(),
-    FiveGallonBottlePage(),
-    AccessoriesPage(),
-    FiveGallonBottlePage(),
+    CouponPageLogInApp(),
+    FiveGallonBottlePageLogInApp(),
+    AccessoriesPageLogInApp(),
+    // FiveGallonBottlePage(),
   ];
 
 
@@ -97,9 +102,24 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Image.asset(
-                      "assets/icons/locationIconForLoginCustomer.png",
-                      scale: 4,
+                    InkWell(
+                      onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                topRight: Radius.circular(16),
+                              ),
+                            ),
+                            builder: (context) =>  LocationSelectionWidgetLogInApp(),
+                          );
+                      },
+                      child: Image.asset(
+                        "assets/icons/locationIconForLoginCustomer.png",
+                        scale: 4,
+                      ),
                     ),
                     SizedBox(width: width/45.67),
                     Column(
@@ -640,7 +660,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
 
                   //last List....
                   SizedBox(height: height/23.87,),
-                  LastList(),
+                  LastListLogInApp(),
 
                   //Phone Order Devaider
                   SizedBox(height: height/23.87,),

@@ -9,8 +9,8 @@ import '../../../../../../../../../Constants/myColors.dart';
 import 'Widget/Payment RadioBotton.dart';
 import 'Widget/PaymentDetailsWidget.dart';
 
-class Paymentpage extends StatelessWidget {
-  const Paymentpage({super.key});
+class PaymentpageGuestApp extends StatelessWidget {
+  const PaymentpageGuestApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +63,12 @@ class Paymentpage extends StatelessWidget {
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   onPressed: () {
-
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return DeliveryTimeDialogGuestApp();
+                      },
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: blue2C3F,

@@ -11,12 +11,14 @@ import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import '../../../../LoginCustomer/Views/Home Screen/Widget/LocationSelectionWidgetLogInApp.dart';
 import 'AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 import 'CouponPage/CouponPageSubApp.dart';
 import 'FiveGallonBottleSubApp/FiveGallonBottlePageSubApp.dart';
 import 'Widget/CustomCarouselSubAppCustomer.dart';
 import 'Widget/CustomerSupportContainerSubApp.dart';
 import 'Widget/LastListSubApp.dart';
+import 'Widget/LocationSelectionWidgetSubApp.dart';
 import 'Widget/PhoneOrderContainerSubApp.dart';
 import 'Widget/SearchBarForSubscriberApp.dart';
 import 'Widget/dynamicContainerSubApp.dart';
@@ -78,7 +80,7 @@ class HomeScreenSubscriberApp extends StatelessWidget {
     CouponPageSubApp(),
     FiveGallonBottlePageSubApp(),
     AccessoriesPageSubApp(),
-    FiveGallonBottlePage(),
+    // FiveGallonBottlePage(),
   ];
 
 
@@ -98,9 +100,24 @@ class HomeScreenSubscriberApp extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Image.asset(
-                        "assets/icons/locationIconForLoginCustomer.png",
-                        scale: 4,
+                      InkWell(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            shape: const RoundedRectangleBorder(
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(16),
+                                topRight: Radius.circular(16),
+                              ),
+                            ),
+                            builder: (context) =>  LocationSelectionWidgetSubApp(),
+                          );
+                        },
+                        child: Image.asset(
+                          "assets/icons/locationIconForLoginCustomer.png",
+                          scale: 4,
+                        ),
                       ),
                       SizedBox(width: width/45.67),
                       Column(

@@ -6,32 +6,30 @@ import 'package:riviere/Constants/fontWeights.dart';
 // Lists for different price details
 final List<String> lastListNames = [
   "Hot & Cool Dispenser",
-  "Hot & Cool Dispenser",
-  "Hot & Cool Dispenser",
+  "1.5 Litter x 12 Pieces",
 ];
 
 final List<String> actualPrices = [
   "365",
   "275",
-  "185 ",
+
 ];
 
 final List<String> originalPrices = [
   "400",
   "300",
-  "200",
+
 ];
 
 final List<String> offerPercentages = [
   "8.75% off",
   "8.33% off",
-  "7.50% off",
+
 ];
 
 final List<String> image = [
   "assets/hot_and_cool_dispenser[1].png",
-  "assets/hot_and_cool_dispenser[1].png",
-  "assets/hot_and_cool_dispenser[1].png",
+  "assets/emptybottleHo.png",
 ];
 
 Widget LastListSubApp() {

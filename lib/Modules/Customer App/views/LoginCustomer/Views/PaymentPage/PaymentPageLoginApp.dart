@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../../../Constants/myColors.dart';
@@ -56,14 +55,17 @@ class PaymentPageLogInApp extends StatelessWidget {
               sizedBoxHT20,
               PaymentRadioButtonWidgetLogInApp(context),
               sizedBoxHT10,
-              PaymentRadioButtonWidgetSubApp(context),
-              // paybotton
-              sizedBoxHT15,
+              PayMentDetailsContainerLogInApp(context),
               Align(
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   onPressed: () {
-
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return DeliveryTimeDialogLoginApp();
+                      },
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: blue2C3F,
