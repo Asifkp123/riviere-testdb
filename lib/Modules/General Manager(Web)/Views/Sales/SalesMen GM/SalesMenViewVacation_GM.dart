@@ -14,6 +14,7 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/views/sales/Sales Executives/Widgets/Pending cards.dart';
 import '../../../../Branch Manager (web)/views/sales/Sales Executives/Widgets/cards.dart';
 import '../../../Controllers/generalcontroller.dart';
+import 'Widget/BuildingContainerSalesMenGM.dart';
 
 
 class SalesMenVacationView_GM extends StatelessWidget {
@@ -406,8 +407,8 @@ class SalesMenVacationView_GM extends StatelessWidget {
                                         child: Column(
                                           children: [
                                             InkWell(
-                                              onTap: () => branchValue
-                                                  .fromeDatepickerForBranchHome(
+                                              onTap: () => generalValue
+                                                  .fromDatePickerSalesGM(
                                                   context),
                                               child: Container(
                                                 // width: 170,
@@ -426,12 +427,12 @@ class SalesMenVacationView_GM extends StatelessWidget {
                                                   mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    branchValue.selectedFromDateBranchHome !=
+                                                    generalValue.selectedFromDateSalesGM !=
                                                         null
                                                         ? Text(DateFormat(
                                                         'dd/MM/yyyy')
-                                                        .format(branchValue
-                                                        .selectedFromDateBranchHome!))
+                                                        .format(generalValue
+                                                        .selectedFromDateSalesGM!))
                                                         : Text("From Date",
                                                         style:
                                                         GoogleFonts.poppins(
@@ -450,8 +451,8 @@ class SalesMenVacationView_GM extends StatelessWidget {
                                             ),
                                             sizedBoxHT15,
                                             InkWell(
-                                              onTap: () => branchValue
-                                                  .ToDatepickerForBranchHome(context),
+                                              onTap: () => generalValue
+                                                  .toDatePickerSalesGM(context),
                                               child: Container(
                                                 // width: 170,
                                                 padding: const EdgeInsets.symmetric(
@@ -469,12 +470,12 @@ class SalesMenVacationView_GM extends StatelessWidget {
                                                   mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    branchValue.selectedToDateBranchHome !=
+                                                    generalValue.selectedToDateSalesGM !=
                                                         null
                                                         ? Text(DateFormat(
                                                         'dd/MM/yyyy')
-                                                        .format(branchValue
-                                                        .selectedToDateBranchHome!))
+                                                        .format(generalValue
+                                                        .selectedToDateSalesGM!))
                                                         : Text("To Date",
                                                         style:
                                                         GoogleFonts.poppins(
@@ -598,7 +599,7 @@ class SalesMenVacationView_GM extends StatelessWidget {
                                     ),
                                   ),
                                   sizedBoxHT18,
-                                  buildBuildingContainers(context),
+                                  BuildingContainersSalesMen_GM(context),
                                   // // Conditional Rendering of Widgets
                                   // if (generalValue.selectedToggleIndex == 0)
                                   //   SalesExecutiveEnquiriesList(), // Enquiry Page Widget

@@ -147,147 +147,301 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                               },
                                             )),
                                       ),
+                                      // Expanded(
+                                      //   flex: 1,
+                                      //   child: Row(
+                                      //     children: [
+                                      //       Flexible(
+                                      //         flex: 1,
+                                      //         child: Container(
+                                      //             padding: EdgeInsets.symmetric(
+                                      //                 vertical: 3),
+                                      //             width: 150,
+                                      //             // height: 48,
+                                      //             decoration: BoxDecoration(
+                                      //                 color: Colors.transparent,
+                                      //                 borderRadius:
+                                      //                 BorderRadius.circular(14),
+                                      //                 border: Border.all(
+                                      //                     color: CupertinoColors
+                                      //                         .inactiveGray
+                                      //                         .withOpacity(0.34),
+                                      //                     width: 1)),
+                                      //             child:
+                                      //             const RoutDropDownButtonGM(
+                                      //               items: [
+                                      //                 "Dubai",
+                                      //                 'Al Ain',
+                                      //                 'Ajman'
+                                      //               ],
+                                      //               label: 'Region',
+                                      //               textColor: black1111,
+                                      //             )),
+                                      //       ),
+                                      //       sizedBoxWT30,
+                                      //       Flexible(
+                                      //         flex: 1,
+                                      //         child: Container(
+                                      //             padding: EdgeInsets.symmetric(
+                                      //                 vertical: 3),
+                                      //             width: 150,
+                                      //             // height: 48,
+                                      //             decoration: BoxDecoration(
+                                      //                 color: Colors.transparent,
+                                      //                 borderRadius:
+                                      //                 BorderRadius.circular(14),
+                                      //                 border: Border.all(
+                                      //                     color: CupertinoColors
+                                      //                         .inactiveGray
+                                      //                         .withOpacity(0.34),
+                                      //                     width: 1)),
+                                      //             child:
+                                      //             const RoutDropDownButtonGM(
+                                      //               items: [
+                                      //                 "Route 109",
+                                      //                 'Route 110',
+                                      //                 'Route 112'
+                                      //               ],
+                                      //               label: 'Route 109',
+                                      //               textColor: black1111,
+                                      //             )),
+                                      //       ),
+                                      //       sizedBoxWT30,
+                                      //       Flexible(
+                                      //         flex: 1,
+                                      //         child: InkWell(
+                                      //           onTap: () => branchValue
+                                      //               .fromeDatepickerForMissingpage(
+                                      //               context),
+                                      //           child: Container(
+                                      //             width: 150,
+                                      //             // height: 48,
+                                      //             padding:
+                                      //             const EdgeInsets.symmetric(
+                                      //                 vertical: 13,
+                                      //                 horizontal: 16),
+                                      //             decoration: BoxDecoration(
+                                      //                 color: Colors.transparent,
+                                      //                 borderRadius:
+                                      //                 BorderRadius.circular(14),
+                                      //                 border: Border.all(
+                                      //                     color: CupertinoColors
+                                      //                         .inactiveGray
+                                      //                         .withOpacity(0.34),
+                                      //                     width: 1)),
+                                      //             child: Row(
+                                      //               mainAxisAlignment:
+                                      //               MainAxisAlignment
+                                      //                   .spaceBetween,
+                                      //               children: [
+                                      //                 branchValue.selectedFromDateMissingpage !=
+                                      //                     null
+                                      //                     ? Text(DateFormat(
+                                      //                     'dd/MM/yyyy')
+                                      //                     .format(branchValue
+                                      //                     .selectedFromDateMissingpage!))
+                                      //                     : Flexible(
+                                      //                   child: Text(
+                                      //                     "From Date",
+                                      //                     style: GoogleFonts
+                                      //                         .poppins(
+                                      //                       color: grey5454,
+                                      //                       fontWeight:
+                                      //                       FontWeight
+                                      //                           .w400,
+                                      //                       fontSize: 14,
+                                      //                     ),
+                                      //                     overflow:
+                                      //                     TextOverflow
+                                      //                         .ellipsis,
+                                      //                   ),
+                                      //                 ),
+                                      //                 const Icon(
+                                      //                   Icons.calendar_month,
+                                      //                   color: grey5454,
+                                      //                 ),
+                                      //               ],
+                                      //             ),
+                                      //           ),
+                                      //         ),
+                                      //       ),
+                                      //       sizedBoxWT30,
+                                      //       Flexible(
+                                      //         flex: 1,
+                                      //         child: InkWell(
+                                      //           onTap: () => branchValue
+                                      //               .ToDatepickerForMissingpage(
+                                      //               context),
+                                      //           child: Container(
+                                      //             width: 150,
+                                      //             // height: 48,
+                                      //             padding:
+                                      //             const EdgeInsets.symmetric(
+                                      //                 vertical: 13,
+                                      //                 horizontal: 16),
+                                      //             decoration: BoxDecoration(
+                                      //                 color: Colors.transparent,
+                                      //                 borderRadius:
+                                      //                 BorderRadius.circular(14),
+                                      //                 border: Border.all(
+                                      //                     color: CupertinoColors
+                                      //                         .inactiveGray
+                                      //                         .withOpacity(0.34),
+                                      //                     width: 1)),
+                                      //             child: Row(
+                                      //               mainAxisAlignment:
+                                      //               MainAxisAlignment
+                                      //                   .spaceBetween,
+                                      //               children: [
+                                      //                 branchValue.selectedToDateMissingpage !=
+                                      //                     null
+                                      //                     ? Text(DateFormat(
+                                      //                     'dd/MM/yyyy')
+                                      //                     .format(branchValue
+                                      //                     .selectedToDateMissingpage!))
+                                      //                     : Flexible(
+                                      //                   child: Text(
+                                      //                     "To Date",
+                                      //                     style: GoogleFonts
+                                      //                         .poppins(
+                                      //                       color: grey5454,
+                                      //                       fontWeight:
+                                      //                       FontWeight
+                                      //                           .w400,
+                                      //                       fontSize: 14,
+                                      //                     ),
+                                      //                     overflow:
+                                      //                     TextOverflow
+                                      //                         .ellipsis,
+                                      //                   ),
+                                      //                 ),
+                                      //                 const Icon(
+                                      //                   Icons.calendar_month,
+                                      //                   color: grey5454,
+                                      //                 ),
+                                      //               ],
+                                      //             ),
+                                      //           ),
+                                      //         ),
+                                      //       ),
+                                      //     ],
+                                      //   ),
+                                      // ),
                                       Expanded(
-                                        flex: 1,
                                         child: Row(
                                           children: [
                                             Flexible(
                                               flex: 1,
                                               child: Container(
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical: 3),
-                                                  width: 150,
-                                                  decoration: BoxDecoration(
-                                                      color: Colors.transparent,
-                                                      borderRadius:
-                                                      BorderRadius.circular(14),
-                                                      border: Border.all(
-                                                          color: CupertinoColors
-                                                              .inactiveGray
-                                                              .withOpacity(0.34),
-                                                          width: 1)),
-                                                  child:
-                                                  const RoutDropDownButtonGM(
-                                                    items: [
-                                                      "Route 109",
-                                                      'Route 110',
-                                                      'Route 112'
-                                                    ],
-                                                    label: 'Route 109',
-                                                    textColor: black1111,
-                                                  )),
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius: BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                    color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                                                    width: 1,
+                                                  ),
+                                                ),
+                                                child: const RoutDropDownButtonGM(
+                                                  items: ["Dubai", "Al Ain", "Ajman"],
+                                                  label: "Region",
+                                                  textColor: black1111,
+                                                ),
+                                              ),
                                             ),
-                                            sizedBoxWT30,
+                                            const SizedBox(width: 30),
+                                            Flexible(
+                                              flex: 1,
+                                              child: Container(
+                                                padding: const EdgeInsets.symmetric(vertical: 3),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.transparent,
+                                                  borderRadius: BorderRadius.circular(14),
+                                                  border: Border.all(
+                                                    color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                                                    width: 1,
+                                                  ),
+                                                ),
+                                                child: const RoutDropDownButtonGM(
+                                                  items: ["Route 109", "Route 110", "Route 112"],
+                                                  label: "Route 109",
+                                                  textColor: black1111,
+                                                ),
+                                              ),
+                                            ),
+                                            const SizedBox(width: 30),
                                             Flexible(
                                               flex: 1,
                                               child: InkWell(
-                                                onTap: () => branchValue
-                                                    .fromeDatepickerForMissingpage(
-                                                    context),
+                                                onTap: () => branchValue.fromeDatepickerForMissingpage(context),
                                                 child: Container(
-                                                  width: 150,
-                                                  padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 13,
-                                                      horizontal: 16),
+                                                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
                                                   decoration: BoxDecoration(
-                                                      color: Colors.transparent,
-                                                      borderRadius:
-                                                      BorderRadius.circular(14),
-                                                      border: Border.all(
-                                                          color: CupertinoColors
-                                                              .inactiveGray
-                                                              .withOpacity(0.34),
-                                                          width: 1)),
+                                                    color: Colors.transparent,
+                                                    borderRadius: BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                                                      width: 1,
+                                                    ),
+                                                  ),
                                                   child: Row(
-                                                    mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                     children: [
-                                                      branchValue.selectedFromDateMissingpage !=
-                                                          null
-                                                          ? Text(DateFormat(
-                                                          'dd/MM/yyyy')
-                                                          .format(branchValue
-                                                          .selectedFromDateMissingpage!))
+                                                      branchValue.selectedFromDateMissingpage != null
+                                                          ? Text(
+                                                        DateFormat('dd/MM/yyyy').format(branchValue.selectedFromDateMissingpage!),
+                                                      )
                                                           : Flexible(
                                                         child: Text(
                                                           "From Date",
-                                                          style: GoogleFonts
-                                                              .poppins(
+                                                          style: GoogleFonts.poppins(
                                                             color: grey5454,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w400,
+                                                            fontWeight: FontWeight.w400,
                                                             fontSize: 14,
                                                           ),
-                                                          overflow:
-                                                          TextOverflow
-                                                              .ellipsis,
+                                                          overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
-                                                      const Icon(
-                                                        Icons.calendar_month,
-                                                        color: grey5454,
-                                                      ),
+                                                      const Icon(Icons.calendar_month, color: grey5454),
                                                     ],
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                            sizedBoxWT30,
+                                            const SizedBox(width: 30),
                                             Flexible(
                                               flex: 1,
                                               child: InkWell(
-                                                onTap: () => branchValue
-                                                    .ToDatepickerForMissingpage(
-                                                    context),
+                                                onTap: () => branchValue.ToDatepickerForMissingpage(context),
                                                 child: Container(
-                                                  width: 150,
-                                                  padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 13,
-                                                      horizontal: 16),
+                                                  padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 16),
                                                   decoration: BoxDecoration(
-                                                      color: Colors.transparent,
-                                                      borderRadius:
-                                                      BorderRadius.circular(14),
-                                                      border: Border.all(
-                                                          color: CupertinoColors
-                                                              .inactiveGray
-                                                              .withOpacity(0.34),
-                                                          width: 1)),
+                                                    color: Colors.transparent,
+                                                    borderRadius: BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                      color: CupertinoColors.inactiveGray.withOpacity(0.34),
+                                                      width: 1,
+                                                    ),
+                                                  ),
                                                   child: Row(
-                                                    mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceBetween,
+                                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                                     children: [
-                                                      branchValue.selectedToDateMissingpage !=
-                                                          null
-                                                          ? Text(DateFormat(
-                                                          'dd/MM/yyyy')
-                                                          .format(branchValue
-                                                          .selectedToDateMissingpage!))
+                                                      branchValue.selectedToDateMissingpage != null
+                                                          ? Text(
+                                                        DateFormat('dd/MM/yyyy').format(branchValue.selectedToDateMissingpage!),
+                                                      )
                                                           : Flexible(
                                                         child: Text(
                                                           "To Date",
-                                                          style: GoogleFonts
-                                                              .poppins(
+                                                          style: GoogleFonts.poppins(
                                                             color: grey5454,
-                                                            fontWeight:
-                                                            FontWeight
-                                                                .w400,
+                                                            fontWeight: FontWeight.w400,
                                                             fontSize: 14,
                                                           ),
-                                                          overflow:
-                                                          TextOverflow
-                                                              .ellipsis,
+                                                          overflow: TextOverflow.ellipsis,
                                                         ),
                                                       ),
-                                                      const Icon(
-                                                        Icons.calendar_month,
-                                                        color: grey5454,
-                                                      ),
+                                                      const Icon(Icons.calendar_month, color: grey5454),
                                                     ],
                                                   ),
                                                 ),
@@ -296,6 +450,7 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                           ],
                                         ),
                                       ),
+
                                     ],
                                   ),
                                 ),
@@ -352,7 +507,7 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-      height: 45,
+      height: 50,
       decoration: BoxDecoration(
         color: Colors.grey.withOpacity(0.14),
         borderRadius: BorderRadius.circular(8),

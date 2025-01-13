@@ -7,6 +7,7 @@ import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import '../../ActivityLogsPage.dart';
 import '../../SubscriptionPendingPage.dart';
+import '../Cart/cartpage.dart';
 import '../Home Screen/HomeScreenForLoginCustomerApp.dart';
 
 class BottomNavigationBarForLoginCustomer extends StatelessWidget {
@@ -22,12 +23,12 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
         return Scaffold(
           backgroundColor: Colors.white,
           body: IndexedStack(
-            index: customerValue.currentIndex,
+            index: customerValue.loginCustomerAppCurrentIndex,
             children: [
               PreviousComplaintPage(),
               SubscriptionPendingPage(),
               HomeScreenForLoginCustomerApp(),
-              HomeScreenForLoginCustomerApp(),
+              Cartpage(),
               HomeScreenForLoginCustomerApp(),
             ],
           ),
@@ -37,9 +38,9 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
             height: height / 10.45,
             child: BottomNavigationBar(
               backgroundColor: Colors.white,
-              currentIndex: customerValue.currentIndex,
+              currentIndex: customerValue.loginCustomerAppCurrentIndex,
               onTap: (index) =>
-                  customerValue.updatedIndexForCustomerAppBottomBar(index),
+                  customerValue.updateLoginCustomerAppBottomBarIndex(index),
               type: BottomNavigationBarType.fixed,
               selectedItemColor: Color(0xff2C3F9D).withOpacity(1),
               unselectedItemColor: black0000,
@@ -60,14 +61,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.currentIndex == 0
+                      color: customerValue.loginCustomerAppCurrentIndex == 0
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.currentIndex == 0
+                        customerValue.loginCustomerAppCurrentIndex == 0
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -89,14 +90,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.currentIndex == 1
+                      color: customerValue.loginCustomerAppCurrentIndex == 1
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.currentIndex == 1
+                        customerValue.loginCustomerAppCurrentIndex == 1
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -118,14 +119,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.currentIndex == 2
+                      color: customerValue.loginCustomerAppCurrentIndex == 2
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.currentIndex == 2
+                        customerValue.loginCustomerAppCurrentIndex == 2
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -147,14 +148,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.currentIndex == 3
+                      color: customerValue.loginCustomerAppCurrentIndex == 3
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.currentIndex == 3
+                        customerValue.loginCustomerAppCurrentIndex == 3
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -176,14 +177,14 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.currentIndex == 4
+                      color: customerValue.loginCustomerAppCurrentIndex == 4
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.currentIndex == 4
+                        customerValue.loginCustomerAppCurrentIndex == 4
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,

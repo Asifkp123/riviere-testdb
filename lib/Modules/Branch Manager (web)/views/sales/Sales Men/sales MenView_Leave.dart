@@ -13,6 +13,7 @@ import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
+import 'Widgets/BuildingContainerSalesMenBM.dart';
 
 class SalesMenViewLeave extends StatelessWidget {
    SalesMenViewLeave({super.key});
@@ -408,7 +409,7 @@ class SalesMenViewLeave extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () => branchValue
-                                        .fromeDatepickerForBranchHome(
+                                        .fromDatePickerSalesMenBM(
                                         context),
                                     child: Container(
                                       // width: 170,
@@ -427,12 +428,12 @@ class SalesMenViewLeave extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedFromDateBranchHome !=
+                                          branchValue.selectedFromDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedFromDateBranchHome!))
+                                              .selectedFromDateSalesMenBM!))
                                               : Text("From Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -452,7 +453,7 @@ class SalesMenViewLeave extends StatelessWidget {
                                   sizedBoxHT15,
                                   InkWell(
                                     onTap: () => branchValue
-                                        .ToDatepickerForBranchHome(context),
+                                        .toDatePickerSalesMenBM(context),
                                     child: Container(
                                       // width: 170,
                                       padding: const EdgeInsets.symmetric(
@@ -470,12 +471,12 @@ class SalesMenViewLeave extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedToDateBranchHome !=
+                                          branchValue.selectedToDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedToDateBranchHome!))
+                                              .selectedToDateSalesMenBM!))
                                               : Text("To Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -599,7 +600,7 @@ class SalesMenViewLeave extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT18,
-                        buildBuildingContainers(context),
+                        BuildingContainersSalesMen_BM(context),
 
                       ],
                     ),

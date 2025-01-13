@@ -13,6 +13,7 @@ import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
+import 'Widgets/BuildingContainerSalesMenBM.dart';
 
 class SalesMenviewActive extends StatefulWidget {
   const SalesMenviewActive({super.key});
@@ -72,6 +73,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
     var width = MediaQuery.of(context).size.width;
     return Consumer<BranchController>(builder: (context, branchValue, child) {
       return Scaffold(
+        backgroundColor: Colors.white,
           body: SingleChildScrollView(
         child: Column(
           children: [
@@ -417,7 +419,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                 children: [
                                   InkWell(
                                     onTap: () => branchValue
-                                        .fromeDatepickerForBranchHome(
+                                        .fromDatePickerSalesMenBM(
                                         context),
                                     child: Container(
                                       // width: 170,
@@ -436,12 +438,12 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedFromDateBranchHome !=
+                                          branchValue.selectedFromDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedFromDateBranchHome!))
+                                              .selectedFromDateSalesMenBM!))
                                               : Text("From Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -461,7 +463,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                   sizedBoxHT15,
                                   InkWell(
                                     onTap: () => branchValue
-                                        .ToDatepickerForBranchHome(context),
+                                        .toDatePickerSalesMenBM(context),
                                     child: Container(
                                       // width: 170,
                                       padding: const EdgeInsets.symmetric(
@@ -479,12 +481,12 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedToDateBranchHome !=
+                                          branchValue.selectedToDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedToDateBranchHome!))
+                                              .selectedToDateSalesMenBM!))
                                               : Text("To Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -609,7 +611,7 @@ class _SalesMenviewActiveState extends State<SalesMenviewActive> {
                         ),
 
                         sizedBoxHT18,
-                        buildBuildingContainers(context),
+                        BuildingContainersSalesMen_BM(context),
                       ],
                     ),
                   ),

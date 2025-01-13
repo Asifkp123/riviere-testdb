@@ -760,6 +760,128 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
+// Date picker for Sales Executive General Manager
+  TextEditingController fromDateControllerForSalesExicutiveGM = TextEditingController();
+  TextEditingController toDateControllerForSalesExicutiveGM = TextEditingController();
+
+  DateTime? selectedFromDateSalesExicutiveGM;
+  DateTime? selectedToDateSalesExicutiveGM;
+
+  Future<void> fromDatePickerSalesExicutiveGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesExicutiveGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesExicutiveGM) {
+      selectedFromDateSalesExicutiveGM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesExicutiveGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesExicutiveGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesExicutiveGM) {
+      selectedToDateSalesExicutiveGM = picked;
+      notifyListeners();
+    }
+  }
+// Date picker for Sales General Manager
+  TextEditingController fromDateControllerForSalesGM = TextEditingController();
+  TextEditingController toDateControllerForSalesGM = TextEditingController();
+
+  DateTime? selectedFromDateSalesGM;
+  DateTime? selectedToDateSalesGM;
+
+  Future<void> fromDatePickerSalesGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesGM) {
+      selectedFromDateSalesGM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesGM) {
+      selectedToDateSalesGM = picked;
+      notifyListeners();
+    }
+  }
+
+  // Date picker for Driver General Manager
+  TextEditingController fromDateControllerForDriverGM = TextEditingController();
+  TextEditingController toDateControllerForDriverGM = TextEditingController();
+
+  DateTime? selectedFromDateDriverGM;
+  DateTime? selectedToDateDriverGM;
+
+  Future<void> fromDatePickerDriverGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateDriverGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateDriverGM) {
+      selectedFromDateDriverGM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerDriverGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateDriverGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateDriverGM) {
+      selectedToDateDriverGM = picked;
+      notifyListeners();
+    }
+  }
+
+// Building Container For SalesMen
+// Linear progress for Sales Men General Manager
+
+  bool _isFloorListVisibleSalesMenGM = false;
+  bool _isOrderListVisibleSalesMenGM = false;
+
+  bool get isFloorListVisibleSalesMenGM => _isFloorListVisibleSalesMenGM;
+  bool get isOrderListVisibleSalesMenGM => _isOrderListVisibleSalesMenGM;
+
+  void toggleFloorListVisibilitySalesMenGM() {
+    _isFloorListVisibleSalesMenGM = !_isFloorListVisibleSalesMenGM;
+    notifyListeners();
+  }
+
+  void toggleOrderListVisibilitySalesMenGM() {
+    _isOrderListVisibleSalesMenGM = !_isOrderListVisibleSalesMenGM;
+    notifyListeners();
+  }
 
 
   DateTime? _fromDateact;

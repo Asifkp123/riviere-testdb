@@ -60,6 +60,25 @@ class SubscriberController extends ChangeNotifier{
     notifyListeners();
   }
 
+  //for increment and decrement for operations
+
+  int _quantity = 1;
+
+  int get quantity => _quantity;
+
+  void increment() {
+    _quantity++;
+    notifyListeners();
+  }
+
+  void decrement() {
+    if (_quantity > 1) {
+      _quantity--;
+      notifyListeners();
+    }
+  }
+
+
 
 
 
@@ -108,4 +127,21 @@ class SubscriberController extends ChangeNotifier{
 
 
 
+  // Bottom Navigation Bar For SubscriberApp
+  int _subscriberCurrentIndex = 0;
+  int get subscriberCurrentIndex => _subscriberCurrentIndex;
+
+  void updateSubscriberAppBottomBarIndex(int index) {
+    _subscriberCurrentIndex = index;
+    notifyListeners();
+  }
+
+
+  // SubScriberApp home screen coupon expiry change container
+
+  int numberForSub = 25;
+  void updateNumber(int newValue) {
+    numberForSub = newValue;
+    notifyListeners();
+  }
 }

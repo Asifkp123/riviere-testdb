@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
-import '../Home Screen/View/Accessories/Payment/PaymentPage.dart';
-import '../Home Screen/View/AddToCart/cart Page.dart';
+import '../../../LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../AddToCart/AddToCartGuestApp.dart';
 import '../Home Screen/View/Coupon/CouponPage.dart';
 import '../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 
@@ -24,10 +24,10 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.currentIndex,
             children: [
-              HomeScreenForGuestCustomerApp(),
+              HomeScreenForLoginCustomerApp(),
               HomeScreenForGuestCustomerApp(),
               CouponPage(),
-              addToCart(),
+              addToCartGuestApp(),
               HomeScreenForGuestCustomerApp(),
             ],
           ),
