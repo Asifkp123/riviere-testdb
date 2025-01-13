@@ -6,6 +6,7 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../widget/containerWidget.dart';
+import '../LoginCustomerController/LogInController.dart';
 class SubscriptionNowLC extends StatelessWidget {
   const SubscriptionNowLC({super.key});
 
@@ -170,13 +171,13 @@ class SubscriptionNowLC extends StatelessWidget {
                               children: [
                                 Text_Widget(text:'13 AED',fontSize: 14, fontweight: FontWeight.w500,color: black1111,textAlign: TextAlign.right,),
                                 sizedBoxHT10,
-                                Consumer<CustomerController>(
-                                    builder: (context,custController,child) {
+                                Consumer<LogInController>(
+                                    builder: (context,logController,child) {
                                       return Row(
                                         children: [
                                           GestureDetector(
                                             onTap: () {
-                                              custController.decrement();
+                                              logController.decrement();
                                             },
                                             child: Container(
                                               height:25,
@@ -191,7 +192,7 @@ class SubscriptionNowLC extends StatelessWidget {
                                           ),
                                           SizedBox(width: 8),
                                           Text(
-                                            "${custController.quantity}",
+                                            "${logController.quantity}",
                                             style: TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.w500,
@@ -200,7 +201,7 @@ class SubscriptionNowLC extends StatelessWidget {
                                           SizedBox(width: 8),
                                           GestureDetector(
                                             onTap: () {
-                                              custController.increment();
+                                              logController.increment();
                                             },
                                             child: Container(
                                               height:25,

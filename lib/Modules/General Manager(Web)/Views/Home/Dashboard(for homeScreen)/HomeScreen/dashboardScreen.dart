@@ -36,16 +36,26 @@ class DashboardScreen_GM extends StatelessWidget {
     ];
     List<String> regionList=[
       "Dubai",
-      "Abu Dhabi ",
-      "Al Ain ",
+      "Abu Dhabi",
+      "Al Ain",
       "Sharjah",
       "Ajman"
     ];
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
     return Consumer<MainProvider>(builder: (context, mainPro, child) {
       return Consumer<GeneralController>(builder: (context, generalValue, child) {
+        String selectedFilter=generalValue.selectedFilterBtn;
+        ///filter the region list based on selected filter
+        List<String>filteredRegionList=[];
+        if(selectedFilter=="All"){
+          filteredRegionList=List.from(regionList);
+        }
+        else{
+          filteredRegionList=regionList.where((element) => element!=selectedFilter).toList();
+        }
         return Scaffold(
           backgroundColor: whiteFFFF,
           body: Padding(
@@ -70,14 +80,15 @@ class DashboardScreen_GM extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.start,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            ///filter button
                             Padding(
                               padding: const EdgeInsets.symmetric(horizontal: 16),
                               child: Row(
                                 children: [
                                   RegionFilterButton(
                                     label: "All",
-                                    isSelected: generalValue.selectedFilterBtn == "ALL",
-                                    onTap: () => generalValue.updateFilterBtn("ALL"),
+                                    isSelected: generalValue.selectedFilterBtn == "All",
+                                    onTap: () => generalValue.updateFilterBtn("All"),
                                   ),
                                   sizedBoxWT10,
                                   RegionFilterButton(
@@ -115,6 +126,7 @@ class DashboardScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT20,
+                            ///calender date picker
                             Padding(
                               padding:
                               const EdgeInsets.symmetric(horizontal: 8.0),
@@ -227,6 +239,7 @@ class DashboardScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT35,
+                            ///gragh
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 13),
                               child: Row(
@@ -942,6 +955,7 @@ class DashboardScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT18,
+                            ///Row
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 10),
                               child: Row(
@@ -1230,108 +1244,227 @@ class DashboardScreen_GM extends StatelessWidget {
                               ),
                             ),
                             sizedBoxHT16,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 13),
-                              child:
+                            ///for accounts
+                            if(generalValue.selectedFilterBtn=="All")...[
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 13),
+                                child:
 
-                              Text_Widget(
-                                text: "Accounts",
-                                fontweight: wt500,
-                                fontSize: 16,
-                                color: Colors.black,
+                                Text_Widget(
+                                  text: "Accounts",
+                                  fontweight: wt500,
+                                  fontSize: 16,
+                                  color: Colors.black,
+                                ),
                               ),
-                            ),
-                            sizedBoxHT10,
+                              sizedBoxHT10,
 
-                             Padding(
-                               padding: const EdgeInsets.symmetric(horizontal: 13),
-                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Expanded(child: buildCityCard("Dubai", "50,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Abu Dhabi", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Sharjah", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Ajman", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Al Ain", "10,000 AED", width,)),
-                                  sizedBoxWT15,
-                                  Expanded(child: buildCityCard("Dubai", "10,000 AED", width,)),
-                                 
-                                ],
-                                                           ),
-                             ),
-                            sizedBoxHT29,
-                            Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 15),
-                              child: Text_Widget(
-                                text: "CRM",
-                                fontweight: wt500,
-                                fontSize: 16,
-                                color: Colors.black,
+                              Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 13),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(child: buildCityCard("Dubai", "50,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Abu Dhabi", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Sharjah", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Ajman", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Al Ain", "10,000 AED", width,)),
+                                    sizedBoxWT15,
+                                    Expanded(child: buildCityCard("Dubai", "10,000 AED", width,)),
+
+                                  ],
+                                ),
                               ),
-                            ),
-                            sizedBoxHT10,
-                            Padding(
-                              padding:
-                              const EdgeInsets.symmetric(horizontal: 10.0),
-                              child: Row(
-                                children: [
-                                  Expanded(
-                                    child: InkWell(
-                                      onTap: () {
-                                        provider.showTotalRaisedTicketsScreen();
-                                        // callNext(TicketsRaisedScreen(), context);
-                                      },
-                                      child: const CategoryContainerGM(
-                                        completedVisibility: false,
-                                        scale: 4,
-                                        iconColor: Color(0xFFED5802),
-                                        cancelledVisibility: false,
-                                        deleverdVisibility: true,
-                                        pendingVisibility: true,
-                                        totalVisibility: true,
-                                        cancelledCount: 0,
-                                        deliveredCount: 600,
-                                        pendingCount: 200,
-                                        categoryTitle: 'Total Raised Tickets',
-                                        iconBgColor:
-                                        Color.fromARGB(26, 219, 128, 0),
-                                        iconImg: 'assets/icons/ticket.png',
-                                        totalCount: 800,
+                              sizedBoxHT29,
+                            ],
+                            if(generalValue.selectedFilterBtn=="All")...[
+                              ///for CRM
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: Text_Widget(
+                                  text: "CRM",
+                                  fontweight: wt500,
+                                  fontSize: 16,
+                                  color: Colors.black,
+                                ),
+                              ),
+                              sizedBoxHT10,
+
+
+                              Padding(
+                                padding:
+                                const EdgeInsets.symmetric(horizontal: 10.0),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: InkWell(
+                                        onTap: () {
+                                          provider.showTotalRaisedTicketsScreen();
+                                          // callNext(TicketsRaisedScreen(), context);
+                                        },
+                                        child: const CategoryContainerGM(
+                                          completedVisibility: false,
+                                          scale: 4,
+                                          iconColor: Color(0xFFED5802),
+                                          cancelledVisibility: false,
+                                          deleverdVisibility: true,
+                                          pendingVisibility: true,
+                                          totalVisibility: true,
+                                          cancelledCount: 0,
+                                          deliveredCount: 600,
+                                          pendingCount: 200,
+                                          categoryTitle: 'Total Raised Tickets',
+                                          iconBgColor:
+                                          Color.fromARGB(26, 219, 128, 0),
+                                          iconImg: 'assets/icons/ticket.png',
+                                          totalCount: 800,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Expanded(
-                                    child: InkWell(
-                                      onTap: () =>
-                                          provider.showPhoneOrderScreen(),
+                                    Expanded(
+                                      child: InkWell(
+                                        onTap: () =>
+                                            provider.showPhoneOrderScreen(),
 
-                                      child: const CategoryContainerGM(
-                                        completedVisibility: false,
-                                        scale: 0.8,
-                                        iconColor: blue66FF,
-                                        cancelledVisibility: true,
-                                        deleverdVisibility: true,
-                                        pendingVisibility: true,
-                                        totalVisibility: true,
-                                        cancelledCount: 2,
-                                        deliveredCount: 60,
-                                        pendingCount: 22,
-                                        categoryTitle: 'Phone Orders',
-                                        iconBgColor:
-                                        Color.fromARGB(20, 0, 102, 255),
-                                        iconImg: 'assets/icons/order.png',
-                                        totalCount: 600,
+                                        child: const CategoryContainerGM(
+                                          completedVisibility: false,
+                                          scale: 0.8,
+                                          iconColor: blue66FF,
+                                          cancelledVisibility: true,
+                                          deleverdVisibility: true,
+                                          pendingVisibility: true,
+                                          totalVisibility: true,
+                                          cancelledCount: 2,
+                                          deliveredCount: 60,
+                                          pendingCount: 22,
+                                          categoryTitle: 'Phone Orders',
+                                          iconBgColor:
+                                          Color.fromARGB(20, 0, 102, 255),
+                                          iconImg: 'assets/icons/order.png',
+                                          totalCount: 600,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
+                            ],
+                            if(generalValue.selectedFilterBtn=="Dubai")...[
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: Text(
+                                  "Accounts",
+                                  style: TextStyle(
+                                      fontWeight: wt500,
+                                      fontSize: font14,
+                                      color: Colors.black),
+                                ),
 
+                              ),
+                              sizedBoxHT10,
+                              Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 15),
+                                child: Row(
+                                  mainAxisAlignment:
+                                  MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    Expanded(
+                                      flex: 2,
+                                      child: InkWell(
+                                        onTap: () {
+                                          provider
+                                              .showTotalSalesAmountScreen();
+                                        },
+                                        child: Container(
+                                          width: width,
+                                          height: 80,
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                              BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                "13.360 AED",
+                                                style: GoogleFonts.inter(
+                                                  color: blue2C3F,
+                                                  fontSize: font32,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              Text("Total Sales Amount",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight:
+                                                    FontWeight.w500,
+                                                    fontSize: 12,
+                                                  )),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: 10),
+                                    Expanded(
+                                      flex: 2,
+                                      child: InkWell(
+                                        onTap: () {
+                                          provider.showTotalReceivedScreen();
+                                        },
+                                        child: Container(
+                                          width: width,
+                                          height: 80,
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius:
+                                              BorderRadius.circular(10),
+                                              border: Border.all(
+                                                  color: CupertinoColors
+                                                      .inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Column(
+                                            mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                "10.460 AED",
+                                                style: GoogleFonts.inter(
+                                                  color: Colors.green,
+                                                  fontSize: font32,
+                                                  fontWeight: FontWeight.w800,
+                                                ),
+                                              ),
+                                              Text("Total Recieved Amount",
+                                                  style: GoogleFonts.inter(
+                                                    color: grey5454,
+                                                    fontWeight:
+                                                    FontWeight.w500,
+                                                    fontSize: 12,
+                                                  )),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              sizedBoxHT16,
+                            ],
+
+                            ///total ticket raised///phone orders
                             sizedBoxHT16,
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 15),
@@ -1404,9 +1537,9 @@ class DashboardScreen_GM extends StatelessWidget {
                                           Spacer(),
                                           Text("2000",
                                               style: GoogleFonts.inter(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w600,
-                                                fontSize: 12,
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 14,
                                               )),
                                         ],
                                       )
@@ -1822,8 +1955,80 @@ class DashboardScreen_GM extends StatelessWidget {
                                 ),
                               ),
                             ),
+                      if(generalValue.selectedFilterBtn=="Dubai")...[
+                        ///for CRM
+                        sizedBoxHT10,
+                        Padding(
+                          padding: EdgeInsets.symmetric(horizontal: 15),
+                          child: Text_Widget(
+                            text: "CRM",
+                            fontweight: wt500,
+                            fontSize: 16,
+                            color: Colors.black,
+                          ),
+                        ),
+                        sizedBoxHT10,
 
-                      Padding(
+                        Padding(
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 10.0),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () {
+                                    provider.showTotalRaisedTicketsScreen();
+                                    // callNext(TicketsRaisedScreen(), context);
+                                  },
+                                  child: const CategoryContainerGM(
+                                    completedVisibility: false,
+                                    scale: 4,
+                                    iconColor: Color(0xFFED5802),
+                                    cancelledVisibility: false,
+                                    deleverdVisibility: true,
+                                    pendingVisibility: true,
+                                    totalVisibility: true,
+                                    cancelledCount: 0,
+                                    deliveredCount: 600,
+                                    pendingCount: 200,
+                                    categoryTitle: 'Total Raised Tickets',
+                                    iconBgColor:
+                                    Color.fromARGB(26, 219, 128, 0),
+                                    iconImg: 'assets/icons/ticket.png',
+                                    totalCount: 800,
+                                  ),
+                                ),
+                              ),
+                              Expanded(
+                                child: InkWell(
+                                  onTap: () =>
+                                      provider.showPhoneOrderScreen(),
+
+                                  child: const CategoryContainerGM(
+                                    completedVisibility: false,
+                                    scale: 0.8,
+                                    iconColor: blue66FF,
+                                    cancelledVisibility: true,
+                                    deleverdVisibility: true,
+                                    pendingVisibility: true,
+                                    totalVisibility: true,
+                                    cancelledCount: 2,
+                                    deliveredCount: 60,
+                                    pendingCount: 22,
+                                    categoryTitle: 'Phone Orders',
+                                    iconBgColor:
+                                    Color.fromARGB(20, 0, 102, 255),
+                                    iconImg: 'assets/icons/order.png',
+                                    totalCount: 600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      /// for listview seperator
+                           Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 13),
                         child: ListView.separated(
                           shrinkWrap: true,
@@ -1839,7 +2044,7 @@ class DashboardScreen_GM extends StatelessWidget {
                                   SizedBox(width: 10),
                                   Expanded(
                                     child: Text(
-                                      regionList[index],
+                                      filteredRegionList[index],
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w500,
@@ -1865,7 +2070,7 @@ class DashboardScreen_GM extends StatelessWidget {
                               height: 1,
                             );
                           },
-                          itemCount: regionList.length,
+                          itemCount: filteredRegionList.length,
                         ),
                       )
 

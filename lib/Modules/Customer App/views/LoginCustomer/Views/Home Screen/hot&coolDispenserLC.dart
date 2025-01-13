@@ -2,11 +2,11 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../widget/containerWidget.dart';
+import '../LoginCustomerController/LogInController.dart';
 class HotCoolDispenserLC extends StatelessWidget {
   const HotCoolDispenserLC({super.key});
 
@@ -168,13 +168,13 @@ class HotCoolDispenserLC extends StatelessWidget {
                                       ),
                                     ),
                                   ),
-                                  Consumer<SubscriberController>(
-                                      builder: (context,subController,child) {
+                                  Consumer<LogInController>(
+                                      builder: (context,logController,child) {
                                         return Row(
                                           children: [
                                             GestureDetector(
                                               onTap: () {
-                                                subController.decrement();
+                                                logController.decrement();
                                               },
                                               child: Container(
                                                 height:25,
@@ -189,7 +189,7 @@ class HotCoolDispenserLC extends StatelessWidget {
                                             ),
                                             SizedBox(width: 10),
                                             Text(
-                                              "${subController.quantity}",
+                                              "${logController.quantity}",
                                               style: TextStyle(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w500,
@@ -198,7 +198,7 @@ class HotCoolDispenserLC extends StatelessWidget {
                                             SizedBox(width: 10),
                                             GestureDetector(
                                               onTap: () {
-                                                subController.increment();
+                                                logController.increment();
                                               },
                                               child: Container(
                                                 height:25,

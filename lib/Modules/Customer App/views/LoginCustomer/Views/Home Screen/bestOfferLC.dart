@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
+import '../LoginCustomerController/LogInController.dart';
 class BestOfferLC extends StatelessWidget {
   const BestOfferLC({super.key});
 
@@ -229,7 +230,7 @@ class BestOfferLC extends StatelessWidget {
                                           ),
                                         ),
                                       ),
-                                      Consumer<SubscriberController>(
+                                      Consumer<LogInController>(
                                           builder: (context,custController,child) {
                                             return Row(
                                               children: [
