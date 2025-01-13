@@ -437,6 +437,8 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showPhoneOrder = false;
+    showTotalRaisedTickets = false;
     showTotalRaisedTicketsCRM = false;
     showPhoneOrderCMR = false;
     showLocationShifted = false;

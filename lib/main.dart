@@ -17,6 +17,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/NewCustomers.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
@@ -252,10 +253,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
@@ -265,9 +266,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
-
-
-
+        ChangeNotifierProvider(
+          create: (context) => SalesControllerGM(),
+        ),
         ChangeNotifierProvider(
           create: (context) => SideBarControllerForGM(),
         ),
@@ -285,7 +286,6 @@ class MyApp extends StatelessWidget {
         // home: HomePage(),
         // home: TogglePage(),
 
-
         // home: InvoiceCustomer(),
         // home: HomeScreenForAdmin(),
         // home: SalesByCardDetailScreenBranch(),
@@ -301,13 +301,11 @@ class MyApp extends StatelessWidget {
         // home: InventoryscreenTabbar(),
         // home: SubscriptionScreen(),
         // home: HotCoolDispenserScreen(),
-         // home: ServiceStatusCustomerDetails(),
+        // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
         home: DashboardScreenForGM(),
-
-
       ),
     );
   }
