@@ -14,6 +14,9 @@ import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/notificationScreen/notificationScreen_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/views/notification%20screen%20in%20logined%20Screen/notificationScreenSubsc_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/notificationScreen/notificationScreenSubsc_CA.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -59,6 +62,8 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolD
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/ChatWithUs.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/views/locationScreenLogined_CA.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
@@ -91,6 +96,7 @@ import 'Modules/General Manager(Web)/Views/Sales/Sales Main/normalAndStaticToggl
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
+import 'Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
@@ -293,7 +299,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: NormalAndStaticScreenGM(),
+        home: HomeScreenForLoginCustomerApp(),
 
         //
         // home: RouteDetailScreenForGM(),

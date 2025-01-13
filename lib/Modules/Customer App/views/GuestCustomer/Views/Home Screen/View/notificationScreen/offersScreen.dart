@@ -93,13 +93,12 @@ class OffersScreenNotification_CA extends StatelessWidget {
                             children: [
                               SizedBox(
                                 child: Image.asset(
-                                  'assets/gif/offer.gif',
+                                  'assets/gif/offer-ezgif.com-crop.gif',
 
-                                  width: 40,
-                                  height: 40,
+                                  scale: 12,
                                 ),
                               ),
-                              sizedBoxWT77,
+                              sizedBoxWT32,
 
                               SizedBox(
                                 child: Text_Widget(
