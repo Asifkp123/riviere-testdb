@@ -75,25 +75,58 @@ class BestofferScreen extends StatelessWidget {
                               topLeft: Radius.circular(20),
                               topRight: Radius.circular(20),
                             ),
-                            // gradient: LinearGradient(
-                            //   colors: [
-                            //     Color(0xffB2F3FE),
-                            //     Color(0xFFB2F3FE),
-                            //     Color(0xFFB2F3FE),
-                            //     Color(0xff35B0F6),
-                            //     Color(0xFF96E3FF),
-                            //     Color(0xFFB2F3FE),
-                            //   ],
-                            //   begin: Alignment.topLeft,
-                            //   end: Alignment.bottomRight,
-                            // ),
+
                           ),
-                          child: Image.asset("assets/bottle group.png",fit: BoxFit.fill,),
+                          child: Image.asset(
+                            "assets/bottle group.png",
+                            fit: BoxFit.fill,
+                          ),
                         ),
+
+                        // Price text in the top-right corner
+                        Positioned(
+                          top: 10, // Adjust top positioning
+                          right: 10, // Adjust right positioning
+                          child:  Text_Widget(text:  "365 AED",
+                              color: Colors.white,
+                              fontSize: 14,
+                              fontweight: FontWeight.w400,
+                            ),
+                          ),
 
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    // Stack(
+                    //   children: [
+                    //     // Gradient background container
+                    //     Container(
+                    //       height: height / 2.5,
+                    //       width: width,
+                    //       decoration: const BoxDecoration(
+                    //         color: Colors.white,
+                    //         borderRadius: BorderRadius.only(
+                    //           topLeft: Radius.circular(20),
+                    //           topRight: Radius.circular(20),
+                    //         ),
+                    //         // gradient: LinearGradient(
+                    //         //   colors: [
+                    //         //     Color(0xffB2F3FE),
+                    //         //     Color(0xFFB2F3FE),
+                    //         //     Color(0xFFB2F3FE),
+                    //         //     Color(0xff35B0F6),
+                    //         //     Color(0xFF96E3FF),
+                    //         //     Color(0xFFB2F3FE),
+                    //         //   ],
+                    //         //   begin: Alignment.topLeft,
+                    //         //   end: Alignment.bottomRight,
+                    //         // ),
+                    //       ),
+                    //       child: Image.asset("assets/bottle group.png",fit: BoxFit.fill,),
+                    //     ),
+                    //
+                    //   ],
+                    // ),
+
                     // Price and Details Section
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -392,6 +425,7 @@ class BestofferScreen extends StatelessWidget {
                                             ],
                                           ),
                                         ),
+                                        sizedBoxHT10,
 
                                         Padding(
                                           padding: const EdgeInsets.only(left: 80),

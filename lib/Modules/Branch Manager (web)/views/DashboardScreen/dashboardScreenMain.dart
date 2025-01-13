@@ -81,7 +81,7 @@ import '../../../General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen
 
 class DashboardScreenForBM extends StatelessWidget {
   final List<Widget> sections = [
-    HomeScreen(),
+    MissingAdjustmentAndExcessTabBar(),
     ReportScreen_BM(),
     NormalAndStatic(),
     SalesExecutiveToggle(),

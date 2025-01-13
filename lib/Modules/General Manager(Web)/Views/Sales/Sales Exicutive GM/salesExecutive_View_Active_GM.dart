@@ -399,8 +399,8 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                                       child: Column(
                                         children: [
                                           InkWell(
-                                            onTap: () => branchValue
-                                                .fromeDatepickerForBranchHome(
+                                            onTap: () => generalValue
+                                                .fromDatePickerSalesExicutiveGM(
                                                     context),
                                             child: Container(
                                               // width: 170,
@@ -419,12 +419,12 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  branchValue.selectedFromDateBranchHome !=
+                                                  generalValue.selectedFromDateSalesExicutiveGM !=
                                                           null
                                                       ? Text(DateFormat(
                                                               'dd/MM/yyyy')
-                                                          .format(branchValue
-                                                              .selectedFromDateBranchHome!))
+                                                          .format(generalValue
+                                                              .selectedFromDateSalesExicutiveGM!))
                                                       : Text("From Date",
                                                           style:
                                                               GoogleFonts.poppins(
@@ -443,8 +443,8 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                                           ),
                                           sizedBoxHT15,
                                           InkWell(
-                                            onTap: () => branchValue
-                                                .ToDatepickerForBranchHome(context),
+                                            onTap: () => generalValue
+                                                .toDatePickerSalesExicutiveGM(context),
                                             child: Container(
                                               // width: 170,
                                               padding: const EdgeInsets.symmetric(
@@ -462,12 +462,12 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                                                 mainAxisAlignment:
                                                     MainAxisAlignment.spaceBetween,
                                                 children: [
-                                                  branchValue.selectedToDateBranchHome !=
+                                                  generalValue.selectedToDateSalesExicutiveGM !=
                                                           null
                                                       ? Text(DateFormat(
                                                               'dd/MM/yyyy')
-                                                          .format(branchValue
-                                                              .selectedToDateBranchHome!))
+                                                          .format(generalValue
+                                                              .selectedToDateSalesExicutiveGM!))
                                                       : Text("To Date",
                                                           style:
                                                               GoogleFonts.poppins(

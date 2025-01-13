@@ -2,19 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart'; // Ensure provider is imported
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Branch Manager (web)/Branch Controller/dashboardScreenControllerForBM.dart';
-import 'Sales Exicutive GM/Widget/salesExecutiveLeaveGrid_GM.dart';
-import 'Sales Exicutive GM/Widget/salesExicutiveActiveGrid_GM.dart';
-import 'Sales Exicutive GM/Widget/salesExicutiveVacationGrid_GM.dart';
-import 'Sales Exicutive GM/salesExecutive_View_Active_GM.dart';
+
 
 class SalesphoneordesGeneral extends StatelessWidget {
   SalesphoneordesGeneral({super.key});
@@ -338,18 +332,12 @@ class SalesphoneordesGeneral extends StatelessWidget {
 Widget PendingOrders(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return GridView.builder(
-    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 1,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 16,
-        mainAxisExtent:240
-    ),
-
+  return ListView.builder(
     shrinkWrap: true,
     itemCount: 6,
     itemBuilder: (context, index) {
       return  Container(
+        margin: EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.all(width / 160),
         decoration: BoxDecoration(
             color: whiteFFFF,
@@ -602,18 +590,12 @@ Widget PendingOrders(BuildContext context) {
 Widget cancelledOrders(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return GridView.builder(
-    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 1,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 16,
-        mainAxisExtent:240
-    ),
-
+  return ListView.builder(
     shrinkWrap: true,
     itemCount: 6,
     itemBuilder: (context, index) {
       return  Container(
+        margin: EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.all(width / 160),
         decoration: BoxDecoration(
             color: whiteFFFF,

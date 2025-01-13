@@ -339,11 +339,13 @@ class InvoiceCustomer extends StatelessWidget {
                                         ),
                                       ),                            ),
                                     DataCell(
-                                      Text("2",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
+                                      Center(
+                                        child: Text("2",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
                                       ),                            ),
                                     DataCell(

@@ -4,13 +4,12 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../../../../../Constants/myColors.dart';
-import 'Widget/Payment RadioBotton.dart';
-import 'Widget/PaymentDetailsWidget.dart';
+import 'Widget/PaymentRadioButtonSubApp.dart';
 
-class Paymentpage extends StatelessWidget {
-  const Paymentpage({super.key});
+
+class PaymentPageSubApp extends StatelessWidget {
+  const PaymentPageSubApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -54,16 +53,21 @@ class Paymentpage extends StatelessWidget {
                 fontweight: wt500,
               ),
               sizedBoxHT20,
-              PaymentRadioButton(context),
+              PaymentRadioButtonWidgetSubApp(context),
               sizedBoxHT10,
-              PayMentDetailsContainer(context),
+              PayMentDetailsContainerSubApp(context),
               // paybotton
               sizedBoxHT15,
               Align(
                 alignment: Alignment.bottomCenter,
                 child: ElevatedButton(
                   onPressed: () {
-
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return DeliveryTimeDialogSubApp();
+                      },
+                    );
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: blue2C3F,

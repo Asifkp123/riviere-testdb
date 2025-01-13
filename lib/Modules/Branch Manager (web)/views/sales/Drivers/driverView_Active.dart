@@ -436,7 +436,7 @@ class DriverViewActive extends StatelessWidget {
                                     children: [
                                       InkWell(
                                         onTap: () => branchValue
-                                            .fromeDatepickerForBranchHome(
+                                            .fromDatePickerDriverBM(
                                             context),
                                         child: Container(
                                           // width: 170,
@@ -455,12 +455,12 @@ class DriverViewActive extends StatelessWidget {
                                             mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                             children: [
-                                              branchValue.selectedFromDateBranchHome !=
+                                              branchValue.selectedFromDateDriverBM !=
                                                   null
                                                   ? Text(DateFormat(
                                                   'dd/MM/yyyy')
                                                   .format(branchValue
-                                                  .selectedFromDateBranchHome!))
+                                                  .selectedFromDateDriverBM!))
                                                   : Text("From Date",
                                                   style:
                                                   GoogleFonts.poppins(
@@ -480,7 +480,7 @@ class DriverViewActive extends StatelessWidget {
                                       sizedBoxHT15,
                                       InkWell(
                                         onTap: () => branchValue
-                                            .ToDatepickerForBranchHome(context),
+                                            .toDatePickerDriverBM(context),
                                         child: Container(
                                           // width: 170,
                                           padding: const EdgeInsets.symmetric(
@@ -498,12 +498,12 @@ class DriverViewActive extends StatelessWidget {
                                             mainAxisAlignment:
                                             MainAxisAlignment.spaceBetween,
                                             children: [
-                                              branchValue.selectedToDateBranchHome !=
+                                              branchValue.selectedToDateDriverBM !=
                                                   null
                                                   ? Text(DateFormat(
                                                   'dd/MM/yyyy')
                                                   .format(branchValue
-                                                  .selectedToDateBranchHome!))
+                                                  .selectedToDateDriverBM!))
                                                   : Text("To Date",
                                                   style:
                                                   GoogleFonts.poppins(

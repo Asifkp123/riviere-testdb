@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 
+import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Customer Controller/CustomerApp Controller.dart';
 
 class ReferandearnCustomer extends StatelessWidget {
   const ReferandearnCustomer({super.key});
@@ -18,7 +21,11 @@ class ReferandearnCustomer extends StatelessWidget {
         title: Text_Widget(text: "Refer & Earn", fontSize: 18,fontweight: FontWeight.w500),
         centerTitle: true,
         backgroundColor: const Color(0xFFF9F9F9),
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+        leading: InkWell(
+          onTap: (){
+            back(context);
+          },
+            child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
         elevation: 0,
       ),
       body: SingleChildScrollView(
@@ -43,49 +50,54 @@ class ReferandearnCustomer extends StatelessWidget {
               Text_Widget(text: "2.  Invite your friends Sharing your unique referral code.",
                 fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
               sizedBoxHT15,
-              Container(
-                width: width/1.2,
-                padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                decoration: BoxDecoration(
-                  color: greyF4F4,
-                  borderRadius: BorderRadius.circular(50)
-                ),
-                child:  Row(
-                  children: [
-        
-                    Text_Widget(text: "128RIV0089",
-                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                    Spacer(),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-                      decoration: BoxDecoration(
-                          color: blue2C3F.withOpacity(0.1),
-                          borderRadius: BorderRadius.circular(50)
+              InkWell(
+                onTap: (){
+                  alertRefer(context);
+                },
+                child: Container(
+                  width: width/1.2,
+                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                  decoration: BoxDecoration(
+                    color: greyF4F4,
+                    borderRadius: BorderRadius.circular(50)
+                  ),
+                  child:  Row(
+                    children: [
+
+                      Text_Widget(text: "128RIV0089",
+                        fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                      Spacer(),
+                      Container(
+                        padding: EdgeInsets.symmetric(horizontal: 12,vertical: 8),
+                        decoration: BoxDecoration(
+                            color: blue2C3F.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(50)
+                        ),
+                        child:  Row(
+                          children: [
+                            Icon(Icons.content_copy,color: blue2C3F,size: 15,),
+                            sizedBoxWT8,
+                            Text_Widget(text: "Copy",
+                              fontSize: 14,fontweight: FontWeight.w400,color: blue2C3F,),
+                          ],
+                        ),
                       ),
-                      child:  Row(
-                        children: [
-                          Icon(Icons.content_copy,color: blue2C3F,size: 15,),
-                          sizedBoxWT8,
-                          Text_Widget(text: "Copy",
-                            fontSize: 14,fontweight: FontWeight.w400,color: blue2C3F,),
-                        ],
+                      sizedBoxWT10,
+                      Container(
+                        height: 30,
+                        width: 30,
+                        decoration: BoxDecoration(
+                            color: blue2C3F,
+                          shape: BoxShape.circle
+                        ),
+                        child:  Row(mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.share,color: Colors.white,size: 18,),
+                          ],
+                        ),
                       ),
-                    ),
-                    sizedBoxWT10,
-                    Container(
-                      height: 30,
-                      width: 30,
-                      decoration: BoxDecoration(
-                          color: blue2C3F,
-                        shape: BoxShape.circle
-                      ),
-                      child:  Row(mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.share,color: Colors.white,size: 18,),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
               sizedBoxHT25,
@@ -176,4 +188,113 @@ class ReferandearnCustomer extends StatelessWidget {
       ),
     );
   }
+}
+
+
+void alertRefer(
+    BuildContext context,
+    ) {
+
+  var width = MediaQuery.of(context).size.width;
+  var height = MediaQuery.of(context).size.height;
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      insetPadding: EdgeInsets.symmetric(horizontal: 15,vertical: 0),
+      contentPadding: EdgeInsets.symmetric(horizontal: 15,),
+      backgroundColor: whiteFFFF,
+      content: Container(
+        width: width,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+           Image.asset("assets/gif/gift.gif",scale: 4,),
+            Text_Widget(
+              text: "Congratulations",
+              fontSize: 15,
+              fontweight: FontWeight.w500,
+              color: black1111,
+            ),
+            sizedBoxHT10,
+            SizedBox(
+              width: width/0.5,
+              child: Text_Widget(
+                text: "A registration was completed using your referral code. You have earned 1 Five gallon bottle for the referral.",
+                fontSize: 11,
+                fontweight: FontWeight.w400,
+                color: black1111,
+              ),
+            ),
+            sizedBoxHT10,
+          ],
+        ),
+      ),
+      actions: [
+        Row(
+          children: [
+            Expanded(
+              child: TextButton(
+                onPressed: () {
+                  back(context);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 15),
+                  decoration: BoxDecoration(
+                      color: Colors.white, // Background color of the container
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(
+                              0x1A000000), // Equivalent to #0000000F
+                          offset:
+                          Offset(0, 0), // No horizontal or vertical offset
+                          blurRadius: 10, // Creates a 10px blur
+                          spreadRadius:
+                          0.2, // Spreads the shadow outward by 0.2px
+                        ),
+                      ], // Background color of the container
+                      borderRadius: BorderRadius.circular(50)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: "Cancel",
+                        fontSize: 12,
+                        fontweight: FontWeight.w600,
+                        color: blue2C3F,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            sizedBoxWT5,
+            Expanded(
+              child: TextButton(
+                onPressed: () {
+                  back(context);
+                },
+                child: Container(
+                  padding: EdgeInsets.symmetric(vertical: 15),
+                  decoration: BoxDecoration(
+                      color: blue2C3F, borderRadius: BorderRadius.circular(50)),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: "See Earnings",
+                        fontSize: 12,
+                        fontweight: FontWeight.w600,
+                        color: whiteFFFF,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }

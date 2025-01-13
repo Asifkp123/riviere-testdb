@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 
@@ -12,6 +13,7 @@ import '../../../../../Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../Sales Executives/Widgets/Pending cards.dart';
 import '../Sales Executives/Widgets/cards.dart';
+import 'Widgets/BuildingContainerSalesMenBM.dart';
 
 class SalesMenViewVacation extends StatelessWidget {
    SalesMenViewVacation({super.key});
@@ -75,7 +77,7 @@ class SalesMenViewVacation extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 17),
               child: Container(
-                height: 60,
+                height: 65,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 4,
@@ -84,7 +86,8 @@ class SalesMenViewVacation extends StatelessWidget {
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+                        color: CupertinoColors.inactiveGray
+                            .withOpacity(0.34))),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
@@ -92,26 +95,33 @@ class SalesMenViewVacation extends StatelessWidget {
                       onTap: () {
                         provider.backToPreviousScreen();
                       },
-                      child: Container(
-                        height: 30,
-                        width: 30,
-                        decoration: BoxDecoration(
-                            color: Colors.white,
-                            border: Border.all(
-                                color: CupertinoColors.inactiveGray
-                                    .withOpacity(0.34)),
-                            shape: BoxShape.circle),
-                        child: Icon(
-                          Icons.arrow_back_ios_new,
-                          color: grey4F4F,
-                          size: 16,
-                        ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(3.0),
+                        child: Container(
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(
+                                    color: CupertinoColors.inactiveGray
+                                        .withOpacity(0.34)),
+                                shape: BoxShape.circle),
+                            child: IconButton(
+                              icon: Center(
+                                child: Icon(
+                                  Icons.arrow_back_ios_new,
+                                  color: grey4F4F,
+                                  size: 16,
+                                ),
+                              ),
+                              onPressed: () {
+                                back(context);
+                              },
+                            )),
                       ),
                     ),
                     sizedBoxWT15,
                     Text_Widget(
-                      text: "Saleman",
-                      fontSize: 13,
+                      text: "Sales Men",
+                      fontSize: 18,
                       fontweight: FontWeight.w600,
                       color: black1111,
                     ),
@@ -400,7 +410,7 @@ class SalesMenViewVacation extends StatelessWidget {
                                 children: [
                                   InkWell(
                                     onTap: () => branchValue
-                                        .fromeDatepickerForBranchHome(
+                                        .fromDatePickerSalesMenBM(
                                         context),
                                     child: Container(
                                       // width: 170,
@@ -419,12 +429,12 @@ class SalesMenViewVacation extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedFromDateBranchHome !=
+                                          branchValue.selectedFromDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedFromDateBranchHome!))
+                                              .selectedFromDateSalesMenBM!))
                                               : Text("From Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -444,7 +454,7 @@ class SalesMenViewVacation extends StatelessWidget {
                                   sizedBoxHT15,
                                   InkWell(
                                     onTap: () => branchValue
-                                        .ToDatepickerForBranchHome(context),
+                                        .toDatePickerSalesMenBM(context),
                                     child: Container(
                                       // width: 170,
                                       padding: const EdgeInsets.symmetric(
@@ -462,12 +472,12 @@ class SalesMenViewVacation extends StatelessWidget {
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedToDateBranchHome !=
+                                          branchValue.selectedToDateSalesMenBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedToDateBranchHome!))
+                                              .selectedToDateSalesMenBM!))
                                               : Text("To Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -591,7 +601,7 @@ class SalesMenViewVacation extends StatelessWidget {
                           ),
                         ),
                         sizedBoxHT18,
-                        buildBuildingContainers(context),
+                        BuildingContainersSalesMen_BM(context),
                       ],
                     ),
                   ),
