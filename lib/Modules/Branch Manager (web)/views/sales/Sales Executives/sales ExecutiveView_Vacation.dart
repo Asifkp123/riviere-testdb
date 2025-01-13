@@ -86,7 +86,7 @@ class _SalesExecutiveview_VacationState
                   children: [
                     InkWell(
                       onTap: () {
-                        provider.backToPreviousScreen();
+                      back(context);
                       },
                       child: Padding(
                         padding: const EdgeInsets.all(3.0),
@@ -113,7 +113,7 @@ class _SalesExecutiveview_VacationState
                     ),
                     sizedBoxWT15,
                     Text_Widget(
-                      text: "Sale Executive",
+                      text: "Sales Men",
                       fontSize: 18,
                       fontweight: FontWeight.w600,
                       color: black1111,
@@ -402,7 +402,7 @@ class _SalesExecutiveview_VacationState
                                 children: [
                                   InkWell(
                                     onTap: () => branchValue
-                                        .fromeDatepickerForBranchHome(
+                                        .fromDatePickerSalesExecutiveBM(
                                         context),
                                     child: Container(
                                       // width: 170,
@@ -421,12 +421,12 @@ class _SalesExecutiveview_VacationState
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedFromDateBranchHome !=
+                                          branchValue.selectedFromDateSalesExecutiveBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedFromDateBranchHome!))
+                                              .selectedFromDateSalesExecutiveBM!))
                                               : Text("From Date",
                                               style:
                                               GoogleFonts.poppins(
@@ -446,7 +446,7 @@ class _SalesExecutiveview_VacationState
                                   sizedBoxHT15,
                                   InkWell(
                                     onTap: () => branchValue
-                                        .ToDatepickerForBranchHome(context),
+                                        .toDatePickerSalesExecutiveBM(context),
                                     child: Container(
                                       // width: 170,
                                       padding: const EdgeInsets.symmetric(
@@ -464,12 +464,12 @@ class _SalesExecutiveview_VacationState
                                         mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
                                         children: [
-                                          branchValue.selectedToDateBranchHome !=
+                                          branchValue.selectedToDateSalesExecutiveBM !=
                                               null
                                               ? Text(DateFormat(
                                               'dd/MM/yyyy')
                                               .format(branchValue
-                                              .selectedToDateBranchHome!))
+                                              .selectedToDateSalesExecutiveBM!))
                                               : Text("To Date",
                                               style:
                                               GoogleFonts.poppins(

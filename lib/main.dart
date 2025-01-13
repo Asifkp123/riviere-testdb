@@ -8,12 +8,19 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+// import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesControllerGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/notificationScreen/notificationScreen_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/otpScreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/views/notification%20screen%20in%20logined%20Screen/notificationScreenSubsc_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/notificationScreen/notificationScreenSubsc_CA.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
@@ -33,6 +40,12 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
+
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
+import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/headCashierScreen_BM.dart';
@@ -59,6 +72,12 @@ import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/L
 import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import 'Modules/Customer App/views/Login Screen/getOtpScreen.dart';
+import 'Modules/Customer App/views/Login Screen/otpScreen.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
@@ -84,6 +103,9 @@ import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 
+import 'Modules/General Manager(Web)/Controllers/salesControllerGM.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/Account Dashboard Screen/views/dashboardSection.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Customer_Details_Service_Status_CRM_GM/Widget/CustomerdetailsViewCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
@@ -260,10 +282,11 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
-        ), ChangeNotifierProvider(
-          create: (context) => LogInController(),
         ),
 
+        ChangeNotifierProvider(
+          create: (context) => LogInController(),
+        ),
 
 
         ChangeNotifierProvider(
@@ -277,17 +300,29 @@ class MyApp extends StatelessWidget {
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
-        // home: DashboardScreen_GM(),
-        // home: MissingAdjustmentAndExcessTabBar(),
-        home: MissingAdjustmentTabbar(),
 
-        // home: HomeScreen_GM(),
-        // home: RouteDetailScreenForGM(),
+        // home: InvoiceCustomer(),
+        // home: HomeScreenForAdmin(),
+        // home: SalesByCardDetailScreenBranch(),
+        // home: NavBarScreen(),
+        // home:  BottomNavigation(),
+        // home: BottomNavigation(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: SplashScreen(),
+        // home: BuildingSettings(),
+        // home: SalesByCardForCashier(),
+        // home: NewCustomer(),
+
+        // home: InventoryscreenTabbar(),
+        // home: SubscriptionScreen(),
+        // home: HotCoolDispenserScreen(),
+         // home: ServiceStatusCustomerDetails(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: HomeScreen(),
+        // home: HeadCashierRoutes(),
+        home: HomeScreenForLoginCustomerApp(),
+
+
       ),
     );
   }

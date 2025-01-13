@@ -10,6 +10,8 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/PhoneOrderContainer.dart';
+import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/Total%20Raised%20Tickets%20Container.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/datePickerHeaderSection.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/widgets/graphSection.dart';
 import 'package:riviere/Providers/MainProvider.dart';
@@ -1239,7 +1241,7 @@ class HomeScreen extends StatelessWidget {
                                                 .showTotalRaisedTicketsScreen();
                                             // callNext(TicketsRaisedScreen(), context);
                                           },
-                                          child: const CategoryContainer(
+                                          child: const TicketContainerWidget(
                                             completedVisibility: false,
                                             scale: 4,
                                             iconColor: Color(0xFFED5802),
@@ -1261,7 +1263,7 @@ class HomeScreen extends StatelessWidget {
                                         InkWell(
                                           onTap: () =>
                                               provider.showPhoneOrderScreen(),
-                                          child: const CategoryContainer(
+                                          child: const PhoneOrderContainerWidget(
                                             completedVisibility: false,
                                             scale: 0.8,
                                             iconColor: blue66FF,

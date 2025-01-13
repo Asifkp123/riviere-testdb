@@ -2,11 +2,16 @@
 
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
+import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 
 class CustomerController extends ChangeNotifier{
 
 
-  // Bottom Navigation Bar For CustomerApp
+  // Bottom Navigation Bar For GuestCutomerApp
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
@@ -14,6 +19,17 @@ class CustomerController extends ChangeNotifier{
     _currentIndex = index;
     notifyListeners();
   }
+
+
+  // Bottom Navigation Bar For LoginCustomerApp
+  int _LoginAppCurrentIndex = 0;
+  int get loginCustomerAppCurrentIndex => _LoginAppCurrentIndex;
+
+  void updateLoginCustomerAppBottomBarIndex(int index) {
+    _LoginAppCurrentIndex = index;
+    notifyListeners();
+  }
+
 
   //for increment and decrement for operations
 
@@ -176,5 +192,22 @@ class CustomerController extends ChangeNotifier{
     notifyListeners();  // Notify all listeners (widgets) to rebuild
   }
 
+  // check page Navigation For CustomerApp otp page
+  TextEditingController otpControllerCA = TextEditingController();
 
+  int  firstOtp = 111111;
+  int  secondOtp = 222222;
+  int  thirdOtp = 333333;
+  void pageNavigationForCustomerApp(BuildContext context){
+    final enterOtp = otpControllerCA.text.trim();
+
+    if(enterOtp == firstOtp.toString()){
+      callNextReplacement(HomeScreenForGuestCustomerApp(),context);
+    }else if(enterOtp == secondOtp.toString()){
+      callNextReplacement(HomeScreenForLoginCustomerApp(),context);
+    }else if(enterOtp == thirdOtp.toString()){
+      callNextReplacement(HomeScreenForSubscriberApp(),context);
+    }
+  }
+  notifyListeners();
 }
