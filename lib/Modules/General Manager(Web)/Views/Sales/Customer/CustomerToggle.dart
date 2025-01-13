@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 
-import '../../../../../Constants/fontSize.dart';
-import '../../../../../Constants/myColors.dart';
-import '../../../../../Providers/MainProvider.dart';
-import '../../../../../Widgets/searchBar_Widget.dart';
-import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontSize.dart';
+import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Providers/MainProvider.dart';
+import '../../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Widget/ActiveCustomerList.dart';
 import 'Widget/Inactive List.dart';
 

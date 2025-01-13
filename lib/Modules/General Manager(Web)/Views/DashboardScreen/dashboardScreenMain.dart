@@ -32,17 +32,13 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cas
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/settlementreport_branch.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/customerOnVacationScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/locationShiftedScreen_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/newCustomerScreenCRM_BM.dart';
+
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/pendingTaskScreen/pendingTaskScreenCRM_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/splitAccountScreenCRM_BM.dart';
+
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/view/serviceReportScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Phone_Orders.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Service_Status/Service_Status_Tabbar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/agentScreen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/Product_wise_sales_Report.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/HomeScreen/ReportScreen/ReportScreen.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Missing%20Adjustment/Missing%20Excess%20Tab.dart';
@@ -51,68 +47,86 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/branchRoute
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/currentStatusScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/newCustomer.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Create%20Routes/createRoutesScreen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driver%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Drivers/driverView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/New%20Customers/newCustomerScreen.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20Executive%20Toggle.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/sales%20ExecutiveView_Vacation.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Active.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Leave.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Men/sales%20MenView_Vacation.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/customers/customersScreen_BM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_tabBar.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/dashboardTabScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/corpcust_general.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/creditsettle_general.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/headCashiers.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/AgentScreen%20GM/AgentMainScreen_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_For_Crm_GM/View/DashBoard/dashboardScreen_CRMGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/customerOnVacationCRM_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/locationShiftedScreenCRM_BM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/phoneOrderScreenCRM_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/splitAccountScreenCRM_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/ticketsRaisedScreenCRM_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/DashboardScreen/widgets/sideBarForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/Dashboard(for%20homeScreen)/HomeScreen/dashboardScreen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ExistingCustomersGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/PendingTask.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/ReportScreen/ReportScreenGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/othercallGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/Driver%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/NewCustomerScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Exicutive%20GM/Sales%20Executive%20Toggle%20GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMen%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
 
-import '../../../../../Constants/SizedBox.dart';
-import '../../../../../Constants/myColors.dart';
+import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/myColors.dart';
 
 class DashboardScreenForGM extends StatelessWidget {
   final List<Widget> sections = [
-    DashboardScreen_GM(),
-    ReportScreen_BM(),
+    const DashboardScreen_GM(),
+    const ReportScreen_GM(),
     RouteDetailScreenForGM(),
-    SalesExecutiveToggleGm(),
-    SalesMenToggleGm(),
-    DriverToggleGm(),
-    CustomersScreenBm(),
-    NewCustomerScreen(),
-    CreateRoutesScreen(),
-    DashboardScreenForCMR(),
-    TotalRaisedTickets(),
-    PhoneOrders(),
-    ServiceStatusTabbar(),
-    SplitAccountscreencrmBm(),
-    NewCustomerScreencrmBm(),
-    CustomerOnVacationScreenBm(),
-    LocationShiftedScreenBm(),
-    Center(
-      child: Text('other call'),
-    ),
-    Center(
-      child: Text('Existing customer'),
-    ),
-    PendingTaskScreenCRMBM(),
-    AgentScreen(),
-    DashboardScreenForAccInBM(),
-    HeadCashierScreenBM(),
-    SettlementreportBranch(),
-    CreditsettlementBranch(),
-    CorporateCustomersScreen(),
-    BranchRouteScreenBm(),
-    CurrentStatusScreenBm(),
-    InventoryscreenTabbar(),
-    StoreOperatorsScreenBranch(),
+    const SalesExecutiveToggleGm(),
+    const SalesMenToggleGm(),
+    const DriverToggleGm(),
+    const CustomersToggle_GM(),
+    NewCustomerScreen_Gm(), //pending
+
+    DashboardScreen_CRMGM(),
+    TicketsRaisedScreenCRMGM(),
+    PhoneOrderScreenCRMGM(),
+    const ServiceStatusTabbarGM(),
+    LocationShiftedScreenCRMGM(),
+    NewCustomerScreenCRMGM(),
+    CustomerOnVacationScreenCRMGM(),
+    SplitAccountScreenCRMGM(),
+    othercallGM(),
+    existingcustomersGM(),
+
+    pensingTaskGM(),
+    const AgentMainScreen_GM(),
+    const DashBoardTabScreenGM(),
+    HeadCashiersHomeGM(),
+    SettlementreportGen(),
+    CreditsettlementGen(),
+
+    CorpcustGeneral(),
+    StorecurrentstatusGen(),
+    const RoutestoreGen(),
+    InventoryReportTabGen(),
+    StoreOperatorScreenGM(),
   ];
 
   @override
@@ -128,6 +142,7 @@ class DashboardScreenForGM extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SidebarForGM(),
+
             sizedBoxWT10,
             // Main Content
             Expanded(
@@ -148,7 +163,7 @@ class DashboardScreenForGM extends StatelessWidget {
                                   ? TotalRecievedAmountDetailScreenForBM()
                                   : sidebarProvider.showProductWiseSalesReport == true &&
                                           sidebarProvider.selectedIndex == 0
-                                      ? ProductWiseSalesReport()
+                                      ? const ProductWiseSalesReport()
                                       : sidebarProvider.showNewCustomer == true &&
                                               sidebarProvider.selectedIndex == 0
                                           ? NewCustomer()
@@ -166,18 +181,18 @@ class DashboardScreenForGM extends StatelessWidget {
                                                               true &&
                                                           sidebarProvider.selectedIndex ==
                                                               3
-                                                      ? SalesExecutiveviewActive()
+                                                      ? const SalesExecutiveviewActive()
                                                       : sidebarProvider.showSalesExecutiveVacation ==
                                                                   true &&
                                                               sidebarProvider.selectedIndex ==
                                                                   3
-                                                          ? SalesExecutiveviewVacation()
+                                                          ? const SalesExecutiveviewVacation()
                                                           : sidebarProvider.showSalesExecutiveLeave ==
                                                                       true &&
                                                                   sidebarProvider.selectedIndex == 3
-                                                              ? SalesExecutiveViewLeave()
+                                                              ? const SalesExecutiveViewLeave()
                                                               : sidebarProvider.showSalesmanActive == true && sidebarProvider.selectedIndex == 4
-                                                                  ? SalesMenviewActive()
+                                                                  ? const SalesMenviewActive()
                                                                   : sidebarProvider.showSalesmanVacation == true && sidebarProvider.selectedIndex == 4
                                                                       ? SalesMenViewVacation()
                                                                       : sidebarProvider.showSalesmanLeave == true && sidebarProvider.selectedIndex == 4
@@ -187,7 +202,7 @@ class DashboardScreenForGM extends StatelessWidget {
                                                                               : sidebarProvider.showDriverVacation == true && sidebarProvider.selectedIndex == 5
                                                                                   ? DriverViewLeave()
                                                                                   : sidebarProvider.showDriverLeave == true && sidebarProvider.selectedIndex == 5
-                                                                                      ? DriverViewVacation()
+                                                                                      ? const DriverViewVacation()
                                                                                       : sidebarProvider.showReportScreen == true && sidebarProvider.selectedIndex == 12
                                                                                           ? ServiceReportScreenBm()
                                                                                           : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 21
@@ -241,7 +256,7 @@ class DashboardScreenForGM extends StatelessWidget {
                                                                                                                                                                                           : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 22
                                                                                                                                                                                               ? HeadCashiersInfo()
                                                                                                                                                                                               : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 25
-                                                                                                                                                                                                  ? PaymentHistory()
+                                                                                                                                                                                                  ? const PaymentHistory()
                                                                                                                                                                                                   : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 25
                                                                                                                                                                                                       ? CorporateCustomer2DetailScreen()
                                                                                                                                                                                                       : sections[sidebarProvider.selectedIndex],
