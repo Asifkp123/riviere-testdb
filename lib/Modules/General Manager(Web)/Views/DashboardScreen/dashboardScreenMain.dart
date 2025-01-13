@@ -31,6 +31,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Driver%20GM/D
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/New%20Customer/NewCustomerScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Exicutive%20GM/Sales%20Executive%20Toggle%20GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Main/normalAndStaticToggle.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMen%20Toggle%20GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
@@ -44,7 +45,7 @@ class DashboardScreenForGM extends StatelessWidget {
   final List<Widget> sections = [
     const DashboardScreen_GM(),
     const ReportScreen_GM(),
-    RouteDetailScreenForGM(),
+    NormalAndStaticScreenGM(),
     const SalesExecutiveToggleGm(),
     const SalesMenToggleGm(),
     const DriverToggleGm(),

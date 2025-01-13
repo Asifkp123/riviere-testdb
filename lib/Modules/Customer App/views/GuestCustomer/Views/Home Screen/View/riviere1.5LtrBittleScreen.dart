@@ -9,8 +9,8 @@ import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 
-class HotCoolDispenserScreen extends StatelessWidget {
-  const HotCoolDispenserScreen({super.key});
+class BottleProductDetailsScreenGuestCA extends StatelessWidget {
+  const BottleProductDetailsScreenGuestCA({super.key});
 
 
   @override

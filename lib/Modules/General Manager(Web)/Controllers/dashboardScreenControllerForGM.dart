@@ -437,6 +437,16 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showTotalRaisedTicketsCRM = false;
+    showPhoneOrderCMR = false;
+    showLocationShifted = false;
+    showPendingTask = false;
+    showNewCustomerCMR = false;
+    showOtherCall = false;
+    showCustomerOnvacation = false;
+    showExistingCustomer = false;
+    showAgentScreen = false;
+    showSplitAccount = false;
     showReportScreen = false;
     showRouteDetail = false;
 

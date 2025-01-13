@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -229,6 +230,7 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
   ];
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
@@ -243,25 +245,30 @@ class PhoneOrderScreenCRMGM extends StatelessWidget {
                   border: Border.all(color: whiteEBEB)),
               child: Row(
                 children: [
-                  Container(
-                    padding: EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        border: Border.all(color: greyF4F5),
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: whiteEBEB.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(
-                                1, 1), // Changes position of shadow
-                          ),
-                        ]),
-                    child: Icon(
-                      CupertinoIcons.back,
-                      size: 25,
-                      color: black0000,
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          border: Border.all(color: greyF4F5),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: whiteEBEB.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(
+                                  1, 1), // Changes position of shadow
+                            ),
+                          ]),
+                      child: Icon(
+                        CupertinoIcons.back,
+                        size: 25,
+                        color: black0000,
+                      ),
                     ),
                   ),
                   sizedBoxWT25,
