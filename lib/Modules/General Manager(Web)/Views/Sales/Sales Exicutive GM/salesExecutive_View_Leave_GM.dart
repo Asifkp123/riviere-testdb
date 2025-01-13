@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -43,7 +44,7 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -73,12 +74,11 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              InkWell(
-                                onTap: () {
-                                  provider.backToPreviousScreen();
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(3.0),
+                              Padding(
+                                padding: const EdgeInsets.all(3.0),
+                                child: InkWell( onTap: () {
+                              provider.backToPreviousScreen();
+                            },
                                   child: Container(
                                       decoration: BoxDecoration(
                                           color: Colors.white,
@@ -95,7 +95,7 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                                           ),
                                         ),
                                         onPressed: () {
-                                          back(context);
+                                       provider.backToPreviousScreen();
                                         },
                                       )),
                                 ),
@@ -391,8 +391,8 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                                         child: Column(
                                           children: [
                                             InkWell(
-                                              onTap: () => branchValue
-                                                  .fromeDatepickerForBranchHome(
+                                              onTap: () => generalValue
+                                                  .fromDatePickerSalesExicutiveGM(
                                                   context),
                                               child: Container(
                                                 // width: 170,
@@ -411,12 +411,12 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                                                   mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    branchValue.selectedFromDateBranchHome !=
+                                                    generalValue.selectedFromDateSalesExicutiveGM !=
                                                         null
                                                         ? Text(DateFormat(
                                                         'dd/MM/yyyy')
-                                                        .format(branchValue
-                                                        .selectedFromDateBranchHome!))
+                                                        .format(generalValue
+                                                        .selectedFromDateSalesExicutiveGM!))
                                                         : Text("From Date",
                                                         style:
                                                         GoogleFonts.poppins(
@@ -435,8 +435,8 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                                             ),
                                             sizedBoxHT15,
                                             InkWell(
-                                              onTap: () => branchValue
-                                                  .ToDatepickerForBranchHome(context),
+                                              onTap: () => generalValue
+                                                  .toDatePickerSalesExicutiveGM(context),
                                               child: Container(
                                                 // width: 170,
                                                 padding: const EdgeInsets.symmetric(
@@ -454,12 +454,12 @@ class SalesExecutiveviewLeave_GM extends StatelessWidget {
                                                   mainAxisAlignment:
                                                   MainAxisAlignment.spaceBetween,
                                                   children: [
-                                                    branchValue.selectedToDateBranchHome !=
+                                                    generalValue.selectedToDateSalesExicutiveGM !=
                                                         null
                                                         ? Text(DateFormat(
                                                         'dd/MM/yyyy')
-                                                        .format(branchValue
-                                                        .selectedToDateBranchHome!))
+                                                        .format(generalValue
+                                                        .selectedToDateSalesExicutiveGM!))
                                                         : Text("To Date",
                                                         style:
                                                         GoogleFonts.poppins(

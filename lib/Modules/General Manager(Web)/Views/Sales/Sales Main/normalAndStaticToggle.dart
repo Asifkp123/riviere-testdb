@@ -3,6 +3,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Main/staticViewList.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -76,8 +77,13 @@ class NormalAndStaticScreenGM extends StatelessWidget {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Expanded(
-                                  child: SizedBox(
-                                    width: width / 2.31,
+                                  child: Container(
+                                    padding: EdgeInsets.all(4),
+                                      decoration: BoxDecoration(
+                                        color: whiteFFFF,
+                                        borderRadius: BorderRadius.circular(17),
+                                        border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.23)),
+                                      ),
                                     child: CustomToggleMissingExcess(
                                       categories: const ['Normal View', 'Static View'],
                                       selectedCategory: selectedCategory,
@@ -94,33 +100,28 @@ class NormalAndStaticScreenGM extends StatelessWidget {
                                 ),
                                 sizedBoxWT32,
                                 Expanded(
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: width / 3.3,
-                                        height: height / 18,
-                                        decoration: BoxDecoration(
-                                          color: whiteFFFF,
-                                          borderRadius: BorderRadius.circular(17),
-                                          border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.23)),
-                                        ),
-                                        child: TextField(
-                                          decoration: InputDecoration(
-                                            prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
-                                            hintText: "Search Route",
-                                            hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
-                                            filled: true,
-                                            fillColor: Colors.transparent,
-                                            contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                                            alignLabelWithHint: true,
-                                            border: OutlineInputBorder(
-                                              borderRadius: BorderRadius.circular(30),
-                                              borderSide: BorderSide.none,
-                                            ),
-                                          ),
+                                  child: Container(
+                                    height: 52,
+                                    decoration: BoxDecoration(
+                                      color: whiteFFFF,
+                                      borderRadius: BorderRadius.circular(17),
+                                      border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.23)),
+                                    ),
+                                    child: TextField(
+                                      decoration: InputDecoration(
+                                        prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                                        hintText: "Search Route",
+                                        hintStyle: TextStyle(color: grey9B9B, fontSize: 16,fontWeight: wt400),
+                                        filled: true,
+                                        fillColor: Colors.transparent,
+                                        contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                                        alignLabelWithHint: true,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(30),
+                                          borderSide: BorderSide.none,
                                         ),
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ],
@@ -257,7 +258,7 @@ class SalesRouteButtons extends StatelessWidget {
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                        horizontal: 40, vertical: 10),
+                         vertical: 10),
                     decoration: BoxDecoration(
                       boxShadow: [
                         BoxShadow(

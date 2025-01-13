@@ -268,7 +268,8 @@ class ProductWiseSalesReport extends StatelessWidget {
                                                         fontWeight:
                                                             FontWeight.w400,
                                                         fontSize: 14,
-                                                      )),
+                                                      ),
+                                              ),
                                               const Icon(
                                                 Icons.calendar_month,
                                                 color: grey5454,
@@ -519,56 +520,3 @@ Widget _buildProductImage(
     ),
   );
 }
-
-Widget _buildToggleButton(BuildContext context, int index, String text,
-    {int? count}) {
-  final generalController = Provider.of<BranchController>(context);
-  final isSelected = generalController.selectedToggleIndex == index;
-
-  return GestureDetector(
-    onTap: () {
-      generalController.updateToggleIndex(index);
-    },
-    child: Container(
-      height: 45,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-      decoration: BoxDecoration(
-        color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
-        borderRadius: BorderRadius.circular(9),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            text,
-            style: GoogleFonts.poppins(
-              fontSize: 14,
-              color: isSelected ? Colors.white : Colors.black,
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-          // Display count only if it's selected
-          if (isSelected && count != null) ...[
-            const SizedBox(width: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text(
-                count.toString(),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w500,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    ),
-  );
-}
-

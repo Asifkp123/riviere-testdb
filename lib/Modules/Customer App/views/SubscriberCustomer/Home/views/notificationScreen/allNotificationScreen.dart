@@ -105,27 +105,28 @@ class AllNotificationScreenSubscribe_CA extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  children: [
-                                    SizedBox(
-                                      child: Image.asset(
-                                        'assets/gif/offer.gif',
+                                SizedBox(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                        child: Image.asset(
+                                          'assets/gif/offer-ezgif.com-crop.gif',
 
-                                        width: 40,
-                                        height: 40,
+                                       scale: 12,
+                                        ),
                                       ),
-                                    ),
-                                    sizedBoxWT77,
+                                      sizedBoxWT32,
 
-                                    SizedBox(
-                                      child: Text_Widget(
-                                        text: price[index], // Correctly access `price` using `index`
-                                        fontSize: 16,
-                                        fontweight: wt600,
+                                      SizedBox(
+                                        child: Text_Widget(
+                                          text: price[index], // Correctly access `price` using `index`
+                                          fontSize: 16,
+                                          fontweight: wt600,
+                                        ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                                 SizedBox(height: 10),
                                 Container(

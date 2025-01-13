@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -43,7 +44,7 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -73,12 +74,11 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              InkWell(
-                                onTap: () {
-                                  provider.backToPreviousScreen();
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(3.0),
+                              Padding(
+                                padding: const EdgeInsets.all(3.0),
+                                child: InkWell( onTap: () {
+                              provider.backToPreviousScreen();
+                            },
                                   child: Container(
                                       decoration: BoxDecoration(
                                           color: Colors.white,
@@ -95,7 +95,7 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                                           ),
                                         ),
                                         onPressed: () {
-                                          back(context);
+                                      provider.backToPreviousScreen();
                                         },
                                       )),
                                 ),
@@ -380,11 +380,97 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                                   Row(
                                     children: [
                                       Expanded(
-                                        flex: 4,
-                                        child: Container(
-                                            height: 110,
-                                            child: Expanded(
-                                                child: HorizontalCalendar())),
+                                        flex: 1,
+                                        child: Column(
+                                          children: [
+                                            InkWell(
+                                              onTap: () => generalValue
+                                                  .fromDatePickerSalesExicutiveGM(
+                                                  context),
+                                              child: Container(
+                                                // width: 170,
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 13, horizontal: 16),
+                                                decoration: BoxDecoration(
+                                                    color: Colors.transparent,
+                                                    borderRadius:
+                                                    BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                        color: CupertinoColors
+                                                            .inactiveGray
+                                                            .withOpacity(0.34),
+                                                        width: 1)),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    generalValue.selectedFromDateSalesExicutiveGM !=
+                                                        null
+                                                        ? Text(DateFormat(
+                                                        'dd/MM/yyyy')
+                                                        .format(generalValue
+                                                        .selectedFromDateSalesExicutiveGM!))
+                                                        : Text("From Date",
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                          fontSize: 14,
+                                                        )),
+                                                    const Icon(
+                                                      Icons.calendar_month,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            sizedBoxHT15,
+                                            InkWell(
+                                              onTap: () => generalValue
+                                                  .toDatePickerSalesExicutiveGM(context),
+                                              child: Container(
+                                                // width: 170,
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 13, horizontal: 16),
+                                                decoration: BoxDecoration(
+                                                    color: Colors.transparent,
+                                                    borderRadius:
+                                                    BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                        color: CupertinoColors
+                                                            .inactiveGray
+                                                            .withOpacity(0.34),
+                                                        width: 1)),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    generalValue.selectedToDateSalesExicutiveGM !=
+                                                        null
+                                                        ? Text(DateFormat(
+                                                        'dd/MM/yyyy')
+                                                        .format(generalValue
+                                                        .selectedToDateSalesExicutiveGM!))
+                                                        : Text("To Date",
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                          fontSize: 14,
+                                                        )),
+                                                    const Icon(
+                                                      Icons.calendar_month,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                       SizedBox(width: 23,),
                                       Expanded(
