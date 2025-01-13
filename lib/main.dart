@@ -46,6 +46,7 @@ import 'Modules/Branch Manager (web)/views/CRM/views/dashboardScreen/dashboardSc
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/sales/Route/normalAndStaticToggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
@@ -91,6 +92,7 @@ import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/SalesReportTab/salesrepot_general.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -293,7 +295,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: serviceAgreementSub(),
+        home: SalesReportTabBarForSalesExicutive(),
 
 
       ),

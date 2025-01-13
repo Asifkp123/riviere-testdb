@@ -1,11 +1,20 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../General Manager(Web)/Views/Sales/SalesReportTab/salesbycredit_GM.dart';
+import '../companyadjustment_BM.dart';
+import '../penalty_BM.dart';
+import '../salebycredit_BM.dart';
+import '../salebyoffline_BM.dart';
+import '../salebyonline_BM.dart';
+import '../salesbycard_BM.dart';
+import '../salesbycash_BM.dart';
 import 'Container Widgets.dart';
 Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
   var height = MediaQuery.of(context).size.height;
@@ -110,19 +119,29 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
             Expanded(
               child: Column(
                 children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: greenF0CC,
-                    title: 'Sales By Card',
-                    paymentData: '170 AED',
-                    countData: '20',
-                    textColor: green7100,
+                  InkWell(
+                    onTap: (){
+                      callNext(SalesbycardBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: greenF0CC,
+                      title: 'Sales By Card',
+                      paymentData: '170 AED',
+                      countData: '20',
+                      textColor: green7100,
+                    ),
                   ),
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: blueE0F4,
-                    title: 'Sale By Offline Coupon',
-                    paymentData: '170',
-                    countData: '20',
-                    textColor: blue51C2,
+                  InkWell(
+                    onTap: (){
+                      callNext(SalebyofflineBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: blueE0F4,
+                      title: 'Sale By Offline Coupon',
+                      paymentData: '170',
+                      countData: '20',
+                      textColor: blue51C2,
+                    ),
                   ),
                 ],
               ),
@@ -130,19 +149,29 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
             Expanded(
               child: Column(
                 children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: blueF1F5,
-                    title: 'Sales By Credit',
-                    paymentData: '245',
-                    countData: '30',
-                    textColor: blueAFC2,
+                  InkWell(
+                    onTap: (){
+                      callNext(SalebycreditBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: blueF1F5,
+                      title: 'Sales By Credit',
+                      paymentData: '245',
+                      countData: '30',
+                      textColor: blueAFC2,
+                    ),
                   ),
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: yellowFFC1,
-                    title: 'Sale by Online coupon',
-                    paymentData: '340',
-                    countData: '40',
-                    textColor: yellowB500,
+                  InkWell(
+                    onTap: (){
+                      callNext(SalebyonlineBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: yellowFFC1,
+                      title: 'Sale by Online coupon',
+                      paymentData: '340',
+                      countData: '40',
+                      textColor: yellowB500,
+                    ),
                   ),
                 ],
               ),
@@ -189,19 +218,29 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
             Expanded(
               child: Column(
                 children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: orangeE6D2,
-                    title: 'Sales By Cash',
-                    paymentData: '1,360',
-                    countData: '160',
-                    textColor: orange770A,
+                  InkWell(
+                    onTap: (){
+                      callNext(SalesbycashBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: orangeE6D2,
+                      title: 'Sales By Cash',
+                      paymentData: '1,360',
+                      countData: '160',
+                      textColor: orange770A,
+                    ),
                   ),
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: Color(0xffACFF95),
-                    title: 'Company Adjustment',
-                    paymentData: '- 85 AED',
-                    countData: '10',
-                    textColor: Color(0xff2BC500),
+                  InkWell(
+                    onTap: (){
+                      callNext(CompanyadjustmentBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: Color(0xffACFF95),
+                      title: 'Company Adjustment',
+                      paymentData: '- 85 AED',
+                      countData: '10',
+                      textColor: Color(0xff2BC500),
+                    ),
                   ),
                 ],
               ),
@@ -209,12 +248,17 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
             Expanded(
               child: Column(
                 children: [
-                  Container_Widget_For_SalesReport(
-                    backgroundColor: Color(0xffFFCFCF),
-                    title: 'Penalty',
-                    paymentData: '+ 85 AED',
-                    countData: '10',
-                    textColor: Color(0xffFF0000),
+                  InkWell(
+                    onTap: (){
+                      callNext(PenaltyBm(), context);
+                    },
+                    child: Container_Widget_For_SalesReport(
+                      backgroundColor: Color(0xffFFCFCF),
+                      title: 'Penalty',
+                      paymentData: '+ 85 AED',
+                      countData: '10',
+                      textColor: Color(0xffFF0000),
+                    ),
                   ),
                   SizedBox(height: 16), // Add spacing for better layout
                   Padding(
