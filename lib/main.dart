@@ -266,6 +266,11 @@ class MyApp extends StatelessWidget {
           create: (context) => DashboardScreenControllerForGM(),
         ),
 
+
+
+        ChangeNotifierProvider(
+          create: (context) => SideBarControllerForGM(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
