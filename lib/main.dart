@@ -8,6 +8,7 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 // import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesControllerGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
@@ -36,14 +37,23 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 
+import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
+import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Customer_Details_Service_Status_CRM_GM/Widget/CustomerdetailsViewCRM_GM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
@@ -209,6 +219,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => LogInController(),
+        ),
 
       ],
       child: MaterialApp(
@@ -219,7 +232,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: DashboardScreenForBM(),
+        home: BottomNavigationBarForSubscriberCustomer(),
       ),
     );
   }

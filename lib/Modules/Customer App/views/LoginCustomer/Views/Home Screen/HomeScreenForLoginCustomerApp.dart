@@ -284,7 +284,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                     SizedBox(height: 50),
                                     // Direct Text widget for '23'
                                     Text(
-                                      '23',
+                                      logValue.number,
                                       style: GoogleFonts.poppins(
                                         color: Colors.white,
                                         fontSize: width / 4.30,
@@ -306,12 +306,15 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(width * 0.05),
                                     ),
                                   ),
-                                  child: Text(
-                                    'Refill Coupon',
-                                    style: GoogleFonts.poppins(
-                                      fontSize: width / 25.56,
-                                      color: Colors.black,
-                                      fontWeight: wt700,
+                                  child: InkWell(
+                                    // onTap: () => CouponPage(),
+                                    child: Text(
+                                      'Refill Coupon',
+                                      style: GoogleFonts.poppins(
+                                        fontSize: width / 25.56,
+                                        color: Colors.black,
+                                        fontWeight: wt700,
+                                      ),
                                     ),
                                   ),
                                 ),

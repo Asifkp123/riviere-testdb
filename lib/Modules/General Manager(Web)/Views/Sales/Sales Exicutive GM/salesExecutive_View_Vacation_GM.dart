@@ -380,11 +380,97 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                                   Row(
                                     children: [
                                       Expanded(
-                                        flex: 4,
-                                        child: Container(
-                                            height: 110,
-                                            child: Expanded(
-                                                child: HorizontalCalendar())),
+                                        flex: 1,
+                                        child: Column(
+                                          children: [
+                                            InkWell(
+                                              onTap: () => generalValue
+                                                  .fromDatePickerSalesExicutiveGM(
+                                                  context),
+                                              child: Container(
+                                                // width: 170,
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 13, horizontal: 16),
+                                                decoration: BoxDecoration(
+                                                    color: Colors.transparent,
+                                                    borderRadius:
+                                                    BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                        color: CupertinoColors
+                                                            .inactiveGray
+                                                            .withOpacity(0.34),
+                                                        width: 1)),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    generalValue.selectedFromDateSalesExicutiveGM !=
+                                                        null
+                                                        ? Text(DateFormat(
+                                                        'dd/MM/yyyy')
+                                                        .format(generalValue
+                                                        .selectedFromDateSalesExicutiveGM!))
+                                                        : Text("From Date",
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                          fontSize: 14,
+                                                        )),
+                                                    const Icon(
+                                                      Icons.calendar_month,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                            sizedBoxHT15,
+                                            InkWell(
+                                              onTap: () => generalValue
+                                                  .toDatePickerSalesExicutiveGM(context),
+                                              child: Container(
+                                                // width: 170,
+                                                padding: const EdgeInsets.symmetric(
+                                                    vertical: 13, horizontal: 16),
+                                                decoration: BoxDecoration(
+                                                    color: Colors.transparent,
+                                                    borderRadius:
+                                                    BorderRadius.circular(14),
+                                                    border: Border.all(
+                                                        color: CupertinoColors
+                                                            .inactiveGray
+                                                            .withOpacity(0.34),
+                                                        width: 1)),
+                                                child: Row(
+                                                  mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                                  children: [
+                                                    generalValue.selectedToDateSalesExicutiveGM !=
+                                                        null
+                                                        ? Text(DateFormat(
+                                                        'dd/MM/yyyy')
+                                                        .format(generalValue
+                                                        .selectedToDateSalesExicutiveGM!))
+                                                        : Text("To Date",
+                                                        style:
+                                                        GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                          FontWeight.w400,
+                                                          fontSize: 14,
+                                                        )),
+                                                    const Icon(
+                                                      Icons.calendar_month,
+                                                      color: grey5454,
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
                                       SizedBox(width: 23,),
                                       Expanded(

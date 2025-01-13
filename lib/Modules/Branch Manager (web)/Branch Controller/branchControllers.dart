@@ -175,6 +175,114 @@ class BranchController extends ChangeNotifier {
   }
 
 
+  // Date picker for Sales Executive Branch Manager
+
+  TextEditingController fromDateControllerForSalesExecutiveBM = TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveBM = TextEditingController();
+
+  DateTime? selectedFromDateSalesExecutiveBM;
+  DateTime? selectedToDateSalesExecutiveBM;
+
+  Future<void> fromDatePickerSalesExecutiveBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesExecutiveBM) {
+      selectedFromDateSalesExecutiveBM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesExecutiveBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesExecutiveBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesExecutiveBM) {
+      selectedToDateSalesExecutiveBM = picked;
+      notifyListeners();
+    }
+  }
+
+  // Date picker for Sales Men Branch Manager
+
+  TextEditingController fromDateControllerForSalesMenBM = TextEditingController();
+  TextEditingController toDateControllerForSalesMenBM = TextEditingController();
+
+  DateTime? selectedFromDateSalesMenBM;
+  DateTime? selectedToDateSalesMenBM;
+
+  Future<void> fromDatePickerSalesMenBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesMenBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesMenBM) {
+      selectedFromDateSalesMenBM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerSalesMenBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesMenBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesMenBM) {
+      selectedToDateSalesMenBM = picked;
+      notifyListeners();
+    }
+  }
+
+// Date picker for Driver Branch Manager
+  TextEditingController fromDateControllerForDriverBM = TextEditingController();
+  TextEditingController toDateControllerForDriverBM = TextEditingController();
+
+  DateTime? selectedFromDateDriverBM;
+  DateTime? selectedToDateDriverBM;
+
+  Future<void> fromDatePickerDriverBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateDriverBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateDriverBM) {
+      selectedFromDateDriverBM = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerDriverBM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateDriverBM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateDriverBM) {
+      selectedToDateDriverBM = picked;
+      notifyListeners();
+    }
+  }
+
+
   // Date picker for Sales Report Tab Page
 
   TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
@@ -476,6 +584,24 @@ class BranchController extends ChangeNotifier {
 
   void updateToggleIndex(int index) {
     _selectedToggleIndex = index;
+    notifyListeners();
+  }
+
+  // Linear progress for Sales Branch Manager
+
+  bool _isFloorListVisibleSalesBM = false;
+  bool _isOrderListVisibleSalesBM = false;
+
+  bool get isFloorListVisibleSalesBM => _isFloorListVisibleSalesBM;
+  bool get isOrderListVisibleSalesBM => _isOrderListVisibleSalesBM;
+
+  void toggleFloorListVisibilitySalesBM() {
+    _isFloorListVisibleSalesBM = !_isFloorListVisibleSalesBM;
+    notifyListeners();
+  }
+
+  void toggleOrderListVisibilitySalesBM() {
+    _isOrderListVisibleSalesBM = !_isOrderListVisibleSalesBM;
     notifyListeners();
   }
 

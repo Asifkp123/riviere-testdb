@@ -61,4 +61,21 @@ class SubscriberController extends ChangeNotifier{
   }
 
 
+  // Bottom Navigation Bar For SubscriberApp
+  int _subscriberCurrentIndex = 0;
+  int get subscriberCurrentIndex => _subscriberCurrentIndex;
+
+  void updateSubscriberAppBottomBarIndex(int index) {
+    _subscriberCurrentIndex = index;
+    notifyListeners();
+  }
+
+
+  // SubScriberApp home screen coupon expiry change container
+
+  int numberForSub = 25;
+  void updateNumber(int newValue) {
+    numberForSub = newValue;
+    notifyListeners();
+  }
 }

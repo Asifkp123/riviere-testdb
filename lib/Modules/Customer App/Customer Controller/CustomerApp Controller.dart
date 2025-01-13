@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 class CustomerController extends ChangeNotifier{
 
 
-  // Bottom Navigation Bar For CustomerApp
+  // Bottom Navigation Bar For GuestCutomerApp
   int _currentIndex = 0;
   int get currentIndex => _currentIndex;
 
@@ -14,6 +14,17 @@ class CustomerController extends ChangeNotifier{
     _currentIndex = index;
     notifyListeners();
   }
+
+
+  // Bottom Navigation Bar For LoginCustomerApp
+  int _LoginAppCurrentIndex = 0;
+  int get loginCustomerAppCurrentIndex => _LoginAppCurrentIndex;
+
+  void updateLoginCustomerAppBottomBarIndex(int index) {
+    _LoginAppCurrentIndex = index;
+    notifyListeners();
+  }
+
 
   //for increment and decrement for operations
 
