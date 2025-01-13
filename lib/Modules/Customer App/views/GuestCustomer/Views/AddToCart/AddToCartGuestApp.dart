@@ -4,8 +4,8 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
-class addToCart extends StatelessWidget {
-  const addToCart({super.key});
+class addToCartGuestApp extends StatelessWidget {
+  const addToCartGuestApp({super.key});
 
   @override
   Widget build(BuildContext context) {

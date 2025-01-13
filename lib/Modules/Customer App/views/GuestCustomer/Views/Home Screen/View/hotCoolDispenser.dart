@@ -437,53 +437,43 @@ class HotCoolDispenserScreen extends StatelessWidget {
     );
   }
 }
-
-
-class CustomCarousel extends StatefulWidget {
-  const CustomCarousel({Key? key}) : super(key: key);
-
-  @override
-  State<CustomCarousel> createState() => _CustomCarouselState();
-}
-
-class _CustomCarouselState extends State<CustomCarousel> {
-  int _currentIndex = 0;
+class CustomCarousel extends StatelessWidget {
+  final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
   final List<String> images = [
     'assets/adminImages/bottlerack.png',
     'assets/adminImages/hot&cooldispenser.png',
-
   ];
+
+  CustomCarousel({Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
+
     return Column(
       children: [
         CarouselSlider(
           options: CarouselOptions(
-            height: height/3,
+            height: height / 3,
             viewportFraction: 1.0,
             autoPlay: true,
             autoPlayInterval: const Duration(seconds: 3),
             autoPlayAnimationDuration: const Duration(milliseconds: 800),
             autoPlayCurve: Curves.fastOutSlowIn,
             onPageChanged: (index, reason) {
-              setState(() {
-                _currentIndex = index;
-              });
+              _currentIndex.value = index;
             },
           ),
           items: images.map((image) {
             return Builder(
               builder: (BuildContext context) {
                 return Container(
-                  width: MediaQuery.of(context).size.width,
+                  width: width,
                   margin: const EdgeInsets.symmetric(horizontal: 5.0),
                   decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      // color: const Color(0xFFE6F4F7),
-                      color: Colors.transparent
+                    borderRadius: BorderRadius.circular(22),
+                    color: Colors.transparent,
                   ),
                   child: Image.asset(image, fit: BoxFit.fill),
                 );
@@ -492,27 +482,109 @@ class _CustomCarouselState extends State<CustomCarousel> {
           }).toList(),
         ),
         const SizedBox(height: 10),
-        // Updated carousel indicators
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: images.asMap().entries.map((entry) {
-            final bool isSelected = _currentIndex == entry.key;
-            return Container(
-              width:  8.0,
-              height: 8.0,
-              margin: const EdgeInsets.symmetric(horizontal: 4.0),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(4.0),
-                color: isSelected
-                    ? const Color(0xFF2F3897)
-                    : Colors.grey.shade300,
-              ),
-              // duration: const Duration(milliseconds: 300), // Smooth transition
-              // curve: Curves.easeInOut,
+        ValueListenableBuilder<int>(
+          valueListenable: _currentIndex,
+          builder: (context, currentIndex, child) {
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: images.asMap().entries.map((entry) {
+                final bool isSelected = currentIndex == entry.key;
+                return Container(
+                  width: 8.0,
+                  height: 8.0,
+                  margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4.0),
+                    color: isSelected
+                        ? const Color(0xFF2F3897)
+                        : Colors.grey.shade300,
+                  ),
+                );
+              }).toList(),
             );
-          }).toList(),
+          },
         ),
       ],
     );
   }
 }
+
+
+//
+// class CustomCarousel extends StatefulWidget {
+//   const CustomCarousel({Key? key}) : super(key: key);
+//
+//   @override
+//   State<CustomCarousel> createState() => _CustomCarouselState();
+// }
+//
+// class _CustomCarouselState extends State<CustomCarousel> {
+//   int _currentIndex = 0;
+//   final List<String> images = [
+//     'assets/adminImages/bottlerack.png',
+//     'assets/adminImages/hot&cooldispenser.png',
+//
+//   ];
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     double width = MediaQuery.of(context).size.width;
+//     double height = MediaQuery.of(context).size.height;
+//     return Column(
+//       children: [
+//         CarouselSlider(
+//           options: CarouselOptions(
+//             height: height/3,
+//             viewportFraction: 1.0,
+//             autoPlay: true,
+//             autoPlayInterval: const Duration(seconds: 3),
+//             autoPlayAnimationDuration: const Duration(milliseconds: 800),
+//             autoPlayCurve: Curves.fastOutSlowIn,
+//             onPageChanged: (index, reason) {
+//               setState(() {
+//                 _currentIndex = index;
+//               });
+//             },
+//           ),
+//           items: images.map((image) {
+//             return Builder(
+//               builder: (BuildContext context) {
+//                 return Container(
+//                   width: MediaQuery.of(context).size.width,
+//                   margin: const EdgeInsets.symmetric(horizontal: 5.0),
+//                   decoration: BoxDecoration(
+//                       borderRadius: BorderRadius.circular(22),
+//                       // color: const Color(0xFFE6F4F7),
+//                       color: Colors.transparent
+//                   ),
+//                   child: Image.asset(image, fit: BoxFit.fill),
+//                 );
+//               },
+//             );
+//           }).toList(),
+//         ),
+//         const SizedBox(height: 10),
+//         // Updated carousel indicators
+//         Row(
+//           mainAxisAlignment: MainAxisAlignment.center,
+//           children: images.asMap().entries.map((entry) {
+//             final bool isSelected = _currentIndex == entry.key;
+//             return Container(
+//               width:  8.0,
+//               height: 8.0,
+//               margin: const EdgeInsets.symmetric(horizontal: 4.0),
+//               decoration: BoxDecoration(
+//                 borderRadius: BorderRadius.circular(4.0),
+//                 color: isSelected
+//                     ? const Color(0xFF2F3897)
+//                     : Colors.grey.shade300,
+//               ),
+//               // duration: const Duration(milliseconds: 300), // Smooth transition
+//               // curve: Curves.easeInOut,
+//             );
+//           }).toList(),
+//         ),
+//       ],
+//     );
+//   }
+// }
