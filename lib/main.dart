@@ -34,10 +34,12 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/creditsettlement_branch.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/headCashierScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/head_cashiers/head_cashiers_home.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/head_cashiers/head_cashiers_info.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/head_cashiers/head_cashiers_tabsubpage.dart';
+import 'Modules/Branch Manager (web)/views/Accounts/settlementreport_branch.dart';
 import 'Modules/Branch Manager (web)/views/CRM/ExistingCustomerBM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/otherCallBM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
@@ -90,9 +92,13 @@ import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/Accounts/settlementrep_gen.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/SalesReportTab/salesrepot_general.dart';
+import 'Modules/General Manager(Web)/Views/Sales/customerdetails_sales_general.dart';
+import 'Modules/General Manager(Web)/Views/Sales/salesPhoneOrdes_general.dart';
+import 'Modules/General Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -295,7 +301,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: SalesReportTabBarForSalesExicutive(),
+        home: CreditsettlementBranch(),
 
 
       ),

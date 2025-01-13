@@ -58,7 +58,7 @@ class CompanyadjustmentBm extends StatelessWidget {
                     ),
                     sizedBoxWT15,
                     Text_Widget(
-                      text: "Sales By Credit",
+                      text: "Company Adjustment",
                       fontSize: 13,
                       fontweight: FontWeight.w600,
                       color: black1111,
@@ -83,11 +83,12 @@ class CompanyadjustmentBm extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Container_Widget_For_SalesReport(
-                          backgroundColor: blueF1F5,
-                          title: 'Sales By Credit',
-                          paymentData: '245',
-                          countData: '30',
-                          textColor: blueAFC2),
+                        backgroundColor: Color(0xffACFF95),
+                        title: 'Company Adjustment',
+                        paymentData: '- 85 AED',
+                        countData: '10',
+                        textColor: Color(0xff2BC500),
+                      ),
                       sizedBoxHT15,
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 15),

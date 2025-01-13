@@ -33,7 +33,7 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
               width: width / 2.12,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: Colors.green.shade100,
+                color: green00B315.withOpacity(0.10),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -55,7 +55,7 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
             width: width / 2.1,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
-              color: Colors.green.shade100,
+              color: green00B315.withOpacity(0.10),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -260,9 +260,8 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
                       textColor: Color(0xffFF0000),
                     ),
                   ),
-                  SizedBox(height: 16), // Add spacing for better layout
                   Padding(
-                    padding: const EdgeInsets.all(13.0),
+                    padding: const EdgeInsets.only(left: 13.0,top: 15,right: 15),
                     child: Container(
                       height: 100,
                       decoration: BoxDecoration(
@@ -298,6 +297,7 @@ Widget DashboardListFor_SalesExecutive(BuildContext context, int index) {
           ],
         ),
       ),
+      sizedBoxHT10,
     ],
   );
 }

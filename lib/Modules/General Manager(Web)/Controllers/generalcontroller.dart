@@ -762,5 +762,107 @@ class GeneralController extends ChangeNotifier {
 
 
 
+  DateTime? _fromDateact;
+  DateTime? _toDateact;
+
+  DateTime? get fromDateact => _fromDateact;
+  DateTime? get toDateact => _toDateact;
+
+  Future<void> selectFromDateAct(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDateact ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _fromDateact) {
+      _fromDateact = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDateAct(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDateact ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _toDateact) {
+      _toDateact = picked;
+      notifyListeners();
+    }
+  }
+
+
+
+  DateTime? _fromDatesal;
+  DateTime? _toDateasal;
+
+  DateTime? get fromDatesal => _fromDatesal;
+  DateTime? get toDatesal => _toDateasal;
+
+  Future<void> selectFromDateSal(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDatesal ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _fromDatesal) {
+      _fromDatesal = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDateSal(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDateasal ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _toDateasal) {
+      _toDateasal = picked;
+      notifyListeners();
+    }
+  }
+
+
+  DateTime? _fromDatephn;
+  DateTime? _toDateaphn;
+
+  DateTime? get fromDatephn => _fromDatephn;
+  DateTime? get toDatephn => _toDateaphn;
+
+  Future<void> selectFromDatePhn(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDatephn ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _fromDatephn) {
+      _fromDatephn = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDatePhn(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDateaphn ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _toDateaphn) {
+      _toDateaphn = picked;
+      notifyListeners();
+    }
+  }
+
+
+
+
 }
 

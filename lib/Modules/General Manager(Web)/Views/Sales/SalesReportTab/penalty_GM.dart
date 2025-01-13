@@ -83,11 +83,11 @@ class PenaltyGm extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.start,
                     children: [
                       Container_Widget_For_SalesReport(
-                        backgroundColor: orangeE6D2,
-                        title: 'Sales By Cash',
-                        paymentData: '1,360',
-                        countData: '160',
-                        textColor: orange770A,
+                        backgroundColor: Color(0xffFFCFCF),
+                        title: 'Penalty',
+                        paymentData: '+ 85 AED',
+                        countData: '10',
+                        textColor: Color(0xffFF0000),
                       ),
                       sizedBoxHT15,
                       Padding(

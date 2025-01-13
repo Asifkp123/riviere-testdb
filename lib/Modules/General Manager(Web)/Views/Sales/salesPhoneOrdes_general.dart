@@ -338,18 +338,12 @@ class SalesphoneordesGeneral extends StatelessWidget {
 Widget PendingOrders(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return GridView.builder(
-    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 1,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 16,
-        mainAxisExtent:240
-    ),
-
+  return ListView.builder(
     shrinkWrap: true,
     itemCount: 6,
     itemBuilder: (context, index) {
       return  Container(
+        margin: EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.all(width / 160),
         decoration: BoxDecoration(
             color: whiteFFFF,
@@ -602,18 +596,12 @@ Widget PendingOrders(BuildContext context) {
 Widget cancelledOrders(BuildContext context) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
-  return GridView.builder(
-    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 1,
-        crossAxisSpacing: 20,
-        mainAxisSpacing: 16,
-        mainAxisExtent:240
-    ),
-
+  return ListView.builder(
     shrinkWrap: true,
     itemCount: 6,
     itemBuilder: (context, index) {
       return  Container(
+        margin: EdgeInsets.only(bottom: 10),
         padding: EdgeInsets.all(width / 160),
         decoration: BoxDecoration(
             color: whiteFFFF,
