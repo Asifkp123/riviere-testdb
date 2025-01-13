@@ -122,9 +122,14 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   bool? showDriverVacation;
   bool? showDriverLeave;
   bool? showReportScreen;
+  bool? showRouteDetail;
 
-  void showReportDetailsScreenScreen() {
+  void showReportDetailsScreen() {
     showReportScreen = true;
+    notifyListeners();
+  }
+  void showRouteDetailScreen() {
+    showRouteDetail = true;
     notifyListeners();
   }
 
@@ -367,6 +372,8 @@ class DashboardScreenControllerForGM with ChangeNotifier {
 
   void backToPreviousScreen() {
     showReportScreen = false;
+    showRouteDetail = false;
+
     showDriverActive = false;
     showDriverVacation = false;
     showDriverLeave = false;
