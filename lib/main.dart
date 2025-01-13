@@ -33,6 +33,14 @@ import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Cart/cartpage_subscriber.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/myorder_subscriber.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/invoice_subscriber.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/referandearn_subscriber.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
@@ -218,7 +226,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: DashboardScreenForGM(),
+        home: PreviousComplaintPage(),
       ),
     );
   }
