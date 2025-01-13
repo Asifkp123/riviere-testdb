@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -32,7 +33,7 @@ class AddSalesExecutiveScreen extends StatelessWidget {
     ];
 
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    final salePro = Provider.of<SalesController>(context);
+    final salePro = Provider.of<SalesControllerGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

@@ -189,6 +189,15 @@ class SalesControllerGM extends ChangeNotifier {
   }
 
 
+  String _currentSalesRouteTab = 'All';
+  String get currentSalesRouteTab=>_currentSalesRouteTab;
+
+  void updateSalesRouteTab(String item) {
+    _currentSalesRouteTab = item;
+    notifyListeners();
+  }
+
+
 
   // Continue with selected buildings (you can modify this to handle whatever logic is needed)
   // void continueWithSelectedBuildings() {

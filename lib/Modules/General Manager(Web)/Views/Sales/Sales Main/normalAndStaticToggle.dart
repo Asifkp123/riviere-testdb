@@ -9,7 +9,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../Controllers/salesController.dart';
+import '../../../Controllers/salesControllerGM.dart';
 import 'normalViewList.dart';
 
 class NormalAndStaticScreenGM extends StatelessWidget {
@@ -64,13 +64,18 @@ class NormalAndStaticScreenGM extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisAlignment: MainAxisAlignment.start,
+
                         children: [
+                          sizedBoxHT20,
+                          SalesRouteButtons(),
+                          sizedBoxHT35,
+
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 12),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Flexible(
+                                Expanded(
                                   child: SizedBox(
                                     width: width / 2.31,
                                     child: CustomToggleMissingExcess(
@@ -87,8 +92,8 @@ class NormalAndStaticScreenGM extends StatelessWidget {
                                     )
                                   ),
                                 ),
-                                sizedBoxWT30,
-                                Flexible(
+                                sizedBoxWT32,
+                                Expanded(
                                   child: Row(
                                     children: [
                                       Container(
@@ -219,8 +224,8 @@ class _CustomToggleMissingExcessState extends State<CustomToggleMissingExcess> {
   }
 }
 
-class PendingTaskButtons extends StatelessWidget {
-  PendingTaskButtons({
+class SalesRouteButtons extends StatelessWidget {
+  SalesRouteButtons({
     Key? key,
   }) : super(key: key);
 
@@ -237,48 +242,52 @@ class PendingTaskButtons extends StatelessWidget {
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
 
-    return Consumer<MainProvider>(
+    return Consumer<SalesControllerGM>(
       builder: (context, value, child) {
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: locations.map((location) {
-            final isSelected = value?.currentPendingTaskTab == location;
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: GestureDetector(
-                onTap: () {
-                  value?.updatePendingTaskTab(location);
-                },
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                      horizontal: 40, vertical: 10),
-                  decoration: BoxDecoration(
-                    boxShadow: [
-                      BoxShadow(
-                        color: whiteEBEB,
-                        spreadRadius: 0.5,
-                        blurRadius: 1,
-                        offset: Offset(1, 1),
-                      )
-                    ],
-                    borderRadius: BorderRadius.circular(width / 20),
-                    color: isSelected ? blue8ED0 : Colors.white,
-                  ),
-                  child: Center(
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 17,
-                          color: isSelected ? whiteFFFF : grey5454,
-                        ),
-                        SizedBox(width: width / 192),
-                        Text_Widget(
-                          text: location,
-                          fontSize: 14,
-                          color: isSelected ? whiteFFFF : grey5454,
-                        ),
+            final isSelected = value?.currentSalesRouteTab == location;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: GestureDetector(
+                  onTap: () {
+                    value?.updateSalesRouteTab(location);
+                  },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 40, vertical: 10),
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: whiteEBEB,
+                          spreadRadius: 0.5,
+                          blurRadius: 1,
+                          offset: Offset(1, 1),
+                        )
                       ],
+                      borderRadius: BorderRadius.circular(width / 20),
+                      color: isSelected ? blue8ED0 : Colors.white,
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset(
+                            'assets/icons/location.png',
+                            height: 17,
+
+                            color: isSelected ? whiteFFFF : grey5454,
+                          ),
+                          SizedBox(width: width / 192),
+                          Text_Widget(
+                            text: location,
+                            fontSize: 14,
+                            color: isSelected ? whiteFFFF : grey5454,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

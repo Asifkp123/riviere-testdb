@@ -5,7 +5,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 
-import '../../../Controllers/salesController.dart';
+import '../../../Controllers/salesControllerGM.dart';
 import 'Widgets/normalList Widgets.dart';
 
 Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
@@ -28,14 +28,7 @@ Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.10),
-                    spreadRadius: 1,
-                    blurRadius: 8,
-                    offset: Offset(2, 4),
-                  ),
-                ],
+
               ),
               child: Column(
                 children: [
