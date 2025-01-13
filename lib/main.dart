@@ -45,6 +45,7 @@ import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/sales/Create Routes/createRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -72,6 +73,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/salesController.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Account Dashboard Screen/views/dashboardSection.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
@@ -92,6 +94,7 @@ import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 
 //import 'Modules/General Manager(Web)/Views/Sales/buildSettingsScreenGM.dart';
 //import 'Modules/General Manager(Web)/Views/Sales/routeDetailScreenForGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Sales Main/normalAndStaticToggle.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -259,6 +262,10 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => SalesControllerGM(),
+        ),
+
 
       ],
       child: MaterialApp(
@@ -276,8 +283,8 @@ class MyApp extends StatelessWidget {
 
 
 
-        //
-        // home: RouteDetailScreenForGM(),
+
+         home: NormalAndStaticScreenGM(),
       ),
     );
   }

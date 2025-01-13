@@ -40,6 +40,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild UI
   }
 
+  String currentLogInformationTab = 'All';
+
+  void updateLogInformationTab(String tab) {
+    currentLogInformationTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
   String currentReportTab = 'Sales';
 
   void updateReportTab(String tab) {

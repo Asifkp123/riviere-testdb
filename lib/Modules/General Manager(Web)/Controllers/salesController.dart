@@ -76,7 +76,7 @@
 import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 
-class SalesController extends ChangeNotifier {
+class SalesControllerGM extends ChangeNotifier {
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
 
@@ -121,6 +121,7 @@ class SalesController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 
   List<List<String>> buildingName = [
     ["The Grand Horizon Towers"],
@@ -167,6 +168,27 @@ class SalesController extends ChangeNotifier {
     selectedBuildings.clear();
     notifyListeners();
   }
+
+
+
+  String _selectedCategoryNormalExcess = "Normal View";  // Default value മാറ്റി
+  int _pageIndex1 = 0;
+
+  String get selectedCategoryForNormalExcess => _selectedCategoryNormalExcess;
+
+  void setSelectedCategoryForNormalAndExcess(String category) {
+    _selectedCategoryNormalExcess = category;
+    notifyListeners();
+  }
+
+  int get pageIndex1 => _pageIndex1;
+
+  void setPageIndexForNormalExcess(int index) {
+    _pageIndex1 = index;
+    notifyListeners();
+  }
+
+
 
   // Continue with selected buildings (you can modify this to handle whatever logic is needed)
   // void continueWithSelectedBuildings() {

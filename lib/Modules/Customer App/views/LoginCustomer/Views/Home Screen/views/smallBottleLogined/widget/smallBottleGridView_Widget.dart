@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+
+import '../../../../../../../../../Constants/fontSize.dart';
+import '../../../../../../../../../Constants/fontWeights.dart';
+import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+
+
+List<String> BottleName = [
+  "Riviere 1.5 Ltr x 12 Psc",
+  "Riviere 200 ml",
+  "Riviere 330 ml",
+  "Riviere 500 ml",
+];
+List<String> BottleCount = [
+  "Riviere 1.5 Ltr x 12 Psc",
+  "Riviere 200ml x 1 Psc ",
+  "Riviere 330ml x 24 Psc ",
+  "Riviere 500 ml x 24 pcs ",
+];
+
+List<String> Bottleimage = [
+  "assets/images/1_5ltr[1] (1).png",
+  "assets/images/1_5ltr[1] (1).png",
+  "assets/images/1_5ltr[1] (1).png",
+  "assets/images/1_5ltr[1] (1).png",
+];
+
+List<String> BottlePrice = [
+  "10 AED",
+  "1 AED",
+  "10 AED",
+  "310 AED",
+];
+List<String> BottleOffer = [
+  "25% off",
+  "20% off",
+  "25% off",
+  "20% off",
+];
+List<String> BottleMrp = [
+  "11 AED",
+  "1.1 AED",
+  "12 AED",
+  "12 AED",
+];
+List<bool> isItemAdded = [false, false, false, false]; // Track clicked status.
+
+Widget SmallBottleViewLoginedWidget(BuildContext context) {
+  double width = MediaQuery.of(context).size.width;
+  double height = MediaQuery.of(context).size.height;
+  return GridView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisExtent: 326,
+        crossAxisSpacing: 8,
+        mainAxisSpacing: 8,
+      ),
+      itemCount: BottleName.length,
+      itemBuilder: (context, index) {
+        return StatefulBuilder(builder: (context, setState) {
+          return Container(
+            margin: EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                sizedBoxHT5,
+                // Image at the top
+                Container(
+                  height: height / 5.56,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    image: DecorationImage(
+                      image: AssetImage(Bottleimage[index],),
+                      scale: 4,
+                      fit: BoxFit.contain,
+                    ),
+
+                  ),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: EdgeInsets.all(8.0),
+                      child: GestureDetector(
+                        onTap: () async {
+                          // Show GIF Animation
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) {
+                              return Center(
+                                child: SizedBox(
+                                  height: 200,
+                                  width: 200,
+                                  child: Image.asset("assets/gif/cartLoading.gif"),
+                                ),
+                              );
+                            },
+                          );
+                          // Wait for 2 seconds
+                          await Future.delayed(Duration(seconds: 3));
+
+                          // Close Dialog
+                          Navigator.of(context).pop();
+
+                          // Change the Icon
+                          setState(() {
+                            isItemAdded[index] = true;
+                          });
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                spreadRadius: 2,
+                                blurRadius: 5,
+                                offset: Offset(2, 2),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: width / 19.45,
+                            backgroundColor: Colors.transparent,
+                            child: isItemAdded[index]
+                                ? Image.asset(
+                              "assets/cartImageGreen.png",
+                              fit: BoxFit.contain,
+                              height: width / 16,
+                            )
+                                : Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.black,
+                              size: width / 18.45,
+                            ),
+                          ),
+                        ),
+
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding:  EdgeInsets.all(8.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(text: BottleName[index], fontSize: font14,),
+                      sizedBoxHT4,
+                      Text_Widget(text: BottleCount[index], fontSize: font12,color: grey5454,),
+                      sizedBoxHT4,
+                      // Price, MRP, and Offer
+                      sizedBoxHT4,
+                                  Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      SizedBox(child: Row(
+                                        children: [
+                                          Text_Widget(text: BottlePrice[index], fontSize: font14,fontweight: wt500,),
+                                          sizedBoxWT3,
+                                          Text(
+                                           BottleMrp[index],
+                                            style: GoogleFonts.poppins(textStyle: TextStyle(color: grey9B9B,fontSize: 10,
+                                                decoration: TextDecoration.lineThrough)),
+                                          )
+                                        ],
+                                      )),
+                                      SizedBox(child: Row(
+                                        children: [
+                                          Text_Widget(text:BottleOffer[index], fontSize: font14,color:greenC759 ,),
+
+                                        ],
+                                      )),
+                                    ],
+                                  ),
+                      // "Buy Now" Button
+                      sizedBoxHT8,
+                      Center(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () {
+
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              side: BorderSide(color: Colors.grey.withOpacity(0.20)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            child: Text(
+                              "Buy Now",
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 30.45,
+                                fontWeight: wt600,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        });
+      },
+     );
+}
