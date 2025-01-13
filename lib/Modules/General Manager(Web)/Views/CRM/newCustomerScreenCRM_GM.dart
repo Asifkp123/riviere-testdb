@@ -1,8 +1,8 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -12,6 +12,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+
 class NewCustomerScreenCRMGM extends StatelessWidget {
   NewCustomerScreenCRMGM({super.key});
 
@@ -36,55 +37,162 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
   ];
 
   List<List<String>> allRows = [
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Not Active', ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Pending',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Pending',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Active',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Active',
+    ],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'Not Active',
+    ],
   ];
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: whiteEBEB)),
               child: Row(
                 children: [
-                  Container(
-                    padding:EdgeInsets.all(10),
-                    decoration: BoxDecoration(
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
                         color: whiteFFFF,
                         border: Border.all(color: greyF4F5),
-                        shape:  BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                          blurRadius: 8,         // Blur radius (depth-100)
-                          spreadRadius: -1,      // Spread radius (negative value -025)
-                          color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
-                        ),
-                      ],
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            offset: Offset(0,
+                                4), // Vertical and horizontal offset (depth-0, depth-100)
+                            blurRadius: 8, // Blur radius (depth-100)
+                            spreadRadius:
+                                -1, // Spread radius (negative value -025)
+                            color: Colors.black.withOpacity(
+                                0.2), // Shadow color (adjust opacity for the black shade)
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        CupertinoIcons.back as IconData?,
+                        size: 25,
+                        color: black0000,
+                      ),
                     ),
-                    child: Icon(CupertinoIcons.back as IconData?,size: 25,color: black0000,),
                   ),
                   sizedBoxWT25,
-                  Text_Widget(text: 'New Customers', fontSize: font18,fontweight: wt500,color: black0000,)
+                  Text_Widget(
+                    text: 'New Customers',
+                    fontSize: font18,
+                    fontweight: wt500,
+                    color: black0000,
+                  )
                 ],
               ),
             ),
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
@@ -93,194 +201,239 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                                      blurRadius: 8,         // Blur radius (depth-100)
-                                      spreadRadius: -1,      // Spread radius (negative value -025)
-                                      color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
-                                    ),
-                                  ],
-
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all(color: grey9B9B),
+                              boxShadow: [
+                                BoxShadow(
+                                  offset: Offset(0,
+                                      4), // Vertical and horizontal offset (depth-0, depth-100)
+                                  blurRadius: 8, // Blur radius (depth-100)
+                                  spreadRadius:
+                                      -1, // Spread radius (negative value -025)
+                                  color: Colors.black.withOpacity(
+                                      0.2), // Shadow color (adjust opacity for the black shade)
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedNewEnquiryDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedEnquiryDateGM != null
-                                          ? "${value.selectedEnquiryDateGM!.day} - ${value.selectedEnquiryDateGM!.month} - ${value.selectedEnquiryDateGM!.year}"
-                                          : "Enquiry Date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedEnquiryDateGM != null
+                                      ? "${value.selectedEnquiryDateGM!.day} - ${value.selectedEnquiryDateGM!.month} - ${value.selectedEnquiryDateGM!.year}"
+                                      : "Enquiry Date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                                      blurRadius: 8,         // Blur radius (depth-100)
-                                      spreadRadius: -1,      // Spread radius (negative value -025)
-                                      color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
-                                    ),
-                                  ],
-
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                              color: whiteFFFF,
+                              borderRadius: BorderRadius.circular(25),
+                              border: Border.all(color: grey9B9B),
+                              boxShadow: [
+                                BoxShadow(
+                                  offset: Offset(0,
+                                      4), // Vertical and horizontal offset (depth-0, depth-100)
+                                  blurRadius: 8, // Blur radius (depth-100)
+                                  spreadRadius:
+                                      -1, // Spread radius (negative value -025)
+                                  color: Colors.black.withOpacity(
+                                      0.2), // Shadow color (adjust opacity for the black shade)
                                 ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                              ],
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedNewFollowUpDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedFollowUpDateGM != null
-                                          ? "${value.selectedFollowUpDateGM!.day} - ${value.selectedFollowUpDateGM!.month} - ${value.selectedFollowUpDateGM!.year}"
-                                          : "Follow Up Date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedFollowUpDateGM != null
+                                      ? "${value.selectedFollowUpDateGM!.day} - ${value.selectedFollowUpDateGM!.month} - ${value.selectedFollowUpDateGM!.year}"
+                                      : "Follow Up Date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-                      Expanded(child: Container(
+                      Expanded(
+                          child: Container(
                         height: 37.8,
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8,         // Blur radius (depth-100)
-                              spreadRadius: -1,      // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
+                              offset: Offset(0,
+                                  4), // Vertical and horizontal offset (depth-0, depth-100)
+                              blurRadius: 8, // Blur radius (depth-100)
+                              spreadRadius:
+                                  -1, // Spread radius (negative value -025)
+                              color: Colors.black.withOpacity(
+                                  0.2), // Shadow color (adjust opacity for the black shade)
                             ),
                           ],
                         ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['Dubai','Ajman','Sharjah','Abu Dhabi','Al Ain'],
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Dubai',
+                            'Ajman',
+                            'Sharjah',
+                            'Abu Dhabi',
+                            'Al Ain'
+                          ],
                           label: 'Select Region',
-                          textColor: black0000,)
-                        ,
+                          textColor: black0000,
+                        ),
                       )),
                       sizedBoxWT12,
-                      Expanded(child: Container(
+                      Expanded(
+                          child: Container(
                         height: 37.8,
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8,         // Blur radius (depth-100)
-                              spreadRadius: -1,      // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
+                              offset: Offset(0,
+                                  4), // Vertical and horizontal offset (depth-0, depth-100)
+                              blurRadius: 8, // Blur radius (depth-100)
+                              spreadRadius:
+                                  -1, // Spread radius (negative value -025)
+                              color: Colors.black.withOpacity(
+                                  0.2), // Shadow color (adjust opacity for the black shade)
                             ),
                           ],
                         ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['102','104','106','206',],
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            '102',
+                            '104',
+                            '106',
+                            '206',
+                          ],
                           label: 'Select Route',
-                          textColor: black0000,)
-                        ,
+                          textColor: black0000,
+                        ),
                       )),
                       sizedBoxWT58,
-                      Expanded(child: Container(
+                      Expanded(
+                          child: Container(
                         height: 37.8,
                         decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(25),
+                          border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8,         // Blur radius (depth-100)
-                              spreadRadius: -1,      // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
+                              offset: Offset(0,
+                                  4), // Vertical and horizontal offset (depth-0, depth-100)
+                              blurRadius: 8, // Blur radius (depth-100)
+                              spreadRadius:
+                                  -1, // Spread radius (negative value -025)
+                              color: Colors.black.withOpacity(
+                                  0.2), // Shadow color (adjust opacity for the black shade)
                             ),
                           ],
                         ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['Active','Not Active','Pending',],
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Active',
+                            'Not Active',
+                            'Pending',
+                          ],
                           label: 'Status',
-                          textColor: black0000,)
-                        ,
+                          textColor: black0000,
+                        ),
                       )),
-
                       sizedBoxWT58,
-                      Expanded(child: Container(
-                        width: 154,
-                        padding: EdgeInsets.symmetric(vertical: 9.5,),
-                        margin: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: blue3F9D, // Background color
-                          borderRadius: BorderRadius.circular(28), // Rounded corners
-                          boxShadow: [
-                            BoxShadow(
-                              offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8,         // Blur radius (depth-100)
-                              spreadRadius: -1,      // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
-                            ),
-                          ],
+                      Expanded(
+                        child: Container(
+                          width: 154,
+                          padding: EdgeInsets.symmetric(
+                            vertical: 9.5,
+                          ),
+                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: blue3F9D, // Background color
+                            borderRadius:
+                                BorderRadius.circular(28), // Rounded corners
+                            boxShadow: [
+                              BoxShadow(
+                                offset: Offset(0,
+                                    4), // Vertical and horizontal offset (depth-0, depth-100)
+                                blurRadius: 8, // Blur radius (depth-100)
+                                spreadRadius:
+                                    -1, // Spread radius (negative value -025)
+                                color: Colors.black.withOpacity(
+                                    0.2), // Shadow color (adjust opacity for the black shade)
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(Icons.search_outlined,
+                                  color: whiteFFFF), // Location icon
+                              SizedBox(width: 8),
+                              Text_Widget(
+                                text: 'Search',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                              )
+                            ],
+                          ),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(Icons.search_outlined, color: whiteFFFF), // Location icon
-                            SizedBox(width: 8),
-                            Text_Widget(text: 'Search', fontSize: font14,color: whiteFFFF, )
-                          ],
-                        ),
-                      ),),
+                      ),
                       sizedBoxWT40,
                       CircleAvatar(
                         backgroundColor: blue3F9D,
-                        radius: 22  ,
-                        child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
+                        radius: 22,
+                        child: IconButton(
+                            onPressed: () {},
+                            icon: Icon(
+                              CupertinoIcons.restart,
+                              color: whiteFFFF,
+                            )),
                       )
                     ],
                   ),
@@ -292,19 +445,21 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                           child: Container(
                             height: 37.8,
                             decoration: BoxDecoration(
-                                color: transparent,
-                                borderRadius: BorderRadius.circular(25),
+                              color: transparent,
+                              borderRadius: BorderRadius.circular(25),
                               boxShadow: [
                                 BoxShadow(
-                                  offset: Offset(0, 4), // Vertical and horizontal offset (depth-0, depth-100)
-                                  blurRadius: 8,         // Blur radius (depth-100)
-                                  spreadRadius: -1,      // Spread radius (negative value -025)
-                                  color: Colors.black.withOpacity(0.2), // Shadow color (adjust opacity for the black shade)
+                                  offset: Offset(0,
+                                      4), // Vertical and horizontal offset (depth-0, depth-100)
+                                  blurRadius: 8, // Blur radius (depth-100)
+                                  spreadRadius:
+                                      -1, // Spread radius (negative value -025)
+                                  color: Colors.black.withOpacity(
+                                      0.2), // Shadow color (adjust opacity for the black shade)
                                 ),
                               ],
                             ),
-                            child:
-                            SearchBar_Widget(
+                            child: SearchBar_Widget(
                               borderColor: grey9B9B,
                               borderRadius: 25,
                               label: 'Search Customer Name , Id',
@@ -320,7 +475,8 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -328,12 +484,14 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Total Enquiries',
+                                Text_Widget(
+                                  text: 'Total Enquiries',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "200",
+                                Text_Widget(
+                                  text: "200",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -347,7 +505,8 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -355,12 +514,14 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Active ',
+                                Text_Widget(
+                                  text: 'Active ',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "150",
+                                Text_Widget(
+                                  text: "150",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -374,7 +535,8 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -382,12 +544,14 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Pending',
+                                Text_Widget(
+                                  text: 'Pending',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "40",
+                                Text_Widget(
+                                  text: "40",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -401,7 +565,8 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -409,12 +574,14 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Not Active',
+                                Text_Widget(
+                                  text: 'Not Active',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "10",
+                                Text_Widget(
+                                  text: "10",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -426,12 +593,11 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT16,
-
                       ElevatedButton(
-                        onPressed: (){},
+                        onPressed: () {},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
-                          fixedSize: Size(200,57),
+                          fixedSize: Size(200, 57),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -442,9 +608,12 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                               height: 24.0,
                             ),
                             sizedBoxWT8,
-                            Text_Widget(text: 'Download', fontSize: font16,
-                              fontweight: wt500,color: whiteFFFF,),
-
+                            Text_Widget(
+                              text: 'Download',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
                           ],
                         ),
                       )
@@ -453,7 +622,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
 
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: _buildDataTable(allColumns, allRows,context),
+                    child: _buildDataTable(allColumns, allRows, context),
                   ),
                   // Pagination
                   Padding(
@@ -465,15 +634,13 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
             ),
           ],
         ),
-      )
-      ,
-
+      ),
     );
   }
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-    final double tableWidth = MediaQuery.of(context).size.width*2;
+    final double tableWidth = MediaQuery.of(context).size.width * 2;
 
     return SizedBox(
       width: double.infinity,
@@ -484,11 +651,13 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: black0000,
-                ),),
+                headingTextStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: black0000,
+                  ),
+                ),
                 dataTextStyle: const TextStyle(fontSize: 14),
                 horizontalMargin: 12,
                 columnSpacing: 20,
@@ -510,7 +679,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                     'SL',
                     style: TextStyle(
                         color: black0000,
-                        fontSize: 12 ,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -522,15 +691,19 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                            column,
-                            style: GoogleFonts.poppins(textStyle: TextStyle(
-                                color: black0000,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500),)
-                        ),
+                        Text(column,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500),
+                            )),
                         sizedBoxWT10,
-                        Icon(Icons.filter_list,  color: black0000,size: 20,)
+                        Icon(
+                          Icons.filter_list,
+                          color: black0000,
+                          size: 20,
+                        )
                         // Image.asset(
                         //   'assets/icons/sortIcon.png',
                         //   height: 16,
@@ -552,19 +725,19 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
                     ),
                     cells: [
-                      DataCell(Text(
-                          '${index + 1}',
-                          style:  GoogleFonts.poppins(textStyle:TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),)
-                      )),
+                      DataCell(Text('${index + 1}',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600),
+                          ))),
                       ...rows[index].asMap().entries.map((entry) {
                         int colIndex = entry.key;
                         String cell = entry.value;
@@ -579,7 +752,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal:20, vertical: 2),
+                                      horizontal: 20, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: blue8ED0,
                                     borderRadius: BorderRadius.circular(5),
@@ -594,7 +767,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        }  else if (columns[colIndex] == "Status") {
+                        } else if (columns[colIndex] == "Status") {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
@@ -606,15 +779,15 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             containerColor = greenFFC7;
                           } else if (statusText == "Pending") {
                             containerColor = blueEDFF;
-                          }else{
+                          } else {
                             containerColor = Colors.grey;
-
                           }
 
                           return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: containerColor,
                                   borderRadius: BorderRadius.circular(20),
@@ -629,13 +802,13 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                             ),
                           );
                         } else {
-                          return DataCell(Text(
-                              cell,
-                              style: GoogleFonts.poppins(textStyle:TextStyle(
-                                  color: Color(0xFF545454),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600), )
-                          ));
+                          return DataCell(Text(cell,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: Color(0xFF545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600),
+                              )));
                         }
                       }),
                     ],

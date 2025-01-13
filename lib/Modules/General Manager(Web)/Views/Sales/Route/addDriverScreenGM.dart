@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -12,7 +13,6 @@ import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../Admin(web)/views/routes/showDialogs/AddSalesExicutiveDialog.dart';
 import '../../../Controllers/dashboardScreenControllerForGM.dart';
 import '../../../Widgets/bnButtonGM.dart';
 class AddDriverScreen extends StatelessWidget {
@@ -32,7 +32,7 @@ class AddDriverScreen extends StatelessWidget {
     ];
 
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    final salePro = Provider.of<SalesController>(context);
+    final salePro = Provider.of<SalesControllerGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(

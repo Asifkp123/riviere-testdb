@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
@@ -6,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import 'package:riviere/Widgets/searchBar_Widget.dart';
@@ -46,55 +46,225 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
   ];
 
   List<List<String>> allRows = [
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', 'B', '52', '30/09/2024','','10:30 AM', 'Dubai', '104', '26 Al Nahda St ', '', 'Al Waza Tower','2', '53', '-----', 'Salesman', '', 'Pending',],
-    ['Adil Rahman', 'Residence Customer', 'Adil Rahman', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', 'Pending',],
-    ['Muhammed ', 'Residence Customer', 'Production Unit DXB', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', 'Verified',],
-    ['Rahman', 'Residence Customer', 'Muhammed Faris', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', 'Verified',],
-    ['Salman Faris', 'Residence Customer', 'Rahman', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', 'Verified',],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', 'Verified',],
+    [
+      'Aflah Shadil',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      'B',
+      '52',
+      '30/09/2024',
+      '',
+      '10:30 AM',
+      'Dubai',
+      '104',
+      '26 Al Nahda St ',
+      '',
+      'Al Waza Tower',
+      '2',
+      '53',
+      '-----',
+      'Salesman',
+      '',
+      'Pending',
+    ],
+    [
+      'Adil Rahman',
+      'Residence Customer',
+      'Adil Rahman',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      'Pending',
+    ],
+    [
+      'Muhammed ',
+      'Residence Customer',
+      'Production Unit DXB',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      'Verified',
+    ],
+    [
+      'Rahman',
+      'Residence Customer',
+      'Muhammed Faris',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      'Verified',
+    ],
+    [
+      'Salman Faris',
+      'Residence Customer',
+      'Rahman',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      'Verified',
+    ],
+    [
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '10265',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      '1485',
+      '30/09/2024',
+      '10:30 AM',
+      'Production Unit DXB',
+      '100',
+      '',
+      'Verified',
+    ],
   ];
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
-      body:
-      SingleChildScrollView(
+      body: SingleChildScrollView(
         child: Column(
           children: [
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: whiteEBEB)),
               child: Row(
                 children: [
-                  Container(
-                    padding:EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        border: Border.all(color: greyF4F5),
-                        shape:  BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color:whiteEBEB.withOpacity(0.2),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(1, 1), // Changes position of shadow
-                          ),
-                        ]
+                  InkWell(
+                    onTap: () {
+                      provider.backToPreviousScreen();
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          border: Border.all(color: greyF4F5),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: whiteEBEB.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 2,
+                              offset: const Offset(
+                                  1, 1), // Changes position of shadow
+                            ),
+                          ]),
+                      child: Icon(
+                        CupertinoIcons.back,
+                        size: 25,
+                        color: black0000,
+                      ),
                     ),
-                    child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
                   ),
                   sizedBoxWT25,
-                  Text_Widget(text: 'Location Shifted ', fontSize: font18,fontweight: wt500,color: black0000,)
+                  Text_Widget(
+                    text: 'Location Shifted ',
+                    fontSize: font18,
+                    fontweight: wt500,
+                    color: black0000,
+                  )
                 ],
               ),
             ),
             Container(
-              margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-              padding:   EdgeInsets.all(16),
+              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
                   borderRadius: BorderRadius.circular(12),
@@ -103,268 +273,292 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedLocFromDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedShiftFromDate != null
-                                          ? "${value.selectedShiftFromDate!.day} - ${value.selectedShiftFromDate!.month} - ${value.selectedShiftFromDate!.year}"
-                                          : "From date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedShiftFromDate != null
+                                      ? "${value.selectedShiftFromDate!.day} - ${value.selectedShiftFromDate!.month} - ${value.selectedShiftFromDate!.year}"
+                                      : "From date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedLocToDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedShiftToDate != null
-                                          ? "${value.selectedShiftToDate!.day} - ${value.selectedShiftToDate!.month} - ${value.selectedShiftToDate!.year}"
-                                          : "To date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedShiftToDate != null
+                                      ? "${value.selectedShiftToDate!.day} - ${value.selectedShiftToDate!.month} - ${value.selectedShiftToDate!.year}"
+                                      : "To date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectLocWeekFromDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedShiftStartDate != null && value.selectedShiftEndDate != null
-                                          ? "${value.selectedShiftStartDate!.day} - "
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedShiftStartDate != null &&
+                                          value.selectedShiftEndDate != null
+                                      ? "${value.selectedShiftStartDate!.day} - "
                                           "${value.selectedShiftStartDate!.month} -"
                                           " ${value.selectedShiftStartDate!.year}  to  "
                                           "${value.selectedShiftEndDate!.day} - "
                                           "${value.selectedShiftEndDate!.month} - "
                                           "${value.selectedShiftEndDate!.year}"
-                                          : "Week date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }
-                      ),
+                                      : "Week date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
+                            ),
+                          ),
+                        );
+                      }),
                       sizedBoxWT12,
-                      Consumer<MainProvider>(
-                          builder: (context,value,child) {
-                            return Expanded(
-                              child: Container(
-                                height: 37.8,
-                                decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(25),
-                                    border: Border.all(color: grey9B9B),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color:grey9B9B.withOpacity(0.3),
-                                        spreadRadius: 0,
-                                        blurRadius: 1,
-                                        offset: const Offset(1, 3), // Changes position of shadow
-                                      ),
-                                    ]
-
-                                ),
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(onPressed: (){
+                      Consumer<MainProvider>(builder: (context, value, child) {
+                        return Expanded(
+                          child: Container(
+                            height: 37.8,
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                IconButton(
+                                    onPressed: () {
                                       value.selectedLocMonthDateGM(context);
-
-                                    }, icon: Icon(Icons.calendar_month,color: grey5454, size:20.6)),
-                                    SizedBox(width: 8),
-                                    Text_Widget(
-                                      text:  value.selectedMonthDateGM != null
-                                          ? "${value.getMonthStartDateGM().day} -"
+                                    },
+                                    icon: Icon(Icons.calendar_month,
+                                        color: grey5454, size: 20.6)),
+                                SizedBox(width: 8),
+                                Text_Widget(
+                                  text: value.selectedMonthDateGM != null
+                                      ? "${value.getMonthStartDateGM().day} -"
                                           " ${value.getMonthStartDateGM().month} -"
                                           " ${value.getMonthStartDateGM().year}  to   "
                                           "${value.getMonthEndDateGM().day} - "
                                           "${value.getMonthEndDateGM().month} - "
                                           "${value.getMonthEndDateGM().year}"
-                                          : "Month date",
-                                      color: grey5454,
-                                      fontSize: 14,
-                                      fontweight: FontWeight.w500,
-                                    )
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        height: 37.8,
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
-                            boxShadow: [
-                              BoxShadow(
-                                color:grey9B9B.withOpacity(0.3),
-                                spreadRadius: 0,
-                                blurRadius: 1,
-                                offset: const Offset(1, 3), // Changes position of shadow
-                              ),
-                            ]
-                        ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['Dubai','Abu Dhabi','Sharjah','Al ain','Ajman'],
-                          label: 'Select Region',
-                          textColor: black0000,)
-                        ,
-                      )),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        height: 37.8,
-                        decoration: BoxDecoration(
-                            color: whiteFFFF,
-                            borderRadius: BorderRadius.circular(25),
-                            border: Border.all(color: grey9B9B),
-                            boxShadow: [
-                              BoxShadow(
-                                color:grey9B9B.withOpacity(0.3),
-                                spreadRadius: 0,
-                                blurRadius: 1,
-                                offset: const Offset(1, 3), // Changes position of shadow
-                              ),
-                            ]
-                        ),
-                        child:
-                        DropDownButton_Widget(
-                          height: 35 ,
-                          items:  ['102','104','106','206',],
-                          label: 'Select Route',
-                          textColor: black0000,)
-                        ,
-                      )),
-                      sizedBoxWT12,
-                      Expanded(child: Container(
-                        width: 154,
-                        padding: EdgeInsets.symmetric(vertical: 9.5,),
-                        margin: EdgeInsets.symmetric(horizontal: 8),
-                        decoration: BoxDecoration(
-                          color: blue3F9D, // Background color
-                          borderRadius: BorderRadius.circular(28), // Rounded corners
-                          boxShadow: [
-                            BoxShadow(
-                              color: greyDADA,
-                              blurRadius: 1,
-                              offset: Offset(0, 1),
+                                      : "Month date",
+                                  color: grey5454,
+                                  fontSize: 14,
+                                  fontweight: FontWeight.w500,
+                                )
+                              ],
                             ),
+                          ),
+                        );
+                      }),
+                      sizedBoxWT12,
+                      Expanded(
+                          child: Container(
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            'Dubai',
+                            'Abu Dhabi',
+                            'Sharjah',
+                            'Al ain',
+                            'Ajman'
                           ],
+                          label: 'Select Region',
+                          textColor: black0000,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Image(
-                            //   image: AssetImage('assets/icons/locationNew.png'),
-                            //   width: 16,
-                            //   color:isSelected? whiteFFFF:grey5454,
-                            // ),
+                      )),
+                      sizedBoxWT12,
+                      Expanded(
+                          child: Container(
+                        height: 37.8,
+                        decoration: BoxDecoration(
+                            color: whiteFFFF,
+                            borderRadius: BorderRadius.circular(25),
+                            border: Border.all(color: grey9B9B),
+                            boxShadow: [
+                              BoxShadow(
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
+                              ),
+                            ]),
+                        child: DropDownButton_Widget(
+                          height: 35,
+                          items: [
+                            '102',
+                            '104',
+                            '106',
+                            '206',
+                          ],
+                          label: 'Select Route',
+                          textColor: black0000,
+                        ),
+                      )),
+                      sizedBoxWT12,
+                      Expanded(
+                        child: Container(
+                          width: 154,
+                          padding: EdgeInsets.symmetric(
+                            vertical: 9.5,
+                          ),
+                          margin: EdgeInsets.symmetric(horizontal: 8),
+                          decoration: BoxDecoration(
+                            color: blue3F9D, // Background color
+                            borderRadius:
+                                BorderRadius.circular(28), // Rounded corners
+                            boxShadow: [
+                              BoxShadow(
+                                color: greyDADA,
+                                blurRadius: 1,
+                                offset: Offset(0, 1),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Image(
+                              //   image: AssetImage('assets/icons/locationNew.png'),
+                              //   width: 16,
+                              //   color:isSelected? whiteFFFF:grey5454,
+                              // ),
 
-                            // Image.asset('assets/icons/locationNew.png',scale: 1, ),
-                            Icon(Icons.search_outlined, color: whiteFFFF), // Location icon
-                            SizedBox(width: 8),
-                            Text_Widget(text: 'Search', fontSize: font14,color: whiteFFFF, )
-                          ],
+                              // Image.asset('assets/icons/locationNew.png',scale: 1, ),
+                              Icon(Icons.search_outlined,
+                                  color: whiteFFFF), // Location icon
+                              SizedBox(width: 8),
+                              Text_Widget(
+                                text: 'Search',
+                                fontSize: font14,
+                                color: whiteFFFF,
+                              )
+                            ],
+                          ),
                         ),
-                      ),),
+                      ),
                       sizedBoxWT12,
                       CircleAvatar(
                         backgroundColor: blue3F9D,
-                        radius: 22  ,
-                        child: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.restart,color: whiteFFFF,)),
+                        radius: 22,
+                        child: IconButton(
+                            onPressed: () {},
+                            icon: Icon(
+                              CupertinoIcons.restart,
+                              color: whiteFFFF,
+                            )),
                       )
                     ],
                   ),
@@ -380,15 +574,14 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(25),
                                 boxShadow: [
                                   BoxShadow(
-                                    color:grey9B9B.withOpacity(0.3),
+                                    color: grey9B9B.withOpacity(0.3),
                                     spreadRadius: 0,
                                     blurRadius: 1,
-                                    offset: const Offset(1, 3), // Changes position of shadow
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
                                   ),
-                                ]
-                            ),
-                            child:
-                            SearchBar_Widget(
+                                ]),
+                            child: SearchBar_Widget(
                               borderColor: grey9B9B,
                               borderRadius: 25,
                               label: 'Search Customer Name , Id',
@@ -404,7 +597,8 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -412,12 +606,14 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Total',
+                                Text_Widget(
+                                  text: 'Total',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "60",
+                                Text_Widget(
+                                  text: "60",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -431,7 +627,8 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -439,12 +636,14 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Verified',
+                                Text_Widget(
+                                  text: 'Verified',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "50",
+                                Text_Widget(
+                                  text: "50",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -458,7 +657,8 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT16,
                       Expanded(
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 8, horizontal: 16),
                           decoration: BoxDecoration(
                               color: blueDAEE,
                               borderRadius: BorderRadius.circular(8)),
@@ -466,12 +666,14 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text_Widget(text: 'Pending',
+                                Text_Widget(
+                                  text: 'Pending',
                                   fontSize: 10,
                                   color: grey5454,
                                   textOverflow: TextOverflow.ellipsis,
                                 ),
-                                Text_Widget(text: "10",
+                                Text_Widget(
+                                  text: "10",
                                   textOverflow: TextOverflow.ellipsis,
                                   fontSize: font16,
                                   color: blue3F9D,
@@ -483,12 +685,11 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                         ),
                       ),
                       sizedBoxWT16,
-
                       ElevatedButton(
-                        onPressed: (){},
+                        onPressed: () {},
                         style: ElevatedButton.styleFrom(
                           backgroundColor: blue3F9D,
-                          fixedSize: Size(200,57),
+                          fixedSize: Size(200, 57),
                         ),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
@@ -499,9 +700,12 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                               height: 24.0,
                             ),
                             sizedBoxWT8,
-                            Text_Widget(text: 'Download', fontSize: font16,
-                              fontweight: wt500,color: whiteFFFF,),
-
+                            Text_Widget(
+                              text: 'Download',
+                              fontSize: font16,
+                              fontweight: wt500,
+                              color: whiteFFFF,
+                            ),
                           ],
                         ),
                       )
@@ -510,31 +714,25 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
 
                   Padding(
                     padding: const EdgeInsets.only(top: 16),
-                    child: _buildDataTable(allColumns, allRows,context),
+                    child: _buildDataTable(allColumns, allRows, context),
                   ),
                   // Pagination
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: _buildPagination(),
                   ),
-
-
-
-
                 ],
               ),
             ),
           ],
         ),
-      )
-      ,
-
+      ),
     );
   }
 
   Widget _buildDataTable(
       List<String> columns, List<List<String>> rows, BuildContext context) {
-    final double tableWidth = MediaQuery.of(context).size.width*2;
+    final double tableWidth = MediaQuery.of(context).size.width * 2;
 
     return SizedBox(
       width: double.infinity,
@@ -545,11 +743,13 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
           child: Theme(
             data: Theme.of(context).copyWith(
               dataTableTheme: DataTableThemeData(
-                headingTextStyle: GoogleFonts.poppins(textStyle: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500,
-                  color: black0000,
-                ),),
+                headingTextStyle: GoogleFonts.poppins(
+                  textStyle: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w500,
+                    color: black0000,
+                  ),
+                ),
                 dataTextStyle: const TextStyle(fontSize: 14),
                 horizontalMargin: 12,
                 columnSpacing: 20,
@@ -571,7 +771,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                     'SL',
                     style: TextStyle(
                         color: black0000,
-                        fontSize: 12 ,
+                        fontSize: 12,
                         fontWeight: FontWeight.w500),
                   ),
                 ),
@@ -583,13 +783,13 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                     label = Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                            column,
-                            style: GoogleFonts.poppins(textStyle: TextStyle(
-                                color: black0000,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500),)
-                        ),
+                        Text(column,
+                            style: GoogleFonts.poppins(
+                              textStyle: TextStyle(
+                                  color: black0000,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500),
+                            )),
                         Image.asset(
                           'assets/icons/sortIcon.png',
                           height: 16,
@@ -611,19 +811,19 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   return DataRow(
                     color: MaterialStateProperty.all(
                       index.isEven ? Colors.white : whiteF5F5,
                     ),
                     cells: [
-                      DataCell(Text(
-                          '${index + 1}',
-                          style:  GoogleFonts.poppins(textStyle:TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600),)
-                      )),
+                      DataCell(Text('${index + 1}',
+                          style: GoogleFonts.poppins(
+                            textStyle: TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600),
+                          ))),
                       ...rows[index].asMap().entries.map((entry) {
                         int colIndex = entry.key;
                         String cell = entry.value;
@@ -638,7 +838,7 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                                 },
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal:20, vertical: 2),
+                                      horizontal: 20, vertical: 2),
                                   decoration: BoxDecoration(
                                     color: blue8ED0,
                                     borderRadius: BorderRadius.circular(5),
@@ -670,7 +870,8 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                           return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
                                   color: containerColor,
                                   borderRadius: BorderRadius.circular(20),
@@ -685,13 +886,13 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
                             ),
                           );
                         } else {
-                          return DataCell(Text(
-                              cell,
-                              style: GoogleFonts.poppins(textStyle:TextStyle(
-                                  color: Color(0xFF545454),
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600), )
-                          ));
+                          return DataCell(Text(cell,
+                              style: GoogleFonts.poppins(
+                                textStyle: TextStyle(
+                                    color: Color(0xFF545454),
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600),
+                              )));
                         }
                       }),
                     ],
@@ -704,7 +905,6 @@ class LocationShiftedScreenCRMGM extends StatelessWidget {
       ),
     );
   }
-
 
   Widget _buildPagination() {
     return Container(

@@ -4,5 +4,6 @@
         "Customerstatusscreencontroller",
         "Salesmanhomescreencontroller",
         "Ticketoverview"
-    ]
+    ],
+    "cmake.sourceDirectory": "D:/spine/Riviere/linux"
 }

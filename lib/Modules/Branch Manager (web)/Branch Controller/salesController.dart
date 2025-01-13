@@ -168,6 +168,8 @@ class SalesController extends ChangeNotifier {
     notifyListeners();
   }
 
+
+
   // Continue with selected buildings (you can modify this to handle whatever logic is needed)
   // void continueWithSelectedBuildings() {
   //   // Handle continue logic, for example, navigating to another screen

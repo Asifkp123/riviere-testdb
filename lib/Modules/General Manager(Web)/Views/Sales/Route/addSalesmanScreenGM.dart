@@ -311,7 +311,7 @@ class AddSalesmanScreenGM extends StatelessWidget {
     ];
 
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    final salePro = Provider.of<SalesController>(context);
+    final salePro = Provider.of<SalesControllerGM>(context);
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
