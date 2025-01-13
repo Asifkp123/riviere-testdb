@@ -15,6 +15,7 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/serviceAgreementControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/dashboardScreenMain.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/notificationScreen/notificationScreen_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/otpScreen.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/views/notification%20screen%20in%20logined%20Screen/notificationScreenSubsc_CA.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/notificationScreen/notificationScreenSubsc_CA.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
@@ -311,7 +312,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: HomeScreenForLoginCustomerApp(),
+        home: OtpScreenCA(),
 
 
       ),
