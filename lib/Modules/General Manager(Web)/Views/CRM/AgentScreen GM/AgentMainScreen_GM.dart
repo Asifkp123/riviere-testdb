@@ -4,10 +4,10 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/AgentOverViewStaticsection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/addStaffDialog.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/CRM/views/agentScreen/widgets/agentOverViewDashboardSectionForCRM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'Widget/AgentOverviewDashBoardForCRM-GM.dart';
+import 'Widget/AddStafDialog CRM_GM.dart';
+import 'Widget/AgentOverviewStaticSectionCRM-GM.dart';
 
 class AgentMainScreen_GM extends StatefulWidget {
   const AgentMainScreen_GM({super.key});
@@ -121,7 +121,7 @@ class _AgentMainScreen_GMState extends State<AgentMainScreen_GM>
                     onTap: () {
                       showDialog(
                         context: context,
-                        builder: (context) => AddStaffDialog(),
+                        builder: (context) => AddStaffDialogForCrm_GM(),
                       );
                     },
                     child: Container(
@@ -166,8 +166,8 @@ class _AgentMainScreen_GMState extends State<AgentMainScreen_GM>
                 physics: NeverScrollableScrollPhysics(),
                 controller: provider.tabController,
                 children: [
-                  AgentOverviewDashboardSectionForCRM(showDatepicker: false),
-                  const AgentOverviewStaticSection(),
+                  AgentOverviewDashboardSectionForCRM_GM(showDatepicker: false),
+                  const AgentOverviewStaticSectionCRM_GM(),
                 ],
               ),
             ),

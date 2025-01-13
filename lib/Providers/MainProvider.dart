@@ -47,6 +47,13 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild UI
   }
 
+  String currentAccountTab = 'All';
+
+  void updateAccountTab(String tab) {
+    currentAccountTab = tab;
+    notifyListeners(); // Notify listeners to rebuild UI
+  }
+
 
   bool _isDoNotDisturb = false;
   bool get isDoNotDisturb => _isDoNotDisturb;

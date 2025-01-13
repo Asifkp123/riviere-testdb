@@ -8,6 +8,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Customer Care (Web)/Widgets/Customerdetails_Viewmore.dart';
 import '../../widgets/customerDetailsView.dart';
+
 /// for Picked Up","Pending","In Progress","Postponed
 
 class ServicestatusSalesCustomerdetails extends StatelessWidget {

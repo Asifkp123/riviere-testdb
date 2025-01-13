@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
+import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
 class GeneralController extends ChangeNotifier {
@@ -550,6 +552,215 @@ class GeneralController extends ChangeNotifier {
     selectedIndexForNewCustomer = index;
     notifyListeners();
   }
+
+  // selected date and month and weeck for Agent CRM GM,,,,,,,,,,,,,,,,,,,,,,,,,,
+
+  DateTime? CRM_GM_AGENT_followUpDate;
+  DateTime? CRM_GM_AGENT_selectedMonth;
+  DateTime? CRM_GM_AGENT_selectedWeek;
+  DateTime? CRM_GM_AGENT_selectedDay;
+
+  // Getters for formatted dates
+  String get CRM_GM_AGENT_formattedFollowUpDate => CRM_GM_AGENT_followUpDate != null
+      ? "${CRM_GM_AGENT_followUpDate!.day}/${CRM_GM_AGENT_followUpDate!.month}/${CRM_GM_AGENT_followUpDate!.year}"
+      : "Select Follow Up Date";
+
+  String get CRM_GM_AGENT_formattedSelectedMonth => CRM_GM_AGENT_selectedMonth != null
+      ? "${CRM_GM_AGENT_selectedMonth!.month}/${CRM_GM_AGENT_selectedMonth!.year}"
+      : "Select Month";
+
+  String get CRM_GM_AGENT_formattedSelectedWeek => CRM_GM_AGENT_selectedWeek != null
+      ? "Week ${(CRM_GM_AGENT_selectedWeek!.day / 7).ceil()} of ${CRM_GM_AGENT_selectedWeek!.year}"
+      : "Select Week";
+
+  String get CRM_GM_AGENT_formattedSelectedDay => CRM_GM_AGENT_selectedDay != null
+      ? "${CRM_GM_AGENT_selectedDay!.day}/${CRM_GM_AGENT_selectedDay!.month}/${CRM_GM_AGENT_selectedDay!.year}"
+      : "Select Day";
+
+  // Methods to select follow-up date, month, week, and day
+  Future<void> CRM_GM_AGENT_selectFollowUpDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_followUpDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_followUpDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> CRM_GM_AGENT_selectMonth(BuildContext context) async {
+    DateTime? pickedDate = await showMonthPicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_selectedMonth ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_selectedMonth = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> CRM_GM_AGENT_selectWeek(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_selectedWeek ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_selectedWeek = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> CRM_GM_AGENT_selectDay(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_selectedDay ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_selectedDay = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  // From and To Dates
+  DateTime? CRM_GM_AGENT_fromDate;
+  DateTime? CRM_GM_AGENT_toDate;
+
+  DateTime? get CRM_GM_AGENT_selectedFromDate => CRM_GM_AGENT_fromDate;
+  DateTime? get CRM_GM_AGENT_selectedToDate => CRM_GM_AGENT_toDate;
+
+  String get CRM_GM_AGENT_formattedSelectedFromDate => CRM_GM_AGENT_fromDate != null
+      ? "${CRM_GM_AGENT_fromDate!.day}/${CRM_GM_AGENT_fromDate!.month}/${CRM_GM_AGENT_fromDate!.year}"
+      : "From Date";
+
+  String get CRM_GM_AGENT_formattedSelectedToDate => CRM_GM_AGENT_toDate != null
+      ? "${CRM_GM_AGENT_toDate!.day}/${CRM_GM_AGENT_toDate!.month}/${CRM_GM_AGENT_toDate!.year}"
+      : "To Date";
+
+  Future<void> CRM_GM_AGENT_selectFromDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_fromDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_fromDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  Future<void> CRM_GM_AGENT_selectToDate(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: CRM_GM_AGENT_toDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+
+    if (pickedDate != null) {
+      CRM_GM_AGENT_toDate = pickedDate;
+      notifyListeners();
+    }
+  }
+
+  // Roles and Categories
+  String CRM_GM_AGENT_role = "Both";
+  String CRM_GM_AGENT_category = "New";
+  String CRM_GM_AGENT_callLogTabCategory = "Incoming";
+
+  String get CRM_GM_AGENT_selectedRole => CRM_GM_AGENT_role;
+  String get CRM_GM_AGENT_selectedCategory => CRM_GM_AGENT_category;
+  String get CRM_GM_AGENT_selectedCallLogTabCategory => CRM_GM_AGENT_callLogTabCategory;
+
+  void CRM_GM_AGENT_selectRole(String role) {
+    CRM_GM_AGENT_role = role;
+    notifyListeners();
+  }
+
+  void CRM_GM_AGENT_selectCategory(String category) {
+    CRM_GM_AGENT_category = category;
+    notifyListeners();
+  }
+
+  void CRM_GM_AGENT_selectCallLogTabCategory(String category) {
+    CRM_GM_AGENT_callLogTabCategory = category;
+    notifyListeners();
+  }
+
+  bool isExpandedcustomer = false;
+
+  void toggleCustomer() {
+    isExpandedcustomer = !isExpandedcustomer;
+    notifyListeners();
+  }
+
+
+  DateTime? _fromDatecust;
+  DateTime? _toDatecust;
+
+  DateTime? get fromDateCustomer => _fromDatecust;
+  DateTime? get toDateCustomer => _toDatecust;
+
+  Future<void> selectFromDateCustomer(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _fromDatecust ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _fromDatecust) {
+      _fromDatecust = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> selectToDateCustomer(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _toDatecust ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+    );
+    if (picked != null && picked != _toDatecust) {
+      _toDatecust = picked;
+      notifyListeners();
+    }
+  }
+
+
+  int _selectedSalesIndexsales = 0;
+
+  int get selectedSalesIndexSales => _selectedSalesIndexsales;
+
+  void updateSelectedSalesIndexSales(int index) {
+    _selectedSalesIndexsales = index;
+    notifyListeners();
+  }
+
+  int _selectedSalesIndexphoneOrder = 0;
+
+  int get selectedSalesIndexPhoneOrder => _selectedSalesIndexphoneOrder;
+
+  void updateSelectedSalesIndexPhoneOrder(int index) {
+    _selectedSalesIndexphoneOrder = index;
+    notifyListeners();
+  }
+
+
 
 }
 
