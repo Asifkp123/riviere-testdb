@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
@@ -11,11 +12,13 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Widgets/regionFilterButton.dart';
+
 class RouteScreenGM extends StatelessWidget {
   const RouteScreenGM({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -25,7 +28,7 @@ class RouteScreenGM extends StatelessWidget {
           children: [
             sizedBoxHT10,
             Padding(
-              padding:  EdgeInsets.symmetric(horizontal: 17),
+              padding: EdgeInsets.symmetric(horizontal: 17),
               child: Container(
                 height: 60,
                 padding: const EdgeInsets.symmetric(
@@ -36,26 +39,23 @@ class RouteScreenGM extends StatelessWidget {
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                    )
-                ),
+                        color: CupertinoColors.inactiveGray.withOpacity(0.34))),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     InkWell(
                       onTap: () {
-                        back(context);
+                        provider.backToPreviousScreen();
                       },
                       child: Container(
                         height: 30,
                         width: 30,
                         decoration: BoxDecoration(
                             color: Colors.white,
-                            border:  Border.all(
-                                color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                            ),
-                            shape: BoxShape.circle
-                        ),
+                            border: Border.all(
+                                color: CupertinoColors.inactiveGray
+                                    .withOpacity(0.34)),
+                            shape: BoxShape.circle),
                         child: Icon(
                           Icons.arrow_back_ios_new,
                           color: grey4F4F,
@@ -89,62 +89,70 @@ class RouteScreenGM extends StatelessWidget {
                     color: Colors.transparent,
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                        color: CupertinoColors.inactiveGray.withOpacity(0.34)
-                    )
-                ),
+                        color: CupertinoColors.inactiveGray.withOpacity(0.34))),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 9,vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
                         Consumer<GeneralController>(
-                          builder: (context,generalValue,child) {
-                            return Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              child: Row(
-                                children: [
-                                  RegionFilterButton(
-                                    label: "All",
-                                    isSelected: generalValue.selectedFilterBtn == "ALL",
-                                    onTap: () => generalValue.updateFilterBtn("ALL"),
-                                  ),
-                                  sizedBoxWT10,
-                                  RegionFilterButton(
-                                    label: "Dubai",
-                                    isSelected: generalValue.selectedFilterBtn == "Dubai",
-                                    onTap: () => generalValue.updateFilterBtn("Dubai"),
-                                  ),
-
-                                  sizedBoxWT10,
-                                  RegionFilterButton(
-                                    label: "Abu Dhabi",
-                                    isSelected: generalValue.selectedFilterBtn == "Abu Dhabi",
-                                    onTap: () => generalValue.updateFilterBtn("Abu Dhabi"),
-                                  ),
-                                  sizedBoxWT10,
-                                  RegionFilterButton(
-                                    label: "Al Ain",
-                                    isSelected: generalValue.selectedFilterBtn == "Al Ain",
-                                    onTap: () => generalValue.updateFilterBtn("Al Ain"),
-                                  ),
-                                  sizedBoxWT10,
-                                  RegionFilterButton(
-                                    label: "Sharjah",
-                                    isSelected: generalValue.selectedFilterBtn == "Sharjah",
-                                    onTap: () => generalValue.updateFilterBtn("Sharjah"),
-                                  ),
-                                  sizedBoxWT10,
-
-                                  RegionFilterButton(
-                                    label: "Ajman",
-                                    isSelected: generalValue.selectedFilterBtn == "Ajman",
-                                    onTap: () => generalValue.updateFilterBtn("Ajman"),
-                                  ),
-                                ],
-                              ),
-                            );
-                          }
-                        ),
+                            builder: (context, generalValue, child) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              children: [
+                                RegionFilterButton(
+                                  label: "All",
+                                  isSelected:
+                                      generalValue.selectedFilterBtn == "ALL",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("ALL"),
+                                ),
+                                sizedBoxWT10,
+                                RegionFilterButton(
+                                  label: "Dubai",
+                                  isSelected:
+                                      generalValue.selectedFilterBtn == "Dubai",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("Dubai"),
+                                ),
+                                sizedBoxWT10,
+                                RegionFilterButton(
+                                  label: "Abu Dhabi",
+                                  isSelected: generalValue.selectedFilterBtn ==
+                                      "Abu Dhabi",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("Abu Dhabi"),
+                                ),
+                                sizedBoxWT10,
+                                RegionFilterButton(
+                                  label: "Al Ain",
+                                  isSelected: generalValue.selectedFilterBtn ==
+                                      "Al Ain",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("Al Ain"),
+                                ),
+                                sizedBoxWT10,
+                                RegionFilterButton(
+                                  label: "Sharjah",
+                                  isSelected: generalValue.selectedFilterBtn ==
+                                      "Sharjah",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("Sharjah"),
+                                ),
+                                sizedBoxWT10,
+                                RegionFilterButton(
+                                  label: "Ajman",
+                                  isSelected:
+                                      generalValue.selectedFilterBtn == "Ajman",
+                                  onTap: () =>
+                                      generalValue.updateFilterBtn("Ajman"),
+                                ),
+                              ],
+                            ),
+                          );
+                        }),
                         sizedBoxHT10,
                         Row(
                           children: [
@@ -154,16 +162,20 @@ class RouteScreenGM extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: transparent,
                                 borderRadius: BorderRadius.circular(10),
-                                border: Border.all(color: Color(0xFF9B9B9B),width: 0.34),
+                                border: Border.all(
+                                    color: Color(0xFF9B9B9B), width: 0.34),
                               ),
                               child: TextField(
                                 decoration: InputDecoration(
-                                  prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                                  prefixIcon: Icon(Icons.search,
+                                      color: grey9B9B, size: 20),
                                   hintText: "Search Route",
-                                  hintStyle: TextStyle(color: grey9B9B, fontSize: 16),
+                                  hintStyle:
+                                      TextStyle(color: grey9B9B, fontSize: 16),
                                   filled: true,
                                   fillColor: Colors.transparent,
-                                  contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                                  contentPadding: const EdgeInsets.symmetric(
+                                      vertical: 0, horizontal: 16),
                                   alignLabelWithHint: true,
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(30),
@@ -172,7 +184,6 @@ class RouteScreenGM extends StatelessWidget {
                                 ),
                               ),
                             ),
-
                           ],
                         ),
                         sizedBoxHT12,
@@ -181,7 +192,8 @@ class RouteScreenGM extends StatelessWidget {
                           children: [
                             SizedBox(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     height: 12,
@@ -210,7 +222,8 @@ class RouteScreenGM extends StatelessWidget {
                             ),
                             SizedBox(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     height: 12,
@@ -237,7 +250,8 @@ class RouteScreenGM extends StatelessWidget {
                             ),
                             SizedBox(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     height: 12,
@@ -264,7 +278,8 @@ class RouteScreenGM extends StatelessWidget {
                             ),
                             SizedBox(
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     height: 12,
@@ -295,7 +310,8 @@ class RouteScreenGM extends StatelessWidget {
                           builder: (context, provider, _) {
                             return SizedBox(
                               child: ListView.separated(
-                                separatorBuilder: (BuildContext context, int index) {
+                                separatorBuilder:
+                                    (BuildContext context, int index) {
                                   return SizedBox(
                                     height: 10,
                                   );
@@ -305,13 +321,14 @@ class RouteScreenGM extends StatelessWidget {
                                 physics: NeverScrollableScrollPhysics(),
                                 itemBuilder: (context, index) {
                                   final progressBarItem =
-                                  provider.routeProgressBars[index];
+                                      provider.routeProgressBars[index];
                                   return InkWell(
                                     onTap: () {
                                       // callNext(const RouteDetailsScreen(), context);
                                     },
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         // Progress Bar for each item
                                         Container(
@@ -319,7 +336,8 @@ class RouteScreenGM extends StatelessWidget {
                                           padding: const EdgeInsets.symmetric(
                                               horizontal: 8, vertical: 10),
                                           decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(6),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
                                               color: whiteFFFF),
                                           child: Row(
                                             children: [
@@ -328,7 +346,8 @@ class RouteScreenGM extends StatelessWidget {
                                                 // width:30,
                                                 padding: EdgeInsets.all(5),
                                                 decoration: BoxDecoration(
-                                                  color: blue008E.withOpacity(0.15),
+                                                  color: blue008E
+                                                      .withOpacity(0.15),
                                                   shape: BoxShape.circle,
                                                 ),
                                                 child: Image.asset(
@@ -356,7 +375,8 @@ class RouteScreenGM extends StatelessWidget {
                                                       height: 30,
                                                       decoration: BoxDecoration(
                                                         borderRadius:
-                                                        BorderRadius.circular(4),
+                                                            BorderRadius
+                                                                .circular(4),
                                                         color: Colors.grey[300],
                                                       ),
                                                     ),
@@ -369,46 +389,49 @@ class RouteScreenGM extends StatelessWidget {
                                                               .toInt(),
                                                           child: Container(
                                                             height: 30,
-                                                            decoration: BoxDecoration(
+                                                            decoration:
+                                                                BoxDecoration(
                                                               color: green34C7,
                                                               borderRadius:
-                                                              BorderRadius.horizontal(
-                                                                left: Radius.circular(4),
-                                                                right: Radius.circular(
+                                                                  BorderRadius
+                                                                      .horizontal(
+                                                                left: Radius
+                                                                    .circular(
+                                                                        4),
+                                                                right: Radius
+                                                                    .circular(
                                                                   progressBarItem.percentage2 ==
-                                                                      0 &&
-                                                                      progressBarItem
-                                                                          .percentage3 ==
-                                                                          0
+                                                                              0 &&
+                                                                          progressBarItem.percentage3 ==
+                                                                              0
                                                                       ? 4
                                                                       : 0,
                                                                 ),
                                                               ),
                                                             ),
                                                             child: Align(
-                                                              alignment:
-                                                              Alignment.centerLeft,
+                                                              alignment: Alignment
+                                                                  .centerLeft,
                                                               child: progressBarItem
-                                                                  .percentage1 !=
-                                                                  0
+                                                                          .percentage1 !=
+                                                                      0
                                                                   ? Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                                child: Text(
-                                                                    "${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                                    style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                      color:
-                                                                      whiteFFFF,
-                                                                      fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                      fontSize: 12,
-                                                                    )),
-                                                              )
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              3),
+                                                                      child: Text(
+                                                                          "${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                                          style:
+                                                                              GoogleFonts.inter(
+                                                                            color:
+                                                                                whiteFFFF,
+                                                                            fontWeight:
+                                                                                FontWeight.w600,
+                                                                            fontSize:
+                                                                                12,
+                                                                          )),
+                                                                    )
                                                                   : SizedBox(),
                                                             ),
                                                           ),
@@ -422,29 +445,28 @@ class RouteScreenGM extends StatelessWidget {
                                                             height: 30,
                                                             color: redFF3B30,
                                                             child: Align(
-                                                              alignment:
-                                                              Alignment.centerLeft,
+                                                              alignment: Alignment
+                                                                  .centerLeft,
                                                               child: progressBarItem
-                                                                  .percentage2 !=
-                                                                  0
+                                                                          .percentage2 !=
+                                                                      0
                                                                   ? Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                                child: Text(
-                                                                    "${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                                    style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                      color:
-                                                                      whiteFFFF,
-                                                                      fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                      fontSize: 12,
-                                                                    )),
-                                                              )
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              3),
+                                                                      child: Text(
+                                                                          "${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                                          style:
+                                                                              GoogleFonts.inter(
+                                                                            color:
+                                                                                whiteFFFF,
+                                                                            fontWeight:
+                                                                                FontWeight.w600,
+                                                                            fontSize:
+                                                                                12,
+                                                                          )),
+                                                                    )
                                                                   : SizedBox(),
                                                             ),
                                                           ),
@@ -456,46 +478,49 @@ class RouteScreenGM extends StatelessWidget {
                                                               .toInt(),
                                                           child: Container(
                                                             height: 30,
-                                                            decoration: BoxDecoration(
+                                                            decoration:
+                                                                BoxDecoration(
                                                               color: blue32AD,
                                                               borderRadius:
-                                                              BorderRadius.horizontal(
-                                                                right: Radius.circular(4),
-                                                                left: Radius.circular(
+                                                                  BorderRadius
+                                                                      .horizontal(
+                                                                right: Radius
+                                                                    .circular(
+                                                                        4),
+                                                                left: Radius
+                                                                    .circular(
                                                                   progressBarItem.percentage1 ==
-                                                                      0 &&
-                                                                      progressBarItem
-                                                                          .percentage2 ==
-                                                                          0
+                                                                              0 &&
+                                                                          progressBarItem.percentage2 ==
+                                                                              0
                                                                       ? 4
                                                                       : 0,
                                                                 ),
                                                               ),
                                                             ),
                                                             child: Align(
-                                                              alignment:
-                                                              Alignment.centerLeft,
+                                                              alignment: Alignment
+                                                                  .centerLeft,
                                                               child: progressBarItem
-                                                                  .percentage3 !=
-                                                                  0
+                                                                          .percentage3 !=
+                                                                      0
                                                                   ? Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 3),
-                                                                child: Text(
-                                                                    "${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                                    style:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                      color:
-                                                                      whiteFFFF,
-                                                                      fontWeight:
-                                                                      FontWeight
-                                                                          .w600,
-                                                                      fontSize: 12,
-                                                                    )),
-                                                              )
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              3),
+                                                                      child: Text(
+                                                                          "${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                                          style:
+                                                                              GoogleFonts.inter(
+                                                                            color:
+                                                                                whiteFFFF,
+                                                                            fontWeight:
+                                                                                FontWeight.w600,
+                                                                            fontSize:
+                                                                                12,
+                                                                          )),
+                                                                    )
                                                                   : SizedBox(),
                                                             ),
                                                           ),
@@ -514,12 +539,14 @@ class RouteScreenGM extends StatelessWidget {
                                                     horizontal: 8, vertical: 5),
                                                 decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(5),
+                                                        BorderRadius.circular(
+                                                            5),
                                                     color: blueDBF3),
                                                 child: Text("180",
                                                     style: GoogleFonts.inter(
                                                       color: black1111,
-                                                      fontWeight: FontWeight.w500,
+                                                      fontWeight:
+                                                          FontWeight.w500,
                                                       fontSize: 12,
                                                     )),
                                               )

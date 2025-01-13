@@ -37,7 +37,7 @@ class PendingDetailsCardGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = Provider.of<SalesController>(context);
+    final controller = Provider.of<SalesControllerGM>(context);
     final width = MediaQuery
         .of(context)
         .size
@@ -168,7 +168,7 @@ class PendingDetailsCardGM extends StatelessWidget {
   }
   ///second code
   Widget _buildFloorList(BuildContext context) {
-    final controller = context.watch<SalesController>();  // Watch the state
+    final controller = context.watch<SalesControllerGM>();  // Watch the state
 
     return ListView.builder(
       shrinkWrap: true,

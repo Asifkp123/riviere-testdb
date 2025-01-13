@@ -3,7 +3,7 @@ import 'package:flutter_inset_box_shadow/flutter_inset_box_shadow.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'Widget/AgentOverviewDashBoardForCRM-GM.dart';
 import 'Widget/AddStafDialog CRM_GM.dart';
@@ -21,20 +21,20 @@ class _AgentMainScreen_GMState extends State<AgentMainScreen_GM>
   @override
   void initState() {
     super.initState();
-    Provider.of<DashboardScreenControllerForBM>(context, listen: false)
+    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
         .initTabController(this);
   }
 
   @override
   void dispose() {
-    Provider.of<DashboardScreenControllerForBM>(context, listen: false)
+    Provider.of<DashboardScreenControllerForGM>(context, listen: false)
         .disposeTabController();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
 
     return Container(
       padding: EdgeInsets.all(10),
@@ -62,7 +62,9 @@ class _AgentMainScreen_GMState extends State<AgentMainScreen_GM>
                         backgroundColor: whiteFFFF,
                         child: Center(
                           child: IconButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                provider.backToPreviousScreen();
+                              },
                               icon: Icon(Icons.keyboard_arrow_left)),
                         ),
                       ),
