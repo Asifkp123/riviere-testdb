@@ -259,14 +259,11 @@ class MyWallet extends StatelessWidget {
               ),
             ],
           ),
-          child: InkWell(
-            onTap: (){
+          child: PrimaryButton_Widget(
+            text: "+  Add Money to Wallet",
+            onPressed: () {
               callNext(AddMoneytowalletScreen(), context);
             },
-            child: PrimaryButton_Widget(
-              text: "+  Add Money to Wallet",
-              onPressed: () {},
-            ),
           ),
         )
 
