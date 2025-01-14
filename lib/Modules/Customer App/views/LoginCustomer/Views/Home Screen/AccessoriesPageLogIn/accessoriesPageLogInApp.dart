@@ -44,7 +44,7 @@ class AccessoriesPageLogInApp extends StatelessWidget {
             padding:  EdgeInsets.symmetric(horizontal: 8),
             child: Column(
               children: [
-                sizedBoxHT10,
+                sizedBoxHT20,
                 AccessoriesListWidgetLogInApp(context),
               ],
             ),

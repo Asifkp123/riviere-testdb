@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -7,6 +7,7 @@ import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'widgets/chatbtWidget.dart';
+
 class chatWithUs extends StatelessWidget {
   const chatWithUs({super.key});
 
@@ -19,7 +20,9 @@ class chatWithUs extends StatelessWidget {
       backgroundColor: whiteFFFF,
       appBar:  Appbar_Widget(
         title: 'Chat with Us',
-        onBackPressed: () {},
+        onBackPressed: () {
+          back(context);
+        },
       ),
       body: SingleChildScrollView(
         child: Column(

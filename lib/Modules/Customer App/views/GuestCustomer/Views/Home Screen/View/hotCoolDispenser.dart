@@ -27,7 +27,11 @@ class HotCoolDispenserScreen extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           // backgroundColor: greyF9F9,
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {
+              back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -234,8 +238,8 @@ class HotCoolDispenserScreen extends StatelessWidget {
                 ],
               ),
             ),
-      
-      
+
+
             // Fixed "Go to Cart" and "Buy Now" Buttons
             // Positioned(
             //   bottom: 0,
@@ -293,6 +297,26 @@ class HotCoolDispenserScreen extends StatelessWidget {
                         color: blue2C3F, // Blue text color
                         fontSize: 16,
                         fontweight: FontWeight.w600,
+                  InkWell(
+                    onTap: () {
+                      callNext(addToCartGuestApp(), context);
+                    },
+                    child: Container(
+                      height: height / 14,
+                      width: width / 2.4,
+                      padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                      decoration: BoxDecoration(
+                        color: whiteFFFF, // White background
+                        borderRadius: BorderRadius.circular(50), // Rounded corners
+                        border: Border.all(color: whiteFFFF, width: 2), // White border
+                      ),
+                      child: Center(
+                        child: Text_Widget( // Assuming Text_Widget exists and works properly
+                          text: 'Go to Cart',
+                          color: blue2C3F, // Blue text color
+                          fontSize: 16,
+                          fontweight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
@@ -301,6 +325,11 @@ class HotCoolDispenserScreen extends StatelessWidget {
                     // callNext(PaymentPageSubApp(), context);
                   },),
 
+                  InkWell(
+                    onTap: () {
+                      callNext(PaymentpageGuestApp(), context);
+                    },
+                      child: RoundedBlueButton(width: width/2, text: "Buy Now"))
                 ],
               ),
             ),

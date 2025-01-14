@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/smallBottle/widget/smallBottleGridView_Widget.dart';
 
 import '../../../../../../../../Constants/fontSize.dart';
@@ -29,7 +30,9 @@ class SmallBottleScreen extends StatelessWidget {
           backgroundColor: whiteF9F9,
           title:Text_Widget(text: 'Small Bottles', fontSize: font18,fontweight: wt500,) ,
           centerTitle: true,
-          leading: IconButton(onPressed: (){}, icon: Icon(CupertinoIcons.back,size: 20,),),
+          leading: IconButton(onPressed: (){
+            back(context);
+          }, icon: Icon(CupertinoIcons.back,size: 20,),),
         ),
         body:
         Container(

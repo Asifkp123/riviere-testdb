@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
+import '../bestOfferScreen.dart';
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
 import 'Widget/CouponList Widget.dart';
 
@@ -45,9 +48,8 @@ class CouponPage extends StatelessWidget {
           child: Padding(
             padding:  EdgeInsets.symmetric(horizontal: 8),
             child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
-              // mainAxisAlignment: MainAxisAlignment.start,
               children: [
+
                 Center(child: Text("Using coupons, you will be able to pay and receive \n"
                     "      our products at the lowest possible price.",
                 style: GoogleFonts.poppins(
@@ -66,138 +68,143 @@ class CouponPage extends StatelessWidget {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: List.generate(downNmae.length, (subIndex) {
-                          return Container(
-                            margin: EdgeInsets.symmetric(horizontal: 8),
-                            width: width / 1.55,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                // Main Card Container
-                                Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(28),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Gradient Container
-                                      Container(
-                                        width: width / 1.50,
-                                        height: height / 3.50,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            colors: [
-                                              Color(0xFFE0F7FA),
-                                              Colors.blue.withOpacity(0.44),
-                                            ],
-                                            begin: Alignment.centerLeft,
-                                            end: Alignment.centerRight,
-                                          ),
-                                          borderRadius: BorderRadius.only(
-                                            topLeft: Radius.circular(28),
-                                            topRight: Radius.circular(28),
-                                          ),
-                                        ),
-                                        child: ClipRRect(
-                                          borderRadius: BorderRadius.only(
-                                            topLeft: Radius.circular(28),
-                                            topRight: Radius.circular(28),
-                                          ),
-                                          child: Image.asset(
-                                            "assets/watterbackground.png",
-                                            fit: BoxFit.fill,
-                                          ),
-                                        ),
-                                      ),
-                                      // Spacer for the overlapped image
-                                      SizedBox(height: 40),
-                                      Padding(
-                                        padding: EdgeInsets.symmetric(horizontal: 12),
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          mainAxisAlignment: MainAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              "Buy 60 Five Gallon Bottle",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
-                                                fontWeight: FontWeight.w400,
-                                              ),
+                          return InkWell(
+                            onTap: () {
+                              callNext(BestofferScreen(), context);
+                            },
+                            child: Container(
+                              margin: EdgeInsets.symmetric(horizontal: 8),
+                              width: width / 1.55,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Main Card Container
+                                  Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(28),
+                                    ),
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.start,
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        // Gradient Container
+                                        Container(
+                                          width: width / 1.50,
+                                          height: height / 3.50,
+                                          decoration: BoxDecoration(
+                                            gradient: LinearGradient(
+                                              colors: [
+                                                Color(0xFFE0F7FA),
+                                                Colors.blue.withOpacity(0.44),
+                                              ],
+                                              begin: Alignment.centerLeft,
+                                              end: Alignment.centerRight,
                                             ),
-                                            SizedBox(height: height / 130.78),
-                                            Container(
-                                              width: width / 5.68,
-                                              decoration: BoxDecoration(
-                                                borderRadius: BorderRadius.circular(34),
-                                                color: Colors.red.withOpacity(0.15),
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(28),
+                                              topRight: Radius.circular(28),
+                                            ),
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(28),
+                                              topRight: Radius.circular(28),
+                                            ),
+                                            child: Image.asset(
+                                              "assets/watterbackground.png",
+                                              fit: BoxFit.fill,
+                                            ),
+                                          ),
+                                        ),
+                                        // Spacer for the overlapped image
+                                        SizedBox(height: 40),
+                                        Padding(
+                                          padding: EdgeInsets.symmetric(horizontal: 12),
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                "Buy 60 Five Gallon Bottle",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                               ),
-                                              child: Center(
-                                                child: Text(
-                                                  "Add-Ons",
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: width / 29.99,
-                                                    color: Color(0xffD64700).withOpacity(1),
-                                                    fontWeight: wt400,
+                                              SizedBox(height: height / 130.78),
+                                              Container(
+                                                width: width / 5.68,
+                                                decoration: BoxDecoration(
+                                                  borderRadius: BorderRadius.circular(34),
+                                                  color: Colors.red.withOpacity(0.15),
+                                                ),
+                                                child: Center(
+                                                  child: Text(
+                                                    "Add-Ons",
+                                                    style: GoogleFonts.poppins(
+                                                      fontSize: 12,
+                                                      color: Color(0xffD64700).withOpacity(1),
+                                                      fontWeight: wt400,
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ),
-                                            SizedBox(height: height / 130.78),
-                                            Text(
-                                              "10 FIVE GALLON +",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
-                                                fontWeight: FontWeight.w400,
+                                              SizedBox(height: height / 130.78),
+                                              Text(
+                                                "10 FIVE GALLON +",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                               ),
-                                            ),
-                                            SizedBox(height: 2),
-                                            Text(
-                                              "COOLER FREE",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
-                                                fontWeight: FontWeight.w400,
+                                              SizedBox(height: 2),
+                                              Text(
+                                                "COOLER FREE",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                // Overlapping Bottle Group Image
-                                Positioned(
-                                  top: height / 17.2,
-                                  child: Image.asset(
-                                    "assets/bottleGroup.png",
-                                    scale: 6.5,
-                                  ),
-                                ),
-                                // Positioned Price Text
-                                Positioned(
-                                  left: width / 2.56,
-                                  bottom: height / 2.40,
-                                  child: Text(
-                                    "420 AED",
-                                    style: GoogleFonts.balooChettan2(
-                                      color: Colors.white,
-                                      fontSize: font22,
-                                      fontWeight: wt800,
+                                      ],
                                     ),
                                   ),
-                                ),
-                                // Add the GIF Positioned on the left
-                                Positioned(
-                                  left: width/44.56,
-                                  bottom: height / 2.80,
-                                  child: Image.asset(
-                                    "assets/gif/offer.gif",
-                                    width: 120,
-                                    height: 120,
+                                  // Overlapping Bottle Group Image
+                                  Positioned(
+                                    top: height / 17.2,
+                                    child: Image.asset(
+                                      "assets/bottleGroup.png",
+                                      scale: 6.5,
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  // Positioned Price Text
+                                  Positioned(
+                                    left: width / 2.56,
+                                    bottom: height / 2.40,
+                                    child: Text(
+                                      "420 AED",
+                                      style: GoogleFonts.balooChettan2(
+                                        color: Colors.white,
+                                        fontSize: font22,
+                                        fontWeight: wt800,
+                                      ),
+                                    ),
+                                  ),
+                                  // Add the GIF Positioned on the left
+                                  Positioned(
+                                    left: width/44.56,
+                                    bottom: height / 2.80,
+                                    child: Image.asset(
+                                      "assets/gif/offer.gif",
+                                      width: 120,
+                                      height: 120,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         }),

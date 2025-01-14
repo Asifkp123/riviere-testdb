@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/HomeScreen/Widget/PhoneOrderDialogSubApp.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -64,7 +65,14 @@ Widget PhoneOrderContainerSubApp (){
                   runSpacing: width * 0.02,
                   children: [
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return OrderNowDialogSubApp();
+                          },
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
                         padding: EdgeInsets.symmetric(

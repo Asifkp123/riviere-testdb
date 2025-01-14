@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/constants/my_functions.dart';
 
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
+import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import '../../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
 class SubscribeNowScreen extends StatelessWidget {
   const SubscribeNowScreen({super.key});
 
@@ -243,9 +246,14 @@ class SubscribeNowScreen extends StatelessWidget {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedBlueButton(
-                    width: width,
-                    text: "Procced to Checkout",
+                child: InkWell(
+                  onTap: () {
+                   callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                  },
+                  child: RoundedBlueButton(
+                      width: width,
+                      text: "Procced to Checkout",
+                  ),
                 ),
               )
             ],

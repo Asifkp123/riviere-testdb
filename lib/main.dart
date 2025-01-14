@@ -296,8 +296,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
+
         ChangeNotifierProvider(
-          create: (context) => SalesControllerGM(),
+          create: (context) => LogInController(),
         ),
         ChangeNotifierProvider(
           create: (context) => SalesControllerGM(),

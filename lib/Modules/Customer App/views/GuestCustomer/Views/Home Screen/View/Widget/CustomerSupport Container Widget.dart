@@ -4,7 +4,9 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../GuestModule/chatWithUs.dart';
 
 
 Widget CustomerSupportContainer (){
@@ -97,7 +99,9 @@ Widget CustomerSupportContainer (){
                   runSpacing: width * 0.02,
                   children: [
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        callNext(chatWithUs(), context);
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
                         padding: EdgeInsets.symmetric(

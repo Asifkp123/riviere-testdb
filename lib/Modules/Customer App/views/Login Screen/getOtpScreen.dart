@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/Login%20Screen/registrationScreen.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -8,6 +10,7 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'otpScreen.dart';
 
 class Getotpscreen extends StatelessWidget {
   const Getotpscreen({super.key});
@@ -17,7 +20,7 @@ class Getotpscreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return GestureDetector(
-onTap: () => FocusScope.of(context).unfocus(),
+      onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
         body: Container(
           height: height,
@@ -45,7 +48,6 @@ onTap: () => FocusScope.of(context).unfocus(),
                     mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-
                       SizedBox(
                         height: height / 2,
                       ),
@@ -55,29 +57,32 @@ onTap: () => FocusScope.of(context).unfocus(),
                             TextSpan(
                               text: "Enter Your",
                               style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                                color: blue9CFE, // Blue color for "Enter Your"
-                                  fontFamily: GoogleFonts.poppins().fontFamily
-                              ),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
+                                  color:
+                                      blue9CFE, // Blue color for "Enter Your"
+                                  fontFamily: GoogleFonts.poppins().fontFamily),
                             ),
                             TextSpan(
                               text: " Mobile",
                               style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.white,
-                                fontFamily: GoogleFonts.poppins().fontFamily// White color for "Mobile"
-                              ),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                  fontFamily: GoogleFonts.poppins()
+                                      .fontFamily // White color for "Mobile"
+                                  ),
                             ),
                             TextSpan(
                               text: " \nnumber",
                               style: TextStyle(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                                  fontFamily: GoogleFonts.poppins().fontFamily/// White color for this part
-                              ),
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                  fontFamily: GoogleFonts.poppins().fontFamily
+
+                                  /// White color for this part
+                                  ),
                             ),
                             TextSpan(
                               text: " for OTP",
@@ -85,7 +90,7 @@ onTap: () => FocusScope.of(context).unfocus(),
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
                                 color: blue9CFE, // Blue color for OTP
-                                  fontFamily: GoogleFonts.poppins().fontFamily,
+                                fontFamily: GoogleFonts.poppins().fontFamily,
                               ),
                             ),
                           ],
@@ -106,31 +111,42 @@ onTap: () => FocusScope.of(context).unfocus(),
                             return 'Phone number must be 10 digits long';
                           }
                           return null;
-                        },),
+                        },
+                      ),
                       sizedBoxHT10,
-                  
-                      RoundedBlueButton(width: width, text: "Get OTP"),
+
+                      InkWell(
+                        onTap: () {
+                          callNext(OtpScreenCA(), context);
+                        },
+                          child: RoundedBlueButton(width: width, text: "Get OTP")),
+
                       sizedBoxHT15,
                       Center(
                         child: Text_Widget(
-                                              text: "Don't You Have Account?",
-                                              fontSize: 14,
-                                              fontweight: FontWeight.w400,
-                                              color: whiteFFFF,
-                                              // textAlign: TextAlign.center,
-                                            ),
+                          text: "Don't You Have Account?",
+                          fontSize: 14,
+                          fontweight: FontWeight.w400,
+                          color: whiteFFFF,
+                          // textAlign: TextAlign.center,
+                        ),
                       ),
-                  
-                      Center(
-                          child: Text(
-                        "Register",
-                        style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: blueB1FF,
-                            decoration: TextDecoration.underline,
-                            decorationColor: blueB1FF),
-                      )),
+
+                      InkWell(
+                        onTap: () {
+                          callNext(RegistrationscreenForCA(), context);
+                        },
+                        child: Center(
+                            child: Text(
+                          "Register",
+                          style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w500,
+                              color: blueB1FF,
+                              decoration: TextDecoration.underline,
+                              decorationColor: blueB1FF),
+                        )),
+                      ),
                       // SizedBox(
                       //   height: height / 25,
                       // )
@@ -145,6 +161,7 @@ onTap: () => FocusScope.of(context).unfocus(),
     );
   }
 }
+
 class CustomTextFormField_Widget extends StatelessWidget {
   final TextEditingController? controller;
   // final String hintText;
@@ -154,7 +171,6 @@ class CustomTextFormField_Widget extends StatelessWidget {
   final String? hintText;
   final List<TextInputFormatter>? inputFormatters;
   final ValueChanged<String>? onChanged;
-
 
   const CustomTextFormField_Widget({
     super.key,
@@ -166,7 +182,6 @@ class CustomTextFormField_Widget extends StatelessWidget {
     this.inputFormatters,
     this.onChanged,
     this.hintText,
-
   });
 
   @override
@@ -177,7 +192,7 @@ class CustomTextFormField_Widget extends StatelessWidget {
     return Container(
       height: height / 15.3,
       width: double.infinity,
-      padding:  EdgeInsets.only(top: 10,bottom: 5),
+      padding: EdgeInsets.only(top: 10, bottom: 5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
         color: whiteFFFF,
@@ -186,10 +201,14 @@ class CustomTextFormField_Widget extends StatelessWidget {
         controller: controller,
         keyboardType: keyboardType ?? TextInputType.name,
         decoration: InputDecoration(
-          label:Text_Widget(text:title!,fontSize: font12,color: grey9B9B,) ,
+          label: Text_Widget(
+            text: title!,
+            fontSize: font12,
+            color: grey9B9B,
+          ),
           hintText: hintText,
-          hintStyle: TextStyle(
-              fontSize: font12, fontWeight: wt400, color: grey9B9B),
+          hintStyle:
+              TextStyle(fontSize: font12, fontWeight: wt400, color: grey9B9B),
           // hintText: hintText,
           labelStyle: GoogleFonts.poppins(
             textStyle: TextStyle(
