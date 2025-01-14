@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -68,7 +69,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                           Text(
                             '5 Gallon\nBottles',
                             style: GoogleFonts.poppins(
-                              fontSize: width / 10,
+                              fontSize: 34,
                               fontWeight: wt700,
                               color: Colors.white,
                               height: 1.1,
@@ -80,7 +81,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                               Text(
                                 '6.5 AED ',
                                 style: GoogleFonts.poppins(
-                                  fontSize: width / 20,
+                                  fontSize: 15,
                                   fontWeight: wt600,
                                   color: Colors.black,
                                 ),
@@ -88,7 +89,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                               Text(
                                 '7 AED',
                                 style: GoogleFonts.poppins(
-                                  fontSize: width / 22,
+                                  fontSize: 11,
                                   fontWeight: wt500,
                                   decoration: TextDecoration.lineThrough,
                                   color: Colors.white,
@@ -98,21 +99,35 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                               Text(
                                 '10% off',
                                 style: GoogleFonts.poppins(
-                                    fontSize: width / 26,
+                                    fontSize: 11,
                                     color: Colors.yellow,
                                     fontWeight: wt900
                                 ),
                               ),
                             ],
                           ),
-                          Text(
-                            '20 AED Deposit amount',
-                            style: GoogleFonts.poppins(
-                              fontSize: width / 20,
-                              color: Colors.black87,
+                          RichText(
+                            text: TextSpan(
+                              children: [
+                                TextSpan(
+                                  text: '20 AED ',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15,
+                                    color: Colors.black87,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                TextSpan(
+                                  text: 'deposit amount',
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 12,
+                                    color: Colors.black87,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          Spacer(),
+                          sizedBoxHT10,
                           SizedBox(
                             width: width / 2.20,
                             height: 50,
@@ -223,7 +238,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                                               Text(
                                                 "Buy 60 Five Gallon Bottle",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -232,15 +247,15 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                                                 width: width / 5.68,
                                                 decoration: BoxDecoration(
                                                     borderRadius: BorderRadius.circular(34),
-                                                    color: Colors.red.withOpacity(0.15)
+                                                    color: Colors.red.withOpacity(0.15),
                                                 ),
                                                 child: Center(
                                                   child: Text(
                                                     "Add-Ons",
                                                     style: GoogleFonts.poppins(
-                                                        fontSize: width / 29.99,
+                                                        fontSize: 12,
                                                         color: Color(0xffD64700).withOpacity(1),
-                                                        fontWeight: wt400
+                                                        fontWeight: wt400,
                                                     ),
                                                   ),
                                                 ),
@@ -249,7 +264,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                                               Text(
                                                 "10 FIVE GALLON +",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -257,7 +272,7 @@ class FiveGallonBottlePageLogInApp extends StatelessWidget {
                                               Text(
                                                 "COOLER FREE",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),

@@ -198,6 +198,7 @@ class PaymentPageLogInApp extends StatelessWidget {
         ),
       ),
     );
+
   }
 }
 */

@@ -38,10 +38,12 @@ Widget dynamicContainerSubApp({
           Text(
             text,
             style: GoogleFonts.balooChettan2(
-              fontSize: 12,
+              fontSize: width/13.25,
               color: Color(0xFF3F9DFF),
               fontWeight: FontWeight.w900,
             ),
+            overflow: TextOverflow.ellipsis, // Prevents overflow and keeps text in one line
+            textAlign: TextAlign.center, // Centers the text
           ),
         ],
       ),

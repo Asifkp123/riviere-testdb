@@ -6,7 +6,9 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/ChatWithUs.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
+import '../../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../GuestModule/chatWithUs.dart';
 
 
 Widget CustomerSupportContainer (){

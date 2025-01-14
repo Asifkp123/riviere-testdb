@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/myColors.dart';
-import 'dart:ui'; // for BackdropFilter
+import 'dart:ui';
+
+import 'getOtpScreen.dart'; // for BackdropFilter
 
 
 
@@ -52,16 +55,22 @@ class Addlocationscreen extends StatelessWidget {
                     Text_Widget(text: "Adding your location will help us find delivery options available in your area.",fontSize: 12,fontweight: FontWeight.w400,color: whiteFFFF,),
 
                     SizedBox(height: height/16,),
-                    Container(
-                      height: height/15,
-                      width: width,
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(50)
+                    InkWell(
+                      onTap: () {
+                        callNext(Getotpscreen(), context);
+                      },
+                      child: Container(
+                        height: height/15,
+                        width: width,
+                        decoration: BoxDecoration(
+                          color: blue3F9D,
+                          borderRadius: BorderRadius.circular(50)
+                        ),
+                        child: Center(child:
+                        Text_Widget(text: "Add current location", fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,)),
                       ),
-                      child: Center(child: Text_Widget(text: "Add current location", fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,)),
                     ),
-                    SizedBox(height: height/14,)
+                    SizedBox(height: height/14,),
                   ],
                 ),
               ),

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/bestOfferLC.dart';
 import 'package:riviere/constants/my_functions.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
+import '../bestOfferScreen.dart';
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
 import 'Widget/CouponList Widget.dart';
 
@@ -47,9 +50,8 @@ class CouponPage extends StatelessWidget {
           child: Padding(
             padding:  EdgeInsets.symmetric(horizontal: 8),
             child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
-              // mainAxisAlignment: MainAxisAlignment.start,
               children: [
+
                 Center(child: Text("Using coupons, you will be able to pay and receive \n"
                     "      our products at the lowest possible price.",
                 style: GoogleFonts.poppins(
@@ -128,7 +130,7 @@ class CouponPage extends StatelessWidget {
                                               Text(
                                                 "Buy 60 Five Gallon Bottle",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -143,7 +145,7 @@ class CouponPage extends StatelessWidget {
                                                   child: Text(
                                                     "Add-Ons",
                                                     style: GoogleFonts.poppins(
-                                                      fontSize: width / 29.99,
+                                                      fontSize: 12,
                                                       color: Color(0xffD64700).withOpacity(1),
                                                       fontWeight: wt400,
                                                     ),
@@ -154,7 +156,7 @@ class CouponPage extends StatelessWidget {
                                               Text(
                                                 "10 FIVE GALLON +",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -162,7 +164,7 @@ class CouponPage extends StatelessWidget {
                                               Text(
                                                 "COOLER FREE",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),

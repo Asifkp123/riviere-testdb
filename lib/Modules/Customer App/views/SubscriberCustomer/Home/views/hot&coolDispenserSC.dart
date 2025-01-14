@@ -1,52 +1,23 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../Constants/fontWeights.dart';
 import '../../../../widget/containerWidget.dart';
+import '../../PaymentPage/PaymentPageSubApp.dart';
 
 class HotCoolDispenserSC extends StatelessWidget {
   const HotCoolDispenserSC({super.key});
 
   @override
   Widget build(BuildContext context) {
-    List<String> offerImg = [
-      "assets/Bottle.png",
-      "assets/miniwaterdispenser.png",
-      "assets/bottleFilled_Img.png",
-      "assets/adminImages/tissue.png",
-    ];
-    List<String> bottleName = [
-      "Riviere Manual Pump",
-      "Mini Water Dispenser",
-      "Riviere Tissue",
-      "5 Gallon Bottles",
-      "5 Gallon Bottles",
-    ];
-    List<String> coupenName = [
-      "assets/icons/success_cart.png",
-      "assets/icons/default_cart.png",
-      "assets/icons/default_cart.png",
-      "assets/icons/default_cart.png",
 
-    ];
-    List<String> price = [
-      "15 AED ",
-      "30 AED ",
-      "9 AED ",
-      "26.5 AED ",
-      "26.5 AED ",
-    ];
-    List<String> gallonFree = [
-      "15 AED ",
-      "30 AED ",
-      "9 AED ",
-      "26.5 AED ",
-      "26.5 AED ",
-    ];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -58,7 +29,11 @@ class HotCoolDispenserSC extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           // backgroundColor: greyF9F9,
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {
+              back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -139,85 +114,88 @@ class HotCoolDispenserSC extends StatelessWidget {
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            height: height / 15,
-                            width: width / 2.1,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(26),
-                              border: Border.all(color: const Color(0xFFEBEBEB)),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Color(0x1F000000),
-                                  offset: Offset(0, -1),
-                                  blurRadius: 16.6,
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                                children: [
-                                  const Padding(
-                                    padding: EdgeInsets.only(left: 13),
-                                    child: Text(
-                                      "Quantity",
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w500,
-                                        color: Colors.black,
+                          Padding(
+                            padding: const EdgeInsets.only(left: 10),
+                            child: Container(
+                              height: height / 15,
+                              width: width / 2.1,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(26),
+                                border: Border.all(color: const Color(0xFFEBEBEB)),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Color(0x1F000000),
+                                    offset: Offset(0, -1),
+                                    blurRadius: 16.6,
+                                  ),
+                                ],
+                              ),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                  children: [
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 13),
+                                      child: Text(
+                                        "Quantity",
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.black,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  Consumer<SubscriberController>(
-                                      builder: (context,subController,child) {
-                                        return Row(
-                                          children: [
-                                            GestureDetector(
-                                              onTap: () {
-                                                subController.decrement();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
+                                    Consumer<SubscriberController>(
+                                        builder: (context,subController,child) {
+                                          return Row(
+                                            children: [
+                                              GestureDetector(
+                                                onTap: () {
+                                                  subController.decrement();
+                                                },
+                                                child: Container(
+                                                  height:25,
+                                                  width:25 ,
+                                                  decoration: BoxDecoration(
+                                                      color: blue8ED0,
+                                                      borderRadius: BorderRadius.circular(20)
+                                                  ),
+                                                  child: Center(child: Icon(Icons.remove, color: Colors.white)),
+
                                                 ),
-                                                child: Center(child: Icon(Icons.remove, color: Colors.white)),
-
                                               ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            Text(
-                                              "${subController.quantity}",
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w500,
-                                              ),
-                                            ),
-                                            SizedBox(width: 10),
-                                            GestureDetector(
-                                              onTap: () {
-                                                subController.increment();
-                                              },
-                                              child: Container(
-                                                height:25,
-                                                width:25 ,
-                                                decoration: BoxDecoration(
-                                                    color: blue8ED0,
-                                                    borderRadius: BorderRadius.circular(20)
+                                              SizedBox(width: 10),
+                                              Text(
+                                                "${subController.quantity}",
+                                                style: TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w500,
                                                 ),
-                                                child: Center(child: Icon(Icons.add, color: Colors.white)),
-
                                               ),
-                                            ),
-                                          ],
-                                        );
-                                      }
-                                  )
+                                              SizedBox(width: 10),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  subController.increment();
+                                                },
+                                                child: Container(
+                                                  height:25,
+                                                  width:25 ,
+                                                  decoration: BoxDecoration(
+                                                      color: blue8ED0,
+                                                      borderRadius: BorderRadius.circular(20)
+                                                  ),
+                                                  child: Center(child: Icon(Icons.add, color: Colors.white)),
 
-                                ],
+                                                ),
+                                              ),
+                                            ],
+                                          );
+                                        }
+                                    )
+
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -260,138 +238,8 @@ class HotCoolDispenserSC extends StatelessWidget {
                     ],
                   ),
                   sizedBoxHT15,
-                  GridView.builder(
-                    itemCount: offerImg.length,
-                    physics: ScrollPhysics(),
-                    shrinkWrap: true,
-
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
-                        mainAxisSpacing: 5,
-                        crossAxisSpacing: 5,
-                        childAspectRatio: 0.85
-                    ),
-                    itemBuilder: (context, index) {
-                      return Container(
-                        height: 500,
-                        decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color:whiteF3F3),
-                          // border: Border.all(color: const Color(0xFFEBEBEB)),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: whiteF3F3,
-                              // color: Color(0x1F000000),
-                              offset: Offset(0, -1),
-                              blurRadius: 16.6,
-                            ),
-                          ],
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              sizedBoxHT20,
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Container(
-                                    height: 80,
-                                    width: 50,
-                                    decoration: BoxDecoration(
-                                      image: DecorationImage(image: AssetImage(offerImg[index])),
-                                    ),
-                                  ),
-                                  Container(
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.grey.withOpacity(0.2),
-                                          offset: Offset(2, 2),
-                                          blurRadius: 6,
-                                        ),
-                                      ],
-                                    ),
-                                    child: CircleAvatar(
-                                      backgroundColor: Colors.white,
-                                      radius: 10,
-                                      child: Image(
-                                        image: AssetImage(coupenName[index]),
-                                        height: 20,
-                                      ),
-                                    ),
-                                  )
-                                ],
-                              ),
-                              Text_Widget(
-                                text: bottleName[index],
-                                fontSize: 14,
-                                fontweight: FontWeight.w400,
-                                color: black1111,
-                              ),
-                              sizedBoxHT5,
-                              Row(
-                                children: [
-                                  Text_Widget(text: gallonFree[index], fontSize: 14),
-                                  RichText(
-                                    text: TextSpan(
-                                      children: [
-                                        TextSpan(
-                                          text: price[index],
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.grey,
-                                            decoration: TextDecoration.lineThrough,
-                                          ),
-                                        ),
-                                        TextSpan(
-                                          text: " 20% off",
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.w500,
-                                            color: Colors.red,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              sizedBoxHT5,
-                              sizedBoxWT15,
-                              Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 8),
-                                child: Container(
-                                  height: height / 20,
-                                  width: width,
-                                  decoration: BoxDecoration(
-                                    color: whiteFFFF,
-                                    borderRadius: BorderRadius.circular(100),
-                                    border: Border.all(color: Color(0x1F000000)),
-                                  ),
-                                  child: Center(
-                                    child: Text_Widget(
-                                      text: "Buy Now",
-                                      fontSize: 12,
-                                      fontweight: FontWeight.w600,
-                                      color: blue2C3F,
-                                    ),
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  SizedBox(height: 32,)
+                  hot$CoolListWidgetSubApp(context),
+                  SizedBox(height: 15,)
                 ],
               ),
             ),
@@ -409,16 +257,16 @@ class HotCoolDispenserSC extends StatelessWidget {
                   // Go to Cart Container
                   Container(
                     height: height / 14,
-                    width: width / 2.4,
+                    width: width / 2.2,
                     padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
                     decoration: BoxDecoration(
                       color: whiteFFFF, // White background
                       borderRadius: BorderRadius.circular(50), // Rounded corners
-                      border: Border.all(color: whiteFFFF, width: 2), // White border
+                      border: Border.all(color: whiteFAFA, width: 2), // White border
                     ),
                     child: Center(
                       child: Text_Widget( // Assuming Text_Widget exists and works properly
-                        text: 'Go to Cart',
+                        text: 'Add to Cart',
                         color: blue2C3F, // Blue text color
                         fontSize: 16,
                         fontweight: FontWeight.w600,
@@ -426,7 +274,10 @@ class HotCoolDispenserSC extends StatelessWidget {
                     ),
                   ),
                   // Buy Now Container
-                  RoundedBlueButton(width: width/2, text: "Buy Now")
+                  RoundedBlueButton(width: width/2, text: "Buy Now",onPressed: () {
+                    callNext(PaymentPageSubApp(), context);
+                  },),
+
                 ],
               ),
             ),
@@ -439,7 +290,8 @@ class HotCoolDispenserSC extends StatelessWidget {
 class CustomCarousel extends StatelessWidget {
   final ValueNotifier<int> _currentIndex = ValueNotifier<int>(0);
   final List<String> images = [
-    'assets/adminImages/bottlerack.png',
+
+    'assets/adminImages/hot&cooldispenser.png',
     'assets/adminImages/hot&cooldispenser.png',
   ];
 
@@ -508,4 +360,225 @@ class CustomCarousel extends StatelessWidget {
   }
 }
 
+List<String> bottleName = [
+  "Riviere Manual Pump",
+  "Mini Water Dispenser",
+  "Riviere Tissue",
+  "5 Gallon Bottles",
+];
 
+List<String> Accessoriesimage1 = [
+  "assets/miniwaterdispenser.png",
+  "assets/RiviereManualPump.png",
+  "assets/hot_and_cool_dispenser[1].png",
+  "assets/RiviereTissue.png",
+];
+
+List<String> price = [
+  "15 AED",
+  "30 AED",
+  "9 AED",
+  "26.5 AED",
+];
+
+List<String> offer = [
+  "16% off",
+  "20% off",
+  "25% off",
+  "16% off",
+];
+
+List<String> AccessoriesMrp = [
+  "18 AED",
+  "37 AED",
+  "12 AED",
+  "31.5 AED",
+];
+
+List<bool> isItemAdded = [false, false, false, false]; // Track clicked status.
+Widget hot$CoolListWidgetSubApp(BuildContext context) {
+  double width = MediaQuery.of(context).size.width;
+  double height = MediaQuery.of(context).size.height;
+  return GridView.builder(
+    shrinkWrap: true,
+    physics: const NeverScrollableScrollPhysics(),
+    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      mainAxisExtent: 280,
+      crossAxisSpacing: 8,
+      mainAxisSpacing: 8,
+    ),
+    itemCount: bottleName.length,
+    itemBuilder: (context, index) {
+      return StatefulBuilder(
+        builder: (context, setState) {
+          return Container(
+            margin: const EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  spreadRadius: 1,
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Image at the top
+                Container(
+                  height: height / 5.56,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    image: DecorationImage(
+                      image: AssetImage(Accessoriesimage1[index]),
+                      fit: BoxFit.contain,
+                    ),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(12),
+                      topRight: Radius.circular(12),
+                    ),
+                  ),
+                  child: Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 8.0),
+                      child: GestureDetector(
+                        onTap: () async {
+                          // Show GIF Animation
+                          showDialog(
+                            context: context,
+                            barrierDismissible: false,
+                            builder: (_) {
+                              return Center(
+                                child:
+                                Image.asset("assets/gif/cartLoading.gif"),
+                              );
+                            },
+                          );
+                          // Wait for 2 seconds
+                          await Future.delayed(const Duration(seconds: 3));
+
+                          // Close Dialog
+                          Navigator.of(context).pop();
+
+                          // Change the Icon
+                          setState(() {
+                            isItemAdded[index] = true;
+                          });
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withOpacity(0.10),
+                                spreadRadius: 2,
+                                blurRadius: 5,
+                                offset: const Offset(2, 2),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: width / 19.45,
+                            backgroundColor: Colors.transparent,
+                            child: isItemAdded[index]
+                                ? Image.asset(
+                              "assets/cartImageGreen.png",
+                              fit: BoxFit.contain,
+                              height: width / 16,
+                            )
+                                : Icon(
+                              Icons.shopping_cart_outlined,
+                              color: Colors.black,
+                              size: width / 18.45,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(text: bottleName[index],fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+
+                      sizedBoxHT5,
+                      // Price, MRP, and Offer
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            price[index],
+                            style: GoogleFonts.inter(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w500,
+                              color: Colors.black,
+                            ),
+                          ),
+                          Text(
+                            AccessoriesMrp[index],
+                            style: GoogleFonts.inter(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                          Text(
+                            offer[index],
+                            style: GoogleFonts.poppins(
+                              fontSize: 10,
+                              fontWeight: FontWeight.w600,
+                              color: red3B30,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      // "Buy Now" Button
+                      Center(
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () {
+                              // Call payment page or any action.
+                            },
+                            style: OutlinedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              side: BorderSide(
+                                  color: Colors.grey.withOpacity(0.20)),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(28),
+                              ),
+                            ),
+                            child: Text(
+                              "Buy Now",
+                              style: GoogleFonts.poppins(
+                                fontSize: width / 30.45,
+                                fontWeight: FontWeight.w600,
+                                color: blue3F9D,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}

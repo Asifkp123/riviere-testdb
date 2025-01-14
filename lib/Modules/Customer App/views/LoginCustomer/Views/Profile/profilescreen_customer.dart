@@ -13,6 +13,7 @@ import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Login Screen/getOtpScreen.dart';
 import '../../ActivityLogsPage.dart';
+import '../../../SubscriberCustomer/Profile/MyWallet.dart';
 
 class ProfilescreenCustomer extends StatelessWidget {
    ProfilescreenCustomer({super.key});
@@ -43,337 +44,342 @@ class ProfilescreenCustomer extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      appBar: AppBar(
-        title: Text_Widget(text: "Profile", fontSize: 18,fontweight: FontWeight.w500),
-        centerTitle: true,
-        backgroundColor: const Color(0xFFF9F9F9),
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
-          child: Consumer<CustomerController>(
-            builder: (context,val,child) {
-              return Column(
-                children: [
-                  Stack(
-                    children: [
-                  Container(padding: EdgeInsets.only(top: 70),
-                    child:
-                        Container(
-                          width: width,
-                          padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
-                          decoration: BoxDecoration(
-                            color: blueDBF3FF, // Background color of the container
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          // color: whiteFFFF,
-                          child: Column(mainAxisSize: MainAxisSize.min,   crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              val.isExpandedprof?SizedBox():Align(
-                                alignment: Alignment.topRight,
-                                child: Container(
-                                  width: width/2.8,
-                                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
-                                  decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(21),
-                                      color: whiteFFFF
-                                  ),
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.edit_outlined,color: blue2C3F,size: 15,),
-                                      sizedBoxWT5,
-                                      Text_Widget(text: "Edit Request",
-                                        fontSize: 12,fontweight: FontWeight.w400,color: blue2C3F,),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              Align(
-                                alignment: Alignment.topRight,
-                                child: RichText(
-                                  text: TextSpan(
-                                    children: [
-                                      TextSpan(
-                                        text: "Service Day: ",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 10,
-                                          color: black1111,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                      TextSpan(
-                                        text: "Monday",
-                                        style: GoogleFonts.poppins(
-                                          fontSize: 14,
-                                          color: black1111,
-                                          fontWeight: FontWeight.w400,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 35,),
-                              Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text_Widget(text: "Asif Saheer KP ",
-                                        fontSize: 20,fontweight: FontWeight.w600,color: black1111,),
-                                      Text_Widget(text: "+971 2-8765432  ",
-                                        fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                                      sizedBoxHT5,
-                                      RichText(
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: "Customer ID : ",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 12,
-                                                color: black1111,
-                                                fontWeight: FontWeight.w400,
-                                              ),
-                                            ),
-                                            TextSpan(
-                                              text: "894610",
-                                              style: GoogleFonts.poppins(
-                                                fontSize: 12,
-                                                color: black1111,
-                                                fontWeight: FontWeight.w600,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  InkWell(
-                                    onTap: (){
-                                      val.toggleprof();
-
-                                    },
-                                    child: val.isExpandedprof?Container(
-                                      padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                                      decoration: BoxDecoration(
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: whiteFFFF,
+        appBar: AppBar(
+          title: Text_Widget(text: "Profile", fontSize: 18,fontweight: FontWeight.w500),
+          centerTitle: true,
+          backgroundColor: const Color(0xFFF9F9F9),
+          elevation: 0,
+        ),
+        body: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+            child: Consumer<CustomerController>(
+              builder: (context,val,child) {
+                return Column(
+                  children: [
+                    Stack(
+                      children: [
+                    Container(padding: EdgeInsets.only(top: 70),
+                      child:
+                          Container(
+                            width: width,
+                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 15),
+                            decoration: BoxDecoration(
+                              color: blueDBF3FF, // Background color of the container
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            // color: whiteFFFF,
+                            child: Column(mainAxisSize: MainAxisSize.min,   crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                val.isExpandedprof?SizedBox():Align(
+                                  alignment: Alignment.topRight,
+                                  child: Container(
+                                    width: width/2.8,
+                                    padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                    decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(21),
-                                        border: Border.all(color: blue2C3F)
-                                      ),
-                                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text_Widget(text: "Show More",
-                                            fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
-                                        ],
-                                      ),
-                                    ):SizedBox(),
-                                  )
-                                ],
-                              ),
-                              val.isExpandedprof==true?SizedBox():Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  sizedBoxHT10,
-                                  Text_Widget(text: "Building Name",
-                                    fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: "Shadhiya STC Building",
-                                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                  sizedBoxHT10,
-                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Region",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "Dubai",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Route",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "105",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Floor",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "12",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Room Number",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "313",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                    ],
+                                        color: whiteFFFF
+                                    ),
+                                    child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.edit_outlined,color: blue2C3F,size: 15,),
+                                        sizedBoxWT5,
+                                        Text_Widget(text: "Edit Request",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: blue2C3F,),
+                                      ],
+                                    ),
                                   ),
-                                  sizedBoxHT15,
-                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Service Day",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "Wednesday",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Next Service date",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "10/12/2024",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      SizedBox()
-                                    ],
+                                ),
+                                Align(
+                                  alignment: Alignment.topRight,
+                                  child: RichText(
+                                    text: TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: "Service Day: ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 10,
+                                            color: black1111,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: "Monday",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            color: black1111,
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  sizedBoxHT15,
-                                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Bottle Prize",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "6.5 AED",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: "Customer ID",
-                                            fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                          sizedBoxHT5,
-                                          Text_Widget(text: "12546",
-                                            fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                        ],
-                                      ),
-                                      SizedBox()
-                                    ],
-                                  ),
-                                  sizedBoxHT15,
-                                  Text_Widget(text: "WhatsApp Number",
-                                    fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: "+0548392361",
-                                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                  sizedBoxHT15,
-                                  Text_Widget(text: "Location",
-                                    fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: "Location Name",
-                                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                  sizedBoxHT15,
-                                  Text_Widget(text: "Street Name ",
-                                    fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: "Street Name",
-                                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                  sizedBoxHT15,
-                                  Text_Widget(text: "Main Road",
-                                    fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
-                                  sizedBoxHT5,
-                                  Text_Widget(text: "Road Name",
-                                    fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
-                                  sizedBoxHT20,
-                                  Center(
-                                    child: InkWell(
+                                ),
+                                SizedBox(height: 35,),
+                                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(text: "Asif Saheer KP ",
+                                          fontSize: 20,fontweight: FontWeight.w600,color: black1111,),
+                                        Text_Widget(text: "+971 2-8765432  ",
+                                          fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                                        sizedBoxHT5,
+                                        RichText(
+                                          text: TextSpan(
+                                            children: [
+                                              TextSpan(
+                                                text: "Customer ID : ",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w400,
+                                                ),
+                                              ),
+                                              TextSpan(
+                                                text: "894610",
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: black1111,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    InkWell(
                                       onTap: (){
                                         val.toggleprof();
+
                                       },
-                                      child: Container(
-                                        width: width/4,
+                                      child: val.isExpandedprof?Container(
                                         padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                         decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(21),
-                                            border: Border.all(color: blue2C3F)
+                                          borderRadius: BorderRadius.circular(21),
+                                          border: Border.all(color: blue2C3F)
                                         ),
                                         child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                           children: [
-                                            Text_Widget(text: "Show Less",
+                                            Text_Widget(text: "Show More",
                                               fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
                                           ],
                                         ),
-                                      ),
+                                      ):SizedBox(),
+                                    )
+                                  ],
+                                ),
+                                val.isExpandedprof==true?SizedBox():Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    sizedBoxHT10,
+                                    Text_Widget(text: "Building Name",
+                                      fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                    sizedBoxHT5,
+                                    Text_Widget(text: "Shadhiya STC Building",
+                                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                    sizedBoxHT10,
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Region",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "Dubai",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Route",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "105",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Floor",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "12",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Room Number",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "313",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                      ],
                                     ),
-                                  )
+                                    sizedBoxHT15,
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Service Day",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "Wednesday",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Next Service date",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "10/12/2024",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        SizedBox()
+                                      ],
+                                    ),
+                                    sizedBoxHT15,
+                                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Bottle Prize",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "6.5 AED",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text_Widget(text: "Customer ID",
+                                              fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                            sizedBoxHT5,
+                                            Text_Widget(text: "12546",
+                                              fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                          ],
+                                        ),
+                                        SizedBox()
+                                      ],
+                                    ),
+                                    sizedBoxHT15,
+                                    Text_Widget(text: "WhatsApp Number",
+                                      fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                    sizedBoxHT5,
+                                    Text_Widget(text: "+0548392361",
+                                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                    sizedBoxHT15,
+                                    Text_Widget(text: "Location",
+                                      fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                    sizedBoxHT5,
+                                    Text_Widget(text: "Location Name",
+                                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                    sizedBoxHT15,
+                                    Text_Widget(text: "Street Name ",
+                                      fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                    sizedBoxHT5,
+                                    Text_Widget(text: "Street Name",
+                                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                    sizedBoxHT15,
+                                    Text_Widget(text: "Main Road",
+                                      fontSize: 12,fontweight: FontWeight.w400,color: grey5454,),
+                                    sizedBoxHT5,
+                                    Text_Widget(text: "Road Name",
+                                      fontSize: 14,fontweight: FontWeight.w400,color: black1111,),
+                                    sizedBoxHT20,
+                                    Center(
+                                      child: InkWell(
+                                        onTap: (){
+                                          val.toggleprof();
+                                        },
+                                        child: Container(
+                                          width: width/4,
+                                          padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                                          decoration: BoxDecoration(
+                                              borderRadius: BorderRadius.circular(21),
+                                              border: Border.all(color: blue2C3F)
+                                          ),
+                                          child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                            children: [
+                                              Text_Widget(text: "Show Less",
+                                                fontSize: 12,fontweight: FontWeight.w600,color: blue2C3F,),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    )
 
-                                ],
+                                  ],
+                                ),
+
+
+
+
+
+
+
+
+                              ],
+                            ),
+                          ),
+
+
+                    ),
+                        Positioned(
+                            top:0,left: 33,
+                            // bottom: ,
+                            child: Container(
+                              height: 142,
+                              width: 142,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: whiteFFFF,
                               ),
 
-
-
-
-
-
-
-
-                            ],
-                          ),
-                        ),
-
-
-                  ),
-                      Positioned(
-                          top:0,left: 33,
-                          // bottom: ,
-                          child: Container(
-                            height: 142,
-                            width: 142,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: whiteFFFF,
-                            ),
-
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Container(
-                                  height: 135,
-                                  width: 135,
-                                  decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      image: DecorationImage(image: AssetImage("assets/images/profimggg.png"),fit: BoxFit.contain)
+                              child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    height: 135,
+                                    width: 135,
+                                    decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        image: DecorationImage(image: AssetImage("assets/images/profimggg.png"),fit: BoxFit.contain)
+                                    ),
                                   ),
+                                ],
+                              ),
+                            )),
+                        Positioned(top: 20,right: 0,
+                            child: InkWell(
+                              onTap: () {
+                                callNext(MyWallet(), context);
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                              decoration: BoxDecoration(
+                                                color: blue2C3F,
+                                                borderRadius: BorderRadius.circular(70),
+                                              ),
+                                child: Row(
+                                  children: [
+                                    Icon(Icons.account_balance_wallet,color: whiteFFFF,),
+                                    sizedBoxWT5,
+                                    Text_Widget(text: "My Wallet",
+                                      fontSize: 14,fontweight: FontWeight.w600,color: whiteFFFF,),
+                                  ],
                                 ),
-                              ],
-                            ),
-                          )),
-                      Positioned(top: 20,right: 0,
-                          child: Container(
-                            padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
-              decoration: BoxDecoration(
-                color: blue2C3F,
-                borderRadius: BorderRadius.circular(70),
-              ),
-                            child: Row(
-                              children: [
-                                Icon(Icons.account_balance_wallet,color: whiteFFFF,),
-                                sizedBoxWT5,
-                                Text_Widget(text: "My Wallet",
-                                  fontSize: 14,fontweight: FontWeight.w600,color: whiteFFFF,),
-                              ],
-                            ),
-                          ))
-                    ],
-                ),
-                  sizedBoxHT15,
+                              ),
+                            ))
+                      ],
+                  ),sizedBoxHT15,
                   InkWell(
                     onTap: (){
                       callNext(ReferandearnCustomer(), context);
@@ -668,7 +674,7 @@ class ProfilescreenCustomer extends StatelessWidget {
 
                 ],
               );
-            }
+            }),
           ),
         ),
       ),

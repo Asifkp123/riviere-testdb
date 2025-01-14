@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import 'OrderNowDialogLoginApp.dart';
 
 
 Widget PhoneOrderContainer (){
@@ -64,7 +65,14 @@ Widget PhoneOrderContainer (){
                   runSpacing: width * 0.02,
                   children: [
                     ElevatedButton(
-                      onPressed: () {},
+                      onPressed: () {
+                        showDialog(
+                          context: context,
+                          builder: (BuildContext context) {
+                            return OrderNowDialogLoginApp();
+                          },
+                        );
+                      },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: blue3F9D,
                         padding: EdgeInsets.symmetric(

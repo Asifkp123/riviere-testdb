@@ -20,7 +20,7 @@ class RoundedBlueButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed, // Handles button press
       child: Container(
-        height: height/14,
+        height: height/15,
         width: width,
         decoration: BoxDecoration(
           color: blue2C3F,
@@ -28,7 +28,7 @@ class RoundedBlueButton extends StatelessWidget {
         ),
         child: Center(
           child: Text_Widget(text:
-            text,color: whiteFFFF,fontSize: 12,fontweight: FontWeight.w600,textAlign: TextAlign.center,),
+            text,color: whiteFFFF,fontSize: 14,fontweight: FontWeight.w600,textAlign: TextAlign.center,),
 
         ),
       ),
@@ -59,7 +59,7 @@ class RoundedWhiteButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: whiteFFFF, // White background
           borderRadius: BorderRadius.circular(50), // Rounded corners
-          border: Border.all(color: whiteFFFF, width: 2), // White border
+          border: Border.all(color: whiteFAFA, width: 2), // White border
             boxShadow: [
                 //   BoxShadow(
                 //     color: whiteEBEB,
@@ -78,7 +78,7 @@ class RoundedWhiteButton extends StatelessWidget {
           child: Text_Widget( // Assuming Text_Widget is defined elsewhere
             text: text,
             color: blue2C3F, // Blue text color
-            fontSize: 12,
+            fontSize: 16,
             fontweight: FontWeight.w600,
           ),
         ),

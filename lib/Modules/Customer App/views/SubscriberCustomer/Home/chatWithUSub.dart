@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -19,7 +20,9 @@ class chatWithUSub extends StatelessWidget {
       backgroundColor: whiteFFFF,
       appBar:  Appbar_Widget(
         title: 'Chat with Us',
-        onBackPressed: () {},
+        onBackPressed: () {
+          back(context);
+        },
       ),
       body: SingleChildScrollView(
         child: Column(

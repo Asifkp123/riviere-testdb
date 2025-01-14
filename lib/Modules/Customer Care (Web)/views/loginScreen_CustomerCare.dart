@@ -123,7 +123,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                               borderSide: BorderSide.none,
                             ),
                             suffixIcon: Icon(
-                              Icons.visibility_off,
+                              Icons.visibility_off_outlined,
                               size: 18,
                             ),
                             labelText: "Password",
@@ -139,6 +139,7 @@ class LoginScreen_CustomerCare extends StatelessWidget {
                   PrimaryButton_Widget(
                     text: "Log In",
                     width: width / 2.8,
+                    height: height/18,
                     onPressed: () {
                       callNext(CashierSearchscreen(), context);
                     },

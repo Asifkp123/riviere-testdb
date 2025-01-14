@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../Payment/PaymentPageGuestApp.dart';
 
 
 List<String> AccessoriesName = [
@@ -156,7 +157,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                     Text(
                       AccessoriesName[index],
                       style: GoogleFonts.poppins(
-                        fontSize: width / 25.45,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -168,7 +169,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                         Text(
                           AccessoriesPrice[index],
                           style: GoogleFonts.inter(
-                            fontSize: width / 23.56,
+                            fontSize: 14,
                             fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
@@ -185,7 +186,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                         Text(
                           AccessoriesOffer[index],
                           style: GoogleFonts.poppins(
-                            fontSize: width / 30.45,
+                            fontSize: 10,
                             fontWeight: wt600,
                             color: Colors.green,
                           ),
@@ -199,7 +200,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: () {
-                            // callNext(Paymentpage(), context);
+                            callNext(PaymentpageGuestApp(), context);
 
                           },
                           style: OutlinedButton.styleFrom(
