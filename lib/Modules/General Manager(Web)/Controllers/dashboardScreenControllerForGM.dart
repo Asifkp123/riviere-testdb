@@ -124,7 +124,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   bool? showReportScreen;
   bool? showRouteDetail;
   bool? showTotalRaisedTicketsCRM;
-
+  bool? showRouteDetailForSales;
   void showTotalRaisedTicketsScreenCRM() {
     showTotalRaisedTicketsCRM = true;
     notifyListeners();
@@ -190,6 +190,11 @@ class DashboardScreenControllerForGM with ChangeNotifier {
 
   void showAgentDetailsScreen() {
     showAgentScreen = true;
+    notifyListeners();
+  }
+
+  void showRouteDetailScreenForSales() {
+    showRouteDetailForSales = true;
     notifyListeners();
   }
 
@@ -403,13 +408,50 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     notifyListeners();
   }
 
+  void showServiceReportScreen(){
+    showReportScreen = true;
+    notifyListeners();
+  }
   void showTotalReceivedScreen() {
     showTotalReceivedDetailScreen = true;
     notifyListeners();
   }
 
+  bool? showAddSalesManScreen;
+  bool? showAddSalesExecutiveScreen;
+  bool? showAddDriverScreen;
+  bool? showBuildSettingsScreen;
+  void showBuildSettingsDetailsScreen() {
+    showBuildSettingsScreen = true;
+    notifyListeners();
+  }
+
+  void showAddSalesManDetailScreen() {
+    showAddSalesManScreen = true;
+    notifyListeners();
+  }
+
+  void showAddSalesExecutiveDetailScreen() {
+    showAddSalesExecutiveScreen = true;
+    notifyListeners();
+  }
+
+  void showAddDriverDetailScreen() {
+    showAddDriverScreen = true;
+    notifyListeners();
+  }
+
+  void backRoutDetailForSalesScreen() {
+    showAddDriverScreen = false;
+    showAddSalesExecutiveScreen = false;
+    showAddSalesManScreen = false;
+    showBuildSettingsScreen = false;
+    notifyListeners();
+  }
+
   void backToPreviousCustomerScreen() {
     showPaymentHistoryScreen = false;
+
     notifyListeners();
   }
 
@@ -437,6 +479,9 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showRouteDetailForSales = false;
+    showPhoneOrder = false;
+    showTotalRaisedTickets = false;
     showTotalRaisedTicketsCRM = false;
     showPhoneOrderCMR = false;
     showLocationShifted = false;
@@ -486,7 +531,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   bool? showBuildSettings;
   bool? showProductSalesReport;
 
-  void showBuildSettingsScreen() {
+  void showAddBuildSettingsScreen() {
     showBuildSettings = true;
     notifyListeners();
   }

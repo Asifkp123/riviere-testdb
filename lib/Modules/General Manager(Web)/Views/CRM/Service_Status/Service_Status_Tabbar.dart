@@ -1,8 +1,8 @@
-
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/view/serviceReportScreen.dart';
 
 import '../../../../../Constants/SizedBox.dart';
@@ -24,12 +24,11 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
 
   @override
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(
-
-
       body: Container(
-        margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-        padding:   EdgeInsets.all(16),
+        margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
             color: whiteFFFF,
             borderRadius: BorderRadius.circular(12),
@@ -46,8 +45,7 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                     image: AssetImage(
                       "assets/images/blueBgBox.png",
                     ),
-                    fit: BoxFit.fitWidth
-                ),
+                    fit: BoxFit.fitWidth),
                 borderRadius: BorderRadius.circular(80),
               ),
               child: Column(
@@ -67,8 +65,9 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                       Container(
                         width: 300,
                         decoration: BoxDecoration(
-                          color:whiteFAFA,
-                          borderRadius: BorderRadius.circular(10), // Updated border radius
+                          color: whiteFAFA,
+                          borderRadius: BorderRadius.circular(
+                              10), // Updated border radius
                           image: const DecorationImage(
                             image: AssetImage("assets/images/whiteBgBox.png"),
                             fit: BoxFit.fitWidth,
@@ -110,8 +109,9 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                       Container(
                         width: 300,
                         decoration: BoxDecoration(
-                          color:whiteFAFA,
-                          borderRadius: BorderRadius.circular(10), // Updated border radius
+                          color: whiteFAFA,
+                          borderRadius: BorderRadius.circular(
+                              10), // Updated border radius
                           image: const DecorationImage(
                             image: AssetImage("assets/images/whiteBgBox.png"),
                             fit: BoxFit.fitWidth,
@@ -153,12 +153,12 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                       Container(
                         width: 300,
                         decoration: BoxDecoration(
-                          color:whiteFAFA,
-                          borderRadius: BorderRadius.circular(10), // Updated border radius
+                          color: whiteFAFA,
+                          borderRadius: BorderRadius.circular(
+                              10), // Updated border radius
                           image: const DecorationImage(
                             image: AssetImage("assets/images/whiteBgBox.png"),
-                            fit: BoxFit.fitWidth
-                            ,
+                            fit: BoxFit.fitWidth,
                           ),
                         ),
                         child: const Column(
@@ -196,13 +196,9 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                     ],
                   ),
                   sizedBoxHT15,
-
-
                 ],
               ),
             ),
-
-
             const SizedBox(height: 20),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 10.0),
@@ -216,7 +212,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                       selectedContainerColor: Colors.blue,
                       onCategorySelected: (category) {
                         setState(() {
-                          selectedCategory = category; // Update the selected category
+                          selectedCategory =
+                              category; // Update the selected category
                         });
                       },
                     ),
@@ -241,12 +238,14 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                       ),
                       child: TextField(
                         decoration: InputDecoration(
-                          prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
+                          prefixIcon:
+                              Icon(Icons.search, color: grey9B9B, size: 20),
                           hintText: "Search Customer Name, Product",
                           hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
                           filled: true,
                           fillColor: Colors.white,
-                          contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+                          contentPadding: const EdgeInsets.symmetric(
+                              vertical: 0, horizontal: 16),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(20),
                             borderSide: BorderSide.none,
@@ -260,7 +259,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                     flex: 1,
                     child: InkWell(
                       onTap: () {
-                        Provider.of<CRMController>(context, listen: false).selectFromDate(context);
+                        Provider.of<CRMController>(context, listen: false)
+                            .selectFromDate(context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -272,7 +272,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.calendar_month, color: black5454, size: 24),
+                            Icon(Icons.calendar_month,
+                                color: black5454, size: 24),
                             const SizedBox(width: 5),
                             Text(
                               "From Date",
@@ -292,7 +293,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                     flex: 1,
                     child: InkWell(
                       onTap: () {
-                        Provider.of<CRMController>(context, listen: false).selectToDate(context);
+                        Provider.of<CRMController>(context, listen: false)
+                            .selectToDate(context);
                       },
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
@@ -304,7 +306,8 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.calendar_month, color: black5454, size: 24),
+                            Icon(Icons.calendar_month,
+                                color: black5454, size: 24),
                             const SizedBox(width: 5),
                             Text(
                               "To Date",
@@ -323,11 +326,12 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                   Expanded(
                     flex: 1,
                     child: InkWell(
-                      onTap: (){
-                        Navigator.push(context, MaterialPageRoute(builder: (context) => ServiceReportScreenCRMGM(),));
+                      onTap: () {
+                        provider.showServiceReportScreen();
                       },
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 15),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 12, horizontal: 15),
                         decoration: BoxDecoration(
                           color: blue3F9D,
                           borderRadius: BorderRadius.circular(20),
@@ -351,7 +355,6 @@ class _ServiceStatusTabbarGMState extends State<ServiceStatusTabbarGM> {
                 ],
               ),
             ),
-
             const SizedBox(height: 10),
             Expanded(
               child: selectedCategory == "Facility"
@@ -396,11 +399,13 @@ class CustomToggle extends StatelessWidget {
           return Expanded(
             child: GestureDetector(
               onTap: () {
-                onCategorySelected(category); // Notify parent to update the category
+                onCategorySelected(
+                    category); // Notify parent to update the category
               },
               child: Container(
                 decoration: BoxDecoration(
-                  color: isSelected ? selectedContainerColor : Colors.transparent,
+                  color:
+                      isSelected ? selectedContainerColor : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
@@ -420,6 +425,3 @@ class CustomToggle extends StatelessWidget {
     );
   }
 }
-
-
-
