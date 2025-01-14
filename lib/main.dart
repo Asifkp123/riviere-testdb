@@ -67,6 +67,9 @@ import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
+import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
+import 'Modules/Cashier(Web)/Views/cashier_settlementreport.dart';
+import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
@@ -326,7 +329,27 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: BottomNavigationBarForLoginCustomer(),
+        // home: InvoiceCustomer(),
+        // home: HomeScreenForAdmin(),
+        // home: SalesByCardDetailScreenBranch(),
+        // home: NavBarScreen(),
+        // home:  BottomNavigation(),
+        // home: BottomNavigation(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: SplashScreen(),
+        // home: BuildingSettings(),
+        // home: SalesByCardForCashier(),
+        // home: NewCustomer(),
+
+        // home: InventoryscreenTabbar(),
+        // home: SubscriptionScreen(),
+        // home: HotCoolDispenserScreen(),
+        // home: ServiceStatusCustomerDetails(),
+        // home: ServiceTechnicianHomeScreen(),
+        // home: HomeScreen(),
+        // home: HeadCashierRoutes(),
+        home: DashboardScreenForGM(),
+  
 
 
       ),

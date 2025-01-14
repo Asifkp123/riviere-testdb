@@ -5,12 +5,9 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../Constants/SizedBox.dart';
-import '../../../Constants/fontSize.dart';
 import '../../../Constants/fontWeights.dart';
 import '../../../Providers/MainProvider.dart';
-import '../../../Widgets/TextFormField_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
-import '../../../Widgets/customizedFormField2.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
 class CreditSettlementScreen extends StatelessWidget {
@@ -34,7 +31,7 @@ class CreditSettlementScreen extends StatelessWidget {
           "Credit Settlement",
           style: GoogleFonts.poppins(
             fontWeight: FontWeight.w500,
-            fontSize: width / 80,
+            fontSize: 18,
             color: black1111,
           ),
         ),
@@ -62,11 +59,12 @@ class CreditSettlementScreen extends StatelessWidget {
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(15)),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Container(
-                    width: width / 7,
+                    height: 40,
+                    width: width / 6,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(color: grey9B9B),
@@ -86,14 +84,8 @@ class CreditSettlementScreen extends StatelessWidget {
                     ),
                     child: TextField(
                       decoration: InputDecoration(
-                        prefixIcon: Icon(
-                          Icons.search,
-                          color: grey9B9B,
-                          size: width / 70,
-                        ),
                         hintText: "Search Name",
-                        hintStyle:
-                            TextStyle(color: grey9B9B, fontSize: width / 125),
+                        hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
                         filled: true,
                         fillColor: Colors.white,
                         border: OutlineInputBorder(
@@ -102,9 +94,6 @@ class CreditSettlementScreen extends StatelessWidget {
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width / 98,
                   ),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
@@ -117,7 +106,7 @@ class CreditSettlementScreen extends StatelessWidget {
                     onPressed: () {},
                     child: Container(
                       width: width / 9,
-                      height: height / 17,
+                      height: 40,
                       decoration: BoxDecoration(
                         color: blue3F9D,
                         borderRadius: BorderRadius.circular(28),
@@ -140,7 +129,7 @@ class CreditSettlementScreen extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: "Search",
-                            fontSize: width / 118,
+                            fontSize: 14,
                             fontweight: wt500,
                             color: Colors.white,
                           ),
@@ -148,14 +137,11 @@ class CreditSettlementScreen extends StatelessWidget {
                           Icon(
                             Icons.search,
                             color: whiteFFFF,
-                            size: width / 50,
+                            size:15,
                           ),
                         ],
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width / 98,
                   ),
                   Consumer<MainProvider>(builder: (context, value, child) {
                     return ElevatedButton(
@@ -170,8 +156,8 @@ class CreditSettlementScreen extends StatelessWidget {
                         value.selectCusFromDate(context);
                       },
                       child: Container(
-                        width: width / 8.5,
-                        height: height / 17,
+                      width: width/10,
+                        height: 44,
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(30),
@@ -194,21 +180,19 @@ class CreditSettlementScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Today  |",
-                              fontSize: width / 118,
+                              text: "Today  ",
+                              fontSize: 14,
                               fontweight: FontWeight.w500,
                             ),
+                            Container(height: 20,width: 1,color: grey9B9B.withOpacity(0.5),),
                             SizedBox(width: 8),
                             Icon(Icons.calendar_month_outlined,
-                                color: Colors.black, size: width / 70),
+                                color: Colors.black, size: 16),
                           ],
                         ),
                       ),
                     );
                   }),
-                  SizedBox(
-                    width: width / 98,
-                  ),
                   Center(
                     child: InkWell(
                       onTap: () {},
@@ -234,9 +218,6 @@ class CreditSettlementScreen extends StatelessWidget {
                         )),
                       ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width / 98,
                   ),
                   Center(
                     child: InkWell(
@@ -264,9 +245,6 @@ class CreditSettlementScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  SizedBox(
-                    width: width / 98,
-                  ),
                   Container(
                     height: 60,
                     width: width / 7.8,
@@ -293,9 +271,6 @@ class CreditSettlementScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  SizedBox(
-                    width: width / 98,
-                  ),
                   Container(
                     height: 60,
                     width: width / 7.8,
@@ -321,9 +296,6 @@ class CreditSettlementScreen extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                  SizedBox(
-                    width: width / 98,
                   ),
                   Container(
                     height: 60,
@@ -361,7 +333,7 @@ class CreditSettlementScreen extends StatelessWidget {
               fit: FlexFit.tight,
               child: Container(
                 height: height / 1.2,
-                // width: width,
+                width: width,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: Colors.white,
@@ -396,7 +368,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -407,7 +379,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -418,7 +390,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -428,7 +400,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 120,
+                                            fontSize:12
                                           ),
                                           "Route"),
                                     ),
@@ -438,7 +410,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: Colors.black,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 120,
+                                            fontSize:12,
                                           ),
                                           "Requested By"),
                                     ),
@@ -449,7 +421,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -460,18 +432,18 @@ class CreditSettlementScreen extends StatelessWidget {
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
                                     SizedBox(
-                                      width: width / 9,
+                                      width: width / 8,
                                       child: Text(
                                         "Credit Balance",
                                         style: GoogleFonts.poppins(
                                           color: Colors.black,
                                           fontWeight: FontWeight.w500,
-                                          fontSize: width / 120,
+                                          fontSize: 12,
                                         ),
                                       ),
                                     ),
@@ -507,7 +479,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                           4: FixedColumnWidth(width / 7),
                                           5: FixedColumnWidth(width / 7),
                                           6: FixedColumnWidth(width / 9),
-                                          7: FixedColumnWidth(width / 9),
+                                          7: FixedColumnWidth(width / 8),
                                         },
                                         children: List.generate(10, (index) {
                                           Color colorRow = index.isEven
@@ -534,7 +506,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                         color: Colors.black,
                                                         fontWeight:
                                                             FontWeight.w500,
-                                                        fontSize: width / 135,
+                                                        fontSize: 12,
                                                       ),
                                                     ),
                                                   ),
@@ -551,7 +523,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -567,7 +539,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -583,7 +555,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -600,7 +572,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -616,7 +588,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -632,7 +604,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                       color: Colors.black,
                                                       fontWeight:
                                                           FontWeight.w500,
-                                                      fontSize: width / 135,
+                                                      fontSize: 12,
                                                     ),
                                                   ),
                                                 ),
@@ -655,7 +627,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                                           color: Colors.black,
                                                           fontWeight:
                                                               FontWeight.w500,
-                                                          fontSize: width / 135,
+                                                          fontSize: 12,
                                                         ),
                                                       ),
                                                     ),
@@ -756,7 +728,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Search",
-                                    fontSize: width / 118,
+                                    fontSize: 14,
                                     fontweight: wt500,
                                     color: Colors.white,
                                   ),
@@ -764,7 +736,7 @@ class CreditSettlementScreen extends StatelessWidget {
                                   Icon(
                                     Icons.search,
                                     color: whiteFFFF,
-                                    size: width / 50,
+                                    size: 18,
                                   ),
                                 ],
                               ),
