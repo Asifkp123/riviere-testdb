@@ -342,6 +342,7 @@ class MyApp extends StatelessWidget {
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
         home: HotCoolDispenserLC(),
+        // home: HotCoolDispenserScreen(),
         // home: BottomNavigationBarForSubscriberCustomer(),
 
 
