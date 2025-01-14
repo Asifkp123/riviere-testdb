@@ -290,6 +290,8 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -321,7 +323,11 @@ class MarkVacationScreen extends StatelessWidget {
             centerTitle: true,
             backgroundColor: Color(0xFFF9F9F9),
             leading:
-                const Icon(Icons.arrow_back_ios, color: black1111, size: 18),
+                InkWell(
+                  onTap: () {
+                    back(context);
+                  },
+                    child: const Icon(Icons.arrow_back_ios, color: black1111, size: 18)),
             elevation: 0,
           ),
           resizeToAvoidBottomInset: true,
@@ -376,7 +382,7 @@ class MarkVacationScreen extends StatelessWidget {
                           ),
                         ),
                       ),
-                      sizedBoxHT5,
+                      sizedBoxHT10,
                       Text_Widget(
                         text:
                         "Click on Previous History to view previously \nMarked Vacations.",
@@ -508,10 +514,7 @@ class MarkVacationScreen extends StatelessWidget {
 
             ],
           ),
-          bottomNavigationBar: BottomAppBar(
-            color: whiteFFFF,
-            elevation: 8,
-            child: Padding(
+          bottomNavigationBar:Padding(
               padding: const EdgeInsets.all(8.0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -529,6 +532,9 @@ class MarkVacationScreen extends StatelessWidget {
                     child: RoundedBlueButton(
                       width: MediaQuery.of(context).size.width / 2.1,
                       text: "Submit",
+                      onPressed: () {
+                        callNext(PreviousVacationScreen(), context);
+                      },
                     ),
                   ),
                 ],
@@ -537,7 +543,7 @@ class MarkVacationScreen extends StatelessWidget {
           ),
 
         ),
-      ),
+
     );
   }
 }

@@ -2,11 +2,13 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../PaymentPage/PaymentPageSubApp.dart';
 
 
 class BottleProductDetailsScreenSubscribedCA extends StatelessWidget {
@@ -473,20 +475,25 @@ class BottleProductDetailsScreenSubscribedCA extends StatelessWidget {
                   // Buy Now Container
                   sizedBoxWT16,
                   Expanded(
-                    child: Container(
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: blue2C3F, // Blue background
-                        borderRadius: BorderRadius.circular(50), // Rounded corners
-                      ),
-                      child: Center(
-                        child: Text(
-                          'Buy Now',
-                          style: TextStyle(
-                            color: Colors.white, // White text color
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                    child: InkWell(
+                      onTap: () {
+                        callNext(PaymentPageSubApp(), context);
+                      },
+                      child: Container(
+                        height: height / 14,
+                        width: width / 2,
+                        decoration: BoxDecoration(
+                          color: blue2C3F, // Blue background
+                          borderRadius: BorderRadius.circular(50), // Rounded corners
+                        ),
+                        child: Center(
+                          child: Text(
+                            'Buy Now',
+                            style: TextStyle(
+                              color: Colors.white, // White text color
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),

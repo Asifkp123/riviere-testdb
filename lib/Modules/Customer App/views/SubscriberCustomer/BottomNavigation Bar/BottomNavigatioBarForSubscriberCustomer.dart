@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
-import '../../GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
 import '../Cart/CartPageSubApp.dart';
 import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
-import '../PaymentPage/PaymentPageSubApp.dart';
+import '../Profile/profilescreen.dart';
+
 
 
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
@@ -28,10 +28,10 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             index: customerValue.subscriberCurrentIndex,
             children: [
               HomeScreenForSubscriberApp(),
-              PaymentPageSubApp(),
+              // PaymentPageSubApp(),
               CouponPageSubApp(),
               CartpageSubApp(),
-              HomeScreenForSubscriberApp(),
+              ProfilescreenSubscriber(),
             ],
           ),
 
@@ -76,7 +76,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
-                        'assets/icons/Home For Bottom.png',
+                        'assets/HomeIconn.png',
                         height: 24,
                         width: 24,
                         color: Colors.black,
@@ -87,33 +87,33 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                 ),
 
                 //SubScr.........
-                BottomNavigationBarItem(
-                  icon: Container(
-                    width: width / 7.67,
-                    padding: EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: customerValue.subscriberCurrentIndex == 1
-                          ? Colors.blue.withOpacity(0.1)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(22),
-                    ),
-                    child: ColorFiltered(
-                      colorFilter: ColorFilter.mode(
-                        customerValue.subscriberCurrentIndex == 1
-                            ? blue2C3F
-                            : Colors.black,
-                        BlendMode.srcIn,
-                      ),
-                      child: Image.asset(
-                        'assets/icons/Subscri For Bottom.png',
-                        height: 24,
-                        width: 24,
-                        color: Colors.black,
-                      ),
-                    ),
-                  ),
-                  label: 'Subscription',
-                ),
+                // BottomNavigationBarItem(
+                //   icon: Container(
+                //     width: width / 7.67,
+                //     padding: EdgeInsets.all(8),
+                //     decoration: BoxDecoration(
+                //       color: customerValue.subscriberCurrentIndex == 1
+                //           ? Colors.blue.withOpacity(0.1)
+                //           : Colors.transparent,
+                //       borderRadius: BorderRadius.circular(22),
+                //     ),
+                //     child: ColorFiltered(
+                //       colorFilter: ColorFilter.mode(
+                //         customerValue.subscriberCurrentIndex == 1
+                //             ? blue2C3F
+                //             : Colors.black,
+                //         BlendMode.srcIn,
+                //       ),
+                //       child: Image.asset(
+                //         'assets/icons/Subscri For Bottom.png',
+                //         height: 24,
+                //         width: 24,
+                //         color: Colors.black,
+                //       ),
+                //     ),
+                //   ),
+                //   label: 'Subscription',
+                // ),
 
                 //Coupon.........
                 BottomNavigationBarItem(
