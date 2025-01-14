@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/SubscriptionPendingPage.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+import 'package:riviere/constants/my_functions.dart';
 
 import '../../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../../Constants/myColors.dart';
@@ -21,7 +23,11 @@ class SubscriptionNowLC extends StatelessWidget {
           title: Text_Widget(text: "Subscribe Now", fontSize: 18, fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: greyF9F9,
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black,size: 18,),
+          leading: InkWell(
+              onTap: () {
+                back(context);
+              },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black,size: 18,)),
           elevation: 0,
         ),
         body: Padding(
@@ -246,6 +252,10 @@ class SubscriptionNowLC extends StatelessWidget {
                 child: RoundedBlueButton(
                   width: width,
                   text: "Procced to Checkout",
+                  onPressed:
+                  () {
+                    callNext(SubscriptionPendingPage(), context);
+                  },
                 ),
               )
             ],

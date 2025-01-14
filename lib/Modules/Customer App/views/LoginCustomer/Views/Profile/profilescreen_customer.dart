@@ -4,10 +4,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/serviceAgreement.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Login Screen/getOtpScreen.dart';
+import '../../ActivityLogsPage.dart';
 
 class ProfilescreenCustomer extends StatelessWidget {
    ProfilescreenCustomer({super.key});
@@ -428,8 +433,11 @@ class ProfilescreenCustomer extends StatelessWidget {
 
                           return InkWell(
                             onTap: (){
-
-                            },
+                              head[index]=='My Orders' ? Navigator.push(context, MaterialPageRoute(builder: (context) => Myorderscustomer(),)) :
+                              head[index]=='Service Agreements' ?  Navigator.push(context, MaterialPageRoute(builder: (context) => serviceAgreement(),)) :
+                              head[index]=='My Activity' ?  Navigator.push(context, MaterialPageRoute(builder: (context) => ActivitylogsPage(),)) :
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerSupportLogin(),));
+                              },
                             child: Container(
                                 padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
                                 margin: const EdgeInsets.symmetric(vertical: 5),
@@ -619,35 +627,38 @@ class ProfilescreenCustomer extends StatelessWidget {
                   ),
                   sizedBoxWT25,
                   Center(
-                    child: Container(
-                      padding: EdgeInsets.symmetric(vertical: 10),
-                        width: width/2.5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(20),
-                          color: whiteFFFF,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Color(0x0F000000), // Equivalent to #0000000F
-                              offset: Offset(0, 0), // No horizontal or vertical offset
-                              blurRadius: 10, // Blur radius
-                              spreadRadius: 0.2, // Spread radius
-                            ),
-                          ],
-                        ),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text_Widget(text: "Log Out",
-                              fontSize: 14,fontweight: FontWeight.w500,color: redF575A,),
-                            sizedBoxWT5,
-                            Image.asset("assets/icons/log.png",scale: 4,),
+                    child: InkWell(
+                      onTap: () => callNext(Getotpscreen(), context),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(vertical: 10),
+                          width: width/2.5,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(20),
+                            color: whiteFFFF,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Color(0x0F000000), // Equivalent to #0000000F
+                                offset: Offset(0, 0), // No horizontal or vertical offset
+                                blurRadius: 10, // Blur radius
+                                spreadRadius: 0.2, // Spread radius
+                              ),
+                            ],
+                          ),
+                          child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text_Widget(text: "Log Out",
+                                fontSize: 14,fontweight: FontWeight.w500,color: redF575A,),
+                              sizedBoxWT5,
+                              Image.asset("assets/icons/log.png",scale: 4,),
 
 
 
 
 
-                          ],
-                        )
+                            ],
+                          )
 
+                      ),
                     ),
                   )
 

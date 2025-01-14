@@ -1,4 +1,5 @@
 
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 
 import '../../../../widget/containerWidget.dart';
@@ -54,7 +55,11 @@ class BestOfferLC extends StatelessWidget {
           title: Text_Widget(text: "Best Offers", fontSize: 18,fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: IconButton(
+              onPressed: () {
+                back(context);
+              },
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:

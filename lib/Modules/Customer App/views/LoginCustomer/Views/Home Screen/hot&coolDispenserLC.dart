@@ -2,6 +2,8 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/PaymentPage/PaymentPageLoginApp.dart';
 
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
@@ -57,7 +59,11 @@ class HotCoolDispenserLC extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           // backgroundColor: greyF9F9,
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: IconButton(
+              onPressed: () {
+                back(context);
+              },
+              icon: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -425,7 +431,9 @@ class HotCoolDispenserLC extends StatelessWidget {
                     ),
                   ),
                   // Buy Now Container
-                  RoundedBlueButton(width: width/2, text: "Buy Now")
+                  RoundedBlueButton(width: width/2, text: "Buy Now",onPressed: () {
+                    callNext(PaymentPageLogInApp(), context);
+                  },)
                 ],
               ),
             ),
