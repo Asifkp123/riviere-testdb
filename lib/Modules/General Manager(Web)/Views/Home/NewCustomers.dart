@@ -4,8 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Admin(web)/controllers/admin_web_controller.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Customer%20Care%20Manager(web)/views/widgets/customDropDouwnButton.dart';
+
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/SalesManager/Widgets/custom_autocomplete_search.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -17,7 +17,7 @@ class NewCustomersGM extends StatelessWidget {
   List<String> generateRoutes() {
     return List.generate(
       55,
-          (index) => 'Route-${101 + index}',
+      (index) => 'Route-${101 + index}',
     );
   }
 
@@ -220,7 +220,7 @@ class NewCustomersGM extends StatelessWidget {
               ],
               rows: List.generate(
                 rows.length,
-                    (index) {
+                (index) {
                   // Check if the first cell is "Total"
                   if (rows[index][0] == 'Total') {
                     return DataRow(
@@ -238,14 +238,14 @@ class NewCustomersGM extends StatelessWidget {
                         )),
                         ...rows[index]
                             .sublist(
-                            1) // Skip the first cell as "Total" is handled separately
+                                1) // Skip the first cell as "Total" is handled separately
                             .map((cell) => DataCell(Text(
-                          cell,
-                          style: const TextStyle(
-                              color: Color(0xFF545454),
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600),
-                        ))),
+                                  cell,
+                                  style: const TextStyle(
+                                      color: Color(0xFF545454),
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w600),
+                                ))),
                       ],
                     );
                   }
@@ -264,12 +264,12 @@ class NewCustomersGM extends StatelessWidget {
                             fontWeight: FontWeight.w600),
                       )),
                       ...rows[index].map((cell) => DataCell(Text(
-                        cell,
-                        style: const TextStyle(
-                            color: Color(0xFF545454),
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600),
-                      ))),
+                            cell,
+                            style: const TextStyle(
+                                color: Color(0xFF545454),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600),
+                          ))),
                     ],
                   );
                 },
@@ -331,7 +331,7 @@ class NewCustomersGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
 
     final homeProvider = Provider.of<AdminControllerTwo>(context);
     return Scaffold(
@@ -394,7 +394,7 @@ class NewCustomersGM extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Expanded(child: RegionSelectionForNewCustomerGM("All", 0)),
-              Expanded(child:RegionSelectionForNewCustomerGM("Dubai", 1)),
+              Expanded(child: RegionSelectionForNewCustomerGM("Dubai", 1)),
               Expanded(child: RegionSelectionForNewCustomerGM("Abu Dhabi", 2)),
               Expanded(child: RegionSelectionForNewCustomerGM("Al Ain", 3)),
               Expanded(child: RegionSelectionForNewCustomerGM("Sharjah", 4)),
@@ -422,7 +422,7 @@ class NewCustomersGM extends StatelessWidget {
 
                           Padding(
                             padding:
-                            const EdgeInsets.symmetric(horizontal: 16.0),
+                                const EdgeInsets.symmetric(horizontal: 16.0),
                             child: Row(
                               children: [
                                 Expanded(
@@ -441,7 +441,7 @@ class NewCustomersGM extends StatelessWidget {
                                                 vertical: 12),
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                              BorderRadius.circular(12),
+                                                  BorderRadius.circular(12),
                                               color: Colors
                                                   .white, // Replace with your actual color
                                               border: Border.all(
@@ -450,7 +450,7 @@ class NewCustomersGM extends StatelessWidget {
                                             ),
                                             child: Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.center,
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Icon(
                                                   Icons.calendar_month,
@@ -465,7 +465,7 @@ class NewCustomersGM extends StatelessWidget {
                                                     fontSize: 15,
                                                   ),
                                                   overflow:
-                                                  TextOverflow.ellipsis,
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),
@@ -484,7 +484,7 @@ class NewCustomersGM extends StatelessWidget {
                                                 vertical: 12),
                                             decoration: BoxDecoration(
                                               borderRadius:
-                                              BorderRadius.circular(12),
+                                                  BorderRadius.circular(12),
                                               color: Colors
                                                   .white, // Replace with your actual color
                                               border: Border.all(
@@ -493,7 +493,7 @@ class NewCustomersGM extends StatelessWidget {
                                             ),
                                             child: Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.center,
+                                                  MainAxisAlignment.center,
                                               children: [
                                                 Icon(
                                                   Icons.calendar_month,
@@ -508,7 +508,7 @@ class NewCustomersGM extends StatelessWidget {
                                                     fontSize: 15,
                                                   ),
                                                   overflow:
-                                                  TextOverflow.ellipsis,
+                                                      TextOverflow.ellipsis,
                                                 ),
                                               ],
                                             ),

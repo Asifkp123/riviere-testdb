@@ -2,19 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_cancel.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_extra.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_lost.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreement_with_return.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/serviceAgreements_with_new.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/views/store/inventoryReport/inventoryScreen_warehouse.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/myColors.dart';
-import '../../../../Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_All.dart';
-import '../../../../Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_inventoryOut.dart';
-import '../../../../Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_inventory_In.dart';
-import '../../../../Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_route.dart';
 import 'inventall_gen.dart';
 import 'inventout_gen.dart';
 import 'inventscreenroute_gen.dart';
@@ -24,7 +14,7 @@ import 'inventwithin_gen.dart';
 class InventoryReportTabGen extends StatelessWidget {
   InventoryReportTabGen({super.key});
 
-  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('New'); // Default filter
+  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('All'); // Default filter
 
   Widget _getTableForFilter(String filter, BuildContext context) {
     switch (filter) {
@@ -39,7 +29,7 @@ class InventoryReportTabGen extends StatelessWidget {
       case 'Warehouse':
         return InventoryscreenWarehouse();
       default:
-        return Center(child: Text('Invalid Filter'));
+        return Center(child: Text(''));
     }
   }
 

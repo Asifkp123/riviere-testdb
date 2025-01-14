@@ -45,27 +45,27 @@ class CreditsettlementGen extends StatelessWidget {
                         Row(
                           children: [
                             Container(
+                              height: 44,
                                 width: width / 4,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(30),
                                     border:
                                     Border.all(color: grey9B9B.withOpacity(0.5))),
-                                child: Center(
-                                  child: TextField(
-                                    decoration: InputDecoration(
-                                      // contentPadding: EdgeInsets.only(left: width/80,bottom: width/80),
-                                      border: InputBorder.none,
-                                      prefixIcon: Icon(
-                                        Icons.search_rounded,
-                                        size: 18,
-                                      ),
-                                      hintText: "Search ",
-                                      hintStyle: GoogleFonts.poppins(
-                                        color: grey5454,
-                                        fontWeight: FontWeight.w400,
-                                        fontSize: 12,
-                                      ),
+                                child: TextField(
+
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    prefixIcon: Icon(
+                                      Icons.search_rounded,
+                                      size: 20,
+                                      color: black1111,
+                                    ),
+                                    hintText: "Search ",
+                                    hintStyle: GoogleFonts.poppins(
+                                      color: grey5454,
+                                      fontWeight: FontWeight.w400,
+                                      fontSize: 14,
                                     ),
                                   ),
                                 )),

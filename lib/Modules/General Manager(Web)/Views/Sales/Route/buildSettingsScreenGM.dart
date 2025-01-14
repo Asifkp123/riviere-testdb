@@ -12,12 +12,13 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../SalesManager/views/SalesManScreen/Widgets/buildSettingsCard.dart';
 import '../../../Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
+
 class BuildSettingsScreenGM extends StatelessWidget {
   const BuildSettingsScreenGM({super.key});
 
   @override
-
   Widget build(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     final width = MediaQuery.of(context).size.width;
 
     return Scaffold(
@@ -27,7 +28,6 @@ class BuildSettingsScreenGM extends StatelessWidget {
           padding: const EdgeInsets.all(13),
           child: Column(
             children: [
-
               sizedBoxHT20,
               _buildHeader(context, width),
               sizedBoxHT20,
@@ -36,90 +36,83 @@ class BuildSettingsScreenGM extends StatelessWidget {
           ),
         ),
       ),
-      bottomNavigationBar: BottomAppBar(
-        color: whiteFFFF,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 284,
-
-                child: SecondaryButton_Widget(
-                  text: 'Cancel',
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 284,
+              child: SecondaryButton_Widget(
+                text: 'Cancel',
+                onPressed: () {
+                  provider.backRoutDetailForSalesScreen();
+                },
               ),
-              sizedBoxWT10,
-              SizedBox(
-                width: 284,
-                child: PrimaryButton_Widget(
-                  text: "Submit",
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+            ),
+            sizedBoxWT10,
+            SizedBox(
+              width: 284,
+              child: PrimaryButton_Widget(
+                text: "Submit",
+                onPressed: () {
+                  provider.backRoutDetailForSalesScreen();
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
-
     );
   }
 
   Widget _buildHeader(BuildContext context, double width) {
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
-    return      Container(
-        child: Container(
-          height: 72,
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 4,
-          ),
-          decoration: BoxDecoration(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                  color: CupertinoColors.inactiveGray
-                      .withOpacity(0.34))),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              InkWell(
-                onTap: () {
-                  provider.backToPreviousScreen();
-                },
-                child: Container(
-                  height: 30,
-                  width: 30,
-                  decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(
-                          color: CupertinoColors.inactiveGray
-                              .withOpacity(0.34)),
-                      shape: BoxShape.circle),
-                  child: Icon(
-                    Icons.arrow_back_ios_new,
-                    color: grey4F4F,
-                    size: 16,
-                  ),
+    return Container(
+      child: Container(
+        height: 72,
+        padding: const EdgeInsets.symmetric(
+          horizontal: 14,
+          vertical: 4,
+        ),
+        decoration: BoxDecoration(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+                color: CupertinoColors.inactiveGray.withOpacity(0.34))),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.start,
+          children: [
+            InkWell(
+              onTap: () {
+                provider.backRoutDetailForSalesScreen();
+              },
+              child: Container(
+                height: 30,
+                width: 30,
+                decoration: BoxDecoration(
+                    color: Colors.white,
+                    border: Border.all(
+                        color: CupertinoColors.inactiveGray.withOpacity(0.34)),
+                    shape: BoxShape.circle),
+                child: Icon(
+                  Icons.arrow_back_ios_new,
+                  color: grey4F4F,
+                  size: 16,
                 ),
               ),
-              sizedBoxWT15,
-              Text_Widget(
-                text: "Building Settings",
-                fontSize: 18,
-                fontweight: FontWeight.w500,
-                color: black1111,
-              ),
-            ],
-          ),
+            ),
+            sizedBoxWT15,
+            Text_Widget(
+              text: "Building Settings",
+              fontSize: 18,
+              fontweight: FontWeight.w500,
+              color: black1111,
+            ),
+          ],
         ),
-      );
+      ),
+    );
   }
 
   Widget _buildSettingsContainer(double width) {
@@ -181,16 +174,16 @@ class BuildSettingsScreenGM extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.start,
       children: numbers
           .map((number) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: BuildSettingsCard(
-            itemColor: color,
-            number: number,
-            cardWidth: width / 3.87,
-          ),
-        ),
-      ))
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: BuildSettingsCard(
+                    itemColor: color,
+                    number: number,
+                    cardWidth: width / 3.87,
+                  ),
+                ),
+              ))
           .toList(),
     );
   }
@@ -199,18 +192,18 @@ class BuildSettingsScreenGM extends StatelessWidget {
       {bool isEnd = false}) {
     return Row(
       mainAxisAlignment:
-      isEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
+          isEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
       children: [
         Column(
           children: numbers
               .map((number) => Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: BuildSettingsCard(
-              itemColor: color,
-              number: number,
-              cardWidth: width / 3.87,
-            ),
-          ))
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: BuildSettingsCard(
+                      itemColor: color,
+                      number: number,
+                      cardWidth: width / 3.87,
+                    ),
+                  ))
               .toList(),
         ),
       ],
@@ -221,13 +214,13 @@ class BuildSettingsScreenGM extends StatelessWidget {
     return Row(
       children: numbers
           .map((number) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: BuildSettingsCard(
-          itemColor: color,
-          number: number,
-          cardWidth: width / 3.87,
-        ),
-      ))
+                padding: const EdgeInsets.only(right: 8),
+                child: BuildSettingsCard(
+                  itemColor: color,
+                  number: number,
+                  cardWidth: width / 3.87,
+                ),
+              ))
           .toList(),
     );
   }
@@ -237,10 +230,10 @@ class BuildSettingsScreenGM extends StatelessWidget {
       children: [
         Expanded(
             child: SecondaryButton_Widget(
-              text: 'Cancel',
-              onPressed: () {},
-              backgroundColor: whiteF4F4,
-            )),
+          text: 'Cancel',
+          onPressed: () {},
+          backgroundColor: whiteF4F4,
+        )),
         sizedBoxWT20,
         Expanded(child: PrimaryButton_Widget(text: 'Submit', onPressed: () {})),
       ],

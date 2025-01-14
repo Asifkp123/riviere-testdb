@@ -27,7 +27,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.subscriberCurrentIndex,
             children: [
-              PaymentpageGuestApp(),
+              HomeScreenForSubscriberApp(),
               PaymentPageSubApp(),
               CouponPageSubApp(),
               CartpageSubApp(),

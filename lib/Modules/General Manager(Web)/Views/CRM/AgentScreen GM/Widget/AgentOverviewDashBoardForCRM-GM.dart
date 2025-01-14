@@ -98,125 +98,131 @@ class AgentOverviewDashboardSectionForCRM_GM extends StatelessWidget {
                       )),
                   showDatepicker == false
                       ? Expanded(
-                    flex: 3,
-                    child: Row(
-                      children: [
-                        SizedBox(width: 16.0),
-                        Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              homeProvider.CRM_GM_AGENT_selectDay(context);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                color: Colors
-                                    .white, // Replace with your actual color
-                                border: Border.all(
-                                    color: Colors
-                                        .grey), // Replace with your actual color
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.calendar_today,
-                                    size: 24,
-                                  ),
-                                  SizedBox(width: 5),
-                                  Text(
-                                    homeProvider.CRM_GM_AGENT_formattedSelectedDay,
-                                    style: TextStyle(
-                                      fontSize: 15,
+                          flex: 3,
+                          child: Row(
+                            children: [
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.CRM_GM_AGENT_selectDay(
+                                        context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
                                     ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 16.0),
-                        Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              homeProvider.CRM_GM_AGENT_selectWeek(context);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                color: whiteFFFF,
-                                border: Border.all(color: grey9B9B),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.date_range,
-                                    size: 24,
-                                  ),
-                                  SizedBox(width: 5),
-                                  Text(
-                                    homeProvider.CRM_GM_AGENT_formattedSelectedWeek,
-                                    style: TextStyle(fontSize: 15),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        SizedBox(width: 16.0),
-                        // Expanded(flex: 3, child: SizedBox()),
-                        Expanded(
-                          flex: 1,
-                          child: InkWell(
-                            onTap: () {
-                              homeProvider.CRM_GM_AGENT_selectMonth(context);
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 12),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(30),
-                                color: Colors
-                                    .white, // Replace with your actual color
-                                border: Border.all(
-                                    color: Colors
-                                        .grey), // Replace with your actual color
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                MainAxisAlignment.center,
-                                children: [
-                                  Icon(
-                                    Icons.calendar_month_outlined,
-                                    size: 24,
-                                  ),
-                                  SizedBox(width: 5),
-                                  Text(
-                                    homeProvider.CRM_GM_AGENT_formattedSelectedMonth,
-                                    style: TextStyle(
-                                      fontSize: 15,
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.calendar_today,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider
+                                              .CRM_GM_AGENT_formattedSelectedDay,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
                                     ),
-                                    overflow: TextOverflow.ellipsis,
                                   ),
-                                ],
+                                ),
                               ),
-                            ),
+                              SizedBox(width: 16.0),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.CRM_GM_AGENT_selectWeek(
+                                        context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: whiteFFFF,
+                                      border: Border.all(color: grey9B9B),
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.date_range,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider
+                                              .CRM_GM_AGENT_formattedSelectedWeek,
+                                          style: TextStyle(fontSize: 15),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              SizedBox(width: 16.0),
+                              // Expanded(flex: 3, child: SizedBox()),
+                              Expanded(
+                                flex: 1,
+                                child: InkWell(
+                                  onTap: () {
+                                    homeProvider.CRM_GM_AGENT_selectMonth(
+                                        context);
+                                  },
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(30),
+                                      color: Colors
+                                          .white, // Replace with your actual color
+                                      border: Border.all(
+                                          color: Colors
+                                              .grey), // Replace with your actual color
+                                    ),
+                                    child: Row(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.calendar_month_outlined,
+                                          size: 24,
+                                        ),
+                                        SizedBox(width: 5),
+                                        Text(
+                                          homeProvider
+                                              .CRM_GM_AGENT_formattedSelectedMonth,
+                                          style: TextStyle(
+                                            fontSize: 15,
+                                          ),
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
-                    ),
-                  )
+                        )
                       : Expanded(flex: 3, child: SizedBox()),
                 ],
               ),
@@ -253,23 +259,22 @@ class AgentOverviewDashboardSectionForCRM_GM extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 16.0),
-                  Expanded(
-                    flex: 1,
-                    child: Container(
-                        padding: EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: blue3F9D,
-                        ),
-                        child: Icon(
-                          Icons.replay,
-                          size: 30,
-                          color: whiteFFFF,
-                        )),
-                  ),
                 ],
               ),
             ),
+            Container(
+                width: 50,
+                height: 50,
+                padding: EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: blue3F9D,
+                ),
+                child: Icon(
+                  Icons.replay,
+                  size: 30,
+                  color: whiteFFFF,
+                )),
           ],
         ),
         SizedBox(
@@ -279,64 +284,64 @@ class AgentOverviewDashboardSectionForCRM_GM extends StatelessWidget {
           children: [
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Total Calls',
-                  count: 232,
-                )),
+              categoryTitle: 'Total Calls',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: const CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Ticket Handled',
-                  count: 232,
-                )),
+              categoryTitle: 'Ticket Handled',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Total Staffs',
-                  count: 232,
-                )),
+              categoryTitle: 'Total Staffs',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
                 child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Active Staffs',
-                  count: 232,
-                )),
+              categoryTitle: 'Active Staffs',
+              count: 232,
+            )),
             sizedBoxWT15,
             Expanded(
-                child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Staffs on Vacation',
-                  count: 232,
-                ),
+              child: CountCategoryContainerCRM_GM(
+                categoryTitle: 'Staffs on Vacation',
+                count: 232,
+              ),
             ),
             sizedBoxWT15,
             Expanded(
-                child: CountCategoryContainerCRM_GM(
-                  categoryTitle: 'Staffs on Leave',
-                  count: 232,
-                ),
+              child: CountCategoryContainerCRM_GM(
+                categoryTitle: 'Staffs on Leave',
+                count: 232,
+              ),
             ),
             sizedBoxWT15,
             Expanded(
                 child: InkWell(
-                  onTap: () {},
-                  child: Container(
-                    padding: EdgeInsets.symmetric(vertical: 15),
-                    decoration: BoxDecoration(
-                        color: blue3F9D, borderRadius: BorderRadius.circular(27)),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Image.asset("assets/icons/excelIcon.png"),
-                        sizedBoxWT5,
-                        Text_Widget(
-                          text: 'Download',
-                          fontSize: 15,
-                          fontweight: FontWeight.w500,
-                          color: whiteF4F4,
-                        )
-                      ],
-                    ),
-                  ),
-                )),
+              onTap: () {},
+              child: Container(
+                padding: EdgeInsets.symmetric(vertical: 15),
+                decoration: BoxDecoration(
+                    color: blue3F9D, borderRadius: BorderRadius.circular(27)),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset("assets/icons/excelIcon.png"),
+                    sizedBoxWT5,
+                    Text_Widget(
+                      text: 'Download',
+                      fontSize: 15,
+                      fontweight: FontWeight.w500,
+                      color: whiteF4F4,
+                    )
+                  ],
+                ),
+              ),
+            )),
           ],
         ),
         SizedBox(

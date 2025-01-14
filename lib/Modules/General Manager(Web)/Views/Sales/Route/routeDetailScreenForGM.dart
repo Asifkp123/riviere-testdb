@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/showDialog/addSalesExecutiveDialogGM.dart';
+import 'package:riviere/Modules/SalesManager/views/Routes/homeScreen/edit_salesExecutive_for_route.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -116,7 +117,6 @@ class RouteDetailScreenForGM extends StatelessWidget {
                   ),
                 ),
 
-
                 Container(
                   margin: EdgeInsets.symmetric(horizontal: 13, vertical: 10),
                   decoration: BoxDecoration(
@@ -129,7 +129,6 @@ class RouteDetailScreenForGM extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-
                           Row(
                             children: [
                               Expanded(
@@ -159,16 +158,20 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       InkWell(
-                                        onTap: () => mainPro.selectFromDate(context),
+                                        onTap: () =>
+                                            mainPro.selectFromDate(context),
                                         child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 300),
+                                          duration:
+                                              const Duration(milliseconds: 300),
                                           width: width / 10,
                                           padding: EdgeInsets.all(width / 180),
                                           decoration: BoxDecoration(
                                               color: whiteFFFF,
                                               borderRadius:
-                                              BorderRadius.circular(width / 160),
-                                              border: Border.all(color: whiteEBEB)),
+                                                  BorderRadius.circular(
+                                                      width / 160),
+                                              border:
+                                                  Border.all(color: whiteEBEB)),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -179,22 +182,34 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               ),
                                               sizedBoxWT8,
                                               Flexible(
-                                                child: mainPro.selectedFromDateMA != null
-                                                    ? Text(
-                                                  DateFormat('dd/MM/yyyy').format(
-                                                      mainPro.selectedFromDateMA!),
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: width / 137,
-                                                  ),
-                                                )
-                                                    : Text("From Date",
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      color: grey5454,
-                                                      fontWeight: wt400,
-                                                      fontSize: width / 137,
-                                                    )),
+                                                child:
+                                                    mainPro.selectedFromDateMA !=
+                                                            null
+                                                        ? Text(
+                                                            DateFormat(
+                                                                    'dd/MM/yyyy')
+                                                                .format(mainPro
+                                                                    .selectedFromDateMA!),
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                              fontSize:
+                                                                  width / 137,
+                                                            ),
+                                                          )
+                                                        : Text("From Date",
+                                                            overflow:
+                                                                TextOverflow
+                                                                    .ellipsis,
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                              color: grey5454,
+                                                              fontWeight: wt400,
+                                                              fontSize:
+                                                                  width / 137,
+                                                            )),
                                               ),
                                             ],
                                           ),
@@ -204,16 +219,20 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                         height: height / 60,
                                       ),
                                       InkWell(
-                                        onTap: () => mainPro.selectToDate(context),
+                                        onTap: () =>
+                                            mainPro.selectToDate(context),
                                         child: AnimatedContainer(
-                                          duration: const Duration(milliseconds: 300),
+                                          duration:
+                                              const Duration(milliseconds: 300),
                                           width: width / 10,
                                           padding: EdgeInsets.all(width / 180),
                                           decoration: BoxDecoration(
                                               color: whiteFFFF,
                                               borderRadius:
-                                              BorderRadius.circular(width / 160),
-                                              border: Border.all(color: whiteEBEB)),
+                                                  BorderRadius.circular(
+                                                      width / 160),
+                                              border:
+                                                  Border.all(color: whiteEBEB)),
                                           child: Row(
                                             mainAxisSize: MainAxisSize.min,
                                             children: [
@@ -224,22 +243,30 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               ),
                                               sizedBoxWT8,
                                               Flexible(
-                                                child: mainPro.selectedToDateMA != null
+                                                child: mainPro
+                                                            .selectedToDateMA !=
+                                                        null
                                                     ? Text(
-                                                  DateFormat('dd/MM/yyyy').format(
-                                                      mainPro.selectedToDateMA!),
-                                                  overflow: TextOverflow.ellipsis,
-                                                  style: GoogleFonts.poppins(
-                                                    fontSize: width / 137,
-                                                  ),
-                                                )
+                                                        DateFormat('dd/MM/yyyy')
+                                                            .format(mainPro
+                                                                .selectedToDateMA!),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          fontSize: width / 137,
+                                                        ),
+                                                      )
                                                     : Text("To Date",
-                                                    overflow: TextOverflow.ellipsis,
-                                                    style: GoogleFonts.poppins(
-                                                      color: grey5454,
-                                                      fontWeight: FontWeight.w400,
-                                                      fontSize: width / 137,
-                                                    )),
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style:
+                                                            GoogleFonts.poppins(
+                                                          color: grey5454,
+                                                          fontWeight:
+                                                              FontWeight.w400,
+                                                          fontSize: width / 137,
+                                                        )),
                                               ),
                                             ],
                                           ),
@@ -251,8 +278,10 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               )
                             ],
                           ),
+
                           ///for  percentage
-                          Consumer<MainProvider>(builder: (context, mainPro, child) {
+                          Consumer<MainProvider>(
+                              builder: (context, mainPro, child) {
                             return Padding(
                               padding: EdgeInsets.symmetric(horizontal: 13),
                               child: Row(
@@ -276,9 +305,10 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Row(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             RichText(
                                               text: TextSpan(
@@ -287,7 +317,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     text: "Today's \n",
                                                     style: GoogleFonts.inter(
                                                       color: whiteFFFF,
-                                                      fontWeight: FontWeight.w400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
                                                       fontSize: 17,
                                                     ),
                                                   ),
@@ -295,7 +326,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     text: "Deliveries",
                                                     style: GoogleFonts.inter(
                                                       color: whiteFFFF,
-                                                      fontWeight: FontWeight.w700,
+                                                      fontWeight:
+                                                          FontWeight.w700,
                                                       fontSize: 17,
                                                     ),
                                                   ),
@@ -310,7 +342,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     text: "16/11/2024\n",
                                                     style: GoogleFonts.inter(
                                                       color: whiteFFFF,
-                                                      fontWeight: FontWeight.w400,
+                                                      fontWeight:
+                                                          FontWeight.w400,
                                                       fontSize: 17,
                                                     ),
                                                   ),
@@ -318,7 +351,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     text: "Tuesday",
                                                     style: GoogleFonts.inter(
                                                       color: whiteFFFF,
-                                                      fontWeight: FontWeight.w700,
+                                                      fontWeight:
+                                                          FontWeight.w700,
                                                       fontSize: 17,
                                                     ),
                                                   ),
@@ -336,8 +370,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                             children: [
                                               CustomPaint(
                                                 size: const Size(290, 290),
-                                                painter:
-                                                GaugePainter(mainPro.currentPercent),
+                                                painter: GaugePainter(
+                                                    mainPro.currentPercent),
                                               ),
                                               Positioned(
                                                 bottom: 4,
@@ -366,34 +400,38 @@ class RouteDetailScreenForGM extends StatelessWidget {
 
                                         // Stats Row
                                         Padding(
-                                          padding:
-                                          const EdgeInsets.symmetric(horizontal: 16),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 16),
                                           child: Row(
                                             mainAxisAlignment:
-                                            MainAxisAlignment.spaceEvenly,
+                                                MainAxisAlignment.spaceEvenly,
                                             children: [
                                               // Total Column
                                               Expanded(
                                                 child: Column(
                                                   mainAxisAlignment:
-                                                  MainAxisAlignment.center,
+                                                      MainAxisAlignment.center,
                                                   children: [
                                                     const SizedBox(width: 8),
                                                     Column(
                                                       crossAxisAlignment:
-                                                      CrossAxisAlignment.center,
+                                                          CrossAxisAlignment
+                                                              .center,
                                                       children: [
                                                         Text(
                                                           "Total",
-                                                          style: GoogleFonts.inter(
+                                                          style:
+                                                              GoogleFonts.inter(
                                                             color: greyDEDEDE,
-                                                            fontWeight: FontWeight.w500,
+                                                            fontWeight:
+                                                                FontWeight.w500,
                                                             fontSize: 14,
                                                           ),
                                                         ),
                                                         Row(
                                                           mainAxisAlignment:
-                                                          MainAxisAlignment.center,
+                                                              MainAxisAlignment
+                                                                  .center,
                                                           children: [
                                                             Image.asset(
                                                               "assets/images/user-group.png",
@@ -401,10 +439,13 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                             ),
                                                             Text(
                                                               "430",
-                                                              style: GoogleFonts.inter(
-                                                                color: whiteFFFF,
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
                                                                 fontWeight:
-                                                                FontWeight.w700,
+                                                                    FontWeight
+                                                                        .w700,
                                                                 fontSize: 25,
                                                               ),
                                                             ),
@@ -412,7 +453,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                         ),
                                                         Row(
                                                           mainAxisAlignment:
-                                                          MainAxisAlignment.center,
+                                                              MainAxisAlignment
+                                                                  .center,
                                                           children: [
                                                             Image.asset(
                                                               "assets/images/water-gallon.png",
@@ -420,10 +462,13 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                             ),
                                                             Text(
                                                               " 2250",
-                                                              style: GoogleFonts.inter(
-                                                                color: whiteFFFF,
+                                                              style: GoogleFonts
+                                                                  .inter(
+                                                                color:
+                                                                    whiteFFFF,
                                                                 fontWeight:
-                                                                FontWeight.w500,
+                                                                    FontWeight
+                                                                        .w500,
                                                                 fontSize: 18,
                                                               ),
                                                             ),
@@ -443,7 +488,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "Completed",
                                                       style: GoogleFonts.inter(
                                                         color: greyDEDEDE,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: 14,
                                                       ),
                                                     ),
@@ -451,7 +497,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "130",
                                                       style: GoogleFonts.inter(
                                                         color: whiteFFFF,
-                                                        fontWeight: FontWeight.w700,
+                                                        fontWeight:
+                                                            FontWeight.w700,
                                                         fontSize: 25,
                                                       ),
                                                     ),
@@ -459,7 +506,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "200",
                                                       style: GoogleFonts.inter(
                                                         color: whiteFFFF,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: 18,
                                                       ),
                                                     ),
@@ -475,7 +523,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "Pending",
                                                       style: GoogleFonts.inter(
                                                         color: greyDEDEDE,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: 14,
                                                       ),
                                                     ),
@@ -483,7 +532,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "300",
                                                       style: GoogleFonts.inter(
                                                         color: whiteFFFF,
-                                                        fontWeight: FontWeight.w700,
+                                                        fontWeight:
+                                                            FontWeight.w700,
                                                         fontSize: 25,
                                                       ),
                                                     ),
@@ -491,7 +541,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       "2050",
                                                       style: GoogleFonts.inter(
                                                         color: whiteFFFF,
-                                                        fontWeight: FontWeight.w500,
+                                                        fontWeight:
+                                                            FontWeight.w500,
                                                         fontSize: 18,
                                                       ),
                                                     ),
@@ -514,8 +565,10 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                       color: Colors.transparent,
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment: MainAxisAlignment.start,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Text("Today's Overview",
                                               style: GoogleFonts.inter(
@@ -527,31 +580,37 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                             height: 12,
                                           ),
                                           Row(
-                                            mainAxisAlignment: MainAxisAlignment.start,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.start,
                                             children: [
                                               SizedBox(
                                                 child: Row(
                                                   mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
                                                     Container(
                                                       height: 12,
                                                       width: 12,
                                                       decoration: BoxDecoration(
-                                                          shape: BoxShape.circle,
+                                                          shape:
+                                                              BoxShape.circle,
                                                           color: blueDBF3,
                                                           border: Border.all(
                                                               color: black0000
-                                                                  .withOpacity(0.04),
+                                                                  .withOpacity(
+                                                                      0.04),
                                                               width: 1)),
                                                     ),
                                                     const SizedBox(
                                                       width: 3,
                                                     ),
                                                     Text("Total",
-                                                        style: GoogleFonts.inter(
+                                                        style:
+                                                            GoogleFonts.inter(
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w500,
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                           fontSize: 12,
                                                         ))
                                                   ],
@@ -563,12 +622,14 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               SizedBox(
                                                 child: Row(
                                                   mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
                                                     Container(
                                                       height: 12,
                                                       width: 12,
-                                                      decoration: const BoxDecoration(
+                                                      decoration:
+                                                          const BoxDecoration(
                                                         shape: BoxShape.circle,
                                                         color: green34C7,
                                                       ),
@@ -577,9 +638,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       width: 3,
                                                     ),
                                                     Text("Delivered",
-                                                        style: GoogleFonts.inter(
+                                                        style:
+                                                            GoogleFonts.inter(
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w500,
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                           fontSize: 12,
                                                         ))
                                                   ],
@@ -591,12 +654,14 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               SizedBox(
                                                 child: Row(
                                                   mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
                                                     Container(
                                                       height: 12,
                                                       width: 12,
-                                                      decoration: const BoxDecoration(
+                                                      decoration:
+                                                          const BoxDecoration(
                                                         shape: BoxShape.circle,
                                                         color: blue32AD,
                                                       ),
@@ -605,9 +670,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       width: 3,
                                                     ),
                                                     Text("Pending",
-                                                        style: GoogleFonts.inter(
+                                                        style:
+                                                            GoogleFonts.inter(
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w500,
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                           fontSize: 12,
                                                         ))
                                                   ],
@@ -619,7 +686,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               SizedBox(
                                                 child: Row(
                                                   mainAxisAlignment:
-                                                  MainAxisAlignment.spaceBetween,
+                                                      MainAxisAlignment
+                                                          .spaceBetween,
                                                   children: [
                                                     Container(
                                                       height: 12,
@@ -633,9 +701,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                       width: 3,
                                                     ),
                                                     Text("Cancelled",
-                                                        style: GoogleFonts.inter(
+                                                        style:
+                                                            GoogleFonts.inter(
                                                           color: grey5454,
-                                                          fontWeight: FontWeight.w500,
+                                                          fontWeight:
+                                                              FontWeight.w500,
                                                           fontSize: 12,
                                                         ))
                                                   ],
@@ -651,23 +721,28 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                               return SizedBox(
                                                 child: ListView.separated(
                                                   separatorBuilder:
-                                                      (BuildContext context, int index) {
+                                                      (BuildContext context,
+                                                          int index) {
                                                     return const SizedBox(
                                                       height: 10,
                                                     );
                                                   },
-                                                  itemCount: provider.progressBars.length,
+                                                  itemCount: provider
+                                                      .progressBars.length,
                                                   shrinkWrap: true,
                                                   physics:
-                                                  const NeverScrollableScrollPhysics(),
+                                                      const NeverScrollableScrollPhysics(),
                                                   padding: EdgeInsets
                                                       .zero, // Add this to remove default padding
-                                                  itemBuilder: (context, index) {
+                                                  itemBuilder:
+                                                      (context, index) {
                                                     final progressBarItem =
-                                                    provider.progressBars[index];
+                                                        provider.progressBars[
+                                                            index];
                                                     return Column(
                                                       crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
+                                                          CrossAxisAlignment
+                                                              .start,
                                                       children: [
                                                         Container(
                                                           width: width,
@@ -677,70 +752,71 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                           //         .symmetric(
                                                           //         horizontal: 8,
                                                           //         vertical: 10),
-                                                          decoration: BoxDecoration(
-                                                              borderRadius:
-                                                              BorderRadius.circular(
-                                                                  6),
-                                                              // color: Colors.yellow,
-                                                              color: Colors.transparent),
+                                                          decoration:
+                                                              BoxDecoration(
+                                                                  borderRadius:
+                                                                      BorderRadius
+                                                                          .circular(
+                                                                              6),
+                                                                  // color: Colors.yellow,
+                                                                  color: Colors
+                                                                      .transparent),
                                                           child: Row(
                                                             children: [
                                                               SizedBox(
                                                                 width: 80,
                                                                 child: Column(
                                                                   mainAxisAlignment:
-                                                                  MainAxisAlignment
-                                                                      .center,
+                                                                      MainAxisAlignment
+                                                                          .center,
                                                                   // mainAxisSize: MainAxisSize.min,
                                                                   children: [
                                                                     index == 0
-                                                                        ? Image.asset(
-                                                                      "assets/images/buildings.png",
-                                                                      scale: 4.5,
-                                                                    )
-                                                                        : index == 1
-                                                                        ? Image.asset(
-                                                                      "assets/images/user-group.png",
-                                                                      color:
-                                                                      blue2C3F,
-                                                                      scale:
-                                                                      4.5,
-                                                                    )
-                                                                        : index == 2
                                                                         ? Image
-                                                                        .asset(
-                                                                      "assets/images/waterbottle.png",
-                                                                      scale:
-                                                                      4.5,
-                                                                    )
+                                                                            .asset(
+                                                                            "assets/images/buildings.png",
+                                                                            scale:
+                                                                                4.5,
+                                                                          )
                                                                         : index ==
-                                                                        3
-                                                                        ? Image
-                                                                        .asset(
-                                                                      "assets/images/orderbox.png",
-                                                                      scale: 4.5,
-                                                                    )
-                                                                        : Image
-                                                                        .asset(
-                                                                      "assets/images/petBottle.png",
-                                                                      scale: 4.5,
-                                                                    ),
+                                                                                1
+                                                                            ? Image.asset(
+                                                                                "assets/images/user-group.png",
+                                                                                color: blue2C3F,
+                                                                                scale: 4.5,
+                                                                              )
+                                                                            : index == 2
+                                                                                ? Image.asset(
+                                                                                    "assets/images/waterbottle.png",
+                                                                                    scale: 4.5,
+                                                                                  )
+                                                                                : index == 3
+                                                                                    ? Image.asset(
+                                                                                        "assets/images/orderbox.png",
+                                                                                        scale: 4.5,
+                                                                                      )
+                                                                                    : Image.asset(
+                                                                                        "assets/images/petBottle.png",
+                                                                                        scale: 4.5,
+                                                                                      ),
                                                                     Flexible(
-                                                                      child: Text(
+                                                                      child:
+                                                                          Text(
                                                                         productType[
-                                                                        index],
+                                                                            index],
                                                                         style: GoogleFonts
                                                                             .inter(
-                                                                          color: grey5454,
+                                                                          color:
+                                                                              grey5454,
                                                                           fontWeight:
-                                                                          FontWeight
-                                                                              .w500,
-                                                                          fontSize: 10,
+                                                                              FontWeight.w500,
+                                                                          fontSize:
+                                                                              10,
                                                                         ),
                                                                         overflow:
-                                                                        TextOverflow
-                                                                            .visible,
-                                                                        maxLines: 1,
+                                                                            TextOverflow.visible,
+                                                                        maxLines:
+                                                                            1,
                                                                       ),
                                                                     )
                                                                   ],
@@ -754,14 +830,15 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                                 child: Stack(
                                                                   children: [
                                                                     Container(
-                                                                      width: width / 1.5,
-                                                                      height: 26,
+                                                                      width:
+                                                                          width /
+                                                                              1.5,
+                                                                      height:
+                                                                          26,
                                                                       decoration:
-                                                                      BoxDecoration(
+                                                                          BoxDecoration(
                                                                         borderRadius:
-                                                                        BorderRadius
-                                                                            .circular(
-                                                                            4),
+                                                                            BorderRadius.circular(4),
                                                                         color: Colors
                                                                             .grey[300],
                                                                       ),
@@ -773,43 +850,32 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                                               .percentage1
                                                                               .toInt(),
                                                                           child:
-                                                                          Container(
-                                                                            height: 26,
+                                                                              Container(
+                                                                            height:
+                                                                                26,
                                                                             decoration:
-                                                                            BoxDecoration(
-                                                                              color:
-                                                                              green34C7,
-                                                                              borderRadius:
-                                                                              BorderRadius
-                                                                                  .horizontal(
-                                                                                left: const Radius
-                                                                                    .circular(
-                                                                                    4),
-                                                                                right: Radius
-                                                                                    .circular(
-                                                                                  progressBarItem.percentage2 == 0 &&
-                                                                                      progressBarItem.percentage3 == 0
-                                                                                      ? 4
-                                                                                      : 0,
+                                                                                BoxDecoration(
+                                                                              color: green34C7,
+                                                                              borderRadius: BorderRadius.horizontal(
+                                                                                left: const Radius.circular(4),
+                                                                                right: Radius.circular(
+                                                                                  progressBarItem.percentage2 == 0 && progressBarItem.percentage3 == 0 ? 4 : 0,
                                                                                 ),
                                                                               ),
                                                                             ),
-                                                                            child: Align(
-                                                                              alignment:
-                                                                              Alignment
-                                                                                  .centerLeft,
-                                                                              child: progressBarItem.percentage1 !=
-                                                                                  0
+                                                                            child:
+                                                                                Align(
+                                                                              alignment: Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage1 != 0
                                                                                   ? Padding(
-                                                                                padding:
-                                                                                const EdgeInsets.only(left: 3),
-                                                                                child: Text("${progressBarItem.percentage1.toStringAsFixed(0)}",
-                                                                                    style: GoogleFonts.inter(
-                                                                                      color: whiteFFFF,
-                                                                                      fontWeight: FontWeight.w600,
-                                                                                      fontSize: 14,
-                                                                                    )),
-                                                                              )
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage1.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
                                                                                   : const SizedBox(),
                                                                             ),
                                                                           ),
@@ -820,27 +886,24 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                                               .percentage2
                                                                               .toInt(),
                                                                           child:
-                                                                          Container(
-                                                                            height: 26,
-                                                                            color: Colors
-                                                                                .red
-                                                                                .shade400,
-                                                                            child: Align(
-                                                                              alignment:
-                                                                              Alignment
-                                                                                  .centerLeft,
-                                                                              child: progressBarItem.percentage2 !=
-                                                                                  0
+                                                                              Container(
+                                                                            height:
+                                                                                26,
+                                                                            color:
+                                                                                Colors.red.shade400,
+                                                                            child:
+                                                                                Align(
+                                                                              alignment: Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage2 != 0
                                                                                   ? Padding(
-                                                                                padding:
-                                                                                const EdgeInsets.only(left: 3),
-                                                                                child: Text("${progressBarItem.percentage2.toStringAsFixed(0)}",
-                                                                                    style: GoogleFonts.inter(
-                                                                                      color: whiteFFFF,
-                                                                                      fontWeight: FontWeight.w600,
-                                                                                      fontSize: 14,
-                                                                                    )),
-                                                                              )
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage2.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
                                                                                   : const SizedBox(),
                                                                             ),
                                                                           ),
@@ -851,43 +914,32 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                                               .percentage3
                                                                               .toInt(),
                                                                           child:
-                                                                          Container(
-                                                                            height: 26,
+                                                                              Container(
+                                                                            height:
+                                                                                26,
                                                                             decoration:
-                                                                            BoxDecoration(
-                                                                              color:
-                                                                              blue32AD,
-                                                                              borderRadius:
-                                                                              BorderRadius
-                                                                                  .horizontal(
-                                                                                right: const Radius
-                                                                                    .circular(
-                                                                                    4),
-                                                                                left: Radius
-                                                                                    .circular(
-                                                                                  progressBarItem.percentage1 == 0 &&
-                                                                                      progressBarItem.percentage2 == 0
-                                                                                      ? 4
-                                                                                      : 0,
+                                                                                BoxDecoration(
+                                                                              color: blue32AD,
+                                                                              borderRadius: BorderRadius.horizontal(
+                                                                                right: const Radius.circular(4),
+                                                                                left: Radius.circular(
+                                                                                  progressBarItem.percentage1 == 0 && progressBarItem.percentage2 == 0 ? 4 : 0,
                                                                                 ),
                                                                               ),
                                                                             ),
-                                                                            child: Align(
-                                                                              alignment:
-                                                                              Alignment
-                                                                                  .centerLeft,
-                                                                              child: progressBarItem.percentage3 !=
-                                                                                  0
+                                                                            child:
+                                                                                Align(
+                                                                              alignment: Alignment.centerLeft,
+                                                                              child: progressBarItem.percentage3 != 0
                                                                                   ? Padding(
-                                                                                padding:
-                                                                                const EdgeInsets.only(left: 3),
-                                                                                child: Text("${progressBarItem.percentage3.toStringAsFixed(0)}",
-                                                                                    style: GoogleFonts.inter(
-                                                                                      color: whiteFFFF,
-                                                                                      fontWeight: FontWeight.w600,
-                                                                                      fontSize: 14,
-                                                                                    )),
-                                                                              )
+                                                                                      padding: const EdgeInsets.only(left: 3),
+                                                                                      child: Text("${progressBarItem.percentage3.toStringAsFixed(0)}",
+                                                                                          style: GoogleFonts.inter(
+                                                                                            color: whiteFFFF,
+                                                                                            fontWeight: FontWeight.w600,
+                                                                                            fontSize: 14,
+                                                                                          )),
+                                                                                    )
                                                                                   : const SizedBox(),
                                                                             ),
                                                                           ),
@@ -903,20 +955,28 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                               Container(
                                                                 padding: const EdgeInsets
                                                                     .symmetric(
-                                                                    horizontal: 8,
-                                                                    vertical: 2),
+                                                                    horizontal:
+                                                                        8,
+                                                                    vertical:
+                                                                        2),
                                                                 decoration: BoxDecoration(
                                                                     borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(5),
-                                                                    color: blueDBF3),
-                                                                child: Text("180",
-                                                                    style:
-                                                                    GoogleFonts.inter(
-                                                                      color: black1111,
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                                5),
+                                                                    color:
+                                                                        blueDBF3),
+                                                                child: Text(
+                                                                    "180",
+                                                                    style: GoogleFonts
+                                                                        .inter(
+                                                                      color:
+                                                                          black1111,
                                                                       fontWeight:
-                                                                      FontWeight.w500,
-                                                                      fontSize: 14,
+                                                                          FontWeight
+                                                                              .w500,
+                                                                      fontSize:
+                                                                          14,
                                                                     )),
                                                               )
                                                             ],
@@ -952,9 +1012,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         border: Border.all(color: whiteEEEE),
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/icons/2Persons.png",
@@ -964,7 +1026,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           width: 5,
                                         ),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: '10',
@@ -996,9 +1059,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         border: Border.all(color: whiteEEEE),
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/icons/1Person.png",
@@ -1008,7 +1073,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           width: 5,
                                         ),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: '40',
@@ -1042,9 +1108,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         border: Border.all(color: whiteEEEE),
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/icons/documentSign.png",
@@ -1055,7 +1123,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           width: 5,
                                         ),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: '50',
@@ -1089,9 +1158,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         border: Border.all(color: whiteEEEE),
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/icons/tickedList.png",
@@ -1101,7 +1172,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           width: 5,
                                         ),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: '0',
@@ -1135,9 +1207,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                     decoration: BoxDecoration(
                                         color: whiteFFFF,
                                         border: Border.all(color: whiteEEEE),
-                                        borderRadius: BorderRadius.circular(10)),
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
                                     child: Row(
-                                      crossAxisAlignment: CrossAxisAlignment.center,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.center,
                                       children: [
                                         Image.asset(
                                           "assets/icons/lists.png",
@@ -1147,7 +1221,8 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           width: 5,
                                         ),
                                         Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text_Widget(
                                               text: '500 AED',
@@ -1168,6 +1243,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               ),
                             ],
                           ),
+
                           /// add sales executive
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 15),
@@ -1180,16 +1256,20 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   fontweight: FontWeight.w400,
                                   color: black1111,
                                 ),
+
                                 /// add salesexecutives
                                 InkWell(
                                   onTap: () {
-                                    callNext(AddSalesExecutiveScreen(), context);
+                                    provider
+                                        .showAddSalesExecutiveDetailScreen();
                                   },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
-                                        horizontal: width / 106, vertical: height / 400),
+                                        horizontal: width / 106,
+                                        vertical: height / 400),
                                     decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(width / 64),
+                                        borderRadius:
+                                            BorderRadius.circular(width / 64),
                                         border: Border.all(color: blue3F9D)),
                                     child: Row(
                                       children: [
@@ -1215,11 +1295,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           GridView.builder(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 16,
-                                mainAxisExtent: 190),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 20,
+                                    mainAxisSpacing: 16,
+                                    mainAxisExtent: 190),
                             shrinkWrap: true,
                             itemCount: 2,
                             itemBuilder: (context, index) {
@@ -1236,16 +1317,18 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Container(
                                             height: 90,
                                             width: 90,
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(17),
+                                              borderRadius:
+                                                  BorderRadius.circular(17),
                                               image: DecorationImage(
-                                                image:
-                                                AssetImage("assets/images/Ahsan.png"),
+                                                image: AssetImage(
+                                                    "assets/images/Ahsan.png"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -1256,7 +1339,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
                                                   text: "Ahsan Abdullah",
@@ -1271,46 +1354,61 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     Expanded(
                                                       child: Column(
                                                         crossAxisAlignment:
-                                                        CrossAxisAlignment.start,
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
                                                           RichText(
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: "EMP ID ",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 10,
-                                                                    color: grey5454,
+                                                                  text:
+                                                                      "EMP ID ",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        10,
+                                                                    color:
+                                                                        grey5454,
                                                                     fontWeight:
-                                                                    FontWeight.w400,
+                                                                        FontWeight
+                                                                            .w400,
                                                                   ),
                                                                 ),
                                                                 TextSpan(
                                                                   text: "1030",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 12,
-                                                                    color: blue008E,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        12,
+                                                                    color:
+                                                                        blue008E,
                                                                     fontWeight:
-                                                                    FontWeight.w600,
+                                                                        FontWeight
+                                                                            .w600,
                                                                   ),
                                                                 ),
                                                               ],
                                                             ),
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
                                                             text: "055 7483347",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
-                                                            text: "EID 784 9876 12345671",
+                                                            text:
+                                                                "EID 784 9876 12345671",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
                                                         ],
@@ -1323,21 +1421,21 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                             ),
                                           ),
                                           InkWell(
-                                              onTap: () {
-                                                // callNext(EditSalesExecutiveForRoute(), context);
-                                              },
+                                              onTap: () {},
                                               child: Container(
                                                 padding: EdgeInsets.symmetric(
                                                     horizontal: width / 106,
                                                     vertical: height / 400),
                                                 decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(width / 64),
+                                                        BorderRadius.circular(
+                                                            width / 64),
                                                     color: blueF3FF),
                                                 child: Row(
                                                   children: [
                                                     Icon(
-                                                      Icons.change_circle_outlined,
+                                                      Icons
+                                                          .change_circle_outlined,
                                                       color: blue3F9D,
                                                       size: width / 128,
                                                     ),
@@ -1360,129 +1458,162 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 routeNumbers.length > 1
                                                     ? Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      SingleChildScrollView(
-                                                        scrollDirection:
-                                                        Axis.horizontal,
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
                                                         child: Row(
                                                           children: [
-                                                            ...routeNumbers
-                                                                .map((route) {
-                                                              return Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 5),
-                                                                child: Container(
-                                                                  padding:
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            SingleChildScrollView(
+                                                              scrollDirection:
+                                                                  Axis.horizontal,
+                                                              child: Row(
+                                                                children: [
+                                                                  ...routeNumbers
+                                                                      .map(
+                                                                          (route) {
+                                                                    return Padding(
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              5),
+                                                                      child:
+                                                                          Container(
+                                                                        padding: const EdgeInsets
+                                                                            .symmetric(
+                                                                            horizontal:
+                                                                                10,
+                                                                            vertical:
+                                                                                4),
+                                                                        decoration:
+                                                                            BoxDecoration(
+                                                                          color:
+                                                                              whiteFFFF,
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(18),
+                                                                        ),
+                                                                        child:
+                                                                            Center(
+                                                                          child:
+                                                                              Text_Widget(
+                                                                            text:
+                                                                                route,
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontweight:
+                                                                                FontWeight.w400,
+                                                                            color:
+                                                                                Colors.black,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  }),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      )
+                                                    : Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
+                                                        child: Row(
+                                                          children: [
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            Container(
+                                                              padding:
                                                                   const EdgeInsets
                                                                       .symmetric(
                                                                       horizontal:
-                                                                      10,
+                                                                          10,
                                                                       vertical:
-                                                                      4),
-                                                                  decoration:
+                                                                          4),
+                                                              decoration:
                                                                   BoxDecoration(
-                                                                    color:
+                                                                color:
                                                                     whiteFFFF,
-                                                                    borderRadius:
+                                                                borderRadius:
                                                                     BorderRadius
                                                                         .circular(
-                                                                        18),
-                                                                  ),
-                                                                  child: Center(
-                                                                    child:
+                                                                            18),
+                                                              ),
+                                                              child: Center(
+                                                                child:
                                                                     Text_Widget(
-                                                                      text: route,
-                                                                      fontSize: 12,
-                                                                      fontweight:
+                                                                  text:
+                                                                      routeNumbers[
+                                                                          0],
+                                                                  fontSize: 12,
+                                                                  fontweight:
                                                                       FontWeight
                                                                           .w400,
-                                                                      color: Colors
-                                                                          .black,
-                                                                    ),
-                                                                  ),
+                                                                  color: Colors
+                                                                      .black,
                                                                 ),
-                                                              );
-                                                            }),
+                                                              ),
+                                                            ),
                                                           ],
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                )
-                                                    : Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                          BorderRadius.circular(
-                                                              18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: routeNumbers[0],
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                            FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
                                                 sizedBoxWT5,
                                               ],
                                             ),
@@ -1508,6 +1639,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               );
                             },
                           ),
+
                           /// add sales man
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 15),
@@ -1520,16 +1652,19 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   fontweight: FontWeight.w400,
                                   color: black1111,
                                 ),
+
                                 /// add salesexecutives
                                 InkWell(
                                   onTap: () {
-                                    callNext(AddSalesmanScreenGM(), context);
+                                    provider.showAddSalesManDetailScreen();
                                   },
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
-                                        horizontal: width / 106, vertical: height / 400),
+                                        horizontal: width / 106,
+                                        vertical: height / 400),
                                     decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(width / 64),
+                                        borderRadius:
+                                            BorderRadius.circular(width / 64),
                                         border: Border.all(color: blue3F9D)),
                                     child: Row(
                                       children: [
@@ -1555,11 +1690,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           GridView.builder(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 16,
-                                mainAxisExtent: 190),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 20,
+                                    mainAxisSpacing: 16,
+                                    mainAxisExtent: 190),
                             shrinkWrap: true,
                             itemCount: 2,
                             itemBuilder: (context, index) {
@@ -1576,16 +1712,18 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Container(
                                             height: 90,
                                             width: 90,
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(17),
+                                              borderRadius:
+                                                  BorderRadius.circular(17),
                                               image: DecorationImage(
-                                                image:
-                                                AssetImage("assets/images/Ahsan.png"),
+                                                image: AssetImage(
+                                                    "assets/images/Ahsan.png"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -1596,7 +1734,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
                                                   text: "Ahsan Abdullah",
@@ -1611,46 +1749,61 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     Expanded(
                                                       child: Column(
                                                         crossAxisAlignment:
-                                                        CrossAxisAlignment.start,
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
                                                           RichText(
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: "EMP ID ",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 10,
-                                                                    color: grey5454,
+                                                                  text:
+                                                                      "EMP ID ",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        10,
+                                                                    color:
+                                                                        grey5454,
                                                                     fontWeight:
-                                                                    FontWeight.w400,
+                                                                        FontWeight
+                                                                            .w400,
                                                                   ),
                                                                 ),
                                                                 TextSpan(
                                                                   text: "1030",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 12,
-                                                                    color: blue008E,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        12,
+                                                                    color:
+                                                                        blue008E,
                                                                     fontWeight:
-                                                                    FontWeight.w600,
+                                                                        FontWeight
+                                                                            .w600,
                                                                   ),
                                                                 ),
                                                               ],
                                                             ),
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
                                                             text: "055 7483347",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
-                                                            text: "EID 784 9876 12345671",
+                                                            text:
+                                                                "EID 784 9876 12345671",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
                                                         ],
@@ -1672,12 +1825,14 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     vertical: height / 400),
                                                 decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(width / 64),
+                                                        BorderRadius.circular(
+                                                            width / 64),
                                                     color: blueF3FF),
                                                 child: Row(
                                                   children: [
                                                     Icon(
-                                                      Icons.change_circle_outlined,
+                                                      Icons
+                                                          .change_circle_outlined,
                                                       color: blue3F9D,
                                                       size: width / 128,
                                                     ),
@@ -1700,129 +1855,162 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 routeNumbers.length > 1
                                                     ? Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      SingleChildScrollView(
-                                                        scrollDirection:
-                                                        Axis.horizontal,
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
                                                         child: Row(
                                                           children: [
-                                                            ...routeNumbers
-                                                                .map((route) {
-                                                              return Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 5),
-                                                                child: Container(
-                                                                  padding:
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            SingleChildScrollView(
+                                                              scrollDirection:
+                                                                  Axis.horizontal,
+                                                              child: Row(
+                                                                children: [
+                                                                  ...routeNumbers
+                                                                      .map(
+                                                                          (route) {
+                                                                    return Padding(
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              5),
+                                                                      child:
+                                                                          Container(
+                                                                        padding: const EdgeInsets
+                                                                            .symmetric(
+                                                                            horizontal:
+                                                                                10,
+                                                                            vertical:
+                                                                                4),
+                                                                        decoration:
+                                                                            BoxDecoration(
+                                                                          color:
+                                                                              whiteFFFF,
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(18),
+                                                                        ),
+                                                                        child:
+                                                                            Center(
+                                                                          child:
+                                                                              Text_Widget(
+                                                                            text:
+                                                                                route,
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontweight:
+                                                                                FontWeight.w400,
+                                                                            color:
+                                                                                Colors.black,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  }),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      )
+                                                    : Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
+                                                        child: Row(
+                                                          children: [
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            Container(
+                                                              padding:
                                                                   const EdgeInsets
                                                                       .symmetric(
                                                                       horizontal:
-                                                                      10,
+                                                                          10,
                                                                       vertical:
-                                                                      4),
-                                                                  decoration:
+                                                                          4),
+                                                              decoration:
                                                                   BoxDecoration(
-                                                                    color:
+                                                                color:
                                                                     whiteFFFF,
-                                                                    borderRadius:
+                                                                borderRadius:
                                                                     BorderRadius
                                                                         .circular(
-                                                                        18),
-                                                                  ),
-                                                                  child: Center(
-                                                                    child:
+                                                                            18),
+                                                              ),
+                                                              child: Center(
+                                                                child:
                                                                     Text_Widget(
-                                                                      text: route,
-                                                                      fontSize: 12,
-                                                                      fontweight:
+                                                                  text:
+                                                                      routeNumbers[
+                                                                          0],
+                                                                  fontSize: 12,
+                                                                  fontweight:
                                                                       FontWeight
                                                                           .w400,
-                                                                      color: Colors
-                                                                          .black,
-                                                                    ),
-                                                                  ),
+                                                                  color: Colors
+                                                                      .black,
                                                                 ),
-                                                              );
-                                                            }),
+                                                              ),
+                                                            ),
                                                           ],
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                )
-                                                    : Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                          BorderRadius.circular(
-                                                              18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: routeNumbers[0],
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                            FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
                                                 sizedBoxWT5,
                                               ],
                                             ),
@@ -1848,6 +2036,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               );
                             },
                           ),
+
                           /// add driver
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1860,13 +2049,15 @@ class RouteDetailScreenForGM extends StatelessWidget {
                               ),
                               InkWell(
                                 onTap: () {
-                                  callNext(AddDriverScreen(), context);
+                                  provider.showAddDriverDetailScreen();
                                 },
                                 child: Container(
                                   padding: EdgeInsets.symmetric(
-                                      horizontal: width / 106, vertical: height / 400),
+                                      horizontal: width / 106,
+                                      vertical: height / 400),
                                   decoration: BoxDecoration(
-                                      borderRadius: BorderRadius.circular(width / 64),
+                                      borderRadius:
+                                          BorderRadius.circular(width / 64),
                                       border: Border.all(color: blue3F9D)),
                                   child: Row(
                                     children: [
@@ -1891,11 +2082,12 @@ class RouteDetailScreenForGM extends StatelessWidget {
                           ),
                           sizedBoxHT10,
                           GridView.builder(
-                            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2,
-                                crossAxisSpacing: 20,
-                                mainAxisSpacing: 16,
-                                mainAxisExtent: 190),
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 2,
+                                    crossAxisSpacing: 20,
+                                    mainAxisSpacing: 16,
+                                    mainAxisExtent: 190),
                             shrinkWrap: true,
                             itemCount: 2,
                             itemBuilder: (context, index) {
@@ -1912,16 +2104,18 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                   child: Column(
                                     children: [
                                       Row(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Container(
                                             height: 90,
                                             width: 90,
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(17),
+                                              borderRadius:
+                                                  BorderRadius.circular(17),
                                               image: DecorationImage(
-                                                image:
-                                                AssetImage("assets/images/Ahsan.png"),
+                                                image: AssetImage(
+                                                    "assets/images/Ahsan.png"),
                                                 fit: BoxFit.cover,
                                               ),
                                             ),
@@ -1932,7 +2126,7 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment:
-                                              CrossAxisAlignment.start,
+                                                  CrossAxisAlignment.start,
                                               children: [
                                                 Text_Widget(
                                                   text: "Ahsan Abdullah",
@@ -1947,46 +2141,61 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     Expanded(
                                                       child: Column(
                                                         crossAxisAlignment:
-                                                        CrossAxisAlignment.start,
+                                                            CrossAxisAlignment
+                                                                .start,
                                                         children: [
                                                           RichText(
                                                             text: TextSpan(
                                                               children: [
                                                                 TextSpan(
-                                                                  text: "EMP ID ",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 10,
-                                                                    color: grey5454,
+                                                                  text:
+                                                                      "EMP ID ",
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        10,
+                                                                    color:
+                                                                        grey5454,
                                                                     fontWeight:
-                                                                    FontWeight.w400,
+                                                                        FontWeight
+                                                                            .w400,
                                                                   ),
                                                                 ),
                                                                 TextSpan(
                                                                   text: "1030",
-                                                                  style:
-                                                                  GoogleFonts.poppins(
-                                                                    fontSize: 12,
-                                                                    color: blue008E,
+                                                                  style: GoogleFonts
+                                                                      .poppins(
+                                                                    fontSize:
+                                                                        12,
+                                                                    color:
+                                                                        blue008E,
                                                                     fontWeight:
-                                                                    FontWeight.w600,
+                                                                        FontWeight
+                                                                            .w600,
                                                                   ),
                                                                 ),
                                                               ],
                                                             ),
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
                                                             text: "055 7483347",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
-                                                          SizedBox(width: width / 192),
+                                                          SizedBox(
+                                                              width:
+                                                                  width / 192),
                                                           const Text_Widget(
-                                                            text: "EID 784 9876 12345671",
+                                                            text:
+                                                                "EID 784 9876 12345671",
                                                             fontSize: 10,
-                                                            fontweight: FontWeight.w400,
+                                                            fontweight:
+                                                                FontWeight.w400,
                                                             color: grey5454,
                                                           ),
                                                         ],
@@ -2008,12 +2217,14 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                                     vertical: height / 400),
                                                 decoration: BoxDecoration(
                                                     borderRadius:
-                                                    BorderRadius.circular(width / 64),
+                                                        BorderRadius.circular(
+                                                            width / 64),
                                                     color: blueF3FF),
                                                 child: Row(
                                                   children: [
                                                     Icon(
-                                                      Icons.change_circle_outlined,
+                                                      Icons
+                                                          .change_circle_outlined,
                                                       color: blue3F9D,
                                                       size: width / 128,
                                                     ),
@@ -2036,129 +2247,162 @@ class RouteDetailScreenForGM extends StatelessWidget {
                                           Expanded(
                                             child: Row(
                                               mainAxisAlignment:
-                                              MainAxisAlignment.spaceBetween,
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
                                               children: [
                                                 routeNumbers.length > 1
                                                     ? Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      SingleChildScrollView(
-                                                        scrollDirection:
-                                                        Axis.horizontal,
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
                                                         child: Row(
                                                           children: [
-                                                            ...routeNumbers
-                                                                .map((route) {
-                                                              return Padding(
-                                                                padding:
-                                                                const EdgeInsets
-                                                                    .only(
-                                                                    left: 5),
-                                                                child: Container(
-                                                                  padding:
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            SingleChildScrollView(
+                                                              scrollDirection:
+                                                                  Axis.horizontal,
+                                                              child: Row(
+                                                                children: [
+                                                                  ...routeNumbers
+                                                                      .map(
+                                                                          (route) {
+                                                                    return Padding(
+                                                                      padding: const EdgeInsets
+                                                                          .only(
+                                                                          left:
+                                                                              5),
+                                                                      child:
+                                                                          Container(
+                                                                        padding: const EdgeInsets
+                                                                            .symmetric(
+                                                                            horizontal:
+                                                                                10,
+                                                                            vertical:
+                                                                                4),
+                                                                        decoration:
+                                                                            BoxDecoration(
+                                                                          color:
+                                                                              whiteFFFF,
+                                                                          borderRadius:
+                                                                              BorderRadius.circular(18),
+                                                                        ),
+                                                                        child:
+                                                                            Center(
+                                                                          child:
+                                                                              Text_Widget(
+                                                                            text:
+                                                                                route,
+                                                                            fontSize:
+                                                                                12,
+                                                                            fontweight:
+                                                                                FontWeight.w400,
+                                                                            color:
+                                                                                Colors.black,
+                                                                          ),
+                                                                        ),
+                                                                      ),
+                                                                    );
+                                                                  }),
+                                                                ],
+                                                              ),
+                                                            ),
+                                                          ],
+                                                        ),
+                                                      )
+                                                    : Container(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .only(
+                                                                top: 1,
+                                                                left: 6,
+                                                                right: 6,
+                                                                bottom: 1),
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                          borderRadius:
+                                                              BorderRadius.only(
+                                                            topRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                            bottomRight:
+                                                                Radius.circular(
+                                                                    26),
+                                                          ),
+                                                          color: blueDBF3,
+                                                        ),
+                                                        child: Row(
+                                                          children: [
+                                                            const Text_Widget(
+                                                              text:
+                                                                  "In charge Route",
+                                                              fontSize: 10,
+                                                              fontweight:
+                                                                  FontWeight
+                                                                      .w400,
+                                                              color: blue2C3F,
+                                                            ),
+                                                            sizedBoxWT5,
+                                                            Container(
+                                                              padding:
                                                                   const EdgeInsets
                                                                       .symmetric(
                                                                       horizontal:
-                                                                      10,
+                                                                          10,
                                                                       vertical:
-                                                                      4),
-                                                                  decoration:
+                                                                          4),
+                                                              decoration:
                                                                   BoxDecoration(
-                                                                    color:
+                                                                color:
                                                                     whiteFFFF,
-                                                                    borderRadius:
+                                                                borderRadius:
                                                                     BorderRadius
                                                                         .circular(
-                                                                        18),
-                                                                  ),
-                                                                  child: Center(
-                                                                    child:
+                                                                            18),
+                                                              ),
+                                                              child: Center(
+                                                                child:
                                                                     Text_Widget(
-                                                                      text: route,
-                                                                      fontSize: 12,
-                                                                      fontweight:
+                                                                  text:
+                                                                      routeNumbers[
+                                                                          0],
+                                                                  fontSize: 12,
+                                                                  fontweight:
                                                                       FontWeight
                                                                           .w400,
-                                                                      color: Colors
-                                                                          .black,
-                                                                    ),
-                                                                  ),
+                                                                  color: Colors
+                                                                      .black,
                                                                 ),
-                                                              );
-                                                            }),
+                                                              ),
+                                                            ),
                                                           ],
                                                         ),
                                                       ),
-                                                    ],
-                                                  ),
-                                                )
-                                                    : Container(
-                                                  padding: const EdgeInsets.only(
-                                                      top: 1,
-                                                      left: 6,
-                                                      right: 6,
-                                                      bottom: 1),
-                                                  decoration: const BoxDecoration(
-                                                    borderRadius: BorderRadius.only(
-                                                      topRight: Radius.circular(26),
-                                                      bottomRight:
-                                                      Radius.circular(26),
-                                                    ),
-                                                    color: blueDBF3,
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      const Text_Widget(
-                                                        text: "In charge Route",
-                                                        fontSize: 10,
-                                                        fontweight: FontWeight.w400,
-                                                        color: blue2C3F,
-                                                      ),
-                                                      sizedBoxWT5,
-                                                      Container(
-                                                        padding: const EdgeInsets
-                                                            .symmetric(
-                                                            horizontal: 10,
-                                                            vertical: 4),
-                                                        decoration: BoxDecoration(
-                                                          color: whiteFFFF,
-                                                          borderRadius:
-                                                          BorderRadius.circular(
-                                                              18),
-                                                        ),
-                                                        child: Center(
-                                                          child: Text_Widget(
-                                                            text: routeNumbers[0],
-                                                            fontSize: 12,
-                                                            fontweight:
-                                                            FontWeight.w400,
-                                                            color: Colors.black,
-                                                          ),
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
                                                 sizedBoxWT5,
                                               ],
                                             ),
@@ -2190,24 +2434,25 @@ class RouteDetailScreenForGM extends StatelessWidget {
                             children: [
                               Expanded(
                                   child: Text_Widget(
-                                    text: 'Buildings',
-                                    fontSize: 16,
-                                    fontweight: FontWeight.w400,
-                                    color: black1111,
-                                  )),
+                                text: 'Buildings',
+                                fontSize: 16,
+                                fontweight: FontWeight.w400,
+                                color: black1111,
+                              )),
                               sizedBoxWT8,
                               InkWell(
                                 onTap: () {
-                                  callNext(BuildSettingsScreenGM(), context);
-                                  // provider.showBuildSettingsScreen();
+                                  provider.showBuildSettingsDetailsScreen();
                                 },
                                 child: Padding(
                                   padding: const EdgeInsets.only(right: 23),
                                   child: Container(
                                     padding: EdgeInsets.symmetric(
-                                        horizontal: width / 106, vertical: height / 400),
+                                        horizontal: width / 106,
+                                        vertical: height / 400),
                                     decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(width / 64),
+                                        borderRadius:
+                                            BorderRadius.circular(width / 64),
                                         border: Border.all(color: blue3F9D)),
                                     child: Row(
                                       children: [
@@ -2234,24 +2479,11 @@ class RouteDetailScreenForGM extends StatelessWidget {
                           sizedBoxHT18,
                           _buildBuildingContainers(context),
                           sizedBoxHT18,
-
-
-
                         ],
                       ),
                     ),
                   ),
                 ),
-
-
-
-
-
-
-
-
-
-
 
                 //
               ],

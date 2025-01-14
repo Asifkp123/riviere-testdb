@@ -20,7 +20,7 @@ import 'inventoryScreen_route.dart';
 class InventoryscreenTabbar extends StatelessWidget {
 InventoryscreenTabbar({super.key});
 
-  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('New'); // Default filter
+  final ValueNotifier<String> _selectedFilter = ValueNotifier<String>('All'); // Default filter
 
   Widget _getTableForFilter(String filter, BuildContext context) {
     switch (filter) {
@@ -35,7 +35,7 @@ InventoryscreenTabbar({super.key});
       case 'Warehouse':
         return InventoryscreenWarehouse();
       default:
-        return Center(child: Text('Invalid Filter'));
+        return Center(child: Text(''));
     }
   }
 
