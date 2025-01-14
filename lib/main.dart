@@ -337,7 +337,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: serviceAgreementSub(),
+        home: CashierHomeScreen(),
 
 
       ),
