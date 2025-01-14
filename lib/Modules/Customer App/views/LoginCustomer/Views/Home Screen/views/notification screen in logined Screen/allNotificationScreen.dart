@@ -41,7 +41,7 @@ class AllNotificationScreenLogined extends StatelessWidget {
         return   Padding(
           padding: const EdgeInsets.symmetric(vertical:5),
           child: Container(
-            padding:  EdgeInsets.all(16 ),
+            padding:  EdgeInsets.symmetric(vertical: 16,horizontal: 8 ),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
@@ -88,7 +88,7 @@ class AllNotificationScreenLogined extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 8.0),
                           child: Container(
-                            margin: EdgeInsets.symmetric(vertical: 8),
+                            margin: EdgeInsets.only(right: 8),
                             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                             decoration: BoxDecoration(
                               color: Colors.white,
