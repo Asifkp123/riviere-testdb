@@ -269,14 +269,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
-
-
-
         ChangeNotifierProvider(
           create: (context) => SalesControllerGM(),
         ),
-
-
         ChangeNotifierProvider(
           create: (context) => SalesControllerGM(),
         ),
@@ -286,41 +281,20 @@ class MyApp extends StatelessWidget {
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.0)),
+            child: child!,
+          );
+        },
         // title: 'Flutter Demo',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
           useMaterial3: true,
         ),
-        // home:  BottomNavigation(),
-        // home: NavBarScreen(),
-        // home: HomeScreenForAdmin(),
-        // home: HomePage(),
-        // home: TogglePage(),
 
-
-        // home: InvoiceCustomer(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: NewCustomer(),
-
-        // home: InventoryscreenTabbar(),
-        // home: SubscriptionScreen(),
-        // home: HotCoolDispenserScreen(),
-        // home: ServiceStatusCustomerDetails(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: HomeScreen(),
-        // home: HeadCashierRoutes(),
         home: DashboardScreenForGM(),
-  
-
-
       ),
     );
   }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
@@ -38,7 +38,7 @@ class CustomTabBarForGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<DashboardScreenControllerForBM>(
+    return Consumer<DashboardScreenControllerForGM>(
       builder: (context, tabProvider, child) {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
