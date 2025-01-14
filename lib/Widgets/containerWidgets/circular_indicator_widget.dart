@@ -20,7 +20,7 @@ class GaugePainter extends CustomPainter {
     final Paint backgroundArc = Paint()
       ..color = const Color(0xFFBFE1FD) // Light blue color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 45;
+      ..strokeWidth = 55;
 
     canvas.drawArc(
       Rect.fromCircle(center: center, radius: radius),
@@ -34,7 +34,7 @@ class GaugePainter extends CustomPainter {
     final Paint foregroundArc = Paint()
       ..color = const Color(0xFF0071E3) // Blue color for progress
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 45;
+      ..strokeWidth = 55;
 
     final double completedSweep = (sweepAngle * percentage) / 100;
     canvas.drawArc(
@@ -47,15 +47,15 @@ class GaugePainter extends CustomPainter {
 
     // Pointer (thin angled line)
     final double pointerAngle = startAngle + completedSweep;
-    final double pointerLength = radius + 30; // Extend beyond the arc slightly
+    final double pointerLength = radius + 40; // Extend beyond the arc slightly
     final Paint pointerPaint = Paint()
       ..color = const Color(0xFFA9DFD8) // Pointer matches light blue
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
 
     final Offset pointerStart = Offset(
-      center.dx + (radius - 30) * cos(pointerAngle),
-      center.dy + (radius - 30) * sin(pointerAngle),
+      center.dx + (radius - 40) * cos(pointerAngle),
+      center.dy + (radius - 40) * sin(pointerAngle),
     );
 
     final Offset pointerEnd = Offset(
