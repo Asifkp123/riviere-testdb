@@ -6,7 +6,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 import 'Widget/Payment RadioBotton.dart';
 import 'Widget/PaymentDetailsWidget.dart';
-
 class PaymentpageGuestApp extends StatelessWidget {
   const PaymentpageGuestApp({super.key});
 
@@ -55,38 +54,38 @@ class PaymentpageGuestApp extends StatelessWidget {
               PaymentRadioButton(context),
               sizedBoxHT10,
               PayMentDetailsContainer(context),
-              // paybotton
               sizedBoxHT15,
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return DeliveryTimeDialogGuestApp();
-                      },
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: blue2C3F,
-                    elevation: 5,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: EdgeInsets.symmetric(vertical: 15, horizontal: width/2.56),
-                  ),
-                  child: Text(
-                    'Proceed',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: width / 24,
-                    ),
-                  ),
-                ),
-              ),
             ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: Container(
+        color: Colors.white,
+        padding: EdgeInsets.symmetric(vertical: 15,horizontal: 13),
+        child: ElevatedButton(
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return DeliveryTimeDialogGuestApp();
+              },
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: blue2C3F,
+            elevation: 5,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            padding: EdgeInsets.symmetric(vertical: 15, ),
+          ),
+          child: Text(
+            'Proceed',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: width / 24,
+            ),
           ),
         ),
       ),

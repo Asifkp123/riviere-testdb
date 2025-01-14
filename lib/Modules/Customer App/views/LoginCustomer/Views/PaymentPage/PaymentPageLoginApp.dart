@@ -56,39 +56,41 @@ class PaymentPageLogInApp extends StatelessWidget {
               PaymentRadioButtonWidgetLogInApp(context),
               sizedBoxHT10,
               PayMentDetailsContainerLogInApp(context),
-              Align(
-                alignment: Alignment.bottomCenter,
-                child: ElevatedButton(
-                  onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (BuildContext context) {
-                        return DeliveryTimeDialogLoginApp();
-                      },
-                    );
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: blue2C3F,
-                    elevation: 5,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                    padding: EdgeInsets.symmetric(vertical: 15, horizontal: width/2.56),
-                  ),
-                  child: Text(
-                    'Proceed',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      fontSize: width / 24,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
       ),
+      bottomNavigationBar: Container(
+        color: Colors.white,
+        padding: EdgeInsets.symmetric(vertical: 15,horizontal: 13),
+        child: ElevatedButton(
+          onPressed: () {
+            showDialog(
+              context: context,
+              builder: (BuildContext context) {
+                return DeliveryTimeDialogLoginApp();
+              },
+            );
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: blue2C3F,
+            elevation: 5,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(30),
+            ),
+            padding: EdgeInsets.symmetric(vertical: 15, ),
+          ),
+          child: Text(
+            'Proceed',
+            style: TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+              fontSize: width / 24,
+            ),
+          ),
+        ),
+      ),
     );
+
   }
 }

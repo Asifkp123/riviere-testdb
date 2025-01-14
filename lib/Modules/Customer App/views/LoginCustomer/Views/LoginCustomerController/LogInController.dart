@@ -6,8 +6,8 @@ class LogInController extends ChangeNotifier {
 
   //LogIn home screen coupon expiry change container
 
-  String number = "23";
-  void updateNumber(String newValue) {
+  int number = 25;
+  void updateNumber(int newValue) {
     number = newValue;
     notifyListeners();
   }

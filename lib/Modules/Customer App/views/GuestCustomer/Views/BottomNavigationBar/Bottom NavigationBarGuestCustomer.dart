@@ -38,7 +38,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
 
           // Bottom navigation bar
           bottomNavigationBar: Container(
-            height: height / 10.45,
+            height: 80,
             child: BottomNavigationBar(
               backgroundColor: Colors.white,
               currentIndex: customerValue.currentIndex,

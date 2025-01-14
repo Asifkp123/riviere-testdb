@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-
-import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/Widget/CouponList Widget.dart';
 import 'CouponListWidgetLogInApp.dart';
 
 

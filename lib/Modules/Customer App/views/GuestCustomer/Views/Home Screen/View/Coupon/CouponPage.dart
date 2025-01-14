@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -47,9 +48,8 @@ class CouponPage extends StatelessWidget {
           child: Padding(
             padding:  EdgeInsets.symmetric(horizontal: 8),
             child: Column(
-              // crossAxisAlignment: CrossAxisAlignment.start,
-              // mainAxisAlignment: MainAxisAlignment.start,
               children: [
+
                 Center(child: Text("Using coupons, you will be able to pay and receive \n"
                     "      our products at the lowest possible price.",
                 style: GoogleFonts.poppins(
