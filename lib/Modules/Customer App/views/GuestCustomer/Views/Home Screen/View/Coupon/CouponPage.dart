@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
+import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
 import 'Widget/CouponList Widget.dart';
 
 
@@ -20,6 +21,15 @@ class CouponPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          leading: IconButton(
+            onPressed: () {
+              CupertinoIcons.back(context);
+            },
+            icon: Icon(
+              Icons.arrow_back_ios,
+              size: 18,
+            ),
+          ),
           centerTitle: true,
           title: Text(
             'Coupons',

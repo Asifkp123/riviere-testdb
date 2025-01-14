@@ -89,7 +89,8 @@ class SubScriptionLC extends StatelessWidget {
               Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: RoundedBlueButton( width: width, text: "Subscribe Now"),
-              )
+              ),
+              sizedBoxHT10,
             ],
           ),
         ),

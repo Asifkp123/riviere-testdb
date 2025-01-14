@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/constants/my_functions.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/fontSize.dart';
@@ -18,8 +19,12 @@ class chatWithUsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       appBar:  Appbar_Widget(
+
         title: 'Chat with Us',
-        onBackPressed: () {},
+        fontSize: font18,
+        onBackPressed: () {
+          back(context);
+        },
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -94,7 +99,7 @@ class chatWithUsScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT15,
-            const Divider(height: 1,),
+            const Divider(height: 1, color: Color.fromRGBO(230, 230, 230, 1.0),),
           ],
         ),
       ),
