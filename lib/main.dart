@@ -64,6 +64,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/ChatWithUs.da
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/AddMoneytowalletScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/CustomerSupportSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/In_hand_Products.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/MyWallet.dart';
@@ -76,9 +77,11 @@ import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_custom
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/referandearn_subscriber.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
@@ -307,7 +310,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: pensingTaskGM(),
-        home: DashboardScreenForGM(),
+        home: MyWallet(),
 
 
       ),
