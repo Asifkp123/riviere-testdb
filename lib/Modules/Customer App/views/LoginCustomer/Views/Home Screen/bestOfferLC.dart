@@ -1,6 +1,7 @@
 
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/PaymentPage/PaymentPageLoginApp.dart';
 
 import '../../../../widget/containerWidget.dart';
 import 'package:flutter/material.dart';
@@ -483,26 +484,34 @@ class BestOfferLC extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Adjust spacing between the containers
                   children: [
                     // Go to Cart Container
-                    Container(
-                      height: height / 14,
-                      width: width / 2.4,
-                      padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
-                      decoration: BoxDecoration(
-                        color: whiteFFFF, // White background
-                        borderRadius: BorderRadius.circular(50), // Rounded corners
-                        border: Border.all(color: whiteFFFF, width: 2), // White border
-                      ),
-                      child: Center(
-                        child: Text_Widget( // Assuming Text_Widget exists and works properly
-                          text: 'Go to Cart',
-                          color: blue2C3F, // Blue text color
-                          fontSize: 16,
-                          fontweight: FontWeight.w600,
+                    InkWell(
+                      onTap: () async {
+                        await CartLoadingDialog.show(context);
+
+                      },
+                      child: Container(
+                        height: height / 14,
+                        width: width / 2.4,
+                        padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                        decoration: BoxDecoration(
+                          color: whiteFFFF, // White background
+                          borderRadius: BorderRadius.circular(50), // Rounded corners
+                          border: Border.all(color: whiteFFFF, width: 2), // White border
+                        ),
+                        child: Center(
+                          child: Text_Widget( // Assuming Text_Widget exists and works properly
+                            text: 'Go to Cart',
+                            color: blue2C3F, // Blue text color
+                            fontSize: 16,
+                            fontweight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
                     // Buy Now Container
-                    RoundedBlueButton(width: width/2, text: "Buy Now")
+                    InkWell(
+                        onTap: () => callNext(PaymentPageLogInApp(), context),
+                        child: RoundedBlueButton(width: width/2, text: "Buy Now"))
 
                   ],
                 ),
@@ -549,5 +558,31 @@ class BulletPoint extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+
+class CartLoadingDialog {
+  static Future<void> show(BuildContext context) async {
+    // Show the dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent closing by tapping outside
+      builder: (_) {
+        return Center(
+          child: SizedBox(
+            height: 450,
+            width: 450,
+            child: Image.asset("assets/gif/cartLoading.gif"), // Your loading GIF
+          ),
+        );
+      },
+    );
+
+    // Wait for 3 seconds
+    await Future.delayed(const Duration(seconds: 3));
+
+    // Close the dialog
+    Navigator.of(context).pop();
   }
 }

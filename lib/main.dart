@@ -70,6 +70,7 @@ import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';

@@ -4,11 +4,11 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/bestOfferLC.dart';
-import 'package:riviere/constants/my_functions.dart';
-import 'package:riviere/Constants/my_functions.dart';
 
-import '../bestOfferScreen.dart';
+
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
+import '../../../../../../../../constants/my_functions.dart';
+import '../bestOfferScreen.dart';
 import 'Widget/CouponList Widget.dart';
 
 
