@@ -4,11 +4,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../../GuestCustomer/Views/Profile/Views/profileScreen.dart';
 import '../../../SubscriberCustomer/PreviousComplaints/PreviousComplaintPage.dart';
 import '../../ActivityLogsPage.dart';
 import '../../SubscriptionPendingPage.dart';
 import '../Cart/cartpage.dart';
+import '../Home Screen/CouponPage/CouponPageLogInApp.dart';
 import '../Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../Profile/profilescreen_customer.dart';
+import '../Subscription/subScriptionLC.dart';
 
 class BottomNavigationBarForLoginCustomer extends StatelessWidget {
   BottomNavigationBarForLoginCustomer({super.key});
@@ -25,11 +29,11 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.loginCustomerAppCurrentIndex,
             children: [
-              PreviousComplaintPage(),
-              SubscriptionPendingPage(),
               HomeScreenForLoginCustomerApp(),
+              SubScriptionLC(),
+              CouponPageLogInApp(),
               Cartpage(),
-              HomeScreenForLoginCustomerApp(),
+              ProfilescreenCustomer(),
             ],
           ),
 
@@ -74,7 +78,7 @@ class BottomNavigationBarForLoginCustomer extends StatelessWidget {
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
-                        'assets/icons/Home For Bottom.png',
+                        'assets/HomeIconn.png',
                         height: 24,
                         width: 24,
                         color: Colors.black,

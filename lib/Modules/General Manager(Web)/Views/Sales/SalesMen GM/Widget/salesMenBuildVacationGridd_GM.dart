@@ -4,13 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../SalesMenViewVacation_GM.dart';
 
-
-
 Widget salesMenBuildVacationGridd_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(
@@ -24,8 +23,7 @@ Widget salesMenBuildVacationGridd_GM(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () => callNext(SalesMenVacationView_GM(), context),
-
+        onTap: () => provider.showSalesmanVacationDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -44,7 +42,7 @@ Widget salesMenBuildVacationGridd_GM(BuildContext context) {
                   children: [
                     Container(
                       height: 85,
-                      width:85,
+                      width: 85,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: const DecorationImage(

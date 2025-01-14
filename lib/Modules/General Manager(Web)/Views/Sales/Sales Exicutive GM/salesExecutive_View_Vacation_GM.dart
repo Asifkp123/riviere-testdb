@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
@@ -43,7 +44,7 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     String selectedCategory = "Inventory Out";
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -73,12 +74,11 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             children: [
-                              InkWell(
-                                onTap: () {
-                                  provider.backToPreviousScreen();
-                                },
-                                child: Padding(
-                                  padding: const EdgeInsets.all(3.0),
+                              Padding(
+                                padding: const EdgeInsets.all(3.0),
+                                child: InkWell( onTap: () {
+                              provider.backToPreviousScreen();
+                            },
                                   child: Container(
                                       decoration: BoxDecoration(
                                           color: Colors.white,
@@ -95,7 +95,7 @@ class SalesExecutiveviewVacation_GM extends StatelessWidget {
                                           ),
                                         ),
                                         onPressed: () {
-                                          back(context);
+                                      provider.backToPreviousScreen();
                                         },
                                       )),
                                 ),
