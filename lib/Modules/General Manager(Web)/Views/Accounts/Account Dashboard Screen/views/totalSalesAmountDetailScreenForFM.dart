@@ -3,8 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/custom_tabs_for_BM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/custom_tabs_for_BM.dart';
 
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
@@ -104,7 +104,7 @@ class TotalSalesAmountDetailScreenForGM extends StatelessWidget {
   }
 
   Widget _buildMainTableSectionGM(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       margin: const EdgeInsets.all(8),
       decoration: _buildBoxDecorationGM(),
@@ -151,7 +151,7 @@ class TotalSalesAmountDetailScreenForGM extends StatelessWidget {
               ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: CustomTabBarForBM(
+                child: CustomTabBarForGM(
                   tabs: _names,
                   onTabChanged: (selectedTab) {
                     provider.selectTab(selectedTab);
@@ -177,7 +177,7 @@ class TotalSalesAmountDetailScreenForGM extends StatelessWidget {
   }
 
   Widget _buildHeaderWithBackButtonGM(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
