@@ -62,6 +62,7 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -297,7 +298,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: OtpScreenCA(),
+        home: BottomNavigationBarForGuestCustomerApp(),
 
       ),
     );

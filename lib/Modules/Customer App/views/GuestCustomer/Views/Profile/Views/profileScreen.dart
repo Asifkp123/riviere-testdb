@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
-import '../../../../../widget/containerWidget.dart';  // Make sure this widget exists
+import '../../../../../widget/containerWidget.dart';
+import '../../GuestModule/CustomerSupport_GuestModule.dart';  // Make sure this widget exists
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -69,7 +71,11 @@ class ProfileScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  trailing: Icon(Icons.arrow_forward_ios,size: 18,),
+                  trailing: InkWell(
+                    onTap: () {
+                      callNext(CustomerSupportGuestModule(), context);
+                    },
+                      child: Icon(Icons.arrow_forward_ios,size: 18,)),
                 ),
               ),
               CustomListTile(

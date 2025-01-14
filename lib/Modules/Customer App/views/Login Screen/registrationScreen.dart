@@ -8,12 +8,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 
 import '../../../../Constants/fontSize.dart';
 import '../../../../Providers/MainProvider.dart';
+import 'getOtpScreen.dart';
+import 'otpScreen.dart';
 
 
 class RegistrationscreenForCA extends StatelessWidget {
@@ -195,10 +198,16 @@ class RegistrationscreenForCA extends StatelessWidget {
                           fontSize: font16,
                           height: height/15.6,
                           width:width,
-                          onPressed: (){}),
+                          onPressed: (){
+                            callNext(OtpScreenCA(), context);
+                          }),
                       sizedBoxHT25,
                       Center(child: Text_Widget(text: 'Already have an account?', fontSize: font14,color: whiteFFFF,)),
-                      Center(child: TextButton(onPressed: (){}, child: Text_Widget(text: 'Sign In',fontSize: font16,fontweight: wt500,color: blue8ED0,))),
+                      Center(child: TextButton(onPressed: (){}, child: InkWell(
+                        onTap: () {
+                          callNext(Getotpscreen(), context);
+                        },
+                          child: Text_Widget(text: 'Sign In',fontSize: font16,fontweight: wt500,color: blue8ED0,)))),
                       sizedBoxHT25,
 
 

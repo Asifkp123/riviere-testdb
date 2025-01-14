@@ -113,7 +113,7 @@ class CouponPageLogInApp extends StatelessWidget {
                                             Text(
                                               "Buy 60 Five Gallon Bottle",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
@@ -128,7 +128,7 @@ class CouponPageLogInApp extends StatelessWidget {
                                                 child: Text(
                                                   "Add-Ons",
                                                   style: GoogleFonts.poppins(
-                                                    fontSize: width / 29.99,
+                                                    fontSize: 12,
                                                     color: Color(0xffD64700).withOpacity(1),
                                                     fontWeight: wt400,
                                                   ),
@@ -139,7 +139,7 @@ class CouponPageLogInApp extends StatelessWidget {
                                             Text(
                                               "10 FIVE GALLON +",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
+                                                fontSize: 15,
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
@@ -147,7 +147,7 @@ class CouponPageLogInApp extends StatelessWidget {
                                             Text(
                                               "COOLER FREE",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 25.68,
+                                                fontSize: 15,
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),

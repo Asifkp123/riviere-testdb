@@ -3,6 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
+import '../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 
 class addToCartGuestApp extends StatelessWidget {
   const addToCartGuestApp({super.key});
@@ -79,7 +82,7 @@ class addToCartGuestApp extends StatelessWidget {
                 height: 45,
                 child: ElevatedButton(
                   onPressed: () {
-                    // Add your navigation logic here
+                    callNext(BottomNavigationBarForGuestCustomerApp(), context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue[900],

@@ -2,11 +2,14 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
+import '../../AddToCart/AddToCartGuestApp.dart';
+import '../../Payment/PaymentPageGuestApp.dart';
 
 
 class HotCoolDispenserScreen extends StatelessWidget {
@@ -59,7 +62,11 @@ class HotCoolDispenserScreen extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           // backgroundColor: greyF9F9,
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {
+              back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -368,23 +375,28 @@ class HotCoolDispenserScreen extends StatelessWidget {
                               sizedBoxWT15,
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
-                            child: Container(
-                                height: height / 20,
-                                width: width,
-                                decoration: BoxDecoration(
-                                  color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(100),
-                                  border: Border.all(color: Color(0x1F000000)),
-                                ),
-                                child: Center(
-                                  child: Text_Widget(
-                                    text: "Buy Now",
-                                    fontSize: 12,
-                                    fontweight: FontWeight.w600,
-                                    color: blue2C3F,
+                            child: InkWell(
+                              onTap:() {
+                                callNext(PaymentpageGuestApp(), context);
+                              },
+                              child: Container(
+                                  height: height / 20,
+                                  width: width,
+                                  decoration: BoxDecoration(
+                                    color: whiteFFFF,
+                                    borderRadius: BorderRadius.circular(100),
+                                    border: Border.all(color: Color(0x1F000000)),
+                                  ),
+                                  child: Center(
+                                    child: Text_Widget(
+                                      text: "Buy Now",
+                                      fontSize: 12,
+                                      fontweight: FontWeight.w600,
+                                      color: blue2C3F,
+                                    ),
                                   ),
                                 ),
-                              ),
+                            ),
                           )
                             ],
                           ),
@@ -408,26 +420,35 @@ class HotCoolDispenserScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Adjust spacing between the containers
                 children: [
                   // Go to Cart Container
-                  Container(
-                    height: height / 14,
-                    width: width / 2.4,
-                    padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
-                    decoration: BoxDecoration(
-                      color: whiteFFFF, // White background
-                      borderRadius: BorderRadius.circular(50), // Rounded corners
-                      border: Border.all(color: whiteFFFF, width: 2), // White border
-                    ),
-                    child: Center(
-                      child: Text_Widget( // Assuming Text_Widget exists and works properly
-                        text: 'Go to Cart',
-                        color: blue2C3F, // Blue text color
-                        fontSize: 16,
-                        fontweight: FontWeight.w600,
+                  InkWell(
+                    onTap: () {
+                      callNext(addToCartGuestApp(), context);
+                    },
+                    child: Container(
+                      height: height / 14,
+                      width: width / 2.4,
+                      padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                      decoration: BoxDecoration(
+                        color: whiteFFFF, // White background
+                        borderRadius: BorderRadius.circular(50), // Rounded corners
+                        border: Border.all(color: whiteFFFF, width: 2), // White border
+                      ),
+                      child: Center(
+                        child: Text_Widget( // Assuming Text_Widget exists and works properly
+                          text: 'Go to Cart',
+                          color: blue2C3F, // Blue text color
+                          fontSize: 16,
+                          fontweight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                   // Buy Now Container
-                  RoundedBlueButton(width: width/2, text: "Buy Now")
+                  InkWell(
+                    onTap: () {
+                      callNext(PaymentpageGuestApp(), context);
+                    },
+                      child: RoundedBlueButton(width: width/2, text: "Buy Now"))
                 ],
               ),
             ),

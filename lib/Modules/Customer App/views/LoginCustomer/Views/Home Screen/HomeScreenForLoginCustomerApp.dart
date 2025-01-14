@@ -164,7 +164,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
                   // Search bar
-                  SearchBarWidgetForCustomerApp(context),
+                  SearchBarWidgetForLogInApp(context),
 
                   // First Carousal......
                   SizedBox(height: height/44.78,),
@@ -438,7 +438,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                 width: width / 3.10,
                                 scale: 4.60,
                                 onTap: () {
-                                  callNext(FiveGallonBottlePage(), context);
+                                  callNext(FiveGallonBottlePageGuestApp(), context);
                                 },
                               ),
                             ],
@@ -569,7 +569,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                               Text(
                                                 "Buy 60 Five Gallon Bottle",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 14,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -584,7 +584,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                                   child: Text(
                                                     "Add-Ons",
                                                     style: GoogleFonts.poppins(
-                                                      fontSize: width / 29.99,
+                                                      fontSize: 12,
                                                       color: Color(0xffD64700).withOpacity(1),
                                                       fontWeight: wt400,
                                                     ),
@@ -595,7 +595,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                               Text(
                                                 "10 FIVE GALLON +",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -603,7 +603,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                               Text(
                                                 "COOLER FREE",
                                                 style: GoogleFonts.poppins(
-                                                  fontSize: width / 25.68,
+                                                  fontSize: 15,
                                                   fontWeight: FontWeight.w400,
                                                 ),
                                               ),
@@ -799,4 +799,56 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
       }
     );
   }
+}
+
+Widget SearchBarWidgetForLogInApp(BuildContext context) {
+  double width = MediaQuery.of(context).size.width;
+  double height = MediaQuery.of(context).size.height;
+  return Container(
+    height: height/16.10,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 8,
+          offset: Offset(4, 4),
+        ),
+      ],
+    ),
+    child: TextField(
+      decoration: InputDecoration(
+        hintText: 'Search ',
+        hintStyle: GoogleFonts.roboto(
+            fontWeight: wt400,
+            color: grey9B9B,
+            fontSize: font14
+        ),
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 24,
+              width: 1,
+              color: grey9B9B.withOpacity(0.45),
+            ),
+            Padding(
+              padding: EdgeInsets.only(right: 10, left: 10),
+              child: Image.asset('assets/SearchIcon.png', scale: 1),
+            ),
+          ],
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.transparent),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.transparent),
+        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16),
+      ),
+    ),
+  );
 }

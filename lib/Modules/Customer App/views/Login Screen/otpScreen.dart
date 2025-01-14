@@ -55,7 +55,8 @@ class OtpScreenCA extends StatelessWidget {
             width: double.infinity,
             height:  double.infinity,
             decoration: BoxDecoration(
-                image: DecorationImage( image:AssetImage('assets/gif/customerapploginbg-1_sOfxvCRi (2).gif'),
+                image: DecorationImage(
+                  image:AssetImage('assets/gif/customerapploginbg-1_sOfxvCRi (2).gif'),
                   fit: BoxFit.fill,
                 ),
 

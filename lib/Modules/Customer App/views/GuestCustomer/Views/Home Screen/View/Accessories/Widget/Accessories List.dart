@@ -5,6 +5,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../Payment/PaymentPageGuestApp.dart';
 
 
 List<String> AccessoriesName = [
@@ -199,7 +200,7 @@ Widget AccessoriesListWidget(BuildContext context) {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: () {
-                            // callNext(Paymentpage(), context);
+                            callNext(PaymentpageGuestApp(), context);
 
                           },
                           style: OutlinedButton.styleFrom(
