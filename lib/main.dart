@@ -57,6 +57,12 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
@@ -66,6 +72,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/ChatWithUs.da
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/AddMoneytowalletScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/CustomerSupportSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/In_hand_Products.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/MyWallet.dart';
@@ -78,9 +85,11 @@ import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_custom
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/referandearn_subscriber.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
 import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';

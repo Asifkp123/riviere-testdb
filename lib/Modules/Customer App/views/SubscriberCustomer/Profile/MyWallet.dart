@@ -45,7 +45,7 @@ class MyWallet extends StatelessWidget {
                       end: Alignment.bottomRight,
                     ),
                   ),
-                  height: height/8,
+                  // height: height/8,
                   margin: EdgeInsets.symmetric(horizontal: 15),
                   child: SizedBox(
                     width: width * 1,
@@ -97,12 +97,12 @@ class MyWallet extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                    left: 320,
-                    bottom: 78,
+                    right: width/10,
+                    top: width/18,
                     child: Image.asset("assets/Riviere logo arabic.png",scale: 4,)),
                 Positioned(
-                  left: 320,
-                  bottom: 25,
+                  right: width/15,
+                  bottom: width/15,
                   child: const Stack(
                     children: [
                       SizedBox(
@@ -144,7 +144,6 @@ class MyWallet extends StatelessWidget {
                       itemCount: 6,
                       shrinkWrap: true,
                       itemBuilder: (BuildContext context, int index) {
-
                         // Names List
                         List<String> names = [
                           "Added to Wallet",
@@ -187,9 +186,8 @@ class MyWallet extends StatelessWidget {
                                       Column(
                                         crossAxisAlignment: CrossAxisAlignment.start,
                                         children: [
-                                          Text_Widget(text: names[index], fontSize: font14,fontweight: wt400,color: black1111,),
+                                          Text_Widget(text: names[index], fontSize: font13,fontweight: wt400,color: black1111,),
                                           Text_Widget(text: "16-11-2024", fontSize: font10,fontweight: wt400,color: grey9B9B,),
-
                                         ],
                                       )
                                     ],
@@ -206,7 +204,7 @@ class MyWallet extends StatelessWidget {
                                           text: value[index],
                                           style: TextStyle(
                                             fontWeight: wt700,
-                                            fontSize: font18,
+                                            fontSize: font16,
                                             color: black1111,
                                           ),
                                         ),
