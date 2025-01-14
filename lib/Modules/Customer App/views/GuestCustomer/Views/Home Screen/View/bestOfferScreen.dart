@@ -1,11 +1,14 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
+import '../../AddToCart/AddToCartGuestApp.dart';
+import '../../Payment/PaymentPageGuestApp.dart';
 class BestofferScreen extends StatelessWidget {
   const BestofferScreen({super.key});
 
@@ -51,7 +54,10 @@ class BestofferScreen extends StatelessWidget {
           title: Text_Widget(text: "Best Offers", fontSize: 18,fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -483,16 +489,25 @@ class BestofferScreen extends StatelessWidget {
                       border: Border.all(color: whiteFFFF, width: 2), // White border
                     ),
                     child: Center(
-                      child: Text_Widget( // Assuming Text_Widget exists and works properly
-                        text: 'Go to Cart',
-                        color: blue2C3F, // Blue text color
-                        fontSize: 16,
-                        fontweight: FontWeight.w600,
+                      child: InkWell(
+                        onTap: () {
+                          callNext(addToCartGuestApp(), context);
+                        },
+                        child: Text_Widget( // Assuming Text_Widget exists and works properly
+                          text: 'Go to Cart',
+                          color: blue2C3F, // Blue text color
+                          fontSize: 16,
+                          fontweight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                   // Buy Now Container
-                  RoundedBlueButton(width: width/2, text: "Buy Now")
+                  InkWell(
+                    onTap: () {
+                      callNext(PaymentpageGuestApp(), context);
+                    },
+                      child: RoundedBlueButton(width: width/2, text: "Buy Now"))
 
                 ],
               ),

@@ -2,15 +2,17 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../PaymentPage/PaymentPageLoginApp.dart';
 
 
 class BottleProductDetailsScreenLoginedCA extends StatelessWidget {
-  const BottleProductDetailsScreenLoginedCA({super.key});
+  const BottleProductDetailsScreenLoginedCA({super.key,});
 
 
   @override
@@ -57,6 +59,9 @@ class BottleProductDetailsScreenLoginedCA extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
+    final int index;
+    final Function(int) onItemAdded;
+
     return SafeArea(
       child: Scaffold(
         backgroundColor:whiteFFFF,
@@ -64,7 +69,10 @@ class BottleProductDetailsScreenLoginedCA extends StatelessWidget {
           title: Text_Widget(text: "Riviere 1.5 Ltr Bottle", fontSize: 18,fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: IconButton(icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          onPressed: () {
+            back(context);
+          },),
           elevation: 0,
         ),
         body:
@@ -442,29 +450,35 @@ class BottleProductDetailsScreenLoginedCA extends StatelessWidget {
                 children: [
                   // Go to Cart Container
                   Expanded(
-                    child: Container(
-                      height: height / 14,
-                      width: width / 2.4,
-                      padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
-                      decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(50),
-                        border: Border.all(color: whiteFFFF, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 4,
-                            offset: Offset(0, 2),
+                    child: InkWell(
+                      onTap: () async {
+                        await CartLoadingDialog.show(context);
+                      },
+
+                      child: Container(
+                        height: height / 14,
+                        width: width / 2.4,
+                        padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                        decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(50),
+                          border: Border.all(color: whiteFFFF, width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.1),
+                              spreadRadius: 1,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text_Widget( // Assuming Text_Widget exists and works properly
+                            text: 'Add to Cart',
+                            color: blue3F9D, // Blue text color
+                            fontSize: 14,
+                            fontweight: wt600,
                           ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text_Widget( // Assuming Text_Widget exists and works properly
-                          text: 'Add to Cart',
-                          color: blue3F9D, // Blue text color
-                          fontSize: 14,
-                          fontweight: wt600,
                         ),
                       ),
                     ),
@@ -473,20 +487,25 @@ class BottleProductDetailsScreenLoginedCA extends StatelessWidget {
                   // Buy Now Container
                   sizedBoxWT16,
                   Expanded(
-                    child: Container(
-                      height: height / 14,
-                      width: width / 2,
-                      decoration: BoxDecoration(
-                        color: blue2C3F, // Blue background
-                        borderRadius: BorderRadius.circular(50), // Rounded corners
-                      ),
-                      child: Center(
-                        child: Text(
-                          'Buy Now',
-                          style: TextStyle(
-                            color: Colors.white, // White text color
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                    child: InkWell(
+                      onTap: () {
+                        callNext(PaymentPageLogInApp(), context);
+                      },
+                      child: Container(
+                        height: height / 14,
+                        width: width / 2,
+                        decoration: BoxDecoration(
+                          color: blue2C3F, // Blue background
+                          borderRadius: BorderRadius.circular(50), // Rounded corners
+                        ),
+                        child: Center(
+                          child: Text(
+                            'Buy Now',
+                            style: TextStyle(
+                              color: Colors.white, // White text color
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                       ),
@@ -611,4 +630,30 @@ Widget buildBulletItem(String text) {
   ),
     ],
   );
+}
+
+
+class CartLoadingDialog {
+  static Future<void> show(BuildContext context) async {
+    // Show the dialog
+    showDialog(
+      context: context,
+      barrierDismissible: false, // Prevent closing by tapping outside
+      builder: (_) {
+        return Center(
+          child: SizedBox(
+            height: 460,
+            width: 460,
+            child: Image.asset("assets/gif/cartLoading.gif", ), // Your loading GIF
+          ),
+        );
+      },
+    );
+
+    // Wait for 3 seconds
+    await Future.delayed(const Duration(seconds: 3));
+
+    // Close the dialog
+    Navigator.of(context).pop();
+  }
 }

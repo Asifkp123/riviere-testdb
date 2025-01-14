@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -10,6 +11,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../widget/containerWidget.dart';
+import '../PreviousComplaints/PreviousComplaintPage.dart';
 
 
 class ComplaintRegistrationScreen extends StatelessWidget {
@@ -34,7 +36,11 @@ class ComplaintRegistrationScreen extends StatelessWidget {
             ),
             centerTitle: true,
             backgroundColor: Color(0xFFF9F9F9),
-            leading: const Icon(Icons.arrow_back_ios, color: black1111, size: 18),
+            leading: InkWell(
+              onTap: () {
+                back(context);
+              },
+                child: const Icon(Icons.arrow_back_ios, color: black1111, size: 18)),
             elevation: 0,
           ),
           body: SingleChildScrollView(
@@ -76,7 +82,7 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  sizedBoxHT5,
+                  sizedBoxHT10,
                   Container(
                     height: height/15,
                     width: width,
@@ -103,7 +109,7 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  sizedBoxHT10,
+                  sizedBoxHT16,
                   Container(
                     height: height/7,
                     width: 120,
@@ -136,11 +142,12 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                  sizedBoxHT20,
+                  sizedBoxHT35,
                   RadioButton(),
                   sizedBoxHT20,
 
                   CustomTextFormField_Widget(
+
                     title: 'Brief the Complaint',
                     keyboardType: TextInputType.name,
                   ),
@@ -161,6 +168,9 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                     child: RoundedWhiteButton(
                       width: MediaQuery.of(context).size.width / 2.4,
                       text: "Cancel",
+                      onPressed: () {
+                        back(context);
+                      },
                     ),
                   ),
                   SizedBox(width: 10), // Add space between buttons
@@ -169,6 +179,9 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                     child: RoundedBlueButton(
                       width: MediaQuery.of(context).size.width / 2.1,
                       text: "Submit",
+                      onPressed: () {
+                        callNext(PreviousComplaintPage(), context);
+                      },
                     ),
                   ),
                 ],
@@ -206,6 +219,7 @@ class CustomTextFormField_Widget extends StatelessWidget {
       decoration: BoxDecoration(
         color: whiteFFFF,
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: whiteF5F5),
         boxShadow: [
           BoxShadow(
             color: whiteF5F5,
@@ -215,181 +229,43 @@ class CustomTextFormField_Widget extends StatelessWidget {
           ),
         ],
       ),
-      child: TextFormField(
-        controller: controller,
-        keyboardType: keyboardType ?? TextInputType.name,
-        maxLines: null, // Allows the field to grow dynamically.
-        minLines: 1, // Sets the initial number of lines.
-        decoration: InputDecoration(
-          label: Text_Widget(
-            text: title!,
-            fontSize: font18,
-            color: Color(0xff545454),
-          ),
-          hintText: hintText,
-          hintStyle: TextStyle(
-            fontSize: font12,
-            fontWeight: wt400,
-            color: grey9B9B,
-          ),
-          labelStyle: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: font16,
-              color: black0000,
+      child: Padding(
+        padding: const EdgeInsets.only(top: 8.0),
+        child: TextFormField(
+          controller: controller,
+          keyboardType: keyboardType ?? TextInputType.name,
+          maxLines: null, // Allows the field to grow dynamically.
+          minLines: 1, // Sets the initial number of lines.
+          decoration: InputDecoration(
+            label: Text_Widget(
+              text: title!,
+              fontSize: font18,
+              color: Color(0xff545454),
+            ),
+            hintText: hintText,
+            hintStyle: TextStyle(
+              fontSize: font12,
+              fontWeight: wt400,
+              color: grey9B9B,
+            ),
+            labelStyle: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: font16,
+                color: black0000,
+              ),
+            ),
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            border: const OutlineInputBorder(
+              borderSide: BorderSide.none,
             ),
           ),
-          floatingLabelBehavior: FloatingLabelBehavior.always,
-          border: const OutlineInputBorder(
-            borderSide: BorderSide.none,
-          ),
+          inputFormatters: inputFormatters,
+          onChanged: onChanged,
         ),
-        inputFormatters: inputFormatters,
-        onChanged: onChanged,
       ),
     );
   }
 }
-// class CustomTextFormField_Widget extends StatelessWidget {
-//   final TextEditingController? controller;
-//   final TextInputType? keyboardType;
-//   final String? title;
-//   final String? hintText;
-//   final List<TextInputFormatter>? inputFormatters;
-//   final ValueChanged<String>? onChanged;
-//
-//   const CustomTextFormField_Widget({
-//     super.key,
-//     this.controller,
-//     this.keyboardType,
-//     this.title,
-//     this.inputFormatters,
-//     this.onChanged,
-//     this.hintText,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       width: double.infinity,
-//       padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10), // Reduced padding
-//       decoration: BoxDecoration(
-//         color: whiteFFFF,
-//         borderRadius: BorderRadius.circular(10), // Reduced border radius
-//         boxShadow: [
-//           BoxShadow(
-//             color: whiteF5F5,
-//             blurRadius: 4, // Reduced shadow blur
-//             spreadRadius: -0.5, // Reduced shadow spread
-//             offset: const Offset(0, 2), // Reduced offset
-//           ),
-//         ],
-//       ),
-//       child: TextFormField(
-//         controller: controller,
-//         keyboardType: keyboardType ?? TextInputType.name,
-//         maxLines: null, // Allows the field to grow dynamically
-//         minLines: 1, // Sets the initial number of lines
-//         decoration: InputDecoration(
-//           label: title != null
-//               ? Text_Widget(
-//             text: title!,
-//             fontSize: font16, // Reduced font size for the label
-//             color: const Color(0xff545454),
-//           )
-//               : null,
-//           hintText: hintText,
-//           hintStyle: TextStyle(
-//             fontSize: font12,
-//             fontWeight: wt400,
-//             color: grey9B9B,
-//           ),
-//           labelStyle: GoogleFonts.poppins(
-//             textStyle: TextStyle(
-//               fontSize: font14, // Reduced font size for floating label
-//               color: black0000,
-//             ),
-//           ),
-//           floatingLabelBehavior: FloatingLabelBehavior.always,
-//           border: const OutlineInputBorder(
-//             borderSide: BorderSide.none,
-//           ),
-//         ),
-//         inputFormatters: inputFormatters,
-//         onChanged: onChanged,
-//       ),
-//     );
-//   }
-// }
-
-// class CustomTextFormField_Widget extends StatelessWidget {
-//   final TextEditingController? controller;
-//   final TextInputType? keyboardType;
-//   final String? title;
-//   final String? hintText;
-//   final List<TextInputFormatter>? inputFormatters;
-//   final ValueChanged<String>? onChanged;
-//
-//   const CustomTextFormField_Widget({
-//     super.key,
-//     this.controller,
-//     this.keyboardType,
-//     this.title,
-//     this.inputFormatters,
-//     this.onChanged,
-//     this.hintText,
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Container(
-//       width: double.infinity,
-//       padding: const EdgeInsets.only(top: 10, bottom: 5),
-//       decoration: BoxDecoration(
-//         color: whiteFFFF,
-//         borderRadius: BorderRadius.circular(20),
-//         boxShadow: [
-//           BoxShadow(
-//             color: whiteF5F5,
-//             blurRadius: 6,
-//             spreadRadius: -0.25,
-//             offset: const Offset(0, 4),
-//           ),
-//         ],
-//       ),
-//       child: TextFormField(
-//         controller: controller,
-//         keyboardType: keyboardType ?? TextInputType.name,
-//         maxLines: null, // Allows the field to grow dynamically.
-//         minLines: 1, // Sets the initial number of lines.
-//         decoration: InputDecoration(
-//           label: Text_Widget(
-//             text: title!,
-//             fontSize: font18,
-//             color: Color(0xff545454),
-//           ),
-//           hintText: hintText,
-//           hintStyle: TextStyle(
-//             fontSize: font12,
-//             fontWeight: wt400,
-//             color: grey9B9B,
-//           ),
-//           labelStyle: GoogleFonts.poppins(
-//             textStyle: TextStyle(
-//               fontSize: font16,
-//               color: black0000,
-//             ),
-//           ),
-//           floatingLabelBehavior: FloatingLabelBehavior.always,
-//           border: const OutlineInputBorder(
-//             borderSide: BorderSide.none,
-//           ),
-//         ),
-//         inputFormatters: inputFormatters,
-//         onChanged: onChanged,
-//       ),
-//     );
-//   }
-// }
 class RadioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {

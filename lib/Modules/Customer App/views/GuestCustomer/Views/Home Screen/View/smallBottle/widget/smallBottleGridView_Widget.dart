@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../Payment/PaymentPageGuestApp.dart';
 
 
 List<String> BottleName = [
@@ -198,7 +200,7 @@ Widget SmallBottleViewWidget(BuildContext context) {
                           width: double.infinity,
                           child: OutlinedButton(
                             onPressed: () {
-
+                            callNext(PaymentpageGuestApp(), context);
                             },
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,

@@ -120,6 +120,8 @@
 // }
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -159,7 +161,7 @@ class SubscriptionScreen extends StatelessWidget {
                   children: [
                     sizedBoxHT20,
                     // Text("5 Gallon Bottles",style: TextStyle(height: 2,fontSize: 60, fontWeight: FontWeight.w800,color: whiteFFFF,letterSpacing: 2),),
-      
+
                     Text_Widget(text:'5 Gallon Bottles',fontSize: 60, fontweight: FontWeight.w800,color: whiteFFFF,),
                     Text_Widget(text:'6.5 AED',fontSize: 50, fontweight: FontWeight.w500,color: whiteFFFF,),
                     RichText(
@@ -204,11 +206,15 @@ class SubscriptionScreen extends StatelessWidget {
                   ],
                 ),
               ),
-      
+
               Spacer(),
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedBlueButton( width: width, text: "Subscribe Now"),
+                child: InkWell(
+                  onTap: () {
+                    callNext(SubscribeNowScreen(), context);
+                  },
+                    child: RoundedBlueButton( width: width, text: "Subscribe Now")),
               )
             ],
           ),

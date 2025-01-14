@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../Constants/fontWeights.dart';
@@ -31,7 +32,9 @@ class NotificationScreenSubscribed_CA extends StatelessWidget {
             ),
             centerTitle: true,
             leading: IconButton(
-              onPressed: () {},
+              onPressed: () {
+                back(context);
+              },
               icon: Icon(
                 CupertinoIcons.back,
                 size: 20,

@@ -5,9 +5,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 
 import '../../../../../../../../Constants/myColors.dart';
-
-
-Widget SearchBarWidgetForCustomerApp(BuildContext context){
+Widget SearchBarWidgetForCustomerApp(BuildContext context) {
   double width = MediaQuery.of(context).size.width;
   double height = MediaQuery.of(context).size.height;
   return Container(
@@ -28,12 +26,22 @@ Widget SearchBarWidgetForCustomerApp(BuildContext context){
         hintText: 'Search ',
         hintStyle: GoogleFonts.roboto(
             fontWeight: wt400,
-            color:grey9B9B,
+            color: grey9B9B,
             fontSize: font14
         ),
-        suffixIcon: Padding(
-          padding:  EdgeInsets.only(right: 10),
-          child: Image.asset('assets/SearchIcon.png',scale: 1,),
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 24,
+              width: 1,
+              color: grey9B9B.withOpacity(0.45),
+            ),
+            Padding(
+              padding: EdgeInsets.only(right: 10, left: 10),
+              child: Image.asset('assets/SearchIcon.png', scale: 1),
+            ),
+          ],
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),

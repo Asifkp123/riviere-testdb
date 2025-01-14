@@ -628,7 +628,7 @@ class InvoiceSubscriber extends StatelessWidget {
                         Icon(Icons.file_download_outlined,color: blue2C3F,),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: "Cancel",
+                          text: "Download",
                           fontSize: 14,
                           fontweight: FontWeight.w500,
                           color: blue2C3F,
