@@ -4,10 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../PaymentPage/PaymentPageSubApp.dart';
 
 class CartpageSubApp extends StatelessWidget {
   CartpageSubApp({super.key});
@@ -377,18 +379,23 @@ class CartpageSubApp extends StatelessWidget {
 
                             ],
                           ),
-                          Container(
-                            width: width/2,
-                            padding: EdgeInsets.symmetric(vertical: 15),
-                            decoration: BoxDecoration(
-                                color: blue2C3F,
-                                borderRadius: BorderRadius.circular(20)
-                            ),
-                            child:  Row(mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text_Widget(text: "Place order",
-                                  fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,),
-                              ],
+                          InkWell(
+                            onTap: () {
+                              callNext(PaymentPageSubApp(), context);
+                            },
+                            child: Container(
+                              width: width/2,
+                              padding: EdgeInsets.symmetric(vertical: 15),
+                              decoration: BoxDecoration(
+                                  color: blue2C3F,
+                                  borderRadius: BorderRadius.circular(20)
+                              ),
+                              child:  Row(mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text_Widget(text: "Place order",
+                                    fontSize: 16,fontweight: FontWeight.w600,color: whiteFFFF,),
+                                ],
+                              ),
                             ),
                           ),
                         ],

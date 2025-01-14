@@ -7,7 +7,11 @@ import '../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import '../AddToCart/AddToCartGuestApp.dart';
 import '../Home Screen/View/Coupon/CouponPage.dart';
+import '../Home Screen/View/FiveGallonBottle/FiveGallonBottle DetailsPageGuestApp.dart';
 import '../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import '../Profile/Views/profileScreen.dart';
+import '../Subscription/Views/subscribeNowScreen.dart';
+import '../Subscription/Views/subscriptionScreen.dart';
 
 class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
   BottomNavigationBarForGuestCustomerApp({super.key});
@@ -24,17 +28,17 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
           body: IndexedStack(
             index: customerValue.currentIndex,
             children: [
-              HomeScreenForLoginCustomerApp(),
               HomeScreenForGuestCustomerApp(),
+              SubscriptionScreen(),
               CouponPage(),
               addToCartGuestApp(),
-              HomeScreenForGuestCustomerApp(),
+              ProfileScreen(),
             ],
           ),
 
           // Bottom navigation bar
           bottomNavigationBar: Container(
-            height: height / 10.45,
+            height: 80,
             child: BottomNavigationBar(
               backgroundColor: Colors.white,
               currentIndex: customerValue.currentIndex,
@@ -73,7 +77,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                         BlendMode.srcIn,
                       ),
                       child: Image.asset(
-                        'assets/icons/Home For Bottom.png',
+                        'assets/HomeIconn.png',
                         height: 24,
                         width: 24,
                         color: Colors.black,

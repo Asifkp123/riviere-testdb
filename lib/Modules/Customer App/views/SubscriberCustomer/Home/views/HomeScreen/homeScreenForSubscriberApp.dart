@@ -1,3 +1,4 @@
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -162,7 +163,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     // Search bar
-                    SearchBarSubscriberApp(context),
+                    SearchBarWidgetForSubApp(context),
 
                     // First Carousal......
                     SizedBox(height: height/44.78,),
@@ -228,7 +229,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                       "\nwill contact you soon.   After the back end team verification,"
                                       "\nthe  delivery day & route as well as sales man  contact "
                                       "details will be shown.",
-                                  fontSize: 12,
+                                  fontSize: 11,
                                   fontweight: wt500,
                                   color: Colors.black,
                                 ),
@@ -265,7 +266,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             subValue.numberForSub != 0?
                             Container(
                               height: 340,
-                              padding: EdgeInsets.symmetric(horizontal: width / 12.56, vertical: 10),
+                              padding: EdgeInsets.symmetric(horizontal: width / 22.56, vertical: 10),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(25),
                                 image: DecorationImage(
@@ -274,8 +275,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                 ),
                               ),
                               child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Column(
                                     children: [
@@ -299,13 +300,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                           fontWeight: FontWeight.w900,
                                         ),
                                       ),
-                                      SizedBox(height: 50),
+                                      sizedBoxHT10,
                                       // Direct Text widget for '23'
                                       Text(
                                         subValue.numberForSub.toString(),
                                         style: GoogleFonts.poppins(
                                           color: Colors.white,
-                                          fontSize: width / 4.30,
+                                          fontSize: 90,
                                           fontWeight: FontWeight.w900,
                                         ),
                                       ),
@@ -328,7 +329,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     child: Text(
                                       'Refill Coupon',
                                       style: GoogleFonts.poppins(
-                                        fontSize: width / 25.56,
+                                        fontSize: 12,
                                         color: Colors.black,
                                         fontWeight: wt700,
                                       ),
@@ -377,7 +378,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         textAlign: TextAlign.center,
                                         style: TextStyle(
                                           color: Colors.black,
-                                          fontSize: 14,
+                                          fontSize: 12,
                                         ),
                                       ),
 
@@ -401,7 +402,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     child: Text(
                                       'Refill Coupon',
                                       style: GoogleFonts.poppins(
-                                        fontSize: width / 25.56,
+                                        fontSize: 11,
                                         color: Colors.white,
                                         fontWeight: wt700,
                                       ),
@@ -412,7 +413,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             ),
 
 
-                           SizedBox(width: width/44.67,),
+                            SizedBox(width: 7,),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,7 +424,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     imagePath: "assets/Coupons For Grid.png",
                                     text: 'Coupons',
                                     height: 164,
-                                    width: width / 3.10,
+                                    width: width / 2.20,
                                     scale: 3.20,
                                     onTap: () {
                                       callNext(CouponPageSubApp(), context);
@@ -434,7 +435,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     imagePath: "assets/galonBottle For Grid.png",
                                     text: 'Five Gallon Bottle',
                                     height: 154,
-                                    width: width / 3.10,
+                                    width: width / 2.20,
                                     scale: 4.60,
                                     onTap: () {
                                       callNext(FiveGallonBottlePageSubApp(), context);
@@ -799,4 +800,56 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
         }
     );
   }
+}
+
+Widget SearchBarWidgetForSubApp(BuildContext context) {
+  double width = MediaQuery.of(context).size.width;
+  double height = MediaQuery.of(context).size.height;
+  return Container(
+    height: height/16.10,
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(22),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withOpacity(0.1),
+          blurRadius: 8,
+          offset: Offset(4, 4),
+        ),
+      ],
+    ),
+    child: TextField(
+      decoration: InputDecoration(
+        hintText: 'Search ',
+        hintStyle: GoogleFonts.roboto(
+            fontWeight: wt400,
+            color: grey9B9B,
+            fontSize: font14
+        ),
+        suffixIcon: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              height: 24,
+              width: 1,
+              color: grey9B9B.withOpacity(0.45),
+            ),
+            Padding(
+              padding: EdgeInsets.only(right: 10, left: 10),
+              child: Image.asset('assets/SearchIcon.png', scale: 1),
+            ),
+          ],
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.transparent),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8),
+          borderSide: BorderSide(color: Colors.transparent),
+        ),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16),
+      ),
+    ),
+  );
 }

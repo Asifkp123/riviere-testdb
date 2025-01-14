@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/myColors.dart';
+import '../Profile/complaintRegistrationScreen.dart';
 
 class PreviousComplaintPage extends StatelessWidget {
   List<String> image = [
@@ -67,6 +69,11 @@ class PreviousComplaintPage extends StatelessWidget {
               fontSize: width / 22.83,
             ),
           ),
+          leading: InkWell(
+              onTap: () {
+                back(context);
+              },
+              child: const Icon(Icons.arrow_back_ios, color: black1111, size: 18)),
           backgroundColor: Colors.grey.withOpacity(0.10),
         ),
         body: Column(
@@ -213,6 +220,7 @@ class PreviousComplaintPage extends StatelessWidget {
               padding: const EdgeInsets.all(12.0),
               child: ElevatedButton(
                 onPressed: () {
+                  callNext(ComplaintRegistrationScreen(), context);
                   // Register Complaint logic here
                 },
                 style: ElevatedButton.styleFrom(

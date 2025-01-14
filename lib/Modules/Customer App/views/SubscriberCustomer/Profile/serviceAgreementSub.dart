@@ -23,42 +23,44 @@ class serviceAgreementSub extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
     final categoryProvider = Provider.of<MainProvider>(context);
 
-    return Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(
-          title: "Service Agreements",
-          fontSize: 16,
-          fontWeight: wt500,
-          onBackPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-        body: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              SalesManagerServiceAgreementScreenTabBar(
-                onCategorySelected: (category) {
-                  categoryProvider.setSalesManagerCategory(category);
-                },
-                ServiceNew: 1,
-                SerivceExtra: 6,
-                ServiceReturn: 5,
-                ServiceLost: 2,
-                ServiceCancel: 3,
-              ),
-
-              SizedBox(
-                height: 16,
-              ),
-
-              Expanded(
-                child: getContentForSelectedCategoryForSalesManager(
-                    categoryProvider.selectedSalesManagerCategory, context),
-              ),
-            ],
+    return SafeArea(
+      child: Scaffold(
+          backgroundColor: whiteF7F7,
+          appBar: Appbar_Widget(
+            title: "Service Agreements",
+            fontSize: 16,
+            fontWeight: wt500,
+            onBackPressed: () {
+              Navigator.pop(context);
+            },
           ),
-        ));
+          body: Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              children: [
+                SalesManagerServiceAgreementScreenTabBar(
+                  onCategorySelected: (category) {
+                    categoryProvider.setSalesManagerCategory(category);
+                  },
+                  ServiceNew: 1,
+                  SerivceExtra: 6,
+                  ServiceReturn: 5,
+                  ServiceLost: 2,
+                  ServiceCancel: 3,
+                ),
+      
+                SizedBox(
+                  height: 16,
+                ),
+      
+                Expanded(
+                  child: getContentForSelectedCategoryForSalesManager(
+                      categoryProvider.selectedSalesManagerCategory, context),
+                ),
+              ],
+            ),
+          )),
+    );
   }
 
   Widget getContentForSelectedCategoryForSalesManager(

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Subscription/subScriptionNowLC.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -88,8 +90,11 @@ class SubScriptionLC extends StatelessWidget {
               Spacer(),
               Padding(
                 padding: const EdgeInsets.all(8.0),
-                child: RoundedBlueButton( width: width, text: "Subscribe Now"),
-              )
+                child: RoundedBlueButton( width: width, text: "Subscribe Now", onPressed: () {
+                  callNext(SubscriptionNowLC(), context);
+                },),
+              ),
+              sizedBoxHT10,
             ],
           ),
         ),

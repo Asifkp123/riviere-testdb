@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../../../../Constants/fontWeights.dart';
+import '../../Cart/Views/paymentSuccessScreen.dart';
 
 
 
@@ -174,8 +176,7 @@ class DeliveryTimeDialogGuestApp extends StatelessWidget {
 
                 ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
-                    // Add your submit logic here
+                   callNext(PaymentSuccessScreen(), context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Color(0xFF2C3F9F),

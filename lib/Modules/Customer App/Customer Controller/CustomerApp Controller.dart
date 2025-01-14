@@ -210,4 +210,51 @@ class CustomerController extends ChangeNotifier{
     }
   }
   notifyListeners();
+
+  // increment for GallonBottle guestApp
+  int fiveGallonBottleQuantity = 0; // Initial quantity value
+
+  void incrementFive() {
+    fiveGallonBottleQuantity++;
+    notifyListeners();
+  }
+
+  void decrementFive() {
+    if (fiveGallonBottleQuantity > 0) {
+      fiveGallonBottleQuantity--;
+      notifyListeners();
+    }
+  }
+
+  // increment for GallonBottle SubApp
+  int fiveGallonBottleSubAppQuantity = 0; // Initial quantity value
+
+  void incrementFiveSubApp() {
+    fiveGallonBottleSubAppQuantity++;
+    notifyListeners();
+  }
+
+  void decrementFiveSubApp() {
+    if (fiveGallonBottleSubAppQuantity > 0) {
+      fiveGallonBottleSubAppQuantity--;
+      notifyListeners();
+    }
+  }
+
+  // increment for GallonBottle LogIn
+  int fiveGallonBottleLogInAppQuantity = 0; // Initial quantity value
+
+  void incrementFiveLogInApp() {
+    fiveGallonBottleLogInAppQuantity++;
+    notifyListeners();
+  }
+
+  void decrementFiveLogInApp() {
+    if (fiveGallonBottleLogInAppQuantity > 0) {
+      fiveGallonBottleLogInAppQuantity--;
+      notifyListeners();
+    }
+  }
+
+
 }
