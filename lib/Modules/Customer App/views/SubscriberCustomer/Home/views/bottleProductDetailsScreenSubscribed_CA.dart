@@ -66,7 +66,11 @@ class BottleProductDetailsScreenSubscribedCA extends StatelessWidget {
           title: Text_Widget(text: "Riviere 1.5 Ltr Bottle", fontSize: 18,fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {
+              back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:

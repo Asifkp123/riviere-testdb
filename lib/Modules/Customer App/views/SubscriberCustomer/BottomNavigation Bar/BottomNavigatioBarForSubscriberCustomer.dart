@@ -28,7 +28,6 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             index: customerValue.subscriberCurrentIndex,
             children: [
               HomeScreenForSubscriberApp(),
-              // PaymentPageSubApp(),
               CouponPageSubApp(),
               CartpageSubApp(),
               ProfilescreenSubscriber(),
@@ -121,14 +120,14 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.subscriberCurrentIndex == 2
+                      color: customerValue.subscriberCurrentIndex == 1
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.subscriberCurrentIndex == 2
+                        customerValue.subscriberCurrentIndex == 1
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -150,14 +149,14 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.subscriberCurrentIndex == 3
+                      color: customerValue.subscriberCurrentIndex == 2
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.subscriberCurrentIndex == 3
+                        customerValue.subscriberCurrentIndex == 2
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,
@@ -179,14 +178,14 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
                     width: width / 7.67,
                     padding: EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: customerValue.subscriberCurrentIndex == 4
+                      color: customerValue.subscriberCurrentIndex == 3
                           ? Colors.blue.withOpacity(0.1)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: ColorFiltered(
                       colorFilter: ColorFilter.mode(
-                        customerValue.subscriberCurrentIndex == 4
+                        customerValue.subscriberCurrentIndex == 3
                             ? blue2C3F
                             : Colors.black,
                         BlendMode.srcIn,

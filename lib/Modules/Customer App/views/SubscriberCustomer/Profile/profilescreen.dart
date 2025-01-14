@@ -11,9 +11,11 @@ import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../LoginCustomer/Views/Profile/referandearn_customer.dart';
 import '../Home/views/doNotDisturbScreen_CA.dart';
+import '../Home/views/myorder_subscriber.dart';
 import 'CustomerSupportSub.dart';
 import 'In_hand_Products.dart';
 import 'MyWallet.dart';
+import 'bottleConsumption.dart';
 import 'complaintRegistrationScreen.dart';
 import 'markVacationScreen.dart';
 
@@ -57,8 +59,8 @@ class ProfilescreenSubscriber extends StatelessWidget {
      'Customer Support',
    ];
    final List<Widget>headPages=[
-     //myorders
-     //consumption history
+     MyorderSubscriber(),
+     bottleConsumption(),
      serviceAgreementSub(),
      In_hand_Products(),
      CustomerSupportSub()
@@ -741,7 +743,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                 return InkWell(
                                   onTap: (){
-
+                                    callNext(headPages[index], context);
                                   },
                                   child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
