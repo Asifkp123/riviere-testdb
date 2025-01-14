@@ -84,12 +84,12 @@ class couponUsageSub extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                      left: 310,
-                      bottom: 147,
+                    right: width/8,
+                      bottom: height/6,
                       child: Image.asset("assets/Riviere logo arabic.png",scale: 4,)),
                   Positioned(
-                      left: 230,
-                      bottom: 27,
+                      right: width/13,
+                      bottom: height/32,
                       child: Image.asset("assets/Ellipse 31.png",scale: 4,)),
 
                 ],

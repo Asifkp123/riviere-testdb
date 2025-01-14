@@ -2,12 +2,14 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Leave.dart';
 import '../salesExecutive_View_Leave_GM.dart';
 
-
 Widget salesExecutiveBuildLeaveGrid_GM(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(
@@ -21,7 +23,7 @@ Widget salesExecutiveBuildLeaveGrid_GM(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () => callNext(SalesExecutiveviewLeave_GM(),context),
+        onTap: () => provider.showSalesExecutiveVacationDetailScreen(),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -40,7 +42,7 @@ Widget salesExecutiveBuildLeaveGrid_GM(BuildContext context) {
                   children: [
                     Container(
                       height: 85,
-                      width:  85,
+                      width: 85,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: const DecorationImage(

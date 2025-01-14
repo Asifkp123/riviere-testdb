@@ -8,9 +8,6 @@ import 'package:riviere/Modules/Admin(web)/controllers/dashboardScreenController
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/crmController.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/inventoryControllers.dart';
-import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
-// import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesControllerGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/salesController.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 import 'package:riviere/Modules/Cashier(Web)/Views/cashier_searchscreen.dart';
@@ -20,6 +17,9 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/views/DashboardScreen/d
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/NewCustomers.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Home/NewCustomers.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
@@ -36,13 +36,6 @@ import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScr
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
-
-import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
-import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
-import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
-import 'Modules/Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
-import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
-
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/headCashierScreen_BM.dart';
 import 'Modules/Branch Manager (web)/views/Accounts/head_cashiers/head_cashiers_home.dart';
@@ -53,8 +46,10 @@ import 'Modules/Branch Manager (web)/views/CRM/otherCallBM.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Phone_Orders.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/Total_Raised_Tickets.dart';
 import 'Modules/Branch Manager (web)/views/CRM/views/dashboardScreen/dashboardScreenForCMR.dart';
+import 'Modules/Branch Manager (web)/views/HomeScreen/ReportScreen/newCustomerReport_BM.dart';
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
+import 'Modules/Branch Manager (web)/views/newCustomer.dart';
 import 'Modules/Branch Manager (web)/views/sales/Route/normalAndStaticToggle.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -62,6 +57,7 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
@@ -69,12 +65,6 @@ import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/L
 import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
-import 'Modules/Customer App/views/Login Screen/getOtpScreen.dart';
-import 'Modules/Customer App/views/Login Screen/otpScreen.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
-import 'Modules/Customer App/views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
@@ -83,6 +73,10 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/ChatWithUs.da
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/AddMoneytowalletScreen.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/CustomerSupportSub.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/In_hand_Products.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/MyWallet.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/couponusagesub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
@@ -92,26 +86,31 @@ import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousloc_custom
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/profilescreen_customer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/referandearn_subscriber.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
+import 'Modules/Customer Care (Web)/views/ExistingCustomer_Details.dart';
+import 'Modules/Customer Care (Web)/views/loginScreen_CustomerCare.dart';
+import 'Modules/Customer Care Manager(web)/views/newCustomers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
-
-import 'Modules/General Manager(Web)/Controllers/salesControllerGM.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/Account Dashboard Screen/views/dashboardSection.dart';
-import 'Modules/General Manager(Web)/Views/CRM/Service_Status/Customer_Details_Service_Status_CRM_GM/Widget/CustomerdetailsViewCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
+import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/dashboardScreen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/MissingAdjustment/missingAdjustmentTabbar.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/dashboradScreenForGM.dart';
+import 'Modules/General Manager(Web)/Views/Home/ExistingCustomersGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
+import 'Modules/General Manager(Web)/Views/Home/ReportScreen/salesReport_GM.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
+import 'Modules/General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Route/floorDetailsListGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
@@ -267,10 +266,10 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
-        ), ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => SubscriberController(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => ServiceArgmntController(),
         ),
@@ -284,14 +283,22 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => LogInController(),
         ),
-
-
+        ChangeNotifierProvider(
+          create: (context) => SalesControllerGM(),
+        ),
         ChangeNotifierProvider(
           create: (context) => SideBarControllerForGM(),
         ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.0)),
+            child: child!,
+          );
+        },
         // title: 'Flutter Demo',
         theme: ThemeData(
           colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),

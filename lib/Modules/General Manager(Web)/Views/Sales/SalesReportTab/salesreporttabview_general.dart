@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/penalty_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/salebyoffline_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/salebyonline_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/salesbycard_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/salesbycash_GM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesReportTab/salesbycredit_GM.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/views/sales/sales Report for Sales Exicutive/Widget/Container Widgets.dart';
+import 'companyadjustment.dart';
 
 
 Widget SalesReportDashboardGeneral(BuildContext context,int index) {
@@ -116,37 +124,57 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
               Expanded(
                 child: Column(
                   children: [
-                    Container_Widget_For_SalesReport(
-                      backgroundColor: greenF0CC,
-                      title: 'Sales By Card',
-                      paymentData: '170 AED',
-                      countData: '20',
-                      textColor: green7100,
-                    ),
-                    Container_Widget_For_SalesReport(
-                        backgroundColor: blueE0F4,
-                        title: 'Sale By Offline Coupon',
-                        paymentData: '170',
+                    InkWell(
+                      onTap: (){
+                        callNext(SalesbycardGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                        backgroundColor: greenF0CC,
+                        title: 'Sales By Card',
+                        paymentData: '170 AED',
                         countData: '20',
-                        textColor: blue51C2),
+                        textColor: green7100,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: (){
+                        callNext(SalebyofflineGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                          backgroundColor: blueE0F4,
+                          title: 'Sale By Offline Coupon',
+                          paymentData: '170',
+                          countData: '20',
+                          textColor: blue51C2),
+                    ),
                   ],
                 ),
               ),
               Expanded(
                 child: Column(
                   children: [
-                    Container_Widget_For_SalesReport(
-                        backgroundColor: blueF1F5,
-                        title: 'Sales By Credit',
-                        paymentData: '245',
-                        countData: '30',
-                        textColor: blueAFC2),
-                    Container_Widget_For_SalesReport(
-                        backgroundColor: yellowFFC1,
-                        title: 'Sale by Online coupon',
-                        paymentData: '340',
-                        countData: '40',
-                        textColor: yellowB500),
+                    InkWell(
+                      onTap: (){
+                        callNext(SalesbycreditGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                          backgroundColor: blueF1F5,
+                          title: 'Sales By Credit',
+                          paymentData: '245',
+                          countData: '30',
+                          textColor: blueAFC2),
+                    ),
+                    InkWell(
+                      onTap: (){
+                        callNext(SalebyonlineGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                          backgroundColor: yellowFFC1,
+                          title: 'Sale by Online coupon',
+                          paymentData: '340',
+                          countData: '40',
+                          textColor: yellowB500),
+                    ),
                   ],
                 ),
               ),
@@ -192,31 +220,46 @@ Widget SalesReportDashboardGeneral(BuildContext context,int index) {
               Expanded(
                 child: Column(
                   children: [
-                    Container_Widget_For_SalesReport(
-                      backgroundColor: orangeE6D2,
-                      title: 'Sales By Cash',
-                      paymentData: '1,360',
-                      countData: '160',
-                      textColor: orange770A,
+                    InkWell(
+                      onTap: (){
+                        callNext(SalesbycashGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                        backgroundColor: orangeE6D2,
+                        title: 'Sales By Cash',
+                        paymentData: '1,360',
+                        countData: '160',
+                        textColor: orange770A,
+                      ),
                     ),
-                    Container_Widget_For_SalesReport(
-                        backgroundColor: Color(0xffACFF95),
-                        title: 'Company Adjustment',
-                        paymentData: '- 85 AED',
-                        countData: '10',
-                        textColor: Color(0xff2BC500)),
+                    InkWell(
+                      onTap: (){
+                        callNext(CompanyadjustmentGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                          backgroundColor: Color(0xffACFF95),
+                          title: 'Company Adjustment',
+                          paymentData: '- 85 AED',
+                          countData: '10',
+                          textColor: Color(0xff2BC500)),
+                    ),
                   ],
                 ),
               ),
               Expanded(
                 child: Column(
                   children: [
-                    Container_Widget_For_SalesReport(
-                        backgroundColor: Color(0xffFFCFCF),
-                        title: 'Penalty',
-                        paymentData: '+ 85 AED',
-                        countData: '10',
-                        textColor: Color(0xffFF0000)),
+                    InkWell(
+                      onTap: (){
+                        callNext(PenaltyGm(), context);
+                      },
+                      child: Container_Widget_For_SalesReport(
+                          backgroundColor: Color(0xffFFCFCF),
+                          title: 'Penalty',
+                          paymentData: '+ 85 AED',
+                          countData: '10',
+                          textColor: Color(0xffFF0000)),
+                    ),
                     Container(
                       height: height / 7,
                       width: width / 1.1,

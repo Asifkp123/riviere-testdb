@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
 import '../DriverViewActive_GM.dart';
@@ -11,7 +12,7 @@ import '../DriverViewActive_GM.dart';
 
 
 Widget DriverBuildActiveGrid_GM(BuildContext context) {
-  final provider = Provider.of<DashboardScreenControllerForBM>(context);
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(
@@ -25,7 +26,7 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => callNext(DriverActiveView_GM(), context),
+          onTap: () =>provider.showDriverActiveDetailScreen(),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,

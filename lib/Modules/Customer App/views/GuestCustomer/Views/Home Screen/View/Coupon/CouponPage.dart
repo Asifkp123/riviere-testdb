@@ -5,6 +5,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import '../bestOfferScreen.dart';
+import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
 import 'Widget/CouponList Widget.dart';
 
 
@@ -22,6 +23,15 @@ class CouponPage extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          leading: IconButton(
+            onPressed: () {
+              CupertinoIcons.back(context);
+            },
+            icon: Icon(
+              Icons.arrow_back_ios,
+              size: 18,
+            ),
+          ),
           centerTitle: true,
           title: Text(
             'Coupons',
@@ -32,16 +42,6 @@ class CouponPage extends StatelessWidget {
             ),
           ),
           backgroundColor:Colors.grey.withOpacity(0.10),
-          leading: IconButton(
-            icon: Icon(
-              Icons.arrow_back_ios_new,
-              color: Colors.black,
-              size: 18,
-            ),
-            onPressed: () {
-              Navigator.pop(context);
-            },
-          ),
         ),
         body: SingleChildScrollView(
           child: Padding(

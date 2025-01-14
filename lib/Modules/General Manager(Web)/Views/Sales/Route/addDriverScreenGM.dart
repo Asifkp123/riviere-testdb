@@ -59,7 +59,7 @@ class AddDriverScreen extends StatelessWidget {
                     children: [
                       InkWell(
                         onTap: () {
-                          provider.backToPreviousScreen();
+                          provider.backRoutDetailForSalesScreen();
                         },
                         child: Container(
                           height: 30,
@@ -243,35 +243,32 @@ class AddDriverScreen extends StatelessWidget {
           ],
         ),
       ),
-      bottomNavigationBar: BottomAppBar(
-        color: whiteFFFF,
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SizedBox(
-                width: 284,
-
-                child: SecondaryButtonGM(
-                  text: 'Cancel',
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+      bottomNavigationBar: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 284,
+      
+              child: SecondaryButtonGM(
+                text: 'Cancel',
+                onPressed: () {
+                       provider.backRoutDetailForSalesScreen();
+                },
               ),
-              sizedBoxWT10,
-              SizedBox(
-                width: 284,
-                child: PrimaryButtonGM(
-                  text: "Submit",
-                  onPressed: () {
-                    Navigator.pop(context);
-                  },
-                ),
+            ),
+            sizedBoxWT10,
+            SizedBox(
+              width: 284,
+              child: PrimaryButtonGM(
+                text: "Submit",
+                onPressed: () {
+                      provider.backRoutDetailForSalesScreen();
+                },
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
 

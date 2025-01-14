@@ -7,17 +7,18 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/views/notification%20screen%20in%20logined%20Screen/notificationScreenSubsc_CA.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/views/smallBottleLogined/smallBottleScreen.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Accessories/Accessories Page.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
-import '../../../GuestCustomer/Views/Home Screen/View/Widget/Carousal Builder.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Widget/CustomerSupport Container Widget.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Widget/LastList Widget.dart';
-import '../../../GuestCustomer/Views/Home Screen/View/Widget/LocationSelection Widget.dart';
 import '../../../GuestCustomer/Views/Home Screen/View/Widget/Search Bar Widget.dart';
 import '../LoginCustomerController/LogInController.dart';
 import 'AccessoriesPageLogIn/accessoriesPageLogInApp.dart';
+import 'ChatWithUs.dart';
 import 'CouponPage/CouponPageLogInApp.dart';
 import 'FiveGallonBottlePageLogInApp/FiveGallonBottleLogInApp.dart';
 import 'Widget/LocationSelectionWidgetLogInApp.dart';
@@ -142,14 +143,24 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                   ],
                 ),
                 Spacer(),
-                Image.asset(
-                  "assets/icons/chat For Customer Home.png",
-                  scale: 4,
+                InkWell(
+                  onTap: () {
+                    callNext(chatWithUsScreen(), context);
+                  },
+                  child: Image.asset(
+                    "assets/icons/chat For Customer Home.png",
+                    scale: 4,
+                  ),
                 ),
                 SizedBox(width: 10.67),
-                Image.asset(
-                  "assets/images/notification.png",
-                  scale: 3,
+                InkWell(
+                  onTap:(){
+                    callNext(NotificationScreenLogined_CA(), context);
+                    } ,
+                  child: Image.asset(
+                    "assets/images/notification.png",
+                    scale: 3,
+                  ),
                 ),
               ],
             ),
@@ -315,6 +326,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                 ),
                                 ElevatedButton(
                                   onPressed: () {
+                                    callNext(CouponPage(), context);
                                   },
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Color(0xffFEE700).withOpacity(1),
@@ -464,7 +476,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                             height: 135,
                             width: width / 2.15,scale: 4.30,
                             onTap: () {
-                              // callNext((), context);
+                               callNext(SmallBottleScreenLoginedCA(), context);
                             },
                           ),
                         ],

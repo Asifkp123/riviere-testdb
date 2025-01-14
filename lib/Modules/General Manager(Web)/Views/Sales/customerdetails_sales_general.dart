@@ -4,11 +4,14 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/phoneorders_general.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/sales_generalscreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/my_functions.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'activityscreen_general.dart';
 
 
 
@@ -655,7 +658,7 @@ class CustomerdetailsSalesGeneral extends StatelessWidget {
               sizedBoxHT15,
               InkWell(
                 onTap: (){
-                  // callNext(ActivityScreenBranch(), context);
+                  callNext(ActivityscreenGeneral(), context);
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(vertical: 15, horizontal: 15),
@@ -688,7 +691,7 @@ class CustomerdetailsSalesGeneral extends StatelessWidget {
               sizedBoxHT10,
               InkWell(
                 onTap: (){
-                  // callNext(SalesBranchscreen(), context);
+                  callNext(SalesGeneralscreen(), context);
                 },
                 child: Container(
                   padding: EdgeInsets.symmetric(vertical: 15, horizontal: 15),
@@ -728,7 +731,7 @@ class CustomerdetailsSalesGeneral extends StatelessWidget {
                     return InkWell(
                       onTap: () {
                         if (index == 0) {
-                          // callNext(PhoneordersBranch(), context);
+                          callNext(PhoneordersGeneral(), context);
                         }
                         else if (index == 1) {
                           alertShiftloc(context);

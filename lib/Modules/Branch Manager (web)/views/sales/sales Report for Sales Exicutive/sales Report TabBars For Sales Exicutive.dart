@@ -59,19 +59,22 @@ class SalesReportTabBarForSalesExicutive extends StatelessWidget {
                         onTap: () {
                           back(context);
                         },
-                        child: Container(
-                          height: 30,
-                          width: 30,
-                          decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                  color: CupertinoColors.inactiveGray
-                                      .withOpacity(0.34)),
-                              shape: BoxShape.circle),
-                          child: Icon(
-                            Icons.arrow_back_ios_new,
-                            color: grey4F4F,
-                            size: 16,
+                        child: Padding(
+                          padding: const EdgeInsets.only(left: 10),
+                          child: Container(
+                            height: 30,
+                            width: 30,
+                            decoration: BoxDecoration(
+                                color: Colors.white,
+                                border: Border.all(
+                                    color: CupertinoColors.inactiveGray
+                                        .withOpacity(0.34)),
+                                shape: BoxShape.circle),
+                            child: Icon(
+                              Icons.arrow_back_ios_new,
+                              color: grey4F4F,
+                              size: 16,
+                            ),
                           ),
                         ),
                       ),
@@ -108,135 +111,187 @@ class SalesReportTabBarForSalesExicutive extends StatelessWidget {
                           sizedBoxHT10,
                           Row(
                             children: [
-                              Container(
-                                height: 39,
-                                padding: EdgeInsets.all(2),
-                                decoration: BoxDecoration(
-                                    color: Colors.transparent,
-                                    borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(
-                                        color: CupertinoColors.inactiveGray
-                                            .withOpacity(0.22))),
-                                child: ListView.builder(
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: menuItems.length,
-                                  itemBuilder: (context, index) {
-                                    return GestureDetector(
-                                      onTap: () {
-                                        branchValue.setSelectedIndex(index);
-                                      },
-                                      child: Container(
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 20),
-                                        margin: const EdgeInsets.symmetric(
-                                            horizontal: 13),
-                                        alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color:  branchValue.selectedIndex == index
-                                              ? const Color(0xFF3F51B5)
-                                              : Color(0xffEBEBEB)
-                                                  .withOpacity(1),
-                                          borderRadius:
-                                              BorderRadius.circular(8),
-                                        ),
-                                        child: Text(
-                                          menuItems[index],
-                                          style: TextStyle(
-                                            color:branchValue.selectedIndex == index
-                                                ? Colors.white
-                                                : Colors.black,
-                                            fontSize: font14,
-                                          ),
-                                        ),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              ),
-                              sizedBoxWT20,
-                              InkWell(
-                                onTap: () => branchValue
-                                    .fromeDatepickerForSalesReportTabPage(
-                                        context),
+                              Expanded(
                                 child: Container(
-                                  width: 298,
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 9, horizontal: 16),
+                                  height: 45,
+                                  padding: EdgeInsets.symmetric(vertical: 4,horizontal: 10),
                                   decoration: BoxDecoration(
                                       color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(14),
+                                      borderRadius: BorderRadius.circular(10),
                                       border: Border.all(
                                           color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.34),
-                                          width: 1)),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      branchValue.selectedFromDateSalesReportTab !=
-                                              null
-                                          ? Text(DateFormat('dd/MM/yyyy')
-                                              .format(branchValue
-                                                  .selectedFromDateSalesReportTab!))
-                                          : Text(
-                                            "From Date",
-                                            style: GoogleFonts.poppins(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 14,
+                                              .withOpacity(0.22))),
+                                  child: GridView.builder(
+                                    itemCount: menuItems.length,
+                                    physics: NeverScrollableScrollPhysics(),
+                                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 4, // Set the number of items per row
+                                        crossAxisSpacing: 10.0, // Spacing between columns
+                                        mainAxisSpacing: 10,
+                                        mainAxisExtent: 35// Spacing between rows
+                                    ),
+                                    itemBuilder: (context, index) {
+                                      return GestureDetector(
+                                        onTap: () {
+                                          branchValue.setSelectedIndex(index);
+                                        },
+                                        child:Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                                          alignment: Alignment.center,
+                                          decoration: BoxDecoration(
+                                            color:  branchValue.selectedIndex == index
+                                                ? const Color(0xFF3F51B5)
+                                                : Color(0xffEBEBEB)
+                                                .withOpacity(1),
+                                            borderRadius:
+                                            BorderRadius.circular(8),
+                                          ),
+                                          child: Text(
+                                            menuItems[index],
+                                            style: TextStyle(
+                                              color:branchValue.selectedIndex == index
+                                                  ? Colors.white
+                                                  : Colors.black,
+                                              fontSize: font14,
                                             ),
-                                            overflow: TextOverflow.ellipsis,
                                           ),
-                                      const Icon(
-                                        Icons.calendar_month,
-                                        color: grey5454,
-                                      ),
-                                    ],
+                                        ),
+                                      );
+                                    },
                                   ),
+
+                                  // ListView.builder(
+                                  //   shrinkWrap: true,
+                                  //   scrollDirection: Axis.horizontal,
+                                  //   itemCount: menuItems.length,
+                                  //   itemBuilder: (context, index) {
+                                  //     return GestureDetector(
+                                  //       onTap: () {
+                                  //         branchValue.setSelectedIndex(index);
+                                  //       },
+                                  //       child: Container(
+                                  //         padding: const EdgeInsets.symmetric(
+                                  //             horizontal: 20),
+                                  //         margin: const EdgeInsets.symmetric(
+                                  //             horizontal: 13),
+                                  //         alignment: Alignment.center,
+                                  //         decoration: BoxDecoration(
+                                  //           color:  branchValue.selectedIndex == index
+                                  //               ? const Color(0xFF3F51B5)
+                                  //               : Color(0xffEBEBEB)
+                                  //                   .withOpacity(1),
+                                  //           borderRadius:
+                                  //               BorderRadius.circular(8),
+                                  //         ),
+                                  //         child: Text(
+                                  //           menuItems[index],
+                                  //           style: TextStyle(
+                                  //             color:branchValue.selectedIndex == index
+                                  //                 ? Colors.white
+                                  //                 : Colors.black,
+                                  //             fontSize: font14,
+                                  //           ),
+                                  //         ),
+                                  //       ),
+                                  //     );
+                                  //   },
+                                  // ),
                                 ),
                               ),
                               sizedBoxWT20,
-                              InkWell(
-                                onTap: () => branchValue
-                                    .ToDatepickerForSalesReportTabPage(context),
-                                child: Container(
-                                  width: 298,
-                                  padding: const EdgeInsets.symmetric(
-                                      vertical: 9, horizontal: 16),
-                                  decoration: BoxDecoration(
-                                      color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(14),
-                                      border: Border.all(
-                                          color: CupertinoColors.inactiveGray
-                                              .withOpacity(0.34),
-                                          width: 1)),
-                                  child: Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      branchValue.selectedToDateSalesReportTab !=
-                                              null
-                                          ? Text(DateFormat('dd/MM/yyyy')
-                                              .format(branchValue
+                              Expanded(
+                                child: Row(
+                                  children: [
+                                    Flexible(
+                                      flex: 1,
+                                      child: InkWell(
+                                        onTap: () => branchValue
+                                            .fromeDatepickerForSalesReportTabPage(
+                                                context),
+                                        child: Container(
+                                          width: 298,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8, horizontal: 16),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius: BorderRadius.circular(14),
+                                              border: Border.all(
+                                                  color: CupertinoColors.inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.calendar_month,
+                                                color: grey5454,
+                                              ),
+                                              branchValue.selectedFromDateSalesReportTab !=
+                                                      null
+                                                  ? Text(DateFormat('dd/MM/yyyy')
+                                                      .format(branchValue
+                                                          .selectedFromDateSalesReportTab!))
+                                                  : Text(
+                                                    "From Date",
+                                                    style: GoogleFonts.poppins(
+                                                      color: grey5454,
+                                                      fontWeight: FontWeight.w400,
+                                                      fontSize: 14,
+                                                    ),
+                                                    overflow: TextOverflow.ellipsis,
+                                                  ),
+                                    
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    sizedBoxWT20,
+                                    Flexible(
+                                      flex: 1,
+                                      child: InkWell(
+                                        onTap: () => branchValue
+                                            .ToDatepickerForSalesReportTabPage(context),
+                                        child: Container(
+                                          width: 298,
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 8, horizontal: 16),
+                                          decoration: BoxDecoration(
+                                              color: Colors.transparent,
+                                              borderRadius: BorderRadius.circular(14),
+                                              border: Border.all(
+                                                  color: CupertinoColors.inactiveGray
+                                                      .withOpacity(0.34),
+                                                  width: 1)),
+                                          child: Row(
+                                            children: [
+                                              const Icon(
+                                                Icons.calendar_month,
+                                                color: grey5454,
+                                              ),
+                                              branchValue.selectedToDateSalesReportTab !=
+                                                  null
+                                                  ? Text(DateFormat('dd/MM/yyyy')
+                                                  .format(branchValue
                                                   .selectedToDateSalesReportTab!))
-                                          : Text(
-                                            "To Date",
-                                            style: GoogleFonts.poppins(
-                                              color: grey5454,
-                                              fontWeight: FontWeight.w400,
-                                              fontSize: 14,
-                                            ),
-                                            overflow: TextOverflow.ellipsis,
+                                                  : Text(
+                                                "To Date",
+                                                style: GoogleFonts.poppins(
+                                                  color: grey5454,
+                                                  fontWeight: FontWeight.w400,
+                                                  fontSize: 14,
+                                                ),
+                                                overflow: TextOverflow.ellipsis,
+                                              ),
+                                
+                                            ],
                                           ),
-                                      const Icon(
-                                        Icons.calendar_month,
-                                        color: grey5454,
+                                        ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
                               ),
+                             
                             ],
                           ),
                           Center(

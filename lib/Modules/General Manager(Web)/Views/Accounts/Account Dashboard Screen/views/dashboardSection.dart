@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -15,7 +15,7 @@ class DashboardScreenForAccInGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateProvider = Provider.of<DashboardScreenControllerForBM>(context);
+    final dateProvider = Provider.of<DashboardScreenControllerForGM>(context);
     return Scaffold(body
         : Container(
         height: double.infinity,
@@ -53,7 +53,7 @@ class DashboardScreenForAccInGM extends StatelessWidget {
                                 lastDate: DateTime.now(),
                               );
                               if (pickedDate != null) {
-                                dateProvider.updateDateGM(pickedDate);
+                                dateProvider.updateDate(pickedDate);
                               }
                             },
                             child: Container(
@@ -68,9 +68,9 @@ class DashboardScreenForAccInGM extends StatelessWidget {
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     Text(
-                                      dateProvider.selectedDateGM == DateTime.now()
+                                      dateProvider.selectedDate == DateTime.now()
                                           ? "Today"
-                                          : "${dateProvider.selectedDateGM.toLocal()}"
+                                          : "${dateProvider.selectedDate.toLocal()}"
                                           .split(' ')[0],
                                       style: TextStyle(fontSize: 16),
                                     ),

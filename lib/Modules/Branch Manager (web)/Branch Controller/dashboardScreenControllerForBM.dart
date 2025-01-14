@@ -503,14 +503,14 @@ class DashboardScreenControllerForBM with ChangeNotifier {
   }
 
 
-  DateTime _selectedDateGM = DateTime.now();
+  // DateTime _selectedDateGM = DateTime.now();
 
-  DateTime get selectedDateGM => _selectedDateGM;
+  // DateTime get selectedDateGM => _selectedDateGM;
 
-  void updateDateGM(DateTime newDate) {
-    _selectedDateGM = newDate;
-    notifyListeners();
-  }
+  // void updateDateGM(DateTime newDate) {
+  //   _selectedDateGM = newDate;
+  //   notifyListeners();
+  // }
 //
 //   bool? showCustomerDetails;
 //   bool? showAddProduct;
