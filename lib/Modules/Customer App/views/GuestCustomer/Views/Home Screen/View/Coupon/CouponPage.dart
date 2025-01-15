@@ -3,10 +3,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Home%20Screen/bestOfferLC.dart';
 
-import '../bestOfferScreen.dart';
+
 import '../../../../../../../../Constants/my_functions.dart' as CupertinoIcons;
+import '../../../../../../../../constants/my_functions.dart';
+import '../bestOfferScreen.dart';
 import 'Widget/CouponList Widget.dart';
 
 
@@ -69,8 +71,8 @@ class CouponPage extends StatelessWidget {
                         scrollDirection: Axis.horizontal,
                         children: List.generate(downNmae.length, (subIndex) {
                           return InkWell(
-                            onTap: () {
-                              callNext(BestofferScreen(), context);
+                            onTap:(){
+                              callNext(BestOfferLC(), context);
                             },
                             child: Container(
                               margin: EdgeInsets.symmetric(horizontal: 8),

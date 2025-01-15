@@ -4,10 +4,15 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/MyordersCustomer.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/referandearn_customer.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Profile/serviceAgreement.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Login Screen/getOtpScreen.dart';
+import '../../ActivityLogsPage.dart';
 import '../../../SubscriberCustomer/Profile/MyWallet.dart';
 
 class ProfilescreenCustomer extends StatelessWidget {
@@ -150,7 +155,7 @@ class ProfilescreenCustomer extends StatelessWidget {
                                     InkWell(
                                       onTap: (){
                                         val.toggleprof();
-      
+
                                       },
                                       child: val.isExpandedprof?Container(
                                         padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
@@ -311,22 +316,22 @@ class ProfilescreenCustomer extends StatelessWidget {
                                         ),
                                       ),
                                     )
-      
+
                                   ],
                                 ),
-      
-      
-      
-      
-      
-      
-      
-      
+
+
+
+
+
+
+
+
                               ],
                             ),
                           ),
-      
-      
+
+
                     ),
                         Positioned(
                             top:0,left: 33,
@@ -338,7 +343,7 @@ class ProfilescreenCustomer extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 color: whiteFFFF,
                               ),
-      
+
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
                                   Container(
@@ -374,258 +379,262 @@ class ProfilescreenCustomer extends StatelessWidget {
                               ),
                             ))
                       ],
-                  ),
-                    sizedBoxHT15,
-                    InkWell(
-                      onTap: (){
-                        callNext(ReferandearnCustomer(), context);
-                      },
-                      child: Container(
-                        width: width,
-                        padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
-                        decoration: BoxDecoration(
-                            color: blueDBF3FF,
-                            borderRadius: BorderRadius.circular(20)
-                        ),
-                        child:  Row(
-                          children: [
-                            Image.asset("assets/icons/share-02.png",scale: 4,),
-                            sizedBoxWT10,
-                            Column(crossAxisAlignment: CrossAxisAlignment.start,
+                  ),sizedBoxHT15,
+                  InkWell(
+                    onTap: (){
+                      callNext(ReferandearnCustomer(), context);
+                    },
+                    child: Container(
+                      width: width,
+                      padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
+                      decoration: BoxDecoration(
+                          color: blueDBF3FF,
+                          borderRadius: BorderRadius.circular(20)
+                      ),
+                      child:  Row(
+                        children: [
+                          Image.asset("assets/icons/share-02.png",scale: 4,),
+                          sizedBoxWT10,
+                          Column(crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(text: "Refer & Earn",
+                                fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                              Text_Widget(text: "Earn Five Gallon Free",
+                                fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                            ],
+                          ),
+                          Spacer(),
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: 12,vertical: 8),
+                            decoration: BoxDecoration(
+                                color: blue2C3F,
+                                borderRadius: BorderRadius.circular(39)
+                            ),
+                            child:  Row(
                               children: [
-                                Text_Widget(text: "Refer & Earn",
-                                  fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
-                                Text_Widget(text: "Earn Five Gallon Free",
-                                  fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                                Text_Widget(text: "Share",
+                                  fontSize: 13,fontweight: FontWeight.w500,color: Colors.white,),
+                                sizedBoxWT8,
+                                Icon(Icons.share,color: Colors.white,size: 15,),
+
                               ],
                             ),
-                            Spacer(),
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 12,vertical: 8),
-                              decoration: BoxDecoration(
-                                  color: blue2C3F,
-                                  borderRadius: BorderRadius.circular(39)
-                              ),
-                              child:  Row(
-                                children: [
-                                  Text_Widget(text: "Share",
-                                    fontSize: 13,fontweight: FontWeight.w500,color: Colors.white,),
-                                  sizedBoxWT8,
-                                  Icon(Icons.share,color: Colors.white,size: 15,),
-      
-                                ],
-                              ),
-                            ),
-      
-      
-      
-      
-                          ],
-                        ),
+                          ),
+
+
+
+
+                        ],
                       ),
                     ),
-      
-                    sizedBoxHT15,
-                    SizedBox(
-                      child: ListView.builder(
-                          itemCount: head.length,
-                          shrinkWrap: true,
-                          physics: const NeverScrollableScrollPhysics(),
-                          itemBuilder: (BuildContext context, int index) {
-      
-                            return InkWell(
-                              onTap: (){
-      
+                  ),
+
+                  sizedBoxHT15,
+                  SizedBox(
+                    child: ListView.builder(
+                        itemCount: head.length,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemBuilder: (BuildContext context, int index) {
+
+                          return InkWell(
+                            onTap: (){
+                              head[index]=='My Orders' ? Navigator.push(context, MaterialPageRoute(builder: (context) => Myorderscustomer(),)) :
+                              head[index]=='Service Agreements' ?  Navigator.push(context, MaterialPageRoute(builder: (context) => serviceAgreement(),)) :
+                              head[index]=='My Activity' ?  Navigator.push(context, MaterialPageRoute(builder: (context) => ActivitylogsPage(),)) :
+                              Navigator.push(context, MaterialPageRoute(builder: (context) => CustomerSupportLogin(),));
                               },
-                              child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                                  margin: const EdgeInsets.symmetric(vertical: 5),
-                                  width: width,
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(20),
-                                    color: whiteFFFF,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Color(0x0F000000), // Equivalent to #0000000F (6% opacity black)
-                                        blurRadius: 10.0, // Matches the 10px blur radius in CSS
-                                        spreadRadius: 0.2, // Matches the 0.2px spread radius in CSS
-                                        offset: Offset(0, 0), // Matches the x (0px) and y (0px) offsets
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Column(crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text_Widget(text: head[index],
-                                            fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
-                                          sizedBoxHT5,
-                                          Row(
-                                            children: [
-                                              Image.asset(demoImage[index],scale: 4,),
-                                              sizedBoxWT5,
-                                              Text_Widget(text: headitem[index],
-                                                fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
-                                      Spacer(),
-                                      Icon(Icons.keyboard_arrow_right)
-      
-      
-      
-                                    ],
-                                  )
-      
-                              ),
-                            );
-                          }
-                      ),
+                            child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                                margin: const EdgeInsets.symmetric(vertical: 5),
+                                width: width,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(20),
+                                  color: whiteFFFF,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Color(0x0F000000), // Equivalent to #0000000F (6% opacity black)
+                                      blurRadius: 10.0, // Matches the 10px blur radius in CSS
+                                      spreadRadius: 0.2, // Matches the 0.2px spread radius in CSS
+                                      offset: Offset(0, 0), // Matches the x (0px) and y (0px) offsets
+                                    ),
+                                  ],
+                                ),
+                                child: Row(
+                                  children: [
+                                    Column(crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text_Widget(text: head[index],
+                                          fontSize: 14,fontweight: FontWeight.w500,color: black1111,),
+                                        sizedBoxHT5,
+                                        Row(
+                                          children: [
+                                            Image.asset(demoImage[index],scale: 4,),
+                                            sizedBoxWT5,
+                                            Text_Widget(text: headitem[index],
+                                              fontSize: 11,fontweight: FontWeight.w300,color: black1111,),
+                                          ],
+                                        ),
+                                      ],
+                                    ),
+                                    Spacer(),
+                                    Icon(Icons.keyboard_arrow_right)
+
+
+
+                                  ],
+                                )
+
+                            ),
+                          );
+                        }
                     ),
-                    sizedBoxHT15,
-                    InkWell(
-                      onTap: (){
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          width: width,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/privacy.png",scale: 4,),
-                              sizedBoxWT8,
-                              Text_Widget(text: "Privacy Policy",
-                                fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                              Spacer(),
-                              Icon(Icons.keyboard_arrow_right),
-      
-      
-      
-      
-                            ],
-                          )
-      
-                      ),
+                  ),
+                  sizedBoxHT15,
+                  InkWell(
+                    onTap: (){
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset("assets/icons/privacy.png",scale: 4,),
+                            sizedBoxWT8,
+                            Text_Widget(text: "Privacy Policy",
+                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                            Spacer(),
+                            Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                          ],
+                        )
+
                     ),
-                    InkWell(
-                      onTap: (){
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          width: width,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/information-circle.png",scale: 4,),
-                              sizedBoxWT5,
-                              Text_Widget(text: "Term and Conditions",
-                                fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                              Spacer(),
-                              Icon(Icons.keyboard_arrow_right),
-      
-      
-      
-      
-                            ],
-                          )
-      
-                      ),
+                  ),
+                  InkWell(
+                    onTap: (){
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset("assets/icons/information-circle.png",scale: 4,),
+                            sizedBoxWT5,
+                            Text_Widget(text: "Term and Conditions",
+                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                            Spacer(),
+                            Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                          ],
+                        )
+
                     ),
-                    InkWell(
-                      onTap: (){
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          width: width,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/contactus.png",scale: 4,),
-                              sizedBoxWT5,
-                              Text_Widget(text: "Contact Us",
-                                fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                              Spacer(),
-                              Icon(Icons.keyboard_arrow_right),
-      
-      
-      
-      
-                            ],
-                          )
-      
-                      ),
+                  ),
+                  InkWell(
+                    onTap: (){
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset("assets/icons/contactus.png",scale: 4,),
+                            sizedBoxWT5,
+                            Text_Widget(text: "Contact Us",
+                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                            Spacer(),
+                            Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                          ],
+                        )
+
                     ),
-                    InkWell(
-                      onTap: (){
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          width: width,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/aboutus.png",scale: 4,),
-                              sizedBoxWT5,
-                              Text_Widget(text: "About Us",
-                                fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                              Spacer(),
-                              Icon(Icons.keyboard_arrow_right),
-      
-      
-      
-      
-                            ],
-                          )
-      
-                      ),
+                  ),
+                  InkWell(
+                    onTap: (){
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset("assets/icons/aboutus.png",scale: 4,),
+                            sizedBoxWT5,
+                            Text_Widget(text: "About Us",
+                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                            Spacer(),
+                            Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                          ],
+                        )
+
                     ),
-                    InkWell(
-                      onTap: (){
-                      },
-                      child: Container(
-                          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
-                          margin: const EdgeInsets.symmetric(vertical: 5),
-                          width: width,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            color: whiteFFFF,
-                          ),
-                          child: Row(
-                            children: [
-                              Image.asset("assets/icons/return.png",scale: 4,),
-                              sizedBoxWT5,
-                              Text_Widget(text: "Return and Cancellation Policy",
-                                fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
-                              Spacer(),
-                              Icon(Icons.keyboard_arrow_right),
-      
-      
-      
-      
-                            ],
-                          )
-      
-                      ),
+                  ),
+                  InkWell(
+                    onTap: (){
+                    },
+                    child: Container(
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+                        margin: const EdgeInsets.symmetric(vertical: 5),
+                        width: width,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20),
+                          color: whiteFFFF,
+                        ),
+                        child: Row(
+                          children: [
+                            Image.asset("assets/icons/return.png",scale: 4,),
+                            sizedBoxWT5,
+                            Text_Widget(text: "Return and Cancellation Policy",
+                              fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                            Spacer(),
+                            Icon(Icons.keyboard_arrow_right),
+
+
+
+
+                          ],
+                        )
+
                     ),
-                    sizedBoxWT25,
-                    Center(
+                  ),
+                  sizedBoxWT25,
+                  Center(
+                    child: InkWell(
+                      onTap: () => callNext(Getotpscreen(), context),
                       child: Container(
                         padding: EdgeInsets.symmetric(vertical: 10),
                           width: width/2.5,
@@ -647,25 +656,25 @@ class ProfilescreenCustomer extends StatelessWidget {
                                 fontSize: 14,fontweight: FontWeight.w500,color: redF575A,),
                               sizedBoxWT5,
                               Image.asset("assets/icons/log.png",scale: 4,),
-      
-      
-      
-      
-      
+
+
+
+
+
                             ],
                           )
-      
+
                       ),
-                    )
-      
-      
-      
-      
-      
-                  ],
-                );
-              }
-            ),
+                    ),
+                  )
+
+
+
+
+
+                ],
+              );
+            }),
           ),
         ),
       ),

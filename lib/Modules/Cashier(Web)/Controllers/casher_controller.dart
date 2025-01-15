@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
+
 class CashierControllers with ChangeNotifier {
   ///select date for coupon details
 
@@ -83,5 +85,42 @@ class CashierControllers with ChangeNotifier {
   bool isVisiblecashier(int index) {
     return isCashier[index]??false;
   }
+
+  List<Map<String, dynamic>> _tabs = [
+    {"title": "Route 115 - A", "page": RoutePage()},
+    {"title": "Route 116 - B", "page": RoutePage()},
+    {"title": "Route 116 - C", "page": RoutePage()},
+    {"title": "Route 116 - D", "page": RoutePage()},
+  ];
+
+  List<Map<String, dynamic>> get tabs => _tabs;
+
+  void addTab(String title, Widget page) {
+    _tabs.add({"title": title, "page": page});
+    notifyListeners();
+  }
+
+  void closeTab(int index) {
+    _tabs.removeAt(index);
+    notifyListeners();
+  }
+
+
+  List<Map<String, String>> _items = [
+    {"route": "Route No :105 A", "salesman": "Sainul Abid, Muhammed Naushad"},
+    {"route": "Route No :106 B", "salesman": "John Doe, Jane Smith"},
+    {"route": "Route No :107 C", "salesman": "Alice, Bob"},
+    {"route": "Route No :108 D", "salesman": "Sainul Abid, Muhammed Naushad"},
+    {"route": "Route No :109 F", "salesman": "John Doe, Jane Smith"},
+  ];
+
+  List<Map<String, String>> get items => _items;
+
+  void removeItem(int index) {
+    _items.removeAt(index);
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
+
+
 
 }

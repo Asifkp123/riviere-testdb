@@ -216,6 +216,7 @@ class CustomAutocompleteweb extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
+          margin: EdgeInsets.symmetric(horizontal: 10),
           height: 85,
           width: 600,
           padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),

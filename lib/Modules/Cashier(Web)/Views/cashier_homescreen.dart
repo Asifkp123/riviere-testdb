@@ -93,13 +93,13 @@ class CashierHomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: SingleChildScrollView(
-        child: Consumer<MainProvider>(builder: (context, value, child) {
+        child: Consumer<CashierControllers>(builder: (context, val, child) {
           return Column(
             children: [
               Container(
                   padding: EdgeInsets.symmetric(
-                      horizontal: width / 80, vertical: 12),
-                  height: height / 10,
+                      horizontal: 15, ),
+                  height: 80,
                   width: width,
                   decoration: const BoxDecoration(color: blue2C3F),
                   child: Row(
@@ -107,194 +107,70 @@ class CashierHomeScreen extends StatelessWidget {
                     children: [
                       Row(
                         children: [
-                          Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width / 120, vertical: 5),
-                              width: width / 6,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: blue008E),
-                                    child: Image.asset(
-                                      "assets/icons/route.png",
-                                      scale: 6,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Ruote 115 - A",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: width / 80,
-                                      color: black1111,
-                                    ),
-                                  ),
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: greyE8E8),
-                                    child: Icon(
-                                      Icons.close,
-                                      color: grey5454,
-                                      size: width / 80,
-                                    ),
-                                  ),
-                                ],
-                              )),
-                          SizedBox(
-                            width: width / 50,
-                          ),
-                          Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width / 120, vertical: 5),
-                              width: width / 6,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF.withOpacity(0.5)),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: blue008E),
-                                    child: Image.asset(
-                                      "assets/icons/route.png",
-                                      scale: 6,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Ruote 115 - A",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: width / 80,
-                                      color: black1111,
-                                    ),
-                                  ),
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: greyE8E8),
-                                    child: Icon(
-                                      Icons.close,
-                                      color: grey5454,
-                                      size: width / 80,
-                                    ),
-                                  ),
-                                ],
-                              )),
-                          SizedBox(
-                            width: width / 50,
-                          ),
-                          Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width / 120, vertical: 5),
-                              width: width / 6,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF.withOpacity(0.5)),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: blue008E),
-                                    child: Image.asset(
-                                      "assets/icons/route.png",
-                                      scale: 6,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Ruote 115 - A",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: width / 80,
-                                      color: black1111,
-                                    ),
-                                  ),
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: greyE8E8),
-                                    child: Icon(
-                                      Icons.close,
-                                      color: grey5454,
-                                      size: width / 80,
-                                    ),
-                                  ),
-                                ],
-                              )),
-                          SizedBox(
-                            width: width / 50,
-                          ),
-                          Container(
-                              padding: EdgeInsets.symmetric(
-                                  horizontal: width / 120, vertical: 5),
-                              width: width / 6,
-                              decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(15),
-                                  color: whiteFFFF.withOpacity(0.5)),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: blue008E),
-                                    child: Image.asset(
-                                      "assets/icons/route.png",
-                                      scale: 6,
-                                    ),
-                                  ),
-                                  Text(
-                                    "Ruote 115 - A",
-                                    style: GoogleFonts.poppins(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: width / 80,
-                                      color: black1111,
-                                    ),
-                                  ),
-                                  Container(
-                                    height: 30,
-                                    width: width / 50,
-                                    decoration: const BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: greyE8E8),
-                                    child: Icon(
-                                      Icons.close,
-                                      color: grey5454,
-                                      size: width / 80,
-                                    ),
-                                  ),
-                                ],
-                              )),
-                          SizedBox(
-                            width: width / 40,
-                          ),
+    SizedBox(
+      height: 50,
+      child: ListView.builder(
+        shrinkWrap: true,
+      scrollDirection: Axis.horizontal,
+      itemCount: val.tabs.length,
+      itemBuilder: (context, index) {
+        final tab = val.tabs[index];
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 5),
+          child: Container(
+            padding: EdgeInsets.symmetric(
+                horizontal: 10, vertical: 5),
+            width: 175,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(15),
+              color: index==0?Colors.white:whiteFFFF.withOpacity(0.15),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  height: 25,
+                  width: 25,
+                  decoration: const BoxDecoration(
+                      shape: BoxShape.circle, color: blue008E),
+                  child: Image.asset(
+                    "assets/icons/route.png",
+                    scale: 4,
+                  ),
+                ),
+                Text(
+                  tab["title"],
+                  style: GoogleFonts.poppins(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color:  index==0?black1111:whiteFFFF,
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => val.closeTab(index),
+                  child: Container(
+                    height: 25,
+                    width: 25,
+                    decoration: const BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: greyEBEB),
+                    child: Icon(
+                      Icons.close,
+                      color: Colors.black54,
+                      size: 18,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+            ),
+    )
+
+
+
                         ],
                       ),
                       Row(
@@ -304,8 +180,8 @@ class CashierHomeScreen extends StatelessWidget {
                               callNext(CreditSettlementScreen(), context);
                             },
                             child: Container(
-                                height: height / 20,
-                                width: width / 8,
+                                height: 40,
+                                width: 185,
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(9),
                                     image: const DecorationImage(
@@ -318,7 +194,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     Icon(
                                       Icons.credit_card,
                                       color: whiteFFFF,
-                                      size: width / 90,
+                                      size: 15,
                                     ),
                                     const SizedBox(
                                       width: 5,
@@ -327,7 +203,7 @@ class CashierHomeScreen extends StatelessWidget {
                                       "Credit Settlement",
                                       style: GoogleFonts.poppins(
                                         fontWeight: FontWeight.w500,
-                                        fontSize: width / 100,
+                                        fontSize: 14,
                                         color: whiteFFFF,
                                       ),
                                     ),
@@ -337,15 +213,20 @@ class CashierHomeScreen extends StatelessWidget {
                           SizedBox(
                             width: width / 60,
                           ),
-                          Container(
-                            height: 30,
-                            width: width / 40,
-                            decoration: const BoxDecoration(
-                                shape: BoxShape.circle, color: blueDBF3),
-                            child: Icon(
-                              Icons.remove,
-                              color: black1111,
-                              size: width / 80,
+                          InkWell(
+                            onTap: (){
+                              Navigator.pop(context);
+                            },
+                            child: Container(
+                              height: 32,
+                              width: 32,
+                              decoration: const BoxDecoration(
+                                  shape: BoxShape.circle, color: blueDBF3),
+                              child: Icon(
+                                Icons.remove,
+                                color: black1111,
+                                size: 18,
+                              ),
                             ),
                           ),
                           SizedBox(
@@ -353,18 +234,17 @@ class CashierHomeScreen extends StatelessWidget {
                           ),
                           InkWell(
                             onTap: () {
-                              Navigator.pop(context);
-                              Navigator.pop(context);
+                             back(context);
                             },
                             child: Container(
-                              height: 30,
-                              width: width / 40,
+                              height: 32,
+                              width: 32,
                               decoration: const BoxDecoration(
                                   shape: BoxShape.circle, color: redDD100),
                               child: Icon(
                                 Icons.close,
                                 color: whiteFFFF,
-                                size: width / 80,
+                                size: 18,
                               ),
                             ),
                           ),
@@ -385,14 +265,14 @@ class CashierHomeScreen extends StatelessWidget {
                           style: GoogleFonts.poppins(
                             color: black1111,
                             fontWeight: FontWeight.w300,
-                            fontSize: width / 40,
+                            fontSize: 22,
                           ),
                         ),
                         Row(
                           children: [
                             Container(
-                              padding: const EdgeInsets.symmetric(vertical: 12),
-                              width: width / 7.5,
+                              padding: const EdgeInsets.symmetric(vertical: 12,horizontal: 15),
+                              // width: width / 7.5,
                               decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(12),
                                   color: green00B315.withOpacity(0.1)),
@@ -403,7 +283,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     TextSpan(
                                       text: 'Store Status : ',
                                       style: TextStyle(
-                                        fontSize: width / 80,
+                                        fontSize: 16,
                                         fontWeight: wt400,
                                         color: black1111,
                                       ),
@@ -411,7 +291,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     TextSpan(
                                       text: 'Closed',
                                       style: TextStyle(
-                                        fontSize: width / 80,
+                                        fontSize: 16,
                                         fontWeight: wt600,
                                         color: green00B315,
                                       ),
@@ -421,7 +301,7 @@ class CashierHomeScreen extends StatelessWidget {
                               ),
                             ),
                             SizedBox(
-                              width: width / 30,
+                              width: 30,
                             ),
                             const DatePicker(),
                           ],
@@ -710,20 +590,20 @@ class CashierHomeScreen extends StatelessWidget {
                           children: [
                             Text_Widget(
                               text: "200 AED",
-                              fontSize: width / 50,
+                              fontSize: 32,
                               fontweight: wt800,
                               color: blue008E,
                             ),
                             Text_Widget(
                               text: "Total Credit Amount",
-                              fontSize: width / 90,
+                              fontSize: 12,
                               fontweight: wt500,
                               color: grey5454,
                             ),
                           ],
                         ),
                         Container(
-                          width: width / 2.3,
+                          width: 560,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                           decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(9),
@@ -733,13 +613,13 @@ class CashierHomeScreen extends StatelessWidget {
                             children: [
                               Text_Widget(
                                 text: "Receivable Amount ",
-                                fontSize: width / 90,
+                                fontSize: 14,
                                 fontweight: wt400,
                                 color: whiteFFFF,
                               ),
                               Text_Widget(
                                 text: "1,360 AED",
-                                fontSize: width / 90,
+                                fontSize: 20,
                                 fontweight: wt600,
                                 color: whiteFFFF,
                               ),
@@ -763,7 +643,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   margin: const EdgeInsets.only(bottom: 8),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 10, vertical: 8),
-                                  width: width / 10,
+                                  width: 570,
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(11),
                                     color: whiteFFFF,
@@ -797,7 +677,7 @@ class CashierHomeScreen extends StatelessWidget {
                                                       : index == 1
                                                           ? "Salesman 2"
                                                           : "Driver",
-                                                  fontSize: width / 100,
+                                                  fontSize: 12,
                                                   fontweight: wt500,
                                                   color: grey5454,
                                                 ),
@@ -1194,7 +1074,7 @@ class CashierHomeScreen extends StatelessWidget {
                             Row(
                               children: [
                                 Container(
-                                  width: width / 8,
+                                  width: 165,
                                   padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(9),
@@ -1216,7 +1096,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     children: [
                                       Text_Widget(
                                         text: "Receiving Amount",
-                                        fontSize: width / 90,
+                                        fontSize: 14,
                                         fontweight: wt500,
                                         color: grey5454,
                                       ),
@@ -1226,7 +1106,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "1,000 | ",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 90,
+                                                fontSize: 20,
                                                 color: black1111,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -1234,7 +1114,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "AED",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 100,
+                                                fontSize: 13,
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -1249,7 +1129,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   width: width / 40,
                                 ),
                                 Container(
-                                  width: width / 8,
+                                  width: 165,
                                   padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(9),
@@ -1260,7 +1140,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     children: [
                                       Text_Widget(
                                         text: "Pending Amount",
-                                        fontSize: width / 90,
+                                        fontSize: 14,
                                         fontweight: wt500,
                                         color: grey5454,
                                       ),
@@ -1270,7 +1150,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "360 ",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 90,
+                                                fontSize: 20,
                                                 color: black1111,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -1278,7 +1158,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "AED",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 100,
+                                                fontSize: 13,
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -1293,7 +1173,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   width: width / 40,
                                 ),
                                 Container(
-                                  width: width / 8,
+                                  width: 165,
                                   padding: const EdgeInsets.symmetric(vertical: 15),
                                   decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(9),
@@ -1304,7 +1184,7 @@ class CashierHomeScreen extends StatelessWidget {
                                     children: [
                                       Text_Widget(
                                         text: "Total Credit",
-                                        fontSize: width / 90,
+                                        fontSize: 14,
                                         fontweight: wt500,
                                         color: grey5454,
                                       ),
@@ -1314,7 +1194,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "200 | ",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 90,
+                                                fontSize: 20,
                                                 color: black1111,
                                                 fontWeight: FontWeight.w600,
                                               ),
@@ -1322,7 +1202,7 @@ class CashierHomeScreen extends StatelessWidget {
                                             TextSpan(
                                               text: "AED",
                                               style: GoogleFonts.poppins(
-                                                fontSize: width / 100,
+                                                fontSize: 13,
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
                                               ),
@@ -1339,7 +1219,7 @@ class CashierHomeScreen extends StatelessWidget {
                               height: height / 40,
                             ),
                             Container(
-                              width: width / 2.3,
+                              width: 560,
                               padding: const EdgeInsets.symmetric(vertical: 15),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(42),
@@ -1350,7 +1230,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 children: [
                                   Text_Widget(
                                     text: "Submit",
-                                    fontSize: width / 90,
+                                    fontSize: 16,
                                     fontweight: wt500,
                                     color: whiteFFFF,
                                   ),
@@ -1365,7 +1245,7 @@ class CashierHomeScreen extends StatelessWidget {
                                 callNext(CouponDetailsForCashier(), context);
                               },
                               child: Container(
-                                width: width / 2.3,
+                                width: 560,
                                 padding: const EdgeInsets.symmetric(vertical: 15),
                                 decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(42),
@@ -1376,7 +1256,7 @@ class CashierHomeScreen extends StatelessWidget {
                                   children: [
                                     Text_Widget(
                                       text: "Coupen Details",
-                                      fontSize: width / 90,
+                                      fontSize: 16,
                                       fontweight: wt500,
                                       color: blue2C3F,
                                     ),
