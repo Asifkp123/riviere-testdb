@@ -100,7 +100,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 40,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -142,7 +142,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 40,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -181,7 +181,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       ),
                       sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 40,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -203,9 +203,9 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           textColor: black0000,)
                         ,
                       )),
-                      sizedBoxWT58,
+                      sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 40,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -227,11 +227,10 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           textColor: black0000,)
                         ,
                       )),
-
-                      sizedBoxWT58,
+                      sizedBoxWT12,
                       Expanded(child: Container(
                         width: 154,
-                        padding: EdgeInsets.symmetric(vertical: 9.5,),
+                        padding: EdgeInsets.symmetric(vertical: 10,),
                         margin: EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: blue3F9D, // Background color
@@ -254,7 +253,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           ],
                         ),
                       ),),
-                      sizedBoxWT40,
+                      sizedBoxWT12,
+
                       CircleAvatar(
                         backgroundColor: blue3F9D,
                         radius: 22  ,
@@ -268,7 +268,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            height: 37.8,
+                            height: 40,
                             decoration: BoxDecoration(
                                 color: transparent,
                                 borderRadius: BorderRadius.circular(25),
