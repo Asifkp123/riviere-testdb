@@ -6,6 +6,7 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
+import '../SalesMenViewLeave_GM.dart';
 import '../SalesMenViewVacation_GM.dart';
 
 Widget salesMenBuildVacationGridd_GM(BuildContext context) {
@@ -23,7 +24,7 @@ Widget salesMenBuildVacationGridd_GM(BuildContext context) {
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () => provider.showSalesmanVacationDetailScreen(),
+        onTap: () => callNext(SalesMenVacationView_GM(), context),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,

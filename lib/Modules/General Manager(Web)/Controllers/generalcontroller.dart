@@ -22,19 +22,53 @@ class GeneralController extends ChangeNotifier {
     _selectedSalesIndex = index;
     notifyListeners();
   }
+  // toggle vacation leave..........
+  int _selectedDriverGMIndex = 0;
+
+  int get selectedDriverGMIndex => _selectedDriverGMIndex;
+
+  void updateSelectedDriverGMIndex(int index) {
+    _selectedDriverGMIndex = index;
+    notifyListeners();
+  }
+// sales men gm vacation leave............
+  int _selectedSalesMenGMIndex = 0;
+
+  int get selectedSalesMenGMIndex => _selectedSalesMenGMIndex;
+
+  void updateSelectedSalesMenGMIndex(int index) {
+    _selectedSalesMenGMIndex = index;
+    notifyListeners();
+  }
 
   // Region selection
   void updateSelection(int index) {
     notifyListeners();
   }
 
-  //Rigio selection index
-  int selectedIndex = -1;
-
+  //Rigio selection index salesExicutive
+  int selectedIndex = 0;
   void setSelectedIndex(int index) {
     selectedIndex = index;
     notifyListeners();
   }
+
+  // Salesmen selection index
+  int selectedSalesMenIndex = 0;
+
+  void setSelectedSalesMenIndex(int index) {
+    selectedSalesMenIndex = index;
+    notifyListeners();
+  }
+  // Driver selection index Gm
+  int selectedDriverIndex = 0; // Default selected driver index
+
+  void setSelectedDriverIndex(int index) {
+    selectedDriverIndex = index;
+    notifyListeners();
+  }
+
+
 
   // Toggle For SalesExicutive view Gm
 
@@ -546,7 +580,7 @@ class GeneralController extends ChangeNotifier {
 
 
   //Rigio selection index
-  int selectedIndexForNewCustomer = -1;
+  int selectedIndexForNewCustomer = 0;
 
   void setSelectedIndexForCustomer(int index) {
     selectedIndexForNewCustomer = index;

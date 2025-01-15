@@ -54,7 +54,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width /34.45,
                 fontWeight: wt600,
               ),
               items: [

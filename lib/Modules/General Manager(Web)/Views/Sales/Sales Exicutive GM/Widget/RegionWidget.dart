@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../Controllers/generalcontroller.dart';
-
 Widget RegionSelection(String text, int index) {
   return Consumer<GeneralController>(
     builder: (context, controller, child) {
@@ -14,17 +13,17 @@ Widget RegionSelection(String text, int index) {
           controller.setSelectedIndex(index);
         },
         child: Container(
-          margin: EdgeInsets.symmetric(horizontal: 34, vertical: 2),
-          padding: EdgeInsets.all(10),
+          margin: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
             color: isSelected ? Color(0xFF008ED0) : Colors.white,
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.grey.withOpacity(0.3),
-                spreadRadius: 2,
-                blurRadius: 5,
-                offset: Offset(0, 3),
+                color: Colors.grey.withOpacity(0.2),
+                spreadRadius: 1,
+                blurRadius: 3,
+                offset: Offset(0, 2),
               ),
             ],
           ),
@@ -33,17 +32,17 @@ Widget RegionSelection(String text, int index) {
             children: [
               Image.asset(
                 'assets/icons/locationNew.png',
-                scale: 1.60,
+                scale: 1.6,
                 color: isSelected ? Colors.white : Colors.grey,
               ),
-              SizedBox(width: 10),
+              SizedBox(width: 8), // Reduced space between icon and text
               Flexible(
                 child: Text(
                   text,
-                  softWrap: true,  // Allow text to wrap if necessary
-                  overflow: TextOverflow.ellipsis,  // Truncate overflowed text with ellipsis
+                  softWrap: true,
+                  overflow: TextOverflow.ellipsis,
                   style: GoogleFonts.poppins(
-                    fontSize: 16,
+                    fontSize: 14, // Slightly smaller font size for responsiveness
                     fontWeight: FontWeight.w400,
                     color: isSelected ? Colors.white : Color(0xff545454).withOpacity(1),
                   ),

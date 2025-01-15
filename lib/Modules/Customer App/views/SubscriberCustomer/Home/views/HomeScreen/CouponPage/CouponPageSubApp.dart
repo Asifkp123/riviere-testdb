@@ -104,7 +104,7 @@ class CouponPageSubApp extends StatelessWidget {
                                         ),
                                       ),
                                       // Spacer for the overlapped image
-                                      SizedBox(height: 40),
+                                      SizedBox(height: 30),
                                       Padding(
                                         padding: EdgeInsets.symmetric(horizontal: 12),
                                         child: Column(
@@ -118,7 +118,7 @@ class CouponPageSubApp extends StatelessWidget {
                                                 fontWeight: FontWeight.w400,
                                               ),
                                             ),
-                                            SizedBox(height: height / 130.78),
+                                            SizedBox(height: 5,),
                                             Container(
                                               width: width / 5.68,
                                               decoration: BoxDecoration(
@@ -160,10 +160,11 @@ class CouponPageSubApp extends StatelessWidget {
                                 ),
                                 // Overlapping Bottle Group Image
                                 Positioned(
-                                  top: height / 17.2,
+                                  top: 44,
                                   child: Image.asset(
                                     "assets/bottleGroup.png",
-                                    scale: 6.5,
+                                    width: 240,
+                                    height: 240,
                                   ),
                                 ),
                                 // Positioned Price Text
