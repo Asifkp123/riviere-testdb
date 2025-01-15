@@ -10,6 +10,7 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../GuestModule/chatWithUs.dart';
 import '../Accessories/Accessories Page.dart';
 import '../Coupon/CouponPage.dart';
+import '../Widget/NotificationAnimationWidget.dart';
 import '../Widget/lastDownListGuestApp.dart';
 import '../bestOfferScreen.dart';
 import '../notificationScreen/notificationScreen_CA.dart';
@@ -87,6 +88,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         backgroundColor: Colors.white,
         title: Row(
           // mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -143,16 +145,9 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                   height: 70,
                 ),),
             SizedBox(
-              width: 10.67,
+              width: 8,
             ),
-            InkWell(
-                onTap: () {
-                  callNext(NotificationScreenCA(), context);
-                },
-                child: Image.asset(
-                  "assets/images/notification.png",
-                  scale: 3,
-                )),
+            NotificationBellWidget(),
           ],
         ),
         elevation: 0,
@@ -222,7 +217,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                               Text(
                                 gridNames[index],
                                 style: GoogleFonts.balooChettan2(
-                                    fontSize: width / 24.56,
+                                    fontSize: width / 27.56,
                                     color: blue3F9D,
                                     fontWeight: wt900),
                               )
@@ -388,7 +383,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                                 ),
                                 // Overlapping Bottle Group Image
                                 Positioned(
-                                  top: height / 17.2,
+                                  top:45,
                                   child: Image.asset(
                                     "assets/bottleGroup.png",
                                     scale: 6.5,

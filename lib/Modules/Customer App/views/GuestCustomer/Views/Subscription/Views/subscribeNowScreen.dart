@@ -10,6 +10,7 @@ import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
 import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import 'SubCriptionPendingGuestApp.dart';
 class SubscribeNowScreen extends StatelessWidget {
   const SubscribeNowScreen({super.key});
 
@@ -248,7 +249,7 @@ class SubscribeNowScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: InkWell(
                   onTap: () {
-                   callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                   callNext(SubscriptionPendingPageGuestApp(), context);
                   },
                   child: RoundedBlueButton(
                       width: width,

@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberC
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import '../../../../LoginCustomer/Views/Home Screen/Widget/NotificationAnimationLoginApp.dart';
 import 'AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 import 'CouponPage/CouponPageSubApp.dart';
 import 'FiveGallonBottleSubApp/FiveGallonBottlePageSubApp.dart';
@@ -18,6 +19,7 @@ import 'Widget/CustomCarouselSubAppCustomer.dart';
 import 'Widget/CustomerSupportContainerSubApp.dart';
 import 'Widget/LastListSubApp.dart';
 import 'Widget/LocationSelectionWidgetSubApp.dart';
+import 'Widget/NotificationWidgetSubApp.dart';
 import 'Widget/PhoneOrderContainerSubApp.dart';
 import 'Widget/SearchBarForSubscriberApp.dart';
 import 'Widget/dynamicContainerSubApp.dart';
@@ -145,10 +147,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     width: 70,
                     height: 70,
                   ),
-                  Image.asset(
-                    "assets/images/notification.png",
-                    scale: 3,
+                  SizedBox(
+                    width: 8,
                   ),
+                  NotificationBellWidgetSubApp(),
                 ],
               ),
               elevation: 0,

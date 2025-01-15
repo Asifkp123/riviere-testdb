@@ -28,7 +28,7 @@ class CouponPage extends StatelessWidget {
         appBar: AppBar(
           leading: IconButton(
             onPressed: () {
-              CupertinoIcons.back(context);
+              back(context);
             },
             icon: Icon(
               Icons.arrow_back_ios,
@@ -72,7 +72,7 @@ class CouponPage extends StatelessWidget {
                         children: List.generate(downNmae.length, (subIndex) {
                           return InkWell(
                             onTap:(){
-                              callNext(BestOfferLC(), context);
+                              callNext(BestofferScreen(), context);
                             },
                             child: Container(
                               margin: EdgeInsets.symmetric(horizontal: 8),

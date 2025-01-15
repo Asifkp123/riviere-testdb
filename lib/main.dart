@@ -76,6 +76,7 @@ import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
+import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/ActivityLogsPage.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
@@ -320,7 +321,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: HomeScreenForSubscriberApp(),
+        home: SalesExecutiveToggle(),
 
       ),
     );

@@ -21,6 +21,7 @@ import 'ChatWithUs.dart';
 import 'CouponPage/CouponPageLogInApp.dart';
 import 'FiveGallonBottlePageLogInApp/FiveGallonBottleLogInApp.dart';
 import 'Widget/LocationSelectionWidgetLogInApp.dart';
+import 'Widget/NotificationAnimationLoginApp.dart';
 import 'Widget/Phone OrderContainer.dart';
 import 'Widget/carousalForLoginCustomer.dart';
 import 'Widget/lastListLoginApp.dart';
@@ -153,16 +154,10 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                     height: 70,
                   ),
                 ),
-                SizedBox(width: 10.67),
-                InkWell(
-                  onTap:(){
-                    callNext(NotificationScreenLogined_CA(), context);
-                    },
-                  child: Image.asset(
-                    "assets/images/notification.png",
-                    scale: 3,
-                  ),
+                SizedBox(
+                  width: 8,
                 ),
+               NotificationBellWidgetLogInApp(),
               ],
             ),
             elevation: 0,
