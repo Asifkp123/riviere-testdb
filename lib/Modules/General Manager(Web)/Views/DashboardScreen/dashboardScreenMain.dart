@@ -32,7 +32,9 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashi
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashiers/widgets/salesByCreditScreenHC.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashiers/widgets/salesByOfflineCuponDetailScreenHC.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashiers/widgets/salesByOnlineDetailScreenHC.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/settlementrep_gen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/techinnovationgen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/AgentScreen%20GM/AgentMainScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/DashBorardScreen_For_Crm_GM/View/DashBoard/dashboardScreen_CRMGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/CRM/Service_Status/Service_Status_Tabbar.dart';
@@ -75,6 +77,7 @@ import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMenViewLeave_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/SalesMen%20GM/SalesMenViewVacation_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/InventoryReport/inventoryrep_tabgen.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routescreenview_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/routestore_gen.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/storeOperatorScreen_GM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storecurrentstatus_gen.dart';
@@ -120,6 +123,151 @@ class DashboardScreenForGM extends StatelessWidget {
     final sidebarProvider =
         Provider.of<DashboardScreenControllerForGM>(context);
 
+    Widget getMainContent() {
+      switch (sidebarProvider.selectedIndex) {
+        case 0:
+          if (sidebarProvider.showPhoneOrder == true)
+            return PhoneOrderScreenCRMGM();
+          if (sidebarProvider.showTotalRaisedTickets == true)
+            return TicketsRaisedScreenCRMGM();
+          if (sidebarProvider.showProductWiseSalesReport == true)
+            return const ProductWiseSalesReportGM();
+          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
+          if (sidebarProvider.showRouteDetail == true) return RouteScreenGM();
+          if (sidebarProvider.showServiceAgreement == true)
+            return ServiceAgreementForGM();
+          if (sidebarProvider.showMissingAdjustment == true)
+            return MissingAdjustmentTabbar();
+          return sections[0];
+        case 2:
+          if (sidebarProvider.showBuildSettingsScreen == true)
+            return BuildSettingsScreenGM();
+          if (sidebarProvider.showAddSalesExecutiveScreen == true)
+            return AddSalesExecutiveScreen();
+          if (sidebarProvider.showAddDriverScreen == true)
+            return AddDriverScreen();
+          if (sidebarProvider.showAddSalesManScreen == true)
+            return AddSalesmanScreenGM();
+          if (sidebarProvider.showRouteDetailForSales == true)
+            return RouteDetailScreenForGM();
+          return sections[2];
+        case 3:
+          if (sidebarProvider.showSalesExecutiveActive == true)
+            return SalesExecutiveviewActiveView_GM();
+          if (sidebarProvider.showSalesExecutiveVacation == true)
+            return SalesExecutiveviewVacation_GM();
+          if (sidebarProvider.showSalesExecutiveLeave == true)
+            return SalesExecutiveviewLeave_GM();
+          return sections[3];
+        case 4:
+          if (sidebarProvider.showSalesmanActive == true)
+            return SalesMenActiveView_GM();
+          if (sidebarProvider.showSalesmanVacation == true)
+            return SalesMenVacationView_GM();
+          if (sidebarProvider.showSalesmanLeave == true)
+            return SalesMenLeaveView_GM();
+          return sections[4];
+        case 5:
+          if (sidebarProvider.showDriverActive == true)
+            return DriverActiveView_GM();
+          if (sidebarProvider.showDriverVacation == true)
+            return DriverVacationView_GM();
+          if (sidebarProvider.showDriverLeave == true)
+            return DriverLeaveView_GM();
+          return sections[5];
+        case 8:
+          if (sidebarProvider.showTotalRaisedTicketsCRM == true)
+            return TicketsRaisedScreenCRMGM();
+          if (sidebarProvider.showAgentScreen == true)
+            return AgentMainScreen_GM();
+          if (sidebarProvider.showPhoneOrderCMR == true)
+            return PhoneOrderScreenCRMGM();
+          if (sidebarProvider.showLocationShifted == true)
+            return LocationShiftedScreenCRMGM();
+          if (sidebarProvider.showPendingTask == true) return pensingTaskGM();
+          if (sidebarProvider.showNewCustomerCMR == true)
+            return NewCustomerScreenCRMGM();
+          if (sidebarProvider.showOtherCall == true) return othercallGM();
+          if (sidebarProvider.showCustomerOnvacation == true)
+            return CustomerOnVacationScreenCRMGM();
+          if (sidebarProvider.showExistingCustomer == true)
+            return existingcustomersGM();
+          if (sidebarProvider.showSplitAccount == true)
+            return SplitAccountScreenCRMGM();
+          return sections[8];
+        case 11:
+          if (sidebarProvider.showReportScreen == true)
+            return ServiceReportScreenCRMGM();
+          return sections[11];
+        case 20:
+          if (sidebarProvider.showSalesByCard == true)
+            return SalesByCardDetailScreenGM();
+          if (sidebarProvider.showSalesByCash == true)
+            return SalesByCashDetailScreenGM();
+          if (sidebarProvider.showSalesByCreditDetailScreen == true)
+            return SalesByCreditDetailScreenGM();
+          if (sidebarProvider.showSalesByOnlineCouponDetailScreen == true)
+            return SalesByOnlineDetailScreenGM();
+          if (sidebarProvider.showCompanyAdjustmentDetailScreen == true)
+            return CompanyAdjustmentDetailScreenGM();
+          if (sidebarProvider.showPenaltyDetailScreen == true)
+            return PenaltyDetailScreenGM();
+          if (sidebarProvider.showSalesByOfflineCouponDetailScreen == true)
+            return SalesByOfflineDetailScreenGM();
+          if (sidebarProvider.showCorporateCustomersDetailScreen == true)
+            return CorporateCustomerDetailScreenGM();
+          if (sidebarProvider.showMaintenanceChargeDetailScreen == true)
+            return MaintenanceChargeDetailScreenGM();
+          if (sidebarProvider.showCouponBookSaleDetailScreen == true)
+            return CouponBookSaleDetailScreenGM();
+          if (sidebarProvider.showTotalSalesAmountDetailScreen == true)
+            return TotalSalesAmountDetailScreenForGM();
+          if (sidebarProvider.showTotalReceivedDetailScreen == true)
+            return TotalRecievedAmountDetailScreenForGM();
+          return sections[20];
+        case 21:
+          if (sidebarProvider.showHeadCashierTotalSalesScreen == true)
+            return TotalSalesAmountForHeadCashiers();
+          if (sidebarProvider.showHeadCashierTotalReceivedScreen == true)
+            return TotalRecievedAmountAll();
+          if (sidebarProvider.showSalesByCardHC == true)
+            return SalesByCardDetailScreenHC();
+          if (sidebarProvider.showSalesByCashHC == true)
+            return SalesByCashDetailScreenHC();
+          if (sidebarProvider.showSalesByCreditDetailScreenHC == true)
+            return SalesByCreditDetailScreenHC();
+          if (sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true)
+            return SalesByOnlineDetailScreenHC();
+          if (sidebarProvider.showCompanyAdjustmentDetailScreenHC == true)
+            return CompanyAdjustmentDetailScreenHC();
+          if (sidebarProvider.showPenaltyDetailScreenHC == true)
+            return PenaltyDetailScreenHC();
+          if (sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true)
+            return SalesByOfflineDetailScreenHC();
+          if (sidebarProvider.showCorporateCustomersDetailScreenHC == true)
+            return CorporateCustomerDetailScreenHC();
+          if (sidebarProvider.showMaintenanceChargeDetailScreenHC == true)
+            return MaintenanceChargeDetailScreenHC();
+          if (sidebarProvider.showCouponBookSaleDetailScreenHC == true)
+            return CouponBookSaleDetailScreenHC();
+          if (sidebarProvider.showHeadCashierInfoScreen == true)
+            return HeadCashiersInfo();
+          return sections[21];
+        case 24:
+          if (sidebarProvider.showPaymentHistoryScreen == true)
+            return const PayhistGen();
+          if (sidebarProvider.showCorporateCustomer2DetailScreen == true)
+            return Techinnovationgen();
+          return sections[24];
+        case 26:
+          if (sidebarProvider.showRouteWiseStorageStatus == true)
+            return RoutescreenviewGen();
+          return sections[26];
+        default:
+          return sections[sidebarProvider.selectedIndex];
+      }
+    }
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       body: Padding(
@@ -128,165 +276,9 @@ class DashboardScreenForGM extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SidebarForGM(),
-
             sizedBoxWT10,
-            // Main Content
             Expanded(
-              child: sidebarProvider.showPhoneOrder == true &&
-                      sidebarProvider.selectedIndex == 0
-                  ? PhoneOrderScreenCRMGM()
-                  : sidebarProvider.showTotalRaisedTickets == true &&
-                          sidebarProvider.selectedIndex == 0
-                      ? TicketsRaisedScreenCRMGM()
-                      // : sidebarProvider.showPhoneOrder == true &&
-                      //         sidebarProvider.selectedIndex == 0
-                      //     ? TotalSalesAmountDetailScreenForBM()
-                      //     : sidebarProvider.showTotalSalesAmountDetailScreen == true &&
-                      //             sidebarProvider.selectedIndex == 0
-                      //         ? TotalSalesAmountDetailScreenForBM()
-                      //         : sidebarProvider.showTotalReceivedDetailScreen == true &&
-                      //                 sidebarProvider.selectedIndex == 0
-                      //             ? TotalRecievedAmountDetailScreenForBM()
-                      : sidebarProvider.showProductWiseSalesReport == true &&
-                              sidebarProvider.selectedIndex == 0
-                          ? const ProductWiseSalesReportGM()
-                          : sidebarProvider.showNewCustomer == true &&
-                                  sidebarProvider.selectedIndex == 0
-                              ? NewCustomersGM()
-                              : sidebarProvider.showRouteDetail == true &&
-                                      sidebarProvider.selectedIndex == 0
-                                  ? RouteScreenGM()
-                                  : sidebarProvider.showServiceAgreement == true &&
-                                          sidebarProvider.selectedIndex == 0
-                                      ? ServiceAgreementForGM()
-                                      : sidebarProvider.showMissingAdjustment ==
-                                                  true &&
-                                              sidebarProvider.selectedIndex == 0
-                                          ? MissingAdjustmentTabbar()
-                                          : sidebarProvider.showRouteDetail == true &&
-                                                  sidebarProvider.selectedIndex ==
-                                                      0
-                                              ? RouteScreenGM()
-                                              : sidebarProvider.showBuildSettingsScreen ==
-                                                          true &&
-                                                      sidebarProvider.selectedIndex ==
-                                                          2
-                                                  ? BuildSettingsScreenGM()
-                                                  : sidebarProvider.showAddSalesExecutiveScreen ==
-                                                              true &&
-                                                          sidebarProvider.selectedIndex ==
-                                                              2
-                                                      ? AddSalesExecutiveScreen()
-                                                      : sidebarProvider.showAddDriverScreen ==
-                                                                  true &&
-                                                              sidebarProvider
-                                                                      .selectedIndex ==
-                                                                  2
-                                                          ? AddDriverScreen()
-                                                          : sidebarProvider.showAddSalesManScreen ==
-                                                                      true &&
-                                                                  sidebarProvider.selectedIndex == 2
-                                                              ? AddSalesmanScreenGM()
-                                                              : sidebarProvider.showRouteDetailForSales == true && sidebarProvider.selectedIndex == 2
-                                                                  ? RouteDetailScreenForGM()
-                                                                  : sidebarProvider.showTotalRaisedTicketsCRM == true && sidebarProvider.selectedIndex == 8
-                                                                      ? TicketsRaisedScreenCRMGM()
-                                                                      : sidebarProvider.showAgentScreen == true && sidebarProvider.selectedIndex == 8
-                                                                          ? AgentMainScreen_GM()
-                                                                          : sidebarProvider.showPhoneOrderCMR == true && sidebarProvider.selectedIndex == 8
-                                                                              ? PhoneOrderScreenCRMGM()
-                                                                              : sidebarProvider.showLocationShifted == true && sidebarProvider.selectedIndex == 8
-                                                                                  ? LocationShiftedScreenCRMGM()
-                                                                                  : sidebarProvider.showPendingTask == true && sidebarProvider.selectedIndex == 8
-                                                                                      ? pensingTaskGM()
-                                                                                      : sidebarProvider.showNewCustomerCMR == true && sidebarProvider.selectedIndex == 8
-                                                                                          ? NewCustomerScreenCRMGM()
-                                                                                          : sidebarProvider.showOtherCall == true && sidebarProvider.selectedIndex == 8
-                                                                                              ? othercallGM()
-                                                                                              : sidebarProvider.showCustomerOnvacation == true && sidebarProvider.selectedIndex == 8
-                                                                                                  ? CustomerOnVacationScreenCRMGM()
-                                                                                                  : sidebarProvider.showExistingCustomer == true && sidebarProvider.selectedIndex == 8
-                                                                                                      ? existingcustomersGM()
-                                                                                                      : sidebarProvider.showSplitAccount == true && sidebarProvider.selectedIndex == 8
-                                                                                                          ? SplitAccountScreenCRMGM()
-                                                                                                          : sidebarProvider.showSalesExecutiveActive == true && sidebarProvider.selectedIndex == 3
-                                                                                                              ? SalesExecutiveviewActiveView_GM()
-                                                                                                              : sidebarProvider.showSalesExecutiveVacation == true && sidebarProvider.selectedIndex == 3
-                                                                                                                  ? SalesExecutiveviewVacation_GM()
-                                                                                                                  : sidebarProvider.showSalesExecutiveLeave == true && sidebarProvider.selectedIndex == 3
-                                                                                                                      ? SalesExecutiveviewLeave_GM()
-                                                                                                                      : sidebarProvider.showSalesmanActive == true && sidebarProvider.selectedIndex == 4
-                                                                                                                          ? SalesMenActiveView_GM()
-                                                                                                                          : sidebarProvider.showSalesmanVacation == true && sidebarProvider.selectedIndex == 4
-                                                                                                                              ? SalesMenVacationView_GM()
-                                                                                                                              : sidebarProvider.showSalesmanLeave == true && sidebarProvider.selectedIndex == 4
-                                                                                                                                  ? SalesMenLeaveView_GM()
-                                                                                                                                  : sidebarProvider.showDriverActive == true && sidebarProvider.selectedIndex == 5
-                                                                                                                                      ? DriverActiveView_GM()
-                                                                                                                                      : sidebarProvider.showDriverVacation == true && sidebarProvider.selectedIndex == 5
-                                                                                                                                          ? DriverVacationView_GM()
-                                                                                                                                          : sidebarProvider.showDriverLeave == true && sidebarProvider.selectedIndex == 5
-                                                                                                                                              ? DriverLeaveView_GM()
-                                                                                                                                              : sidebarProvider.showReportScreen == true && sidebarProvider.selectedIndex == 11
-                                                                                                                                                  ? ServiceReportScreenCRMGM()
-                                                                                                                                                                                          : sidebarProvider.showSalesByCard == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                              ? SalesByCardDetailScreenGM()
-                                                                                                                                                                                              : sidebarProvider.showSalesByCash == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                  ? SalesByCashDetailScreenGM()
-                                                                                                                                                                                                  : sidebarProvider.showSalesByCreditDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                      ? SalesByCreditDetailScreenGM()
-                                                                                                                                                                                                      : sidebarProvider.showSalesByOnlineCouponDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                          ? SalesByOnlineDetailScreenGM()
-                                                                                                                                                                                                          : sidebarProvider.showCompanyAdjustmentDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                              ? CompanyAdjustmentDetailScreenGM()
-                                                                                                                                                                                                              : sidebarProvider.showPenaltyDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                  ? PenaltyDetailScreenGM()
-                                                                                                                                                                                                                  : sidebarProvider.showSalesByOfflineCouponDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                      ? SalesByOfflineDetailScreenGM()
-                                                                                                                                                                                                                      : sidebarProvider.showCorporateCustomersDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                          ? CorporateCustomerDetailScreenGM()
-                                                                                                                                                                                                                          : sidebarProvider.showMaintenanceChargeDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                              ? MaintenanceChargeDetailScreenGM()
-                                                                                                                                                                                                                              : sidebarProvider.showCouponBookSaleDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                                  ? CouponBookSaleDetailScreenGM()
-                                                                                                                                                                                                                                  : sidebarProvider.showTotalSalesAmountDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                                      ? TotalSalesAmountDetailScreenForGM()
-                                                                                                                                                                                                                                      : sidebarProvider.showTotalReceivedDetailScreen == true && sidebarProvider.selectedIndex == 20
-                                                                                                                                                                                                                                          ? TotalRecievedAmountDetailScreenForGM()
-                                                                                                                                                                                                                                          : sidebarProvider.showHeadCashierTotalSalesScreen == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                              ? TotalSalesAmountForHeadCashiers()
-                                                                                                                                                                                                                                              : sidebarProvider.showHeadCashierTotalReceivedScreen == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                  ? TotalRecievedAmountAll()
-                                                                                                                                                                                                                                                  : sidebarProvider.showSalesByCardHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                      ? SalesByCardDetailScreenHC()
-                                                                                                                                                                                                                                                      : sidebarProvider.showSalesByCashHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                          ? SalesByCashDetailScreenHC()
-                                                                                                                                                                                                                                                          : sidebarProvider.showSalesByCreditDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                              ? SalesByCreditDetailScreenHC()
-                                                                                                                                                                                                                                                              : sidebarProvider.showSalesByOnlineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                  ? SalesByOnlineDetailScreenHC()
-                                                                                                                                                                                                                                                                  : sidebarProvider.showCompanyAdjustmentDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                      ? CompanyAdjustmentDetailScreenHC()
-                                                                                                                                                                                                                                                                      : sidebarProvider.showPenaltyDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                          ? PenaltyDetailScreenHC()
-                                                                                                                                                                                                                                                                          : sidebarProvider.showSalesByOfflineCouponDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                              ? SalesByOfflineDetailScreenHC()
-                                                                                                                                                                                                                                                                              : sidebarProvider.showCorporateCustomersDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                                  ? CorporateCustomerDetailScreenHC()
-                                                                                                                                                                                                                                                                                  : sidebarProvider.showMaintenanceChargeDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                                      ? MaintenanceChargeDetailScreenHC()
-                                                                                                                                                                                                                                                                                      : sidebarProvider.showCouponBookSaleDetailScreenHC == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                                          ? CouponBookSaleDetailScreenHC()
-                                                                                                                                                                                                                                                                                          : sidebarProvider.showHeadCashierInfoScreen == true && sidebarProvider.selectedIndex == 21
-                                                                                                                                                                                                                                                                                              ? HeadCashiersInfo()
-                                                                                                                                                                                                                                                                                              // : sidebarProvider.showPaymentHistoryScreen == true && sidebarProvider.selectedIndex == 25
-                                                                                                                                                                                                                                                                                              //     ? const PaymentHistory()
-                                                                                                                                                                                                                                                                                              //     : sidebarProvider.showCorporateCustomer2DetailScreen == true && sidebarProvider.selectedIndex == 25
-                                                                                                                                                                                                                                                                                              //         ? CorporateCustomer2DetailScreen()
-                                                                                                                                                  : sections[sidebarProvider.selectedIndex],
-              //     Center(
-              //   child: Text('Main Content'),
-              // ),
+              child: getMainContent(),
             ),
           ],
         ),
@@ -294,4 +286,3 @@ class DashboardScreenForGM extends StatelessWidget {
     );
   }
 }
-

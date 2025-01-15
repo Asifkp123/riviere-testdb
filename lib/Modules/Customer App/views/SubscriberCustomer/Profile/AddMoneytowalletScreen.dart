@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -6,6 +7,7 @@ import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../PaymentPage/PaymentPageSubApp.dart';
 class AddMoneytowalletScreen extends StatelessWidget {
   const AddMoneytowalletScreen({super.key});
 
@@ -50,11 +52,13 @@ class AddMoneytowalletScreen extends StatelessWidget {
                 ) ],
             ),
             Padding(
-              padding: EdgeInsets.only(top: 290),
+              padding: EdgeInsets.only(top: 190),
               child: Container(
                   width: width/1,
                   height: height/18,
-                  child: PrimaryButton_Widget(text: "Payment", onPressed: (){},)),
+                  child: PrimaryButton_Widget(text: "Payment", onPressed: (){
+                    callNext(PaymentPageSubApp(), context);
+                  },)),
             ),
           ],
         ),

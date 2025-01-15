@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/AppBarContent_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -19,7 +20,9 @@ class CustomerSupportSub extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar:  Appbar_Widget(
         title: 'Customer Support',
-        onBackPressed: () {},
+        onBackPressed: () {
+          back(context);
+        },
       ),
 
       body: SingleChildScrollView(

@@ -29,7 +29,7 @@ class CashierSettlementreport extends StatelessWidget {
             "Settlement Report",
             style: GoogleFonts.poppins(
               fontWeight: FontWeight.w500,
-              fontSize: width / 80,
+              fontSize: 18,
               color: black1111,
             ),
           ),
@@ -48,7 +48,7 @@ class CashierSettlementreport extends StatelessWidget {
                     children: [
                       Spacer(),
                       Container(
-                          height: height / 18,
+                          height: 40,
                           width: width / 4,
                           decoration: BoxDecoration(
                               color: whiteFFFF,
@@ -58,14 +58,14 @@ class CashierSettlementreport extends StatelessWidget {
                           child: TextField(
                             decoration: InputDecoration(
                               contentPadding: EdgeInsets.only(
-                                left: width / 80,
+                                left: 10,bottom: 8
                               ),
                               border: InputBorder.none,
                               hintText: "Search Name",
                               hintStyle: GoogleFonts.poppins(
                                 color: grey5454,
                                 fontWeight: FontWeight.w400,
-                                fontSize: width / 100,
+                                fontSize: 14,
                               ),
                             ),
                           )),
@@ -73,8 +73,9 @@ class CashierSettlementreport extends StatelessWidget {
                         width: width / 80,
                       ),
                       Container(
-                          height: height / 20,
-                          width: width / 10,
+                        padding: EdgeInsets.symmetric(horizontal: 15),
+                          height: 40,
+                          // width: width / 10,
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(30),
                             color: blue2C3F,
@@ -86,7 +87,7 @@ class CashierSettlementreport extends StatelessWidget {
                                 "Search",
                                 style: GoogleFonts.poppins(
                                   fontWeight: FontWeight.w500,
-                                  fontSize: width / 100,
+                                  fontSize: 14,
                                   color: whiteFFFF,
                                 ),
                               ),
@@ -96,7 +97,7 @@ class CashierSettlementreport extends StatelessWidget {
                               Icon(
                                 Icons.search_rounded,
                                 color: whiteFFFF,
-                                size: width / 100,
+                                size: 18,
                               )
                             ],
                           )),
@@ -161,7 +162,7 @@ class CashierSettlementreport extends StatelessWidget {
                 fit: FlexFit.tight,
                 child: Container(
                   height: height / 1.2,
-                  // width: width,
+                  width: width,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     color: Colors.white,
@@ -194,7 +195,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -205,7 +206,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -216,7 +217,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -227,7 +228,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -238,7 +239,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -249,7 +250,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -260,7 +261,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -271,7 +272,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -282,7 +283,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -293,7 +294,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -304,7 +305,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -315,7 +316,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -326,7 +327,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -337,18 +338,18 @@ class CashierSettlementreport extends StatelessWidget {
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
                                       SizedBox(
-                                        width: width / 6,
+                                        width: width / 5.5,
                                         child: Text(
                                           "Credit Party",
                                           style: GoogleFonts.poppins(
                                             color: black1111,
                                             fontWeight: FontWeight.w500,
-                                            fontSize: width / 110,
+                                            fontSize: 12,
                                           ),
                                         ),
                                       ),
@@ -385,20 +386,20 @@ class CashierSettlementreport extends StatelessWidget {
                                               1: FixedColumnWidth(width / 8),
                                               2: FixedColumnWidth(width / 9),
                                               3: FixedColumnWidth(width / 9),
-                                              4: FixedColumnWidth(width / 6),
+                                              4: FixedColumnWidth(width / 5.8),
                                               5: FixedColumnWidth(width / 6),
                                               6: FixedColumnWidth(width / 6),
                                               7: FixedColumnWidth(width / 6),
-                                              8: FixedColumnWidth(width / 6),
+                                              8: FixedColumnWidth(width / 7),
                                               9: FixedColumnWidth(width / 6),
                                               10: FixedColumnWidth(width / 6),
                                               11: FixedColumnWidth(width / 6),
                                               12: FixedColumnWidth(width / 6),
                                               13: FixedColumnWidth(width / 6),
-                                              14: FixedColumnWidth(width / 5.5),
+                                              14: FixedColumnWidth(width / 5),
                                             },
                                             children:
-                                                List.generate(10, (index) {
+                                                List.generate(8, (index) {
                                               Color colorRow = index.isEven
                                                   ? Colors.white
                                                   : whiteF4F4;
@@ -413,10 +414,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                             .centerLeft,
                                                         height: height / 15,
                                                         child: Padding(
-                                                          padding:
-                                                              EdgeInsets.only(
-                                                                  left: width /
-                                                                      120),
+                                                          padding: const EdgeInsets.only(left: 5),
                                                           child: Text(
                                                             "12/02/2024",
                                                             style: GoogleFonts
@@ -426,7 +424,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                   FontWeight
                                                                       .w500,
                                                               fontSize:
-                                                                  width / 110,
+                                                                12,
                                                             ),
                                                           ),
                                                         ),
@@ -445,7 +443,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                             fontWeight:
                                                                 FontWeight.w500,
                                                             fontSize:
-                                                                width / 110,
+                                                                12,
                                                           ),
                                                         ),
                                                       ),
@@ -463,7 +461,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                             fontWeight:
                                                                 FontWeight.w500,
                                                             fontSize:
-                                                                width / 110,
+                                                               12,
                                                           ),
                                                         ),
                                                       ),
@@ -481,7 +479,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                             fontWeight:
                                                                 FontWeight.w500,
                                                             fontSize:
-                                                                width / 110,
+                                                                12,
                                                           ),
                                                         ),
                                                       ),
@@ -499,7 +497,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                             fontWeight:
                                                                 FontWeight.w500,
                                                             fontSize:
-                                                                width / 110,
+                                                                12,
                                                           ),
                                                         ),
                                                       ),
@@ -519,8 +517,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                     style:
                                                                         TextStyle(
                                                                       fontSize:
-                                                                          width /
-                                                                              70,
+                                                                         12,
                                                                       fontWeight:
                                                                           wt500,
                                                                       color:
@@ -533,8 +530,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                     style:
                                                                         TextStyle(
                                                                       fontSize:
-                                                                          width /
-                                                                              110,
+                                                                        9,
                                                                       fontWeight:
                                                                           wt500,
                                                                       color:
@@ -570,8 +566,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                         FontWeight
                                                                             .w600,
                                                                     fontSize:
-                                                                        width /
-                                                                            120,
+                                                                       12,
                                                                   ),
                                                                 ),
                                                               ),
@@ -595,8 +590,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                     style:
                                                                         TextStyle(
                                                                       fontSize:
-                                                                          width /
-                                                                              70,
+                                                                          12,
                                                                       fontWeight:
                                                                           wt500,
                                                                       color:
@@ -609,8 +603,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                     style:
                                                                         TextStyle(
                                                                       fontSize:
-                                                                          width /
-                                                                              110,
+                                                                          9,
                                                                       fontWeight:
                                                                           wt500,
                                                                       color:
@@ -646,8 +639,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                         FontWeight
                                                                             .w600,
                                                                     fontSize:
-                                                                        width /
-                                                                            120,
+                                                                        12,
                                                                   ),
                                                                 ),
                                                               ),
@@ -675,8 +667,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                70,
+                                                                           12,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -689,8 +680,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                110,
+                                                                          9,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -728,8 +718,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                           FontWeight
                                                                               .w600,
                                                                       fontSize:
-                                                                          width /
-                                                                              120,
+                                                                        12,
                                                                     ),
                                                                   ),
                                                                 ),
@@ -755,8 +744,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                70,
+                                                                            12,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -769,8 +757,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                110,
+                                                                         9,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -808,13 +795,90 @@ class CashierSettlementreport extends StatelessWidget {
                                                                           FontWeight
                                                                               .w600,
                                                                       fontSize:
-                                                                          width /
-                                                                              120,
+                                                                          12,
                                                                     ),
                                                                   ),
                                                                 ),
                                                               )
                                                             ],
+                                                          )),
+                                                    ),
+                                                    TableCell(
+                                                      child: Container(
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height: height / 15,
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.only(left: 20),
+                                                            child: Row(
+                                                              children: [
+                                                                RichText(
+                                                                  text: TextSpan(
+                                                                    children: [
+                                                                      TextSpan(
+                                                                        text:
+                                                                            '170',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                              12,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              black1111,
+                                                                        ),
+                                                                      ),
+                                                                      TextSpan(
+                                                                        text:
+                                                                            ' AED',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                              9,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              grey5454,
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 5,
+                                                                ),
+                                                                Container(
+                                                                  width:
+                                                                      width / 30,
+                                                                  height:
+                                                                      height / 40,
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    borderRadius:
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                                5),
+                                                                    color:
+                                                                        blueDBF3,
+                                                                  ),
+                                                                  child: Center(
+                                                                    child: Text(
+                                                                      "23",
+                                                                      style: GoogleFonts
+                                                                          .poppins(
+                                                                        color:
+                                                                            blue2C3F,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        fontSize:
+                                                                           12,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              ],
+                                                            ),
                                                           )),
                                                     ),
                                                     TableCell(
@@ -833,8 +897,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                70,
+                                                                            12,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -847,8 +910,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                110,
+                                                                            9,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -886,8 +948,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                           FontWeight
                                                                               .w600,
                                                                       fontSize:
-                                                                          width /
-                                                                              120,
+                                                                          12,
                                                                     ),
                                                                   ),
                                                                 ),
@@ -897,6 +958,163 @@ class CashierSettlementreport extends StatelessWidget {
                                                     ),
                                                     TableCell(
                                                       child: Container(
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height: height / 15,
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.only(left: 20),
+                                                            child: Row(
+                                                              children: [
+                                                                RichText(
+                                                                  text: TextSpan(
+                                                                    children: [
+                                                                      TextSpan(
+                                                                        text:
+                                                                            '170',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                             12,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              black1111,
+                                                                        ),
+                                                                      ),
+                                                                      TextSpan(
+                                                                        text:
+                                                                            ' AED',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                             9,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              grey5454,
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 5,
+                                                                ),
+                                                                Container(
+                                                                  width:
+                                                                      width / 30,
+                                                                  height:
+                                                                      height / 40,
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    borderRadius:
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                                5),
+                                                                    color:
+                                                                        blueDBF3,
+                                                                  ),
+                                                                  child: Center(
+                                                                    child: Text(
+                                                                      "23",
+                                                                      style: GoogleFonts
+                                                                          .poppins(
+                                                                        color:
+                                                                            blue2C3F,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        fontSize:
+                                                                            12,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              ],
+                                                            ),
+                                                          )),
+                                                    ),
+                                                    TableCell(
+                                                      child: Container(
+                                                          alignment: Alignment
+                                                              .centerLeft,
+                                                          height: height / 15,
+                                                          child: Padding(
+                                                            padding: const EdgeInsets.only(left: 20),
+                                                            child: Row(
+                                                              children: [
+                                                                RichText(
+                                                                  text: TextSpan(
+                                                                    children: [
+                                                                      TextSpan(
+                                                                        text:
+                                                                            '170',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                             12,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              black1111,
+                                                                        ),
+                                                                      ),
+                                                                      TextSpan(
+                                                                        text:
+                                                                            ' AED',
+                                                                        style:
+                                                                            TextStyle(
+                                                                          fontSize:
+                                                                              9,
+                                                                          fontWeight:
+                                                                              wt500,
+                                                                          color:
+                                                                              grey5454,
+                                                                        ),
+                                                                      ),
+                                                                    ],
+                                                                  ),
+                                                                ),
+                                                                SizedBox(
+                                                                  width: 5,
+                                                                ),
+                                                                Container(
+                                                                  width:
+                                                                      width / 30,
+                                                                  height:
+                                                                      height / 40,
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    borderRadius:
+                                                                        BorderRadius
+                                                                            .circular(
+                                                                                5),
+                                                                    color:
+                                                                        blueDBF3,
+                                                                  ),
+                                                                  child: Center(
+                                                                    child: Text(
+                                                                      "23",
+                                                                      style: GoogleFonts
+                                                                          .poppins(
+                                                                        color:
+                                                                            blue2C3F,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        fontSize:
+                                                                            12,
+                                                                      ),
+                                                                    ),
+                                                                  ),
+                                                                )
+                                                              ],
+                                                            ),
+                                                          )),
+                                                    ),
+                                                    TableCell(
+                                                      child: Container(
+
                                                           alignment: Alignment
                                                               .centerLeft,
                                                           height: height / 15,
@@ -911,8 +1129,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                       style:
                                                                           TextStyle(
                                                                         fontSize:
-                                                                            width /
-                                                                                70,
+                                                                            12,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -924,9 +1141,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                           ' AED',
                                                                       style:
                                                                           TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                110,
+                                                                        fontSize:9,
                                                                         fontWeight:
                                                                             wt500,
                                                                         color:
@@ -964,242 +1179,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                                           FontWeight
                                                                               .w600,
                                                                       fontSize:
-                                                                          width /
-                                                                              120,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              )
-                                                            ],
-                                                          )),
-                                                    ),
-                                                    TableCell(
-                                                      child: Container(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          height: height / 15,
-                                                          child: Row(
-                                                            children: [
-                                                              RichText(
-                                                                text: TextSpan(
-                                                                  children: [
-                                                                    TextSpan(
-                                                                      text:
-                                                                          '170',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                70,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            black1111,
-                                                                      ),
-                                                                    ),
-                                                                    TextSpan(
-                                                                      text:
-                                                                          ' AED',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                110,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            grey5454,
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              SizedBox(
-                                                                width: 5,
-                                                              ),
-                                                              Container(
-                                                                width:
-                                                                    width / 30,
-                                                                height:
-                                                                    height / 40,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              5),
-                                                                  color:
-                                                                      blueDBF3,
-                                                                ),
-                                                                child: Center(
-                                                                  child: Text(
-                                                                    "23",
-                                                                    style: GoogleFonts
-                                                                        .poppins(
-                                                                      color:
-                                                                          blue2C3F,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      fontSize:
-                                                                          width /
-                                                                              120,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              )
-                                                            ],
-                                                          )),
-                                                    ),
-                                                    TableCell(
-                                                      child: Container(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          height: height / 15,
-                                                          child: Row(
-                                                            children: [
-                                                              RichText(
-                                                                text: TextSpan(
-                                                                  children: [
-                                                                    TextSpan(
-                                                                      text:
-                                                                          '170',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                70,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            black1111,
-                                                                      ),
-                                                                    ),
-                                                                    TextSpan(
-                                                                      text:
-                                                                          ' AED',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                110,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            grey5454,
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              SizedBox(
-                                                                width: 5,
-                                                              ),
-                                                              Container(
-                                                                width:
-                                                                    width / 30,
-                                                                height:
-                                                                    height / 40,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              5),
-                                                                  color:
-                                                                      blueDBF3,
-                                                                ),
-                                                                child: Center(
-                                                                  child: Text(
-                                                                    "23",
-                                                                    style: GoogleFonts
-                                                                        .poppins(
-                                                                      color:
-                                                                          blue2C3F,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      fontSize:
-                                                                          width /
-                                                                              120,
-                                                                    ),
-                                                                  ),
-                                                                ),
-                                                              )
-                                                            ],
-                                                          )),
-                                                    ),
-                                                    TableCell(
-                                                      child: Container(
-                                                          alignment: Alignment
-                                                              .centerLeft,
-                                                          height: height / 15,
-                                                          child: Row(
-                                                            children: [
-                                                              RichText(
-                                                                text: TextSpan(
-                                                                  children: [
-                                                                    TextSpan(
-                                                                      text:
-                                                                          '170',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                70,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            black1111,
-                                                                      ),
-                                                                    ),
-                                                                    TextSpan(
-                                                                      text:
-                                                                          ' AED',
-                                                                      style:
-                                                                          TextStyle(
-                                                                        fontSize:
-                                                                            width /
-                                                                                110,
-                                                                        fontWeight:
-                                                                            wt500,
-                                                                        color:
-                                                                            grey5454,
-                                                                      ),
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
-                                                              SizedBox(
-                                                                width: 5,
-                                                              ),
-                                                              Container(
-                                                                width:
-                                                                    width / 30,
-                                                                height:
-                                                                    height / 40,
-                                                                decoration:
-                                                                    BoxDecoration(
-                                                                  borderRadius:
-                                                                      BorderRadius
-                                                                          .circular(
-                                                                              5),
-                                                                  color:
-                                                                      blueDBF3,
-                                                                ),
-                                                                child: Center(
-                                                                  child: Text(
-                                                                    "23",
-                                                                    style: GoogleFonts
-                                                                        .poppins(
-                                                                      color:
-                                                                          blue2C3F,
-                                                                      fontWeight:
-                                                                          FontWeight
-                                                                              .w600,
-                                                                      fontSize:
-                                                                          width /
-                                                                              120,
+                                                                          12,
                                                                     ),
                                                                   ),
                                                                 ),
@@ -1212,15 +1192,18 @@ class CashierSettlementreport extends StatelessWidget {
                                                         alignment: Alignment
                                                             .centerLeft,
                                                         height: height / 15,
-                                                        child: Text(
-                                                          "Sainul Abid",
-                                                          style: GoogleFonts
-                                                              .poppins(
-                                                            color: black1111,
-                                                            fontWeight:
-                                                                FontWeight.w500,
-                                                            fontSize:
-                                                                width / 110,
+                                                        child: Padding(
+                                                          padding: const EdgeInsets.only(left: 20),
+                                                          child: Text(
+                                                            "Sainul Abid",
+                                                            style: GoogleFonts
+                                                                .poppins(
+                                                              color: black1111,
+                                                              fontWeight:
+                                                                  FontWeight.w500,
+                                                              fontSize:
+                                                               12,
+                                                            ),
                                                           ),
                                                         ),
                                                       ),
@@ -1231,7 +1214,7 @@ class CashierSettlementreport extends StatelessWidget {
                                           Row(
                                             children: [
                                               Container(
-                                                width: width / 6,
+                                                width: width / 8,
                                                 alignment: Alignment.centerLeft,
                                                 height: height / 20,
                                                 color: blueDBF3,
@@ -1240,7 +1223,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize: 12,
                                                   ),
                                                 ),
                                               ),
@@ -1254,7 +1237,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize: 12,
                                                   ),
                                                 ),
                                               ),
@@ -1268,7 +1251,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize: 12,
                                                   ),
                                                 ),
                                               ),
@@ -1282,12 +1265,12 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize: 12,
                                                   ),
                                                 ),
                                               ),
                                               Container(
-                                                width: width / 9,
+                                                width: width / 6,
                                                 alignment: Alignment.centerLeft,
                                                 height: height / 20,
                                                 color: blueDBF3,
@@ -1296,7 +1279,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: black1111,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize:12,
                                                   ),
                                                 ),
                                               ),
@@ -1311,7 +1294,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1319,7 +1302,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1339,7 +1322,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1347,7 +1330,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1367,7 +1350,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize:12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1375,7 +1358,35 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
+                                                          fontWeight: wt700,
+                                                          color: blue2C3F,
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                              Container(
+                                                width: width / 7,
+                                                alignment: Alignment.centerLeft,
+                                                height: height / 20,
+                                                color: blueDBF3,
+                                                child: RichText(
+                                                  text: TextSpan(
+                                                    children: [
+                                                      TextSpan(
+                                                        text: '1700',
+                                                        style: TextStyle(
+                                                          fontSize: 12,
+                                                          fontWeight: wt700,
+                                                          color: blue2C3F,
+                                                        ),
+                                                      ),
+                                                      TextSpan(
+                                                        text: ' AED',
+                                                        style: TextStyle(
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1395,7 +1406,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1403,7 +1414,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1423,7 +1434,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1431,7 +1442,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1451,7 +1462,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1459,7 +1470,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1479,7 +1490,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1487,7 +1498,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1507,7 +1518,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: '1700',
                                                         style: TextStyle(
-                                                          fontSize: width / 60,
+                                                          fontSize: 12,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1515,35 +1526,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                       TextSpan(
                                                         text: ' AED',
                                                         style: TextStyle(
-                                                          fontSize: width / 120,
-                                                          fontWeight: wt700,
-                                                          color: blue2C3F,
-                                                        ),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                              Container(
-                                                width: width / 6,
-                                                alignment: Alignment.centerLeft,
-                                                height: height / 20,
-                                                color: blueDBF3,
-                                                child: RichText(
-                                                  text: TextSpan(
-                                                    children: [
-                                                      TextSpan(
-                                                        text: '1700',
-                                                        style: TextStyle(
-                                                          fontSize: width / 60,
-                                                          fontWeight: wt700,
-                                                          color: blue2C3F,
-                                                        ),
-                                                      ),
-                                                      TextSpan(
-                                                        text: ' AED',
-                                                        style: TextStyle(
-                                                          fontSize: width / 120,
+                                                          fontSize: 9,
                                                           fontWeight: wt700,
                                                           color: blue2C3F,
                                                         ),
@@ -1562,7 +1545,7 @@ class CashierSettlementreport extends StatelessWidget {
                                                   style: GoogleFonts.poppins(
                                                     color: Colors.black,
                                                     fontWeight: FontWeight.w500,
-                                                    fontSize: width / 135,
+                                                    fontSize: 12,
                                                   ),
                                                 ),
                                               ),
@@ -1621,7 +1604,7 @@ class DatePickersettlement extends StatelessWidget {
                 style: const TextStyle(fontSize: 14),
               ),
             ),
-            const SizedBox(width: 15),
+            const SizedBox(width: 25),
             const Icon(Icons.calendar_month),
           ],
         ),

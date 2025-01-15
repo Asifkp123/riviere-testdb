@@ -1,13 +1,23 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../Profile/invoice_subscriber.dart';
 class PaymentSuccessfullSC extends StatelessWidget {
   const PaymentSuccessfullSC({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    ///schedule navigation after 5 seconds
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(seconds: 5),() {
+        callNextReplacement(InvoiceSubscriber(), context);
+      },);
+    },);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 

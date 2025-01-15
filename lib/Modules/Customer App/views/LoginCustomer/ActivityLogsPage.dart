@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/AlertBoxes/orderCancel_customerApp.dart';
 
 class ActivitylogsPage extends StatelessWidget {
   const ActivitylogsPage({super.key});
@@ -17,7 +20,7 @@ class ActivitylogsPage extends StatelessWidget {
         appBar: AppBar(
           centerTitle: true,
           title: Text(
-            'Coupons',
+            'Activity Logs',
             style: GoogleFonts.poppins(
               color: Colors.black,
               fontWeight: wt500,
@@ -181,34 +184,37 @@ class ActivitylogsPage extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 15.56,),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 9),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(35),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  spreadRadius: 1,
-                                  blurRadius: 5,
-                                  offset: Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Image.asset("assets/cancelorder.png",scale: 4,),
-                                SizedBox(width: 5),
-                                Text(
-                                  "Cancel Order",
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.red,
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w500,
+                          InkWell(
+                            onTap: () => callNext(orderCancel_customerApp(), context),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(35),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    spreadRadius: 1,
+                                    blurRadius: 5,
+                                    offset: Offset(0, 2),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Image.asset("assets/cancelorder.png",scale: 4,),
+                                  SizedBox(width: 5),
+                                  Text(
+                                    "Cancel Order",
+                                    style: GoogleFonts.poppins(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w500,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],

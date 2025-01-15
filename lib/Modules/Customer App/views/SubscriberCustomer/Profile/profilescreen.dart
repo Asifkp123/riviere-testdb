@@ -3,11 +3,21 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/serviceAgreementSub.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/shiftloc_customer.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../LoginCustomer/Views/Profile/referandearn_customer.dart';
+import '../Home/views/doNotDisturbScreen_CA.dart';
+import '../Home/views/myorder_subscriber.dart';
+import 'CustomerSupportSub.dart';
+import 'In_hand_Products.dart';
+import 'MyWallet.dart';
+import 'bottleConsumption.dart';
+import 'complaintRegistrationScreen.dart';
+import 'markVacationScreen.dart';
 
 class ProfilescreenSubscriber extends StatelessWidget {
    ProfilescreenSubscriber({super.key});
@@ -25,6 +35,12 @@ class ProfilescreenSubscriber extends StatelessWidget {
     'Register a Complaint',
     'DND\nDo not Disturb',
   ];
+  final List<Widget>gridPage=[
+    MarkVacationScreen(),
+    ShiftlocCustomer(),
+    ComplaintRegistrationScreen(),
+    DoNotDisturbScreen(),
+  ];
 
 
    final List<String> demoImage = [
@@ -41,6 +57,13 @@ class ProfilescreenSubscriber extends StatelessWidget {
      'Service Agreements',
      'In Hand Products',
      'Customer Support',
+   ];
+   final List<Widget>headPages=[
+     MyorderSubscriber(),
+     bottleConsumption(),
+     serviceAgreementSub(),
+     In_hand_Products(),
+     CustomerSupportSub()
    ];
    final List<String> headitem = [
      'Tap to see your orders',
@@ -371,19 +394,24 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                   ),
                                 )),
                             Positioned(top: 20,right: 0,
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
-                                  decoration: BoxDecoration(
-                                    color: blue2C3F,
-                                    borderRadius: BorderRadius.circular(70),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Icon(Icons.account_balance_wallet,color: whiteFFFF,),
-                                      sizedBoxWT5,
-                                      Text_Widget(text: "My Wallet",
-                                        fontSize: 14,fontweight: FontWeight.w600,color: whiteFFFF,),
-                                    ],
+                                child: InkWell(
+                                  onTap: () {
+                                    callNext(MyWallet(), context);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(horizontal: 15,vertical: 8),
+                                    decoration: BoxDecoration(
+                                      color: blue2C3F,
+                                      borderRadius: BorderRadius.circular(70),
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Icon(Icons.account_balance_wallet,color: whiteFFFF,),
+                                        sizedBoxWT5,
+                                        Text_Widget(text: "My Wallet",
+                                          fontSize: 14,fontweight: FontWeight.w600,color: whiteFFFF,),
+                                      ],
+                                    ),
                                   ),
                                 ))
                           ],
@@ -674,31 +702,36 @@ class ProfilescreenSubscriber extends StatelessWidget {
                               mainAxisSpacing: 10,
                               crossAxisSpacing: 10),
                           itemBuilder: (context, index) =>
-                              Container(
-                            width: width/2,
-                            padding: EdgeInsets.only(left: 10,),
-                            decoration: BoxDecoration(
-                              color: Colors.white, // Background color
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0x1A000000), // Matches #0000000F
-                                  offset: Offset(0, 0), // Centered shadow (no offset)
-                                  blurRadius: 10, // Blur effect
-                                  spreadRadius: 0.2, // Slight expansion of shadow
-                                ),
-                              ],
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            child: Row(
-                              children: [
-                               Image.asset(gridimg[index],scale: 4,),
-                                SizedBox(width: 4,),
-                                Text_Widget(text: gridtitle[index],
-                                  fontSize: 12,fontweight: FontWeight.w400,color: black1111,),
+                              InkWell(
+                                onTap: () {
+                                  callNext(gridPage[index], context);
+                                },
+                                child: Container(
+                                                            width: width/2,
+                                                            padding: EdgeInsets.only(left: 10,),
+                                                            decoration: BoxDecoration(
+                                color: Colors.white, // Background color
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0x1A000000), // Matches #0000000F
+                                    offset: Offset(0, 0), // Centered shadow (no offset)
+                                    blurRadius: 10, // Blur effect
+                                    spreadRadius: 0.2, // Slight expansion of shadow
+                                  ),
+                                ],
+                                borderRadius: BorderRadius.circular(14),
+                                                            ),
+                                                            child: Row(
+                                children: [
+                                 Image.asset(gridimg[index],scale: 4,),
+                                  SizedBox(width: 4,),
+                                  Text_Widget(text: gridtitle[index],
+                                    fontSize: width/32,fontweight: FontWeight.w400,color: black1111,),
 
-                              ],
-                            ),
-                          ),
+                                ],
+                                                            ),
+                                                          ),
+                              ),
                         ),
                         sizedBoxHT15,
                         SizedBox(
@@ -710,7 +743,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                 return InkWell(
                                   onTap: (){
-
+                                    callNext(headPages[index], context);
                                   },
                                   child: Container(
                                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),

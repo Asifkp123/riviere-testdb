@@ -42,6 +42,7 @@ class _SearchSelectWidgetState extends State<SearchSelectWidget> {
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
+      margin: EdgeInsets.symmetric(horizontal: 50),
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(boxShadow: [
         BoxShadow(
@@ -128,6 +129,14 @@ class _SearchSelectWidgetState extends State<SearchSelectWidget> {
                             });
                             print('Selected: ${filteredRoutes[index]}');
                           },
+                          trailing:  InkWell(
+                              onTap: () {
+                                callNext(CashierHomeScreen(), context);
+                              },
+                              child: Icon(
+                                Icons.keyboard_arrow_right,
+                                color: black1111,
+                              )),
                         );
                       },
                     ),

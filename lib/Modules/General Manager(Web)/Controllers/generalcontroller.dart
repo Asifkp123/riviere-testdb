@@ -4,8 +4,6 @@ import 'package:month_picker_dialog/month_picker_dialog.dart';
 import 'package:provider/provider.dart';
 
 class GeneralController extends ChangeNotifier {
-
-
   String selectedcreditsettlementdate = '';
 
   void selectCreditSettlementDate(String date) {
@@ -98,6 +96,7 @@ class GeneralController extends ChangeNotifier {
     _selectedEmp = employee;
     notifyListeners();
   }
+
   String selectedcreditsettlementdatee = '';
 
   void selectCreditSettlementDatee(String date) {
@@ -105,27 +104,21 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
-  String selectedFilter = "ALL";
-
+  String selectedFilter = "All";
 
   void updateFilter(String filter) {
     selectedFilter = filter;
     notifyListeners();
   }
 
-
-  String selectedcredit = "ALL";
-
+  String selectedcredit = "All";
 
   void updateCreditfilt(String filter) {
     selectedcredit = filter;
     notifyListeners();
   }
 
-
-
-  String selectedcustfilt = "ALL";
-
+  String selectedcustfilt = "All";
 
   void updateCustfilt(String filter) {
     selectedcustfilt = filter;
@@ -148,7 +141,6 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
-
   int _selectedIndex = -1;
 
   int get selectedIndexx => _selectedIndex;
@@ -163,7 +155,8 @@ class GeneralController extends ChangeNotifier {
   }
 
   // Date picker for Branch home page
-  TextEditingController fromDateControllerForBrachHome = TextEditingController();
+  TextEditingController fromDateControllerForBrachHome =
+      TextEditingController();
   TextEditingController toDateControllerForBrachHome = TextEditingController();
 
   DateTime? selectedFromDateBranchHome;
@@ -196,7 +189,6 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // for  product wise  sales report
 
@@ -233,16 +225,12 @@ class GeneralController extends ChangeNotifier {
 
   /// filterbutton for homescreen
 
-  String selectedFilterBtn = "ALL";
-
+  String selectedFilterBtn = "All";
 
   void updateFilterBtn(String filter) {
     selectedFilterBtn = filter;
     notifyListeners();
   }
-
-
-
 
   DateTime? selectedStatusFromDate;
   void fromDateCurrentStatus(BuildContext context) async {
@@ -257,6 +245,7 @@ class GeneralController extends ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedStatusToDate;
 
   void toDateCurrentStatus(BuildContext context) async {
@@ -272,17 +261,12 @@ class GeneralController extends ChangeNotifier {
     }
   }
 
-
-
   String selectedFiltersts = "ALL";
-
 
   void updateFilterStatus(String filter) {
     selectedFiltersts = filter;
     notifyListeners();
   }
-
-
 
   DateTime? _selectedFromDate;
   DateTime? _selectedToDate;
@@ -326,13 +310,12 @@ class GeneralController extends ChangeNotifier {
     }
   }
 
-
-
   // Tab bar for Missing And ExcessPage
   String _selectedCategoryForMissingExcess = "Missing";
   int _pageIndex = 0;
 
-  String get selectedCategoryForMissingExcessPage => _selectedCategoryForMissingExcess;
+  String get selectedCategoryForMissingExcessPage =>
+      _selectedCategoryForMissingExcess;
 
   void setSelectedCattegory(String category) {
     if (_selectedCategoryForMissingExcess != category) {
@@ -349,9 +332,6 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-
-
 
   DateTime? selectedFromDateMissingpage;
   DateTime? selectedToDateMissingpage;
@@ -384,11 +364,9 @@ class GeneralController extends ChangeNotifier {
     }
   }
 
-
-
   // increment and decre... function for Missing Adjustment page
-  List<int> values = List.generate(
-      5, (index) => 0); // Initial values set to 0 for 5 items
+  List<int> values =
+      List.generate(5, (index) => 0); // Initial values set to 0 for 5 items
 
   // Increment function for a specific index
   void increment(int index) {
@@ -410,7 +388,6 @@ class GeneralController extends ChangeNotifier {
     isAdjusted[index] = true; // Mark this index as adjusted
     notifyListeners(); // Notify widgets to rebuild
   }
-
 
   //for missing adjustment
 
@@ -440,13 +417,13 @@ class GeneralController extends ChangeNotifier {
 
   void decrementMA(int index) {
     if ((_itemCounts[index] ?? 1) > 0) {
-      _itemCounts[index] = ((_itemCounts[index]! - 1).clamp(0, double.infinity)).toInt();
+      _itemCounts[index] =
+          ((_itemCounts[index]! - 1).clamp(0, double.infinity)).toInt();
       notifyListeners();
     }
   }
 
   ///for sales route
-
 
   TextEditingController fromDateController = TextEditingController();
   TextEditingController toDateController = TextEditingController();
@@ -490,9 +467,6 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
-
   int _selectedIndexsales = 0;
 
   int get selectedIndexsales => _selectedIndexsales;
@@ -502,9 +476,10 @@ class GeneralController extends ChangeNotifier {
     notifyListeners(); //
   }
 
-
-  TextEditingController fromDateControllerForSalesReportTab = TextEditingController();
-  TextEditingController toDateControllerForSalesReportTab = TextEditingController();
+  TextEditingController fromDateControllerForSalesReportTab =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesReportTab =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesReportTab;
   DateTime? selectedToDateSalesReportTab;
@@ -537,7 +512,6 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   String _currentItem = 'Creditors';
   String get currentItem => _currentItem;
@@ -578,7 +552,6 @@ class GeneralController extends ChangeNotifier {
   }
 // Region Selection For NewCustomer
 
-
   //Rigio selection index
   int selectedIndexForNewCustomer = 0;
 
@@ -595,19 +568,23 @@ class GeneralController extends ChangeNotifier {
   DateTime? CRM_GM_AGENT_selectedDay;
 
   // Getters for formatted dates
-  String get CRM_GM_AGENT_formattedFollowUpDate => CRM_GM_AGENT_followUpDate != null
+  String get CRM_GM_AGENT_formattedFollowUpDate => CRM_GM_AGENT_followUpDate !=
+          null
       ? "${CRM_GM_AGENT_followUpDate!.day}/${CRM_GM_AGENT_followUpDate!.month}/${CRM_GM_AGENT_followUpDate!.year}"
       : "Select Follow Up Date";
 
-  String get CRM_GM_AGENT_formattedSelectedMonth => CRM_GM_AGENT_selectedMonth != null
+  String get CRM_GM_AGENT_formattedSelectedMonth => CRM_GM_AGENT_selectedMonth !=
+          null
       ? "${CRM_GM_AGENT_selectedMonth!.month}/${CRM_GM_AGENT_selectedMonth!.year}"
       : "Select Month";
 
-  String get CRM_GM_AGENT_formattedSelectedWeek => CRM_GM_AGENT_selectedWeek != null
+  String get CRM_GM_AGENT_formattedSelectedWeek => CRM_GM_AGENT_selectedWeek !=
+          null
       ? "Week ${(CRM_GM_AGENT_selectedWeek!.day / 7).ceil()} of ${CRM_GM_AGENT_selectedWeek!.year}"
       : "Select Week";
 
-  String get CRM_GM_AGENT_formattedSelectedDay => CRM_GM_AGENT_selectedDay != null
+  String get CRM_GM_AGENT_formattedSelectedDay => CRM_GM_AGENT_selectedDay !=
+          null
       ? "${CRM_GM_AGENT_selectedDay!.day}/${CRM_GM_AGENT_selectedDay!.month}/${CRM_GM_AGENT_selectedDay!.year}"
       : "Select Day";
 
@@ -675,7 +652,8 @@ class GeneralController extends ChangeNotifier {
   DateTime? get CRM_GM_AGENT_selectedFromDate => CRM_GM_AGENT_fromDate;
   DateTime? get CRM_GM_AGENT_selectedToDate => CRM_GM_AGENT_toDate;
 
-  String get CRM_GM_AGENT_formattedSelectedFromDate => CRM_GM_AGENT_fromDate != null
+  String get CRM_GM_AGENT_formattedSelectedFromDate => CRM_GM_AGENT_fromDate !=
+          null
       ? "${CRM_GM_AGENT_fromDate!.day}/${CRM_GM_AGENT_fromDate!.month}/${CRM_GM_AGENT_fromDate!.year}"
       : "From Date";
 
@@ -718,7 +696,8 @@ class GeneralController extends ChangeNotifier {
 
   String get CRM_GM_AGENT_selectedRole => CRM_GM_AGENT_role;
   String get CRM_GM_AGENT_selectedCategory => CRM_GM_AGENT_category;
-  String get CRM_GM_AGENT_selectedCallLogTabCategory => CRM_GM_AGENT_callLogTabCategory;
+  String get CRM_GM_AGENT_selectedCallLogTabCategory =>
+      CRM_GM_AGENT_callLogTabCategory;
 
   void CRM_GM_AGENT_selectRole(String role) {
     CRM_GM_AGENT_role = role;
@@ -741,7 +720,6 @@ class GeneralController extends ChangeNotifier {
     isExpandedcustomer = !isExpandedcustomer;
     notifyListeners();
   }
-
 
   DateTime? _fromDatecust;
   DateTime? _toDatecust;
@@ -775,7 +753,6 @@ class GeneralController extends ChangeNotifier {
     }
   }
 
-
   int _selectedSalesIndexsales = 0;
 
   int get selectedSalesIndexSales => _selectedSalesIndexsales;
@@ -795,8 +772,10 @@ class GeneralController extends ChangeNotifier {
   }
 
 // Date picker for Sales Executive General Manager
-  TextEditingController fromDateControllerForSalesExicutiveGM = TextEditingController();
-  TextEditingController toDateControllerForSalesExicutiveGM = TextEditingController();
+  TextEditingController fromDateControllerForSalesExicutiveGM =
+      TextEditingController();
+  TextEditingController toDateControllerForSalesExicutiveGM =
+      TextEditingController();
 
   DateTime? selectedFromDateSalesExicutiveGM;
   DateTime? selectedToDateSalesExicutiveGM;
@@ -828,6 +807,7 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
 // Date picker for Sales General Manager
   TextEditingController fromDateControllerForSalesGM = TextEditingController();
   TextEditingController toDateControllerForSalesGM = TextEditingController();
@@ -917,7 +897,6 @@ class GeneralController extends ChangeNotifier {
     notifyListeners();
   }
 
-
   DateTime? _fromDateact;
   DateTime? _toDateact;
 
@@ -949,8 +928,6 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-
 
   DateTime? _fromDatesal;
   DateTime? _toDateasal;
@@ -984,7 +961,6 @@ class GeneralController extends ChangeNotifier {
     }
   }
 
-
   DateTime? _fromDatephn;
   DateTime? _toDateaphn;
 
@@ -1016,9 +992,4 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
-
-
-
-
 }
-

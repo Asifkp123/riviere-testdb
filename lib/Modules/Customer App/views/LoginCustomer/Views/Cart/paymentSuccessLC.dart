@@ -2,11 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../../Constants/myColors.dart';
-class PaymentSuccessLC extends StatelessWidget {
+import 'orderPlacedLC.dart';
+class PaymentSuccessLC extends StatelessWidget  {
   const PaymentSuccessLC({super.key});
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    Future.delayed(Duration(seconds: 4), () {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => PaymentPlacedLC()),
+      );
+    });
 
     return SafeArea(
       child: Scaffold(

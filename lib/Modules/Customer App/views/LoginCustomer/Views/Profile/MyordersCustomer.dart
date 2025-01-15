@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/CustomerApp%20Controller.dart';
 
 import '../../../../../../Constants/fontSize.dart';
@@ -25,7 +26,8 @@ class Myorderscustomer extends StatelessWidget {
         title: Text_Widget(text: "My Orders", fontSize: 18,fontweight: FontWeight.w500),
         centerTitle: true,
         backgroundColor: const Color(0xFFF9F9F9),
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+        leading: IconButton(icon: const Icon(Icons.arrow_back_ios, color: Colors.black),
+        onPressed: () => back(context),),
         elevation: 0,
       ),
       body: Padding(

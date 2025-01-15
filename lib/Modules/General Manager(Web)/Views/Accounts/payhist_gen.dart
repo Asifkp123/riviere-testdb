@@ -3,7 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class PayhistGen extends StatelessWidget {
@@ -57,6 +57,7 @@ class PayhistGen extends StatelessWidget {
   }
 
   Widget _buildUserHeader(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -86,7 +87,7 @@ class PayhistGen extends StatelessWidget {
                 color: Color(0xff1C1B1F),
               ),
               onPressed: () {
-
+                provider.backToPreviousCustomerScreen();
               }),
           sizedBoxWT10,
           Image.asset(

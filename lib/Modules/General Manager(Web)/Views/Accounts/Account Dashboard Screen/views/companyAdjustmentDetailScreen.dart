@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/custom_tabs_for_BM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/summerySection.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/tableDataForCompanyAdjustment.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Constants/myColors.dart';
-import '../../../../../Branch Manager (web)/Branch Controller/dashboardScreenControllerForBM.dart';
-import '../../../../../Branch Manager (web)/views/Accounts/DashboardScreen/widgets/tableDataForCompanyAdjustment.dart';
-
 
 class CompanyAdjustmentDetailScreenGM extends StatelessWidget {
   CompanyAdjustmentDetailScreenGM({super.key});
@@ -23,12 +22,12 @@ class CompanyAdjustmentDetailScreenGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForBM>(
+        child: Consumer<DashboardScreenControllerForGM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Column(
@@ -169,15 +168,15 @@ class CompanyAdjustmentDetailScreenGM extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableDataForCompanyAdjustment();
+        return TableDataForCompanyAdjustmentGM();
       case "Ariff Muhammed":
-        return TableDataForCompanyAdjustment();
+        return TableDataForCompanyAdjustmentGM();
       case "Aminah Zahra":
-        return TableDataForCompanyAdjustment();
+        return TableDataForCompanyAdjustmentGM();
       case "Khalid Al-Mansoor":
-        return TableDataForCompanyAdjustment();
+        return TableDataForCompanyAdjustmentGM();
       case "Fatima Noor":
-        return TableDataForCompanyAdjustment();
+        return TableDataForCompanyAdjustmentGM();
       default:
         return const Center(child: Text("No Data Available"));
     }

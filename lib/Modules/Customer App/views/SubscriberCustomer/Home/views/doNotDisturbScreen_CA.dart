@@ -3,12 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 
 class DoNotDisturbScreen extends StatelessWidget {
   const DoNotDisturbScreen({super.key});
@@ -30,7 +32,9 @@ class DoNotDisturbScreen extends StatelessWidget {
           ),
           centerTitle: true,
           leading: IconButton(
-            onPressed: () {},
+            onPressed: () {
+             back(context);
+            },
             icon: Icon(
               CupertinoIcons.back,
               size: 20,

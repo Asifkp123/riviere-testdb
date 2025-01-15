@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:provider/provider.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -42,53 +44,67 @@ class RoutescreenviewGen extends StatelessWidget {
     'assets/bottleRak.png'
   ];
 
-
-
-
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
         backgroundColor: whiteFFFF,
-        body:
-        SingleChildScrollView(
+        body: SingleChildScrollView(
           child: Column(
             children: [
               Container(
-                margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-                padding:   EdgeInsets.all(16),
+                margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: whiteEBEB)),
                 child: Row(
                   children: [
-                    Container(
-                      padding:EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          border: Border.all(color: greyF4F5),
-                          shape:  BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color:whiteEBEB.withOpacity(0.2),
-                              spreadRadius: 1,
-                              blurRadius: 2,
-                              offset: const Offset(1, 1), // Changes position of shadow
+                    Consumer<DashboardScreenControllerForGM>(
+                      builder: (_, provider, __) {
+                        return InkWell(
+                          onTap: () {
+                            provider.backToPreviousScreen();
+                          },
+                          child: Container(
+                            padding: EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                border: Border.all(color: greyF4F5),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: whiteEBEB.withOpacity(0.2),
+                                    spreadRadius: 1,
+                                    blurRadius: 2,
+                                    offset: const Offset(
+                                        1, 1), // Changes position of shadow
+                                  ),
+                                ]),
+                            child: Icon(
+                              CupertinoIcons.back,
+                              size: 25,
+                              color: black0000,
                             ),
-                          ]
-                      ),
-                      child: Icon(CupertinoIcons.back,size: 25,color: black0000,),
+                          ),
+                        );
+                      },
                     ),
                     sizedBoxWT25,
-                    Text_Widget(text: 'Route', fontSize: font18,fontweight: wt500,color: black0000,)
+                    Text_Widget(
+                      text: 'Route',
+                      fontSize: font18,
+                      fontweight: wt500,
+                      color: black0000,
+                    )
                   ],
                 ),
               ),
               Container(
-                margin:EdgeInsets.symmetric(horizontal: 30,vertical: 10),
-                padding:   EdgeInsets.all(16),
+                margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+                padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
                     color: whiteFFFF,
                     borderRadius: BorderRadius.circular(12),
@@ -99,11 +115,17 @@ class RoutescreenviewGen extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
                             decoration: BoxDecoration(
                               color: whiteF4F4,
-                              borderRadius: BorderRadius.circular(8),),
-                            child: Text_Widget(text: 'Route -105', fontSize: font16,fontweight: wt600,),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text_Widget(
+                              text: 'Route -105',
+                              fontSize: font16,
+                              fontweight: wt600,
+                            ),
                           ),
                         ),
                         Expanded(child: sizedBoxWT5)
@@ -117,7 +139,7 @@ class RoutescreenviewGen extends StatelessWidget {
                         emptyCount: '20',
                         damagedCount: '0'),
                     Container(
-                      padding:   EdgeInsets.all(16),
+                      padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(12),
@@ -143,7 +165,8 @@ class RoutescreenviewGen extends StatelessWidget {
                                 return Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
-                                    margin: const EdgeInsets.symmetric(vertical: 5),
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 5),
                                     width: width / 1.1,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(15),
@@ -154,10 +177,12 @@ class RoutescreenviewGen extends StatelessWidget {
                                         Container(
                                             height: 37,
                                             width: 37,
-                                            margin: const EdgeInsets.only(right: 10),
+                                            margin: const EdgeInsets.only(
+                                                right: 10),
                                             padding: const EdgeInsets.all(6),
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(10),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
                                               boxShadow: const [
                                                 BoxShadow(
                                                   color: grey0D0D,
@@ -182,17 +207,14 @@ class RoutescreenviewGen extends StatelessWidget {
                                           fontweight: wt600,
                                         )
                                       ],
-                                    )
-                                );
-                              }
-                          ),
-
+                                    ));
+                              }),
                         ],
                       ),
                     ),
                     Container(
-                      margin:EdgeInsets.symmetric(vertical: 14),
-                      padding:   EdgeInsets.all(16),
+                      margin: EdgeInsets.symmetric(vertical: 14),
+                      padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(12),
@@ -218,7 +240,8 @@ class RoutescreenviewGen extends StatelessWidget {
                                 return Container(
                                     padding: const EdgeInsets.symmetric(
                                         vertical: 10, horizontal: 10),
-                                    margin: const EdgeInsets.symmetric(vertical: 5),
+                                    margin:
+                                        const EdgeInsets.symmetric(vertical: 5),
                                     width: width / 1.1,
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(15),
@@ -227,12 +250,14 @@ class RoutescreenviewGen extends StatelessWidget {
                                     child: Row(
                                       children: [
                                         Container(
-                                            height:37,
+                                            height: 37,
                                             width: 37,
-                                            margin: const EdgeInsets.only(right: 10),
+                                            margin: const EdgeInsets.only(
+                                                right: 10),
                                             padding: const EdgeInsets.all(6),
                                             decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(10),
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
                                               boxShadow: const [
                                                 BoxShadow(
                                                   color: grey0D0D,
@@ -242,7 +267,8 @@ class RoutescreenviewGen extends StatelessWidget {
                                               ],
                                               color: whiteFFFF,
                                             ),
-                                            child: Image.asset(accessoriesImg[index])),
+                                            child: Image.asset(
+                                                accessoriesImg[index])),
                                         Text_Widget(
                                           text: accessoriesName[index],
                                           fontSize: font14,
@@ -258,11 +284,10 @@ class RoutescreenviewGen extends StatelessWidget {
                               }),
                         ],
                       ),
-
                     ),
                     Container(
-                      margin:EdgeInsets.symmetric(vertical: 10),
-                      padding:   EdgeInsets.all(16),
+                      margin: EdgeInsets.symmetric(vertical: 10),
+                      padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(12),
@@ -273,64 +298,96 @@ class RoutescreenviewGen extends StatelessWidget {
                             children: [
                               SvgPicture.asset('assets/icons/shortageIcon.svg'),
                               sizedBoxHT16,
-                              Text_Widget(text: 'Shortage', fontSize: font14,fontweight: wt600,)
+                              Text_Widget(
+                                text: 'Shortage',
+                                fontSize: font14,
+                                fontweight: wt600,
+                              )
                             ],
                           ),
                           sizedBoxHT16,
                           Container(
-                              padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 16, vertical: 8),
                               decoration: BoxDecoration(
                                 color: redD0CA,
-                                borderRadius: BorderRadius.circular(8),),
+                                borderRadius: BorderRadius.circular(8),
+                              ),
                               child: Row(
                                 children: [
                                   Container(
-                                    padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(8),),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                     child: Row(
                                       children: [
-                                        Text_Widget(text: '5 Gallon Bottle', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: '5 Gallon Bottle',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                         sizedBoxWT5,
-                                        Text_Widget(text: '3', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: '3',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                       ],
                                     ),
                                   ),
                                   sizedBoxWT8,
                                   Container(
-                                    padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(8),),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                     child: Row(
                                       children: [
-                                        Text_Widget(text: 'Dispenser', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: 'Dispenser',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                         sizedBoxWT5,
-                                        Text_Widget(text: '1', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: '1',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                       ],
                                     ),
                                   ),
                                   sizedBoxWT8,
                                   Container(
-                                    padding:  EdgeInsets.symmetric(horizontal: 16,vertical: 8),
+                                    padding: EdgeInsets.symmetric(
+                                        horizontal: 16, vertical: 8),
                                     decoration: BoxDecoration(
                                       color: whiteFFFF,
-                                      borderRadius: BorderRadius.circular(8),),
+                                      borderRadius: BorderRadius.circular(8),
+                                    ),
                                     child: Row(
                                       children: [
-                                        Text_Widget(text: ' 330 ml', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: ' 330 ml',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                         sizedBoxWT5,
-                                        Text_Widget(text: '3', fontSize: font14,fontweight: wt500,),
+                                        Text_Widget(
+                                          text: '3',
+                                          fontSize: font14,
+                                          fontweight: wt500,
+                                        ),
                                       ],
                                     ),
                                   ),
-
                                 ],
-
-                              )
-                          ),
-
+                              )),
                         ],
                       ),
                     )
@@ -339,7 +396,6 @@ class RoutescreenviewGen extends StatelessWidget {
               ),
             ],
           ),
-        )
-    );
+        ));
   }
 }

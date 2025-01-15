@@ -9,6 +9,8 @@ import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/
 
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Branch Manager (web)/Branch Controller/branchControllers.dart';
+import '../BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
+import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 
 class ShiftlocCustomer extends StatelessWidget {
   const ShiftlocCustomer({super.key});
@@ -540,7 +542,8 @@ void alertloc(
             Expanded(
               child: TextButton(
                 onPressed: () {
-                  back(context);
+                  // back(context);
+                  callNext(BottomNavigationBarForSubscriberCustomer(), context);
                 },
                 child: Container(
                   width: width / 2,

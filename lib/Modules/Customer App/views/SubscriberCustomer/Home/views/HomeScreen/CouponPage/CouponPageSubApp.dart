@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 
 import '../../../../../GuestCustomer/Views/Home Screen/View/Coupon/Widget/CouponList Widget.dart';
 import 'CouponListWidgetSubApp.dart';
@@ -12,6 +14,8 @@ class CouponPageSubApp extends StatelessWidget {
   List<String>downNmae=[
     "item",  "item",  "item",  "item",
   ];
+
+
   CouponPageSubApp({super.key});
 
   @override
