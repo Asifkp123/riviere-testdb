@@ -74,6 +74,9 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.d
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponListWidgetSubApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/FiveGallonBottleSubApp/FiveGallonDetailsPageSubApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
@@ -92,6 +95,8 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLo
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bottleProductDetailsScreenSubscribed_CA.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/hot&coolDispenserSC.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/informationScreen.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/offersScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/smallBottleSubscribed/smallBottleScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/couponusagesub.dart';
@@ -120,6 +125,8 @@ import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/homeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/routeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/dashboradScreenForGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/ExistingCustomersGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
@@ -322,27 +329,19 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: InvoiceCustomer(),
-        // home: HomeScreenForAdmin(),
-        // home: SalesByCardDetailScreenBranch(),
-        // home: NavBarScreen(),
-        // home:  BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: ServiceTechnicianHomeScreen(),
-        // home: SplashScreen(),
-        // home: BuildingSettings(),
-        // home: SalesByCardForCashier(),
-        // home: NewCustomer(),
 
-        // home: InventoryscreenTabbar(),
+
+        // home: InformationNotificationScreenSubscribe(),
+        home: HomeScreen_GM(),
         // home: SubscriptionScreen(),
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: HotCoolDispenserLC(),
-        // home: HotCoolDispenserScreen(),
+        // home: BestofferScreen(),
+        // home: CouponPageSubApp(),
+        // home: CouponListWidgetSubApp(context),
         // home: BottomNavigationBarForSubscriberCustomer(),
 
 

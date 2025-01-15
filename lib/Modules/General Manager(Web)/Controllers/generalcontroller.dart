@@ -199,7 +199,7 @@ class GeneralController extends ChangeNotifier {
 
   /// filterbutton for homescreen
 
-  String selectedFilterBtn = "ALL";
+  String selectedFilterBtn = "All";
 
 
   void updateFilterBtn(String filter) {

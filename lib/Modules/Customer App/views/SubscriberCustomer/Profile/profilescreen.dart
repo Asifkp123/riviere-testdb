@@ -69,7 +69,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
      'Tap to see your orders',
      'Tap to see all consumption history',
      'Tap to see all consumption history',
-     'TTap to see all Assets & Accessories',
+     'Tap to see all Assets & Accessories',
      'Tap to any kind of customer support',
    ];
 
@@ -114,7 +114,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     //   alignment: Alignment.topRight,
                                     //   child: Container(
                                     //     width: width/2.8,
-                                    //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                    //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),6
                                     //     decoration: BoxDecoration(
                                     //         borderRadius: BorderRadius.circular(21),
                                     //         color: whiteFFFF

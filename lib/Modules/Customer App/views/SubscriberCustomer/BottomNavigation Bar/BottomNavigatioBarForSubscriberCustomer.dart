@@ -10,7 +10,6 @@ import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
 
 
-
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
   BottomNavigationBarForSubscriberCustomer({super.key});
 

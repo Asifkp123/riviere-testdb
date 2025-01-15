@@ -103,75 +103,162 @@ class HotCoolDispenserLC extends StatelessWidget {
                         ),
                       ),
                       SizedBox(width: 10),
-                      Flexible(
-                        flex: 1,
-                        child: Container(
-                          height: height / 15,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(26),
-                            border: Border.all(color: const Color(0xFFEBEBEB)),
-                            boxShadow: const [
-                              BoxShadow(
-                                color: Color(0x1F000000),
-                                offset: Offset(0, -1),
-                                blurRadius: 16.6,
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Consumer<LogInController>(
-                              builder: (context, custController, child) {
-                                return Row(
-                                  mainAxisAlignment:
-                                  MainAxisAlignment.spaceAround,
-                                  children: [
-                                    GestureDetector(
-                                      onTap: () {
-                                        custController.decrement();
-                                      },
-                                      child: Container(
-                                        height: 25,
-                                        width: 25,
-                                        decoration: BoxDecoration(
-                                          color: blue8ED0,
-                                          borderRadius:
-                                          BorderRadius.circular(20),
-                                        ),
-                                        child: const Icon(Icons.remove,
-                                            color: Colors.white),
-                                      ),
-                                    ),
-                                    Text(
-                                      "${custController.quantity}",
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: height / 15,
+                            width: width / 2.1,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(26),
+                              border: Border.all(color: const Color(0xFFEBEBEB)),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Color(0x1F000000),
+                                  offset: Offset(0, -1),
+                                  blurRadius: 16.6,
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(left: 13),
+                                    child: Text(
+                                      "Quantity",
                                       style: TextStyle(
-                                        fontSize: 16,
+                                        fontSize: 12,
                                         fontWeight: FontWeight.w500,
+                                        color: Colors.black,
                                       ),
                                     ),
-                                    GestureDetector(
-                                      onTap: () {
-                                        custController.increment();
-                                      },
-                                      child: Container(
-                                        height: 25,
-                                        width: 25,
-                                        decoration: BoxDecoration(
-                                          color: blue8ED0,
-                                          borderRadius:
-                                          BorderRadius.circular(20),
-                                        ),
-                                        child: const Icon(Icons.add,
-                                            color: Colors.white),
-                                      ),
-                                    ),
-                                  ],
-                                );
-                              },
+                                  ),
+                                  Consumer<LogInController>(
+                                      builder: (context,custController,child) {
+                                        return Row(
+                                          children: [
+                                            GestureDetector(
+                                              onTap: () {
+                                                custController.decrement();
+                                              },
+                                              child: Container(
+                                                height:25,
+                                                width:25 ,
+                                                decoration: BoxDecoration(
+                                                    color: blue8ED0,
+                                                    borderRadius: BorderRadius.circular(20)
+                                                ),
+                                                child: Center(child: Icon(Icons.remove, color: Colors.white)),
+
+                                              ),
+                                            ),
+                                            SizedBox(width: 10),
+                                            Text(
+                                              "${custController.quantity}",
+                                              style: TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w500,
+                                              ),
+                                            ),
+                                            SizedBox(width: 10),
+                                            GestureDetector(
+                                              onTap: () {
+                                                custController.increment();
+                                              },
+                                              child: Container(
+                                                height:25,
+                                                width:25 ,
+                                                decoration: BoxDecoration(
+                                                    color: blue8ED0,
+                                                    borderRadius: BorderRadius.circular(20)
+                                                ),
+                                                child: Center(child: Icon(Icons.add, color: Colors.white)),
+
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      }
+                                  )
+
+                                ],
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
+                      // Flexible(
+                      //   flex: 1,
+                      //   child: Container(
+                      //     height: height / 15,
+                      //     decoration: BoxDecoration(
+                      //       color: Colors.white,
+                      //       borderRadius: BorderRadius.circular(26),
+                      //       border: Border.all(color: const Color(0xFFEBEBEB)),
+                      //       boxShadow: const [
+                      //         BoxShadow(
+                      //           color: Color(0x1F000000),
+                      //           offset: Offset(0, -1),
+                      //           blurRadius: 16.6,
+                      //         ),
+                      //       ],
+                      //     ),
+                      //     child: Center(
+                      //       child: Consumer<LogInController>(
+                      //         builder: (context, custController, child) {
+                      //           return Row(
+                      //             mainAxisAlignment:
+                      //             MainAxisAlignment.spaceAround,
+                      //             children: [
+                      //               GestureDetector(
+                      //                 onTap: () {
+                      //                   custController.decrement();
+                      //                 },
+                      //                 child: Container(
+                      //                   height: 25,
+                      //                   width: 25,
+                      //                   decoration: BoxDecoration(
+                      //                     color: blue8ED0,
+                      //                     borderRadius:
+                      //                     BorderRadius.circular(20),
+                      //                   ),
+                      //                   child: const Icon(Icons.remove,
+                      //                       color: Colors.white),
+                      //                 ),
+                      //               ),
+                      //               Text(
+                      //                 "${custController.quantity}",
+                      //                 style: TextStyle(
+                      //                   fontSize: 16,
+                      //                   fontWeight: FontWeight.w500,
+                      //                 ),
+                      //               ),
+                      //               GestureDetector(
+                      //                 onTap: () {
+                      //                   custController.increment();
+                      //                 },
+                      //                 child: Container(
+                      //                   height: 25,
+                      //                   width: 25,
+                      //                   decoration: BoxDecoration(
+                      //                     color: blue8ED0,
+                      //                     borderRadius:
+                      //                     BorderRadius.circular(20),
+                      //                   ),
+                      //                   child: const Icon(Icons.add,
+                      //                       color: Colors.white),
+                      //                 ),
+                      //               ),
+                      //             ],
+                      //           );
+                      //         },
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                   const SizedBox(height: 10),
