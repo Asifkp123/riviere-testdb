@@ -518,7 +518,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               return InkWell(
                                   onTap: () {
                                 callNext(BestOfferSC(), context);
-                              },
+                              },child:
                                 Container(
                                 margin: EdgeInsets.symmetric(horizontal: 8),
                                 width: width / 1.55,
@@ -655,6 +655,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     ),
                                   ],
                                 ),
+                              )
+
+
+
+
                               );
                             }),
                           ),
