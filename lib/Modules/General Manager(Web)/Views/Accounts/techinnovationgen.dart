@@ -4,8 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/finance_manager_controllers.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontroller.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/payhist_gen.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -102,12 +101,13 @@ class Techinnovationgen extends StatelessWidget {
   }
 
   Widget _buildCompanyInfo(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         GestureDetector(
           onTap: () {
-
+            provider.backToPreviousScreen();
           },
           child: const Icon(
             Icons.arrow_back_ios_new,
@@ -169,10 +169,12 @@ class Techinnovationgen extends StatelessWidget {
   }
 
   Widget _buildPaymentHistoryButton(BuildContext context) {
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return InkWell(
       onTap: () {
-        callNext(PayhistGen(), context);
-        },
+        provider.showPaymentHistory();
+        //callNext(PayhistGen(), context);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         decoration: BoxDecoration(
@@ -223,35 +225,35 @@ class Techinnovationgen extends StatelessWidget {
       ],
       isExpanded
           ? [
-        _buildInfoItem(
-          label: 'Authority Name',
-          value: 'Ali Abdullah',
-        ),
-        _buildInfoItem(
-          label: 'Customer ID',
-          value: '10250',
-        ),
-        _buildInfoItem(
-          label: 'Email',
-          value: 'customer@gmail.com',
-        ),
-        _buildInfoItem(
-          label: 'Street Name',
-          value: 'Street Name',
-        ),
-        _buildInfoItem(
-          label: 'Sales Executive',
-          value: 'Executive Name',
-        ),
-        _buildInfoItem(
-          label: 'Building Number',
-          value: '80',
-        ),
-        _buildInfoItem(
-          label: 'Previous Supplier',
-          value: 'Rainbow Water LLC',
-        ),
-      ]
+              _buildInfoItem(
+                label: 'Authority Name',
+                value: 'Ali Abdullah',
+              ),
+              _buildInfoItem(
+                label: 'Customer ID',
+                value: '10250',
+              ),
+              _buildInfoItem(
+                label: 'Email',
+                value: 'customer@gmail.com',
+              ),
+              _buildInfoItem(
+                label: 'Street Name',
+                value: 'Street Name',
+              ),
+              _buildInfoItem(
+                label: 'Sales Executive',
+                value: 'Executive Name',
+              ),
+              _buildInfoItem(
+                label: 'Building Number',
+                value: '80',
+              ),
+              _buildInfoItem(
+                label: 'Previous Supplier',
+                value: 'Rainbow Water LLC',
+              ),
+            ]
           : [],
     );
   }
@@ -276,35 +278,35 @@ class Techinnovationgen extends StatelessWidget {
       ],
       isExpanded
           ? [
-        _buildInfoItem(
-          label: 'Designation',
-          value: 'Manager',
-        ),
-        _buildInfoItem(
-          label: 'Service Day',
-          value: 'Monday',
-        ),
-        _buildInfoItem(
-          label: 'Emirates',
-          value: 'Dubai',
-        ),
-        _buildInfoItem(
-          label: 'Main Road',
-          value: 'Main Road',
-        ),
-        _buildInfoItem(
-          label: 'Salesman',
-          value: 'Salesman Name',
-        ),
-        _buildInfoItem(
-          label: 'Floor',
-          value: '12',
-        ),
-        _buildInfoItem(
-          label: 'Previous Weekly Consumption',
-          value: '5',
-        ),
-      ]
+              _buildInfoItem(
+                label: 'Designation',
+                value: 'Manager',
+              ),
+              _buildInfoItem(
+                label: 'Service Day',
+                value: 'Monday',
+              ),
+              _buildInfoItem(
+                label: 'Emirates',
+                value: 'Dubai',
+              ),
+              _buildInfoItem(
+                label: 'Main Road',
+                value: 'Main Road',
+              ),
+              _buildInfoItem(
+                label: 'Salesman',
+                value: 'Salesman Name',
+              ),
+              _buildInfoItem(
+                label: 'Floor',
+                value: '12',
+              ),
+              _buildInfoItem(
+                label: 'Previous Weekly Consumption',
+                value: '5',
+              ),
+            ]
           : [],
     );
   }
@@ -329,36 +331,36 @@ class Techinnovationgen extends StatelessWidget {
       ],
       isExpanded
           ? [
-        _buildInfoItem(
-          label: 'Mobile Number',
-          value: '+971 2-8765432',
-        ),
-        _buildInfoItem(
-          label: 'Next Service Date',
-          value: '10-12-2024',
-        ),
-        _buildInfoItem(
-          label: 'Location',
-          value: '12.401370, 75.716531',
-          valueColor: blue8ED0,
-        ),
-        _buildInfoItem(
-          label: 'Landmark',
-          value: 'Landmark',
-        ),
-        _buildInfoItem(
-          label: 'Building Name',
-          value: 'Shadhiya STC Building',
-        ),
-        _buildInfoItem(
-          label: 'Room Number',
-          value: '313',
-        ),
-        _buildInfoItem(
-          label: 'Route',
-          value: '106',
-        ),
-      ]
+              _buildInfoItem(
+                label: 'Mobile Number',
+                value: '+971 2-8765432',
+              ),
+              _buildInfoItem(
+                label: 'Next Service Date',
+                value: '10-12-2024',
+              ),
+              _buildInfoItem(
+                label: 'Location',
+                value: '12.401370, 75.716531',
+                valueColor: blue8ED0,
+              ),
+              _buildInfoItem(
+                label: 'Landmark',
+                value: 'Landmark',
+              ),
+              _buildInfoItem(
+                label: 'Building Name',
+                value: 'Shadhiya STC Building',
+              ),
+              _buildInfoItem(
+                label: 'Room Number',
+                value: '313',
+              ),
+              _buildInfoItem(
+                label: 'Route',
+                value: '106',
+              ),
+            ]
           : [],
     );
   }
@@ -553,10 +555,10 @@ class Techinnovationgen extends StatelessWidget {
               ),
               child: isSelected
                   ? const Icon(
-                Icons.check,
-                size: 14,
-                color: whiteFFFF,
-              )
+                      Icons.check,
+                      size: 14,
+                      color: whiteFFFF,
+                    )
                   : null,
             ),
           ),

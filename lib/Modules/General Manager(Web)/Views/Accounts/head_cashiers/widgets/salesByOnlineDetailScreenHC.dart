@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/custom_tabs_for_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/summerySection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/tableDataForOnlineCoupon.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/custom_tabs_for_BM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/summerySection.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashiers/widgets/tableDataForOnlineCouponHC.dart';
+
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesByOnlineDetailScreenHC extends StatelessWidget {
@@ -21,12 +22,12 @@ class SalesByOnlineDetailScreenHC extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Container(
       color: Colors.white,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-        child: Consumer<DashboardScreenControllerForBM>(
+        child: Consumer<DashboardScreenControllerForGM>(
             builder: (context, value, child) {
           String selectedCategory = value.selectedTab;
           return Column(
@@ -128,7 +129,7 @@ class SalesByOnlineDetailScreenHC extends StatelessWidget {
                                 ),
                                 Align(
                                   alignment: Alignment.centerLeft,
-                                  child: CustomTabBarForBM(
+                                  child: CustomTabBarForGM(
                                     tabs: _names,
                                     onTabChanged: (selectedTab) {
                                       provider.selectTab(selectedTab);
@@ -145,7 +146,7 @@ class SalesByOnlineDetailScreenHC extends StatelessWidget {
                       ),
                       Expanded(
                         flex: 1,
-                        child: SummerySection(
+                        child: SummerySectionGM(
                           title: "Sales By Online Coupon",
                           amount: '1234',
                           count: '60',
@@ -168,15 +169,15 @@ class SalesByOnlineDetailScreenHC extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableDataForOnlineCoupon();
+        return TableDataForOnlineCouponHC();
       case "Ariff Muhammed":
-        return TableDataForOnlineCoupon();
+        return TableDataForOnlineCouponHC();
       case "Aminah Zahra":
-        return TableDataForOnlineCoupon();
+        return TableDataForOnlineCouponHC();
       case "Khalid Al-Mansoor":
-        return TableDataForOnlineCoupon();
+        return TableDataForOnlineCouponHC();
       case "Fatima Noor":
-        return TableDataForOnlineCoupon();
+        return TableDataForOnlineCouponHC();
       default:
         return const Center(child: Text("No Data Available"));
     }

@@ -125,6 +125,12 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   bool? showRouteDetail;
   bool? showTotalRaisedTicketsCRM;
   bool? showRouteDetailForSales;
+  bool? showRouteWiseStorageStatus;
+  void showRouteWiseStorageStatusScreen() {
+    showRouteWiseStorageStatus = true;
+    notifyListeners();
+  }
+
   void showTotalRaisedTicketsScreenCRM() {
     showTotalRaisedTicketsCRM = true;
     notifyListeners();
@@ -408,10 +414,11 @@ class DashboardScreenControllerForGM with ChangeNotifier {
     notifyListeners();
   }
 
-  void showServiceReportScreen(){
+  void showServiceReportScreen() {
     showReportScreen = true;
     notifyListeners();
   }
+
   void showTotalReceivedScreen() {
     showTotalReceivedDetailScreen = true;
     notifyListeners();
@@ -479,6 +486,7 @@ class DashboardScreenControllerForGM with ChangeNotifier {
   }
 
   void backToPreviousScreen() {
+    showRouteWiseStorageStatus = false;
     showRouteDetailForSales = false;
     showPhoneOrder = false;
     showTotalRaisedTickets = false;

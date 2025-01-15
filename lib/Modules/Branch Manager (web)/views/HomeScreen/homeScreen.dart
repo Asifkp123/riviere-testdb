@@ -18,8 +18,6 @@ import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/calendarWidgets/horizontalCalender_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
-
-
 class Product {
   final String image;
   final String text;
@@ -33,7 +31,6 @@ class Product {
     required this.amount,
   });
 }
-
 
 final List<Product> petBottlesData = [
   const Product(
@@ -94,7 +91,6 @@ final List<Product> accessoriesData = [
     amount: 2000,
   ),
 ];
-
 
 class HomeScreen extends StatelessWidget {
   List<String> images = ["assets/images/notePad.png"];
@@ -285,17 +281,7 @@ class HomeScreen extends StatelessWidget {
                                 Padding(
                                     padding:
                                         EdgeInsets.symmetric(horizontal: 10),
-                                    child: GridView(
-                                      shrinkWrap: true,
-                                      gridDelegate:
-                                          SliverGridDelegateWithFixedCrossAxisCount(
-                                              crossAxisCount:
-                                                  constraints.maxWidth > 900
-                                                      ? 5
-                                                      : 3,
-                                              mainAxisExtent: 70,
-                                              crossAxisSpacing: 10,
-                                              mainAxisSpacing: 10),
+                                    child: Row(
                                       children: [
                                         InkWell(
                                           onTap: () {
@@ -1263,7 +1249,8 @@ class HomeScreen extends StatelessWidget {
                                         InkWell(
                                           onTap: () =>
                                               provider.showPhoneOrderScreen(),
-                                          child: const PhoneOrderContainerWidget(
+                                          child:
+                                              const PhoneOrderContainerWidget(
                                             completedVisibility: false,
                                             scale: 0.8,
                                             iconColor: blue66FF,
@@ -1299,8 +1286,6 @@ class HomeScreen extends StatelessWidget {
     );
   }
 }
-
-
 
 Widget _buildMainContent(BuildContext context, double width, double height) {
   return Container(
@@ -1363,6 +1348,7 @@ Widget _buildProductList(double width, double height) {
     ),
   );
 }
+
 Widget _buildProductSection({
   required String title,
   required List<Product> products,
@@ -1395,6 +1381,7 @@ Widget _buildProductSection({
     ),
   );
 }
+
 Widget _buildSectionHeader() {
   return Row(
     children: [
@@ -1437,6 +1424,7 @@ Widget _buildSectionHeader() {
     ],
   );
 }
+
 Widget _buildProductRow({
   required Product product,
   required double width,
@@ -1496,10 +1484,10 @@ Widget _buildProductRow({
 }
 
 Widget _buildProductImage(
-    String image, {
-      required double width,
-      required double height,
-    }) {
+  String image, {
+  required double width,
+  required double height,
+}) {
   return Container(
     height: height / 19,
     width: width / 20,
@@ -1574,4 +1562,3 @@ Widget _buildToggleButton(BuildContext context, int index, String text,
     ),
   );
 }
-

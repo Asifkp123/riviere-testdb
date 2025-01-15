@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/custom_tabs_for_BM.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/summerySection.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/Accounts/DashboardScreen/widgets/tableDataForOfflineCoupon.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/custom_tabs_for_BM.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/Account%20Dashboard%20Screen/widgets/summerySection.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Accounts/head_cashiers/widgets/tableDataForOfflineCouponHC.dart';
+
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesByOfflineDetailScreenHC extends StatelessWidget {
@@ -21,10 +22,10 @@ class SalesByOfflineDetailScreenHC extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<DashboardScreenControllerForBM>(context);
+    final provider = Provider.of<DashboardScreenControllerForGM>(context);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-      child: Consumer<DashboardScreenControllerForBM>(
+      child: Consumer<DashboardScreenControllerForGM>(
           builder: (context, value, child) {
         String selectedCategory = value.selectedTab;
         return Column(
@@ -125,7 +126,7 @@ class SalesByOfflineDetailScreenHC extends StatelessWidget {
                               ),
                               Align(
                                 alignment: Alignment.centerLeft,
-                                child: CustomTabBarForBM(
+                                child: CustomTabBarForGM(
                                   tabs: _names,
                                   onTabChanged: (selectedTab) {
                                     provider.selectTab(selectedTab);
@@ -142,7 +143,7 @@ class SalesByOfflineDetailScreenHC extends StatelessWidget {
                     ),
                     Expanded(
                       flex: 1,
-                      child: SummerySection(
+                      child: SummerySectionGM(
                         title: "Sales By Offline Coupon",
                         amount: '1234',
                         count: '60',
@@ -164,15 +165,15 @@ class SalesByOfflineDetailScreenHC extends StatelessWidget {
   Widget _getContentForSelectedCategory(String category, BuildContext context) {
     switch (category) {
       case "All":
-        return TableDataForOfflineCoupon();
+        return TableDataForOfflineCouponHC();
       case "Ariff Muhammed":
-        return TableDataForOfflineCoupon();
+        return TableDataForOfflineCouponHC();
       case "Aminah Zahra":
-        return TableDataForOfflineCoupon();
+        return TableDataForOfflineCouponHC();
       case "Khalid Al-Mansoor":
-        return TableDataForOfflineCoupon();
+        return TableDataForOfflineCouponHC();
       case "Fatima Noor":
-        return TableDataForOfflineCoupon();
+        return TableDataForOfflineCouponHC();
       default:
         return const Center(child: Text("No Data Available"));
     }
