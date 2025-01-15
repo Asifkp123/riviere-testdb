@@ -119,13 +119,16 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/Finance Manager(Web)/views/DashboardScreen/homeScreen.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
+import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
 import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
 import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
 import 'Modules/General Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/homeScreen.dart';
+import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/productWiseSalesReport.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/routeScreen.dart';
 import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/dashboradScreenForGM.dart';
 import 'Modules/General Manager(Web)/Views/Home/ExistingCustomersGM.dart';
@@ -312,6 +315,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SideBarControllerForGM(),
+        ),ChangeNotifierProvider(
+          create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
       child: MaterialApp(
@@ -332,8 +337,8 @@ class MyApp extends StatelessWidget {
 
 
         // home: InformationNotificationScreenSubscribe(),
-        home: HomeScreen_GM(),
-        // home: SubscriptionScreen(),
+        // home: HomeScreen_GM(),
+        home: ProductWiseSalesReportGM(),
         // home: HotCoolDispenserScreen(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),

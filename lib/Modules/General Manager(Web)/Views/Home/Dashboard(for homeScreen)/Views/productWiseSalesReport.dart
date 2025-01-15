@@ -268,11 +268,11 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                   padding: EdgeInsets.symmetric(
                                       horizontal: 12, vertical: 5),
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
+                                    // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                                     children: [
                                       Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text("Five Gallon Bottle",
                                               style: GoogleFonts.inter(
@@ -280,14 +280,14 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 15,
                                               )),
-                                          Spacer(),
+                                          // Spacer(),
                                           Text("Quantity ",
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
                                                 fontWeight: FontWeight.w500,
                                                 fontSize: 14,
                                               )),
-                                          Spacer(),
+                                          // Spacer(),
                                           Text("Amount",
                                               style: GoogleFonts.inter(
                                                 color: grey5454,
@@ -298,42 +298,48 @@ class ProductWiseSalesReportGM extends StatelessWidget {
                                       ),
                                       sizedBoxHT12,
                                       Row(
+                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                         children: [
-                                          Container(
-                                            height: 35,
-                                            width: 40,
-                                            decoration: BoxDecoration(
-                                                borderRadius:
-                                                BorderRadius.circular(10),
-                                                color: Colors.transparent,
-                                                border: Border.all(
-                                                    color: CupertinoColors
-                                                        .inactiveGray
-                                                        .withOpacity(0.10),
-                                                    width: 1),
-                                                image: DecorationImage(
-                                                  image: AssetImage(
-                                                      "assets/Bottle.png"),
-                                                  scale: 2,
-                                                )),
+                                          Row(
+                                            children: [
+                                              Container(
+                                                height: 35,
+                                                width: 40,
+                                                decoration: BoxDecoration(
+                                                    borderRadius:
+                                                    BorderRadius.circular(10),
+                                                    color: Colors.transparent,
+                                                    border: Border.all(
+                                                        color: CupertinoColors
+                                                            .inactiveGray
+                                                            .withOpacity(0.10),
+                                                        width: 1),
+                                                    image: DecorationImage(
+                                                      image: AssetImage(
+                                                          "assets/Bottle.png"),
+                                                      scale: 2,
+                                                    )),
+                                              ),
+                                              sizedBoxWT8,
+                                              Text("Five Gallon Bottle",
+                                                  style: GoogleFonts.inter(
+                                                    color: Colors.black,
+                                                    fontWeight: FontWeight.w500,
+                                                    fontSize: 12,
+                                                  )),
+                                            ],
                                           ),
-                                          sizedBoxWT8,
-                                          Text("Five Gallon Bottle",
-                                              style: GoogleFonts.inter(
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.w500,
-                                                fontSize: 12,
-                                              )),
-                                          SizedBox(
-                                            width: width / 2.85,
-                                          ),
+
+                                          // SizedBox(
+                                          //   width: width / 2.85,
+                                          // ),
                                           Text("2000",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
                                                 fontWeight: FontWeight.w600,
-                                                fontSize: 12,
+                                                fontSize: 14,
                                               )),
-                                          Spacer(),
+                                          // Spacer(),
                                           Text("40,000 AED",
                                               style: GoogleFonts.inter(
                                                 color: Colors.black,
