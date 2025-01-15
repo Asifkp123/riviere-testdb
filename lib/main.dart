@@ -83,6 +83,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.d
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
@@ -319,7 +320,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: BottomNavigationBarForLoginCustomer(),
+        home: HomeScreenForSubscriberApp(),
 
       ),
     );

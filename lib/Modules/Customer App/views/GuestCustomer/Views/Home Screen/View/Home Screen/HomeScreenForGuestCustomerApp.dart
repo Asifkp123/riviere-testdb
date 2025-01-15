@@ -10,6 +10,7 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../GuestModule/chatWithUs.dart';
 import '../Accessories/Accessories Page.dart';
 import '../Coupon/CouponPage.dart';
+import '../Widget/lastDownListGuestApp.dart';
 import '../bestOfferScreen.dart';
 import '../notificationScreen/notificationScreen_CA.dart';
 import '../smallBottle/smallBottleScreen.dart';
@@ -471,64 +472,7 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(
-                height: height / 23.87,
-              ),
-              Container(
-                height: height / 2.99,
-                color: Colors.transparent,
-                child: ListView.builder(
-                  scrollDirection: Axis.horizontal,
-                  itemCount: comListNmae.length,
-                  itemBuilder: (context, index) {
-                    return Container(
-                      margin: EdgeInsets.symmetric(horizontal: 8.0),
-                      width: width / 1.10,
-                      decoration: BoxDecoration(
-                        image: DecorationImage(
-                          image: AssetImage(comListImage[index]),
-                          fit: BoxFit.cover,
-                        ),
-                        borderRadius: BorderRadius.circular(16.0),
-                      ),
-                      child: Stack(
-                        children: [
-                          Positioned(
-                            bottom: height / 19.56,
-                            left: width / 20.45,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                // Main Text
-                                Text(
-                                  comListNmae[index],
-                                  style: GoogleFonts.poppins(
-                                    color: blue3F9D,
-                                    fontSize: font24,
-                                    fontWeight: wt900,
-                                  ),
-                                  textAlign: TextAlign.start,
-                                ),
-                                SizedBox(height: 8.0),
-                                // Bottom Text
-                                Text(
-                                  lastListSubTexts[index],
-                                  style: GoogleFonts.poppins(
-                                    color: Colors.black,
-                                    fontSize: width / 33.45,
-                                    fontWeight: wt300,
-                                  ),
-                                  textAlign: TextAlign.start,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-              ),
+              PageDownLastListGuestApp(),
             ],
           ),
         ),
