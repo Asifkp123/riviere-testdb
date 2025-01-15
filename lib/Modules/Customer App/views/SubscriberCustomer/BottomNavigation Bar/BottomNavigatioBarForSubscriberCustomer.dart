@@ -10,7 +10,6 @@ import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
 
 
-
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
   BottomNavigationBarForSubscriberCustomer({super.key});
 
@@ -47,12 +46,12 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               items: [

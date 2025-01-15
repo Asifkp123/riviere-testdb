@@ -53,7 +53,7 @@ class RoundedWhiteButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed, // Handle button press if onPressed is provided
       child: Container(
-        height: MediaQuery.of(context).size.height / 14, // Fixed height
+        height: MediaQuery.of(context).size.height / 15, // Fixed height
         width: width, // Customizable width
         padding: const EdgeInsets.symmetric(horizontal: 30), // Inner padding
         decoration: BoxDecoration(

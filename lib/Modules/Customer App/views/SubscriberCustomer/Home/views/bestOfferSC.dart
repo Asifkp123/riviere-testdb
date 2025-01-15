@@ -1,4 +1,5 @@
 
+import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 
 import '../../../../widget/containerWidget.dart';
@@ -7,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/myColors.dart';
+import '../../PaymentPage/PaymentPageSubApp.dart';
 
 class BestOfferSC extends StatelessWidget {
   const BestOfferSC({super.key});
@@ -54,7 +56,11 @@ class BestOfferSC extends StatelessWidget {
           title: Text_Widget(text: "Best Offers", fontSize: 18,fontweight: FontWeight.w500),
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
-          leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+          leading: InkWell(
+            onTap: () {
+              back(context);
+            },
+              child: const Icon(Icons.arrow_back_ios, color: Colors.black)),
           elevation: 0,
         ),
         body:
@@ -497,7 +503,9 @@ class BestOfferSC extends StatelessWidget {
                       ),
                     ),
                     // Buy Now Container
-                    RoundedBlueButton(width: width/2, text: "Buy Now")
+                    RoundedBlueButton(width: width/2, text: "Buy Now",onPressed: () {
+                      callNext(PaymentPageSubApp(), context);
+                    },)
 
                   ],
                 ),

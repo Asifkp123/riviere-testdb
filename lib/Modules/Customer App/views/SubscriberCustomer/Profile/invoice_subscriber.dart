@@ -86,7 +86,7 @@ class InvoiceSubscriber extends StatelessWidget {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            Text("TRN: 100254789654123",
+                            Text("TRN: 10025478965412",
                               style: GoogleFonts.inter(
                                 fontSize: 12,
                                 color: Colors.black,

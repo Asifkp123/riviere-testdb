@@ -59,7 +59,7 @@ Widget GallonPageDownListWidgetSubApp(BuildContext context) {
     itemBuilder: (context, index) {
       return StatefulBuilder(builder: (context, setState) {
         return Container(
-          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 1),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -158,7 +158,7 @@ Widget GallonPageDownListWidgetSubApp(BuildContext context) {
                     Text(
                       AccessoriesName[index],
                       style: GoogleFonts.poppins(
-                        fontSize: width / 25.45,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -170,7 +170,7 @@ Widget GallonPageDownListWidgetSubApp(BuildContext context) {
                         Text(
                           AccessoriesPrice[index],
                           style: GoogleFonts.inter(
-                            fontSize: font16,
+                            fontSize: font13,
                             fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
@@ -178,7 +178,7 @@ Widget GallonPageDownListWidgetSubApp(BuildContext context) {
                         Text(
                           AccessoriesMrp[index],
                           style: GoogleFonts.inter(
-                            fontSize: width / 34.34,
+                            fontSize:font12,
                             fontWeight: wt400,
                             color: Colors.grey,
                             decoration: TextDecoration.lineThrough,
@@ -187,7 +187,7 @@ Widget GallonPageDownListWidgetSubApp(BuildContext context) {
                         Text(
                           AccessoriesOffer[index],
                           style: GoogleFonts.poppins(
-                            fontSize: width / 30.45,
+                            fontSize: font10,
                             fontWeight: wt600,
                             color: Colors.green,
                           ),

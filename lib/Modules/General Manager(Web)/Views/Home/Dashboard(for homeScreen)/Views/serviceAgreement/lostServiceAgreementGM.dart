@@ -10,6 +10,7 @@ import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../../Controllers/serviceAgreementControllerGM.dart';
 
 class LostServiceAgreementGM extends StatelessWidget {
@@ -27,6 +28,21 @@ class LostServiceAgreementGM extends StatelessWidget {
         .of(context)
         .size
         .height;
+    final List<String> Region = [
+      'Dubai',
+      'Abu dhabi',
+      "Al Ain",
+      "Sharja",
+      "Ajman"
+    ];
+    final List<String> Route = [
+      '101',
+      '102',
+      '103',
+      '104',
+      '105',
+
+    ];
     print(height);
     print(width);
     return Consumer<ServiceAgreementControllerGM>(builder: (context, value, child) {
@@ -47,8 +63,10 @@ class LostServiceAgreementGM extends StatelessWidget {
                     borderColor: whiteEBEB,
                     label: 'Search Customer',
                     iconSize: width / 80,
-                    iconColor: grey8181,
-                    fontSize: width / 137,),
+                    iconColor: grey8787,
+                    fontSize: 16,
+                    textColor: grey8787,
+                  ),
                 )),
                 SizedBox(width: width / 70,),
                 Expanded(
@@ -59,33 +77,44 @@ class LostServiceAgreementGM extends StatelessWidget {
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(
-                                  width / 160),
-                              border: Border.all(color: whiteEBEB)),
-                          child: DropDownButton_Widget(
-                            // height: 38,
-                            items: [
-                              'Region', 'A','B','c'
-                            ],
-
+                            color: whiteF5F5,
+                            borderRadius: BorderRadius.circular(14),
                           ),
+                          child: CustomAutocomplete(
+                              hintTextSize: 14,
+                              hintTextWeight: wt400,
+                              hintTextColor: Colors.black,
+                              height: 50,
+                              backgroundColor: whiteF5F5,
+                              title: '',
+                              borderRadius: 14,
+                              borderColor: whiteF5F5,
+                              showTitle: false,
+                              hintText: 'Regions',
+                              options: Region,
+                              onSelected: (String selection) {}),
                         ),
                       ),
                       SizedBox(width: width/102,),
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(
-                                  width / 160),
-                              border: Border.all(color: whiteEBEB)),
-                          child: DropDownButton_Widget(
-                            items: [
-                              'Route ','109','102','106'
-                            ],
-
+                            color: whiteF5F5,
+                            borderRadius: BorderRadius.circular(14),
                           ),
+                          child: CustomAutocomplete(
+                              hintTextSize: 14,
+                              hintTextWeight: wt400,
+                              hintTextColor: Colors.black,
+                              height: 50,
+                              backgroundColor: whiteF5F5,
+                              title: '',
+                              borderRadius: 14,
+                              borderColor: whiteF5F5,
+                              showTitle: false,
+                              hintText: 'Route',
+                              options: Route,
+                              onSelected: (String selection) {}),
                         ),
                       ),
                       SizedBox(width: width/102,),
@@ -131,7 +160,7 @@ class LostServiceAgreementGM extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: grey5454,
                                         fontWeight: wt400,
-                                        fontSize: width / 137,
+                                        fontSize: 14,
                                       )),
                                 ),
                               ],
@@ -181,7 +210,7 @@ class LostServiceAgreementGM extends StatelessWidget {
                                       style: GoogleFonts.poppins(
                                         color: grey5454,
                                         fontWeight: FontWeight.w400,
-                                        fontSize: width / 137,
+                                        fontSize: 14,
                                       )),
                                 ),
                               ],

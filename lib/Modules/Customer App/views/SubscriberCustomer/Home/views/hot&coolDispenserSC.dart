@@ -137,7 +137,8 @@ class HotCoolDispenserSC extends StatelessWidget {
                                   children: [
                                     const Padding(
                                       padding: EdgeInsets.only(left: 13),
-                                      child: Text(
+                                      child:
+                                      Text(
                                         "Quantity",
                                         style: TextStyle(
                                           fontSize: 12,

@@ -28,9 +28,8 @@ Widget CouponListWidget(BuildContext context) {
       physics: const ScrollPhysics(),
       itemBuilder: (context, index) {
         return Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          width: double.infinity,
-          height: height / 4.55,
+          margin: EdgeInsets.symmetric(vertical: 8),
+          width: width * 0.14,
           decoration: BoxDecoration(
             color: Colors.white,
             image: DecorationImage(

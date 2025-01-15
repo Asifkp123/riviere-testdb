@@ -59,7 +59,7 @@ class CouponPageLogInApp extends StatelessWidget {
                         children: List.generate(downNmae.length, (subIndex) {
                           return InkWell(
                             onTap: () => callNext(BestOfferLC(), context),
-                            child: Container(
+                            child:Container(
                               margin: EdgeInsets.symmetric(horizontal: 8),
                               width: width / 1.55,
                               child: Stack(
@@ -105,7 +105,7 @@ class CouponPageLogInApp extends StatelessWidget {
                                           ),
                                         ),
                                         // Spacer for the overlapped image
-                                        SizedBox(height: 40),
+                                        SizedBox(height: 30),
                                         Padding(
                                           padding: EdgeInsets.symmetric(horizontal: 12),
                                           child: Column(
@@ -161,10 +161,11 @@ class CouponPageLogInApp extends StatelessWidget {
                                   ),
                                   // Overlapping Bottle Group Image
                                   Positioned(
-                                    top: height / 17.2,
+                                    top: 44,
                                     child: Image.asset(
                                       "assets/bottleGroup.png",
-                                      scale: 6.5,
+                                      width: 240,
+                                      height: 240,
                                     ),
                                   ),
                                   // Positioned Price Text
