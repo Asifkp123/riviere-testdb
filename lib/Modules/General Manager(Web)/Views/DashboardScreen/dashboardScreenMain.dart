@@ -116,6 +116,18 @@ class DashboardScreenForGM extends StatelessWidget {
     const RoutestoreGen(),
     InventoryReportTabGen(),
     StoreOperatorScreenGM(),
+    Center(
+      child: Text('Add Routes'),
+    ),
+    Center(
+      child: Text('Add Region'),
+    ),
+    Center(
+      child: Text('Add Building'),
+    ),
+    Center(
+      child: Text('Add Customer Type'),
+    ),
   ];
 
   @override

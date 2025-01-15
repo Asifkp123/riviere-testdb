@@ -494,6 +494,166 @@ class SidebarForGM extends StatelessWidget {
               ),
             ],
           ),
+          ExpansionTile(
+            showTrailingIcon: false,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: Colors.transparent),
+            ),
+            backgroundColor: Colors.white,
+            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            title: InkWell(
+              onTap: () {
+                sidebarProvider.setSelectedIndex(29);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                width: 250,
+                height: 50,
+                color:
+                    sidebarProvider.selectedIndex == 29 ? blue3F9D : whiteFFFF,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.add,
+                      color: sidebarProvider.selectedIndex == 29
+                          ? whiteFFFF
+                          : grey5454,
+                    ),
+                    SizedBox(width: 8), // Add some spacing
+                    Text_Widget(
+                      text: 'Add Routs',
+                      fontSize: 16,
+                      fontweight: wt500,
+                      color: sidebarProvider.selectedIndex == 29
+                          ? Colors.white
+                          : grey5454,
+                    ),
+                    Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ExpansionTile(
+            showTrailingIcon: false,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: Colors.transparent),
+            ),
+            backgroundColor: Colors.white,
+            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            title: InkWell(
+              onTap: () {
+                sidebarProvider.setSelectedIndex(30);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                width: 250,
+                height: 50,
+                color:
+                    sidebarProvider.selectedIndex == 30 ? blue3F9D : whiteFFFF,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.add,
+                      color: sidebarProvider.selectedIndex == 30
+                          ? whiteFFFF
+                          : grey5454,
+                    ),
+                    SizedBox(width: 8), // Add some spacing
+                    Text_Widget(
+                      text: 'Add Region',
+                      fontSize: 16,
+                      fontweight: wt500,
+                      color: sidebarProvider.selectedIndex == 30
+                          ? Colors.white
+                          : grey5454,
+                    ),
+                    Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ExpansionTile(
+            showTrailingIcon: false,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: Colors.transparent),
+            ),
+            backgroundColor: Colors.white,
+            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            title: InkWell(
+              onTap: () {
+                sidebarProvider.setSelectedIndex(31);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                width: 250,
+                height: 50,
+                color:
+                    sidebarProvider.selectedIndex == 31 ? blue3F9D : whiteFFFF,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.add,
+                      color: sidebarProvider.selectedIndex == 31
+                          ? whiteFFFF
+                          : grey5454,
+                    ),
+                    SizedBox(width: 8), // Add some spacing
+                    Text_Widget(
+                      text: 'Add Building',
+                      fontSize: 16,
+                      fontweight: wt500,
+                      color: sidebarProvider.selectedIndex == 31
+                          ? Colors.white
+                          : grey5454,
+                    ),
+                    Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          ExpansionTile(
+            showTrailingIcon: false,
+            shape: RoundedRectangleBorder(
+              side: BorderSide(color: Colors.transparent),
+            ),
+            backgroundColor: Colors.white,
+            // initiallyExpanded: sidebarProvider.isStoreToggleExpanded,
+            title: InkWell(
+              onTap: () {
+                sidebarProvider.setSelectedIndex(32);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                width: 250,
+                height: 50,
+                color:
+                    sidebarProvider.selectedIndex == 32 ? blue3F9D : whiteFFFF,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.add,
+                      color: sidebarProvider.selectedIndex == 32
+                          ? whiteFFFF
+                          : grey5454,
+                    ),
+                    SizedBox(width: 8), // Add some spacing
+                    Text_Widget(
+                      text: 'Add Customer Type',
+                      fontSize: 16,
+                      fontweight: wt500,
+                      color: sidebarProvider.selectedIndex == 32
+                          ? Colors.white
+                          : grey5454,
+                    ),
+                    Spacer(),
+                  ],
+                ),
+              ),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.only(left: 15.0),
             child: Row(
@@ -548,7 +708,10 @@ class SideBarItemForGM extends StatelessWidget {
         width: 250,
         height: 50,
         child: ListTile(
-          title: Text(title),
+          title: Text_Widget(
+            text: title,
+            fontSize: 16,
+          ),
           onTap: onTap,
         ),
       ),
