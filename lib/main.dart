@@ -69,7 +69,20 @@ import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.da
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Cashier(Web)/Views/cashier_routesearchscreen.dart';
 import 'Modules/Cashier(Web)/Views/cashier_settlementreport.dart';
+import 'Modules/Cashier(Web)/Views/company_ adjustment_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/corporate_ customers_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/coupon_book_sale_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/coupon_details_for_cashier.dart';
 import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
+import 'Modules/Cashier(Web)/Views/maintenancecharge_cashierscreen.dart';
+import 'Modules/Cashier(Web)/Views/penalty_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_card_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_cash_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_credit_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_offline_coupon_cashier.dart';
+import 'Modules/Cashier(Web)/Views/sales_by_online_coupon_cashier.dart';
+import 'Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
+import 'Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
@@ -99,6 +112,7 @@ import 'Modules/Customer App/views/SubscriberCustomer/Home/views/hot&coolDispens
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/smallBottleSubscribed/smallBottleScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/complaintRegistrationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/couponusagesub.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Profile/invoice_subscriber.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/orderDetails_customerAppSub.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Profile/previousVacationScreen.dart';
@@ -133,6 +147,8 @@ import 'Modules/General Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
 import 'Modules/General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/floorDetailsListGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
+import 'Modules/Head Cashier/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
+import 'Modules/Head Cashier/views/DashboardScreen/widgets/TableDataForMaintenanceChargeForHeadCashier.dart';
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
@@ -348,7 +364,7 @@ class MyApp extends StatelessWidget {
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
-        home: DashboardScreenForGM(),
+        home: CashierHomeScreen(),
   
 
 
