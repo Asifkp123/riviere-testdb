@@ -558,11 +558,11 @@ class _SalesExecutiveview_VacationState
                         sizedBoxHT18,
                         // Conditional Rendering of Widgets
                         if (branchValue.selectedToggleIndex == 0)
-                          SalesExecutiveEnquiriesList(), // Enquiry Page Widget
+                          SalesExecutiveEnquiriesListGM(), // Enquiry Page Widget
                         if (branchValue.selectedToggleIndex == 1)
-                          SalesExecutiveEnquiriesList(), // Sales Page Widget
+                          SalesExecutiveEnquiriesListGM(), // Sales Page Widget
                         if (branchValue.selectedToggleIndex == 2)
-                          SalesExecutiveEnquiriesList(), // Follow-Up Page Widget
+                          SalesExecutiveEnquiriesListGM(), // Follow-Up Page Widget
 
                         const SizedBox(height: 20),
                       ],

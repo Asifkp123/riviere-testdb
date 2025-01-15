@@ -576,6 +576,25 @@ class BranchController extends ChangeNotifier {
     notifyListeners();
   }
 
+  // Toggle for salesmen BM active, vacation, leave
+  int _selectedSalesmenBmIndex = 0;
+
+  int get selectedSalesmenBmIndex => _selectedSalesmenBmIndex;
+
+  void updateSelectedSalesmenBmIndex(int index) {
+    _selectedSalesmenBmIndex = index;
+    notifyListeners();
+  }
+
+  // Toggle for driver BM active, vacation, leave
+  int _selectedDriverBmIndex = 0;
+
+  int get selectedDriverBmIndex => _selectedDriverBmIndex;
+
+  void updateSelectedDriverBmIndex(int index) {
+    _selectedDriverBmIndex = index;
+    notifyListeners();
+  }
 
   // Toggle For SalesExicutive view
 

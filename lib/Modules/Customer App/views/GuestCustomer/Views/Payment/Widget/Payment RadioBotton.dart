@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
 import '../../../../../../../../../../Constants/fontWeights.dart';
+import '../../Cart/Views/paymentFailScreen.dart';
 import '../../Cart/Views/paymentSuccessScreen.dart';
 
 
@@ -151,7 +152,7 @@ class DeliveryTimeDialogGuestApp extends StatelessWidget {
               children: [
                 ElevatedButton(
                   onPressed: () {
-                    Navigator.of(context).pop();
+                   callNext(PaymentFailScreen(), context);
                     // Add your submit logic here
                   },
                   style: ElevatedButton.styleFrom(

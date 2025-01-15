@@ -157,7 +157,7 @@ class FilterButtons extends StatelessWidget {
             },
             child: Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: width / 20, vertical: height / 94),
+                  horizontal: width / 25, vertical: height / 94),
               decoration: BoxDecoration(
                 boxShadow: [
                   BoxShadow(

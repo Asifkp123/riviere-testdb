@@ -12,6 +12,7 @@ import '../Sales Exicutive GM/Widget/RegionWidget.dart';
 import 'Widget/DriverBuildActiveGrid_GM.dart';
 import 'Widget/DriverBuildLeaveGrid_GM.dart';
 import 'Widget/DriverBuildVacationGrid_GM.dart';
+import 'Widget/RegionSelectionWidgetDriverGM.dart';
 
 
 
@@ -57,12 +58,12 @@ class DriverToggleGm extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Expanded(child: RegionSelection("All", 0)),
-                                Expanded(child: RegionSelection("Dubai", 1)),
-                                Expanded(child: RegionSelection("Abu Dhabi", 2)),
-                                Expanded(child: RegionSelection("Al Ain", 3)),
-                                Expanded(child: RegionSelection("Sharjah", 4)),
-                                Expanded(child: RegionSelection("Ajman", 5)),
+                                Expanded(child: RegionSelectionDriver_GM("All", 0)),
+                                Expanded(child: RegionSelectionDriver_GM("Dubai", 1)),
+                                Expanded(child: RegionSelectionDriver_GM("Abu Dhabi", 2)),
+                                Expanded(child: RegionSelectionDriver_GM("Al Ain", 3)),
+                                Expanded(child: RegionSelectionDriver_GM("Sharjah", 4)),
+                                Expanded(child: RegionSelectionDriver_GM("Ajman", 5)),
                               ],
                             ),
                           ],
@@ -186,11 +187,11 @@ class DriverToggleGm extends StatelessWidget {
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
     final branchController = Provider.of<GeneralController>(context);
-    final isSelected = branchController.selectedSalesIndex == index;
+    final isSelected = branchController.selectedDriverGMIndex == index;
 
     return GestureDetector(
       onTap: () {
-        branchController.updateSelectedSalesIndex(index);
+        branchController.updateSelectedDriverGMIndex(index);
       },
       child: Container(
         height: 40,

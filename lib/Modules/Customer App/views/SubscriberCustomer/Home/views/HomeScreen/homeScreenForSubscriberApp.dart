@@ -9,10 +9,14 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
 import '../../../../LoginCustomer/Views/Home Screen/Widget/LocationSelectionWidgetLogInApp.dart';
+import '../../chatWithUSub.dart';
+import '../notificationScreen/notificationScreenSubsc_CA.dart';
+import '../smallBottleSubscribed/smallBottleScreen.dart';
 import 'AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 import 'CouponPage/CouponPageSubApp.dart';
 import 'FiveGallonBottleSubApp/FiveGallonBottlePageSubApp.dart';
@@ -23,6 +27,7 @@ import 'Widget/LocationSelectionWidgetSubApp.dart';
 import 'Widget/PhoneOrderContainerSubApp.dart';
 import 'Widget/SearchBarForSubscriberApp.dart';
 import 'Widget/dynamicContainerSubApp.dart';
+import 'Widget/lastDownListSubApp.dart';
 
 
 class HomeScreenForSubscriberApp extends StatelessWidget {
@@ -81,7 +86,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
     CouponPageSubApp(),
     FiveGallonBottlePageSubApp(),
     AccessoriesPageSubApp(),
-    // FiveGallonBottlePage(),
+    SmallBottleScreenSubscribedCA(),
   ];
 
 
@@ -141,14 +146,23 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     ],
                   ),
                   Spacer(),
-                  Image.asset(
-                    "assets/icons/chat For Customer Home.png",
-                    scale: 4,
+                  InkWell(
+                    onTap: () {
+                      callNext(chatWithUSub(), context);
+                    },
+                    child: Image.asset(
+                      "assets/icons/chat For Customer Home.png",
+                      scale: 4,
+                    ),
                   ),
-                  SizedBox(width: 10.67),
-                  Image.asset(
-                    "assets/images/notification.png",
-                    scale: 3,
+                  InkWell(
+                    onTap: () {
+                      callNext(NotificationScreenSubscribed_CA(), context);
+                    },
+                    child: Image.asset(
+                      "assets/images/notification.png",
+                      scale: 3,
+                    ),
                   ),
                 ],
               ),
@@ -229,14 +243,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                       "\nwill contact you soon.   After the back end team verification,"
                                       "\nthe  delivery day & route as well as sales man  contact "
                                       "details will be shown.",
-                                  fontSize: 11,
+                                  fontSize: width/37.50,
                                   fontweight: wt500,
                                   color: Colors.black,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
+                                ),],),), ),
                         Positioned(
                           bottom: height/10.67,
                           right: 0,
@@ -245,15 +255,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             width: width / 7,
                             decoration: BoxDecoration(
                               image: DecorationImage(
-                                image: AssetImage('assets/icons/infoIcon.png'),scale:5 ,
-
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-
+                                image: AssetImage('assets/gif/infrom.gif'),scale:6 ,  ),
+                            ), ),), ],),
                     //bottle left Container
                     sizedBoxHT20,
                     Column(
@@ -264,81 +267,105 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           children: [
                             //First Container
                             subValue.numberForSub != 0?
-                            Container(
-                              height: 340,
-                              padding: EdgeInsets.symmetric(horizontal: width / 22.56, vertical: 10),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(25),
-                                image: DecorationImage(
-                                  fit: BoxFit.fill,
-                                  image: AssetImage("assets/bottleleft.png"),
+                            Expanded(
+                              child: Container(
+                                width: double.infinity,
+                                height: 340,
+                                decoration: BoxDecoration(
+                                  borderRadius: BorderRadius.circular(25),
+                                  image: DecorationImage(
+                                    image: AssetImage("assets/countContainer.png"),
+                                    fit: BoxFit.cover,
+                                  ),
                                 ),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Column(
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(25),
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Colors.transparent,
+                                        Colors.black.withOpacity(0.4),
+                                      ],
+                                    ),
+                                  ),
+                                  child: Stack(
                                     children: [
-                                      Text(
-                                        'ريفيير',
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.inter(
-                                          color: Colors.white,
-                                          fontSize: width / 29.56,
-                                          fontWeight: FontWeight.w900,
-                                          height: 1.1,
-                                        ),
-                                      ),
-                                      sizedBoxHT10,
-                                      Text(
-                                        'bottles left in\nyour plan!',
-                                        textAlign: TextAlign.center,
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.white,
-                                          fontSize: 30,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                      sizedBoxHT10,
-                                      // Direct Text widget for '23'
-                                      Text(
-                                        subValue.numberForSub.toString(),
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.white,
-                                          fontSize: 90,
-                                          fontWeight: FontWeight.w900,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      callNext(CouponPageSubApp(), context);
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Color(0xffFEE700).withOpacity(1),
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: width * 0.10,
-                                        vertical: width * 0.02,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(width * 0.05),
-                                      ),
-                                    ),
-                                    child: Text(
-                                      'Refill Coupon',
-                                      style: GoogleFonts.poppins(
-                                        fontSize: 12,
-                                        color: Colors.black,
-                                        fontWeight: wt700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            )
-                                ://Second Container
+                                      Positioned(
+                                        top: 134,
+                                        left: 0,
+                                        right: 0,
+                                        child: ClipRRect(
+                                          borderRadius: BorderRadius.circular(10),
+                                          child: Opacity(
+                                            opacity: 0.3,
+                                            child: SizedBox(
+                                              width: double.infinity,
+                                              height: 130,
+                                              child: Image.asset(
+                                                "assets/gif/homeWatterFlow.gif",
+                                                fit: BoxFit.cover,
+                                              ),  ),  ), ),),
+                                      // Content Layer
+                                      Positioned.fill(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center, // Vertically center the column
+                                          crossAxisAlignment: CrossAxisAlignment.center, // Horizontally center the column
+                                          children: [
+                                            // Top Arabic Text
+                                            Text(
+                                              'ريفيير',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.inter(
+                                                color: Colors.white,
+                                                fontSize: width / 29.56,
+                                                fontWeight: FontWeight.w900,
+                                                height: 1.1,
+                                              ),
+                                            ),
+                                            sizedBoxHT10,
+
+                                            // Middle Text
+                                            Text(
+                                              'bottles left in\nyour plan!',
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.white,
+                                                fontSize: 24,
+                                                fontWeight: FontWeight.w900,
+                                              ),
+                                            ),
+                                            sizedBoxHT10,
+
+                                            Text(
+                                              subValue.numberForSub.toString(),
+                                              style: GoogleFonts.poppins(
+                                                color: Colors.white,
+                                                fontSize: 90,
+                                                fontWeight: FontWeight.w900,
+                                              ),  ),
+                                            ElevatedButton(
+                                              onPressed: () {
+                                                callNext(CouponPageSubApp(), context);
+                                              },
+                                              style: ElevatedButton.styleFrom(
+                                                backgroundColor: Color(0xffFEE700).withOpacity(1),
+                                                padding: EdgeInsets.symmetric(
+                                                  horizontal: width * 0.10,
+                                                  vertical: width * 0.02,
+                                                ),
+                                                shape: RoundedRectangleBorder(
+                                                  borderRadius: BorderRadius.circular(width * 0.05),
+                                                ),
+                                              ),
+                                              child: Text(
+                                                'Refill Coupon',
+                                                style: GoogleFonts.poppins(
+                                                  fontSize: 12,
+                                                  color: Colors.black,
+                                                  fontWeight: wt700,
+                                                ), ), ),  ],  ), ), ],  ),  ),), ) ://Second Container
                             Container(
                               height: 340,
                               padding: EdgeInsets.symmetric(horizontal: width / 19.56, vertical: 12),
@@ -379,16 +406,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         style: TextStyle(
                                           color: Colors.black,
                                           fontSize: 12,
-                                        ),
-                                      ),
-
-                                    ],
-                                  ),
+                                        ),   ),   ],  ),
                                   sizedBoxHT25,
                                   ElevatedButton(
-                                    onPressed: () {
-                                      CouponPage();
-                                    },
+                                    onPressed: () { CouponPage();                               },
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Color(0xff2C3F9D).withOpacity(1),
                                       padding: EdgeInsets.symmetric(
@@ -405,47 +426,33 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         fontSize: 11,
                                         color: Colors.white,
                                         fontWeight: wt700,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-
+                                      ), ),  ), ], ), ),
                             SizedBox(width: 7,),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.start,
-                                children: [
-                                  SizedBox(width: width / 34.56),
-                                  dynamicContainerSubApp(
-                                    imagePath: "assets/Coupons For Grid.png",
-                                    text: 'Coupons',
-                                    height: 164,
-                                    width: width / 2.20,
-                                    scale: 3.20,
-                                    onTap: () {
-                                      callNext(CouponPageSubApp(), context);
-                                    },
-                                  ),
-                                  sizedBoxHT17,
-                                  dynamicContainerSubApp(
-                                    imagePath: "assets/galonBottle For Grid.png",
-                                    text: 'Five Gallon Bottle',
-                                    height: 154,
-                                    width: width / 2.20,
-                                    scale: 4.60,
-                                    onTap: () {
-                                      callNext(FiveGallonBottlePageSubApp(), context);
-                                    },
-                                  ),
-                                ],
-                              ),
-                            )
-                          ],
-                        ),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                SizedBox(width: width / 34.56),
+                                dynamicContainerSubApp(
+                                  imagePath: "assets/Coupons For Grid.png",
+                                  text: 'Coupons',
+                                  height: 164,
+                                  width: width / 2.90,
+                                  scale: 3.20,
+                                  onTap: () {
+                                    callNext(CouponPageSubApp(), context);
+                                  },
+                                ),
+                                sizedBoxHT17,
+                                dynamicContainerSubApp(
+                                  imagePath: "assets/galonBottle For Grid.png",
+                                  text: 'Five Gallon Bottle',
+                                  height: 164,
+                                  width: width / 2.90,
+                                  scale: 4.60,
+                                  onTap: () {
+                                    callNext(FiveGallonBottlePageSubApp(), context);
+                                  },  ),  ],  ) ],  ),
                         sizedBoxHT10,
                         Row(
                           children: [
@@ -453,7 +460,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               imagePath: "assets/accessForGrid.png",
                               text: 'Accessories',
                               height: 135,
-                              width: width / 2.15,scale:  4.30,
+                              width: width / 2.30,scale:  4.30,
                               onTap: () {
                                 callNext(AccessoriesPageSubApp(), context);
                               },
@@ -463,16 +470,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               imagePath: "assets/small bottles For Grid.png",
                               text: 'Small Bottles',
                               height: 135,
-                              width: width / 2.15,scale: 4.30,
+                              width: width / 2.30,scale:  4.30,
                               onTap: () {
-                                // callNext((), context);
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
+                                callNext(SmallBottleScreenSubscribedCA(), context);
+                                }, ), ], ),  ],   ),
                     //Coupons Divaider
                     SizedBox(height: height/44.78,),
                     Center(
@@ -514,7 +515,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             children: List.generate(downNmae.length, (subIndex) {
-                              return Container(
+                              return InkWell(
+                                  onTap: () {
+                                callNext(BestOfferSC(), context);
+                              },
+                                Container(
                                 margin: EdgeInsets.symmetric(horizontal: 8),
                                 width: width / 1.55,
                                 child: Stack(
@@ -526,6 +531,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(28),
                                       ),
+
                                       child: Column(
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -560,7 +566,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                             ),
                                           ),
                                           // Spacer for the overlapped image
-                                          SizedBox(height: 40),
+                                          SizedBox(height: 30),
                                           Padding(
                                             padding: EdgeInsets.symmetric(horizontal: 12),
                                             child: Column(
@@ -585,7 +591,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                     child: Text(
                                                       "Add-Ons",
                                                       style: GoogleFonts.poppins(
-                                                        fontSize: width / 29.99,
+                                                        fontSize: 11,
                                                         color: Color(0xffD64700).withOpacity(1),
                                                         fontWeight: wt400,
                                                       ),
@@ -616,12 +622,14 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                     ),
                                     // Overlapping Bottle Group Image
                                     Positioned(
-                                      top: height / 17.2,
+                                      top: 44,
                                       child: Image.asset(
                                         "assets/bottleGroup.png",
-                                        scale: 6.5,
+                                        width: 240,
+                                        height: 240,
                                       ),
                                     ),
+
                                     // Positioned Price Text
                                     Positioned(
                                       left: width / 2.56,
@@ -701,6 +709,20 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
                     //why us Devaider
                     SizedBox(height: height/23.87,),
                     Center(
@@ -733,63 +755,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       ),
                     ),
 
-                    SizedBox(height: height/23.87,),
-                    Container(
-                      height: height / 2.99,
-                      color: Colors.transparent,
-                      child: ListView.builder(
-                        scrollDirection: Axis.horizontal,
-                        itemCount: comListNmae.length,
-                        itemBuilder: (context, index) {
-                          return Container(
-                            margin: EdgeInsets.symmetric(horizontal: 8.0),
-                            width: width / 1.10,
-                            decoration: BoxDecoration(
-                              image: DecorationImage(
-                                image: AssetImage(comListImage[index]),
-                                fit: BoxFit.cover,
-                              ),
-                              borderRadius: BorderRadius.circular(16.0),
-                            ),
-                            child: Stack(
-                              children: [
-                                Positioned(
-                                  bottom: height/19.56,
-                                  left: width/20.45,
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      // Main Text
-                                      Text(
-                                        comListNmae[index],
-                                        style: GoogleFonts.poppins(
-                                          color: blue3F9D,
-                                          fontSize: font24,
-                                          fontWeight: wt900,
-                                        ),
-                                        textAlign: TextAlign.start,
-                                      ),
-                                      SizedBox(height: 8.0),
-                                      // Bottom Text
-                                      Text(
-                                        lastListSubTexts[index],
-                                        style: GoogleFonts.poppins(
-                                          color: Colors.black,
-                                          fontSize: width / 33.45,
-                                          fontWeight: wt300,
-                                        ),
-                                        textAlign: TextAlign.start,
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-
+                    PageDownLastListSubApp()
 
 
                   ],

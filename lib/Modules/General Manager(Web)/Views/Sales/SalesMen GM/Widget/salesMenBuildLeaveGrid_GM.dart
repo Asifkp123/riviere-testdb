@@ -24,7 +24,7 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
     ),
     itemBuilder: (context, index) {
       return InkWell(
-        onTap: () => provider.showSalesmanVacationDetailScreen(),
+        onTap: () => callNext(SalesMenLeaveView_GM(), context),
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,

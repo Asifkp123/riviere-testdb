@@ -2,10 +2,12 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/youAreOnVactionScreen.dart';
 
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../widget/containerWidget.dart';
+import 'markVacationScreen.dart';
 
 class PreviousVacationScreen extends StatelessWidget {
   const PreviousVacationScreen({super.key});
@@ -162,6 +164,9 @@ class PreviousVacationScreen extends StatelessWidget {
           child: RoundedBlueButton(
             width: width,
             text: "Mark Vacation",
+            onPressed: () {
+              callNext(YouAreOnVacationScreen(), context);
+            },
           ),
         ),
       ),

@@ -38,7 +38,7 @@ Widget dynamicContainerSubApp({
           Text(
             text,
             style: GoogleFonts.balooChettan2(
-              fontSize: width/13.25,
+              fontSize: width/12.96,
               color: Color(0xFF3F9DFF),
               fontWeight: FontWeight.w900,
             ),

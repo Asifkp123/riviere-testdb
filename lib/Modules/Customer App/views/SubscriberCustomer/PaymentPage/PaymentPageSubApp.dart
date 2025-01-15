@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
@@ -15,6 +16,7 @@ class PaymentPageSubApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     double width = MediaQuery.of(context).size.width;
     double height = MediaQuery.of(context).size.height;
     return Scaffold(
@@ -67,12 +69,13 @@ class PaymentPageSubApp extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 15,horizontal: 13),
         child: ElevatedButton(
           onPressed: () {
-            showDialog(
-              context: context,
-              builder: (BuildContext context) {
-                return DeliveryTimeDialogSubApp();
-              },
-            );
+            // showDialog(
+            //   context: context,
+            //   builder: (BuildContext context) {
+            //     return DeliveryTimeDialogSubApp();
+            //   },
+            // );
+            callNext(PaymentSuccessfullSC(), context);
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: blue2C3F,

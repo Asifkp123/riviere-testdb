@@ -73,7 +73,7 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                             padding: const EdgeInsets.all(3.0),
                             child: InkWell(
                               onTap: () {
-                                provider.backToPreviousScreen();
+                                back(context);
                               },
                               child: Container(
                                   decoration: BoxDecoration(
@@ -570,11 +570,11 @@ class SalesExecutiveviewActiveView_GM extends StatelessWidget {
                               sizedBoxHT18,
                               // Conditional Rendering of Widgets
                               if (generalValue.selectedToggleIndex == 0)
-                                SalesExecutiveEnquiriesList(), // Enquiry Page Widget
+                                SalesExecutiveEnquiriesListGM(), // Enquiry Page Widget
                               if (generalValue.selectedToggleIndex == 1)
-                                SalesExecutiveSalesListt(), // Sales Page Widget
+                                SalesExecutiveSalesListtGM(), // Sales Page Widget
                               if (generalValue.selectedToggleIndex == 2)
-                                SalesExecutiveFollowUppListt(), // Follow-Up Page Widget
+                                SalesExecutiveFollowUppListtGM(), // Follow-Up Page Widget
 
                               const SizedBox(height: 20),
                             ],
