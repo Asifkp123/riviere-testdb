@@ -143,9 +143,8 @@ import 'Modules/General Manager(Web)/Views/Home/ReportScreen/salesReport_GM.dart
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
 import 'Modules/General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Route/floorDetailsListGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
-import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
+import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';

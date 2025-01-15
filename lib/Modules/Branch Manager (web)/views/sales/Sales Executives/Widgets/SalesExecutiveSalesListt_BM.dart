@@ -40,8 +40,7 @@ class SalesExecutiveSalesListt_BM extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width:200,
-                    padding: EdgeInsets.symmetric(horizontal: width/240,vertical: height/236),
+                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: height/236),
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(width / 106.66),

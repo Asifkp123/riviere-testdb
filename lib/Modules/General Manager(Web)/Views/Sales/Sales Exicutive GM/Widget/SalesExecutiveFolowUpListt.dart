@@ -9,8 +9,8 @@ import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
-class SalesExecutiveFollowUppListt extends StatelessWidget {
-  const SalesExecutiveFollowUppListt({super.key});
+class SalesExecutiveFollowUppListtGM extends StatelessWidget {
+  const SalesExecutiveFollowUppListtGM({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -40,8 +40,7 @@ class SalesExecutiveFollowUppListt extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Container(
-                    width:200,
-                    padding: EdgeInsets.symmetric(horizontal: width/240,vertical: height/236),
+                    padding: EdgeInsets.symmetric(horizontal: 12,vertical: height/236),
                     decoration: BoxDecoration(
                         color: blueF3FF,
                         borderRadius: BorderRadius.circular(width / 106.66),
