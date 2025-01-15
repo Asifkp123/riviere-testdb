@@ -42,6 +42,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
@@ -73,6 +74,7 @@ import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
+import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
@@ -340,10 +342,8 @@ class MyApp extends StatelessWidget {
 
 
 
-        // home: InformationNotificationScreenSubscribe(),
-        // home: HomeScreen_GM(),
-        home: DashboardScreenForGM(),
-        // home: HotCoolDispenserScreen(),
+        // home: DashboardScreenForGM(),
+        // home: RouteScreenGM(),
          // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
@@ -352,6 +352,8 @@ class MyApp extends StatelessWidget {
         // home: CouponPageSubApp(),
         // home: CouponListWidgetSubApp(context),
         // home: BottomNavigationBarForSubscriberCustomer(),
+            home: SplashscreenCustomerApp(),
+
 
 
       ),

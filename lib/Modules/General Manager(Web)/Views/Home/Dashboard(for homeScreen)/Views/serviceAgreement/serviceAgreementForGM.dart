@@ -141,6 +141,7 @@ class FilterButtons extends StatelessWidget {
               filterProvider.updateServiceTab(category);
             },
             child: Container(
+              width: 10,
               padding: EdgeInsets.symmetric(
                   horizontal: width / 20, vertical: height / 94),
               decoration: BoxDecoration(

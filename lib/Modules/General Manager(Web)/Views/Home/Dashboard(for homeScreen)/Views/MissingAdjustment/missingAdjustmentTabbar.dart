@@ -327,6 +327,7 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                       //     ],
                                       //   ),
                                       // ),
+                                      sizedBoxWT20,
                                       Expanded(
                                         child: Row(
                                           children: [
@@ -349,7 +350,7 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 30),
+                                            const SizedBox(width: 10),
                                             Flexible(
                                               flex: 1,
                                               child: Container(
@@ -369,7 +370,7 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 30),
+                                            const SizedBox(width: 10),
                                             Flexible(
                                               flex: 1,
                                               child: InkWell(
@@ -408,7 +409,7 @@ class MissingAdjustmentTabbar extends StatelessWidget {
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 30),
+                                            const SizedBox(width: 10),
                                             Flexible(
                                               flex: 1,
                                               child: InkWell(

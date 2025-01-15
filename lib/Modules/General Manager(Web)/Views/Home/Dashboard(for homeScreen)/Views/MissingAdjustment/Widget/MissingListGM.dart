@@ -156,18 +156,16 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
             return Padding(
               padding: const EdgeInsets.all(8.0),
               child: Container(
-
                 padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   // color: Colors.blue,
                   border:Border.all(color: whiteF1F1),
                   borderRadius: BorderRadius.circular(12)
-
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                      Expanded(
+                    Expanded(
                         child: Column(
                           // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -210,7 +208,6 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                           ],
                         ),
                       ),
-
                     SizedBox(width: 24,),
                     Expanded(
                       child: Column(mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -218,7 +215,7 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Text_Widget(text: bottleName[index], fontSize: 14,fontweight: FontWeight.w600,color: black1111,),
+                              Text_Widget(text: bottleName[index], fontSize: 14,fontweight: FontWeight.w600,color: black1111,textAlign: TextAlign.left,),
                               Consumer<GeneralController>(
                                   builder: (context,gValue,child) {
                                     return Row(
@@ -234,7 +231,7 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                                           ),
                                         ),
                                         sizedBoxWT10,
-                                        Text_Widget(text: "${gValue.getCount(index)}", fontSize: 16,fontweight: FontWeight.w500,color: black1111,),
+                                        Text_Widget(text: "${gValue.getCount(index)}", fontSize: 16,fontweight: FontWeight.w500,color: black1111,textAlign: TextAlign.center,),
                                         sizedBoxWT10,
                                         GestureDetector(
                                           onTap: () {
@@ -258,7 +255,7 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                             children: [
                               Container(
                                 height: 40,
-                                width: 300,
+                                width: 250,
                                 decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
@@ -269,7 +266,7 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                       
                               Container(
                                 height: 40,
-                                width: 300,
+                                width: 250,
                                 decoration: BoxDecoration(
                                     color: Colors.white,
                                     borderRadius: BorderRadius.circular(30),
@@ -278,8 +275,7 @@ Widget MissingbuildListGM(BuildContext context, GeneralController generalValue) 
                                 child: Center(child: Text_Widget(text: "Approve", fontSize: 14,fontweight: FontWeight.w600,color: greenC759,)),
                               ),
                             ],
-                          )
-                          ,
+                          ) ,
                       
                       
                         ],
