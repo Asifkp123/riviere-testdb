@@ -46,7 +46,7 @@ class NotificationScreenSubscribed_CA extends StatelessWidget {
               return Container(
                 color: whiteFFFF,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal:15),
+                  padding: const EdgeInsets.symmetric(horizontal:10),
                   child: Column(
                     children: [
                       // Tab buttons

@@ -11,6 +11,7 @@ import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberC
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Profile/orderDetails_customerAppSub.dart';
 
 class MyorderSubscriber extends StatelessWidget {
   const MyorderSubscriber({super.key});
@@ -229,6 +230,7 @@ Widget orderTab(BuildContext context) {
 
                     return InkWell(
                       onTap: (){
+                        callNext(orderDetails_customerAppSub(), context);
                       },
                       child: Container(
                           padding: const EdgeInsets.symmetric(

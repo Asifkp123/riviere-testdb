@@ -8,9 +8,12 @@ import 'package:riviere/Modules/General%20Manager(Web)/Controllers/generalcontro
 import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
+import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Constants/my_functions.dart';
+import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../Widgets/regionFilterButton.dart';
 
 class RouteScreenGM extends StatelessWidget {
@@ -21,6 +24,14 @@ class RouteScreenGM extends StatelessWidget {
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    final List<String> Route = [
+      '101',
+      '102',
+      '103',
+      '104',
+      '105',
+
+    ];
     return Scaffold(
       backgroundColor: Colors.white,
       body: SingleChildScrollView(
@@ -99,15 +110,15 @@ class RouteScreenGM extends StatelessWidget {
                         Consumer<GeneralController>(
                             builder: (context, generalValue, child) {
                           return Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            padding: const EdgeInsets.symmetric(horizontal: 2),
                             child: Row(
                               children: [
                                 RegionFilterButton(
                                   label: "All",
                                   isSelected:
-                                      generalValue.selectedFilterBtn == "ALL",
+                                      generalValue.selectedFilterBtn == "All",
                                   onTap: () =>
-                                      generalValue.updateFilterBtn("ALL"),
+                                      generalValue.updateFilterBtn("All "),
                                 ),
                                 sizedBoxWT10,
                                 RegionFilterButton(
@@ -156,34 +167,82 @@ class RouteScreenGM extends StatelessWidget {
                         sizedBoxHT10,
                         Row(
                           children: [
+                            // Container(
+                            //   width: width / 3.3,
+                            //   height: height / 14,
+                            //   decoration: BoxDecoration(
+                            //     color: transparent,
+                            //     borderRadius: BorderRadius.circular(10),
+                            //     border: Border.all(
+                            //         color: Color(0xFF9B9B9B), width: 0.34),
+                            //   ),
+                            //   child: TextField(
+                            //     decoration: InputDecoration(
+                            //       prefixIcon: Icon(Icons.search,
+                            //           color: grey9B9B, size: 20),
+                            //       hintText: "Search Route",
+                            //       hintStyle:
+                            //           TextStyle(color: grey9B9B, fontSize: 16),
+                            //       filled: true,
+                            //       fillColor: Colors.transparent,
+                            //       contentPadding: const EdgeInsets.symmetric(
+                            //           vertical: 0, horizontal: 16),
+                            //       alignLabelWithHint: true,
+                            //       border: OutlineInputBorder(
+                            //         borderRadius: BorderRadius.circular(30),
+                            //         borderSide: BorderSide.none,
+                            //       ),
+                            //     ),
+                            //   ),
+                            // ),
+                            ///
+                            // Expanded(child:
+                            // SizedBox(
+                            //   child: SearchBar_Widget(
+                            //     length: width / 4,
+                            //     borderRadius: width / 160,
+                            //     borderColor: whiteEBEB,
+                            //     label: 'Search Route',
+                            //     iconSize: width / 80,
+                            //     iconColor: grey8787,
+                            //     fontSize: 16,
+                            //     textColor: grey8787,
+                            //   ),
+                            //
+                            // ),
+                            // ),
+                            ///
                             Container(
-                              width: width / 3.3,
-                              height: height / 14,
+                              width: 524,
                               decoration: BoxDecoration(
-                                color: transparent,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                    color: Color(0xFF9B9B9B), width: 0.34),
+                                color: whiteF5F5,
+                                borderRadius: BorderRadius.circular(14),
                               ),
-                              child: TextField(
-                                decoration: InputDecoration(
-                                  prefixIcon: Icon(Icons.search,
-                                      color: grey9B9B, size: 20),
-                                  hintText: "Search Route",
-                                  hintStyle:
-                                      TextStyle(color: grey9B9B, fontSize: 16),
-                                  filled: true,
-                                  fillColor: Colors.transparent,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                      vertical: 0, horizontal: 16),
-                                  alignLabelWithHint: true,
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(30),
-                                    borderSide: BorderSide.none,
-                                  ),
-                                ),
+                              child:
+                             CustomSearchAutocomplete(
+                                hintText: 'Search Route',
+                                options: [
+                                  'Route 1',
+                                  'Route 2',
+                                  'Route 3',
+                                  'Route 4',
+                                  'Route 5',
+                                  'Main Route',
+                                  'Secondary Route',
+                                ],
+                                onSelected: (String selection) {
+                                  // Handle the selected option
+                                  print('Selected route: $selection');
+                                },
+                                borderRadius: 12.0,
+                                borderColor: whiteEBEB,
+                                backgroundColor: Colors.white,
+                                hintTextStyle: TextStyle(color: Colors.grey, fontSize: 16),
+                                optionStyle: TextStyle(color: Colors.black, fontSize: 14),
                               ),
-                            ),
+
+
+                            )
                           ],
                         ),
                         sizedBoxHT12,
@@ -569,6 +628,169 @@ class RouteScreenGM extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+
+class CustomSearchAutocomplete extends StatelessWidget {
+  final String hintText;
+  final List<String> options;
+  final void Function(String) onSelected;
+  final double borderRadius;
+  final Color? borderColor;
+  final Color? backgroundColor;
+  final TextStyle? hintTextStyle;
+  final TextStyle? optionStyle;
+
+  const CustomSearchAutocomplete({
+    super.key,
+    required this.hintText,
+    required this.options,
+    required this.onSelected,
+    this.borderRadius = 8.0,
+    this.borderColor,
+    this.backgroundColor,
+    this.hintTextStyle,
+    this.optionStyle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: backgroundColor ?? Colors.white,
+        borderRadius: BorderRadius.circular(borderRadius),
+        border: Border.all(color: borderColor ?? greyEBEB),
+      ),
+      child: Autocomplete<String>(
+        optionsBuilder: (TextEditingValue textEditingValue) {
+          if (textEditingValue.text.isEmpty) {
+            return options;
+          }
+          return options.where((String option) {
+            return option
+                .toLowerCase()
+                .contains(textEditingValue.text.toLowerCase());
+          });
+        },
+        fieldViewBuilder: (
+            BuildContext context,
+            TextEditingController fieldTextEditingController,
+            FocusNode fieldFocusNode,
+            VoidCallback onFieldSubmitted,
+            ) {
+          return TextField(
+            focusNode: fieldFocusNode,
+            controller: fieldTextEditingController,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.search, color: Colors.grey),
+              hintText: hintText,
+              hintStyle: hintTextStyle ??
+                  GoogleFonts.poppins(
+                    textStyle: const TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    ),
+                  ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                borderSide: BorderSide(width: 0.5, color: Colors.transparent),
+              ),
+            ),
+          );
+        },
+        onSelected: onSelected,
+          optionsViewBuilder: (
+              BuildContext context,
+              AutocompleteOnSelected<String> onSelected,
+              Iterable<String> options,
+              ) {
+            return Align(
+              alignment: Alignment.topLeft,
+              child: Material(
+                color: backgroundColor ?? Colors.white,
+                child: Container(
+                  width: MediaQuery.of(context).size.width - 30,
+                  constraints: BoxConstraints(
+                    maxHeight: 200, // Adjust the maximum height as needed
+                  ),
+                  child: ListView.builder(
+                    padding: const EdgeInsets.all(10.0),
+                    itemCount: options.length,
+                    itemBuilder: (BuildContext context, int index) {
+                      final String option = options.elementAt(index);
+                      return GestureDetector(
+                        onTap: () => onSelected(option),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Text(
+                            option,
+                            style: optionStyle ??
+                                const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                  color: Color(0xFF545454),
+                                ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            );
+          }
+///
+        // optionsViewBuilder: (
+        //     BuildContext context,
+        //     AutocompleteOnSelected<String> onSelected,
+        //     Iterable<String> options,
+        //     ) {
+        //   return Align(
+        //     alignment: Alignment.topLeft,
+        //     child: Material(
+        //       color: backgroundColor ?? Colors.white,
+        //       child: Container(
+        //         width: MediaQuery.of(context).size.width - 30,
+        //         height: 50,
+        //         child: ListView.builder(
+        //           padding: const EdgeInsets.all(10.0),
+        //           itemCount: options.length,
+        //           itemBuilder: (BuildContext context, int index) {
+        //             final String option = options.elementAt(index);
+        //             return GestureDetector(
+        //               onTap: () => onSelected(option),
+        //               child: Container(
+        //                 padding: const EdgeInsets.symmetric(vertical: 10),
+        //                 child: Text(
+        //                   option,
+        //                   style: optionStyle ??
+        //                       const TextStyle(
+        //                         fontSize: 14,
+        //                         fontWeight: FontWeight.w500,
+        //                         color:  Color(0xFF545454),
+        //                         // color:  Color,
+        //                       ),
+        //                 ),
+        //               ),
+        //             );
+        //           },
+        //         ),
+        //       ),
+        //     ),
+        //   );
+        // },
       ),
     );
   }

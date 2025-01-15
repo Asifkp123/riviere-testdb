@@ -8,9 +8,15 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/FiveGallonBottle/Five%20GallonBottle%20Page.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../GuestCustomer/Views/Home Screen/View/Coupon/CouponPage.dart';
+import '../../../../LoginCustomer/Views/Home Screen/Widget/LocationSelectionWidgetLogInApp.dart';
+import '../../chatWithUSub.dart';
+import '../notificationScreen/notificationScreenSubsc_CA.dart';
+import '../smallBottleSubscribed/smallBottleScreen.dart';
 import '../../../../LoginCustomer/Views/Home Screen/Widget/NotificationAnimationLoginApp.dart';
 import 'AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 import 'CouponPage/CouponPageSubApp.dart';
@@ -82,7 +88,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
     CouponPageSubApp(),
     FiveGallonBottlePageSubApp(),
     AccessoriesPageSubApp(),
-    // FiveGallonBottlePage(),
+    SmallBottleScreenSubscribedCA(),
   ];
 
 
@@ -142,10 +148,14 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     ],
                   ),
                   Spacer(),
-                  Image.asset(
-                    "assets/gif/chatGif.gif",
-                    width: 70,
-                    height: 70,
+                  InkWell(
+                    onTap: () {
+                      callNext(chatWithUSub(), context);
+                    },
+                    child: Image.asset(
+                      "assets/icons/chat For Customer Home.png",
+                      scale: 4,
+                    ),
                   ),
                   SizedBox(
                     width: 8,
@@ -265,115 +275,6 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           children: [
                             //First Container
                             subValue.numberForSub != 0?
-                            //    Expanded(
-                            //   child: Container(
-                            //     height: 340,
-                            //     padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                            //     decoration: BoxDecoration(
-                            //       borderRadius: BorderRadius.circular(25),
-                            //       image: DecorationImage(
-                            //         fit: BoxFit.fill,
-                            //         image: AssetImage("assets/countContainer.png"),
-                            //       ),
-                            //       gradient: LinearGradient(
-                            //         begin: Alignment.topCenter,
-                            //         end: Alignment.bottomCenter,
-                            //         colors: [
-                            //           Colors.transparent,
-                            //           Colors.black.withOpacity(0.5),
-                            //         ],
-                            //       ),
-                            //     ),
-                            //     child: Stack(
-                            //       children: [
-                            //         Positioned(
-                            //           top: 134,
-                            //           left: 0,
-                            //           right: 0,
-                            //           child: SizedBox(
-                            //             width: MediaQuery.of(context).size.width - 24, // 24 is total horizontal padding (12 + 12)
-                            //             child: ClipRRect(
-                            //               borderRadius: BorderRadius.circular(25),
-                            //               child: Opacity(
-                            //                 opacity: 0.3,
-                            //                 child: SizedBox(
-                            //                   height: 130,
-                            //                   child: Image.asset(
-                            //                     "assets/gif/homeWatterFlow.gif",
-                            //                     width: double.infinity,
-                            //                     fit: BoxFit.cover,
-                            //                   ),
-                            //                 ),
-                            //               ),
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         Column(
-                            //           crossAxisAlignment: CrossAxisAlignment.center,
-                            //           mainAxisAlignment: MainAxisAlignment.center,
-                            //           children: [
-                            //             Column(
-                            //               children: [
-                            //                 Text(
-                            //                   'ريفيير',
-                            //                   textAlign: TextAlign.center,
-                            //                   style: GoogleFonts.inter(
-                            //                     color: Colors.white,
-                            //                     fontSize: width / 29.56,
-                            //                     fontWeight: FontWeight.w900,
-                            //                     height: 1.1,
-                            //                   ),
-                            //                 ),
-                            //                 sizedBoxHT10,
-                            //                 Text(
-                            //                   'bottles left in\nyour plan!',
-                            //                   textAlign: TextAlign.center,
-                            //                   style: GoogleFonts.poppins(
-                            //                     color: Colors.white,
-                            //                     fontSize: 28,
-                            //                     fontWeight: FontWeight.w900,
-                            //                   ),
-                            //                 ),
-                            //                 sizedBoxHT10,
-                            //                 Text(
-                            //                   subValue.numberForSub.toString(),
-                            //                   style: GoogleFonts.poppins(
-                            //                     color: Colors.white,
-                            //                     fontSize: 90,
-                            //                     fontWeight: FontWeight.w900,
-                            //                   ),
-                            //                 ),
-                            //               ],
-                            //             ),
-                            //             ElevatedButton(
-                            //               onPressed: () {
-                            //                 callNext(CouponPageSubApp(), context);
-                            //               },
-                            //               style: ElevatedButton.styleFrom(
-                            //                 backgroundColor: Color(0xffFEE700).withOpacity(1),
-                            //                 padding: EdgeInsets.symmetric(
-                            //                   horizontal: width * 0.10,
-                            //                   vertical: width * 0.02,
-                            //                 ),
-                            //                 shape: RoundedRectangleBorder(
-                            //                   borderRadius: BorderRadius.circular(width * 0.05),
-                            //                 ),
-                            //               ),
-                            //               child: Text(
-                            //                 'Refill Coupon',
-                            //                 style: GoogleFonts.poppins(
-                            //                   fontSize: 12,
-                            //                   color: Colors.black,
-                            //                   fontWeight: wt700,
-                            //                 ),
-                            //               ),
-                            //             ),
-                            //           ],
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-                            // )
                             Expanded(
                               child: Container(
                                 width: double.infinity,
@@ -541,7 +442,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   sizedBoxHT25,
                                   ElevatedButton(
                                     onPressed: () {
-                                      CouponPage();
+                                      CouponPageSubApp();
                                     },
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Color(0xff2C3F9D).withOpacity(1),
@@ -617,14 +518,8 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                               height: 135,
                               width: width / 2.30,scale:  4.30,
                               onTap: () {
-                                // callNext((), context);
-                              },
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-
+                                callNext(SmallBottleScreenSubscribedCA(), context);
+                                }, ), ], ),  ],   ),
                     //Coupons Divaider
                     SizedBox(height: height/44.78,),
                     Center(
@@ -666,7 +561,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             children: List.generate(downNmae.length, (subIndex) {
-                              return Container(
+                              return InkWell(
+                                  onTap: () {
+                                callNext(BestOfferSC(), context);
+                              },
+                                Container(
                                 margin: EdgeInsets.symmetric(horizontal: 8),
                                 width: width / 1.55,
                                 child: Stack(
