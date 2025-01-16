@@ -189,7 +189,36 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
+DateTime? selectedFromDateInSalesRout;
+  DateTime? selectedToDateInSalesRout;
 
+  Future<void> fromeDatepickerForSalesRoute(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateInSalesRout ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateInSalesRout) {
+      selectedFromDateInSalesRout = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> ToDatepickerForSalesRoute(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateInSalesRout ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateInSalesRout) {
+      selectedToDateInSalesRout = picked;
+      notifyListeners();
+    }
+  }
   // for  product wise  sales report
 
   DateTime? selectedFromDateProductPage;

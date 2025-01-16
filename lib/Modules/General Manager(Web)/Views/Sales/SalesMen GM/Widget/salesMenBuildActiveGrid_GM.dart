@@ -8,8 +8,6 @@ import '../../../../../../Constants/my_functions.dart';
 import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
 import '../SalesMenViewActive_GM.dart';
 
-
-
 Widget salesMenBuildActiveGrid_GM(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
@@ -21,7 +19,7 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
         crossAxisCount: 1,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        mainAxisExtent: 177,
+        mainAxisExtent: 170,
       ),
       itemBuilder: (context, index) {
         return InkWell(
@@ -35,7 +33,7 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Column(
                 children: [
                   Row(
@@ -63,8 +61,8 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                               children: [
                                 Text(
                                   "Rehman Ali",
-                                  style: const TextStyle(
-                                    fontSize: 14,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 15, // increased from 14
                                     fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                   ),
@@ -84,7 +82,7 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                                   TextSpan(
                                     text: "EMP ID ",
                                     style: GoogleFonts.poppins(
-                                      fontSize: 10,
+                                      fontSize: 11, // increased from 10
                                       color: Colors.grey[700],
                                       fontWeight: FontWeight.w400,
                                     ),
@@ -92,7 +90,7 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                                   TextSpan(
                                     text: "1030",
                                     style: GoogleFonts.poppins(
-                                      fontSize: 12,
+                                      fontSize: 13, // increased from 12
                                       color: Colors.blue,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -103,8 +101,8 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "055 7483347",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 11, // increased from 10
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                               ),
@@ -112,8 +110,8 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "EID 784 9876 1234567 1",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 11, // increased from 10
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                               ),
@@ -142,8 +140,8 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                           children: [
                             Text(
                               "In charge Route",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 11, // increased from 10
                                 fontWeight: FontWeight.w400,
                                 color: Colors.blueGrey,
                               ),
@@ -156,11 +154,11 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   "E109",
-                                  style: TextStyle(
-                                    fontSize: 12,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 13, // increased from 12
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
                                   ),
@@ -193,6 +191,5 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
             ),
           ),
         );
-      }
-  );
+      });
 }

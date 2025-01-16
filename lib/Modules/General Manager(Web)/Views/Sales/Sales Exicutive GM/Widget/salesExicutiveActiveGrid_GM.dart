@@ -2,12 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/dashboardScreenControllerForBM.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Sales/Sales%20Exicutive%20GM/salesExecutive_View_Active_GM.dart';
-import '../../../../../../Constants/my_functions.dart';
-import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Active.dart';
-
 
 Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
   final provider = Provider.of<DashboardScreenControllerForGM>(context);
@@ -20,11 +15,11 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
         crossAxisCount: 1,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        mainAxisExtent: 177,
+        mainAxisExtent: 162,
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => callNext(SalesExecutiveviewActiveView_GM(), context),
+          onTap: () => provider.showSalesExecutiveActiveDetailScreen(),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,
@@ -34,7 +29,7 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Column(
                 children: [
                   Row(
@@ -62,7 +57,7 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
                               children: [
                                 Text(
                                   "Rehman Ali",
-                                  style: const TextStyle(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w500,
                                     color: Colors.black,
@@ -102,7 +97,7 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "055 7483347",
-                              style: const TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
@@ -111,7 +106,7 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "EID 784 9876 1234567 1",
-                              style: const TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
@@ -141,7 +136,7 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
                           children: [
                             Text(
                               "In charge Route",
-                              style: const TextStyle(
+                              style: GoogleFonts.poppins(
                                 fontSize: 10,
                                 fontWeight: FontWeight.w400,
                                 color: Colors.blueGrey,
@@ -155,10 +150,10 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   "E109",
-                                  style: TextStyle(
+                                  style: GoogleFonts.poppins(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
@@ -192,6 +187,5 @@ Widget salesExecutiveBuildActiveGrid_GM(BuildContext context) {
             ),
           ),
         );
-      }
-  );
+      });
 }

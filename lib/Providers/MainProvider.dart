@@ -32,7 +32,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String currentInformationTab = 'All';
 
   void updateInformationTab(String tab) {
@@ -61,7 +60,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild UI
   }
 
-
   bool _isDoNotDisturb = false;
   bool get isDoNotDisturb => _isDoNotDisturb;
 
@@ -69,7 +67,6 @@ class MainProvider with ChangeNotifier {
     _isDoNotDisturb = value;
     notifyListeners();
   }
-
 
   void selectIndex(int index) {
     _selectedIndexOfExNav = index;
@@ -136,7 +133,7 @@ class MainProvider with ChangeNotifier {
   //   }
   // }
   String _currentPendingTaskTab = 'Call Back';
-  String get currentPendingTaskTab=>_currentPendingTaskTab;
+  String get currentPendingTaskTab => _currentPendingTaskTab;
 
   void updatePendingTaskTab(String item) {
     _currentPendingTaskTab = item;
@@ -144,7 +141,7 @@ class MainProvider with ChangeNotifier {
   }
 
   String _currentCustomerTab = 'Active Customers';
-  String get currentCustomerTab=>_currentCustomerTab;
+  String get currentCustomerTab => _currentCustomerTab;
 
   void updateCustomerTab(String item) {
     _currentCustomerTab = item;
@@ -160,7 +157,6 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
   String mobileNumber = '';
   String whatsappNumber = '';
   bool isSameAsMobile = false;
@@ -174,7 +170,6 @@ class MainProvider with ChangeNotifier {
     }
     notifyListeners();
   }
-
 
   bool isSameAsMobileCA = false;
   String mobileNumberCA = '';
@@ -221,6 +216,7 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+
   bool isNewBachelor = false;
   void toggleNewCustomerBachelor(bool value) {
     isNewBachelor = value;
@@ -250,7 +246,6 @@ class MainProvider with ChangeNotifier {
     isSalesmanager = value;
     notifyListeners();
   }
-
 
   bool isExpanded = false;
   void toggle() {
@@ -752,7 +747,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   DateTime? selectedReportFromDate;
   void fromDateReport(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -766,6 +760,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedReportToDate;
 
   void toDateReport(BuildContext context) async {
@@ -781,7 +776,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   DateTime? selectedSalesFromDateGM;
   void fromDateSalesGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -795,6 +789,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedSalesToDateGM;
 
   void toDateSalesGM(BuildContext context) async {
@@ -810,7 +805,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   DateTime? selectedServiceFromDateGM;
   void fromDateServiceGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -824,6 +818,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedServiceToDateGM;
 
   void toDateServiceGM(BuildContext context) async {
@@ -839,8 +834,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-
   DateTime? selectedCustomerFromDateGM;
   void fromDateCustomerGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -854,6 +847,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedCustomerToDateGM;
 
   void toDateCustomerGM(BuildContext context) async {
@@ -869,7 +863,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
   DateTime? selectedComplaintsFromDateGM;
   void fromDateComplaintsGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -883,6 +876,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedComplaintsToDateGM;
 
   void toDateComplaintsGM(BuildContext context) async {
@@ -897,7 +891,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
-
 
   DateTime? selectedEnquiryDateGM;
   void selectedNewEnquiryDateGM(BuildContext context) async {
@@ -926,10 +919,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
-
-
-
-
 
   DateTime? selectedEnquiryDate2;
   void selectedNewEnquiryDate(BuildContext context) async {
@@ -972,6 +961,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedToDate1;
 
   void toDateOnVacation(BuildContext context) async {
@@ -998,11 +988,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedStartDate1 = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedStartDate1 =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedEndDate1 = selectedStartDate1!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedMonthDate1;
 
   void monthDateOnVacation(BuildContext context) async {
@@ -1018,6 +1010,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthStartDate1() {
     if (selectedMonthDate1 != null) {
@@ -1025,14 +1018,14 @@ class MainProvider with ChangeNotifier {
     }
     return DateTime.now();
   }
+
   DateTime getMonthEndDate1() {
     if (selectedMonthDate1 != null) {
-      return DateTime(selectedMonthDate1!.year, selectedMonthDate1!.month + 1, 0);
+      return DateTime(
+          selectedMonthDate1!.year, selectedMonthDate1!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
 
   DateTime? selectedOnVacFromDateGM;
   void fromDateOnVacationGM(BuildContext context) async {
@@ -1047,6 +1040,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedOnVacToDateGM;
 
   void toDateOnVacationGM(BuildContext context) async {
@@ -1073,11 +1067,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedOnVacStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedOnVacStartDateGM =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedOnVAnEndDateGM = selectedOnVacStartDateGM!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedOnVacMonthDateGM;
 
   void monthDateOnVacationGM(BuildContext context) async {
@@ -1093,22 +1089,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthOnVanStartDateGM() {
     if (selectedOnVacMonthDateGM != null) {
-      return DateTime(selectedOnVacMonthDateGM!.year, selectedOnVacMonthDateGM!.month, 1);
+      return DateTime(
+          selectedOnVacMonthDateGM!.year, selectedOnVacMonthDateGM!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getOnVacMonthEndDateGM() {
     if (selectedOnVacMonthDateGM != null) {
-      return DateTime(selectedOnVacMonthDateGM!.year, selectedOnVacMonthDateGM!.month + 1, 0);
+      return DateTime(selectedOnVacMonthDateGM!.year,
+          selectedOnVacMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
-
 
   DateTime? selectedPhOrdFromDateGM;
   void fromDatePhoneOrderGM(BuildContext context) async {
@@ -1123,6 +1120,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedPhOrdToDateGM;
 
   void toDatePhOrdGM(BuildContext context) async {
@@ -1149,11 +1147,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedPhOrdStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedPhOrdStartDateGM =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedPhOrdEndDateGM = selectedPhOrdStartDateGM!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedPhOrdMonthDateGM;
 
   void monthDatePhoneOrderGM(BuildContext context) async {
@@ -1169,21 +1169,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthPhOrdStartDateGM() {
     if (selectedPhOrdMonthDateGM != null) {
-      return DateTime(selectedPhOrdMonthDateGM!.year, selectedPhOrdMonthDateGM!.month, 1);
+      return DateTime(
+          selectedPhOrdMonthDateGM!.year, selectedPhOrdMonthDateGM!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getPhOrdMonthEndDateGM() {
     if (selectedPhOrdMonthDateGM != null) {
-      return DateTime(selectedPhOrdMonthDateGM!.year, selectedPhOrdMonthDateGM!.month + 1, 0);
+      return DateTime(selectedPhOrdMonthDateGM!.year,
+          selectedPhOrdMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
 
   DateTime? selectedTicketFromDateGM;
   void fromDateTicketGM(BuildContext context) async {
@@ -1198,6 +1200,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedTicketToDateGM;
 
   void toDateTicketGM(BuildContext context) async {
@@ -1224,11 +1227,14 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedTicketStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
-      selectedTicketEndDateGM = selectedTicketStartDateGM!.add(Duration(days: 6));
+      selectedTicketStartDateGM =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedTicketEndDateGM =
+          selectedTicketStartDateGM!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedTicketMonthDateGM;
 
   void monthDateTicketGM(BuildContext context) async {
@@ -1240,29 +1246,28 @@ class MainProvider with ChangeNotifier {
     );
     if (pickedDate != null) {
       // Set the selected date to the first day of the selected month
-      selectedTicketMonthDateGM = DateTime(pickedDate.year, pickedDate.month, 1);
+      selectedTicketMonthDateGM =
+          DateTime(pickedDate.year, pickedDate.month, 1);
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthTicketStartDateGM() {
     if (selectedTicketMonthDateGM != null) {
-      return DateTime(selectedTicketMonthDateGM!.year, selectedTicketMonthDateGM!.month, 1);
+      return DateTime(
+          selectedTicketMonthDateGM!.year, selectedTicketMonthDateGM!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getTicketMonthEndDateGM() {
     if (selectedTicketMonthDateGM != null) {
-      return DateTime(selectedTicketMonthDateGM!.year, selectedTicketMonthDateGM!.month + 1, 0);
+      return DateTime(selectedTicketMonthDateGM!.year,
+          selectedTicketMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
-
-
-
-
 
   DateTime? selectedSplitFromDate;
   void fromDateSplitAccount(BuildContext context) async {
@@ -1277,6 +1282,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedSplitToDate;
 
   void toDateSplitAccount(BuildContext context) async {
@@ -1291,6 +1297,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedSplitStartDate;
   DateTime? selectedSplitEndDate;
 
@@ -1302,11 +1309,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedSplitStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedSplitStartDate =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedSplitEndDate = selectedSplitStartDate!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedSplitMonthDate;
   void monthDateSplitAccount(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -1321,21 +1330,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getSplitMonthStartDate() {
     if (selectedSplitMonthDate != null) {
-      return DateTime(selectedSplitMonthDate!.year, selectedSplitMonthDate!.month, 1);
+      return DateTime(
+          selectedSplitMonthDate!.year, selectedSplitMonthDate!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getSplitMonthEndDate() {
     if (selectedSplitMonthDate != null) {
-      return DateTime(selectedSplitMonthDate!.year, selectedSplitMonthDate!.month + 1, 0);
+      return DateTime(
+          selectedSplitMonthDate!.year, selectedSplitMonthDate!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
 
   // Split Account Date Section In GM
 
@@ -1352,6 +1363,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedSplitToDateGM;
 
   void toDateSplitAccountGM(BuildContext context) async {
@@ -1366,6 +1378,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedSplitStartDateGM;
   DateTime? selectedSplitEndDateGM;
 
@@ -1377,11 +1390,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedSplitStartDateGM = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedSplitStartDateGM =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedSplitEndDateGM = selectedSplitStartDateGM!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedSplitMonthDateGM;
   void monthDateSplitAccountGM(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -1396,23 +1411,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getSplitMonthStartDateGM() {
     if (selectedSplitMonthDateGM != null) {
-      return DateTime(selectedSplitMonthDateGM!.year, selectedSplitMonthDateGM!.month, 1);
+      return DateTime(
+          selectedSplitMonthDateGM!.year, selectedSplitMonthDateGM!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getSplitMonthEndDateGM() {
     if (selectedSplitMonthDateGM != null) {
-      return DateTime(selectedSplitMonthDateGM!.year, selectedSplitMonthDateGM!.month + 1, 0);
+      return DateTime(selectedSplitMonthDateGM!.year,
+          selectedSplitMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
-
-
 
   DateTime? selectedCashierDate;
   void dateCashier(BuildContext context) async {
@@ -1428,8 +1443,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-
   DateTime? selectedPendingTaskFromDate;
   void fromDatePendingTask(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -1443,6 +1456,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedPendingTaskToDate;
 
   void toDatePendingtask(BuildContext context) async {
@@ -1457,6 +1471,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedPendingStartDate;
   DateTime? selectedPendingEndDate;
 
@@ -1468,11 +1483,13 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedPendingStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedPendingStartDate =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedPendingEndDate = selectedPendingStartDate!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   DateTime? selectedPendingMonthDate;
   void monthDatePendingTask(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -1487,23 +1504,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getPendingMonthStartDate() {
     if (selectedPendingMonthDate != null) {
-      return DateTime(selectedPendingMonthDate!.year, selectedPendingMonthDate!.month, 1);
+      return DateTime(
+          selectedPendingMonthDate!.year, selectedPendingMonthDate!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getPendingMonthEndDate() {
     if (selectedPendingMonthDate != null) {
-      return DateTime(selectedPendingMonthDate!.year, selectedPendingMonthDate!.month + 1, 0);
+      return DateTime(selectedPendingMonthDate!.year,
+          selectedPendingMonthDate!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
-
-
 
   DateTime? selectedServiceReportFromDate;
   void fromDateServiceReport(BuildContext context) async {
@@ -1518,6 +1535,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedServiceReportToDate;
 
   void toDateServiceReport(BuildContext context) async {
@@ -1533,8 +1551,6 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-
   DateTime? selectedStatusFromDate;
   void fromDateCurrentStatus(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
@@ -1548,6 +1564,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
+
   DateTime? selectedStatusToDate;
 
   void toDateCurrentStatus(BuildContext context) async {
@@ -1562,10 +1579,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
-
-
-
-
 
   DateTime? selectedFromDateNew;
   void selectedLocFromDate(BuildContext context) async {
@@ -1607,7 +1620,8 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedStartDate =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedEndDate = selectedStartDate!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
@@ -1627,21 +1641,23 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthStartDate() {
     if (selectedMonthDateNew != null) {
-      return DateTime(selectedMonthDateNew!.year, selectedMonthDateNew!.month, 1);
+      return DateTime(
+          selectedMonthDateNew!.year, selectedMonthDateNew!.month, 1);
     }
     return DateTime.now();
   }
+
   DateTime getMonthEndDate() {
     if (selectedMonthDateNew != null) {
-      return DateTime(selectedMonthDateNew!.year, selectedMonthDateNew!.month + 1, 0);
+      return DateTime(
+          selectedMonthDateNew!.year, selectedMonthDateNew!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
 
   DateTime? selectedShiftFromDate;
   void selectedLocFromDateGM(BuildContext context) async {
@@ -1683,7 +1699,8 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedShiftStartDate = pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
+      selectedShiftStartDate =
+          pickedDate.subtract(Duration(days: pickedDate.weekday - 1));
       selectedShiftEndDate = selectedShiftStartDate!.add(Duration(days: 6));
       notifyListeners(); // Notify widgets of changes
     }
@@ -1703,6 +1720,7 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of changes
     }
   }
+
   // Get the first and last day of the selected month
   DateTime getMonthStartDateGM() {
     if (selectedMonthDateGM != null) {
@@ -1710,17 +1728,14 @@ class MainProvider with ChangeNotifier {
     }
     return DateTime.now();
   }
+
   DateTime getMonthEndDateGM() {
     if (selectedMonthDateGM != null) {
-      return DateTime(selectedMonthDateGM!.year, selectedMonthDateGM!.month + 1, 0);
+      return DateTime(
+          selectedMonthDateGM!.year, selectedMonthDateGM!.month + 1, 0);
     }
     return DateTime.now();
   }
-
-
-
-
-
 
   String get formattedCusFromDate {
     if (_selectedCusFromDate != null) {
@@ -2022,14 +2037,24 @@ class MainProvider with ChangeNotifier {
     ProgressBarItem(percentage1: 60.0, percentage2: 00.0, percentage3: 40.0),
     ProgressBarItem(percentage1: 50.0, percentage2: 00.0, percentage3: 50.0),
     ProgressBarItem(percentage1: 20.0, percentage2: 00.0, percentage3: 80.0),
-    ProgressBarItem(percentage1: 70.0, percentage2: 40.0, percentage3: 30.0),
-    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
-    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
-    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
-    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
-    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 30.0),
+    ProgressBarItem(percentage1: 70.0, percentage2: 10.0, percentage3: 20.0),
+    ProgressBarItem(percentage1: 55.0, percentage2: 20.0, percentage3: 25.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 60.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 10.0, percentage3: 50.0),
+    ProgressBarItem(percentage1: 55.0, percentage2: 05.0, percentage3: 40.0),
+    ProgressBarItem(percentage1: 40.0, percentage2: 00.0, percentage3: 60.0),
   ];
-
+  List<String> routeName = [
+    "Route 1",
+    "Route 2",
+    "Route 3",
+    "Route 4",
+    "Route 5",
+    "Route 6",
+    "Route 7",
+    "Route 8",
+    "Route 9",
+  ];
   // Method to update a specific progress bar item
   void setPercentages(int index, double p1, double p2, double p3) {
     progressBars[index].percentage1 = p1;
@@ -2136,7 +2161,6 @@ class MainProvider with ChangeNotifier {
 
   int _selectedServiceTechPageIndex = 0;
   int get selectedServiceTechPageIndex => _selectedServiceTechPageIndex;
-
 
   void setServiceTechCategory(String category) {
     _selectedServiceTechCategory = category;

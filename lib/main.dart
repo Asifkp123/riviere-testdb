@@ -311,7 +311,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => LogInController(),
         ),
@@ -320,7 +319,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SideBarControllerForGM(),
-        ),ChangeNotifierProvider(
+        ),
+        ChangeNotifierProvider(
           create: (context) => ServiceAgreementControllerGM(),
         ),
       ],
@@ -339,11 +339,9 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-
-
         // home: DashboardScreenForGM(),
         // home: RouteScreenGM(),
-         // home: ServiceStatusCustomerDetails(),
+        // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
@@ -351,10 +349,7 @@ class MyApp extends StatelessWidget {
         // home: CouponPageSubApp(),
         // home: CouponListWidgetSubApp(context),
         // home: BottomNavigationBarForSubscriberCustomer(),
-            home: SplashscreenCustomerApp(),
-
-
-
+        home: DashboardScreenForGM(),
       ),
     );
   }

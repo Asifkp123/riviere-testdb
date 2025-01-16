@@ -1,16 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
-import '../../../../../Branch Manager (web)/views/sales/Sales Executives/sales ExecutiveView_Leave.dart';
 import '../SalesMenViewLeave_GM.dart';
 
-
-
-Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provider.of<DashboardScreenControllerForGM>(context);
+Widget salesMenBuildLeaveGrid_GM(BuildContext context) {
+  final provider = Provider.of<DashboardScreenControllerForGM>(context);
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return GridView.builder(
@@ -20,7 +17,7 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
       crossAxisCount: 1,
       crossAxisSpacing: 10,
       mainAxisSpacing: 10,
-      mainAxisExtent: 150,
+      mainAxisExtent: 135,
     ),
     itemBuilder: (context, index) {
       return InkWell(
@@ -34,16 +31,16 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.start,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  //   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Container(
                       height: 85,
-                      width:  85,
+                      width: 85,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(20),
                         image: const DecorationImage(
@@ -62,8 +59,8 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
                             children: [
                               Text(
                                 "Rehman Ali",
-                                style: const TextStyle(
-                                  fontSize: 14,
+                                style: GoogleFonts.poppins(
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w500,
                                   color: Colors.black,
                                 ),
@@ -72,95 +69,101 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
                                 onTap: () {},
                                 child: Image.asset(
                                   "assets/images/edits.png",
-                                  scale: 4,
+                                  scale: 3,
                                 ),
                               ),
                             ],
                           ),
-                          RichText(
-                            text: TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: "EMP ID ",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 10,
-                                    color: Colors.grey[700],
-                                    fontWeight: FontWeight.w400,
-                                  ),
-                                ),
-                                TextSpan(
-                                  text: "1030",
-                                  style: GoogleFonts.poppins(
-                                    fontSize: 12,
-                                    color: Colors.blue,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            "055 7483347",
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.grey,
-                            ),
-                          ),
-                          const SizedBox(height: 3),
-                          Text(
-                            "EID 784 9876 1234567 1",
-                            style: const TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.w400,
-                              color: Colors.grey,
-                            ),
-                          ),
                           Row(
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              RichText(
-                                text: TextSpan(
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w400,
-                                    color: Colors.grey,
+                              Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  RichText(
+                                    text: TextSpan(
+                                      children: [
+                                        TextSpan(
+                                          text: "EMP ID ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 11,
+                                            color: Colors.grey[700],
+                                            fontWeight: FontWeight.w400,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: "1030",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 13,
+                                            color: Colors.blue,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                  children: [
-                                    TextSpan(
-                                      text: "Start : ",
-                                      style: TextStyle(
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    "055 7483347",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    "EID 784 9876 1234567 1",
+                                    style: GoogleFonts.poppins(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w400,
+                                      color: Colors.grey,
+                                    ),
+                                  ),
+                                  RichText(
+                                    text: TextSpan(
+                                      style: GoogleFonts.poppins(
                                         fontSize: 11,
                                         fontWeight: FontWeight.w400,
                                         color: Colors.grey,
                                       ),
+                                      children: [
+                                        TextSpan(
+                                          text: "Start : ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: "01-2-2014",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: " End : ",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.grey,
+                                          ),
+                                        ),
+                                        TextSpan(
+                                          text: "04-12-2024",
+                                          style: GoogleFonts.poppins(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w400,
+                                            color: Colors.black,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    TextSpan(
-                                      text: "01-2-2014",
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: " End : ",
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.grey,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: "04-12-2024",
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.w400,
-                                        color: Colors.black,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                  ),
+                                ],
                               ),
                               Expanded(
                                 child: Row(
@@ -168,12 +171,12 @@ Widget salesMenBuildLeaveGrid_GM(BuildContext context) { final provider = Provid
                                     const Spacer(),
                                     Image.asset(
                                       'assets/whatsAppButton.png',
-                                      scale: 2.8,
+                                      scale: 2.3,
                                     ),
                                     const SizedBox(width: 5),
                                     Image.asset(
                                       'assets/callButton.png',
-                                      scale: 2.8,
+                                      scale: 2.2,
                                     ),
                                   ],
                                 ),

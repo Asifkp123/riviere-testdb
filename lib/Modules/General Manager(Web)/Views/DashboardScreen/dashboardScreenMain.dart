@@ -152,6 +152,14 @@ class DashboardScreenForGM extends StatelessWidget {
             return MissingAdjustmentTabbar();
           return sections[0];
         case 2:
+          if (sidebarProvider.showProductWiseSalesReport == true)
+            return const ProductWiseSalesReportGM();
+          if (sidebarProvider.showNewCustomer == true) return NewCustomersGM();
+
+          if (sidebarProvider.showServiceAgreement == true)
+            return ServiceAgreementForGM();
+          if (sidebarProvider.showMissingAdjustment == true)
+            return MissingAdjustmentTabbar();
           if (sidebarProvider.showBuildSettingsScreen == true)
             return BuildSettingsScreenGM();
           if (sidebarProvider.showAddSalesExecutiveScreen == true)
@@ -160,6 +168,7 @@ class DashboardScreenForGM extends StatelessWidget {
             return AddDriverScreen();
           if (sidebarProvider.showAddSalesManScreen == true)
             return AddSalesmanScreenGM();
+
           if (sidebarProvider.showRouteDetailForSales == true)
             return RouteDetailScreenForGM();
           return sections[2];
