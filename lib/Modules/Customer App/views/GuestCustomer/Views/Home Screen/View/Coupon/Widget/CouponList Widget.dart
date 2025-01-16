@@ -30,6 +30,7 @@ Widget CouponListWidget(BuildContext context) {
       physics: const ScrollPhysics(),
       itemBuilder: (context, index) {
         return Container(
+          padding: EdgeInsets.all(15),
           margin: EdgeInsets.symmetric(vertical: 8),
           width: width * 0.14,
           decoration: BoxDecoration(
@@ -146,7 +147,7 @@ Widget CouponListWidget(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,
