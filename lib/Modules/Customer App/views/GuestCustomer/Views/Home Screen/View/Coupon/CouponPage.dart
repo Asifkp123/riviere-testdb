@@ -44,7 +44,7 @@ class CouponPage extends StatelessWidget {
                 style: GoogleFonts.poppins(
                   color: Colors.black,
                   fontWeight: wt500,
-                  fontSize: width / 22.83,
+                  fontSize: 18,
                 ),
               ),
               backgroundColor: Colors.grey.withOpacity(0.10),
