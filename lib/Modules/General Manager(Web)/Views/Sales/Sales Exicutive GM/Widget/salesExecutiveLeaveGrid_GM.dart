@@ -33,7 +33,7 @@ Widget salesExecutiveBuildLeaveGrid_GM(BuildContext context) {
             ),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 17),
             child: Column(
               children: [
                 Row(

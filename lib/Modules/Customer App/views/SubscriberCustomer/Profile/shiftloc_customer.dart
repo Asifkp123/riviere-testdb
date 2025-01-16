@@ -26,7 +26,15 @@ class ShiftlocCustomer extends StatelessWidget {
             text: "Shift Location", fontSize: 18, fontweight: FontWeight.w500),
         centerTitle: true,
         backgroundColor: const Color(0xFFF9F9F9),
-        leading: const Icon(Icons.arrow_back_ios, color: Colors.black),
+        leading: IconButton(
+          onPressed: () {
+            back(context);
+          },
+          icon: Icon(
+            Icons.arrow_back_ios,
+            size: 18,
+          ),
+        ),
         elevation: 0,
       ),
       body: SingleChildScrollView(

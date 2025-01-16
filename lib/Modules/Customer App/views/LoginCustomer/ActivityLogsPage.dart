@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
@@ -64,7 +63,7 @@ class ActivitylogsPage extends StatelessWidget {
                           Text(
                             "Phone Order",
                             style: GoogleFonts.poppins(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: wt700,
                             ),
                           ),
@@ -78,7 +77,7 @@ class ActivitylogsPage extends StatelessWidget {
                               "Pending",
                               style: GoogleFonts.poppins(
                                 color: Color(0xFF9500).withOpacity(1),
-                                fontSize: width/30,
+                                fontSize: 12,
                                 fontWeight: wt600,
                               ),
                             ),
@@ -94,7 +93,7 @@ class ActivitylogsPage extends StatelessWidget {
                               Text(
                                 "Five Gallon Bottle",
                                 style: GoogleFonts.poppins(
-                                  fontSize: 13,
+                                  fontSize: 12,
                                   fontWeight: wt400,
                                 ),
                               ),
@@ -111,7 +110,7 @@ class ActivitylogsPage extends StatelessWidget {
                           Text(
                             "6.5 AED",
                             style: GoogleFonts.poppins(
-                              fontSize: width/25,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -177,7 +176,7 @@ class ActivitylogsPage extends StatelessWidget {
                                   "Reschedule",
                                   style: GoogleFonts.poppins(
                                     color: blue3F9D,
-                                    fontSize: width/28,
+                                    fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -210,7 +209,7 @@ class ActivitylogsPage extends StatelessWidget {
                                     "Cancel Order",
                                     style: GoogleFonts.poppins(
                                       color: Colors.red,
-                                      fontSize: width/28,
+                                      fontSize: 12,
                                       fontWeight: FontWeight.w500,
                                     ),
                                   ),
@@ -252,7 +251,7 @@ class ActivitylogsPage extends StatelessWidget {
                           Text(
                             "Complaint - Service",
                             style: GoogleFonts.poppins(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: wt700,
                             ),
                           ),
@@ -266,7 +265,7 @@ class ActivitylogsPage extends StatelessWidget {
                               "Resolved",
                               style: GoogleFonts.poppins(
                                 color: Color(0xff34C759).withOpacity(1),
-                                fontSize: width/30,
+                                fontSize:12,
                                 fontWeight: wt600
                               ),
                             ),
@@ -277,7 +276,7 @@ class ActivitylogsPage extends StatelessWidget {
                       Text(
                         "Dissatisfied with delivery time",
                         style: GoogleFonts.poppins(
-                          fontSize: 13,
+                          fontSize: 12,
                           fontWeight: wt400,
                         ),
                       ),
@@ -334,7 +333,7 @@ class ActivitylogsPage extends StatelessWidget {
                           Text(
                             "Complaint - Service",
                             style: GoogleFonts.poppins(
-                              fontSize: 16,
+                              fontSize: 14,
                               fontWeight: wt700,
                             ),
                           ),
@@ -348,7 +347,7 @@ class ActivitylogsPage extends StatelessWidget {
                               "Resolved",
                               style: GoogleFonts.poppins(
                                   color: Color(0xff34C759).withOpacity(1),
-                                  fontSize: width/30,
+                                  fontSize: 12,
                                   fontWeight: wt600
                               ),
                             ),
@@ -358,19 +357,22 @@ class ActivitylogsPage extends StatelessWidget {
                       SizedBox(height: 5),
                       Row(
                         children: [
-                          Text(
-                            "Dissatisfied with delivery time",
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: wt400,
+                          Expanded(
+                            child: Text(
+                              "Previous Room Number : 102 ",
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt400,
+                              ),
                             ),
                           ),
-                          Spacer(),
-                          Text(
-                            "Previous Room Edited as : 104",
-                            style: GoogleFonts.poppins(
-                              fontSize: 13,
-                              fontWeight: wt400,
+                          Expanded(
+                            child: Text(
+                              "Previous Room Edited as : 104",
+                              style: GoogleFonts.poppins(
+                                fontSize: 11,
+                                fontWeight: wt400,
+                              ),
                             ),
                           ),
                         ],

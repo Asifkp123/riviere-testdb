@@ -14,8 +14,8 @@ class OrderNowDialogSubApp extends StatelessWidget {
       ),
       elevation: 8,
       child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(20),
+        width: MediaQuery.of(context).size.width * 0.9,
+        padding:  EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
@@ -23,7 +23,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
             BoxShadow(
               color: Colors.black.withOpacity(0.1),
               blurRadius: 4, // Adjusted blur radius for smaller shadow
-              offset: const Offset(0, 2),
+              offset:  Offset(0, 2),
             ),
           ],
         ),
@@ -40,7 +40,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-            const SizedBox(height: 20),
+             SizedBox(height: 20),
             // First row of day options
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -50,18 +50,18 @@ class OrderNowDialogSubApp extends StatelessWidget {
                 _buildDayButton('Tuesday', false),
               ],
             ),
-            const SizedBox(height: 12),
+             SizedBox(height: 12),
             // Second row of day options
             Row(
               children: [
                 _buildDayButton('Sunday', false),
-                const SizedBox(width: 8),
+                 SizedBox(width: 8),
                 _buildDayButton('Monday', true),
-                const SizedBox(width: 8),
+                 SizedBox(width: 8),
                 _buildDayButton('Monday', false),
               ],
             ),
-            const SizedBox(height: 20),
+             SizedBox(height: 20),
             // Info text
             Text(
               'Friday is already your Weekly Delivery Date. You can '
@@ -73,10 +73,10 @@ class OrderNowDialogSubApp extends StatelessWidget {
                 color: Colors.black,
               ),
             ),
-            const SizedBox(height: 16),
+             SizedBox(height: 16),
             // Text field
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              padding:  EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(22),
@@ -84,7 +84,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
                   BoxShadow(
                     color: Colors.black.withOpacity(0.1),
                     blurRadius: 4, // Adjusted blur radius for smaller shadow
-                    offset: const Offset(0, 2),
+                    offset:  Offset(0, 2),
                   ),
                 ],
               ),

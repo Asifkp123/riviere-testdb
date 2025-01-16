@@ -69,7 +69,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
      'Tap to see your orders',
      'Tap to see all consumption history',
      'Tap to see all consumption history',
-     'TTap to see all Assets & Accessories',
+     'Tap to see all Assets & Accessories',
      'Tap to any kind of customer support',
    ];
 
@@ -86,6 +86,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
           centerTitle: true,
           backgroundColor: const Color(0xFFF9F9F9),
           elevation: 0,
+          automaticallyImplyLeading: false,
         ),
         body: SingleChildScrollView(
           child: Padding(
@@ -114,7 +115,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                     //   alignment: Alignment.topRight,
                                     //   child: Container(
                                     //     width: width/2.8,
-                                    //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),
+                                    //     padding: EdgeInsets.symmetric(horizontal: 15,vertical: 6),6
                                     //     decoration: BoxDecoration(
                                     //         borderRadius: BorderRadius.circular(21),
                                     //         color: whiteFFFF
@@ -147,7 +148,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               style: GoogleFonts.poppins(
                                                 fontSize: 14,
                                                 color: black1111,
-                                                fontWeight: FontWeight.w400,
+                                                fontWeight: FontWeight.w500,
                                               ),
                                             ),
                                           ],
@@ -194,6 +195,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                           },
                                           child: val.isExpandedsub?Container(
+                                            width: width/3.5,
                                             padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                             decoration: BoxDecoration(
                                                 borderRadius: BorderRadius.circular(21),
@@ -337,7 +339,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                               val.toggleSub();
                                             },
                                             child: Container(
-                                              width: width/4,
+                                              width: width/3.5,
                                               padding: EdgeInsets.symmetric(horizontal: 15,vertical: 10),
                                               decoration: BoxDecoration(
                                                   borderRadius: BorderRadius.circular(21),
@@ -490,7 +492,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
                                 },
                                 child: val.isExpandedmethod?SizedBox():Center(
                                   child: Container(
-                                    width: width/4,
+                                    width: width/3.5,
                                     padding: EdgeInsets.symmetric(vertical: 10),
                                     decoration: BoxDecoration(
                                         borderRadius: BorderRadius.circular(21),
@@ -613,7 +615,7 @@ class ProfilescreenSubscriber extends StatelessWidget {
 
                                     },
                                     child: val.isExpandedmethod?Container(
-                                      width: width/4,
+                                      width: width/3.5,
                                       padding: EdgeInsets.symmetric(vertical: 10),
                                       decoration: BoxDecoration(
                                           borderRadius: BorderRadius.circular(21),

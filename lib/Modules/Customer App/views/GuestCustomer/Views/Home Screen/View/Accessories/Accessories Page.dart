@@ -44,7 +44,7 @@ class AccessoriesPage extends StatelessWidget {
             padding:  EdgeInsets.symmetric(horizontal: 8),
             child: Column(
               children: [
-                sizedBoxHT10,
+                sizedBoxHT15,
                 AccessoriesListWidget(context),
               ],
             ),

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
@@ -59,7 +60,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
     itemBuilder: (context, index) {
       return StatefulBuilder(builder: (context, setState) {
         return Container(
-          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 3),
+          margin: EdgeInsets.symmetric(vertical: 8, horizontal: 1),
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(12),
@@ -158,7 +159,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                     Text(
                       AccessoriesName[index],
                       style: GoogleFonts.poppins(
-                        fontSize: width / 25.45,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -170,7 +171,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                         Text(
                           AccessoriesPrice[index],
                           style: GoogleFonts.inter(
-                            fontSize: font16,
+                            fontSize: font13,
                             fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
@@ -178,7 +179,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                         Text(
                           AccessoriesMrp[index],
                           style: GoogleFonts.inter(
-                            fontSize: width / 34.34,
+                            fontSize:font12,
                             fontWeight: wt400,
                             color: Colors.grey,
                             decoration: TextDecoration.lineThrough,
@@ -187,7 +188,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                         Text(
                           AccessoriesOffer[index],
                           style: GoogleFonts.poppins(
-                            fontSize: width / 30.45,
+                            fontSize: font10,
                             fontWeight: wt600,
                             color: Colors.green,
                           ),
@@ -201,7 +202,7 @@ Widget GallonPageDownListWidget(BuildContext context) {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: () {
-                            callNext(PaymentpageGuestApp(), context);
+                            callNext(PaymentPageSubApp(), context);
 
                           },
                           style: OutlinedButton.styleFrom(

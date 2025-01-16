@@ -25,7 +25,7 @@ Widget salesMenBuildActiveGrid_GM(BuildContext context) {
       ),
       itemBuilder: (context, index) {
         return InkWell(
-          onTap: () => provider.showSalesmanActiveDetailScreen(),
+          onTap: () => callNext(SalesMenActiveView_GM(), context),
           child: Container(
             decoration: BoxDecoration(
               color: Colors.white,

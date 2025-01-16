@@ -20,19 +20,53 @@ class GeneralController extends ChangeNotifier {
     _selectedSalesIndex = index;
     notifyListeners();
   }
+  // toggle vacation leave..........
+  int _selectedDriverGMIndex = 0;
+
+  int get selectedDriverGMIndex => _selectedDriverGMIndex;
+
+  void updateSelectedDriverGMIndex(int index) {
+    _selectedDriverGMIndex = index;
+    notifyListeners();
+  }
+// sales men gm vacation leave............
+  int _selectedSalesMenGMIndex = 0;
+
+  int get selectedSalesMenGMIndex => _selectedSalesMenGMIndex;
+
+  void updateSelectedSalesMenGMIndex(int index) {
+    _selectedSalesMenGMIndex = index;
+    notifyListeners();
+  }
 
   // Region selection
   void updateSelection(int index) {
     notifyListeners();
   }
 
-  //Rigio selection index
-  int selectedIndex = -1;
-
+  //Rigio selection index salesExicutive
+  int selectedIndex = 0;
   void setSelectedIndex(int index) {
     selectedIndex = index;
     notifyListeners();
   }
+
+  // Salesmen selection index
+  int selectedSalesMenIndex = 0;
+
+  void setSelectedSalesMenIndex(int index) {
+    selectedSalesMenIndex = index;
+    notifyListeners();
+  }
+  // Driver selection index Gm
+  int selectedDriverIndex = 0; // Default selected driver index
+
+  void setSelectedDriverIndex(int index) {
+    selectedDriverIndex = index;
+    notifyListeners();
+  }
+
+
 
   // Toggle For SalesExicutive view Gm
 
@@ -519,7 +553,7 @@ class GeneralController extends ChangeNotifier {
 // Region Selection For NewCustomer
 
   //Rigio selection index
-  int selectedIndexForNewCustomer = -1;
+  int selectedIndexForNewCustomer = 0;
 
   void setSelectedIndexForCustomer(int index) {
     selectedIndexForNewCustomer = index;
@@ -958,4 +992,183 @@ class GeneralController extends ChangeNotifier {
       notifyListeners();
     }
   }
+
+  // Sales report tab bar for Sales Executive GM
+  int _selectedSalesExecutiveGMIndex = 0;
+
+  int get selectedSalesExecutiveGMIndex => _selectedSalesExecutiveGMIndex;
+
+  void setSelectedSalesExecutiveGMIndex(int index) {
+    _selectedSalesExecutiveGMIndex = index;
+    notifyListeners();
+  }
+
+  // Sales report tab bar for Driver GM
+  int _selectedSalesReportDriverGMIndex = 0;
+
+  int get selectedSalesReportDriverGMIndex => _selectedSalesReportDriverGMIndex;
+
+  void setSelectedSalesReportDriverGMIndex(int index) {
+    _selectedSalesReportDriverGMIndex = index;
+    notifyListeners();
+  }
+
+  // Sales report tab bar for Sales Men
+  int _selectedSalesReportSalesMenIndex = 0;
+
+  int get selectedSalesReportSalesMenIndex => _selectedSalesReportSalesMenIndex;
+
+  void setSelectedSalesReportSalesMenIndex(int index) {
+    _selectedSalesReportSalesMenIndex = index;
+    notifyListeners();
+  }
+
+
+
+  // Date picker for Sales Executive GM Sales Report Tab Page
+
+  TextEditingController fromDateControllerForSalesExecutiveGMSalesReport = TextEditingController();
+  TextEditingController toDateControllerForSalesExecutiveGMSalesReport = TextEditingController();
+
+  DateTime? selectedFromDateSalesExecutiveGMSalesReport;
+  DateTime? selectedToDateSalesExecutiveGMSalesReport;
+
+  Future<void> fromDatePickerForSalesExecutiveGMSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesExecutiveGMSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesExecutiveGMSalesReport) {
+      selectedFromDateSalesExecutiveGMSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+  // Date picker for Sales Report Driver GM Tab Page
+
+  TextEditingController fromDateControllerForSalesReportDriverGM = TextEditingController();
+  TextEditingController toDateControllerForSalesReportDriverGM = TextEditingController();
+
+  DateTime? selectedFromDateSalesReportDriverGM;
+  DateTime? selectedToDateSalesReportDriverGM;
+
+  Future<void> fromDatePickerForSalesReportDriverGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesReportDriverGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesReportDriverGM) {
+      selectedFromDateSalesReportDriverGM = picked;
+      notifyListeners();
+    }
+  }
+
+  // Date picker for Sales Report Sales Men Tab Page
+
+  TextEditingController fromDateControllerForSalesReportSalesMen = TextEditingController();
+  TextEditingController toDateControllerForSalesReportSalesMen = TextEditingController();
+
+  DateTime? selectedFromDateSalesReportSalesMen;
+  DateTime? selectedToDateSalesReportSalesMen;
+
+  Future<void> fromDatePickerForSalesReportSalesMen(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesReportSalesMen ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesReportSalesMen) {
+      selectedFromDateSalesReportSalesMen = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerForSalesReportSalesMen(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesReportSalesMen ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesReportSalesMen) {
+      selectedToDateSalesReportSalesMen = picked;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> toDatePickerForSalesReportDriverGM(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesReportDriverGM ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesReportDriverGM) {
+      selectedToDateSalesReportDriverGM = picked;
+      notifyListeners();
+    }
+  }
+
+
+  Future<void> toDatePickerForSalesExecutiveGMSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesExecutiveGMSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesExecutiveGMSalesReport) {
+      selectedToDateSalesExecutiveGMSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+  // Tab Bar For Sales Executive GM
+  String _currentSalesReportSalesExecutiveGMTab = 'Creditors';
+  String get currentSalesReportSalesExecutiveGMTab => _currentSalesReportSalesExecutiveGMTab;
+
+// Function to update the selected tab
+  void updateSalesReportSalesExecutiveGMTab(String tabName) {
+    _currentSalesReportSalesExecutiveGMTab = tabName;
+    notifyListeners();
+  }
+
+  // Tab Bar For Sales Report Driver GM
+  String _currentSalesReportDriverGMTab = 'Creditors';
+  String get currentSalesReportDriverGMTab => _currentSalesReportDriverGMTab;
+
+// Function to update the selected tab
+  void updateSalesReportDriverGMTab(String tabName) {
+    _currentSalesReportDriverGMTab = tabName;
+    notifyListeners();
+  }
+
+  // Tab Bar For Sales Report Sales Men
+  String _currentSalesReportSalesMenTab = 'Creditors';
+  String get currentSalesReportSalesMenTabGM => _currentSalesReportSalesMenTab;
+
+// Function to update the selected tab
+  void updateSalesReportSalesMenTab(String tabName) {
+    _currentSalesReportSalesMenTab = tabName;
+    notifyListeners();
+  }
+
+
+
+
+
+
 }
+

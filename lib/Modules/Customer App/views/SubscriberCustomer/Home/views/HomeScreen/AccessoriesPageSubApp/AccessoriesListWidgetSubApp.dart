@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import '../../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../../Constants/myColors.dart';
 
@@ -156,7 +157,7 @@ Widget AccessoriesListWidgetSubApp(BuildContext context) {
                     Text(
                       AccessoriesName[index],
                       style: GoogleFonts.poppins(
-                        fontSize: width / 25.45,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
                       ),
                     ),
@@ -168,7 +169,7 @@ Widget AccessoriesListWidgetSubApp(BuildContext context) {
                         Text(
                           AccessoriesPrice[index],
                           style: GoogleFonts.inter(
-                            fontSize: width / 23.56,
+                            fontSize: 14,
                             fontWeight: FontWeight.w500,
                             color: Colors.black,
                           ),
@@ -185,9 +186,9 @@ Widget AccessoriesListWidgetSubApp(BuildContext context) {
                         Text(
                           AccessoriesOffer[index],
                           style: GoogleFonts.poppins(
-                            fontSize: width / 30.45,
+                            fontSize: 10,
                             fontWeight: wt600,
-                            color: Colors.green,
+                            color: Colors.red,
                           ),
                         ),
                       ],
@@ -199,7 +200,7 @@ Widget AccessoriesListWidgetSubApp(BuildContext context) {
                         width: double.infinity,
                         child: OutlinedButton(
                           onPressed: () {
-                            // callNext(Paymentpage(), context);
+                            callNext(PaymentPageSubApp(), context);
 
                           },
                           style: OutlinedButton.styleFrom(

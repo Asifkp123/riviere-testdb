@@ -11,7 +11,7 @@ import '../../../../../Constants/my_functions.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
 import 'Widget/Credit Report Tab Bar For Executive List.dart';
 import 'Widget/DashBordListExecutive.dart';
-import 'Widget/Product Wise List Sales Exicutive.dart';
+import 'Widget/Product Wise List Sales Executive.dart';
 import 'Widget/Sales Report List Widget For Sales Executive.dart';
 
 class SalesReportTabBarForSalesExicutive extends StatelessWidget {

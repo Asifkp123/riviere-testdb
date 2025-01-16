@@ -251,8 +251,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                       sizedBoxHT20,
                       Row(
                         children: [
-                          SizedBox(
-                            width: 300, // Fixed width for FromDate
+                          Expanded(
                             child: InkWell(
                               onTap: () {
                                 salesPro.selectFromDatee(context);
@@ -284,8 +283,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16.0),
-                          SizedBox(
-                            width: 300, // Fixed width for ToDate
+                          Expanded(
                             child: InkWell(
                               onTap: () {
                                 salesPro.selectToDatee(context);
@@ -317,8 +315,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16.0),
-                          SizedBox(
-                            width: 300,
+                          Expanded(
                             child: CustomAutocomplete_GM(
                               showTitle: false,
                               title: "",
@@ -333,8 +330,7 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16.0),
-                          SizedBox(
-                            width: 300,
+                          Expanded(
                             child: CustomAutocomplete_GM(
                               showTitle: false,
                               title: "",
@@ -349,62 +345,64 @@ class NewCustomerScreen_Gm extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16.0),  // Added spacing between Sales Executive and Search
-                          Container(
-                            height: 50,
-                            width: 200, // Added fixed width to match other containers
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF2C3F9D),
-                              borderRadius: BorderRadius.circular(8.0),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withOpacity(0.1),
-                                  blurRadius: 4.0,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                const Padding(
-                                  padding: EdgeInsets.only(left: 16.0),
-                                  child: Icon(
-                                    Icons.search,
-                                    color: Colors.white,
-                                    size: 24.0,
+                          Expanded(
+                            child: Container(
+                              height: 50,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFF2C3F9D),
+                                borderRadius: BorderRadius.circular(8.0),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withOpacity(0.1),
+                                    blurRadius: 4.0,
+                                    offset: const Offset(0, 2),
                                   ),
-                                ),
-                                Expanded(
-                                  child: TextField(
-                                    style: TextStyle(
+                                ],
+                              ),
+                              child: Row(
+                                children: [
+                                  const Padding(
+                                    padding: EdgeInsets.only(left: 16.0),
+                                    child: Icon(
+                                      Icons.search,
                                       color: Colors.white,
-                                      fontSize: 16.0,
+                                      size: 24.0,
                                     ),
-                                    decoration: InputDecoration(
-                                      hintText: 'Search',
-                                      hintStyle: TextStyle(
-                                        color: Colors.white.withOpacity(0.7),
+                                  ),
+                                  Expanded(
+                                    child: TextField(
+                                      style: TextStyle(
+                                        color: Colors.white,
                                         fontSize: 16.0,
                                       ),
-                                      border: InputBorder.none,
-                                      contentPadding: EdgeInsets.symmetric(horizontal: 12.0),
+                                      decoration: InputDecoration(
+                                        hintText: 'Search',
+                                        hintStyle: TextStyle(
+                                          color: Colors.white.withOpacity(0.7),
+                                          fontSize: 16.0,
+                                        ),
+                                        border: InputBorder.none,
+                                        contentPadding: EdgeInsets.symmetric(horizontal: 12.0),
+                                      ),
+                                      onChanged: (value) {
+                                        // Add your search logic here
+                                        print('Search query: $value');
+                                      },
                                     ),
-                                    onChanged: (value) {
-                                      // Add your search logic here
-                                      print('Search query: $value');
-                                    },
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           )
                         ],
                       ),
+
                       sizedBoxHT20,
                       // Data Table
                       _buildDataTableForGm(allColumns, allRows, context),
                       // Pagination
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding:  EdgeInsets.all(16),
                         child: _buildPagination(),
                       ),
                     ],

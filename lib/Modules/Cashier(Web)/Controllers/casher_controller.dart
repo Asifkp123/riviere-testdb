@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Modules/Cashier(Web)/Views/cashier_homescreen.dart';
 
 import '../../Branch Manager (web)/views/HomeScreen/Route.dart';
 
@@ -87,10 +88,10 @@ class CashierControllers with ChangeNotifier {
   }
 
   List<Map<String, dynamic>> _tabs = [
-    {"title": "Route 115 - A", "page": RoutePage()},
-    {"title": "Route 116 - B", "page": RoutePage()},
-    {"title": "Route 116 - C", "page": RoutePage()},
-    {"title": "Route 116 - D", "page": RoutePage()},
+    {"title": "Route 115 - A", "page": CashierHomeScreen()},
+    {"title": "Route 116 - B", "page": CashierHomeScreen()},
+    {"title": "Route 116 - C", "page": CashierHomeScreen()},
+
   ];
 
   List<Map<String, dynamic>> get tabs => _tabs;

@@ -31,7 +31,6 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
         return Container(
           margin: EdgeInsets.symmetric(vertical: 8),
           width: width * 0.14,
-          height: height / 4.55,
           decoration: BoxDecoration(
             color: Colors.white,
             image: DecorationImage(
@@ -144,7 +143,7 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,

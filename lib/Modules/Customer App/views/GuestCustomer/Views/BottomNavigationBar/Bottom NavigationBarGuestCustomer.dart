@@ -49,12 +49,12 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               items: [
@@ -86,6 +86,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                   ),
                   label: 'Home',
                 ),
+
 
                 //SubScr.........
                 BottomNavigationBarItem(

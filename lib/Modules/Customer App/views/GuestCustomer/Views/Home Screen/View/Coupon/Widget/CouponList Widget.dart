@@ -4,7 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
 import '../../../../../../../../../Constants/myColors.dart';
+import '../../../../Payment/PaymentPageGuestApp.dart';
 
 
 List<String> couponName = ["Coupon", "Coupon"];
@@ -28,9 +30,9 @@ Widget CouponListWidget(BuildContext context) {
       physics: const ScrollPhysics(),
       itemBuilder: (context, index) {
         return Container(
-          margin: const EdgeInsets.symmetric(vertical: 8),
-          width: double.infinity,
-          height: height / 4.55,
+          padding: EdgeInsets.all(15),
+          margin: EdgeInsets.symmetric(vertical: 8),
+          width: width * 0.14,
           decoration: BoxDecoration(
             color: Colors.white,
             image: DecorationImage(
@@ -84,7 +86,9 @@ Widget CouponListWidget(BuildContext context) {
                         Row(
                           children: [
                             ElevatedButton(
-                              onPressed: () {},
+                              onPressed: () {
+                                callNext(PaymentpageGuestApp(), context);
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: blue3F9D,
                                 shape: RoundedRectangleBorder(
@@ -143,7 +147,7 @@ Widget CouponListWidget(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,

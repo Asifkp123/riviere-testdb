@@ -13,87 +13,92 @@ class SalesByOnlineCouponCashier extends StatelessWidget {
   static List<Map<String, String>> _getPaymentHistory() {
     return [
 
-      {"Product": "Coupon Book AED 375", "Count": "100", "4 AED": "20", "5 AED": "20", "6.5 AED": "60","FOC":"5","Dispenser":"5", "Total Amount": "750 AED"},
-      {"Product": "Coupon Book AED 320", "Count": "100", "4 AED": "20", "5 AED": "20", "6.5 AED": "60","FOC":"5","Dispenser":"", "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 160", "Count": "100", "4 AED": "20", "5 AED": "20", "6.5 AED": "60","FOC":"5","Dispenser":"", "Total Amount": "640 AED"},
-      {"Product": "Coupon Book AED 65", "Count": "100", "4 AED": "20", "5 AED": "20", "6.5 AED": "60","FOC":"5","Dispenser":"", "Total Amount": "325 AED"},
-      {"Product": "Total", "Count": "400", "4 AED": "80 AED", "5 AED": "80 AED", "6.5 AED": "240 AED","FOC":"20","Dispenser":"5", "Total Amount": "2240 AED"},
+      {"Product": "Coupon Book AED 375", "Count": "100", "FOC":"5","Dispenser":"5", "Total Amount": "750 AED"},
+      {"Product": "Coupon Book AED 320", "Count": "100", "FOC":"5","Dispenser":"", "Total Amount": "640 AED"},
+      {"Product": "Coupon Book AED 160", "Count": "100","FOC":"5","Dispenser":"", "Total Amount": "640 AED"},
+      {"Product": "Coupon Book AED 65", "Count": "100", "FOC":"5","Dispenser":"", "Total Amount": "325 AED"},
+      {"Product": "Total", "Count": "400", "FOC":"20","Dispenser":"5", "Total Amount": "2240 AED"},
 
     ];
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child:Column(
-            children: [
-
-              Row(
+    return LayoutBuilder(
+      builder: (context,BoxConstraints constraints) {
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child:Column(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      back(context);
-                    },
-                    child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Sales By Online Coupon',
+                        fontSize: 16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                    ],
                   ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: 'Sales By Online Coupon',
-                    fontSize: 16,
-                    fontweight: wt600,
-                    color: black1111,
+                  sizedBoxHT20,
+
+
+                  Expanded(
+                    child: Row(
+                      children: [
+
+                        constraints.maxWidth>1100? Expanded(
+                          flex: 1,
+                          child: _buildSummarySection(),
+                        ):_buildSummarySection(),
+
+                        sizedBoxWT10,
+
+                        Expanded(
+                          flex: 3,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  offset: const Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                  color: Colors.black.withOpacity(0.1),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Expanded(child: _buildMainTableSection())
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              sizedBoxHT20,
-
-
-              Expanded(
-                child: Row(
-                  children: [
-
-                    Flexible(
-                      flex: 1,
-                      child: _buildSummarySection(),
-                    ),
-
-                    sizedBoxWT10,
-
-                    Flexible(
-                      flex: 3,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          boxShadow: [
-                            BoxShadow(
-                              offset: const Offset(0, 4),
-                              blurRadius: 10,
-                              spreadRadius: -2,
-                              color: Colors.black.withOpacity(0.1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Expanded(child: _buildMainTableSection())
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          )
-      ),
+              )
+          ),
+        );
+      }
     );
   }
   Widget _buildSummarySection() {
     return Container(
+      width: 240,
       margin: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -165,6 +170,7 @@ class SalesByOnlineCouponCashier extends StatelessWidget {
 
   Widget _buildSalesByCardHeader() {
     return Container(
+      // width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         image: const DecorationImage(
@@ -319,7 +325,7 @@ class SalesByOnlineCouponCashier extends StatelessWidget {
   }
 
   Widget _buildTableHeader() {
-    const headers = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED','FOC','Dispenser', 'Total Amount'];
+    const headers = ['Product', 'Count', 'FOC','Dispenser', 'Total Amount'];
     return Container(
       color: blueF3FF,
       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -352,7 +358,7 @@ class SalesByOnlineCouponCashier extends StatelessWidget {
 
   Widget _buildPaymentRow(Map<String, String> payment) {
     final isTotal = payment["Product"] == "Total";
-    final keys = ['Product', 'Count', '4 AED', '5 AED', '6.5 AED','FOC','Dispenser',  'Total Amount'];
+    final keys = ['Product', 'Count', 'FOC','Dispenser',  'Total Amount'];
 
     return Container(
       color: isTotal ? greyDADA : Colors.transparent,

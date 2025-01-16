@@ -7,8 +7,11 @@ import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../Constants/myColors.dart';
 import '../../../../../../../Widgets/searchBar_Widget.dart';
+import '../../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 import '../../../../../Controllers/serviceAgreementControllerGM.dart';
+import '../../../../../Widgets/routeDropDownGM.dart';
 class NewServiceAgreementGM extends StatelessWidget {
   const NewServiceAgreementGM({super.key});
 
@@ -18,6 +21,22 @@ class NewServiceAgreementGM extends StatelessWidget {
 
     var width = MediaQuery.of(context).size.width;
     var height = MediaQuery.of(context).size.height;
+
+    final List<String> Region = [
+      'Dubai',
+      'Abu dhabi',
+      "Al Ain",
+      "Sharja",
+      "Ajman"
+    ];
+    final List<String> Route = [
+      '101',
+      '102',
+      '103',
+      '104',
+      '105',
+
+    ];
     print(height);
     print(width);
     return Column(
@@ -25,8 +44,9 @@ class NewServiceAgreementGM extends StatelessWidget {
         SizedBox(
           height: height / 29,
         ),
+
         SizedBox(
-          height: height / 18,
+          // height: height / 18,
           child: Row(
             children: [
               Expanded(child:
@@ -37,25 +57,75 @@ class NewServiceAgreementGM extends StatelessWidget {
                   borderColor: whiteEBEB,
                   label: 'Search Customer',
                   iconSize: width / 80,
-                  iconColor: grey8181,
-                  fontSize: width / 137,),
-              )
-              ),
+                  iconColor: grey8787,
+                  fontSize: 16,
+                  textColor: grey8787,
+                ),
+              )),
               SizedBox(width: width / 70,),
               Expanded(
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: whiteF5F5,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: CustomAutocomplete(
+                            hintTextSize: 14,
+                            hintTextWeight: wt400,
+                            hintTextColor: Colors.black,
+                            height: 50,
+                            backgroundColor: whiteF5F5,
+                            title: '',
+                            borderRadius: 14,
+                            borderColor: whiteF5F5,
+                            showTitle: false,
+                            hintText: 'Regions',
+                            options: Region,
+                            onSelected: (String selection) {}),
+                      ),
+                    ),
+                    SizedBox(width: width/102,),
+                    Expanded(
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: whiteF5F5,
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        child: CustomAutocomplete(
+                            hintTextSize: 14,
+                            hintTextWeight: wt400,
+                            hintTextColor: Colors.black,
+                            height: 50,
+                            backgroundColor: whiteF5F5,
+                            title: '',
+                            borderRadius: 14,
+                            borderColor: whiteF5F5,
+                            showTitle: false,
+                            hintText: 'Route',
+                            options: Route,
+                            onSelected: (String selection) {}),
+                      ),
+                    ),
+                    SizedBox(width: width/102,),
+
+                    Expanded(
                       child: InkWell(
-                        onTap: () => mainPro.selectFromDate(context),
+                        onTap: () =>
+                            mainPro.selectFromDate(context),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
+                          duration: const Duration(
+                              milliseconds: 300),
                           width: width / 20,
+                          height: 48,
                           padding: EdgeInsets.all(width / 140),
                           decoration: BoxDecoration(
                               color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(width / 160),
+                              borderRadius: BorderRadius.circular(
+                                  width / 160),
                               border: Border.all(color: whiteEBEB)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -67,10 +137,12 @@ class NewServiceAgreementGM extends StatelessWidget {
                               ),
                               sizedBoxWT8,
                               Flexible(
-                                child: mainPro.selectedFromDateMA != null
+                                child: mainPro.selectedFromDateMA !=
+                                    null
                                     ? Text(
                                   DateFormat('dd/MM/yyyy')
-                                      .format(mainPro.selectedFromDateMA!),
+                                      .format(
+                                      mainPro.selectedFromDateMA!),
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.poppins(
                                     fontSize: width / 137,
@@ -81,7 +153,7 @@ class NewServiceAgreementGM extends StatelessWidget {
                                     style: GoogleFonts.poppins(
                                       color: grey5454,
                                       fontWeight: wt400,
-                                      fontSize: width / 137,
+                                      fontSize: 14,
                                     )),
                               ),
                             ],
@@ -95,12 +167,15 @@ class NewServiceAgreementGM extends StatelessWidget {
                       child: InkWell(
                         onTap: () => mainPro.selectToDate(context),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
+                          duration: const Duration(
+                              milliseconds: 300),
                           width: width / 25,
+                          height: 48,
                           padding: EdgeInsets.all(width / 160),
                           decoration: BoxDecoration(
                               color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(width / 160),
+                              borderRadius: BorderRadius.circular(
+                                  width / 160),
                               border: Border.all(color: whiteEBEB)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -112,10 +187,12 @@ class NewServiceAgreementGM extends StatelessWidget {
                               ),
                               sizedBoxWT8,
                               Flexible(
-                                child: mainPro.selectedToDateMA != null
+                                child: mainPro.selectedToDateMA !=
+                                    null
                                     ? Text(
                                   DateFormat('dd/MM/yyyy')
-                                      .format(mainPro.selectedToDateMA!),
+                                      .format(
+                                      mainPro.selectedToDateMA!),
                                   overflow: TextOverflow.ellipsis,
                                   style: GoogleFonts.poppins(
                                     fontSize: width / 137,
@@ -126,7 +203,7 @@ class NewServiceAgreementGM extends StatelessWidget {
                                     style: GoogleFonts.poppins(
                                       color: grey5454,
                                       fontWeight: FontWeight.w400,
-                                      fontSize: width / 137,
+                                      fontSize: 14,
                                     )),
                               ),
                             ],

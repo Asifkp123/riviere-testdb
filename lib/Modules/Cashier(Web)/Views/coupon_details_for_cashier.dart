@@ -648,7 +648,7 @@ class CouponDetailsForCashier extends StatelessWidget {
                           text: 'Confirm',
                           onPressed: () {
 
-                            Navigator.pop(context);
+                           callNext(CouponDetailsForCashier(), context);
                           },
                         ),
                       ),

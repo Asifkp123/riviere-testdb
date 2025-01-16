@@ -3,6 +3,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/my_functions.dart';
+
+import '../Home/views/HomeScreen/AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 
 class addToCartSubApp extends StatelessWidget {
   const addToCartSubApp({super.key});
@@ -16,6 +19,7 @@ class addToCartSubApp extends StatelessWidget {
         backgroundColor: Colors.white,
         appBar: AppBar(
           centerTitle: true,
+          automaticallyImplyLeading: false,
           title: Text(
             'Cart',
             style: GoogleFonts.poppins(
@@ -79,6 +83,7 @@ class addToCartSubApp extends StatelessWidget {
                 height: 45,
                 child: ElevatedButton(
                   onPressed: () {
+                    callNext(AccessoriesPageSubApp(), context);
                     // Add your navigation logic here
                   },
                   style: ElevatedButton.styleFrom(

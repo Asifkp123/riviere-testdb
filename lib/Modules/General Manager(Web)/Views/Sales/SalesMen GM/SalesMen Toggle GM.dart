@@ -9,24 +9,18 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
 import '../Sales Exicutive GM/Widget/RegionWidget.dart';
+import 'Widget/RegionSelectionSalesMenGM.dart';
 import 'Widget/salesMenBuildActiveGrid_GM.dart';
 import 'Widget/salesMenBuildLeaveGrid_GM.dart';
 import 'Widget/salesMenBuildVacationGridd_GM.dart';
-
 
 class SalesMenToggleGm extends StatelessWidget {
   const SalesMenToggleGm({super.key});
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery
-        .of(context)
-        .size
-        .height;
-    var width = MediaQuery
-        .of(context)
-        .size
-        .width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -56,93 +50,109 @@ class SalesMenToggleGm extends StatelessWidget {
                           children: [
                             Row(
                               children: [
-                                Expanded(child: RegionSelection("All", 0)),
-                                Expanded(child: RegionSelection("Dubai", 1)),
-                                Expanded(child: RegionSelection("Abu Dhabi", 2)),
-                                Expanded(child: RegionSelection("Al Ain", 3)),
-                                Expanded(child: RegionSelection("Sharjah", 4)),
-                                Expanded(child: RegionSelection("Ajman", 5)),
+                                Expanded(
+                                    child:
+                                        RegionSelectionSalesMen_GM("All", 0)),
+                                Expanded(
+                                    child:
+                                        RegionSelectionSalesMen_GM("Dubai", 1)),
+                                Expanded(
+                                    child: RegionSelectionSalesMen_GM(
+                                        "Abu Dhabi", 2)),
+                                Expanded(
+                                    child: RegionSelectionSalesMen_GM(
+                                        "Al Ain", 3)),
+                                Expanded(
+                                    child: RegionSelectionSalesMen_GM(
+                                        "Sharjah", 4)),
+                                Expanded(
+                                    child:
+                                        RegionSelectionSalesMen_GM("Ajman", 5)),
                               ],
                             ),
                           ],
                         ),
-                        SizedBox(height: 29,),
+                        SizedBox(
+                          height: 29,
+                        ),
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8),
-                              width:490,
-                              height: 55,
-                              decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                      color: CupertinoColors.inactiveGray
-                                          .withOpacity(0.34))),
-                              child: Center(
-                                child: Row(
-                                  children: [
-                                    _buildToggleButton(
-                                      context,
-                                      0,
-                                      'Active',
-                                      count: 50,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(
-                                      context,
-                                      1,
-                                      'Vacation',
-                                      count: 50,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(
-                                      context,
-                                      2,
-                                      'Leave',
-                                      count: 50,
-                                    ),
-                                  ],
+                            Expanded(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                height: 55,
+                                decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: CupertinoColors.inactiveGray
+                                            .withOpacity(0.34))),
+                                child: Center(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          0,
+                                          'Active',
+                                          count: 50,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          1,
+                                          'Vacation',
+                                          count: 50,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Leave',
+                                          count: 50,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                             sizedBoxWT15,
-                            Flexible(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: width / 2.99,
-                                    height: height / 18,
-                                    decoration: BoxDecoration(
-                                      color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(15),
-                                      border:
-                                      Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
-                                    ),
-                                    child: TextField(
-                                      decoration: InputDecoration(
-                                        prefixIcon: Icon(Icons.search,
-                                            color: grey9B9B, size: 20),
-                                        hintText:
-                                        "Search Name, EMP ID",
-                                        hintStyle: TextStyle(
-                                            color: grey9B9B, fontSize: 14),
-                                        filled: true,
-                                        fillColor: Colors.transparent,
-                                        contentPadding:
-                                        const EdgeInsets.symmetric(
-                                            vertical: 0, horizontal: 16),
-                                        alignLabelWithHint: true,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                          BorderRadius.circular(30),
-                                          borderSide: BorderSide.none,
-                                        ),
+                            Expanded(
+                              child: Container(
+                                height: height / 13,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(15),
+                                  border: Border.all(
+                                      color: Color(0xFF9B9B9B)
+                                          .withOpacity(0.20)),
+                                ),
+                                child: Center(
+                                  child: TextField(
+                                    decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.search,
+                                          color: grey9B9B, size: 20),
+                                      hintText: "Search Name, EMP ID",
+                                      hintStyle: TextStyle(
+                                          color: grey9B9B, fontSize: 14),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 0, horizontal: 16),
+                                      alignLabelWithHint: true,
+                                      border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(3),
+                                        borderSide: BorderSide.none,
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ],
@@ -159,8 +169,7 @@ class SalesMenToggleGm extends StatelessWidget {
                         const SizedBox(height: 20),
                         Consumer<GeneralController>(
                           builder: (context, gmValue, _) {
-                            final selectedIndex =
-                                gmValue.selectedSalesIndex;
+                            final selectedIndex = gmValue.selectedSalesMenGMIndex;
                             if (selectedIndex == 0) {
                               return salesMenBuildActiveGrid_GM(context);
                             } else if (selectedIndex == 1) {
@@ -182,19 +191,19 @@ class SalesMenToggleGm extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildToggleButton(BuildContext context, int index, String text,
       {int? count}) {
     final branchController = Provider.of<GeneralController>(context);
-    final isSelected = branchController.selectedSalesIndex == index;
+    final isSelected = branchController.selectedSalesMenGMIndex == index;
 
     return GestureDetector(
       onTap: () {
-        branchController.updateSelectedSalesIndex(index);
+        branchController.updateSelectedSalesMenGMIndex(index);
       },
       child: Container(
         height: 40,
-        width: 150,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),
@@ -208,13 +217,13 @@ class SalesMenToggleGm extends StatelessWidget {
               style: TextStyle(
                   color: isSelected ? Colors.white : Colors.black,
                   fontWeight: FontWeight.w500,
-                  fontSize: 14
-              ),
+                  fontSize: 14),
             ),
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)

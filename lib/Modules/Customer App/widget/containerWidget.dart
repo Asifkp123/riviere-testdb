@@ -27,8 +27,12 @@ class RoundedBlueButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(50), // Rounded corners
         ),
         child: Center(
-          child: Text_Widget(text:
-            text,color: whiteFFFF,fontSize: 14,fontweight: FontWeight.w600,textAlign: TextAlign.center,),
+          child:
+          Text_Widget(text:
+            text,color: whiteFFFF,
+            // fontSize: 16,
+            fontSize: MediaQuery.of(context).size.width /27,
+            fontweight: FontWeight.w600,textAlign: TextAlign.center,),
 
         ),
       ),
@@ -53,7 +57,7 @@ class RoundedWhiteButton extends StatelessWidget {
     return GestureDetector(
       onTap: onPressed, // Handle button press if onPressed is provided
       child: Container(
-        height: MediaQuery.of(context).size.height / 14, // Fixed height
+        height: MediaQuery.of(context).size.height / 15, // Fixed height
         width: width, // Customizable width
         padding: const EdgeInsets.symmetric(horizontal: 30), // Inner padding
         decoration: BoxDecoration(
@@ -78,7 +82,7 @@ class RoundedWhiteButton extends StatelessWidget {
           child: Text_Widget( // Assuming Text_Widget is defined elsewhere
             text: text,
             color: blue2C3F, // Blue text color
-            fontSize: 16,
+            fontSize: MediaQuery.of(context).size.width /27,
             fontweight: FontWeight.w600,
           ),
         ),

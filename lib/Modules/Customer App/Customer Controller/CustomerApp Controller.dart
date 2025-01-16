@@ -4,8 +4,11 @@ import 'package:ant_design_flutter/ant_design_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
 
+import '../views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../views/GuestCustomer/Views/Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import '../views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import '../views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
+import '../views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
 import '../views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 
 class CustomerController extends ChangeNotifier{
@@ -202,11 +205,11 @@ class CustomerController extends ChangeNotifier{
     final enterOtp = otpControllerCA.text.trim();
 
     if(enterOtp == firstOtp.toString()){
-      callNextReplacement(HomeScreenForGuestCustomerApp(),context);
+      callNextReplacement(BottomNavigationBarForGuestCustomerApp(),context);
     }else if(enterOtp == secondOtp.toString()){
-      callNextReplacement(HomeScreenForLoginCustomerApp(),context);
+      callNextReplacement(BottomNavigationBarForLoginCustomer(),context);
     }else if(enterOtp == thirdOtp.toString()){
-      callNextReplacement(HomeScreenForSubscriberApp(),context);
+      callNextReplacement(BottomNavigationBarForSubscriberCustomer(),context);
     }
   }
   notifyListeners();
@@ -254,6 +257,16 @@ class CustomerController extends ChangeNotifier{
       fiveGallonBottleLogInAppQuantity--;
       notifyListeners();
     }
+  }
+  /// for cart gif to go to cart
+
+  String _buttonText = 'Add to Cart';
+
+  String get buttonText => _buttonText;
+
+  void updateButtonText(String newText) {
+    _buttonText = newText;
+    notifyListeners();
   }
 
 

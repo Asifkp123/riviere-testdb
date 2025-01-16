@@ -4,11 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../AddToCart/addToCartSubApp.dart';
 import '../Cart/CartPageSubApp.dart';
 import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import '../Profile/profilescreen.dart';
-
 
 
 class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
@@ -29,7 +29,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             children: [
               HomeScreenForSubscriberApp(),
               CouponPageSubApp(),
-              CartpageSubApp(),
+              addToCartSubApp(),
               ProfilescreenSubscriber(),
             ],
           ),
@@ -47,12 +47,12 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
               unselectedItemColor: black0000,
               selectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               unselectedLabelStyle: GoogleFonts.workSans(
                 color: blue2C3F,
-                fontSize: width / 28.45,
+                fontSize: width / 34.25,
                 fontWeight: wt600,
               ),
               items: [
