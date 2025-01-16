@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 
 import '../../../../Constants/SizedBox.dart';
@@ -10,6 +11,7 @@ import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Salesman/controllers/serviceAgreementController.dart';
 import '../../Widgets/serviceTech_Alertwidget_Screen.dart';
 import '../../controllers/serviceTech_Provider.dart';
+import 'package:dotted_border/dotted_border.dart';
 
 class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
   const FacilityInProgressServiceDetailsScreen({super.key});
@@ -692,7 +694,7 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
-                                color:redDE6E6,
+                                color:orange9501.withOpacity(0.06),
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,
@@ -879,7 +881,87 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: height/10,),
+                SizedBox(height: 10,),
+                const Padding(
+                  padding: EdgeInsets.only(left: 2),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text_Widget(
+                      text: "Remark",
+                      fontSize: 14,
+                      fontweight: FontWeight.w400,
+                      color: grey9B9B,
+                    ),
+                  ),
+                ),
+                Container(
+                  height: 43,
+                  width: width ,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    color: whiteFFFF,
+                  ),
+                  child: TextFormField(
+
+                    decoration: InputDecoration(
+                      hintText: "Type Here",
+                      hintStyle: GoogleFonts.poppins(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                        color: grey9B9B,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                      ),
+                      disabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(color: Colors.transparent), // Remove border here
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 23,),
+                InkWell(
+                  onTap: () {
+                    print("choose image to upload");
+                    showBottomSheet(context);
+                  },
+                  child: DottedBorder(
+                    borderType: BorderType.RRect,  // You can use BorderType.Rect for rectangular borders
+                    radius: Radius.circular(12),    // Optional: Apply a border radius
+                    // padding: EdgeInsets.all(6),    // Optional: Apply padding inside the border
+                    strokeWidth: 1,               // Border width
+                    color: blue8ED0,          // Border color
+                    child: Container(
+                      height: height / 5.5,
+                      width: width,
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12)
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Image.asset("assets/icons/uploadImage.png",scale: 5,),
+                          sizedBoxHT10,
+                          Text_Widget(text: "Upload Product\nImage ", fontSize: 14,fontweight: FontWeight.w400,textAlign: TextAlign.center,color: black1111,)
+                        ],
+                      ),
+                    ),
+
+                  ),
+                ),
+                SizedBox(height: 60,),
+
               ],
             ),
           ),
@@ -938,4 +1020,38 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
         )
     );
   }
+}
+void showBottomSheet(BuildContext context) {
+  ServiceTechProvider servicePro =Provider.of<ServiceTechProvider>(context,listen:false);
+  showModalBottomSheet(
+      elevation: 10,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(10.0),
+            topRight: Radius.circular(10.0),
+          )),
+      context: context,
+      builder: (BuildContext bc) {
+        return Wrap(
+          children: <Widget>[
+            ListTile(
+                leading:  Icon(
+                  Icons.camera_enhance_sharp,
+                  color: Colors.blue,
+                ),
+                title: const Text('Camera',),
+                onTap: () => {
+                  servicePro.DesignerImgCamera(), Navigator.pop(context)
+                }),
+            ListTile(
+                leading:  Icon(Icons.photo, color: Colors.blue),
+                title: const Text('Gallery',),
+                onTap: () => {
+                  servicePro.DesignerImgGallery(),Navigator.pop(context)
+                }),
+          ],
+        );
+      });
+  // ImageSource
 }

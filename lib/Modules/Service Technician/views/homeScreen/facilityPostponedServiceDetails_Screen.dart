@@ -691,7 +691,7 @@ class FacilityPostponedServiceDetailsScreen extends StatelessWidget {
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                               decoration: BoxDecoration(
-                                color:redDE6E6,
+                                color:orange9501.withOpacity(0.06),
                                 borderRadius: BorderRadius.circular(18),
                               ),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center,

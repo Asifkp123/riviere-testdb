@@ -90,7 +90,7 @@ class FacilityReturnServiceDetailsScreen extends StatelessWidget {
                                             width: 3,
                                           ),
                                           const Text_Widget(
-                                            text: "Normal Customer",
+                                            text: "Residence Customer",
                                             fontSize: 10,
                                             fontweight: FontWeight.w400,
                                             color: blue2C3F,

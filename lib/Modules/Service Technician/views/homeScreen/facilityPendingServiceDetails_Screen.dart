@@ -12,6 +12,7 @@ import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/serviceTech_Provider.dart';
+import 'package:dotted_border/dotted_border.dart';
 
 class FacilityPendingServiceDetailsScreen extends StatelessWidget {
   const FacilityPendingServiceDetailsScreen({super.key});
@@ -90,20 +91,29 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                   fontSize: font16,
                                   color: blue2C3F,
                                   fontweight: wt600,),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
-                                  decoration: BoxDecoration(
-                                    color:redDE6E6,
-                                    borderRadius: BorderRadius.circular(18),
-                                  ),
-                                  child: Row(mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
-                                          color: orange8000),
-                                      sizedBoxWT3,
-                                      Image.asset("assets/images/avg_pace.png",scale: 3.5,)
-                                    ],
-                                  ),
+                                Column(crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color:orange9501.withOpacity(0.06),
+                                        borderRadius: BorderRadius.circular(18),
+                                      ),
+                                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                                        children: [
+                                          const Text_Widget(text: "Pending", fontSize: 12,fontweight: FontWeight.w400,
+                                              color: orange8000),
+                                          sizedBoxWT3,
+                                          Image.asset("assets/images/avg_pace.png",scale: 3.5,)
+                                        ],
+                                      ),
+                                    ),
+                                    sizedBoxHT5,
+                                    Text_Widget(text:
+                                      '12-08-2024   12:40 PM',color: Colors.grey, fontSize: 12,textAlign: TextAlign.right,),
+
+
+                                  ],
                                 )
                               ],
                             ),
@@ -370,7 +380,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: Text_Widget(
-                                text: "Time",
+                                text: "Service Time",
                                 fontSize: 14,
                                 fontweight: FontWeight.w400,
                                 color: grey9B9B,
@@ -418,15 +428,15 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                                 onTap: ()=>_selectTime(context),
                                 child: Container(
                                   padding:
-                                  const EdgeInsets.symmetric(vertical: 11, horizontal: 13),
+                                  const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
                                   decoration: BoxDecoration(
                                     color: greyEBEB,
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Center(
                                       child: Image.asset(
-                                        "assets/images/scannerIcon.png",
-                                        scale: 4.5,
+                                        "assets/icons/updateTimeIcon (2).png",
+                                        scale: 2.9,
                                         color: black1111,
                                       )),
                                 ),
@@ -442,6 +452,10 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
 
                   ],
                 ),
+                const SizedBox(height: 10,),
+
+
+
 
 
               ],
@@ -492,7 +506,7 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
                         ),
                         child: Center(
                           child: Text_Widget(
-                            text: 'update',
+                            text: 'Update',
                             fontSize: font14,
                             color: whiteFFFF,
                             fontweight: wt600,),
@@ -507,3 +521,4 @@ class FacilityPendingServiceDetailsScreen extends StatelessWidget {
     );
   }
 }
+

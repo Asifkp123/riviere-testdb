@@ -18,7 +18,7 @@ class ScanQrScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
         appBar: Appbar_Widget(
-          title: "Service  Details",
+          title: "Scan QR",
           fontSize: 16,
           fontWeight: wt500,
           onBackPressed: () {
@@ -32,7 +32,7 @@ class ScanQrScreen extends StatelessWidget {
              Container(
                height: height/2,
                decoration: BoxDecoration(
-                 image: DecorationImage(image: AssetImage("assets/images/qrImage.png",),scale: 1),
+                 image: DecorationImage(image: AssetImage("assets/gif/scan_qr.gif",),scale: 1),
                  borderRadius: BorderRadius.circular(15)
                ),
              )

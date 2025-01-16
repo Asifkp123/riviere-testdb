@@ -377,7 +377,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: CouponPageLogInApp(),
+        // home: BottomNavigationBarForSubscriberCustomer(),
+        home: ServiceTechnicianHomeScreen(),
 
       ),
     );

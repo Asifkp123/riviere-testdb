@@ -530,7 +530,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "View Less",
+                                        text: "Compact",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,
@@ -560,7 +560,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "View More",
+                                        text: "Expand",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,

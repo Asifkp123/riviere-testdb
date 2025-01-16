@@ -96,7 +96,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                           decoration: BoxDecoration(
-                            color:redDE6E6,
+                            color:yellowFFCC00.withOpacity(0.06),
                             borderRadius: BorderRadius.circular(18),
                           ),
                           child: Row(mainAxisAlignment: MainAxisAlignment.center,
@@ -373,7 +373,7 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                           child: Align(
                             alignment: Alignment.centerLeft,
                             child: Text_Widget(
-                              text: "Time",
+                              text: "Service Time",
                               fontSize: 14,
                               fontweight: FontWeight.w400,
                               color: grey9B9B,
@@ -421,15 +421,15 @@ class ServiceDetailsScreen2 extends StatelessWidget {
                               onTap: ()=>_selectTime(context),
                               child: Container(
                                 padding:
-                                const EdgeInsets.symmetric(vertical: 11, horizontal: 13),
+                                const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
                                 decoration: BoxDecoration(
                                   color: greyEBEB,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: Center(
                                     child: Image.asset(
-                                      "assets/images/scannerIcon.png",
-                                      scale: 4.5,
+                                      "assets/icons/updateTimeIcon (2).png",
+                                      scale: 2.8,
                                       color: black1111,
                                     )),
                               ),
