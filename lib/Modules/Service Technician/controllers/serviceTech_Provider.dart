@@ -1,11 +1,75 @@
+// import 'package:flutter/cupertino.dart';
+// import 'package:flutter/material.dart';
+//
+// class ServiceTechProvider with ChangeNotifier{
+//
+//   DateTime _selectedDate = DateTime.now();
+//   TimeOfDay _selectedTime = TimeOfDay.now();
+//
+//
+//   final TextEditingController selectedDateController = TextEditingController();
+//   final TextEditingController selectedTimeController = TextEditingController();
+//
+//
+//   DateTime get selectedDate => _selectedDate;
+//
+//   void updateDate(DateTime date) {
+//     _selectedDate = date;
+//     selectedDateController.text = _formatDate(_selectedDate); // Update text
+//     notifyListeners();
+//   }
+//
+//   String _formatDate(DateTime date) {
+//     return "${date.day}/${date.month}/${date.year}";
+//   }
+//
+//   void updateTime(TimeOfDay time) {
+//     _selectedTime = time;
+//     selectedTimeController.text = _formatTime(_selectedTime); // Update time text
+//     notifyListeners();
+//   }
+//   String _formatTime(TimeOfDay time) {
+//     final hours = time.hour.toString().padLeft(2, '0');
+//     final minutes = time.minute.toString().padLeft(2, '0');
+//     return "$hours:$minutes";
+//   }
+//
+//   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
+//
+//   bool isExpanded(int index) => _isExpandedList[index];
+//   void toggle(int index) {
+//     _isExpandedList[index] = !_isExpandedList[index];
+//     notifyListeners();
+//   }
+//
+//   String _selectedCategoryForServiceTech = "Facility";
+//   String get selectedCategoryForServiceTech => _selectedCategoryForServiceTech;
+//
+//   final int _selectedCategoryForServiceTechPageIndex = 0;
+//   int get selectedCategoryForServiceTechPageIndex => _selectedCategoryForServiceTechPageIndex;
+//
+//   void setCategoryForServiceTechCategory(String category) {
+//     _selectedCategoryForServiceTech = category;
+//     notifyListeners();
+//   }
+//
+//
+// }
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class ServiceTechProvider with ChangeNotifier{
 
   DateTime _selectedDate = DateTime.now();
   TimeOfDay _selectedTime = TimeOfDay.now();
+  String _period="AM";
+
 
   final TextEditingController selectedDateController = TextEditingController();
   final TextEditingController selectedTimeController = TextEditingController();
@@ -23,16 +87,27 @@ class ServiceTechProvider with ChangeNotifier{
     return "${date.day}/${date.month}/${date.year}";
   }
 
+
+  // Update the selected time
   void updateTime(TimeOfDay time) {
     _selectedTime = time;
-    selectedTimeController.text = _formatTime(_selectedTime); // Update time text
+    // Set the period to AM/PM based on the selected time
+    _period = time.hour >= 12 ? "PM" : "AM";
+    // Update the TextEditingController with formatted time (including AM/PM)
+    selectedTimeController.text = _formatTime(_selectedTime, _period);
     notifyListeners();
   }
-  String _formatTime(TimeOfDay time) {
-    final hours = time.hour.toString().padLeft(2, '0');
+
+  // Format the time with the selected period (AM/PM)
+  String _formatTime(TimeOfDay time, String period) {
+    final hours = time.hourOfPeriod.toString().padLeft(2, '0');
     final minutes = time.minute.toString().padLeft(2, '0');
-    return "$hours:$minutes";
+    return "$hours:$minutes $period"; // Format as "HH:mm AM/PM"
   }
+
+  // Getter for the current time
+  String get formattedTime => selectedTimeController.text;
+
 
   List<bool> _isExpandedList = List.filled(5, false); // Assuming 5 items
 
@@ -51,6 +126,78 @@ class ServiceTechProvider with ChangeNotifier{
   void setCategoryForServiceTechCategory(String category) {
     _selectedCategoryForServiceTech = category;
     notifyListeners();
+  }
+
+  ///for uploading image
+
+  File? addWorkFileImg;
+  String workFileUrl = "";
+  Future DesignerImgGallery() async {
+    print("image from gallery");
+    final imagePicker = ImagePicker();
+    final pickedImage =
+    await imagePicker.pickImage(source: ImageSource.gallery);
+
+    if (pickedImage != null) {
+      designerCropImage(pickedImage.path, "");
+    } else {
+      print('No image selected.');
+    }
+  }
+
+
+  Future DesignerImgCamera() async {
+    print("image from camera");
+    final imgPicker = ImagePicker();
+    final pickedImage = await imgPicker.pickImage(source: ImageSource.camera);
+
+    if (pickedImage != null) {
+      designerCropImage(pickedImage.path, "");
+      print("picking");
+    } else {
+      print('No image selected.');
+    }
+  }
+
+  Future<void> designerCropImage(String path, String from) async {
+    print("cropp the image");
+    final croppedFile = await ImageCropper().cropImage(
+      sourcePath: path,
+      aspectRatioPresets: Platform.isAndroid ? [
+        CropAspectRatioPreset.square,
+        CropAspectRatioPreset.ratio3x2,
+        CropAspectRatioPreset.original,
+        CropAspectRatioPreset.ratio4x3,
+        CropAspectRatioPreset.ratio16x9,
+      ]
+          : [
+        CropAspectRatioPreset.original,
+        CropAspectRatioPreset.square,
+        CropAspectRatioPreset.ratio3x2,
+        CropAspectRatioPreset.ratio4x3,
+        CropAspectRatioPreset.ratio5x3,
+        CropAspectRatioPreset.ratio5x4,
+        CropAspectRatioPreset.ratio7x5,
+        CropAspectRatioPreset.ratio16x9,
+        CropAspectRatioPreset.ratio16x9
+      ],
+      uiSettings: [
+        AndroidUiSettings(
+            toolbarTitle: 'Cropper',
+            toolbarColor: Colors.white,
+            toolbarWidgetColor: Colors.black,
+            initAspectRatio: CropAspectRatioPreset.original,
+            lockAspectRatio: false),
+        IOSUiSettings(
+          title: 'Cropper',
+        )
+      ],
+    );
+    if (croppedFile != null) {
+      addWorkFileImg = File(croppedFile.path);
+      // print(Registerfileimg.toString() + "fofiifi");
+      notifyListeners();
+    }
   }
 
 

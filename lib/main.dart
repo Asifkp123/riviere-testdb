@@ -91,7 +91,6 @@ import 'Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import 'Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/riviere1.5LtrBittleScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
