@@ -365,33 +365,33 @@ class othercallGM extends StatelessWidget {
                                         1, 3), // Changes position of shadow
                                   ),
                                 ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.weekFromDateSplitAccountGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 2),
-                                Text_Widget(
-                                  text: value.selectedSplitStartDateGM !=
-                                      null &&
-                                      value.selectedSplitEndDateGM != null
-                                      ? "${value.selectedSplitStartDateGM!.day} "
-                                      "- ${value.selectedSplitStartDateGM!.month} "
-                                      "- ${value.selectedSplitStartDateGM!.year} to  \n"
-                                      "${value.selectedSplitEndDateGM!.day} - "
-                                      "${value.selectedSplitEndDateGM!.month} - "
-                                      "${value.selectedSplitEndDateGM!.year}"
-                                      : "Week date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
-                            ),
+                            // child: Row(
+                            //   mainAxisAlignment: MainAxisAlignment.center,
+                            //   children: [
+                            //     IconButton(
+                            //         onPressed: () {
+                            //           value.weekFromDateSplitAccountGM(context);
+                            //         },
+                            //         icon: Icon(Icons.calendar_month,
+                            //             color: grey5454, size: 20.6)),
+                            //     SizedBox(width: 2),
+                            //     Text_Widget(
+                            //       text: value.selectedSplitStartDateGM !=
+                            //           null &&
+                            //           value.selectedSplitEndDateGM != null
+                            //           ? "${value.selectedSplitStartDateGM!.day} "
+                            //           "- ${value.selectedSplitStartDateGM!.month} "
+                            //           "- ${value.selectedSplitStartDateGM!.year} to  \n"
+                            //           "${value.selectedSplitEndDateGM!.day} - "
+                            //           "${value.selectedSplitEndDateGM!.month} - "
+                            //           "${value.selectedSplitEndDateGM!.year}"
+                            //           : "Week date",
+                            //       color: grey5454,
+                            //       fontSize: 14,
+                            //       fontweight: FontWeight.w500,
+                            //     )
+                            //   ],
+                            // ),
                           ),
                         );
                       }),
@@ -414,27 +414,27 @@ class othercallGM extends StatelessWidget {
                                         1, 3), // Changes position of shadow
                                   ),
                                 ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.monthDateSplitAccountGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 2),
-                                Text_Widget(
-                                  text: value.selectedSplitMonthDateGM != null
-                                      ? "${value.getSplitMonthStartDateGM().day} - ${value.getSplitMonthStartDateGM().month} - ${value.getSplitMonthStartDateGM().year} "
-                                      " to \n${value.getSplitMonthEndDateGM().day} - ${value.getSplitMonthEndDateGM().month} - ${value.getSplitMonthEndDateGM().year}"
-                                      : "Month date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
-                            ),
+                            // child: Row(
+                            //   mainAxisAlignment: MainAxisAlignment.center,
+                            //   children: [
+                            //     IconButton(
+                            //         onPressed: () {
+                            //           value.monthDateSplitAccountGM(context);
+                            //         },
+                            //         icon: Icon(Icons.calendar_month,
+                            //             color: grey5454, size: 20.6)),
+                            //     SizedBox(width: 2),
+                            //     Text_Widget(
+                            //       text: value.selectedSplitMonthDateGM != null
+                            //           ? "${value.getSplitMonthStartDateGM().day} - ${value.getSplitMonthStartDateGM().month} - ${value.getSplitMonthStartDateGM().year} "
+                            //           " to \n${value.getSplitMonthEndDateGM().day} - ${value.getSplitMonthEndDateGM().month} - ${value.getSplitMonthEndDateGM().year}"
+                            //           : "Month date",
+                            //       color: grey5454,
+                            //       fontSize: 14,
+                            //       fontweight: FontWeight.w500,
+                            //     )
+                            //   ],
+                            // ),
                           ),
                         );
                       }),

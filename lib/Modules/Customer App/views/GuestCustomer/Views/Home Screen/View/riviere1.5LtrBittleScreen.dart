@@ -1,8 +1,10 @@
 import 'package:carousel_slider/carousel_slider.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Providers/MainProvider.dart';
 
 import '../../../../../../../Constants/SizedBox.dart';
 import '../../../../../../../Constants/fontSize.dart';
@@ -59,6 +61,7 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
     List<bool> isItemAdded = [false, false, false, false];
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    print(width);
 
     return SafeArea(
       child: Scaffold(
@@ -79,9 +82,8 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
           children: [
             // Scrollable Content
             SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 10),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 child: Column(
                   children: [
                     sizedBoxHT20,
@@ -142,58 +144,65 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                           ],
                         ),
                         Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                        //  crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Container(
+                            Consumer<MainProvider>(
+                              builder: (context,value,child) {
+                                return Container(
 
-                              padding: EdgeInsets.symmetric(horizontal:17,vertical: 14 ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(26),
-                                border: Border.all(color: whiteF3F3),
-                                boxShadow: const [
-                                  BoxShadow(
-                                    color: whiteF3F3,
-                                    offset: Offset(0, -1),
-                                    blurRadius: 16.6,
-                                  ),
-                                ],
-                              ),
-                              child: Center(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(left: 13),
-                                      child: Text_Widget(
-                                        text: "Quantity",
-                                        fontSize:font12,
-                                        fontweight: wt500,
-
+                                  padding: EdgeInsets.symmetric(horizontal:width/24,vertical: 14 ),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(26),
+                                    border: Border.all(color: whiteF3F3),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: whiteF3F3,
+                                        offset: Offset(0, -1),
+                                        blurRadius: 16.6,
                                       ),
-                                    ),
-                                    const SizedBox(width: 20),
-                                    CircleAvatar(
-                                      maxRadius: 12,
-                                      backgroundColor: blue8ED0,
-                                      child: const Icon(Icons.remove, color: Colors.white),
-                                    ),
-                                    const SizedBox(width: 10),
-                                    Text_Widget(text:
-                                      "2",
-                                        fontSize: font16,
-                                       fontweight: wt500,
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Row(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Text_Widget(
+                                          text: "Quantity",
+                                          fontSize:font12,
+                                          fontweight: wt500,
 
+                                        ),
+                                        SizedBox(width: width/22),
+                                        InkWell(
+                                          onTap: value.decrementBottleProductGuest,
+                                          child: CircleAvatar(
+                                            maxRadius: 12,
+                                            backgroundColor: blue8ED0,
+                                            child: const Icon(Icons.remove, color: Colors.white),
+                                          ),
+                                        ),
+                                         SizedBox(width:width/41),
+                                        Text_Widget(text:
+                                          value.quantity.toString(),
+                                            fontSize: font16,
+                                           fontweight: wt500,
+
+                                        ),
+                                        SizedBox(width:width/41),
+                                        InkWell(
+                                          onTap: value.incrementBottleProductGuest,
+                                          child: CircleAvatar(
+                                            maxRadius: 12,
+                                            backgroundColor: blue8ED0,
+                                            child: const Icon(Icons.add, color: Colors.white),
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                    const SizedBox(width: 10),
-                                    CircleAvatar(
-                                      maxRadius: 12,
-                                      backgroundColor: blue8ED0,
-                                      child: const Icon(Icons.add, color: Colors.white),
-                                    ),
-                                  ],
-                                ),
-                              ),
+                                  ),
+                                );
+                              }
                             ),
                           ],
                         ),
@@ -440,7 +449,7 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
 
             // Fixed "Go to Cart" and "Buy Now" Buttons
             Positioned(
-              bottom: 0,
+              bottom: 20,
               left: 16,
               right: 16,
               child:
@@ -454,8 +463,8 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                         callNext(addToCartGuestApp(), context);
                       },
                       child: Container(
-                        height: height / 14,
-                        width: width / 2.4,
+                        height:50,
+
                         padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
                         decoration: BoxDecoration(
                           color: whiteFFFF,
@@ -490,8 +499,8 @@ class BottleProductDetailsScreenGuestCA extends StatelessWidget {
                         callNext(PaymentpageGuestApp(), context);
                       },
                       child: Container(
-                        height: height / 14,
-                        width: width / 2,
+                        height:50,
+
                         decoration: BoxDecoration(
                           color: blue2C3F, // Blue background
                           borderRadius: BorderRadius.circular(50), // Rounded corners

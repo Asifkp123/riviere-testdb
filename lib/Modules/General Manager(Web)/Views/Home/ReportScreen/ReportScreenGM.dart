@@ -19,7 +19,7 @@ class ReportScreen_GM extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
-        margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+        margin: EdgeInsets.all(16),
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
             color: whiteFFFF,

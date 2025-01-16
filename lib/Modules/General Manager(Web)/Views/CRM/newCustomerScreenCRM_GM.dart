@@ -143,7 +143,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.all(16),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -191,7 +191,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -203,43 +203,43 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                     children: [
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(25),
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  offset: Offset(0,
-                                      4), // Vertical and horizontal offset (depth-0, depth-100)
-                                  blurRadius: 8, // Blur radius (depth-100)
-                                  spreadRadius:
-                                      -1, // Spread radius (negative value -025)
-                                  color: Colors.black.withOpacity(
-                                      0.2), // Shadow color (adjust opacity for the black shade)
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.selectedNewEnquiryDateGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedEnquiryDateGM != null
-                                      ? "${value.selectedEnquiryDateGM!.day} - ${value.selectedEnquiryDateGM!.month} - ${value.selectedEnquiryDateGM!.year}"
-                                      : "Enquiry Date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.selectedNewEnquiryDateGM(context);
+
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedEnquiryDateGM != null
+                                        ? "${value.selectedEnquiryDateGM!.day} - ${value.selectedEnquiryDateGM!.month} - ${value.selectedEnquiryDateGM!.year}"
+                                        : "Enquiry Date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -247,43 +247,43 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                              color: whiteFFFF,
-                              borderRadius: BorderRadius.circular(25),
-                              border: Border.all(color: grey9B9B),
-                              boxShadow: [
-                                BoxShadow(
-                                  offset: Offset(0,
-                                      4), // Vertical and horizontal offset (depth-0, depth-100)
-                                  blurRadius: 8, // Blur radius (depth-100)
-                                  spreadRadius:
-                                      -1, // Spread radius (negative value -025)
-                                  color: Colors.black.withOpacity(
-                                      0.2), // Shadow color (adjust opacity for the black shade)
-                                ),
-                              ],
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.selectedNewFollowUpDateGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedFollowUpDateGM != null
-                                      ? "${value.selectedFollowUpDateGM!.day} - ${value.selectedFollowUpDateGM!.month} - ${value.selectedFollowUpDateGM!.year}"
-                                      : "Follow Up Date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.selectedNewFollowUpDateGM(context);
+
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                color: whiteFFFF,
+                                borderRadius: BorderRadius.circular(25),
+                                border: Border.all(color: grey9B9B),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: grey9B9B.withOpacity(0.3),
+                                    spreadRadius: 0,
+                                    blurRadius: 1,
+                                    offset: const Offset(
+                                        1, 3), // Changes position of shadow
+                                  ),
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                   Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedFollowUpDateGM != null
+                                        ? "${value.selectedFollowUpDateGM!.day} - ${value.selectedFollowUpDateGM!.month} - ${value.selectedFollowUpDateGM!.year}"
+                                        : "Follow Up Date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -291,20 +291,18 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0,
-                                  4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8, // Blur radius (depth-100)
-                              spreadRadius:
-                                  -1, // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(
-                                  0.2), // Shadow color (adjust opacity for the black shade)
+                              color: grey9B9B.withOpacity(0.3),
+                              spreadRadius: 0,
+                              blurRadius: 1,
+                              offset: const Offset(
+                                  1, 3), // Changes position of shadow
                             ),
                           ],
                         ),
@@ -324,20 +322,18 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0,
-                                  4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8, // Blur radius (depth-100)
-                              spreadRadius:
-                                  -1, // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(
-                                  0.2), // Shadow color (adjust opacity for the black shade)
+                              color: grey9B9B.withOpacity(0.3),
+                              spreadRadius: 0,
+                              blurRadius: 1,
+                              offset: const Offset(
+                                  1, 3), // Changes position of shadow
                             ),
                           ],
                         ),
@@ -353,23 +349,21 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                           textColor: black0000,
                         ),
                       )),
-                      sizedBoxWT58,
+                      sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
                           border: Border.all(color: grey9B9B),
                           boxShadow: [
                             BoxShadow(
-                              offset: Offset(0,
-                                  4), // Vertical and horizontal offset (depth-0, depth-100)
-                              blurRadius: 8, // Blur radius (depth-100)
-                              spreadRadius:
-                                  -1, // Spread radius (negative value -025)
-                              color: Colors.black.withOpacity(
-                                  0.2), // Shadow color (adjust opacity for the black shade)
+                              color: grey9B9B.withOpacity(0.3),
+                              spreadRadius: 0,
+                              blurRadius: 1,
+                              offset: const Offset(
+                                  1, 3), // Changes position of shadow
                             ),
                           ],
                         ),
@@ -398,13 +392,11 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                                 BorderRadius.circular(28), // Rounded corners
                             boxShadow: [
                               BoxShadow(
-                                offset: Offset(0,
-                                    4), // Vertical and horizontal offset (depth-0, depth-100)
-                                blurRadius: 8, // Blur radius (depth-100)
-                                spreadRadius:
-                                    -1, // Spread radius (negative value -025)
-                                color: Colors.black.withOpacity(
-                                    0.2), // Shadow color (adjust opacity for the black shade)
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
+                                blurRadius: 1,
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
                               ),
                             ],
                           ),
@@ -424,7 +416,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                           ),
                         ),
                       ),
-                      sizedBoxWT40,
+                      sizedBoxWT12,
                       CircleAvatar(
                         backgroundColor: blue3F9D,
                         radius: 22,
@@ -443,19 +435,17 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            height: 37.8,
+                            height: 45,
                             decoration: BoxDecoration(
                               color: transparent,
                               borderRadius: BorderRadius.circular(25),
                               boxShadow: [
                                 BoxShadow(
-                                  offset: Offset(0,
-                                      4), // Vertical and horizontal offset (depth-0, depth-100)
-                                  blurRadius: 8, // Blur radius (depth-100)
-                                  spreadRadius:
-                                      -1, // Spread radius (negative value -025)
-                                  color: Colors.black.withOpacity(
-                                      0.2), // Shadow color (adjust opacity for the black shade)
+                                  color: grey9B9B.withOpacity(0.3),
+                                  spreadRadius: 0,
+                                  blurRadius: 1,
+                                  offset: const Offset(
+                                      1, 3), // Changes position of shadow
                                 ),
                               ],
                             ),
@@ -767,7 +757,7 @@ class NewCustomerScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        } else if (columns[colIndex] == "Status") {
+                        } else if (columns[colIndex] =='Customer Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;

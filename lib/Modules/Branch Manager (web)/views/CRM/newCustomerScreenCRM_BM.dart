@@ -39,7 +39,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
   ];
 
   List<List<String>> allRows = [
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
+    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', "Pending", ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
@@ -507,7 +507,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500),)
                         ),
-                        sizedBoxWT10,
+                        sizedBoxWT8,
                         Icon(Icons.filter_list,  color: black0000,size: 20,)
                         // Image.asset(
                         //   'assets/icons/sortIcon.png',
@@ -572,7 +572,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                               ),
                             ),
                           );
-                        }  else if (columns[colIndex] == "Status") {
+                        }  else if (columns[colIndex] == 'Customer Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
@@ -587,9 +587,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           }else{
                             containerColor = Colors.grey;
 
-                          }
-
-                          return DataCell(
+                          }return DataCell(
                             Center(
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
