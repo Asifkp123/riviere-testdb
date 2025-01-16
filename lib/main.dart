@@ -45,6 +45,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 
+import 'Modules/Branch Manager (web)/views/CRM/newCustomerScreenCRM_BM.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
 import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
@@ -90,6 +91,7 @@ import 'Modules/Cashier(Web)/Views/total_recieved_amount_for_cashier.dart';
 import 'Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/riviere1.5LtrBittleScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
@@ -127,6 +129,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bottleProductDetailsScreenSubscribed_CA.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/doNotDisturbScreen_CA.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/hot&coolDispenserSC.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/informationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/offersScreen.dart';

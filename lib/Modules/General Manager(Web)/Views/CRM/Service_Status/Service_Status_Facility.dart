@@ -1,8 +1,11 @@
 
 
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../Constants/SizedBox.dart';
+import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/myColors.dart';
 import 'ServiceStatus_Facility_All.dart';
 import 'ServiceStatus_Facility_Completed.dart';
@@ -18,11 +21,7 @@ class ServiceStatusFacilityGM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: FacilityTabBarGM(),
-
-    );
+    return FacilityTabBarGM();
   }
 }
 
@@ -83,27 +82,26 @@ class FacilityTabBarGM extends StatelessWidget {
                     final isSelected = selectedFilter == filter;
                     return Container(
                       height: 45,
-                      margin: const EdgeInsets.symmetric(horizontal: 4),
+                      margin: const EdgeInsets.symmetric(horizontal: 7),
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       decoration: BoxDecoration(
                         color: isSelected ? blue8ED0 : whiteFFFF,
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: whiteEBEB),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.grey.withOpacity(0.1),
-                            spreadRadius: 1,
-                            blurRadius: 2,
-                            offset: const Offset(0, 4), // Changes position of shadow
+                            color: Color.fromRGBO(0, 0, 0, 0.06), // RGBA(0, 0, 0, 0.06)
+                            offset: Offset(0, 2), // Horizontal and vertical offsets (x: 0, y: 2)
+                            blurRadius: 2.0, // Blur radius
+                            spreadRadius: 0.0, // Spread radius
                           ),
                         ],
                       ),
                       child: Center(
-                        child: Text(
+                        child: Text_Widget(text:
                           filter,
-                          style: TextStyle(
-                            color: isSelected ? Colors.white : Colors.black,
-                          ),
+                         color: isSelected? whiteFFFF:black0000,
+                         fontSize: font14,
+                          fontweight: wt600,
                         ),
                       ),
                     );
@@ -113,7 +111,7 @@ class FacilityTabBarGM extends StatelessWidget {
             );
           }).toList(),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 32),
         Expanded(
           child: ValueListenableBuilder<String>(
             valueListenable: _selectedFilter,

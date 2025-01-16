@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
@@ -163,7 +164,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.all(16),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -208,7 +209,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -220,40 +221,41 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                     children: [
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.fromDateOnVacationGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedOnVacFromDateGM != null
-                                      ? "${value.selectedOnVacFromDateGM!.day} - ${value.selectedOnVacFromDateGM!.month} - ${value.selectedOnVacFromDateGM!.year}"
-                                      : "From date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                              onTap: () {
+                                value.fromDateOnVacationGM(context);
+                                },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                 Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedOnVacFromDateGM != null
+                                        ? "${value.selectedOnVacFromDateGM!.day} - ${value.selectedOnVacFromDateGM!.month} - ${value.selectedOnVacFromDateGM!.year}"
+                                        : "From date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -261,40 +263,42 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.toDateOnVacationGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedOnVacToDateGM != null
-                                      ? "${value.selectedOnVacToDateGM!.day} - ${value.selectedOnVacToDateGM!.month} - ${value.selectedOnVacToDateGM!.year}"
-                                      : "To date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.toDateOnVacationGM(context);
+
+                            },
+                            child: Container(
+                              height:41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedOnVacToDateGM != null
+                                        ? "${value.selectedOnVacToDateGM!.day} - ${value.selectedOnVacToDateGM!.month} - ${value.selectedOnVacToDateGM!.year}"
+                                        : "To date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -302,47 +306,84 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.weekFromDateOnVacationGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedOnVacStartDateGM !=
-                                              null &&
-                                          value.selectedOnVAnEndDateGM != null
-                                      ? "${value.selectedOnVacStartDateGM!.day} "
-                                          "- ${value.selectedOnVacStartDateGM!.month}"
-                                          " - ${value.selectedOnVacStartDateGM!.year}  to  "
-                                          "${value.selectedOnVAnEndDateGM!.day} - "
-                                          "${value.selectedOnVAnEndDateGM!.month} - "
-                                          "${value.selectedOnVAnEndDateGM!.year}"
-                                      : "Week date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+
+                              onTap: () {
+                                if (value.onVacationMonthDateGM != null) {
+                                  // Get weeks for the selected month
+                                  List<String> weeks = value.getWeeksInVacationMonth(value.onVacationMonthDateGM!);
+
+                                  // Display the weeks in a dialog
+                                  showDialog(
+                                    context: context,
+                                    builder: (context) => AlertDialog(
+                                      title: Text("Weeks in ${DateFormat.MMMM().format(value.onVacationMonthDateGM!)}"),
+                                      content: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: weeks.map((week) {
+                                          return ListTile(
+                                            title: Text(week), // No need for null-safe handling as weeks are non-null
+                                            onTap: () {
+                                              // Set the selected week when a week is tapped
+                                              value.setSelectedVacationWeek(week);
+
+                                              // Close the dialog after selecting a week
+                                              Navigator.pop(context);
+                                            },
+                                          );
+                                        }).toList(),
+                                      ),
+                                      actions: [
+                                        TextButton(
+                                          onPressed: () => Navigator.pop(context),
+                                          child: Text("Close"),
+                                        ),
+                                      ],
+                                    ),
+                                  );
+                                } else {
+                                  // Show a message if no month is selected
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text_Widget(
+                                        text: "Please select a month first!",
+                                        fontSize: font14,
+                                      ),
+                                      backgroundColor: Colors.red,
+                                    ),
+                                  );
+                                }
+
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text:value.selectedVacationWeek ?? "Select week",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -350,45 +391,42 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.monthDateOnVacationGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedOnVacMonthDateGM != null
-                                      ? "${value.getMonthOnVanStartDateGM().day} - "
-                                          "${value.getMonthOnVanStartDateGM().month} - "
-                                          "${value.getMonthOnVanStartDateGM().year}  to   "
-                                          "${value.getOnVacMonthEndDateGM().day} - "
-                                          "${value.getOnVacMonthEndDateGM().month} - "
-                                          "${value.getOnVacMonthEndDateGM().year}"
-                                      : "Month date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.monthDateOnVacationGM(context);
+
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                   Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text:value.onVacationMonthDateGM != null
+                                        ? "${DateFormat.MMMM().format(value.onVacationMonthDateGM!)} ${value.onVacationMonthDateGM!.year}"
+                                        : "Month date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -396,7 +434,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
@@ -429,7 +467,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -469,9 +507,11 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                                 BorderRadius.circular(28), // Rounded corners
                             boxShadow: [
                               BoxShadow(
-                                color: greyDADA,
+                                color: grey9B9B.withOpacity(0.3),
+                                spreadRadius: 0,
                                 blurRadius: 1,
-                                offset: Offset(0, 1),
+                                offset: const Offset(
+                                    1, 3), // Changes position of shadow
                               ),
                             ],
                           ),
@@ -510,7 +550,7 @@ class CustomerOnVacationScreenCRMGM extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            height: 37.8,
+                            height: 45,
                             decoration: BoxDecoration(
                                 color: transparent,
                                 borderRadius: BorderRadius.circular(25),

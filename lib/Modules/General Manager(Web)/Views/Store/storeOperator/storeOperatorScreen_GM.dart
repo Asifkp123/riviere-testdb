@@ -17,14 +17,14 @@ class StoreOperatorScreenGM extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: whiteF7F7,
+      backgroundColor: whiteFFFF,
       body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        padding: const EdgeInsets.all(16),
         child: SingleChildScrollView(
           child: Consumer<MainProvider>(
             builder: (context,value,child) {
               return Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     color: whiteFFFF,
@@ -41,10 +41,10 @@ class StoreOperatorScreenGM extends StatelessWidget {
                           children: [
                             Expanded(
                               child: Container(
-                                height: height / 17,
+                                height: 48,
                                 decoration: BoxDecoration(
                                   color: whiteFFFF,
-                                  borderRadius: BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(12),
                                   border: Border.all(color: Color(0xFF9B9B9B).withOpacity(0.34)),
                                 ),
                                 child: TextField(
