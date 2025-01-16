@@ -143,9 +143,10 @@ class FiveGallonBottlePageSubApp extends StatelessWidget {
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(34),
                                 ),
+
                               ),
                               child: Text(
-                                'Order Now',
+                                'Order Nows',
                                 style: GoogleFonts.poppins(
                                   fontSize: width / 24,
                                   fontWeight: FontWeight.w500,

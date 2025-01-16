@@ -230,7 +230,8 @@ Widget orderTab(BuildContext context) {
 
                     return InkWell(
                       onTap: (){
-                        callNext(orderDetails_customerAppSub(), context);
+                        ///navigate to the order details
+                        // callNext(orderDetails_customerAppSub(), context);
                       },
                       child: Container(
                           padding: const EdgeInsets.symmetric(

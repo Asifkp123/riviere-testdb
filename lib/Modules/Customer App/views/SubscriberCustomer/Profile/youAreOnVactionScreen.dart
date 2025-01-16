@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/markVacationScreen.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Profile/profilescreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/my_functions.dart';
@@ -49,8 +50,11 @@ class YouAreOnVacationScreen extends StatelessWidget {
                 // Cancel Button
                 Expanded(
                   child: RoundedWhiteButton(
-                    width: MediaQuery.of(context).size.width / 2.4,
-                    text: "Cancel",
+                    width: MediaQuery.of(context).size.width / 2.5,
+                    text: "On Vacation",
+                    onPressed: () {
+                      back(context);
+                    },
                   ),
                 ),
                 SizedBox(width: 10), // Add space between buttons
@@ -62,7 +66,7 @@ class YouAreOnVacationScreen extends StatelessWidget {
                     },
                     child: RoundedBlueButton(
                       width: MediaQuery.of(context).size.width / 2.1,
-                      text: "Submit",
+                      text: "I'm Back!",
                     ),
                   ),
                 ),
@@ -246,8 +250,9 @@ void showLocationWithDrawalAlert(
               Expanded(
                 child: TextButton(
                   onPressed: () {
-                    // back(context);
-                    callNext(MarkVacationScreen(), context);
+
+                    callNext(ProfilescreenSubscriber(), context);
+                    // callNext(MarkVacationScreen(), context);
                   },
                   child: Container(
                     width: width / 2,

@@ -4,6 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -156,7 +158,9 @@ class AllNotificationScreenSubscribe_CA extends StatelessWidget {
                                   color: black0000,
                                 ),
                                 sizedBoxHT12,
-                                PrimaryButton_Widget(text: 'Buy Now', onPressed: (){})
+                                PrimaryButton_Widget(text: 'Buy Now', onPressed: (){
+                                  callNext(PaymentPageSubApp(), context);
+                                })
                               ],
                             ),
                           ),
