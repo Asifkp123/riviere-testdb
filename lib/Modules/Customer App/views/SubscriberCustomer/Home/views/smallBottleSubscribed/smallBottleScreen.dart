@@ -7,6 +7,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/Home/views/smallBottleSubscribed/widget/smallBottleGridView_Widget.dart';
+import 'package:riviere/Modules/Customer%20App/views/SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 
 import '../../../../../../../../Constants/fontSize.dart';
 import '../../../../../../../../Constants/fontWeights.dart';
@@ -145,7 +146,9 @@ class SmallBottleScreenSubscribedCA extends StatelessWidget {
                                 fontweight: wt700,
                                 fontSize: font14,
                                 textColor: yellowFF00,
-                                onPressed: (){}),
+                                onPressed: (){
+                                callNext(PaymentPageSubApp(), context);
+                                }),
       
                           ],
                         ),

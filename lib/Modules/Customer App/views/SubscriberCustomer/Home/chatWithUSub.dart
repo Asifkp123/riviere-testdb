@@ -16,59 +16,64 @@ class chatWithUSub extends StatelessWidget {
     TextEditingController messageController = TextEditingController();
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return Scaffold(
-      backgroundColor: whiteFFFF,
-      appBar:  Appbar_Widget(
-        title: 'Chat with Us',
-        onBackPressed: () {
-          back(context);
-        },
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
+    return SafeArea(
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Scaffold(
+          backgroundColor: whiteFFFF,
+          appBar:  Appbar_Widget(
+            title: 'Chat with Us',
+            onBackPressed: () {
+              back(context);
+            },
+          ),
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                Image.asset('assets/gif/chatWithUS.gif',scale: 3,),
 
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 35),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text_Widget(text: 'What problem are you experiencing?', fontSize: font14,fontweight: wt500,color: black1111,),
-                  sizedBoxHT10,
-                  _buildSupportOption(
-                    'I want manage my order',
-                    'View, cancel or return an order',
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 35),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text_Widget(text: 'What problem are you experiencing?', fontSize: font14,fontweight: wt500,color: black1111,),
+                      sizedBoxHT10,
+                      _buildSupportOption(
+                        'I want manage my order',
+                        'View, cancel or return an order',
+                      ),
+                      _buildSupportOption(
+                        'I want help with returns & refunds',
+                        'View, cancel or return an order',
+                      ),
+                      _buildSupportOption(
+                        'I Want help with other issues',
+                        'View, cancel or return an order',
+                      ),
+                      _buildSupportOption(
+                        'I want to contact the seller',
+                        'View, cancel or return an order',
+                      ),
+                    ],
                   ),
-                  _buildSupportOption(
-                    'I want help with returns & refunds',
-                    'View, cancel or return an order',
-                  ),
-                  _buildSupportOption(
-                    'I Want help with other issues',
-                    'View, cancel or return an order',
-                  ),
-                  _buildSupportOption(
-                    'I want to contact the seller',
-                    'View, cancel or return an order',
-                  ),
-                ],
-              ),
+                ),
+
+                // ChatInputBar(controller: , onSend: () {  },),
+              ],
             ),
-
-            // ChatInputBar(controller: , onSend: () {  },),
-          ],
+          ),
+          bottomNavigationBar: ChatInputBar(
+            controller: messageController,
+            onSend: () {
+              if (messageController.text.isNotEmpty) {
+                // Handle your send message logic here
+                print('Sending: ${messageController.text}');
+                messageController.clear();
+              }
+            },
+          ),
         ),
-      ),
-      bottomNavigationBar: ChatInputBar(
-        controller: messageController,
-        onSend: () {
-          if (messageController.text.isNotEmpty) {
-            // Handle your send message logic here
-            print('Sending: ${messageController.text}');
-            messageController.clear();
-          }
-        },
       ),
     );
   }

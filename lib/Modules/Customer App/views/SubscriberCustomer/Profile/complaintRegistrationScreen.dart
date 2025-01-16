@@ -56,29 +56,34 @@ class ComplaintRegistrationScreen extends StatelessWidget {
                     ),
                   ),
                   sizedBoxHT10,
-                  Container(
-                    height: height/16,
-                    width: width/2.2,
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: whiteFFFF),
-                      boxShadow: [
-                        BoxShadow(
-                          color: whiteEBEB,
-                          blurRadius: 6,
-                          spreadRadius: -0.25,
-                          offset: const Offset(0, 1),
+                  InkWell(
+                    onTap: () {
+                      callNext(PreviousComplaintPage(), context);
+                    },
+                    child: Container(
+                      height: height/16,
+                      width: width/2.2,
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: whiteFFFF),
+                        boxShadow: [
+                          BoxShadow(
+                            color: whiteEBEB,
+                            blurRadius: 6,
+                            spreadRadius: -0.25,
+                            offset: const Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text_Widget(
+                          text: "Previous Complaints",
+                          fontSize: 12,
+                          fontweight: FontWeight.w600,
+                          color: blue3F9D,
+                          textAlign: TextAlign.center,
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text_Widget(
-                        text: "Previous Complaints",
-                        fontSize: 12,
-                        fontweight: FontWeight.w600,
-                        color: blue3F9D,
-                        textAlign: TextAlign.center,
                       ),
                     ),
                   ),

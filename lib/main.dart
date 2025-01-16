@@ -73,13 +73,18 @@ import 'Modules/Cashier(Web)/Views/cashier_settlementreport.dart';
 import 'Modules/Cashier(Web)/Views/credit_settlement_screen.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionLC.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Subscription/subScriptionNowLC.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/AddToCart/addToCartSubApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Cart/cartpage_subscriber.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponListWidgetSubApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/FiveGallonBottleSubApp/FiveGallonDetailsPageSubApp.dart';
@@ -91,7 +96,7 @@ import 'Modules/Customer App/views/Login Screen/getOtpScreen.dart';
 import 'Modules/Customer App/views/Login Screen/otpScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/HomeScreenForLoginCustomerApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/BottomNavigation Bar/BottomNavigatioBarForSubscriberCustomer.dart';
-import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
+
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/hotCoolDispenser.dart';
 import 'Modules/Customer App/views/Login Screen/addLocationScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Cart/cartpage.dart';
@@ -343,15 +348,15 @@ class MyApp extends StatelessWidget {
 
         // home: DashboardScreenForGM(),
         // home: RouteScreenGM(),
-         // home: ServiceStatusCustomerDetails(),
+        // home: ServiceStatusCustomerDetails(),
         // home: ServiceTechnicianHomeScreen(),
         // home: HomeScreen(),
         // home: HeadCashierRoutes(),
         // home: BestofferScreen(),
         // home: CouponPageSubApp(),
-        // home: CouponListWidgetSubApp(context),
+        home: BestofferScreen(),
         // home: BottomNavigationBarForSubscriberCustomer(),
-            home: SplashscreenCustomerApp(),
+        //     home: SplashscreenCustomerApp(),
 
 
 

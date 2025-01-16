@@ -35,6 +35,15 @@ class CouponPageSubApp extends StatelessWidget {
               fontSize: width / 22.83,
             ),
           ),
+          leading: IconButton(
+              onPressed: () {
+                back(context);
+              },
+              icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
+                  ),
+          ),
           backgroundColor:Colors.grey.withOpacity(0.10),
         ),
         body: SingleChildScrollView(
@@ -62,18 +71,18 @@ class CouponPageSubApp extends StatelessWidget {
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: List.generate(downNmae.length, (subIndex) {
-                          return Container(
-                            margin: EdgeInsets.symmetric(horizontal: 8),
-                            width: width / 1.55,
-                            child: Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                // Main Card Container
-                                InkWell(
-                                  onTap: () {
-                                    callNext(BestOfferSC(), context);
-                                  },
-                                  child:
+                          return InkWell(
+                            onTap: () {
+                              callNext(BestOfferSC(), context);
+                              print("Navigate to bestoffer");
+                            },
+                            child: Container(
+                              margin: EdgeInsets.symmetric(horizontal: 8),
+                              width: width / 1.55,
+                              child: Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Main Card Container
                                   Container(
                                     decoration: BoxDecoration(
                                       color: Colors.white,
@@ -167,40 +176,40 @@ class CouponPageSubApp extends StatelessWidget {
                                       ],
                                     ),
                                   ),
-                                ),
-                                // Overlapping Bottle Group Image
-                                Positioned(
-                                  top: 44,
-                                  child: Image.asset(
-                                    "assets/bottleGroup.png",
-                                    width: 240,
-                                    height: 240,
-                                  ),
-                                ),
-                                // Positioned Price Text
-                                Positioned(
-                                  left: width / 2.56,
-                                  bottom: height / 2.40,
-                                  child: Text(
-                                    "420 AED",
-                                    style: GoogleFonts.balooChettan2(
-                                      color: Colors.white,
-                                      fontSize: font22,
-                                      fontWeight: wt800,
+                                  // Overlapping Bottle Group Image
+                                  Positioned(
+                                    top: 44,
+                                    child: Image.asset(
+                                      "assets/bottleGroup.png",
+                                      width: 240,
+                                      height: 240,
                                     ),
                                   ),
-                                ),
-                                // Add the GIF Positioned on the left
-                                Positioned(
-                                  left: width/44.56,
-                                  bottom: height / 2.80,
-                                  child: Image.asset(
-                                    "assets/gif/offer.gif",
-                                    width: 120,
-                                    height: 120,
+                                  // Positioned Price Text
+                                  Positioned(
+                                    left: width / 2.56,
+                                    bottom: height / 2.40,
+                                    child: Text(
+                                      "420 AED",
+                                      style: GoogleFonts.balooChettan2(
+                                        color: Colors.white,
+                                        fontSize: font22,
+                                        fontWeight: wt800,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ],
+                                  // Add the GIF Positioned on the left
+                                  Positioned(
+                                    left: width/44.56,
+                                    bottom: height / 2.80,
+                                    child: Image.asset(
+                                      "assets/gif/offer.gif",
+                                      width: 120,
+                                      height: 120,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           );
                         }),
