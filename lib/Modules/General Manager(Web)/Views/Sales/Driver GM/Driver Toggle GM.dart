@@ -72,79 +72,81 @@ class DriverToggleGm extends StatelessWidget {
                         Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 8),
-                              width:490,
-                              height: 55,
-                              decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(10),
-                                  border: Border.all(
-                                      color: CupertinoColors.inactiveGray
-                                          .withOpacity(0.34))),
-                              child: Center(
-                                child: Row(
-                                  children: [
-                                    _buildToggleButton(
-                                      context,
-                                      0,
-                                      'Active',
-                                      count: 50,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(
-                                      context,
-                                      1,
-                                      'Vacation',
-                                      count: 50,
-                                    ),
-                                    const SizedBox(width: 8),
-                                    _buildToggleButton(
-                                      context,
-                                      2,
-                                      'Leave',
-                                      count: 50,
-                                    ),
-                                  ],
+                            Expanded(
+                              child: Container(
+                                padding: EdgeInsets.symmetric(horizontal: 8),
+                                height: 55,
+                                decoration: BoxDecoration(
+                                    color: Colors.transparent,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(
+                                        color: CupertinoColors.inactiveGray
+                                            .withOpacity(0.34))),
+                                child: Center(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          0,
+                                          'Active',
+                                          count: 50,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          1,
+                                          'Vacation',
+                                          count: 50,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Expanded(
+                                        child: _buildToggleButton(
+                                          context,
+                                          2,
+                                          'Leave',
+                                          count: 50,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
                             sizedBoxWT15,
-                            Flexible(
-                              child: Row(
-                                children: [
-                                  Container(
-                                    width: width / 2.99,
-                                    height: height / 18,
-                                    decoration: BoxDecoration(
-                                      color: Colors.transparent,
-                                      borderRadius: BorderRadius.circular(15),
-                                      border:
-                                      Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
-                                    ),
-                                    child: TextField(
-                                      decoration: InputDecoration(
-                                        prefixIcon: Icon(Icons.search,
-                                            color: grey9B9B, size: 20),
-                                        hintText:
-                                        "Search Name, EMP ID",
-                                        hintStyle: TextStyle(
-                                            color: grey9B9B, fontSize: 14),
-                                        filled: true,
-                                        fillColor: Colors.transparent,
-                                        contentPadding:
-                                        const EdgeInsets.symmetric(
-                                            vertical: 0, horizontal: 16),
-                                        alignLabelWithHint: true,
-                                        border: OutlineInputBorder(
-                                          borderRadius:
-                                          BorderRadius.circular(30),
-                                          borderSide: BorderSide.none,
-                                        ),
+                            Expanded(
+                              child: Container(
+                                height: height / 13,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(15),
+                                  border:
+                                  Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
+                                ),
+                                child: Center(
+                                  child: TextField(
+                                    decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.search,
+                                          color: grey9B9B, size: 20),
+                                      hintText:
+                                      "Search Name, EMP ID",
+                                      hintStyle: TextStyle(
+                                          color: grey9B9B, fontSize: 14),
+                                      contentPadding:
+                                      const EdgeInsets.symmetric(
+                                          vertical: 0, horizontal: 16),
+                                      alignLabelWithHint: true,
+                                      border: OutlineInputBorder(
+                                        borderRadius:
+                                        BorderRadius.circular(30),
+                                        borderSide: BorderSide.none,
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                           ],
@@ -194,9 +196,9 @@ class DriverToggleGm extends StatelessWidget {
         branchController.updateSelectedDriverGMIndex(index);
       },
       child: Container(
-        height: 40,
-        width: 150,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        height: 37,
+        // width: 150,
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),
@@ -216,7 +218,7 @@ class DriverToggleGm extends StatelessWidget {
             if (count != null) ...[
               const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 15, ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.white.withOpacity(0.2)

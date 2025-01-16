@@ -113,8 +113,6 @@ class SalesExecutiveToggle extends StatelessWidget {
                                     prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
                                     hintText: "Search Name, EMP ID",
                                     hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                                    filled: true,
-                                    fillColor: Colors.transparent,
                                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(

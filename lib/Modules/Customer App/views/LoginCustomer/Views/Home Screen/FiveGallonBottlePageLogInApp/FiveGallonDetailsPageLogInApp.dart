@@ -214,7 +214,21 @@ class FiveGallonBottleDetailsLoginApp extends StatelessWidget {
                         Expanded(
                           child: InkWell(
                             onTap: () {
-                              callNext(addToCartLogInApp(), context);
+                              // Show the dialog with the GIF
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) {
+                                  return Center(
+                                    child: Image.asset("assets/gif/cartLoading.gif"),
+                                  );
+                                },
+                              );
+
+
+                              Future.delayed(Duration(seconds: 3), () {
+                                Navigator.of(context).pop();
+                              });
                             },
                             child: Container(
                               height: height / 18,

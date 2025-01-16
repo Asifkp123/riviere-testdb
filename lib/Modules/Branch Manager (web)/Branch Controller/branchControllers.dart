@@ -320,6 +320,80 @@ class BranchController extends ChangeNotifier {
     }
   }
 
+  // Date picker for Salesmen Business Management Sales Report Tab Page
+
+  TextEditingController fromDateControllerForSalesMenBMSalesReport = TextEditingController();
+  TextEditingController toDateControllerForSalesMenBMSalesReport = TextEditingController();
+
+  DateTime? selectedFromDateSalesMenBMSalesReport;
+  DateTime? selectedToDateSalesMenBMSalesReport;
+
+  Future<void> fromDatePickerForSalesMenBMSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateSalesMenBMSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateSalesMenBMSalesReport) {
+      selectedFromDateSalesMenBMSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerForSalesMenBMSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateSalesMenBMSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateSalesMenBMSalesReport) {
+      selectedToDateSalesMenBMSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+  // Date picker for Driver Sales Report Tab Page
+
+  TextEditingController fromDateControllerForDriverSalesReport = TextEditingController();
+  TextEditingController toDateControllerForDriverSalesReport = TextEditingController();
+
+  DateTime? selectedFromDateDriverSalesReport;
+  DateTime? selectedToDateDriverSalesReport;
+
+  Future<void> fromDatePickerForDriverSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedFromDateDriverSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedFromDateDriverSalesReport) {
+      selectedFromDateDriverSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+  Future<void> toDatePickerForDriverSalesReport(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: selectedToDateDriverSalesReport ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2050),
+    );
+
+    if (picked != null && picked != selectedToDateDriverSalesReport) {
+      selectedToDateDriverSalesReport = picked;
+      notifyListeners();
+    }
+  }
+
+
+
 
   ///route for Missing Excess
 
@@ -339,11 +413,32 @@ class BranchController extends ChangeNotifier {
 
   void setSelectedIndex(int index) {
     _selectedIndex = index;
-    notifyListeners(); //
+    notifyListeners();
   }
 
-  // Tab Bar For creditors List For Sales Exicutive
+  // Sales report tab bar for Salesmen Business Management
+  int _selectedSalesMenBMIndex = 0;
 
+  int get selectedSalesMenBMIndex => _selectedSalesMenBMIndex;
+
+  void setSelectedSalesMenBMIndex(int index) {
+    _selectedSalesMenBMIndex = index;
+    notifyListeners();
+  }
+
+  // Sales report tab bar for Driver
+  int _selectedDriverIndex = 0;
+
+  int get selectedDriverIndex => _selectedDriverIndex;
+
+  void setSelectedDriverIndex(int index) {
+    _selectedDriverIndex = index;
+    notifyListeners();
+  }
+
+
+
+  // Tab Bar For creditors List For Sales Exicutive
   String _currentItem = 'Creditors';
   String get currentItem => _currentItem;
 
@@ -353,7 +448,31 @@ class BranchController extends ChangeNotifier {
     notifyListeners();
   }
 
-   // Tab bar for Missing And ExcessPage
+// Tab Bar For Salesmen Business Management
+  String _currentSalesMenBMTab = 'Creditors';
+  String get currentSalesMenBMTab => _currentSalesMenBMTab;
+
+// Function to update the selected tab
+  void updateSalesMenBMTab(String tabName) {
+    _currentSalesMenBMTab = tabName;
+    notifyListeners();
+  }
+
+  // Tab Bar For Driver
+  String _currentSalesReportDriverBmTab = 'Creditors';
+  String get currentSalesReportDriverBmTab => _currentSalesReportDriverBmTab;
+
+// Function to update the selected tab
+  void updateSalesReportDriverBmTab(String tabName) {
+    _currentSalesReportDriverBmTab = tabName;
+    notifyListeners();
+  }
+
+
+
+
+
+  // Tab bar for Missing And ExcessPage
   String _selectedCategoryForMissingExcess = "Missing";
   int _pageIndex = 0;
 

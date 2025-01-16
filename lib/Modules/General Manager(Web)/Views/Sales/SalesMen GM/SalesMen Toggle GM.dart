@@ -125,7 +125,7 @@ class SalesMenToggleGm extends StatelessWidget {
                             sizedBoxWT15,
                             Expanded(
                               child: Container(
-                                height: height / 15,
+                                height: height / 13,
                                 decoration: BoxDecoration(
                                   color: Colors.transparent,
                                   borderRadius: BorderRadius.circular(15),
@@ -133,23 +133,23 @@ class SalesMenToggleGm extends StatelessWidget {
                                       color: Color(0xFF9B9B9B)
                                           .withOpacity(0.20)),
                                 ),
-                                child: TextField(
-                                  decoration: InputDecoration(
-                                    prefixIcon: Icon(Icons.search,
-                                        color: grey9B9B, size: 20),
-                                    hintText: "Search Name, EMP ID",
-                                    hintStyle: TextStyle(
-                                        color: grey9B9B, fontSize: 14),
-                                    filled: true,
-                                    fillColor: Colors.transparent,
-                                    contentPadding:
-                                        const EdgeInsets.symmetric(
-                                            vertical: 0, horizontal: 16),
-                                    alignLabelWithHint: true,
-                                    border: OutlineInputBorder(
-                                      borderRadius:
-                                          BorderRadius.circular(30),
-                                      borderSide: BorderSide.none,
+                                child: Center(
+                                  child: TextField(
+                                    decoration: InputDecoration(
+                                      prefixIcon: Icon(Icons.search,
+                                          color: grey9B9B, size: 20),
+                                      hintText: "Search Name, EMP ID",
+                                      hintStyle: TextStyle(
+                                          color: grey9B9B, fontSize: 14),
+                                      contentPadding:
+                                          const EdgeInsets.symmetric(
+                                              vertical: 0, horizontal: 16),
+                                      alignLabelWithHint: true,
+                                      border: OutlineInputBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(3),
+                                        borderSide: BorderSide.none,
+                                      ),
                                     ),
                                   ),
                                 ),

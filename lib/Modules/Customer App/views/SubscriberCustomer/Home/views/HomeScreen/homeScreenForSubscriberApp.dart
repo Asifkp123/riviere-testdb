@@ -17,6 +17,7 @@ import '../../../../LoginCustomer/Views/Home Screen/Widget/LocationSelectionWidg
 import '../../chatWithUSub.dart';
 import '../notificationScreen/notificationScreenSubsc_CA.dart';
 import '../smallBottleSubscribed/smallBottleScreen.dart';
+import '../../../../LoginCustomer/Views/Home Screen/Widget/NotificationAnimationLoginApp.dart';
 import 'AccessoriesPageSubApp/AccessoriesPageSubApp.dart';
 import 'CouponPage/CouponPageSubApp.dart';
 import 'FiveGallonBottleSubApp/FiveGallonBottlePageSubApp.dart';
@@ -24,6 +25,7 @@ import 'Widget/CustomCarouselSubAppCustomer.dart';
 import 'Widget/CustomerSupportContainerSubApp.dart';
 import 'Widget/LastListSubApp.dart';
 import 'Widget/LocationSelectionWidgetSubApp.dart';
+import 'Widget/NotificationWidgetSubApp.dart';
 import 'Widget/PhoneOrderContainerSubApp.dart';
 import 'Widget/SearchBarForSubscriberApp.dart';
 import 'Widget/dynamicContainerSubApp.dart';
@@ -155,15 +157,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       scale: 4,
                     ),
                   ),
-                  InkWell(
-                    onTap: () {
-                      callNext(NotificationScreenSubscribed_CA(), context);
-                    },
-                    child: Image.asset(
-                      "assets/images/notification.png",
-                      scale: 3,
-                    ),
+                  SizedBox(
+                    width: 8,
                   ),
+                  NotificationBellWidgetSubApp(),
                 ],
               ),
               elevation: 0,
@@ -246,7 +243,11 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   fontSize: width/37.50,
                                   fontweight: wt500,
                                   color: Colors.black,
-                                ),],),), ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                         Positioned(
                           bottom: height/10.67,
                           right: 0,
@@ -255,8 +256,15 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                             width: width / 7,
                             decoration: BoxDecoration(
                               image: DecorationImage(
-                                image: AssetImage('assets/gif/infrom.gif'),scale:6 ,  ),
-                            ), ),), ],),
+                                image: AssetImage('assets/gif/infrom.gif'),scale:6 ,
+
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
                     //bottle left Container
                     sizedBoxHT20,
                     Column(
@@ -306,7 +314,12 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                               child: Image.asset(
                                                 "assets/gif/homeWatterFlow.gif",
                                                 fit: BoxFit.cover,
-                                              ),  ),  ), ),),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+
                                       // Content Layer
                                       Positioned.fill(
                                         child: Column(
@@ -344,7 +357,10 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                 color: Colors.white,
                                                 fontSize: 90,
                                                 fontWeight: FontWeight.w900,
-                                              ),  ),
+                                              ),
+                                            ),
+
+                                            // Button
                                             ElevatedButton(
                                               onPressed: () {
                                                 callNext(CouponPageSubApp(), context);
@@ -365,7 +381,19 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                   fontSize: 12,
                                                   color: Colors.black,
                                                   fontWeight: wt700,
-                                                ), ), ),  ],  ), ), ],  ),  ),), ) ://Second Container
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            )
+
+                                ://Second Container
                             Container(
                               height: 340,
                               padding: EdgeInsets.symmetric(horizontal: width / 19.56, vertical: 12),
@@ -406,10 +434,16 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         style: TextStyle(
                                           color: Colors.black,
                                           fontSize: 12,
-                                        ),   ),   ],  ),
+                                        ),
+                                      ),
+
+                                    ],
+                                  ),
                                   sizedBoxHT25,
                                   ElevatedButton(
-                                    onPressed: () { CouponPage();                               },
+                                    onPressed: () {
+                                      CouponPageSubApp();
+                                    },
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Color(0xff2C3F9D).withOpacity(1),
                                       padding: EdgeInsets.symmetric(
@@ -426,7 +460,14 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         fontSize: 11,
                                         color: Colors.white,
                                         fontWeight: wt700,
-                                      ), ),  ), ], ), ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+
                             SizedBox(width: 7,),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -452,7 +493,12 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                   scale: 4.60,
                                   onTap: () {
                                     callNext(FiveGallonBottlePageSubApp(), context);
-                                  },  ),  ],  ) ],  ),
+                                  },
+                                ),
+                              ],
+                            )
+                          ],
+                        ),
                         sizedBoxHT10,
                         Row(
                           children: [
@@ -506,32 +552,38 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                       ),
                     ),
 
-                    SizedBox(height: height/56.78,),
+                    SizedBox(
+                      height: height / 56.78,
+                    ),
                     Stack(
                       children: [
-                        Container(
-                          height: height / 2.10,
-                          color: Colors.transparent,
+                        Container(padding: EdgeInsets.all(10),
+                          height: height / 2.0,
+                          //color: Colors.transparent,
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             children: List.generate(downNmae.length, (subIndex) {
-                              return InkWell(
-                                  onTap: () {
-                                callNext(BestOfferSC(), context);
-                              },child:
-                                Container(
-                                margin: EdgeInsets.symmetric(horizontal: 8),
-                                width: width / 1.55,
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    // Main Card Container
-                                    Container(
+                              return Stack(
+                                alignment: Alignment.center,
+                                children: [
+                                  // Main Card Container with Shadow
+                                  InkWell(
+                                    onTap: () {
+                                      callNext(BestOfferSC(), context);
+                                    },
+                                    child: Container(margin: EdgeInsets.all(5),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(28),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withOpacity(0.10),
+                                            spreadRadius: 0,
+                                            blurRadius: 7,
+                                            offset: Offset(0, 5),
+                                          ),
+                                        ],
                                       ),
-
                                       child: Column(
                                         mainAxisAlignment: MainAxisAlignment.start,
                                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -566,7 +618,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                             ),
                                           ),
                                           // Spacer for the overlapped image
-                                          SizedBox(height: 30),
+                                          SizedBox(height: 40),
                                           Padding(
                                             padding: EdgeInsets.symmetric(horizontal: 12),
                                             child: Column(
@@ -576,7 +628,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                 Text(
                                                   "Buy 60 Five Gallon Bottle",
                                                   style: GoogleFonts.poppins(
-                                                    fontSize: width / 25.68,
+                                                    fontSize: 14,
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
@@ -591,7 +643,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                     child: Text(
                                                       "Add-Ons",
                                                       style: GoogleFonts.poppins(
-                                                        fontSize: 11,
+                                                        fontSize: 12,
                                                         color: Color(0xffD64700).withOpacity(1),
                                                         fontWeight: wt400,
                                                       ),
@@ -602,7 +654,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                 Text(
                                                   "10 FIVE GALLON +",
                                                   style: GoogleFonts.poppins(
-                                                    fontSize: width / 25.68,
+                                                    fontSize: 15,
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
@@ -610,7 +662,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                                 Text(
                                                   "COOLER FREE",
                                                   style: GoogleFonts.poppins(
-                                                    fontSize: width / 25.68,
+                                                    fontSize: 15,
                                                     fontWeight: FontWeight.w400,
                                                   ),
                                                 ),
@@ -620,46 +672,39 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                    // Overlapping Bottle Group Image
-                                    Positioned(
-                                      top: 44,
-                                      child: Image.asset(
-                                        "assets/bottleGroup.png",
-                                        width: 240,
-                                        height: 240,
+                                  ),
+                                  // Overlapping Bottle Group Image
+                                  Positioned(
+                                    top: 45,
+                                    child: Image.asset(
+                                      "assets/bottleGroup.png",
+                                      scale: 6.5,
+                                    ),
+                                  ),
+                                  // Positioned Price Text
+                                  Positioned(
+                                    left: width / 2.56,
+                                    bottom: height / 2.40,
+                                    child: Text(
+                                      "420 AED",
+                                      style: GoogleFonts.balooChettan2(
+                                        color: Colors.white,
+                                        fontSize: font22,
+                                        fontWeight: wt800,
                                       ),
                                     ),
-
-                                    // Positioned Price Text
-                                    Positioned(
-                                      left: width / 2.56,
-                                      bottom: height / 2.40,
-                                      child: Text(
-                                        "420 AED",
-                                        style: GoogleFonts.balooChettan2(
-                                          color: Colors.white,
-                                          fontSize: font22,
-                                          fontWeight: wt800,
-                                        ),
-                                      ),
+                                  ),
+                                  // Add the GIF Positioned on the left
+                                  Positioned(
+                                    left: width / 44.56,
+                                    bottom: height / 2.80,
+                                    child: Image.asset(
+                                      "assets/gif/offer.gif",
+                                      width: 120,
+                                      height: 120,
                                     ),
-                                    // Add the GIF Positioned on the left
-                                    Positioned(
-                                      left: width/44.56,
-                                      bottom: height / 2.80,
-                                      child: Image.asset(
-                                        "assets/gif/offer.gif",
-                                        width: 120,
-                                        height: 120,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-
-
-
-
+                                  ),
+                                ],
                               );
                             }),
                           ),
@@ -711,20 +756,6 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     //PhoneOrder Container
                     SizedBox(height: height/58.87,),
                     PhoneOrderContainerSubApp(),
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

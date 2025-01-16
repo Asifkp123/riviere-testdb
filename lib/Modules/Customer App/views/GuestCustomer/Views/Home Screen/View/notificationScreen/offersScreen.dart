@@ -8,6 +8,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../../../Constants/fontWeights.dart';
+import '../../../../../../../../Constants/my_functions.dart';
+import '../../../Payment/PaymentPageGuestApp.dart';
 
 
 
@@ -135,7 +137,9 @@ class OffersScreenNotification_CA extends StatelessWidget {
                             color: black0000,
                           ),
                           sizedBoxHT12,
-                          PrimaryButton_Widget(text: 'Buy Now', onPressed: (){})
+                          PrimaryButton_Widget(text: 'Buy Now', onPressed: (){
+                            callNext(PaymentpageGuestApp(), context);
+                          })
                         ],
                       ),
                     ),
