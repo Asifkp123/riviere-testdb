@@ -31,76 +31,81 @@ class CorporateCustomersForCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF4F4,
-      body: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child:Column(
-            children: [
-
-              Row(
+    return LayoutBuilder(
+      builder: (context,BoxConstraints constraints) {
+        return Scaffold(
+          backgroundColor: whiteFFFF,
+          body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child:Column(
                 children: [
-                  InkWell(
-                    onTap: () {
-                      back(context);
-                    },
-                    child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+
+                  Row(
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          back(context);
+                        },
+                        child: const Icon(Icons.arrow_back_ios_new, size: 18, color: black1B1F),
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Corporate Customers',
+                        fontSize: 16,
+                        fontweight: wt600,
+                        color: black1111,
+                      ),
+                    ],
                   ),
-                  sizedBoxWT10,
-                  Text_Widget(
-                    text: 'Corporate Customers',
-                    fontSize: 16,
-                    fontweight: wt600,
-                    color: black1111,
+                  sizedBoxHT20,
+
+
+                  Expanded(
+                    child: Row(
+                      children: [
+
+                        constraints.maxWidth>1000? Expanded(
+                          flex: 1,
+                          child: _buildSummarySection(),
+                        ):_buildSummarySection(),
+
+                        sizedBoxWT10,
+
+                        Expanded(
+                          flex: 3,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              boxShadow: [
+                                BoxShadow(
+                                  offset: const Offset(0, 4),
+                                  blurRadius: 10,
+                                  spreadRadius: -2,
+                                  color: Colors.black.withOpacity(0.1),
+                                ),
+                              ],
+                            ),
+                            child: Column(
+                              children: [
+                                Expanded(child: _buildMainTableSection())
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
-              ),
-              sizedBoxHT20,
-
-
-              Expanded(
-                child: Row(
-                  children: [
-
-                    Flexible(
-                      flex: 1,
-                      child: _buildSummarySection(),
-                    ),
-
-                    sizedBoxWT10,
-
-                    Flexible(
-                      flex: 3,
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          boxShadow: [
-                            BoxShadow(
-                              offset: const Offset(0, 4),
-                              blurRadius: 10,
-                              spreadRadius: -2,
-                              color: Colors.black.withOpacity(0.1),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          children: [
-                            Expanded(child: _buildMainTableSection())
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          )
-      ),
+              )
+          ),
+        );
+      }
     );
   }
   Widget _buildSummarySection() {
     return Container(
+      width: 230,
       margin: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +177,7 @@ class CorporateCustomersForCashier extends StatelessWidget {
 
   Widget _buildSalesByCardHeader() {
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         image: const DecorationImage(
