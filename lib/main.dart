@@ -45,6 +45,7 @@ import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'Modules/Admin(web)/views/addRoutesScreen/addRoutesScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 
+import 'Modules/Branch Manager (web)/views/CRM/newCustomerScreenCRM_BM.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
 import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
@@ -99,7 +100,6 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScre
 import 'Modules/Customer App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/CouponPage/CouponPageLogInApp.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -128,6 +128,7 @@ import 'Modules/Customer App/views/LoginCustomer/Views/Profile/MyordersCustomer.
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/customerSupportLogin.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Profile/invoice_customer.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bottleProductDetailsScreenSubscribed_CA.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/doNotDisturbScreen_CA.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/hot&coolDispenserSC.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/informationScreen.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/notificationScreen/offersScreen.dart';

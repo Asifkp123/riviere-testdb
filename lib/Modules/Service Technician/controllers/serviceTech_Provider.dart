@@ -62,6 +62,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ServiceTechProvider with ChangeNotifier{
 
@@ -198,6 +199,35 @@ class ServiceTechProvider with ChangeNotifier{
       notifyListeners();
     }
   }
+
+
+  Future<void> launchWhatsApp() async {
+    try {
+      final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
+
+      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+        // If WhatsApp app fails, try web version
+        final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
+        if (!await launchUrl(webWhatsappUri, mode: LaunchMode.externalApplication)) {
+          throw 'Erorr';
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  Future<void> launchPhoneDialer() async {
+    try {
+      final Uri phoneUri = Uri.parse("tel:+917994152461");
+      if (!await launchUrl(phoneUri, mode: LaunchMode.externalApplication)) {
+        throw 'Error launching phone dialer';
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
 
 
 }

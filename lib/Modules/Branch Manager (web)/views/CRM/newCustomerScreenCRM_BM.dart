@@ -39,7 +39,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
   ];
 
   List<List<String>> allRows = [
-    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
+    ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', "Pending", ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Pending', ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
     ['Aflah Shadil', 'Residence Customer', 'Aflah Shadil', '10265', '', '1485','30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485','','30/09/2024', '10:30 AM', 'Production Unit DXB', 'Active', ],
@@ -100,7 +100,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 40,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -142,7 +142,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           builder: (context,value,child) {
                             return Expanded(
                               child: Container(
-                                height: 37.8,
+                                height: 40,
                                 decoration: BoxDecoration(
                                     color: whiteFFFF,
                                     borderRadius: BorderRadius.circular(25),
@@ -181,7 +181,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       ),
                       sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 40,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -203,9 +203,9 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           textColor: black0000,)
                         ,
                       )),
-                      sizedBoxWT58,
+                      sizedBoxWT12,
                       Expanded(child: Container(
-                        height: 37.8,
+                        height: 40,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -227,11 +227,10 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           textColor: black0000,)
                         ,
                       )),
-
-                      sizedBoxWT58,
+                      sizedBoxWT12,
                       Expanded(child: Container(
                         width: 154,
-                        padding: EdgeInsets.symmetric(vertical: 9.5,),
+                        padding: EdgeInsets.symmetric(vertical: 10,),
                         margin: EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: blue3F9D, // Background color
@@ -254,7 +253,8 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           ],
                         ),
                       ),),
-                      sizedBoxWT40,
+                      sizedBoxWT12,
+
                       CircleAvatar(
                         backgroundColor: blue3F9D,
                         radius: 22  ,
@@ -268,7 +268,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Container(
-                            height: 37.8,
+                            height: 40,
                             decoration: BoxDecoration(
                                 color: transparent,
                                 borderRadius: BorderRadius.circular(25),
@@ -507,7 +507,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w500),)
                         ),
-                        sizedBoxWT10,
+                        sizedBoxWT8,
                         Icon(Icons.filter_list,  color: black0000,size: 20,)
                         // Image.asset(
                         //   'assets/icons/sortIcon.png',
@@ -572,7 +572,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                               ),
                             ),
                           );
-                        }  else if (columns[colIndex] == "Status") {
+                        }  else if (columns[colIndex] == 'Customer Status') {
                           Color containerColor;
                           String statusText = cell;
                           Color textColor = black0000;
@@ -587,9 +587,7 @@ class NewCustomerScreencrmBm extends StatelessWidget {
                           }else{
                             containerColor = Colors.grey;
 
-                          }
-
-                          return DataCell(
+                          }return DataCell(
                             Center(
                               child: Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
