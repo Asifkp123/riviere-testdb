@@ -209,9 +209,9 @@ class DriverToggleGm extends StatelessWidget {
         branchController.updateSelectedDriverGMIndex(index);
       },
       child: Container(
-        height: 40,
-        width: 150,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        height: 37,
+        // width: 150,
+        padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: isSelected ? const Color(0xFF3F51B5) : Colors.grey[100],
           borderRadius: BorderRadius.circular(10),

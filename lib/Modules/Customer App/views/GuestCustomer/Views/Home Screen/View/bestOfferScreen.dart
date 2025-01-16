@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/Cart/cartpage.dart';
 import 'package:riviere/Modules/Customer%20App/widget/containerWidget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../Constants/SizedBox.dart';
@@ -406,20 +407,25 @@ class BestofferScreen extends StatelessWidget {
 
                                         Padding(
                                           padding: const EdgeInsets.only(left: 80),
-                                          child: Container(
-                                            height: height / 22,
-                                            width: width / 3,
-                                            decoration: BoxDecoration(
-                                              color: blue2C3F, // Blue background
-                                              borderRadius: BorderRadius.circular(50), // Rounded corners
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                'Buy Now',
-                                                style: TextStyle(
-                                                  color: Colors.white, // White text color
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold,
+                                          child: InkWell(
+                                            onTap: () {
+                                              callNext(PaymentpageGuestApp(), context);
+                                            },
+                                            child: Container(
+                                              height: height / 22,
+                                              width: width / 3,
+                                              decoration: BoxDecoration(
+                                                color: blue2C3F, // Blue background
+                                                borderRadius: BorderRadius.circular(50), // Rounded corners
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  'Buy Now',
+                                                  style: TextStyle(
+                                                    color: Colors.white, // White text color
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
                                                 ),
                                               ),
                                             ),
@@ -450,29 +456,78 @@ class BestofferScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Adjust spacing between the containers
                 children: [
                   // Go to Cart Container
-                  Container(
-                    height: height / 14,
-                    width: width / 2.4,
-                    padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
-                    decoration: BoxDecoration(
-                      color: whiteFFFF, // White background
-                      borderRadius: BorderRadius.circular(50), // Rounded corners
-                      border: Border.all(color: whiteFFFF, width: 2), // White border
-                    ),
-                    child: Center(
-                      child: InkWell(
+                  Consumer<CustomerController>(
+                    builder: (context, subValue, child) {
+                      return InkWell(
                         onTap: () {
-                          callNext(addToCartGuestApp(), context);
+                          if (subValue.buttonText == "Go to Cart") {
+                            // Navigate to CartpageSubscriber
+                            Navigator.of(context).push(
+                              MaterialPageRoute(builder: (context) => Cartpage()),
+                            );
+                          } else {
+                            // Show the dialog with the GIF
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) {
+                                return Center(
+                                  child: Image.asset("assets/gif/cartLoading.gif"),
+                                );
+                              },
+                            );
+
+                            Future.delayed(Duration(seconds: 3), () {
+                              Navigator.of(context).pop();
+                              subValue.updateButtonText("Go to Cart");
+                            });
+                          }
                         },
-                        child: Text_Widget( // Assuming Text_Widget exists and works properly
-                          text: 'Go to Cart',
-                          color: blue2C3F, // Blue text color
-                          fontSize: 16,
-                          fontweight: FontWeight.w600,
+                        child: Container(
+                          height: height / 14,
+                          width: width / 2,
+                          padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                          decoration: BoxDecoration(
+                            color: whiteFFFF, // White background
+                            borderRadius: BorderRadius.circular(50), // Rounded corners
+                            border: Border.all(color: whiteFFFF, width: 2), // White border
+                          ),
+                          child: Center(
+                            child: Text_Widget(
+                              // Assuming Text_Widget exists and works properly
+                              text: subValue.buttonText,
+                              color: blue2C3F, // Blue text color
+                              fontSize: 16,
+                              fontweight: FontWeight.w600,
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
+                  // Container(
+                  //   height: height / 14,
+                  //   width: width / 2.4,
+                  //   padding: const EdgeInsets.symmetric(horizontal: 30), // Padding inside the container
+                  //   decoration: BoxDecoration(
+                  //     color: whiteFFFF, // White background
+                  //     borderRadius: BorderRadius.circular(50), // Rounded corners
+                  //     border: Border.all(color: whiteFFFF, width: 2), // White border
+                  //   ),
+                  //   child: Center(
+                  //     child: InkWell(
+                  //       onTap: () {
+                  //         callNext(addToCartGuestApp(), context);
+                  //       },
+                  //       child: Text_Widget( // Assuming Text_Widget exists and works properly
+                  //         text: 'Go to Cart',
+                  //         color: blue2C3F, // Blue text color
+                  //         fontSize: 16,
+                  //         fontweight: FontWeight.w600,
+                  //       ),
+                  //     ),
+                  //   ),
+                  // ),
                   // Buy Now Container
                   InkWell(
                     onTap: () {

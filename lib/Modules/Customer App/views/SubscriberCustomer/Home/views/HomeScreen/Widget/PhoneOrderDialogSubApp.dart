@@ -14,7 +14,7 @@ class OrderNowDialogSubApp extends StatelessWidget {
       ),
       elevation: 8,
       child: Container(
-        width: 400,
+        width: MediaQuery.of(context).size.width * 0.9,
         padding:  EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,

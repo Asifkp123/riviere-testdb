@@ -31,13 +31,14 @@ class CompanyAdjustmentForCashier extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: whiteF4F4,
+    return   LayoutBuilder(
+        builder: (context,BoxConstraints constarints) {
+          return Scaffold(
+      backgroundColor: Colors.white,
       body: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
           child:Column(
             children: [
-
               Row(
                 children: [
                   InkWell(
@@ -62,14 +63,18 @@ class CompanyAdjustmentForCashier extends StatelessWidget {
                 child: Row(
                   children: [
 
-                    Flexible(
-                      flex: 1,
-                      child: _buildSummarySection(),
-                    ),
+                  // Expanded(
+                  //       flex: 1,
+                  //       child: _buildSummarySection()),
+                      constarints.maxWidth>1000?
+                        Expanded(
+                            flex: 1,
+                            child: _buildSummarySection()):_buildSummarySection(),
+
+
 
                     sizedBoxWT10,
-
-                    Flexible(
+                    Expanded(
                       flex: 3,
                       child: Container(
                         padding: const EdgeInsets.all(8),
@@ -93,14 +98,18 @@ class CompanyAdjustmentForCashier extends StatelessWidget {
                     ),
                   ],
                 ),
-              ),
+              )
+              //     }
+              // ),
             ],
           )
       ),
-    );
+    );});
   }
   Widget _buildSummarySection() {
     return Container(
+      width: 220,
+      color: Colors.white,
       margin: const EdgeInsets.all(10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -172,6 +181,7 @@ class CompanyAdjustmentForCashier extends StatelessWidget {
 
   Widget _buildSalesByCardHeader() {
     return Container(
+      width: double.infinity,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         image: const DecorationImage(
@@ -193,29 +203,22 @@ class CompanyAdjustmentForCashier extends StatelessWidget {
         children: [
           Align(
             alignment: Alignment.centerLeft,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEBEBEB),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset('assets/finantialManager/companyadjustment.png', scale: 4),
-                 sizedBoxWT8,
-                  Text(
-                    'Company Adjustment',
-                    style: GoogleFonts.poppins(
-                        textStyle: TextStyle(
-                            fontSize: 14,
-                            fontWeight: wt600,
-                            color: black1111
-                        )
-                    ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset('assets/finantialManager/companyadjustment.png', scale: 4),
+               sizedBoxWT8,
+                Text(
+                  'Company Adjustment',
+                  style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                          fontSize: 14,
+                          fontWeight: wt600,
+                          color: black1111
+                      )
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
           sizedBoxHT15,

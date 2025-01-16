@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Customer%20App/Customer%20Controller/subscriberController.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../AddToCart/addToCartSubApp.dart';
 import '../Cart/CartPageSubApp.dart';
 import '../Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import '../Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
@@ -28,7 +29,7 @@ class BottomNavigationBarForSubscriberCustomer extends StatelessWidget {
             children: [
               HomeScreenForSubscriberApp(),
               CouponPageSubApp(),
-              CartpageSubApp(),
+              addToCartSubApp(),
               ProfilescreenSubscriber(),
             ],
           ),

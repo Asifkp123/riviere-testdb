@@ -70,7 +70,7 @@ class FiveGallonBottleDetailsSubApp extends StatelessWidget {
                                     style: const TextStyle(
                                       fontSize: 29,
                                       fontWeight: FontWeight.w700,
-                                      color: Colors.black,
+                                      color: Colors.black
                                     ),
                                   ),
                                   Container(
@@ -197,7 +197,6 @@ class FiveGallonBottleDetailsSubApp extends StatelessWidget {
                           sizedBoxHT15,
                           GallonPageDownListWidgetSubApp(context),
 
-
                         ],
                       ),
                     ),
@@ -217,7 +216,21 @@ class FiveGallonBottleDetailsSubApp extends StatelessWidget {
                         Expanded(
                           child: InkWell(
                             onTap: () {
-                              callNext(addToCartSubApp(), context);
+                              // Show the dialog with the GIF
+                              showDialog(
+                                context: context,
+                                barrierDismissible: false,
+                                builder: (_) {
+                                  return Center(
+                                    child: Image.asset("assets/gif/cartLoading.gif"),
+                                  );
+                                },
+                              );
+
+
+                              Future.delayed(Duration(seconds: 3), () {
+                                Navigator.of(context).pop();
+                              });
                             },
                             child: Container(
                               height: height / 18,

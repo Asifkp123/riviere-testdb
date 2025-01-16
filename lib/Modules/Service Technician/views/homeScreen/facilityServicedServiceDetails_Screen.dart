@@ -530,7 +530,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "View Less",
+                                        text: "Compact",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,
@@ -560,7 +560,7 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                         width: 5,
                                       ),
                                       const Text_Widget(
-                                        text: "View More",
+                                        text: "Expand",
                                         fontSize: 16,
                                         fontweight: FontWeight.w400,
                                         color: blue2C3F,
@@ -685,29 +685,35 @@ class FacilityServicedServiceDetailsScreen extends StatelessWidget {
                                   ],
                                 ),
                                 Expanded(
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.end,
-                                    children: [
-                                      InkWell(
-                                        onTap: () {
-                                          print('whatapp Button clicked');
-                                        },
-                                        child: Image.asset(
-                                          'assets/whatsAppButton.png',
-                                          scale: 3,
-                                        ),
-                                      ),
-                                      sizedBoxWT10,
-                                      InkWell(
-                                        onTap: () {
-                                          print('call Button clicked');
-                                        },
-                                        child: Image.asset(
-                                          'assets/callButton.png',
-                                          scale: 3,
-                                        ),
-                                      ),
-                                    ],
+                                  child: Consumer<ServiceTechProvider>(
+                                      builder: (context,serPro,child) {
+                                        return Row(
+                                          mainAxisAlignment: MainAxisAlignment.end,
+                                          children: [
+                                            InkWell(
+                                              onTap: () {
+                                                serPro.launchWhatsApp();
+                                                print('whatapp Button clicked');
+                                              },
+                                              child: Image.asset(
+                                                'assets/whatsAppButton.png',
+                                                scale: 2.50,
+                                              ),
+                                            ),
+                                            sizedBoxWT10,
+                                            InkWell(
+                                              onTap: () {
+                                                serPro.launchPhoneDialer();
+                                                print('call Button clicked');
+                                              },
+                                              child: Image.asset(
+                                                'assets/callButton.png',
+                                                scale: 2.30,
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      }
                                   ),
                                 ),
                               ],

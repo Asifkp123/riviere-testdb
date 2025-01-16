@@ -13,7 +13,7 @@ import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../AddToCart/AddToCartGuestApp.dart';
 import '../../../Payment/PaymentPageGuestApp.dart';
 import 'CustomFiveGallonCarousalGuestApp.dart';
-import 'FiveGallonDownList.dart';
+import 'FiveGallonDownListGuestApp.dart';
 
 
 class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
@@ -216,7 +216,21 @@ class FiveGallonBottleDetailsPageGuestApp extends StatelessWidget {
                       Expanded(
                         child: InkWell(
                           onTap: () {
-                            callNext(addToCartGuestApp(), context);
+                            // Show the dialog with the GIF
+                            showDialog(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) {
+                                return Center(
+                                  child: Image.asset("assets/gif/cartLoading.gif"),
+                                );
+                              },
+                            );
+
+
+                            Future.delayed(Duration(seconds: 3), () {
+                              Navigator.of(context).pop();
+                            });
                           },
                           child: Container(
                             height: height / 18,

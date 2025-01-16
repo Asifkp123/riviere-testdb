@@ -339,11 +339,13 @@ class InvoiceSubscriber extends StatelessWidget {
                                         ),
                                       ),                            ),
                                     DataCell(
-                                      Text("2",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
+                                      Center(
+                                        child: Text("2",
+                                          style: GoogleFonts.inter(
+                                            fontSize: 7,
+                                            color: Colors.black,
+                                            fontWeight: FontWeight.w500,
+                                          ),
                                         ),
                                       ),                            ),
                                     DataCell(
@@ -628,7 +630,7 @@ class InvoiceSubscriber extends StatelessWidget {
                         Icon(Icons.file_download_outlined,color: blue2C3F,),
                         sizedBoxWT10,
                         Text_Widget(
-                          text: "Download",
+                          text: "Cancel",
                           fontSize: 14,
                           fontweight: FontWeight.w500,
                           color: blue2C3F,

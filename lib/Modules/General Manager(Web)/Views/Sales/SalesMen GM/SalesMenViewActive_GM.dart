@@ -502,6 +502,7 @@ class SalesMenActiveView_GM extends StatelessWidget {
                                       ),
                                     ],
                                   ),
+                                  SizedBox(height: 20,),
                                   Row(
                                     children: [
                                       Container(
@@ -536,31 +537,32 @@ class SalesMenActiveView_GM extends StatelessWidget {
                                       SizedBox(width: 20,),
                                       Expanded(
                                         child: Container(
-                                          height: height / 18,
+                                          height: height / 12.88,
                                           decoration: BoxDecoration(
                                             color: Colors.transparent,
                                             borderRadius: BorderRadius.circular(15),
                                             border:
                                             Border.all(color: Color(0xFF9B9B9B).withOpacity(0.20)),
                                           ),
-                                          child: TextField(
-                                            decoration: InputDecoration(
-                                              prefixIcon: Icon(Icons.search,
-                                                  color: grey9B9B, size: 20),
-                                              hintText:
-                                              "Search Name, Phone Number , ID, Building Name ",
-                                              hintStyle: TextStyle(
-                                                  color: grey9B9B, fontSize: 14),
-                                              filled: true,
-                                              fillColor: Colors.transparent,
-                                              contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  vertical: 0, horizontal: 16),
-                                              alignLabelWithHint: true,
-                                              border: OutlineInputBorder(
-                                                borderRadius:
-                                                BorderRadius.circular(30),
-                                                borderSide: BorderSide.none,
+                                          child: Center(
+                                            child: TextField(
+                                              decoration: InputDecoration(
+                                                prefixIcon: Icon(Icons.search,
+                                                    color: grey9B9B, size: 20),
+                                                hintText:
+                                                "Search Name, Phone Number , ID, Building Name ",
+                                                hintStyle: TextStyle(
+                                                    color: grey9B9B, fontSize: 14),
+                                                // filled: true,
+                                                contentPadding:
+                                                const EdgeInsets.symmetric(
+                                                    vertical: 0, horizontal: 16),
+                                                alignLabelWithHint: true,
+                                                border: OutlineInputBorder(
+                                                  borderRadius:
+                                                  BorderRadius.circular(2),
+                                                  borderSide: BorderSide.none,
+                                                ),
                                               ),
                                             ),
                                           ),

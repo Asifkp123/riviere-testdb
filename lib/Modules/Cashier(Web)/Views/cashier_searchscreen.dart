@@ -298,8 +298,8 @@ class CashierSearchscreen extends StatelessWidget {
                           physics: NeverScrollableScrollPhysics(),
                             gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                                         crossAxisCount: 3, // Number of items per row
-                                        crossAxisSpacing: 10,
-                                        mainAxisSpacing: 10,
+                                        crossAxisSpacing: 15,
+                                        mainAxisSpacing: 20,
                                         mainAxisExtent: 50,
                                         childAspectRatio: 5, // Adjust the height/width ratio
                             ),
@@ -311,6 +311,7 @@ class CashierSearchscreen extends StatelessWidget {
                                             Container(
                         padding: EdgeInsets.symmetric(horizontal: 15),
                         decoration: BoxDecoration(
+                          color: blueDBF3,
                           boxShadow: [
                             // First shadow
                             BoxShadow(
@@ -327,11 +328,10 @@ class CashierSearchscreen extends StatelessWidget {
                               color: Colors.black.withOpacity(0.2), // Color: var(--sds-color-black-200)
                             ),
                           ],
-
-                          image: DecorationImage(
-                            image: AssetImage("assets/images/bgwater.png"),
-                            fit: BoxFit.cover,
-                          ),
+                          // image: DecorationImage(
+                          //   image: AssetImage("assets/images/bgwater.png"),
+                          //   fit: BoxFit.cover,
+                          // ),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Row(

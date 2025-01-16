@@ -10,6 +10,7 @@ import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
 import '../../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 import '../../Home Screen/View/Home Screen/HomeScreenForGuestCustomerApp.dart';
+import 'SubCriptionPendingGuestApp.dart';
 class SubscribeNowScreen extends StatelessWidget {
   const SubscribeNowScreen({super.key});
 
@@ -133,42 +134,43 @@ class SubscribeNowScreen extends StatelessWidget {
                             ),
                           ),
                           SizedBox(width: 16),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text_Widget(text:'5 Gallon Bottles',fontSize: 14, fontweight: FontWeight.w500,color: black1111,),
-      
-                              Row(
-                                children: [
-                                  Text(
-                                    '7 AED',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      decoration: TextDecoration.lineThrough,
-                                      decorationColor: grey9B9B,
-                                      fontFamily: GoogleFonts.poppins().fontFamily,
-                                      color: grey9B9B,
-                                      fontWeight: FontWeight.w400
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text_Widget(text:'5 Gallon Bottles',fontSize: 14, fontweight: FontWeight.w500,color: black1111,),
+                                  
+                                Row(
+                                  children: [
+                                    Text(
+                                      '7 AED',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        decoration: TextDecoration.lineThrough,
+                                        decorationColor: grey9B9B,
+                                        fontFamily: GoogleFonts.poppins().fontFamily,
+                                        color: grey9B9B,
+                                        fontWeight: FontWeight.w400
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(width: 8),
-                                  Text_Widget(
-                                    text: '10% off',
-                                    fontSize: 12,
-                                    color: Color(0xffD64700),
-                                    fontweight: FontWeight.w400,// Added fontFamily here
-                                  ),
-                                  SizedBox(width: 8),
-                                ],
-                              ),
-      
-                              Text_Widget(text:
-                              '6.5 AED',fontSize: 12,fontweight: FontWeight.w300,color: grey9B9B,
-                              ),
-                            ],
+                                    SizedBox(width: 8),
+                                    Text_Widget(
+                                      text: '10% off',
+                                      fontSize: 12,
+                                      color: Color(0xffD64700),
+                                      fontweight: FontWeight.w400,// Added fontFamily here
+                                    ),
+                                    SizedBox(width: 8),
+                                  ],
+                                ),
+                                  
+                                Text_Widget(text:
+                                '6.5 AED',fontSize: 12,fontweight: FontWeight.w300,color: grey9B9B,
+                                ),
+                              ],
+                            ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(left: 40),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
@@ -177,6 +179,7 @@ class SubscribeNowScreen extends StatelessWidget {
                                 Consumer<CustomerController>(
                                   builder: (context,custController,child) {
                                     return Row(
+                                      mainAxisAlignment: MainAxisAlignment.end,
                                       children: [
                                         GestureDetector(
                                           onTap: () {
@@ -190,7 +193,7 @@ class SubscribeNowScreen extends StatelessWidget {
                                                 borderRadius: BorderRadius.circular(20)
                                             ),
                                             child: Center(child: Icon(Icons.remove, color: Colors.white)),
-
+                            
                                           ),
                                         ),
                                          SizedBox(width: 8),
@@ -214,7 +217,7 @@ class SubscribeNowScreen extends StatelessWidget {
                                               borderRadius: BorderRadius.circular(20)
                                             ),
                                             child: Center(child: Icon(Icons.add, color: Colors.white)),
-
+                            
                                           ),
                                         ),
                                       ],
@@ -248,7 +251,7 @@ class SubscribeNowScreen extends StatelessWidget {
                 padding: const EdgeInsets.all(8.0),
                 child: InkWell(
                   onTap: () {
-                   callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                   callNext(SubscriptionPendingPageGuestApp(), context);
                   },
                   child: RoundedBlueButton(
                       width: width,

@@ -188,7 +188,7 @@ Widget AccessoriesListWidgetLogInApp(BuildContext context) {
                           style: GoogleFonts.poppins(
                             fontSize: 10,
                             fontWeight: wt600,
-                            color: Colors.green,
+                            color: Colors.red,
                           ),
                         ),
                       ],

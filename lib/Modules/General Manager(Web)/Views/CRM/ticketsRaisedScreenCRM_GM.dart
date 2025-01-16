@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 
@@ -78,7 +79,90 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
       'leaking Gallon Bottle',
       '----',
       'Service Technician',
+      'Resolved',
+    ],
+    [
+      'Dubai',
+      '106',
+      'Muhammed Ch',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '+971 2-8765432',
+      'Monday',
+      '2',
+      'Shadiya STC',
+      '12',
+      '52',
+      '30/09/2024',
+      '10:30 AM',
+      'Five Gallon Bottle',
+      'leaking Gallon Bottle',
+      '----',
+      'Service Technician',
       'Pending',
+    ],[
+      'Dubai',
+      '106',
+      'Muhammed Ch',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '+971 2-8765432',
+      'Monday',
+      '2',
+      'Shadiya STC',
+      '12',
+      '52',
+      '30/09/2024',
+      '10:30 AM',
+      'Five Gallon Bottle',
+      'leaking Gallon Bottle',
+      '----',
+      'Service Technician',
+      'Pending',
+    ],
+    [
+      'Dubai',
+      '106',
+      'Muhammed Ch',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '+971 2-8765432',
+      'Monday',
+      '2',
+      'Shadiya STC',
+      '12',
+      '52',
+      '30/09/2024',
+      '10:30 AM',
+      'Five Gallon Bottle',
+      'leaking Gallon Bottle',
+      '----',
+      'Service Technician',
+      'Resolved',
+    ],
+    [
+      'Dubai',
+      '106',
+      'Muhammed Ch',
+      'Residence Customer',
+      'Aflah Shadil',
+      '10265',
+      '+971 2-8765432',
+      'Monday',
+      '2',
+      'Shadiya STC',
+      '12',
+      '52',
+      '30/09/2024',
+      '10:30 AM',
+      'Five Gallon Bottle',
+      'leaking Gallon Bottle',
+      '----',
+      'Service Technician',
+      'Resolved',
     ],
     [
       'Dubai',
@@ -141,72 +225,11 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
       'leaking Gallon Bottle',
       '----',
       'Service Technician',
-      'Pending',
-    ],
-    [
-      'Dubai',
-      '106',
-      'Muhammed Ch',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '+971 2-8765432',
-      'Monday',
-      '2',
-      'Shadiya STC',
-      '12',
-      '52',
-      '30/09/2024',
-      '10:30 AM',
-      'Five Gallon Bottle',
-      'leaking Gallon Bottle',
-      '----',
-      'Service Technician',
-      'Pending',
-    ],
-    [
-      'Dubai',
-      '106',
-      'Muhammed Ch',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '+971 2-8765432',
-      'Monday',
-      '2',
-      'Shadiya STC',
-      '12',
-      '52',
-      '30/09/2024',
-      '10:30 AM',
-      'Five Gallon Bottle',
-      'leaking Gallon Bottle',
-      '----',
-      'Service Technician',
-      'Pending',
-    ],
-    [
-      'Dubai',
-      '106',
-      'Muhammed Ch',
-      'Residence Customer',
-      'Aflah Shadil',
-      '10265',
-      '+971 2-8765432',
-      'Monday',
-      '2',
-      'Shadiya STC',
-      '12',
-      '52',
-      '30/09/2024',
-      '10:30 AM',
-      'Five Gallon Bottle',
-      'leaking Gallon Bottle',
-      '----',
-      'Service Technician',
-      'Pending',
+      'Resolved',
     ],
   ];
+
+
   @override
   Widget build(BuildContext context) {
     final provider = Provider.of<DashboardScreenControllerForGM>(context);
@@ -217,7 +240,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.all(16),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -262,7 +285,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
               ),
             ),
             Container(
-              margin: EdgeInsets.symmetric(horizontal: 30, vertical: 10),
+              margin: EdgeInsets.symmetric(vertical: 8,horizontal: 16),
               padding: EdgeInsets.all(16),
               decoration: BoxDecoration(
                   color: whiteFFFF,
@@ -274,40 +297,41 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                     children: [
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.fromDateTicketGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedTicketFromDateGM != null
-                                      ? "${value.selectedTicketFromDateGM!.day} - ${value.selectedTicketFromDateGM!.month} - ${value.selectedTicketFromDateGM!.year}"
-                                      : "From date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.fromDateTicketGM(context);
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedTicketFromDateGM != null
+                                        ? "${value.selectedTicketFromDateGM!.day} - ${value.selectedTicketFromDateGM!.month} - ${value.selectedTicketFromDateGM!.year}"
+                                        : "From date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -315,40 +339,41 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.toDateTicketGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedTicketToDateGM != null
-                                      ? "${value.selectedTicketToDateGM!.day} - ${value.selectedTicketToDateGM!.month} - ${value.selectedTicketToDateGM!.year}"
-                                      : "To date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.toDateTicketGM(context);
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                   Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedTicketToDateGM != null
+                                        ? "${value.selectedTicketToDateGM!.day} - ${value.selectedTicketToDateGM!.month} - ${value.selectedTicketToDateGM!.year}"
+                                        : "To date",
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -356,9 +381,50 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
+                          child: InkWell(
+                            onTap: () {
+                              if (value.selectedTicketMonthDateGM != null) {
+                                // Get weeks for the selected month
+                                List<String> weeks = value.getWeeksInMonth(value.selectedTicketMonthDateGM!);
+
+                                // Display the weeks in a dialog
+                                showDialog(
+                                  context: context,
+                                  builder: (context) => AlertDialog(
+                                    title: Text("Weeks in ${DateFormat.MMMM().format(value.selectedTicketMonthDateGM!)}"),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: weeks.map((week) {
+                                        return ListTile(
+                                          title: Text(week),
+                                          onTap: () {
+                                            // Set the selected week when a week is tapped
+                                            value.setSelectedWeek(week);
+
+                                            // Close the dialog after selecting a week
+                                            Navigator.pop(context);
+                                          },
+                                        );
+                                      }).toList(),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(context),
+                                        child: Text("Close"),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              } else {
+                                // Show a message if no month is selected
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text("Please select a month first!"),backgroundColor: red30000,),
+                                );
+                              }
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
                                 color: whiteFFFF,
                                 borderRadius: BorderRadius.circular(25),
                                 border: Border.all(color: grey9B9B),
@@ -367,36 +433,23 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                     color: grey9B9B.withOpacity(0.3),
                                     spreadRadius: 0,
                                     blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
+                                    offset: const Offset(1, 3), // Changes position of shadow
                                   ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.weekFromDateTicketGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedTicketStartDateGM !=
-                                              null &&
-                                          value.selectedTicketEndDateGM != null
-                                      ? "${value.selectedTicketStartDateGM!.day} "
-                                          "- ${value.selectedTicketStartDateGM!.month}"
-                                          " - ${value.selectedTicketStartDateGM!.year}  to  "
-                                          "${value.selectedTicketEndDateGM!.day} - "
-                                          "${value.selectedTicketEndDateGM!.month} - "
-                                          "${value.selectedTicketEndDateGM!.year}"
-                                      : "Week date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                                ],
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month, color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text: value.selectedWeek != null ? value.selectedWeek! : "Select week", // Display the selected week
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );
@@ -404,53 +457,54 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Consumer<MainProvider>(builder: (context, value, child) {
                         return Expanded(
-                          child: Container(
-                            height: 37.8,
-                            decoration: BoxDecoration(
-                                color: whiteFFFF,
-                                borderRadius: BorderRadius.circular(25),
-                                border: Border.all(color: grey9B9B),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: grey9B9B.withOpacity(0.3),
-                                    spreadRadius: 0,
-                                    blurRadius: 1,
-                                    offset: const Offset(
-                                        1, 3), // Changes position of shadow
-                                  ),
-                                ]),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                IconButton(
-                                    onPressed: () {
-                                      value.monthDateTicketGM(context);
-                                    },
-                                    icon: Icon(Icons.calendar_month,
-                                        color: grey5454, size: 20.6)),
-                                SizedBox(width: 8),
-                                Text_Widget(
-                                  text: value.selectedTicketMonthDateGM != null
-                                      ? "${value.getMonthTicketStartDateGM().day} - "
-                                          "${value.getMonthTicketStartDateGM().month} - "
-                                          "${value.getMonthTicketStartDateGM().year}  to   "
-                                          "${value.getTicketMonthEndDateGM().day} - "
-                                          "${value.getTicketMonthEndDateGM().month} - "
-                                          "${value.getTicketMonthEndDateGM().year}"
-                                      : "Month date",
-                                  color: grey5454,
-                                  fontSize: 14,
-                                  fontweight: FontWeight.w500,
-                                )
-                              ],
+                          child: InkWell(
+                            onTap: () {
+                              value.monthDateTicketGM(context);
+                            },
+                            child: Container(
+                              height: 41,
+                              decoration: BoxDecoration(
+                                  color: whiteFFFF,
+                                  borderRadius: BorderRadius.circular(25),
+                                  border: Border.all(color: grey9B9B),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: grey9B9B.withOpacity(0.3),
+                                      spreadRadius: 0,
+                                      blurRadius: 1,
+                                      offset: const Offset(
+                                          1, 3), // Changes position of shadow
+                                    ),
+                                  ]),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.calendar_month,
+                                          color: grey5454, size: 20.6),
+                                  SizedBox(width: 8),
+                                  Text_Widget(
+                                    text:  value.selectedTicketMonthDateGM != null
+                                        ? "${DateFormat.MMMM().format(value.selectedTicketMonthDateGM!)} ${value.selectedTicketMonthDateGM!.year}"
+                                        : "Month date",
+
+                                    color: grey5454,
+                                    fontSize: 14,
+                                    fontweight: FontWeight.w500,
+                                  )
+                                ],
+                              ),
                             ),
                           ),
                         );
                       }),
+
+
+
+
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                           color: whiteFFFF,
                           borderRadius: BorderRadius.circular(25),
@@ -483,7 +537,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -512,7 +566,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                       sizedBoxWT12,
                       Expanded(
                           child: Container(
-                        height: 37.8,
+                        height: 41,
                         decoration: BoxDecoration(
                             color: whiteFFFF,
                             borderRadius: BorderRadius.circular(25),
@@ -574,15 +628,27 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                           ),
                         ),
                       ),
+                      sizedBoxWT12,
+                      CircleAvatar(
+                        backgroundColor: blue3F9D,
+                        radius: 22,
+                        child: IconButton(
+                            onPressed: () {},
+                            icon: Icon(
+                              CupertinoIcons.restart,
+                              color: whiteFFFF,
+                            )),
+                      )
                     ],
                   ),
+
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 32),
                     child: Row(
                       children: [
                         Expanded(
                           child: Container(
-                            height: 37.8,
+                            height: 45,
                             decoration: BoxDecoration(
                                 color: transparent,
                                 borderRadius: BorderRadius.circular(25),
@@ -795,7 +861,7 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                 ),
                 ...columns.map((column) {
                   Widget label;
-                  if (column == 'Joined Date' ||
+                  if (column == 'Delivery Status' ||
                       column == 'Initial Bottles' ||
                       column == 'DSR Bottles') {
                     label = Row(
@@ -808,11 +874,8 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                                   fontSize: 12,
                                   fontWeight: FontWeight.w500),
                             )),
-                        Image.asset(
-                          'assets/icons/sortIcon.png',
-                          height: 16,
-                          width: 16,
-                        ),
+                        sizedBoxWT8,
+                        Icon(Icons.filter_list,color: black0000,size: 20,)
                       ],
                     );
                   } else {
@@ -871,21 +934,33 @@ class TicketsRaisedScreenCRMGM extends StatelessWidget {
                               ),
                             ),
                           );
-                        } else if (columns[colIndex] == "Status") {
+                          } else if (columns[colIndex] == 'Delivery Status') {
+                            Color containerColor;
+                          String statusText = cell;
+                          Color textColor = black0000;
+
+                          if (statusText == "Pending") {
+                            containerColor = redCBC8;
+                            textColor = black1111;
+                          } else if (statusText == "Resolved") {
+                            containerColor = greenFFC7;
+                          } else {
+                            containerColor = Colors.grey;
+                          }
+
                           return DataCell(
                             Center(
                               child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 2),
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 2),
                                 decoration: BoxDecoration(
-                                  color: redCBC8,
+                                  color: containerColor,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text_Widget(
-                                  text: 'Pending',
+                                  text: statusText,
                                   fontSize: font12,
                                   fontweight: wt600,
-                                  color: black1111,
+                                  color: textColor,
                                 ),
                               ),
                             ),

@@ -795,18 +795,18 @@ void alertDialogForPostponed(BuildContext context) {
                       ],
                     ),
                     SizedBox(height: 10,),
-                    Padding(
-                      padding: const EdgeInsets.only(left: 2),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text_Widget(
-                          text: "Time",
-                          fontSize: 14,
-                          fontweight: FontWeight.w400,
-                          color: grey9B9B,
-                        ),
-                      ),
-                    ),
+                    // Padding(
+                    //   padding: const EdgeInsets.only(left: 2),
+                    //   child: Align(
+                    //     alignment: Alignment.centerLeft,
+                    //     child: Text_Widget(
+                    //       text: "Time",
+                    //       fontSize: 14,
+                    //       fontweight: FontWeight.w400,
+                    //       color: grey9B9B,
+                    //     ),
+                    //   ),
+                    // ),
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Container(
@@ -846,17 +846,17 @@ void alertDialogForPostponed(BuildContext context) {
                         ),
                         InkWell(
                           onTap: ()=>_selectTime(context),
-                          child: Container(
+                          child:  Container(
                             padding:
-                            EdgeInsets.symmetric(vertical: 11, horizontal: 15),
+                            const EdgeInsets.symmetric(vertical: 9.5, horizontal: 11),
                             decoration: BoxDecoration(
                               color: greyEBEB,
                               borderRadius: BorderRadius.circular(10),
                             ),
                             child: Center(
                                 child: Image.asset(
-                                  "assets/images/scannerIcon.png",
-                                  scale: 4.5,
+                                  "assets/icons/updateTimeIcon (2).png",
+                                  scale: 2.8,
                                   color: black1111,
                                 )),
                           ),

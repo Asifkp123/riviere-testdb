@@ -258,6 +258,16 @@ class CustomerController extends ChangeNotifier{
       notifyListeners();
     }
   }
+  /// for cart gif to go to cart
+
+  String _buttonText = 'Add to Cart';
+
+  String get buttonText => _buttonText;
+
+  void updateButtonText(String newText) {
+    _buttonText = newText;
+    notifyListeners();
+  }
 
 
 }

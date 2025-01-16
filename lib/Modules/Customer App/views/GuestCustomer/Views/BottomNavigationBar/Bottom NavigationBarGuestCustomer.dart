@@ -87,6 +87,7 @@ class BottomNavigationBarForGuestCustomerApp extends StatelessWidget {
                   label: 'Home',
                 ),
 
+
                 //SubScr.........
                 BottomNavigationBarItem(
                   icon: Container(
