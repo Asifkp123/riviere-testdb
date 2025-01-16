@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Service%20Technician/views/homeScreen/salesServi
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceReport_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -207,10 +208,10 @@ class IssueCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
                         color:
-                        status =="Pending"?redDE6E6:
-                        status =="Picked Up"?redDE6E6:
-                        status =="In Progress"?redDE6E6:
-                        status =="Postponed"?redDE6E6
+                        status =="Pending"?orange9501.withOpacity(0.06):
+                        status =="Picked Up"?yellowFFCC00.withOpacity(0.06):
+                        status =="In Progress"?orange9501.withOpacity(0.06):
+                        status =="Postponed"?orange9501.withOpacity(0.06)
                             :greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -218,17 +219,17 @@ class IssueCard extends StatelessWidget {
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
                               color: status == 'Pending'
-                                  ? orange8000:
+                                  ? orange9501:
                               status == 'Picked Up'
-                                  ? yellowF395:
+                                  ? yellowFFCC00:
                               status == 'In Progress'
-                                  ? yellowF395:
+                                  ? orange9501:
                               status == 'Postponed'
-                                  ? yellowF395:
+                                  ? orange9501:
                               greenA140),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,color:status == 'Picked Up'
-                              ? yellowF395:null)
+                              ? yellowFFCC00:null)
                         ],
                       ),
                     ),
@@ -457,31 +458,35 @@ class IssueCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
-                              ),
+                      Consumer<ServiceTechProvider>(
+                        builder: (context1,serValue,child) {
+                          return Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    serValue. launchWhatsApp();
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.50,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () async {
+                                   serValue.launchPhoneDialer();
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.30,
+                                  ),
+                                ),
+                              ],
                             ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        }
                       ),
                     ],
                   ),
@@ -656,10 +661,10 @@ class SalesIssueCard extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
                         color:
-                        status =="Pending"?redDE6E6:
-                        status =="Picked Up"?redDE6E6:
-                        status =="In Progress"?redDE6E6:
-                        status =="Postponed"?redDE6E6
+                        status =="Pending"?orange9501.withOpacity(0.06):
+                        status =="Picked Up"?yellowFFCC00.withOpacity(0.06):
+                        status =="In Progress"?orange9501.withOpacity(0.06):
+                        status =="Postponed"?orange9501.withOpacity(0.06)
                             :greenFCE6,
                         borderRadius: BorderRadius.circular(18),
                       ),
@@ -667,17 +672,17 @@ class SalesIssueCard extends StatelessWidget {
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
                               color: status == 'Pending'
-                                  ? orange8000:
+                                  ? orange9501:
                               status == 'Picked Up'
-                                  ? yellowF395:
+                                  ? yellowFFCC00:
                               status == 'In Progress'
-                                  ? yellowF395:
+                                  ? orange9501:
                               status == 'Postponed'
-                                  ? yellowF395:
+                                  ? orange9501:
                               greenA140),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,color:status == 'Picked Up'
-                              ? yellowF395:null)
+                              ? yellowFFCC00:null)
                         ],
                       ),
                     ),
@@ -905,31 +910,36 @@ class SalesIssueCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
-                              ),
+                      Consumer<ServiceTechProvider>(
+                        builder: (context,serValue,child) {
+                          return Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    serValue.launchWhatsApp();
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.50,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    serValue.launchPhoneDialer();
+                                    print('call Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.30,
+                                  ),
+                                ),
+                              ],
                             ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        }
                       ),
                     ],
                   ),
@@ -1159,15 +1169,15 @@ class IssueCardPickedUp extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:yellowFFCC00.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowF395),
+                              color:  yellowFFCC00),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,color: yellowF395,)
+                          Image.asset(image,scale: 3.5,color: yellowFFCC00,)
                         ],
                       ),
                     ),
@@ -1253,31 +1263,37 @@ class IssueCardPickedUp extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
-                              ),
+                      Consumer<ServiceTechProvider>(
+                        builder: (context1,value1,child) {
+                          return Expanded(
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    print('whatapp Button clicked');
+                                    value1.launchWhatsApp();
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.50,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchPhoneDialer();
+                                    print('call Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.30,
+                                  ),
+                                ),
+                              ],
                             ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                          );
+                        }
                       ),
                     ],
                   ),
@@ -1439,15 +1455,15 @@ class SalesIssueCardPickedUp extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:yellowFFCC00.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowF395),
+                              color: yellowFFCC00),
                           sizedBoxWT3,
-                          Image.asset(image,scale: 3.5,color: yellowF395,)
+                          Image.asset(image,scale: 3.5,color: yellowFFCC00,)
                         ],
                       ),
                     ),
@@ -1533,31 +1549,37 @@ class SalesIssueCardPickedUp extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -1769,13 +1791,13 @@ class IssueCardPending extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: orange8000),
+                              color: orange9501),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,)
                         ],
@@ -1892,31 +1914,37 @@ class IssueCardPending extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -2078,13 +2106,13 @@ class SalesIssueCardPending extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: orange8000),
+                              color: orange9501),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,)
                         ],
@@ -2201,31 +2229,37 @@ class SalesIssueCardPending extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -2568,31 +2602,37 @@ class IssueCardInProgress extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -2754,13 +2794,13 @@ class SalesIssueCardInProgress extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowF395),
+                              color: orange9501),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,)
                         ],
@@ -2885,31 +2925,37 @@ class SalesIssueCardInProgress extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -3120,13 +3166,13 @@ class IssueCardInPostponed extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowF395),
+                              color: orange9501),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,)
                         ],
@@ -3279,31 +3325,36 @@ class IssueCardInPostponed extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -3465,13 +3516,13 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 13,vertical: 6),
                       decoration: BoxDecoration(
-                        color:redDE6E6,
+                        color:orange9501.withOpacity(0.06),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text_Widget(text: status, fontSize: 12,fontweight: FontWeight.w400,
-                              color: yellowF395),
+                              color: orange9501),
                           sizedBoxWT3,
                           Image.asset(image,scale: 3.5,)
                         ],
@@ -3624,31 +3675,36 @@ class SalesIssueCardInPostponed extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -3954,31 +4010,37 @@ class IssueCardInServiced extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -4234,31 +4296,37 @@ class SalesIssueCardInServiced extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -4564,31 +4632,37 @@ class IssueCardInReturned extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -4844,31 +4918,37 @@ class SalesIssueCardInReturned extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -5196,31 +5276,37 @@ class IssueCardInCompleted extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('WhatsApp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('Call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),
@@ -5504,31 +5590,37 @@ class SalesIssueCardInCompleted extends StatelessWidget {
                           ),
                         ],
                       ),
-                      Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('WhatsApp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 3,
+                      Consumer<ServiceTechProvider>(
+                          builder: (context1,value1,child) {
+                            return Expanded(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.50,
+                                    ),
+                                  ),
+                                  sizedBoxWT10,
+                                  InkWell(
+                                    onTap: () {
+                                      value1.launchPhoneDialer();
+                                      print('call Button clicked');
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.30,
+                                    ),
+                                  ),
+                                ],
                               ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('Call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 3,
-                              ),
-                            ),
-                          ],
-                        ),
+                            );
+                          }
                       ),
                     ],
                   ),

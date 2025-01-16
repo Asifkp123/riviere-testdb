@@ -99,7 +99,6 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScre
 import 'Modules/Customer App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
-import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/CouponPage/CouponPageLogInApp.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -377,7 +376,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: CouponPageLogInApp(),
+        home: ServiceTechnicianHomeScreen(),
 
       ),
     );

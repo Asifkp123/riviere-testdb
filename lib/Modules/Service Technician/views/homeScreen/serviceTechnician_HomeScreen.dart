@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Service%20Technician/views/homeScreen/scanQr_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTech_TabBody_Screen.dart';
 import 'package:riviere/Modules/Service%20Technician/views/homeScreen/serviceTechnician_TabBar_Screen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
-
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import 'NotificationScreen.dart';
+
 
 class ServiceTechnicianHomeScreen extends StatelessWidget {
   String? selectedServiceCategory;
@@ -70,7 +73,13 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-              onPressed: (){},
+              onPressed: (){
+
+                callNext(
+                  NotificationscreenServiceTech(),
+                  context,
+                );
+              },
               icon: Badge.count(
                 backgroundColor: Colors.red,
                 count: 3,
@@ -254,7 +263,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                   ),
                   InkWell(
                     onTap: () {
-                      mainPro.toggleDateRowVisibility();
+                      mainPro.toggleDateRowVisibilityHomeScreen();
                     },
                     child: Container(
                       padding:
@@ -271,28 +280,33 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                       )),
                     ),
                   ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
-                    decoration: BoxDecoration(
-                      color: whiteFFFF,
-                      borderRadius: BorderRadius.circular(10),
+                  InkWell(
+                    onTap: () {
+                      callNext(ScanQrScreen(), context);
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 11),
+                      decoration: BoxDecoration(
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Center(
+                          child: Image.asset(
+                        "assets/images/scannerIcon.png",
+                        scale: 4.7,
+                      )),
                     ),
-                    child: Center(
-                        child: Image.asset(
-                      "assets/images/scannerIcon.png",
-                      scale: 4.7,
-                    )),
                   ),
                 ],
               ),
               const SizedBox(height: 16,),
-              if (mainPro.showDateRow)
+              if (mainPro.showDateRowHomeScreen)
                 Column(
                   children: [
                     Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         InkWell(
-                          onTap: () => mainPro.selectFromDate(context),
+                          onTap: () => mainPro.salesManagerHomeScreenSelectFromDate(context),
                           child: Container(
                             width: width / 2.15,
                             padding: const EdgeInsets.symmetric(
@@ -311,9 +325,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                 const SizedBox(
                                   width: 5,
                                 ),
-                                mainPro.selectedFromDateSalesManager != null
+                                mainPro.salesManagerHomeScreenSelectedFromDate != null
                                     ? Text(DateFormat('dd/MM/yyyy').format(
-                                        mainPro.selectedFromDateSalesManager!))
+                                        mainPro.salesManagerHomeScreenSelectedFromDate!))
                                     : Text("From Date",
                                         style: GoogleFonts.poppins(
                                           color: grey5454,
@@ -325,7 +339,7 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                           ),
                         ),
                         InkWell(
-                          onTap: () => mainPro.selectToDate(context),
+                          onTap: () => mainPro.salesManagerHomeScreenSelectToDate(context),
                           child: Container(
                             width: width / 2.15,
                             padding: const EdgeInsets.symmetric(
@@ -344,9 +358,9 @@ class ServiceTechnicianHomeScreen extends StatelessWidget {
                                 const SizedBox(
                                   width: 5,
                                 ),
-                                mainPro.selectedToDateSalesManager != null
+                                mainPro.salesManagerHomeScreenSelectedToDate != null
                                     ? Text(DateFormat('dd/MM/yyyy').format(
-                                        mainPro.selectedToDateSalesManager!))
+                                        mainPro.salesManagerHomeScreenSelectedToDate!))
                                     : Text("To Date",
                                         style: GoogleFonts.poppins(
                                           color: grey5454,

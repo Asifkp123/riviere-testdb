@@ -2083,6 +2083,50 @@ class MainProvider with ChangeNotifier {
     }
   }
 
+  TextEditingController salesManagerHomeScreenFromDateController = TextEditingController();
+  TextEditingController salesManagerHomeScreenToDateController = TextEditingController();
+
+  DateTime? salesManagerHomeScreenSelectedFromDate;
+  DateTime? salesManagerHomeScreenSelectedToDate;
+
+  Future<void> salesManagerHomeScreenSelectFromDate(BuildContext context) async {
+    final dateProvider = Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.salesManagerHomeScreenSelectedFromDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.salesManagerHomeScreenSelectedFromDate) {
+      dateProvider.salesManagerHomeScreenUpdateFromDate(picked); // Update the date via provider
+    }
+  }
+
+  Future<void> salesManagerHomeScreenSelectToDate(BuildContext context) async {
+    final dateProvider = Provider.of<MainProvider>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.salesManagerHomeScreenSelectedToDate,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.salesManagerHomeScreenSelectedToDate) {
+      dateProvider.salesManagerHomeScreenUpdateToDate(picked); // Update the date via provider
+    }
+  }
+
+  void salesManagerHomeScreenUpdateFromDate(DateTime? date) {
+    salesManagerHomeScreenSelectedFromDate = date;
+    notifyListeners();
+  }
+
+  void salesManagerHomeScreenUpdateToDate(DateTime? date) {
+    salesManagerHomeScreenSelectedToDate = date;
+    notifyListeners();
+  }
+
+
+
   void salesManagerFromDate(DateTime? date) {
     selectedFromDateSalesManager = date;
     notifyListeners();
@@ -2128,6 +2172,13 @@ class MainProvider with ChangeNotifier {
 
   void toggleDateRowVisibility() {
     showDateRow = !showDateRow;
+    notifyListeners();
+  }
+
+  bool showDateRowHomeScreen = false;
+
+  void toggleDateRowVisibilityHomeScreen() {
+    showDateRowHomeScreen = !showDateRowHomeScreen;
     notifyListeners();
   }
 
