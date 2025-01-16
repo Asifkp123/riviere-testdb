@@ -144,9 +144,6 @@ class HomeScreenForGuestCustomerApp extends StatelessWidget {
                   width: 70,
                   height: 70,
                 ),),
-            SizedBox(
-              width: 8,
-            ),
             NotificationBellWidget(),
           ],
         ),

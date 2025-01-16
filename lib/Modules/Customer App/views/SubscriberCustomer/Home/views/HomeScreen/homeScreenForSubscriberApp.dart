@@ -103,6 +103,7 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
           return Scaffold(
             backgroundColor: Colors.white,
             appBar: AppBar(
+              automaticallyImplyLeading: false,
               backgroundColor: Colors.white,
               title: Row(
                 children: [
@@ -152,14 +153,13 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                     onTap: () {
                       callNext(chatWithUSub(), context);
                     },
-                    child: Image.asset(
-                      "assets/icons/chat For Customer Home.png",
-                      scale: 4,
+                    child:  Image.asset(
+                      "assets/gif/chatGif.gif",
+                      width: 70,
+                      height: 70,
                     ),
                   ),
-                  SizedBox(
-                    width: 8,
-                  ),
+
                   NotificationBellWidgetSubApp(),
                 ],
               ),

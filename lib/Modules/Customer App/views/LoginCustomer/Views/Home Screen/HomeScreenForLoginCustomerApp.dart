@@ -99,6 +99,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
         return Scaffold(
           backgroundColor: Colors.white,
           appBar: AppBar(
+            automaticallyImplyLeading: false,
             backgroundColor: Colors.white,
             title: Row(
               children: [
@@ -153,9 +154,6 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                     width: 70,
                     height: 70,
                   ),
-                ),
-                SizedBox(
-                  width: 8,
                 ),
                NotificationBellWidgetLogInApp(),
               ],

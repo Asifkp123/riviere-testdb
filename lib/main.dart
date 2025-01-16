@@ -177,6 +177,8 @@ import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/salesInProgressServiceDetails_Screen.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
@@ -367,7 +369,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: BottomNavigationBarForGuestCustomerApp(),
+        home: ServiceTechnicianHomeScreen(),
 
       ),
     );

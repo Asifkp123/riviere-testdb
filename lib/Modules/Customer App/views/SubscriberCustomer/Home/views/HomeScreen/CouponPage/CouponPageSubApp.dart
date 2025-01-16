@@ -39,7 +39,7 @@ class CouponPageSubApp extends StatelessWidget {
         ),
         body: SingleChildScrollView(
           child: Padding(
-            padding:  EdgeInsets.symmetric(horizontal: 8),
+            padding:  EdgeInsets.symmetric(horizontal: 0),
             child: Column(
               // crossAxisAlignment: CrossAxisAlignment.start,
               // mainAxisAlignment: MainAxisAlignment.start,
