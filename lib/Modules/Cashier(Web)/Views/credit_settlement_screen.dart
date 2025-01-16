@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
@@ -180,10 +181,14 @@ class CreditSettlementScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text_Widget(
-                              text: "Today  ",
+                              text: value.selectedFromDate != null
+                                  ? DateFormat('dd-MM-yyyy')
+                                  .format( value.selectedFromDate !)
+                                  : 'Today',
                               fontSize: 14,
-                              fontweight: FontWeight.w500,
+                                fontweight: FontWeight.w500,
                             ),
+                            sizedBoxWT5,
                             Container(height: 20,width: 1,color: grey9B9B.withOpacity(0.5),),
                             SizedBox(width: 8),
                             Icon(Icons.calendar_month_outlined,
@@ -688,36 +693,22 @@ class CreditSettlementScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(18),
                           color: greyEBEB),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text_Widget(
-                                text: "Salesman",
-                                fontSize: 12,
-                                fontweight: wt400,
-                              ),
-                              sizedBoxHT8,
-                              Text_Widget(
-                                text: "Salman Faris",
-                                fontSize: 16,
-                                fontweight: wt500,
-                              )
-                            ],
-                          ),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0,
-                              padding: EdgeInsets.zero,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(30),
+                          Expanded(
+                            child: TextField(
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                hintText: "Salesman",
+                                hintStyle: GoogleFonts.poppins(
+                                  fontWeight: FontWeight.w400,fontSize: 12,
+                                )
                               ),
                             ),
-                            onPressed: () {},
-                            child: Container(
-                              width: width / 12,
+                          ),
+                         SizedBox(width: 30,),
+                          Expanded(
+                            child:  Container(
+                              width: 100,
                               height: 40,
                               decoration: BoxDecoration(
                                 color: blue3F9D,

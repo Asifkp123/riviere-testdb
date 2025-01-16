@@ -164,6 +164,19 @@ class CashierHomeScreen extends StatelessWidget {
                                       GestureDetector(
                                         onTap: () {
                                           val.closeTab(index);
+                                          if (selectedIndex == index) {
+                                            if (val.tabs.isNotEmpty) {
+                                              // Select the nearest tab: either the previous one or the next one
+                                              selectedIndexNotifier.value =
+                                              index > 0 ? index - 1 : 0;
+                                            } else {
+                                              // If no tabs remain, reset selectedIndexNotifier
+                                              selectedIndexNotifier.value = -1;
+                                            }
+                                          } else if (selectedIndex > index) {
+                                            // Adjust selectedIndex if a tab before the selected one is closed
+                                            selectedIndexNotifier.value = selectedIndex - 1;
+                                          }
                                         },
                                         child: Container(
                                           height: 25,
@@ -811,11 +824,58 @@ class CashierHomeScreen extends StatelessWidget {
                                                             builder:
                                                                 (context) =>
                                                                     AlertDialog(
-                                                              contentPadding:
-                                                                  const EdgeInsets
-                                                                      .all(10),
+                                                                      contentPadding: EdgeInsets.symmetric(horizontal: 15),
+
                                                               backgroundColor:
                                                                   whiteFFFF,
+                                                              titlePadding: EdgeInsets.all(0),
+                                                              title: Container(
+                                                                padding: const EdgeInsets
+                                                                    .symmetric(
+                                                                    vertical:
+                                                                    12),
+                                                                decoration:
+                                                                const BoxDecoration(
+                                                                  borderRadius:
+                                                                  BorderRadius.only(
+                                                                    bottomRight:
+                                                                    Radius.circular(10),
+                                                                    bottomLeft:
+                                                                    Radius.circular(10),
+                                                                    topRight:
+                                                                    Radius.circular(22),
+                                                                    topLeft:
+                                                                    Radius.circular(22),
+                                                                  ),
+                                                                  color:
+                                                                  whiteFFFF,
+                                                                  boxShadow: [
+                                                                    BoxShadow(
+                                                                      color:
+                                                                      Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
+                                                                      offset:
+                                                                      Offset(0, 4), // 0px horizontal and 4px vertical offset
+                                                                      blurRadius:
+                                                                      4, // 4px blur radius
+                                                                      spreadRadius:
+                                                                      0, // 0px spread radius (no spread)
+                                                                    ),
+                                                                  ],
+                                                                ),
+                                                                child:
+                                                                Text_Widget(
+                                                                  textAlign:
+                                                                  TextAlign.center,
+                                                                  text:
+                                                                  "Change Credit Limit",
+                                                                  fontSize:
+                                                                  16,
+                                                                  fontweight:
+                                                                  wt500,
+                                                                  color:
+                                                                  black1111,
+                                                                ),
+                                                              ),
                                                               content:
                                                                   Container(
                                                                 width:
@@ -825,177 +885,127 @@ class CashierHomeScreen extends StatelessWidget {
                                                                       MainAxisSize
                                                                           .min,
                                                                   children: [
-                                                                    Container(
-                                                                      width: double
-                                                                          .infinity,
-                                                                      padding: const EdgeInsets
-                                                                          .symmetric(
-                                                                          vertical:
-                                                                              12),
-                                                                      decoration:
-                                                                          const BoxDecoration(
-                                                                        borderRadius:
-                                                                            BorderRadius.only(
-                                                                          bottomRight:
-                                                                              Radius.circular(10),
-                                                                          bottomLeft:
-                                                                              Radius.circular(10),
-                                                                          topRight:
-                                                                              Radius.circular(22),
-                                                                          topLeft:
-                                                                              Radius.circular(22),
-                                                                        ),
-                                                                        color:
-                                                                            whiteFFFF,
-                                                                        boxShadow: [
-                                                                          BoxShadow(
-                                                                            color:
-                                                                                Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
-                                                                            offset:
-                                                                                Offset(0, 4), // 0px horizontal and 4px vertical offset
-                                                                            blurRadius:
-                                                                                4, // 4px blur radius
-                                                                            spreadRadius:
-                                                                                0, // 0px spread radius (no spread)
+
+                                                                    const SizedBox(
+                                                                      height:
+                                                                          30,
+                                                                    ),
+                                                                    Padding(
+                                                                      padding: const EdgeInsets.symmetric(horizontal: 15),
+                                                                      child: Column(
+                                                                        children: [
+                                                                          Container(
+                                                                            padding: const EdgeInsets
+                                                                                .symmetric(
+                                                                                horizontal:
+                                                                                    15),
+                                                                            height:
+                                                                                60,
+                                                                            decoration:
+                                                                                BoxDecoration(
+                                                                              color:
+                                                                                  whiteFFFF,
+                                                                              borderRadius:
+                                                                                  BorderRadius.circular(9),
+                                                                              boxShadow: [
+                                                                                const BoxShadow(
+                                                                                  color:
+                                                                                      Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
+                                                                                  offset:
+                                                                                      Offset(0, 4), // 0px horizontal and 4px vertical offset
+                                                                                  blurRadius:
+                                                                                      4, // 4px blur radius
+                                                                                  spreadRadius:
+                                                                                      0, // 0px spread radius (no spread)
+                                                                                ),
+                                                                              ],
+                                                                            ),
+                                                                            child:
+                                                                                TextFormField(
+                                                                              decoration:
+                                                                                  InputDecoration(
+                                                                                border:
+                                                                                    InputBorder.none,
+                                                                                labelText:
+                                                                                    "Salesman",
+                                                                                labelStyle:
+                                                                                    GoogleFonts.poppins(
+                                                                                  fontSize:
+                                                                                      12,
+                                                                                  color:
+                                                                                      grey5454,
+                                                                                  fontWeight:
+                                                                                      FontWeight.w400,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          const SizedBox(
+                                                                            height:
+                                                                            30,
+                                                                          ),
+                                                                          Container(
+                                                                            padding: const EdgeInsets
+                                                                                .symmetric(
+                                                                                horizontal:
+                                                                                10),
+                                                                            height:75,
+                                                                            decoration: BoxDecoration(
+                                                                                color:
+                                                                                whiteFFFF,
+                                                                                borderRadius: BorderRadius.circular(
+                                                                                    9),
+                                                                                border:
+                                                                                Border.all(color: black1111)),
+                                                                            child:
+                                                                            TextFormField(
+                                                                              decoration:
+                                                                              InputDecoration(
+                                                                                border:
+                                                                                InputBorder.none,
+                                                                                labelText:
+                                                                                "Credit Limit",
+                                                                                labelStyle:
+                                                                                GoogleFonts.poppins(
+                                                                                  fontSize:
+                                                                                  14,
+                                                                                  color:
+                                                                                  grey5454,
+                                                                                  fontWeight:
+                                                                                  FontWeight.w400,
+                                                                                ),
+                                                                              ),
+                                                                            ),
+                                                                          ),
+                                                                          const SizedBox(
+                                                                            height:
+                                                                            30,
                                                                           ),
                                                                         ],
                                                                       ),
-                                                                      child:
-                                                                          Text_Widget(
-                                                                        textAlign:
-                                                                            TextAlign.center,
-                                                                        text:
-                                                                            "Change Credit Limit",
-                                                                        fontSize:
-                                                                          16,
-                                                                        fontweight:
-                                                                            wt500,
-                                                                        color:
-                                                                            black1111,
-                                                                      ),
                                                                     ),
-                                                                    const SizedBox(
-                                                                      height:
-                                                                          30,
-                                                                    ),
-                                                                    Container(
-                                                                      padding: const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              10),
-                                                                      height:
-                                                                          height /
-                                                                              13,
-                                                                      width:
-                                                                          width /
-                                                                              1.1,
-                                                                      decoration:
-                                                                          BoxDecoration(
-                                                                        color:
-                                                                            whiteFFFF,
-                                                                        borderRadius:
-                                                                            BorderRadius.circular(9),
-                                                                        boxShadow: [
-                                                                          const BoxShadow(
-                                                                            color:
-                                                                                Color(0x0D000000), // Shadow color with 5% opacity (#0000000D)
-                                                                            offset:
-                                                                                Offset(0, 4), // 0px horizontal and 4px vertical offset
-                                                                            blurRadius:
-                                                                                4, // 4px blur radius
-                                                                            spreadRadius:
-                                                                                0, // 0px spread radius (no spread)
-                                                                          ),
-                                                                        ],
-                                                                      ),
-                                                                      child:
-                                                                          TextFormField(
-                                                                        decoration:
-                                                                            InputDecoration(
-                                                                          border:
-                                                                              InputBorder.none,
-                                                                          labelText:
-                                                                              "Salesman",
-                                                                          labelStyle:
-                                                                              GoogleFonts.poppins(
-                                                                            fontSize:
-                                                                                12,
-                                                                            color:
-                                                                                grey5454,
-                                                                            fontWeight:
-                                                                                FontWeight.w400,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                      height:
-                                                                          30,
-                                                                    ),
-                                                                    Container(
-                                                                      padding: const EdgeInsets
-                                                                          .symmetric(
-                                                                          horizontal:
-                                                                              10),
-                                                                      height:
-                                                                          height /
-                                                                              10,
-                                                                      width:
-                                                                          width /
-                                                                              1.1,
-                                                                      decoration: BoxDecoration(
-                                                                          color:
-                                                                              whiteFFFF,
-                                                                          borderRadius: BorderRadius.circular(
-                                                                              9),
-                                                                          border:
-                                                                              Border.all(color: black1111)),
-                                                                      child:
-                                                                          TextFormField(
-                                                                        decoration:
-                                                                            InputDecoration(
-                                                                          border:
-                                                                              InputBorder.none,
-                                                                          labelText:
-                                                                              "Credit Limit",
-                                                                          labelStyle:
-                                                                              GoogleFonts.poppins(
-                                                                            fontSize:
-                                                                                14,
-                                                                            color:
-                                                                                grey5454,
-                                                                            fontWeight:
-                                                                                FontWeight.w400,
-                                                                          ),
-                                                                        ),
-                                                                      ),
-                                                                    ),
-                                                                    const SizedBox(
-                                                                      height:
-                                                                          30,
-                                                                    ),
-                                                                    Row(
-                                                                      mainAxisAlignment:
-                                                                          MainAxisAlignment
-                                                                              .spaceEvenly,
-                                                                      children: [
+
+                                                                  ],
+                                                                ),
+                                                              ),
+                                                                      actions: [
                                                                         InkWell(
                                                                           onTap:
                                                                               () {
                                                                             back(context);
                                                                           },
                                                                           child:
-                                                                              Container(
+                                                                          Container(
                                                                             width:
-                                                                                width / 10,
+                                                                            width / 10,
                                                                             padding:
-                                                                                const EdgeInsets.symmetric(vertical: 12),
+                                                                            const EdgeInsets.symmetric(vertical: 12),
                                                                             decoration: BoxDecoration(
                                                                                 borderRadius: BorderRadius.circular(42),
                                                                                 color: whiteFFFF,
                                                                                 border: Border.all(color: black1111)),
                                                                             child:
-                                                                                Text_Widget(
+                                                                            Text_Widget(
                                                                               textAlign: TextAlign.center,
                                                                               text: "Cancel",
                                                                               fontSize: 16,
@@ -1006,37 +1016,35 @@ class CashierHomeScreen extends StatelessWidget {
                                                                         ),
                                                                         Container(
                                                                           width:
-                                                                              width / 10,
+                                                                          width / 10,
                                                                           padding: const EdgeInsets
                                                                               .symmetric(
                                                                               vertical: 12),
                                                                           decoration:
-                                                                              BoxDecoration(
+                                                                          BoxDecoration(
                                                                             borderRadius:
-                                                                                BorderRadius.circular(42),
+                                                                            BorderRadius.circular(42),
                                                                             color:
-                                                                                blue2C3F,
+                                                                            blue2C3F,
                                                                           ),
                                                                           child:
-                                                                              Text_Widget(
+                                                                          Text_Widget(
                                                                             textAlign:
-                                                                                TextAlign.center,
+                                                                            TextAlign.center,
                                                                             text:
-                                                                                "Submit",
+                                                                            "Submit",
                                                                             fontSize:
-                                                                               16,
+                                                                            16,
                                                                             fontweight:
-                                                                                wt500,
+                                                                            wt500,
                                                                             color:
-                                                                                whiteFFFF,
+                                                                            whiteFFFF,
                                                                           ),
                                                                         ),
+
                                                                       ],
-                                                                    ),
-                                                                  ],
-                                                                ),
-                                                              ),
                                                             ),
+
                                                           );
                                                         },
                                                         child: Image.asset(
