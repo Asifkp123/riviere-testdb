@@ -99,6 +99,7 @@ import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScre
 import 'Modules/Customer App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/BottomNavigationBar For LogIn Customer/BottomNavigationBarForLoginCustomer.dart';
+import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/CouponPage/CouponPageLogInApp.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/bestOfferLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/Home Screen/hot&coolDispenserLC.dart';
 import 'Modules/Customer App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
@@ -109,6 +110,7 @@ import 'Modules/Customer App/views/SubscriberCustomer/Cart/cartpage_subscriber.d
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponListWidgetSubApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/CouponPage/CouponPageSubApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/FiveGallonBottleSubApp/FiveGallonDetailsPageSubApp.dart';
+import 'Modules/Customer App/views/SubscriberCustomer/Home/views/HomeScreen/homeScreenForSubscriberApp.dart';
 import 'Modules/Customer App/views/SubscriberCustomer/Home/views/bestOfferSC.dart';
 // import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/Bottom NavigationBar.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
@@ -375,7 +377,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: CouponPageSubApp(),
+        home: CouponPageLogInApp(),
 
       ),
     );

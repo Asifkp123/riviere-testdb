@@ -21,6 +21,15 @@ class CouponPageLogInApp extends StatelessWidget {
       child: Scaffold(
         backgroundColor: Colors.white,
         appBar: AppBar(
+          leading: IconButton(
+              onPressed: () {
+                back(context);
+              },
+              icon: Icon(
+                  Icons.arrow_back_ios,
+                  size: 18,
+                  ),
+              ),
           centerTitle: true,
           title: Text(
             'Coupons',
