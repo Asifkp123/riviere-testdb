@@ -91,9 +91,7 @@ class CashierControllers with ChangeNotifier {
     {"title": "Route 115 - A", "page": CashierHomeScreen()},
     {"title": "Route 116 - B", "page": CashierHomeScreen()},
     {"title": "Route 116 - C", "page": CashierHomeScreen()},
-    {"title": "Route 116 - C", "page": CashierHomeScreen()},
-    {"title": "Route 116 - C", "page": CashierHomeScreen()},
-    {"title": "Route 116 - C", "page": CashierHomeScreen()},
+
   ];
 
   List<Map<String, dynamic>> get tabs => _tabs;
