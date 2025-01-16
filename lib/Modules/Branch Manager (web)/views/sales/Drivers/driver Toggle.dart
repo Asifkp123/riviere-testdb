@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/branchControllers.dart';
-import 'package:riviere/Modules/Branch%20Manager%20(web)/views/sales/Sales%20Executives/Widgets/salesExecutiveLeaveList.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
@@ -109,8 +108,6 @@ class DriverToggle extends StatelessWidget {
                                     prefixIcon: Icon(Icons.search, color: grey9B9B, size: 20),
                                     hintText: "Search Name, EMP ID",
                                     hintStyle: TextStyle(color: grey9B9B, fontSize: 14),
-                                    filled: true,
-                                    fillColor: Colors.transparent,
                                     contentPadding: const EdgeInsets.symmetric(vertical: 0, horizontal: 16),
                                     alignLabelWithHint: true,
                                     border: OutlineInputBorder(

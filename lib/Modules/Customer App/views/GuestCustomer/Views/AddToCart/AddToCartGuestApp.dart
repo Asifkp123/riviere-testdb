@@ -4,6 +4,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Customer%20App/views/GuestCustomer/Views/Home%20Screen/View/Accessories/Accessories%20Page.dart';
 
 import '../BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
 
@@ -19,6 +20,15 @@ class addToCartGuestApp extends StatelessWidget {
         backgroundColor: Colors.white,
         appBar: AppBar(
           centerTitle: true,
+          leading: IconButton(
+            onPressed: () {
+              back(context);
+            },
+            icon: Icon(
+              Icons.arrow_back_ios,
+              size: 18,
+            ),
+          ),
           title: Text(
             'Cart',
             style: GoogleFonts.poppins(
@@ -82,7 +92,7 @@ class addToCartGuestApp extends StatelessWidget {
                 height: 45,
                 child: ElevatedButton(
                   onPressed: () {
-                    callNext(BottomNavigationBarForGuestCustomerApp(), context);
+                    callNext(AccessoriesPage(), context);
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue[900],

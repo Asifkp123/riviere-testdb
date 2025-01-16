@@ -49,6 +49,8 @@ import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab
 import 'Modules/Branch Manager (web)/views/sales/Drivers/driver Toggle.dart';
 import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
 import 'Modules/Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Report For Driver/salesReprtoTabBarDriverBM.dart';
+import 'Modules/Branch Manager (web)/views/sales/sales Report For SalesMen Bm/SalesReportTabBarSalesMenBM.dart';
 import 'Modules/Branch Manager (web)/views/sales/sales Report for Sales Exicutive/sales Report TabBars For Sales Exicutive.dart';
 
 import 'Modules/Branch Manager (web)/Branch Controller/serviceAgreementControllers.dart';
@@ -64,6 +66,8 @@ import 'Modules/Branch Manager (web)/views/CRM/views/dashboardScreen/dashboardSc
 import 'Modules/Branch Manager (web)/views/HomeScreen/homeScreen.dart';
 import 'Modules/Branch Manager (web)/views/Store/inventoryReport/inventoryScreen_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/sales/Route/normalAndStaticToggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Executives/sales Executive Toggle.dart';
+import 'Modules/Branch Manager (web)/views/sales/Sales Men/sales Men Toggle.dart';
 import 'Modules/Branch Manager (web)/views/serviceAgreement_tabBar.dart';
 import 'Modules/Branch Manager (web)/views/Missing Adjustment/Missing Excess Tab.dart';
 import 'Modules/Branch Manager (web)/views/sales/customers/customersScreen_BM.dart';
@@ -87,6 +91,10 @@ import 'Modules/Cashier(Web)/Views/total_sales_amount_for_cashier.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Home Screen/View/bestOfferScreen.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/BottomNavigationBar/Bottom NavigationBarGuestCustomer.dart';
+import 'Modules/Customer App/views/GuestCustomer/Views/Payment/PaymentPageGuestApp.dart';
+import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
+import 'Modules/Customer App/views/LoginCustomer/ActivityLogsPage.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Profile/Views/profileScreen.dart';
 import 'Modules/Customer App/views/GuestCustomer/Views/Subscription/Views/subscribeNowScreen.dart';
 import 'Modules/Customer App/views/Login Screen/SplashScreen.dart';
@@ -161,6 +169,7 @@ import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
 import 'Modules/General Manager(Web)/Views/Home/ReportScreen/salesReport_GM.dart';
 import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
+import 'Modules/General Manager(Web)/Views/Sales/Driver GM/Driver Toggle GM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/floorDetailsListGM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';

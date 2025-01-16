@@ -6,9 +6,11 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../../../../../../Constants/myColors.dart';
+import '../../../../../../../Constants/my_functions.dart';
 import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Customer Controller/CustomerApp Controller.dart';
 import '../../../../../widget/containerWidget.dart';
+import '../../../../SubscriberCustomer/PaymentPage/PaymentPageSubApp.dart';
 
 
 class HotCoolDispenserScreen extends StatelessWidget {
@@ -299,7 +301,7 @@ class HotCoolDispenserScreen extends StatelessWidget {
                   ),
                   // Buy Now Container
                   RoundedBlueButton(width: width/2, text: "Buy Now",onPressed: () {
-                    // callNext(PaymentPageSubApp(), context);
+                    callNext(PaymentPageSubApp(), context);
                   },),
 
                 ],
@@ -574,7 +576,7 @@ Widget hot$CoolListWidgetSubApp(BuildContext context) {
                           width: double.infinity,
                           child: OutlinedButton(
                             onPressed: () {
-                              // Call payment page or any action.
+                             callNext(PaymentPageSubApp(), context);
                             },
                             style: OutlinedButton.styleFrom(
                               backgroundColor: Colors.white,

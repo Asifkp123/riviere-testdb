@@ -13,6 +13,7 @@ import '../../../../../../../../Constants/fontWeights.dart';
 import '../../../../../../../../Constants/myColors.dart';
 import '../../../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Payment/PaymentPageGuestApp.dart';
 
 
 class SmallBottleScreen extends StatelessWidget {
@@ -144,7 +145,10 @@ class SmallBottleScreen extends StatelessWidget {
                               fontweight: wt700,
                               fontSize: font14,
                               textColor: yellowFF00,
-                              onPressed: (){}),
+                              onPressed: (){
+                            callNext(PaymentpageGuestApp(), context);
+                              }
+                          ),
 
                         ],
                       ),

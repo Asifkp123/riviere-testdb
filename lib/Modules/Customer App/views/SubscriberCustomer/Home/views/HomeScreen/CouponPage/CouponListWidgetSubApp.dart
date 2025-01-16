@@ -148,7 +148,7 @@ Widget CouponListWidgetSubApp(BuildContext context) {
                             Text(
                               price[index],
                               style: GoogleFonts.poppins(
-                                fontSize: 18,
+                                fontSize: 16,
                                 fontWeight: wt400,
                                 color: blue3F9D,
                                 decoration: TextDecoration.lineThrough,

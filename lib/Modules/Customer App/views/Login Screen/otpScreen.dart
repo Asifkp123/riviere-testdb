@@ -149,6 +149,14 @@ class OtpScreenCA extends StatelessWidget {
                         height: height/15.6,
                         width:width,
                         onPressed: (){
+                          if(value.otpControllerCA.text.isNotEmpty){
+                            // ScaffoldMessenger.of(context).showSnackBar(
+                            //   SnackBar(
+                            //     content: Text('Please enter the required value.'),
+                            //     duration: Duration(seconds: 2),
+                            //   ),
+                            // );
+                          }
                           value.pageNavigationForCustomerApp(context);
                         }
                     ),

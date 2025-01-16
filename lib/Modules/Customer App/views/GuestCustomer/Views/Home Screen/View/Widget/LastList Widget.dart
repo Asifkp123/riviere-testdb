@@ -108,7 +108,7 @@ Widget LastList() {
                           Text(
                             lastListNames[index],
                             style: GoogleFonts.poppins(
-                              fontSize: width * 0.04,
+                              fontSize: width/28.34,
                               fontWeight: wt400,
                             ),
                             maxLines: 2,
@@ -122,7 +122,7 @@ Widget LastList() {
                               Text(
                                 actualPrices[index],
                                 style: GoogleFonts.poppins(
-                                  fontSize: width * 0.039,
+                                  fontSize: width * 0.038,
                                   fontWeight: wt600,
                                   color: Colors.black,
                                 ),

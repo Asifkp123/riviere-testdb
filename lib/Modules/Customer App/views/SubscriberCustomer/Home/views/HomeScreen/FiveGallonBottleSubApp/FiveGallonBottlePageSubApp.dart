@@ -64,7 +64,7 @@ class FiveGallonBottlePageSubApp extends StatelessWidget {
                         ),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 66),
+                      padding: EdgeInsets.symmetric(horizontal: 13, vertical: 49),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

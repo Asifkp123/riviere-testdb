@@ -407,20 +407,25 @@ class BestofferScreen extends StatelessWidget {
 
                                         Padding(
                                           padding: const EdgeInsets.only(left: 80),
-                                          child: Container(
-                                            height: height / 22,
-                                            width: width / 3,
-                                            decoration: BoxDecoration(
-                                              color: blue2C3F, // Blue background
-                                              borderRadius: BorderRadius.circular(50), // Rounded corners
-                                            ),
-                                            child: Center(
-                                              child: Text(
-                                                'Buy Now',
-                                                style: TextStyle(
-                                                  color: Colors.white, // White text color
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold,
+                                          child: InkWell(
+                                            onTap: () {
+                                              callNext(PaymentpageGuestApp(), context);
+                                            },
+                                            child: Container(
+                                              height: height / 22,
+                                              width: width / 3,
+                                              decoration: BoxDecoration(
+                                                color: blue2C3F, // Blue background
+                                                borderRadius: BorderRadius.circular(50), // Rounded corners
+                                              ),
+                                              child: Center(
+                                                child: Text(
+                                                  'Buy Now',
+                                                  style: TextStyle(
+                                                    color: Colors.white, // White text color
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.bold,
+                                                  ),
                                                 ),
                                               ),
                                             ),

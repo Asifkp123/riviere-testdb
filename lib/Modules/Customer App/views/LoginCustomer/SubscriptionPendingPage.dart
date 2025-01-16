@@ -47,7 +47,7 @@ class SubscriptionPendingPage extends StatelessWidget {
                   ' contact details will be shown.',
               textAlign: TextAlign.center,
               style: GoogleFonts.poppins(
-                fontSize: width / 28,
+                fontSize: 12,
                 color: Colors.black54,
                 height: 1.5,
               ),
