@@ -1602,15 +1602,19 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                           child: ListView(
                             scrollDirection: Axis.horizontal,
                             children: List.generate(downNmae.length, (subIndex) {
-                              return Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  // Main Card Container with Shadow
-                                  InkWell(
-                                    onTap: () {
-                                      callNext(BestOfferSC(), context);
-                                    },
-                                    child: Container(margin: EdgeInsets.all(5),
+                              return InkWell(
+                                  onTap: () {
+                                callNext(BestOfferSC(), context);
+                              },child: 
+                                Container(
+                                  
+                                margin: EdgeInsets.symmetric(horizontal: 8),
+                                width: width / 1.55,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    // Main Card Container
+                                    Container(
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(28),
@@ -1711,40 +1715,42 @@ class HomeScreenForSubscriberApp extends StatelessWidget {
                                         ],
                                       ),
                                     ),
-                                  ),
-                                  // Overlapping Bottle Group Image
-                                  Positioned(
-                                    top: 45,
-                                    child: Image.asset(
-                                      "assets/bottleGroup.png",
-                                      scale: 6.5,
-                                    ),
-                                  ),
-                                  // Positioned Price Text
-                                  Positioned(
-                                    left: width / 2.56,
-                                    bottom: height / 2.40,
-                                    child: Text(
-                                      "420 AED",
-                                      style: GoogleFonts.balooChettan2(
-                                        color: Colors.white,
-                                        fontSize: font22,
-                                        fontWeight: wt800,
+                                    // Overlapping Bottle Group Image
+                                    Positioned(
+                                      top: 44,
+                                      child: Image.asset(
+                                        "assets/bottleGroup.png",
+                                        width: 240,
+                                        height: 240,
                                       ),
                                     ),
-                                  ),
-                                  // Add the GIF Positioned on the left
-                                  Positioned(
-                                    left: width / 44.56,
-                                    bottom: height / 2.80,
-                                    child: Image.asset(
-                                      "assets/gif/offer.gif",
-                                      width: 120,
-                                      height: 120,
+
+                                    // Positioned Price Text
+                                    Positioned(
+                                      left: width / 2.56,
+                                      bottom: height / 2.40,
+                                      child: Text(
+                                        "420 AED",
+                                        style: GoogleFonts.balooChettan2(
+                                          color: Colors.white,
+                                          fontSize: font22,
+                                          fontWeight: wt800,
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              );
+                                    // Add the GIF Positioned on the left
+                                    Positioned(
+                                      left: width/44.56,
+                                      bottom: height / 2.80,
+                                      child: Image.asset(
+                                        "assets/gif/offer.gif",
+                                        width: 120,
+                                        height: 120,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ));
                             }),
                           ),
                         ),

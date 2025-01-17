@@ -22,7 +22,7 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
         crossAxisCount: 1,
         crossAxisSpacing: 10,
         mainAxisSpacing: 10,
-        mainAxisExtent: 177,
+        mainAxisExtent: 170,
       ),
       itemBuilder: (context, index) {
         return InkWell(
@@ -36,12 +36,12 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
               ),
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
               child: Column(
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.start,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                   // crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         height: 85,
@@ -64,8 +64,8 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                               children: [
                                 Text(
                                   "Rehman Ali",
-                                  style: const TextStyle(
-                                    fontSize: 14,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 16, // increased from 15
                                     fontWeight: FontWeight.w500,
                                     color: Colors.black,
                                   ),
@@ -104,8 +104,8 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "055 7483347",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 12, // increased from 11
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                               ),
@@ -113,8 +113,8 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                             const SizedBox(height: 3),
                             Text(
                               "EID 784 9876 1234567 1",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 12, // increased from 11
                                 fontWeight: FontWeight.w400,
                                 color: Colors.grey,
                               ),
@@ -143,8 +143,8 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                           children: [
                             Text(
                               "In charge Route",
-                              style: const TextStyle(
-                                fontSize: 10,
+                              style: GoogleFonts.poppins(
+                                fontSize: 12, // increased from 11
                                 fontWeight: FontWeight.w400,
                                 color: Colors.blueGrey,
                               ),
@@ -157,11 +157,11 @@ Widget DriverBuildActiveGrid_GM(BuildContext context) {
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
                               ),
-                              child: const Center(
+                              child: Center(
                                 child: Text(
                                   "E109",
-                                  style: TextStyle(
-                                    fontSize: 12,
+                                  style: GoogleFonts.poppins(
+                                    fontSize: 14, // increased from 13
                                     fontWeight: FontWeight.w400,
                                     color: Colors.black,
                                   ),
