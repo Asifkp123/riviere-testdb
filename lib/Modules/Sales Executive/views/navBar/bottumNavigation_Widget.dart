@@ -60,7 +60,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
     return Scaffold(
       appBar: PreferredSize(
         preferredSize:
-            _selectedIndex == 0 ? Size.fromHeight(100) : Size.fromHeight(50),
+            _selectedIndex == 0 ? Size.fromHeight(96) : Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(

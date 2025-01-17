@@ -1,27 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
-import 'package:riviere/Modules/Sales%20Executive/phoneOrder_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/salesHomeScreen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/phoneOrder2_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/newHomeContainer.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/SizedBox.dart';
-import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/buttonWidgets/addButton_Widget.dart';
-import '../../../../Widgets/buttonWidgets/basicButton_Widget.dart';
-import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
-import '../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
-//import '../../../Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsScreen.dart';
-import '../../salesDetails_Screen.dart';
 import 'enquiryHomeScreen.dart';
 import 'followUpHomeScreen.dart';
 
@@ -43,7 +33,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               height: height / 16.86,
               width: width / 1.03,
               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-              margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 13),
+              margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
               decoration: BoxDecoration(
                 border: Border.all(color: whiteE6E6, width: 0.5),
                 color: whiteFFFF,
@@ -66,7 +56,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           : black0000,
                       onPressed: () {
                         value.updateTabHome('Enquiries');
-
                       },
                     ),
                     sizedBoxWT10,
@@ -108,23 +97,30 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
               }),
             ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 16, right: 5, left: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  SearchBar_Widget(
-                    label: "Search Building Name & Customer Name",
-                    length: width / 1.3,
-                  ),
-                  const CalenderBox_Widget(
-                    iconColor: blue3F9D,
-                  ),
-                ],
+              padding: const EdgeInsets.only(right: 13, left: 13),
+              child: SizedBox(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    Expanded(
+                      child: SearchBar_Widget(
+                        label: "Search Building Name & Customer Name",
+                        length: width / 1.3,
+                      ),
+                    ),
+                    sizedBoxWT8,
+                    const CalenderBoxWithDate_Widget(
+                      iconColor: blue3F9D,
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -199,7 +195,6 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           ),
                         ],
                       )),
-
                     ],
                   ),
                   Row(
@@ -226,19 +221,19 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                           ),
                           showPhoneOrderCount == true
                               ? Positioned(
-                            right: 0,
-                            top: 0,
-                            child: CircleAvatar(
-                              backgroundColor:
-                              const Color.fromARGB(255, 250, 78, 78),
-                              radius: 8.5,
-                              child: Text(
-                                phoneOrderCount.toString(),
-                                style: const TextStyle(
-                                    color: whiteFFFF, fontSize: 10),
-                              ),
-                            ),
-                          )
+                                  right: 0,
+                                  top: 0,
+                                  child: CircleAvatar(
+                                    backgroundColor:
+                                        const Color.fromARGB(255, 250, 78, 78),
+                                    radius: 8.5,
+                                    child: Text(
+                                      phoneOrderCount.toString(),
+                                      style: const TextStyle(
+                                          color: whiteFFFF, fontSize: 10),
+                                    ),
+                                  ),
+                                )
                               : SizedBox()
                         ],
                       ),
