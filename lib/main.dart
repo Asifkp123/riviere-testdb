@@ -181,6 +181,7 @@ import 'Modules/Head Cashier/views/DashboardScreen/widgets/TableDataForMaintenan
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
+import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -188,6 +189,13 @@ import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Modules/Service Technician/views/homeScreen/salesInProgressServiceDetails_Screen.dart';
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
+import 'Modules/Store Operator/Route_ForStoreOperator.dart';
+import 'Modules/Store Operator/views/Inventory/inventoryStoreOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
+import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
+import 'Modules/Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
+import 'Modules/Store Operator/views/transferLog/stockTransferApproved.dart';
+import 'Modules/Store Operator/views/transferLog/stockTransterScreen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
@@ -379,7 +387,8 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: ServiceTechnicianHomeScreen(),
+        home: BottomNavigation(),
+        // home: Route_ForStoreOperator(),
 
       ),
     );

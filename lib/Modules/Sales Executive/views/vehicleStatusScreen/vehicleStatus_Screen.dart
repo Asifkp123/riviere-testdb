@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionReport.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/vehicleStatusScreen/productionDistributionScreen.dart';
 
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
@@ -18,7 +20,9 @@ class VehicleStatusScreen extends StatelessWidget {
     '500 ml x 24 Pcs',
     '1.5 Ltr x 12 Pcs',
   ];
-  List<double> petbottlesScale = [4.8, 4.6, 4.4, 4];
+  List<double> petbottlesScale = [
+    4.8,
+    4.6, 4.4, 4];
   List<String> petbottlesImg = [
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
@@ -29,14 +33,12 @@ class VehicleStatusScreen extends StatelessWidget {
     'Hot&Cool Dispenser',
     'Mini Water Dispenser',
     'Manual Pump',
-    'Tissue 1x5 150 Doubly ply',
     'Bottle Rak',
   ];
   List<String> accessoriesImg = [
     'assets/hot&Cool Dispenser.png',
     'assets/dispenser_Img.png',
     'assets/manual pump.png',
-    'assets/Tissue.png',
     'assets/bottleRak.png'
   ];
   @override
@@ -75,11 +77,12 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
               ),
               Bottlestatus_Widget(
-                showDamagedSection: true,
+                showDamagedSection: false,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
-                  damagedCount: '0'),
+                  damagedCount: '0'
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -130,7 +133,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text_Widget(
-                              text: '20',
+                              text: '5',
                               fontSize: font16,
                               fontweight: wt600,
                             )
@@ -186,7 +189,7 @@ class VehicleStatusScreen extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text_Widget(
-                              text: '2',
+                              text: '1',
                               fontSize: font16,
                               fontweight: wt600,
                             )
@@ -230,6 +233,90 @@ class VehicleStatusScreen extends StatelessWidget {
                         },
                         icon: Icon(Icons.navigate_next_outlined,
                             color: whiteFFFF, size: 17),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT15,
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ProductDistributionScreen()),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: blueF3FF,
+                    border: Border.all( color: blue3F9D,)
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/icons/production_distribution.png',
+                        scale: 4.5,
+                        color: blue3F9D,
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Product Distribution',
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: blue3F9D,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          callNext(ProductDistributionScreen(), context);
+                        },
+                        icon: Icon(Icons.navigate_next_outlined,
+                            color: blue3F9D, size: 17),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              sizedBoxHT15,
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ProductionDistributionReport()),
+                  );
+                },
+                child: Container(
+                  padding: const EdgeInsets.only(left: 15),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    color: blueF3FF,
+                      border: Border.all( color: blue3F9D,)
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        'assets/icons/production_distribution_report.png',
+                        scale: 4.5,
+                        color: blue3F9D,
+                      ),
+                      sizedBoxWT10,
+                      Text_Widget(
+                        text: 'Product Distribution Report',
+                        fontSize: font14,
+                        fontweight: wt500,
+                        color: blue3F9D,
+                      ),
+                      const Spacer(),
+                      IconButton(
+                        onPressed: () {
+                          callNext(ProductionDistributionReport(), context);
+                        },
+                        icon: Icon(Icons.navigate_next_outlined,
+                            color: blue3F9D, size: 17),
                       ),
                     ],
                   ),

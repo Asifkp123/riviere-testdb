@@ -358,18 +358,16 @@ class InventoryScreen extends StatelessWidget {
   List<String> allColumns = [
     'Date',
     'Time',
-    'Particulars',
-    'Inventory In',
-    'Inventory Out',
+    'Particular',
+    'Loaded',
+    'Unloaded',
     'Balance'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '8:30 AM', 'Warehouse AUH', '200', '0', '200'],
+    ['30/09/2024', '5:30 PM', 'Warehouse AUH', '200', '0', '200'],
+    ['30/09/2024', '8:30 AM', 'Route 108', '200', '0', '200'],
+    ['30/09/2024', '10:30 AM', 'Route 106', '200', '0', '200'],
   ];
   List<String> inventoryInColumns = [
     'Date',
@@ -400,31 +398,31 @@ class InventoryScreen extends StatelessWidget {
   List<String> routeColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Particular',
     'Loaded',
-    'Unloaded',
+    // 'Unloaded',
     'Balance'
   ];
   List<List<String>> routeRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '08:00 AM', 'Route 121', '200', '200'],
+    ['30/09/2024', '10:30 AM', 'Route 102', '200', '200'],
+    ['30/09/2024', '10:30 AM', 'Route 104', '200',  '200'],
+    ['30/09/2024', '10:30 AM', 'Route 106', '200',  '200'],
   ];
 
   List<String> wareHouseColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Particular',
     'Loaded',
     'Unloaded',
     'Balance'
   ];
   List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Dubai', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Sharjah', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
+    ['30/09/2024', '08:00 AM', 'Warehouse AUH', '200', '0', '200'],
+    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '0', '200'],
+    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '0', '200'],
+    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '0', '200'],
   ];
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
@@ -464,11 +462,11 @@ class InventoryScreen extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _buildCard('Opening Balance', '2,152'),
+                  child: _buildCard('Opening Balance', '200'),
                 ),
                 sizedBoxWT20,
                 Expanded(
-                  child: _buildCard('Closing Balance', '2,000'),
+                  child: _buildCard('Closing Balance', '0'),
                 ),
               ],
             ),
@@ -516,11 +514,11 @@ class InventoryScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
+                child: _buildCard('Opening Balance', '200'),
               ),
               sizedBoxWT20,
               Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
+                child: _buildCard('Closing Balance', '0'),
               ),
             ],
           ),
@@ -533,11 +531,11 @@ class InventoryScreen extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
+                child: _buildCard('Opening Balance', '200'),
               ),
               sizedBoxWT20,
               Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
+                child: _buildCard('Closing Balance', '0'),
               ),
             ],
           ),

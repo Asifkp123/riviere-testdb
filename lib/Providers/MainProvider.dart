@@ -378,6 +378,15 @@ class MainProvider with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
+  /// filter chip for salesExecutive
+  String _selectedSalesFilter = 'All';
+
+  String get selectedSalesFilter => _selectedSalesFilter;
+
+  void setSelectedSalesFilter(String filter) {
+    _selectedSalesFilter = filter;
+    notifyListeners();
+  }
 
   String _selectedCategoryExecutive = "Active";
   String get selectedCategoryExecutive => _selectedCategoryExecutive;
