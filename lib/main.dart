@@ -181,6 +181,7 @@ import 'Modules/Head Cashier/views/DashboardScreen/widgets/TableDataForMaintenan
 import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
 import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
 import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
+import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/SalesManager/views/homeScreen.dart/serviceAgreement_Screen.dart';
@@ -378,7 +379,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: HomeScreenForGuestCustomerApp(),
+        home: BottomNavigation(),
 
       ),
     );

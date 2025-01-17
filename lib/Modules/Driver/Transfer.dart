@@ -163,7 +163,7 @@ class Transfer extends StatelessWidget {
               ],
             ),
             sizedBoxHT3,
-            FileedEmptyGallonBottlesWidget(
+            FileedEmptyGallonBottlesWidget_TO(
               backgroundColor: greenFFBA,
               data2: 'filledGallonBottle.png',
               text: 'Filled Five Gallon Bottle',
@@ -174,7 +174,7 @@ class Transfer extends StatelessWidget {
               },
             ),
             sizedBoxHT10,
-            FileedEmptyGallonBottlesWidget(
+            FileedEmptyGallonBottlesWidget_TO(
               backgroundColor: greenFFBA,
               data2: 'emptyGallonBottle.png',
               text: 'Empty Five Gallon Bottle',
@@ -215,7 +215,7 @@ class Transfer extends StatelessWidget {
               ),
             ),
             if (storeManagerProvider.isDropdownVisible)
-              petbottlesDropdownContainerTransfer(
+              petbottlesDropdownContainerTransfer_To(
                 data1: '2',
                 imageicon_1: 'package-sent.png',
               ),
@@ -233,7 +233,7 @@ class Transfer extends StatelessWidget {
                 ),
               ],
             ),
-            FileedEmptyGallonBottlesWidget(
+            FileedEmptyGallonBottlesWidget_TO(
               backgroundColor: greenFFBA,
               data2: 'filledGallonBottle.png',
               text: 'Filled Five Gallon Bottle',
@@ -244,7 +244,7 @@ class Transfer extends StatelessWidget {
               },
             ),
             sizedBoxHT10,
-            FileedEmptyGallonBottlesWidget(
+            FileedEmptyGallonBottlesWidget_TO(
               backgroundColor: greenFFBA,
               data2: 'emptyGallonBottle.png',
               text: 'Empty Five Gallon Bottle',
@@ -285,7 +285,7 @@ class Transfer extends StatelessWidget {
               ),
             ),
             if (storeManagerProvider.isDropdownVisible2)
-              petbottlesDropdownContainerTransfer(
+              petbottlesDropdownContainerTransfer_To(
                   data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
             SizedBox(
