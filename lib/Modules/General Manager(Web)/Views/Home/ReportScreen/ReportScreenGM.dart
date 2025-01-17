@@ -19,7 +19,7 @@ class ReportScreen_GM extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteFFFF,
       body: Container(
-        margin: EdgeInsets.all(16),
+        margin: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
             color: whiteFFFF,
@@ -62,23 +62,33 @@ class ReportTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var width = MediaQuery.of(context).size.width;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        var width = constraints.maxWidth;
 
-    return Consumer<MainProvider>(
-      builder: (context, value, child) {
-        return Row(
-          mainAxisAlignment: MainAxisAlignment.center, // Centered alignment
-          children: TabName.map((category) {
-            final isSelected = value.currentReportTab == category;
-            return Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                child: GestureDetector(
+        return Consumer<MainProvider>(
+          builder: (context, value, child) {
+            return GridView.builder(
+              shrinkWrap: true,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: width > 900 ? 4 : 2,
+                mainAxisExtent: 45,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+              ),
+              itemCount: TabName.length,
+              itemBuilder: (context, index) {
+                final category = TabName[index];
+                final isSelected = value.currentReportTab == category;
+                return GestureDetector(
                   onTap: () {
                     value.updateReportTab(category); // Dynamically update tab
                   },
                   child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 42, vertical: 11),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 42,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
                       boxShadow: [
@@ -100,10 +110,10 @@ class ReportTabButton extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             );
-          }).toList(),
+          },
         );
       },
     );

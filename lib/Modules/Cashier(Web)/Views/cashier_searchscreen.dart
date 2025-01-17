@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import '../../../Constants/fontWeights.dart';
 import '../../../Widgets/searchSelectField.dart';
-import '../../../Widgets/textWidget/texts_Widget.dart';
 import '../Controllers/casher_controller.dart';
-import 'cashier_routesearchscreen.dart';
 import 'cashier_settlementreport.dart';
 import 'credit_settlement_screen.dart';
 

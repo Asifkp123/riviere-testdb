@@ -14,7 +14,7 @@ Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
   var height = MediaQuery.of(context).size.height;
   var width = MediaQuery.of(context).size.width;
   return Padding(
-    padding: EdgeInsets.all(20),
+    padding: EdgeInsets.all(15),
     child: MasonryGridView(
         shrinkWrap: true,
         gridDelegate: SliverSimpleGridDelegateWithFixedCrossAxisCount(
@@ -28,30 +28,28 @@ Widget normalViewListGM(BuildContext context, SalesControllerGM salesValue) {
               provider.showRouteDetailScreenForSales();
             },
             child: Container(
-              margin: EdgeInsets.all(6),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12, vertical: 23),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(22),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.02),
-                      spreadRadius: 0.5,
-                      blurRadius: 4,
-                      offset: Offset(2, 4),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  children: [
-                    buildRouteHeader(),
-                    sizedBoxHT5,
-                    buildDaysHeader(),
-                    sizedBoxHT5,
-                    buildDataRow(),
-                  ],
-                ),
+              margin: EdgeInsets.only(bottom: 10),
+              padding: EdgeInsets.symmetric(horizontal: 12, vertical: 23),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    spreadRadius: 0.5,
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
+                ],
+              ),
+              child: Column(
+                children: [
+                  buildRouteHeader(),
+                  sizedBoxHT5,
+                  buildDaysHeader(),
+                  sizedBoxHT5,
+                  buildDataRow(),
+                ],
               ),
             ),
           );
