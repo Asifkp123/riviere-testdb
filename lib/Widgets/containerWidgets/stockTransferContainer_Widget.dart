@@ -41,6 +41,8 @@ class StockTransferContainer_Widget extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.start,
         children: [
           if (title != null) // Check if title is not null
             Column(

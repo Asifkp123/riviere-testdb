@@ -15,48 +15,57 @@ class PaymentpageGuestApp extends StatelessWidget {
     double height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        centerTitle: true,
-        title: Text(
-          'Payment',
-          style: GoogleFonts.poppins(
-            color: Colors.black,
-            fontWeight: wt500,
-            fontSize: width / 22.83,
-          ),
-        ),
-        backgroundColor: Colors.white,
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back_ios_new,
-            color: Colors.black,
-            size: 18,
-          ),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 17),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              sizedBoxHT5,
-              Text_Widget(
-                text: "Payment Method",
-                fontSize: width / 23.30,
-                fontweight: wt500,
+      body: SafeArea(
+        child: Column(
+          children: [
+             AppBar(
+              centerTitle: true,
+              scrolledUnderElevation: 0,
+              title: Text(
+                'Payment',
+                style: GoogleFonts.poppins(
+                  color: Colors.black,
+                  fontWeight: wt500,
+                  fontSize: 18,
+                ),
               ),
-              sizedBoxHT20,
-              PaymentRadioButton(context),
-              sizedBoxHT10,
-              PayMentDetailsContainer(context),
-              sizedBoxHT15,
-            ],
-          ),
+               backgroundColor:Colors.grey.withOpacity(0.10),
+              leading: IconButton(
+                icon: Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.black,
+                  size: 18,
+                ),
+                onPressed: () {
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 17),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.start,
+                    children: [
+                      sizedBoxHT5,
+                      Text_Widget(
+                        text: "Payment Method",
+                        fontSize: width / 23.30,
+                        fontweight: wt500,
+                      ),
+                      sizedBoxHT20,
+                      PaymentRadioButton(context),
+                      sizedBoxHT10,
+                      PayMentDetailsContainer(context),
+                      sizedBoxHT15,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
       bottomNavigationBar: Container(

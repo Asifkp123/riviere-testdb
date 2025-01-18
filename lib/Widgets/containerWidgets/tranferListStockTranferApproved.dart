@@ -1,28 +1,25 @@
+import 'dart:ui';
+
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
-import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Widgets/AlertBoxes/alertBox_Approved.dart';
-import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 
-import '../../../../Constants/fontSize.dart';
-import '../../../../Constants/fontWeights.dart';
-import '../../../../Constants/myColors.dart';
-import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../../Widgets/containerWidgets/wareHouseListStockTransfer.dart';
-import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../Constants/SizedBox.dart';
+import '../../Constants/fontSize.dart';
+import '../../Constants/fontWeights.dart';
+import '../../Constants/myColors.dart';
+import '../textWidget/texts_Widget.dart';
 
-
-Widget tranferListStockTranfer(BuildContext context){
+Widget tranferListStockTranferApproved(BuildContext context) {
   var width = MediaQuery.of(context).size.width;
+
   return ListView.builder(
-    itemCount: 5,
+    itemCount: 2,
     shrinkWrap: true,
     physics: ScrollPhysics(),
     itemBuilder: (context, index) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-        margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 12),
+        margin: const EdgeInsets.symmetric(horizontal: 16,vertical: 10),
         decoration: BoxDecoration(
           color: blueF3FF,
           borderRadius: BorderRadius.circular(16),
@@ -58,14 +55,14 @@ Widget tranferListStockTranfer(BuildContext context){
                             fontweight: wt500,
                           ),
                           Text_Widget(
-                            text: 'Route 102', // Change this dynamically if needed
+                            text: 'Route 102',
                             fontSize: font16,
                             fontweight: wt500,
                           ),
                         ],
                       ),
                       Text_Widget(
-                        text: '08/12/2024', // Change this dynamically if needed
+                        text: '08/12/2024',
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -77,13 +74,13 @@ Widget tranferListStockTranfer(BuildContext context){
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text_Widget(
-                        text: 'Pending',
+                        text: 'Approved',
                         fontSize: font14,
                         fontweight: wt500,
-                        color: red30000,
+                        color: greenB315,
                       ),
                       Text_Widget(
-                        text: '10:00 AM', // Change this dynamically if needed
+                        text: '10:00 AM',
                         fontSize: font14,
                         fontweight: wt500,
                         color: grey5454,
@@ -93,35 +90,20 @@ Widget tranferListStockTranfer(BuildContext context){
                 ),
               ],
             ),
-            const StockTransferContainer_Widget(
-              backgroundColor: Color.fromARGB(255, 204, 255, 204),
-              filledCount: 10,
-              emptyCount: 20,
+            StockTransferContainer_Widget(
+              filledCount: 20,
+              emptyCount: 10,
               items: [
                 {'label': 'Hot & Cool Dispenser', 'count': '3'},
                 {'label': 'Mini Water Dispenser', 'count': '4'},
                 {'label': 'Bottle Rak', 'count': '4'},
                 {'label': '330 ml x 24 Pcs', 'count': '100'},
               ],
-            ),
-            sizedBoxHT5,
-            PrimaryButton_Widget(
-              text: 'Approve',
-              backgroundColor: blue8ED0,
-              width: width / 1.25,
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertBoxApprove();
-                  },
-                );
-              },
+              // backgroundColor: blueF3FF, // Uncomment if background color is needed
             ),
           ],
         ),
       );
     },
   );
-
 }

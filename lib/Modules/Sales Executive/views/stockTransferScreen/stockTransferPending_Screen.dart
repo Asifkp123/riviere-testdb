@@ -8,8 +8,8 @@ import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-import '../../../../Widgets/containerWidgets/tranferListStockTranfer.dart';
-import '../../../../Widgets/containerWidgets/wareHouseListStockTransfer.dart';
+import '../../../../Widgets/containerWidgets/tranferListStockTranferPending.dart';
+import '../../../../Widgets/containerWidgets/wareHouseListStockTransferPending.dart';
 import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 

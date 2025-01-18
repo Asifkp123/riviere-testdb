@@ -141,7 +141,35 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
+// container remove tranferList AproveClick time
+  List<int> visibleIndexes = [0, 1];
 
+  void hideContainer(int index) {
+    visibleIndexes.remove(index);
+    notifyListeners();
+  }
 
+  void showContainer(int index) {
+    if (!visibleIndexes.contains(index)) {
+      visibleIndexes.add(index);
+      notifyListeners();
+    }
+
+  }
+
+// container remove wareHouseList AproveClick time
+  List<int> visibleIndexesWare = [0, 1];
+
+  void hideContainerWare(int index) {
+    visibleIndexesWare.remove(index);
+    notifyListeners();
+  }
+
+  void showContainerWare(int index) {
+    if (!visibleIndexesWare.contains(index)) {
+      visibleIndexesWare.add(index);
+      notifyListeners();
+    }
+  }
 
 }

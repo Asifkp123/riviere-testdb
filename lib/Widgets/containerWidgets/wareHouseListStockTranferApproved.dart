@@ -1,22 +1,18 @@
-import 'package:ant_design_flutter/ant_design_flutter.dart';
+import 'dart:ui';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/containerWidgets/stockTransferContainer_Widget.dart';
-
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../AlertBoxes/alertBox_Approved.dart';
-import '../buttonWidgets/primaryButton_Widget.dart';
 import '../textWidget/texts_Widget.dart';
 
-Widget warehouseListStockTranfer(){
+Widget wareHouseListStockTranferApproved(BuildContext context) {
+  var width = MediaQuery.of(context).size.width;
   return ListView.builder(
+    itemCount: 1,
     shrinkWrap: true,
-    scrollDirection: Axis.vertical,
     physics: ScrollPhysics(),
-    itemCount: 2,
     itemBuilder: (context, index) {
       return Container(
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
@@ -60,10 +56,10 @@ Widget warehouseListStockTranfer(){
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text_Widget(
-                        text: 'Pending',
+                        text: 'Approved',
                         fontSize: font14,
                         fontweight: wt500,
-                        color: red30000,
+                        color: greenB315,
                       ),
                       Text_Widget(
                         text: '10:00 AM',
@@ -78,8 +74,8 @@ Widget warehouseListStockTranfer(){
             ),
             const StockTransferContainer_Widget(
               title: 'Loaded',
-              filledCount: 10,
-              emptyCount: 20,
+              filledCount: 5,
+              emptyCount: 10,
               items: [
                 {'label': 'Hot & Cool Dispenser', 'count': '3'},
                 {'label': 'Mini Water Dispenser', 'count': '4'},
@@ -91,8 +87,6 @@ Widget warehouseListStockTranfer(){
             ),
             const StockTransferContainer_Widget(
               title: 'Unloaded',
-              filledCount: 10,
-              emptyCount: 20,
               backgroundColor: Color.fromARGB(255, 255, 228, 224),
               items: [
                 {'label': 'Hot & Cool Dispenser', 'count': '3'},
@@ -100,22 +94,21 @@ Widget warehouseListStockTranfer(){
                 {'label': 'Bottle Rak', 'count': '4'},
                 {'label': '330 ml x 24 Pcs', 'count': '100'},
               ],
+              filledCount: 10,
+              emptyCount: 20,
               icon: CupertinoIcons.arrow_down_circle_fill,
             ),
             sizedBoxHT5,
-            PrimaryButton_Widget(
-              text: 'Approve',
-              backgroundColor: blue8ED0,
-              width: MediaQuery.of(context).size.width / 1.25,
-              onPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) {
-                    return AlertBoxApprove();
-                  },
-                );
-              },
-            ),
+            // PrimaryButton_Widget(
+            //     text: 'Approve',
+            //     backgroundColor: blue8ED0,
+            //     width: width / 1.25,
+            //     onPressed: () {
+            //       showDialog(
+            //         context: context,
+            //         builder: (context) => AlertBoxApprove(),
+            //       );
+            //     })
           ],
         ),
       );
