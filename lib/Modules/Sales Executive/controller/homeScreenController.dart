@@ -72,4 +72,22 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     _isDropdownVisible2 = !_isDropdownVisible2;
     notifyListeners();
   }
+
+  /// For vehicle status,product distribution Page dropdown
+  bool _isPrimaryDropdownVisible = false;
+  bool _isSecondaryDropdownVisible = false;
+
+  bool get isPrimaryDropdownVisible => _isPrimaryDropdownVisible;
+  bool get isSecondaryDropdownVisible => _isSecondaryDropdownVisible;
+
+  void togglePrimaryDropdown() {
+    _isPrimaryDropdownVisible = !_isPrimaryDropdownVisible;
+    notifyListeners();
+  }
+
+  void toggleSecondaryDropdown() {
+    _isSecondaryDropdownVisible = !_isSecondaryDropdownVisible;
+    notifyListeners();
+  }
+
 }

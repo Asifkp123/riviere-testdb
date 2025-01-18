@@ -638,14 +638,16 @@ class InventoryScreen extends StatelessWidget {
                                       : filter,
                                 );
                               },
-                              child: Text(
-                                filter,
-                                style: TextStyle(
-                                  fontSize: font12,
-                                  fontWeight: FontWeight.w500,
-                                  color: filterProvider.selectedFilter == filter
-                                      ? whiteFFFF
-                                      : grey5454,
+                              child: Center(
+                                child: Text(
+                                  filter,
+                                  style: TextStyle(
+                                    fontSize: font12,
+                                    fontWeight: FontWeight.w500,
+                                    color: filterProvider.selectedFilter == filter
+                                        ? whiteFFFF
+                                        : grey5454,
+                                  ),
                                 ),
                               ),
                             ),

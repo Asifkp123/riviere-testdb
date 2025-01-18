@@ -15,16 +15,13 @@ import '../../Inventory_Screen.dart';
 class VehicleStatusScreen extends StatelessWidget {
   VehicleStatusScreen({super.key});
   List<String> petbottlesName = [
-    '220 ml x 1 Carton',
-    '330 ml x 24 Pcs',
-    '500 ml x 24 Pcs',
-    '1.5 Ltr x 12 Pcs',
+    '330 ml',
+    '500 ml',
+    '1 Ltr',
   ];
   List<double> petbottlesScale = [
-    4.8,
     4.6, 4.4, 4];
   List<String> petbottlesImg = [
-    'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
@@ -93,7 +90,7 @@ class VehicleStatusScreen extends StatelessWidget {
               ),
               ListView.builder(
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount: 4,
+                  itemCount:petbottlesImg.length ,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     return Container(

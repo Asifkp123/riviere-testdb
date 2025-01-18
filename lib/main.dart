@@ -191,6 +191,7 @@ import 'Modules/Service Technician/views/homeScreen/salesInProgressServiceDetail
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Modules/Store Operator/Route_ForStoreOperator.dart';
 import 'Modules/Store Operator/views/Inventory/inventoryStoreOperator.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
 import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'Modules/Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
@@ -388,7 +389,7 @@ class MyApp extends StatelessWidget {
 
         // home: BottomNavigationBarForSubscriberCustomer(),
         home: BottomNavigation(),
-        // home: Route_ForStoreOperator(),
+        // home: NavBar_storeOparator(),
 
       ),
     );
