@@ -1048,13 +1048,13 @@ void showBottomSheet(BuildContext context) {
                 ),
                 title: const Text('Camera',),
                 onTap: () => {
-                  servicePro.DesignerImgCamera(), Navigator.pop(context)
+                  // servicePro.DesignerImgCamera(), Navigator.pop(context)
                 }),
             ListTile(
                 leading:  Icon(Icons.photo, color: Colors.blue),
                 title: const Text('Gallery',),
                 onTap: () => {
-                  servicePro.DesignerImgGallery(),Navigator.pop(context)
+                  // servicePro.DesignerImgGallery(),Navigator.pop(context)
                 }),
           ],
         );

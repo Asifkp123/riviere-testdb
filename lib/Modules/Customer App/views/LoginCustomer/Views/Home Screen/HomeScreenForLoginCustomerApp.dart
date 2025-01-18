@@ -273,7 +273,10 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                           Expanded(
                             child: Container(
                               width: double.infinity,
-                              height: 340,
+                              constraints: BoxConstraints(
+                                minHeight: 340,
+                                maxHeight: 340,
+                              ),
                               decoration: BoxDecoration(
                                 borderRadius: BorderRadius.circular(25),
                                 image: DecorationImage(
@@ -318,8 +321,8 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                     // Content Layer
                                     Positioned.fill(
                                       child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center, // Vertically center the column
-                                        crossAxisAlignment: CrossAxisAlignment.center, // Horizontally center the column
+                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        crossAxisAlignment: CrossAxisAlignment.center,
                                         children: [
                                           // Top Arabic Text
                                           Text(
@@ -327,7 +330,7 @@ class HomeScreenForLoginCustomerApp extends StatelessWidget {
                                             textAlign: TextAlign.center,
                                             style: GoogleFonts.inter(
                                               color: Colors.white,
-                                              fontSize: width / 29.56,
+                                              fontSize: 13,
                                               fontWeight: FontWeight.w900,
                                               height: 1.1,
                                             ),

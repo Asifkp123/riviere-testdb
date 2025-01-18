@@ -90,4 +90,104 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+
+
+  /// increment and Decrement For Transfer To Route 102
+  // increment and decrement for Tranfer PetBottles To
+
+  List<int> itemCountsPetBottlesTo = List.generate(4, (_) => 0); // Each item value store
+
+  void incrementPetBottlesTo(int index) {
+    itemCountsPetBottlesTo[index]++;
+    notifyListeners();
+  }
+
+  void decrementPetBottlesTo(int index) {
+    if (itemCountsPetBottlesTo[index] > 0) {
+      itemCountsPetBottlesTo[index]--;
+      notifyListeners();
+    }
+  }
+
+// increment and decrement for Tranfer Accessories To
+
+  List<int> itemCountsAccessoriesTo = List.generate(5, (_) => 0); // Each item value store
+
+  void incrementAccessoriesTo(int index) {
+    itemCountsAccessoriesTo[index]++;
+    notifyListeners();
+  }
+
+  void decrementAccessoriesTo(int index) {
+    if (itemCountsAccessoriesTo[index] > 0) {
+      itemCountsAccessoriesTo[index]--;
+      notifyListeners();
+    }
+  }
+
+/// increment and Decrement For Transfer From Route 102
+  // increment and decrement for Tranfer PetBottles From
+
+  List<int> itemCountsPetBottlesFrom = List.generate(4, (_) => 0); // Each item value store
+
+  void incrementPetBottlesFrom(int index) {
+    itemCountsPetBottlesFrom[index]++;
+    notifyListeners();
+  }
+
+  void decrementPetBottlesFrom(int index) {
+    if (itemCountsPetBottlesFrom[index] > 0) {
+      itemCountsPetBottlesFrom[index]--;
+      notifyListeners();
+    }
+  }
+
+
+// increment and decrement for Tranfer Accessories From
+
+  List<int> itemCountsAccessoriesFrom = List.generate(5, (_) => 0); // Each item value store
+
+  void incrementAccessoriesFrom(int index) {
+    itemCountsAccessoriesFrom[index]++;
+    notifyListeners();
+  }
+
+  void decrementAccessoriesFrom(int index) {
+    if (itemCountsAccessoriesFrom[index] > 0) {
+      itemCountsAccessoriesFrom[index]--;
+      notifyListeners();
+    }
+  }
+
+// container remove tranferList AproveClick time
+  List<int> visibleIndexes = [0, 1];
+
+  void hideContainer(int index) {
+    visibleIndexes.remove(index);
+    notifyListeners();
+  }
+
+  void showContainer(int index) {
+    if (!visibleIndexes.contains(index)) {
+      visibleIndexes.add(index);
+      notifyListeners();
+    }
+
+  }
+
+// container remove wareHouseList AproveClick time
+  List<int> visibleIndexesWare = [0, 1];
+
+  void hideContainerWare(int index) {
+    visibleIndexesWare.remove(index);
+    notifyListeners();
+  }
+
+  void showContainerWare(int index) {
+    if (!visibleIndexesWare.contains(index)) {
+      visibleIndexesWare.add(index);
+      notifyListeners();
+    }
+  }
+
 }

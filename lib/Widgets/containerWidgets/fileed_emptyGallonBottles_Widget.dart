@@ -84,7 +84,7 @@ import '../../Constants/fontSize.dart';
 
 import 'package:flutter/material.dart';
 
-class FileedEmptyGallonBottlesWidget extends StatelessWidget {
+class FileedEmptyGallonBottlesWidget_TO extends StatelessWidget {
   final Color backgroundColor;
   final String data2;
   final String? text;
@@ -92,7 +92,7 @@ class FileedEmptyGallonBottlesWidget extends StatelessWidget {
   final void Function()? onIncrement;
   final void Function()? onDecrement;
 
-  const FileedEmptyGallonBottlesWidget({
+  const FileedEmptyGallonBottlesWidget_TO({
     Key? key,
     required this.backgroundColor,
     required this.data2,
@@ -110,7 +110,7 @@ class FileedEmptyGallonBottlesWidget extends StatelessWidget {
     var displayText = text ?? 'Filled Five Gallon Bottle';
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 10),
+      padding: EdgeInsets.symmetric(horizontal: 10,vertical: 25),
       width: width / 1.1,
       margin: const EdgeInsets.only(top: 5, left: 16, right: 16),
       decoration: BoxDecoration(
@@ -123,7 +123,7 @@ class FileedEmptyGallonBottlesWidget extends StatelessWidget {
           // Icon and label
           Row(
             children: [
-              Image.asset("assets/icons/$data2"),
+              Image.asset(data2,scale: 4,),
               const SizedBox(width: 10),
               Text(
                 displayText,
