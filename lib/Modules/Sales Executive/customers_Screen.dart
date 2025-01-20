@@ -15,6 +15,7 @@ import '../../Widgets/textWidget/texts_Widget.dart';
 import 'customerNotReachable_Screen.dart';
 import 'customerRefused_Screen.dart';
 
+
 class CustomersScreen extends StatelessWidget {
   const CustomersScreen({super.key});
 
@@ -56,7 +57,7 @@ class CustomersScreen extends StatelessWidget {
                           },
                           image: 'assets/icons/customers_Icon.png',
                           scale: 3,
-                          label: 'Customers',
+                          label: 'All Customers',
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Customers'
                                   ? whiteFFFF
@@ -103,13 +104,13 @@ class CustomersScreen extends StatelessWidget {
                           onPressed: () {
                             value.updateCustomersScreenTab('Inactive');
                           },
-                          image: 'assets/icons/notRefused_Icon.png',
+                          image: 'assets/icons/inactive.png',
                           iconColor:
                               value.currentCustomersScreenTabItem == 'Inactive'
                                   ? whiteFFFF
                                   : blue3F9D,
                           label: 'Inactive',
-                          scale: 1.8,
+                          scale: 2.8,
                           borderRadius: 8,
                           backgroundColor:
                               value.currentCustomersScreenTabItem == 'Inactive'

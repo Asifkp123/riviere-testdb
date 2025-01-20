@@ -18,7 +18,8 @@ class CustomTabBar extends StatelessWidget {
     final categoryProvider = Provider.of<Salesmanhomescreencontroller>(context);
     String selectedCategory = categoryProvider.selectedCategory;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
       decoration: BoxDecoration(
         border: Border.all(color: whiteE6E6),
         borderRadius: BorderRadius.circular(10.91),

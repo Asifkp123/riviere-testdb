@@ -7,17 +7,27 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/containerWidgets/fileed_emptyGallonBottles_Widget.dart';
 import '../../../../Widgets/containerWidgets/petbottlesDropdownContainerTransfer.dart';
+import '../../../../Widgets/containerWidgets/petbottlesDropdownContainerTransferFrom.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controller/homeScreenController.dart';
 import 'TransferPreviewScreenForSalesExecutive.dart';
+import '../../../../Widgets/containerWidgets/filled_EmptyGallonBottle_From_Widget.dart';
+
 
 class TransferForSalesExecutives extends StatelessWidget {
    TransferForSalesExecutives({super.key});
-   final List<ValueNotifier<int>> counters = List.generate(4, (_) => ValueNotifier<int>(0));
+
+   final List<ValueNotifier<int>> countersFrom = List.generate(4, (_) => ValueNotifier<int>(0));
+   final List<ValueNotifier<int>> countersTo = List.generate(4, (_) => ValueNotifier<int>(0));
+
 
   @override
   Widget build(BuildContext context) {
+
      final salesExecutiveProvider = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+
+
     final height = MediaQuery.of(context).size.height;
     final width = MediaQuery.of(context).size.width;
     List<String> generateRoutes() {
@@ -163,29 +173,29 @@ class TransferForSalesExecutives extends StatelessWidget {
               ],
             ),
             sizedBoxHT3,
-            FileedEmptyGallonBottlesWidget(
-              backgroundColor: greenFFBA,
-              data2: 'filledGallonBottle.png',
+            FileedEmptyGallonBottlesWidget_TO(
+              backgroundColor: greenFFBA.withOpacity(0.70),
+              data2: 'assets/bottleFilled_Img.png',
               text: 'Filled Five Gallon Bottle',
-              counterNotifier: counters[0],
-              onIncrement: () => counters[0].value++,
+              counterNotifier: countersFrom[0],
+              onIncrement: () => countersFrom[0].value++,
               onDecrement: () {
-                if (counters[0].value > 0) counters[0].value--;
+                if (countersFrom[0].value > 0) countersFrom[0].value--;
               },
             ),
             sizedBoxHT10,
-            FileedEmptyGallonBottlesWidget(
-              backgroundColor: greenFFBA,
-              data2: 'emptyGallonBottle.png',
+            FileedEmptyGallonBottlesWidget_TO(
+              backgroundColor: greenFFBA.withOpacity(0.70),
+              data2: 'assets/bottleEmpty_Img.png',
               text: 'Empty Five Gallon Bottle',
-              counterNotifier: counters[1],
-              onIncrement: () => counters[1].value++,
+              counterNotifier: countersFrom[1],
+              onIncrement: () => countersFrom[1].value++,
               onDecrement: () {
-                if (counters[1].value > 0) counters[1].value--;
+                if (countersFrom[1].value > 0) countersFrom[1].value--;
               },
             ),
             Padding(
-              padding: const EdgeInsets.only(right: 20, left: 20, top: 10),
+              padding: const EdgeInsets.only(right: 20, left: 20, top: 17),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -214,8 +224,18 @@ class TransferForSalesExecutives extends StatelessWidget {
                 ],
               ),
             ),
+            sizedBoxHT25,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 19),
+              child: Divider(
+                color: Colors.grey.withOpacity(0.34),
+                thickness: 1,
+                height: 1,
+              ),
+            ),
+
             if (salesExecutiveProvider.isDropdownVisible)
-              petbottlesDropdownContainerTransfer(
+              petbottlesDropdownContainerTransfer_To(
                 data1: '2',
                 imageicon_1: 'package-sent.png',
               ),
@@ -233,25 +253,25 @@ class TransferForSalesExecutives extends StatelessWidget {
                 ),
               ],
             ),
-            FileedEmptyGallonBottlesWidget(
-              backgroundColor: greenFFBA,
-              data2: 'filledGallonBottle.png',
+            FileedEmptyGallonBottlesWidget_From(
+              backgroundColor: redFD0CA,
+              data2:'assets/bottleFilled_Img.png',
               text: 'Filled Five Gallon Bottle',
-              counterNotifier: counters[2],
-              onIncrement: () => counters[2].value++,
+              counterNotifier: countersTo[2],
+              onIncrement: () => countersTo[2].value++,
               onDecrement: () {
-                if (counters[2].value > 0) counters[2].value--;
+                if (countersTo[2].value > 0) countersTo[2].value--;
               },
             ),
             sizedBoxHT10,
-            FileedEmptyGallonBottlesWidget(
-              backgroundColor: greenFFBA,
-              data2: 'emptyGallonBottle.png',
+            FileedEmptyGallonBottlesWidget_From(
+              backgroundColor: redFD0CA,
+              data2: 'assets/bottleEmpty_Img.png',
               text: 'Empty Five Gallon Bottle',
-              counterNotifier: counters[3],
-              onIncrement: () => counters[3].value++,
+              counterNotifier: countersTo[3],
+              onIncrement: () => countersTo[3].value++,
               onDecrement: () {
-                if (counters[3].value > 0) counters[3].value--;
+                if (countersTo[3].value > 0) countersTo[3].value--;
               },
             ),
             Padding(
@@ -285,7 +305,7 @@ class TransferForSalesExecutives extends StatelessWidget {
               ),
             ),
             if (salesExecutiveProvider.isDropdownVisible2)
-              petbottlesDropdownContainerTransfer(
+              petbottlesDropdownContainerTransfer_From(
                   data1: '2', imageicon_1: 'package-sent.png'),
             sizedBoxHT10,
             SizedBox(
@@ -293,10 +313,22 @@ class TransferForSalesExecutives extends StatelessWidget {
               width: width / 1.1,
               child: ElevatedButton(
                 onPressed: () {
+
+                  final filledCountFrom = countersFrom[0].value;
+                  final emptyCountFrom = countersFrom[1].value;
+
+                  final filledCountTo = countersTo[2].value;
+                  final emptyCountTo = countersTo[3].value;
+
                   Navigator.pushReplacement(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => TransferPreviewScreenForSalesExecutives(),
+                      builder: (context) => TransferPreviewScreenForSalesExecutives(
+                        filledCount: filledCountFrom,
+                        emptyCound: emptyCountFrom,
+                        filledCountTo: filledCountTo,
+                        emptyCoundTo: emptyCountTo,
+                      ),
                     ),
                   );
                 },

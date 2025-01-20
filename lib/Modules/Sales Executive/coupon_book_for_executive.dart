@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../Constants/SizedBox.dart';
@@ -11,8 +12,10 @@ import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/calendarBox_Widget.dart';
 import '../../Widgets/calendarTextfield_Widget.dart';
 import '../../Widgets/containerWidgets/container_Widget.dart';
+import '../../Widgets/containerWidgets/couponBookSiteDatePicker.dart';
 import '../../Widgets/filter_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
+import 'controller/homeScreenController.dart';
 
 class CouponBookForExecutive extends StatelessWidget {
   const CouponBookForExecutive({super.key});
@@ -34,7 +37,7 @@ class CouponBookForExecutive extends StatelessWidget {
           child: Column(
             children: [
               _buildSearchAndFilterRow(width),
-              _buildDatePickerRow(height, width),
+              _buildDatePickerRow(height, width,context),
               const Container_Widget(
                 backgroundColor: violetC9F8,
                 title: 'Coupon Book Sale',
@@ -63,35 +66,63 @@ class CouponBookForExecutive extends StatelessWidget {
     );
   }
 
-  Widget _buildDatePickerRow(double height, double width) {
+  Widget _buildDatePickerRow(double height, double width,BuildContext context) {
+     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerCouponsBookSaleController.text =
+        DateFormat('dd-MM-yyyy').format(value.couponsBookSaleDate);
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Column(
         children: [
-          Container(
-            height: height / 18.7,
-            width: width / 1.3,
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              color: whiteFFFF,
-            ),
-            child: TextField(
-              keyboardType: const TextInputType.numberWithOptions(),
-              style: GoogleFonts.poppins(
-                textStyle: TextStyle(
-                  fontSize: font14,
-                  color: black0000,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Container(
+                height: height / 18.7,
+                width: width / 1.3,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: TextField(
+                  keyboardType: const TextInputType.numberWithOptions(),
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      fontSize: font14,
+                      color: black0000,
+                    ),
+                  ),
+                  controller: value.datePickerCouponsBookSaleController,
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                  ),
                 ),
               ),
-              controller: datePickerController,
-              decoration: const InputDecoration(
-                border: InputBorder.none,
+              Container(
+                height:height/18,
+                width: width/7.7,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color:whiteFFFF,
+                ),
+                child:
+                IconButton(
+                  color:black0000 ,
+                  icon: Icon(Icons.calendar_month_outlined,
+                    color: Colors.black,),
+                  onPressed: () {
+                    value.toggleCouponsBookSaleContainerVisibility();
+                  },
+                ),
               ),
-            ),
+            ],
           ),
-          const CalenderBox_Widget(),
+          sizedBoxHT5,
+          if(value.isCouponsBookSaleContainerVisible)
+            CouponsBookSale_DatePicker(),
         ],
       ),
     );

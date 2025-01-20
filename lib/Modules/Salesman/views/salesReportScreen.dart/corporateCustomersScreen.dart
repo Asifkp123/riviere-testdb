@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 
@@ -11,15 +12,23 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
+import '../../../../Widgets/containerWidgets/corporateCustomerDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
 
 class CorporateCustomersScreenSM extends StatelessWidget {
   const CorporateCustomersScreenSM({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerCorporateCustomerController.text =
+        DateFormat('dd-MM-yyyy').format(value.corporateCustomerDate);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -67,7 +76,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: datePickerController,
+                    controller:value.datePickerCorporateCustomerController,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -77,9 +86,27 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                     ),
                   ),
                 ),
-                CalenderBox_Widget(),
+                Container(
+                  height:height/18,
+                  width: width/7.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                  ),
+                  child:
+                  IconButton(
+                    color:black0000 ,
+                    icon: Icon(Icons.calendar_month_outlined,
+                      color: Colors.black,),
+                    onPressed: () {
+                      value.toggleCorporateCustomerContainerVisibility();
+                    },
+                  ),
+                ),
               ],
             ),
+            if(value.isCorporateCustomerContainerVisible)
+              CorporateCustomer_DatePicker(),
             const Container_Widget(
                 backgroundColor: violetCCF0,
                 title: 'Corporate Customers',

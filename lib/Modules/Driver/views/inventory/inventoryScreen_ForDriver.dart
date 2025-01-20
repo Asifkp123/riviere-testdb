@@ -16,36 +16,22 @@ class InventoryReport_driver extends StatelessWidget {
   List<String> allColumns = [
     'Date',
     'Time',
-    'Particulars',
-    'Inventory In',
-    'Inventory Out',
+    'Particular',
+    'Loaded',
+    'Unloaded',
     'Balance'
   ];
   List<List<String>> allRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '50', '1385'],
+    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '180', '', '230'],
+    ['30/09/2024', '5:30 AM', 'Warehouse AUH', '', '180', '0'],
+    ['30/09/2024', '8:30 AM', 'Route 108', '5', '10', '200'],
+    ['30/09/2024', '5:30 PM', 'Route 106', '10', '', '105'],
   ];
-  List<String> inventoryInColumns = [
-    'Date',
-    'Time',
-    'Particulars',
-    'Count',
-    'Balance'
-  ];
-  List<List<String>> inventoryInRows = [
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '1485'],
-  ];
+
   List<String> inventoryOutColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Particular',
     'Count',
     'Balance'
   ];
@@ -58,31 +44,45 @@ class InventoryReport_driver extends StatelessWidget {
   List<String> routeColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Particular',
     'Loaded',
     'Unloaded',
     'Balance'
   ];
   List<List<String>> routeRows = [
-    ['30/09/2024', '08:00 AM', 'Route-121', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit AUH', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Production Unit DXB', '100', '40', '1485'],
+    ['30/09/2024', '10:00 AM', 'Route 102', '31', '', '2420'],
+    ['30/09/2024', '12:30 AM', 'Route 104', '22', '', '150'],
+    ['30/09/2024', '10:30 AM', 'Route 106', '', '5', '160'],
+    ['30/09/2024', '10:30 AM', 'Route 108', '10', '10', '200'],
   ];
 
   List<String> wareHouseColumns = [
     'Date',
     'Time',
-    'Particulars',
+    'Particular',
     'Loaded',
     'Unloaded',
     'Balance'
   ];
   List<List<String>> wareHouseRows = [
-    ['30/09/2024', '08:00 AM', 'Dubai', '200', '', '2420'],
-    ['30/09/2024', '10:30 AM', 'Sharjah', '80', '40', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '', '20', '1385'],
-    ['30/09/2024', '10:30 AM', 'Al Ain', '100', '40', '1485'],
+    ['30/09/2024', '08:00 AM', 'Warehouse AUH', '180', '', '230'],
+    ['30/09/2024', '10:30 PM', 'Warehouse AUH', '', '180', '0'],
+    ['30/09/2024', '10:30 AM', 'Warehouse AUH', '200', '', '200'],
+    ['30/09/2024', '10:30 PM', 'Warehouse AUH', '', '180', '0'],
+  ];
+  List<String> inventoryInColumns = [
+    'Date',
+    'Time',
+    'Particular',
+    'Loaded',
+    'Unloaded',
+    'Balance'
+  ];
+  List<List<String>> inventoryInRows = [
+    ['30/09/2024', '08:00 AM', 'Sales Executive Name', '180', '', '230'],
+    ['30/09/2024', '10:30 PM', 'Sales Executive Name', '', '180', '0'],
+    ['30/09/2024', '10:30 AM', 'Sales Executive Name', '200', '', '200'],
+    ['30/09/2024', '10:30 PM', 'Sales Executive Name', '', '180', '0'],
   ];
 
   List<DataRow> buildDataRows(List<List<String>> rowData) {
@@ -118,7 +118,7 @@ class InventoryReport_driver extends StatelessWidget {
       case 'All':
         return Column(
           children: [
-            sizedBoxHT20,
+            sizedBoxHT15,
             Row(
               children: [
                 Expanded(
@@ -136,15 +136,15 @@ class InventoryReport_driver extends StatelessWidget {
         );
       case 'Route':
         return Column(children: [
-          sizedBoxHT20,
+          sizedBoxHT15,
           Row(
             children: [
               Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
+                child: _buildCard('Opening Balance', '150'),
               ),
               sizedBoxWT20,
               Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
+                child: _buildCard('Closing Balance', '80'),
               ),
             ],
           ),
@@ -153,15 +153,15 @@ class InventoryReport_driver extends StatelessWidget {
         ]);
       case 'Warehouse':
         return Column(children: [
-          sizedBoxHT20,
+          sizedBoxHT15,
           Row(
             children: [
               Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
+                child: _buildCard('Opening Balance', '200'),
               ),
               sizedBoxWT20,
               Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
+                child: _buildCard('Closing Balance', '0'),
               ),
             ],
           ),
@@ -170,20 +170,20 @@ class InventoryReport_driver extends StatelessWidget {
         ]);
       case 'Sales Executive':
         return Column(children: [
-          sizedBoxHT20,
+          sizedBoxHT15,
           Row(
             children: [
               Expanded(
-                child: _buildCard('Opening Balance', '2,152'),
+                child: _buildCard('Opening Balance', '200'),
               ),
               sizedBoxWT20,
               Expanded(
-                child: _buildCard('Closing Balance', '2,000'),
+                child: _buildCard('Closing Balance', '0'),
               ),
             ],
           ),
           sizedBoxHT10,
-          _buildDataTable(wareHouseColumns, wareHouseRows),
+          _buildDataTable(inventoryInColumns, inventoryInRows),
         ]);
       default:
         return const Text('All content');
@@ -276,7 +276,7 @@ class InventoryReport_driver extends StatelessWidget {
                                   isSelected ? filter : 'All');
                             },
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 8),
+                                horizontal: 5, vertical: 5),
                           ),
                         );
                       }).toList(),
@@ -285,93 +285,289 @@ class InventoryReport_driver extends StatelessWidget {
                 },
               ),
               sizedBoxHT10,
+              // Consumer<MainProvider>(
+              //   builder: (context, filterProvider, child) {
+              //     if (filterProvider.selectedFilter != 'Route') {
+              //       return DropDownButton_Widget(
+              //         label: 'Filled 5 Gallon Bottle',
+              //         textColor: black1111,
+              //         fontSize: font14,
+              //         fontWeight: FontWeight.w500,
+              //         items: const [
+              //           '220 ml x 1 Carton',
+              //           '330 ml x 24 Pcs',
+              //           '500 ml x 24 Pcs'
+              //         ],
+              //       );
+              //     }
+              //     // Return a placeholder widget if the condition is false
+              //     return SizedBox.shrink(); // An empty widget
+              //   },
+              // ),
+              // sizedBoxHT10,
+              ///
+              // Consumer<MainProvider>(
+              //   builder: (context, filterProvider, child) {
+              //     if (filterProvider.selectedFilter != 'Route') {
+              //       return Row(
+              //         mainAxisAlignment:
+              //             MainAxisAlignment.spaceBetween, // Adjust spacing
+              //         children: [
+              //           Expanded(
+              //             child: DropDownButton_Widget(
+              //               label: 'Filled 5 Gallon Bottle',
+              //               textColor: black1111,
+              //               fontSize: font14,
+              //               fontWeight: FontWeight.w500,
+              //               items: const [
+              //                 '220 ml x 1 Carton',
+              //                 '330 ml x 24 Pcs',
+              //                 '500 ml x 24 Pcs'
+              //               ],
+              //             ),
+              //           ),
+              //           const SizedBox(
+              //               width: 10), // Add spacing between the widgets
+              //           Container(
+              //             padding: const EdgeInsets.symmetric(
+              //                 horizontal: 10, vertical: 10),
+              //             decoration: BoxDecoration(
+              //               color: blue3F9D,
+              //               borderRadius: BorderRadius.circular(8),
+              //             ),
+              //             child: Row(
+              //               mainAxisAlignment: MainAxisAlignment.center,
+              //               children: [
+              //                 const Icon(Icons.search_sharp, color: whiteFFFF),
+              //                 sizedBoxWT5,
+              //                 Text(
+              //                   "Search",
+              //                   style: TextStyle(
+              //                     fontSize: font16,
+              //                     fontWeight: FontWeight.w500,
+              //                     color: whiteFFFF,
+              //                   ),
+              //                 ),
+              //               ],
+              //             ),
+              //           ),
+              //         ],
+              //       );
+              //     }
+              //     // Return a placeholder widget if the condition is false
+              //     return const SizedBox.shrink(); // An empty widget
+              //   },
+              // ),
+              //
+              // Consumer<MainProvider>(builder: (context, filterProvider, child) {
+              //   return Column(
+              //     children: [
+              //       if (filterProvider.selectedFilter == 'Route')
+              //         Row(
+              //           children: [
+              //             Expanded(
+              //               flex: 1,
+              //               child: DropDownButton_Widget(
+              //                 label: 'All',
+              //                 textColor: black1111,
+              //                 fontSize: font14,
+              //                 fontWeight: FontWeight.w500,
+              //                 items: const [
+              //                   'All',
+              //                   'Route 101',
+              //                   'Route 102',
+              //                   'Route 103'
+              //                 ],
+              //               ),
+              //             ),
+              //             sizedBoxWT10,
+              //             Expanded(
+              //               flex: 2,
+              //               child: DropDownButton_Widget(
+              //                 label: 'Filled 5 Gallon Bottle',
+              //                 textColor: black1111,
+              //                 fontSize: font14,
+              //                 fontWeight: FontWeight.w500,
+              //                 items: const [
+              //                   '220 ml x 1 Carton',
+              //                   '330 ml x 24 Pcs',
+              //                   '500 ml x 24 Pcs'
+              //                 ],
+              //               ),
+              //             ),
+              //
+              //           ],
+              //
+              //         ),
+              //       sizedBoxHT10,
+              //       Container(
+              //         padding: const EdgeInsets.symmetric(
+              //             horizontal: 10, vertical: 10),
+              //         decoration: BoxDecoration(
+              //           color: blue3F9D,
+              //           borderRadius: BorderRadius.circular(8),
+              //         ),
+              //         child: Row(
+              //           mainAxisAlignment: MainAxisAlignment.center,
+              //           children: [
+              //             const Icon(Icons.search_sharp, color: whiteFFFF),
+              //             sizedBoxWT5,
+              //             Text(
+              //               "Search",
+              //               style: TextStyle(
+              //                   fontSize: font16,
+              //                   fontWeight: FontWeight.w500,
+              //                   color: whiteFFFF),
+              //             ),
+              //           ],
+              //         ),
+              //       ),
+              //
+              //       sizedBoxHT20,
+              //       Container(
+              //         height: 0.8,
+              //         color: const Color(0xFFE6E6E6),
+              //       ),
+              //       sizedBoxHT10,
+              //       _buildSection(filterProvider.selectedFilter),
+              //     ],
+              //   );
+              // }),
+              ///
               Consumer<MainProvider>(
                 builder: (context, filterProvider, child) {
-                  if (filterProvider.selectedFilter != 'Route') {
-                    return DropDownButton_Widget(
-                      label: 'Filled 5 Gallon Bottle',
-                      textColor: black1111,
-                      fontSize: font14,
-                      fontWeight: FontWeight.w500,
-                      items: const [
-                        '220 ml x 1 Carton',
-                        '330 ml x 24 Pcs',
-                        '500 ml x 24 Pcs'
+                  return Column(
+                    children: [
+                      if (filterProvider.selectedFilter == 'Route') ...[
+                        // Row with dropdowns for 'Route'
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 1,
+                              child:
+                              DropDownButton_Widget(
+                                label: 'All',
+                                textColor: black1111,
+                                fontSize: font14,
+                                fontWeight: FontWeight.w500,
+                                items: const [
+                                  'All',
+                                  'Route 101',
+                                  'Route 102',
+                                  'Route 103',
+                                ],
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Expanded(
+                              flex: 2,
+                              child: DropDownButton_Widget(
+                                label: 'Filled 5 Gallon Bottle',
+                                textColor: black1111,
+                                fontSize: font14,
+                                fontWeight: FontWeight.w500,
+                                items: const [
+                                  '220 ml x 1 Carton',
+                                  '330 ml x 24 Pcs',
+                                  '500 ml x 24 Pcs',
+                                  '1.5 Ltr x 12 Pcs',
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        // Search button below the row
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: blue3F9D,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.search_sharp, color: whiteFFFF),
+                              sizedBoxWT5,
+                              Text(
+                                "Search",
+                                style: TextStyle(
+                                  fontSize: font16,
+                                  fontWeight: FontWeight.w500,
+                                  color: whiteFFFF,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        sizedBoxHT20,
+                        // Table below the search button
+                        Container(
+                          height: 0.8,
+                          color: const Color(0xFFE6E6E6),
+                        ),
+                        sizedBoxHT10,
+                        _buildSection(filterProvider.selectedFilter),
                       ],
-                    );
-                  }
-                  // Return a placeholder widget if the condition is false
-                  return SizedBox.shrink(); // An empty widget
+                      if (filterProvider.selectedFilter != 'Route') ...[
+                        // Row with dropdown and search button combined
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              flex: 2,
+                              child: DropDownButton_Widget(
+                                label: 'Filled 5 Gallon Bottle',
+                                textColor: black1111,
+                                fontSize: font14,
+                                fontWeight: FontWeight.w500,
+                                items: const [
+                                  '220 ml x 1 Carton',
+                                  '330 ml x 24 Pcs',
+                                  '500 ml x 24 Pcs',
+                                  '1.5 Ltr x 12 Pcs',
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: blue3F9D,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  const Icon(Icons.search_sharp, color: whiteFFFF),
+                                  sizedBoxWT5,
+                                  Text(
+                                    "Search",
+                                    style: TextStyle(
+                                      fontSize: font16,
+                                      fontWeight: FontWeight.w500,
+                                      color: whiteFFFF,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT20,
+                        // Table below the row
+                        Container(
+                          height: 0.8,
+                          color: const Color(0xFFE6E6E6),
+                        ),
+                        sizedBoxHT10,
+                        _buildSection(filterProvider.selectedFilter),
+                      ],
+                    ],
+                  );
                 },
               ),
-              sizedBoxHT10,
-              Consumer<MainProvider>(builder: (context, filterProvider, child) {
-                return Column(
-                  children: [
-                    if (filterProvider.selectedFilter == 'Route')
-                      Row(
-                        children: [
-                          Expanded(
-                            flex: 1,
-                            child: DropDownButton_Widget(
-                              label: 'All',
-                              textColor: black1111,
-                              fontSize: font14,
-                              fontWeight: FontWeight.w500,
-                              items: const [
-                                'All',
-                                'Route 101',
-                                'Route 102',
-                                'Route 103'
-                              ],
-                            ),
-                          ),
-                          sizedBoxWT10,
-                          Expanded(
-                            flex: 2,
-                            child: DropDownButton_Widget(
-                              label: 'Filled 5 Gallon Bottle',
-                              textColor: black1111,
-                              fontSize: font14,
-                              fontWeight: FontWeight.w500,
-                              items: const ['a', 'b', 'c'],
-                            ),
-                          )
-                        ],
-                      ),
-                    sizedBoxHT10,
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 10),
-                      decoration: BoxDecoration(
-                        color: blue3F9D,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Icon(Icons.search_sharp, color: whiteFFFF),
-                          sizedBoxWT5,
-                          Text(
-                            "Search",
-                            style: TextStyle(
-                                fontSize: font16,
-                                fontWeight: FontWeight.w500,
-                                color: whiteFFFF),
-                          ),
-                        ],
-                      ),
-                    ),
-                    sizedBoxHT20,
-                    Container(
-                      height: 0.8,
-                      color: const Color(0xFFE6E6E6),
-                    ),
-                    sizedBoxHT10,
-                    _buildSection(filterProvider.selectedFilter),
-                  ],
-                );
-              }),
+
             ],
           ),
         ),

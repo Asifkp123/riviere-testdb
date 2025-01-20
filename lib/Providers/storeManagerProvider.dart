@@ -284,4 +284,14 @@ class StoreManagerProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///for route seletcing for transfer
+  String? _selectedRouteForTransfer; // Renamed variable for clarity
+
+  String? get selectedRouteForTransfer => _selectedRouteForTransfer;
+
+  void selectRouteForTransfer(String route) {
+    _selectedRouteForTransfer = route;
+    notifyListeners();
+  }
+
 }

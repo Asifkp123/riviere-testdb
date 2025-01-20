@@ -21,7 +21,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
     void onTapFunction(BuildContext context) async {
       DateTime? pickedDate = await showDatePicker(
         context: context,
-        lastDate: DateTime.now(),
+        lastDate: DateTime(2100),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
       );

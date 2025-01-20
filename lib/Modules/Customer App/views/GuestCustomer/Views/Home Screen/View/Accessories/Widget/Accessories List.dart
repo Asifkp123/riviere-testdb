@@ -48,6 +48,7 @@ Widget AccessoriesListWidget(BuildContext context) {
   return GridView.builder(
     shrinkWrap: true,
     physics: NeverScrollableScrollPhysics(),
+    scrollDirection: Axis.vertical,
     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: 2,
       mainAxisExtent: 300,

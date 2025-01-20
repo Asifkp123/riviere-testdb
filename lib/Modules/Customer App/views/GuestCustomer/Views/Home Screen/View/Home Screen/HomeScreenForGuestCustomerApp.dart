@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -13,9 +12,7 @@ import '../Coupon/CouponPage.dart';
 import '../Widget/NotificationAnimationWidget.dart';
 import '../Widget/lastDownListGuestApp.dart';
 import '../bestOfferScreen.dart';
-import '../notificationScreen/notificationScreen_CA.dart';
 import '../smallBottle/smallBottleScreen.dart';
-import 'HomeScreenForGuestCustomerApp.dart';
 import '../Widget/Carousal Builder.dart';
 import '../Widget/CustomerSupport Container Widget.dart';
 import '../Widget/LastList Widget.dart';

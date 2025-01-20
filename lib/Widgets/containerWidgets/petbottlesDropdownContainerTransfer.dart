@@ -1,23 +1,29 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
+import '../../Modules/Sales Executive/controller/homeScreenController.dart';
 import '../textWidget/texts_Widget.dart';
 
-class petbottlesDropdownContainerTransfer extends StatelessWidget {
+class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
+
   final String imageicon_1;
   final String data1;
 
-  petbottlesDropdownContainerTransfer({
+  petbottlesDropdownContainerTransfer_To({
     super.key,
     required this.imageicon_1,
     required this.data1,
   });
   @override
   Widget build(BuildContext context) {
+
+    final controller = Provider.of<SalesExecutiveHomeScreenController>(context);
+
     List<String> items = [
       '220 ml x 1 Carton',
       '330 ml x 24 Pcs',
@@ -30,7 +36,7 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
       "Bottle Rak",
       "Mini Water Dispenser",
       "Manual Pump",
-      "Tissue 1*5 150 double ply",
+      "Tissue 1*5 150 double",
     ];
 
 
@@ -83,31 +89,41 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                           sizedBoxWT5,
                           Row(
                             children: [
-                              const CircleAvatar(
-                                radius: 12,
-                                backgroundColor: blueE9FF,
-                                child: Center(
-                                    child: Icon(
-                                  Icons.remove,
-                                  color: blue96E3,
-                                )),
+                              InkWell(
+                                onTap: () {
+                                  controller.decrementPetBottlesTo(index);
+                                },
+                                child: const CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: blueE9FF,
+                                  child: Center(
+                                      child: Icon(
+                                    Icons.remove,
+                                    color: blue96E3,
+                                  )),
+                                ),
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: data1,
+                                text: controller.itemCountsPetBottlesTo[index].toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
                               ),
                               sizedBoxWT10,
-                              const CircleAvatar(
-                                radius: 12,
-                                backgroundColor: blueE9FF,
-                                child: Center(
-                                    child: Icon(
-                                  Icons.add,
-                                  color: blue96E3,
-                                )),
+                              InkWell(
+                                onTap: () {
+                                  controller.incrementPetBottlesTo(index);
+                                },
+                                child: const CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: blueE9FF,
+                                  child: Center(
+                                      child: Icon(
+                                    Icons.add,
+                                    color: blue96E3,
+                                  )),
+                                ),
                               ),
                             ],
                           ),
@@ -177,31 +193,41 @@ class petbottlesDropdownContainerTransfer extends StatelessWidget {
                           sizedBoxWT5,
                           Row(
                             children: [
-                              CircleAvatar(
-                                radius: 12,
-                                backgroundColor: blueE9FF,
-                                child: Center(
-                                    child: Icon(
-                                  Icons.remove,
-                                  color: blue96E3,
-                                )),
+                              InkWell(
+                                onTap: () {
+                                  controller.decrementAccessoriesTo(index);
+                                },
+                                child: CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: blueE9FF,
+                                  child: Center(
+                                      child: Icon(
+                                    Icons.remove,
+                                    color: blue96E3,
+                                  )),
+                                ),
                               ),
                               sizedBoxWT10,
                               Text_Widget(
-                                text: data1,
+                                text: controller.itemCountsAccessoriesTo[index].toString(),
                                 fontSize: font22,
                                 fontweight: wt500,
                                 color: black1111,
                               ),
                               sizedBoxWT10,
-                              CircleAvatar(
-                                radius: 12,
-                                backgroundColor: blueE9FF,
-                                child: Center(
-                                    child: Icon(
-                                  Icons.add,
-                                  color: blue96E3,
-                                )),
+                              InkWell(
+                                 onTap: () {
+                                   controller.incrementAccessoriesTo(index);
+                                 },
+                                child: CircleAvatar(
+                                  radius: 12,
+                                  backgroundColor: blueE9FF,
+                                  child: Center(
+                                      child: Icon(
+                                    Icons.add,
+                                    color: blue96E3,
+                                  )),
+                                ),
                               ),
                             ],
                           ),

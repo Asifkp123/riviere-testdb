@@ -11,11 +11,25 @@ import '../../../../Widgets/AlertBoxes/AlertBox_ProcessCompleted.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../Widgets/containerWidgets/capacity100Container_Widget.dart';
+import '../../../../Widgets/containerWidgets/stockTranferContainer_From.dart';
+import '../../../../Widgets/containerWidgets/stockTranferContainer_To.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/petBottlesWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
-  TransferPreviewScreenForSalesExecutives({super.key});
+  final int filledCount;
+  final int emptyCound;
+
+  final int filledCountTo;
+  final int emptyCoundTo;
+
+  TransferPreviewScreenForSalesExecutives({
+    super.key,
+    required this.filledCount,
+    required this.emptyCound,
+    required this.emptyCoundTo,
+    required this.filledCountTo,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -54,12 +68,28 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(10),
-              child: StockTransferContainer_Widget(
-                title: 'Loaded',
+              child: StockTransferContainer_Widget_To(
+                title: 'Transfer to : Route 102',
                 icon: CupertinoIcons.arrow_up_circle_fill,
                 color: greenA140,
-                filledCount: 12,
-                emptyCount: 23,
+                filledCount: filledCount,
+                emptyCount: emptyCound,
+                items: [
+                  {'label': 'Hot & Cool Dispenser', 'count': '3'},
+                  {'label': 'Mini Water Dispenser', 'count': '4'},
+                  {'label': 'Bottle Rak', 'count': '4'},
+                  {'label': '330 ml x 24 Pcs', 'count': '100'},
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(10),
+              child: StockTransferContainer_Widget_From(
+                title: 'Transfer From : Route 102',
+                icon: CupertinoIcons.arrow_down_circle_fill,
+                color: red70000,
+                filledCount: filledCountTo,
+                emptyCount: emptyCoundTo,
                 items: [
                   {'label': 'Hot & Cool Dispenser', 'count': '3'},
                   {'label': 'Mini Water Dispenser', 'count': '4'},

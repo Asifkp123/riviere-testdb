@@ -23,7 +23,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
         backgroundColor: whiteF7F7,
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 10),
             child: Column(
               children: [
                 Row(
@@ -36,7 +36,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                         label: "Search",
                       ),
                     ),
-                    sizedBoxWT8,
+                    sizedBoxWT5,
                     Expanded(
                       flex: 1,
                       child: InkWell(

@@ -25,7 +25,10 @@ class PageDownLastListGuestApp extends StatelessWidget {
               width: MediaQuery.of(context).size.width * 0.9,
               margin: const EdgeInsets.symmetric(vertical: 10.0),
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(25),
+                borderRadius: BorderRadius.only(
+                  // topLeft: Radius.circular(25),
+                  // topRight: Radius.circular(25),
+                ),
                 child: Image.asset(
                   imagePaths[index],
                   height: 380,

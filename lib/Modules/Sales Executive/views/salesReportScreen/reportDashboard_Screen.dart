@@ -1,6 +1,8 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/companyAdjustment.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
@@ -13,9 +15,12 @@ import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCre
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
 import '../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
+import '../../controller/homeScreenController.dart';
 import '../../corporateCustomers_Screen.dart';
 import '../../coupon_book_for_executive.dart';
 
@@ -24,25 +29,19 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerDashBoardController.text =
+        DateFormat('dd-MM-yyyy').format(value.selectedDate);
+
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    TextEditingController datePickerController = TextEditingController();
 
-    void onTapFunction(BuildContext context) async {
-      DateTime? pickedDate = await showDatePicker(
-        context: context,
-        lastDate: DateTime.now(),
-        firstDate: DateTime(2015),
-        initialDate: DateTime.now(),
-      );
 
-      if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-      }
-    }
-
-    return Column(
+   return Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -65,7 +64,7 @@ class ReportDashboard_Screen extends StatelessWidget {
                     color: black0000,
                   ),
                 ),
-                controller: datePickerController,
+                controller: value.datePickerDashBoardController,
                 readOnly: true,
                 decoration: InputDecoration(
                   hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
@@ -77,28 +76,30 @@ class ReportDashboard_Screen extends StatelessWidget {
                 ),
               ),
             ),
+
             Container(
-              height: height / 18.7,
-              width: width / 7.7,
+              height:height/18,
+              width: width/7.7,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
+                color:whiteFFFF,
               ),
-              child: IconButton(
-                color: black0000,
-                icon: const Icon(
-                  Icons.calendar_month_outlined,
-                ),
+              child:
+              IconButton(
+                color:black0000 ,
+                icon: Icon(Icons.calendar_month_outlined,
+                  color: Colors.black),
                 onPressed: () {
-                  onTapFunction(context);
+                  value.toggleDashBoardContainerVisibility();
                 },
               ),
             ),
           ],
         ),
-        const SizedBox(
-          height: 20,
-        ),
+        sizedBoxHT5,
+        if (value.isDashBoardContainerVisible)
+          DashBoardContainerDatePicker(),
+
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
@@ -191,20 +192,20 @@ class ReportDashboard_Screen extends StatelessWidget {
               countData: '20',
               textColor: green7100),
         ),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => salesByCreditScreen()),
-            );
-          },
-          child: const Container_Widget(
-              backgroundColor: blueF1F5,
-              title: 'Sales By Credit',
-              paymentData: '245',
-              countData: '30',
-              textColor: blueAFC2),
-        ),
+        // InkWell(
+        //   onTap: () {
+        //     Navigator.push(
+        //       context,
+        //       MaterialPageRoute(builder: (context) => salesByCreditScreen()),
+        //     );
+        //   },
+        //   child: const Container_Widget(
+        //       backgroundColor: blueF1F5,
+        //       title: 'Sales By Credit',
+        //       paymentData: '245',
+        //       countData: '30',
+        //       textColor: blueAFC2),
+        // ),
         InkWell(
           onTap: () {
             Navigator.push(
@@ -230,7 +231,7 @@ class ReportDashboard_Screen extends StatelessWidget {
           },
           child: const Container_Widget(
               backgroundColor: yellowFFC1,
-              title: 'Sale by Digital coupon',
+              title: 'Sale by Online coupon',
               paymentData: '340',
               countData: '40',
               textColor: yellowB500),

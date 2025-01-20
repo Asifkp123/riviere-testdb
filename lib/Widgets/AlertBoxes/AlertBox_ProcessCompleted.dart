@@ -37,7 +37,8 @@ class AlertBox_ProcessCompleted extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    return AlertDialog(
+    return
+      AlertDialog(
       backgroundColor: whiteFFFF,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),

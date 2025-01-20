@@ -9,7 +9,7 @@ class MainProvider with ChangeNotifier {
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
-  String currentItem = "";
+  String currentItem = "Dashboard";
   String currentStockTransferTab = "Pending";
   String currentTabHome = "Enquiries";
   String currentCustomersScreenTabItem = "Customers";
@@ -371,6 +371,15 @@ class MainProvider with ChangeNotifier {
 
   void setSelectedFilter(String filter) {
     _selectedFilter = filter;
+    notifyListeners();
+  }
+  /// filter chip for salesExecutive
+  String _selectedSalesFilter = 'All';
+
+  String get selectedSalesFilter => _selectedSalesFilter;
+
+  void setSelectedSalesFilter(String filter) {
+    _selectedSalesFilter = filter;
     notifyListeners();
   }
 
@@ -2308,4 +2317,6 @@ class MainProvider with ChangeNotifier {
     _selectedServiceTechPageIndex = index;
     notifyListeners();
   }
+
+
 }

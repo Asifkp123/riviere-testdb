@@ -76,15 +76,15 @@ class PhoneOrderScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          homeProvider.selectedfromDateforPhoneOrder != null
+                              ? Text(DateFormat('dd/MM/yyyy').format(
+                              homeProvider.selectedfromDateforPhoneOrder!))
+                              : Text("From Date"),
+                          const SizedBox(width: 8),
                           const Icon(
                             Icons.calendar_month,
                             color: grey5454,
                           ),
-                          const SizedBox(width: 8),
-                          homeProvider.selectedfromDateforPhoneOrder != null
-                              ? Text(DateFormat('dd/MM/yyyy').format(
-                                  homeProvider.selectedfromDateforPhoneOrder!))
-                              : Text("From Date"),
                         ],
                       ),
                     ),
@@ -104,15 +104,15 @@ class PhoneOrderScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          homeProvider.selectedToDateforPhoneOrder != null
+                              ? Text(DateFormat('dd/MM/yyyy').format(
+                              homeProvider.selectedToDateforPhoneOrder!))
+                              : Text("To Date"),
+                          const SizedBox(width: 8),
                           const Icon(
                             Icons.calendar_month,
                             color: grey5454,
                           ),
-                          const SizedBox(width: 8),
-                          homeProvider.selectedToDateforPhoneOrder != null
-                              ? Text(DateFormat('dd/MM/yyyy').format(
-                                  homeProvider.selectedToDateforPhoneOrder!))
-                              : Text("To Date"),
                         ],
                       ),
                     ),
@@ -144,14 +144,11 @@ class PhoneOrderScreen extends StatelessWidget {
                               border: Border.all(color: grey),
                               color: whiteFFFF,
                               shape: BoxShape.circle),
-                          // backgroundColor: whiteFFFF,
-                          // backgroundImage:
-                          //     AssetImage('assets/bottleFilled_Img.png'),
 
-                          // radius: 12,
                           child: Image.asset('assets/bottleFilled_Img.png',
                               scale: 4.5),
                         ),
+                        sizedBoxWT8,
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -164,21 +161,22 @@ class PhoneOrderScreen extends StatelessWidget {
                               children: [
                                 Text_Widget(
                                   text: '06-07-2024',
-                                  fontSize: font14,
-                                  fontweight: wt500,
+                                  fontSize: font12,
+                                  fontweight: wt400,
                                   color: grey5454,
                                 ),
                                 sizedBoxWT10,
                                 Text_Widget(
                                   text: '04:37 PM',
-                                  fontSize: font14,
-                                  fontweight: wt500,
+                                  fontSize: font12,
+                                  fontweight: wt400,
                                   color: grey5454,
                                 ),
                               ],
                             )
                           ],
                         ),
+                        Spacer(),
                         Text_Widget(
                           text: '13 AED',
                           fontSize: font14,
