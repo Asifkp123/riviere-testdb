@@ -13,6 +13,8 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
+import '../../../../Widgets/containerWidgets/salseReportDatePicker.dart';
+import '../../controller/homeScreenController.dart';
 
 class ReportSalesReport_Screen extends StatelessWidget {
   const ReportSalesReport_Screen({super.key});
@@ -22,20 +24,23 @@ class ReportSalesReport_Screen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    TextEditingController datePickerController = TextEditingController();
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      value.datePickerDashBoardController.text = DateFormat('dd-MM-yyyy').format(DateTime.now());
+    });
 
-    void onTapFunction(BuildContext context) async {
-      DateTime? pickedDate = await showDatePicker(
-        context: context,
-        lastDate: DateTime.now(),
-        firstDate: DateTime(2015),
-        initialDate: DateTime.now(),
-      );
-
-      if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-      }
-    }
+    // void onTapFunction(BuildContext context) async {
+    //   DateTime? pickedDate = await showDatePicker(
+    //     context: context,
+    //     lastDate: DateTime.now(),
+    //     firstDate: DateTime(2015),
+    //     initialDate: DateTime.now(),
+    //   );
+    //
+    //   if (pickedDate != null) {
+    //     datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+    //   }
+    // }
 
     return Column(
       children: [
@@ -76,7 +81,7 @@ class ReportSalesReport_Screen extends StatelessWidget {
                       color: black0000,
                     ),
                   ),
-                  controller: datePickerController,
+                  controller: value.datePickerSalesReportController,
                   readOnly: true,
                   decoration: InputDecoration(
                     hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
@@ -89,25 +94,28 @@ class ReportSalesReport_Screen extends StatelessWidget {
                 ),
               ),
               Container(
-                height: height / 18.7,
-                width: width / 7.7,
+                height:height/18,
+                width: width/7.7,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
+                  color:whiteFFFF,
                 ),
-                child: IconButton(
-                  color: black0000,
-                  icon: const Icon(
-                    Icons.calendar_month_outlined,
-                  ),
+                child:
+                IconButton(
+                  color:black0000 ,
+                  icon: Icon(Icons.calendar_month_outlined,
+                      color: Colors.black),
                   onPressed: () {
-                    onTapFunction(context);
+                    value.toggleSalesReportContainerVisibility();
                   },
                 ),
               ),
             ],
           ),
         ),
+        sizedBoxHT5,
+        if (value.isSalesReportContainerVisible)
+          SalesReportDatePicker(),
         Consumer<SaleReportScreenController>(
             builder: (context, provider, child) {
           return ListView.builder(

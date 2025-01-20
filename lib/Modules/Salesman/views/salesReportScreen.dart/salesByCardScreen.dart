@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 
@@ -11,17 +13,26 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
+import '../../../../Widgets/containerWidgets/salseByCardDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
 
 class salesByCardScreen extends StatelessWidget {
   const salesByCardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    value.datePickerSalesByCardController.text =
+    DateFormat('dd-MM-yyyy').format(value.salesByCardDate);
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -67,7 +78,7 @@ class salesByCardScreen extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: datePickerController,
+                    controller: value.datePickerSalesByCardController,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -77,9 +88,30 @@ class salesByCardScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                CalenderBox_Widget(),
+        Container(
+          height:height/18,
+          width: width/7.7,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            color:whiteFFFF,
+          ),
+          child:
+          IconButton(
+            color:black0000 ,
+            icon: Icon(Icons.calendar_month_outlined,
+              color: CupertinoColors.black,),
+            onPressed: () {
+            value.toggleContainerVisibility();
+            },
+          ),
+        ),
               ],
             ),
+            sizedBoxHT5,
+            if (value.isContainerVisible)
+              SalesByCardDatePicker(),
+
+
             const Container_Widget(
                 backgroundColor: greenF0CC,
                 title: 'Sales By Card',

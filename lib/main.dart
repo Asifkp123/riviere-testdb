@@ -43,6 +43,7 @@ import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
@@ -233,8 +234,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: BottomNavigationBarForSubscriberCustomer(),
-        home: ServiceTechnicianHomeScreen(),
+        home: BottomNavigation(),
 
       ),
     );
