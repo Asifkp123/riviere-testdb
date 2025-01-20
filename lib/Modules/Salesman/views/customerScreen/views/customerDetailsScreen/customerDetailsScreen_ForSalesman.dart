@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
@@ -236,39 +237,45 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                           ],
                         ),
                         Expanded(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              InkWell(
-                                onTap: () {
-                                  print('map Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/mapButton.png',
-                                  scale: 2.5,
-                                ),
-                              ),
-                              sizedBoxWT20,
-                              InkWell(
-                                onTap: () {
-                                  print('whatapp Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/whatsAppButton.png',
-                                  scale: 2.5,
-                                ),
-                              ),
-                              sizedBoxWT20,
-                              InkWell(
-                                onTap: () {
-                                  print('call Button clicked');
-                                },
-                                child: Image.asset(
-                                  'assets/callButton.png',
-                                  scale: 2.5,
-                                ),
-                              ),
-                            ],
+                          child: Consumer<DriverProvider>(
+                            builder: (context1,value1,child) {
+                              return Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                     value1.launchGoogleMaps();
+                                    },
+                                    child: Image.asset(
+                                      'assets/mapButton.png',
+                                      scale: 2.5,
+                                    ),
+                                  ),
+                                  sizedBoxWT20,
+                                  InkWell(
+                                    onTap: () {
+                                      print('whatapp Button clicked');
+                                      value1.launchWhatsApp();
+                                    },
+                                    child: Image.asset(
+                                      'assets/whatsAppButton.png',
+                                      scale: 2.5,
+                                    ),
+                                  ),
+                                  sizedBoxWT20,
+                                  InkWell(
+                                    onTap: () {
+                                      print('call Button clicked');
+                                      value1.launchPhoneDialer();
+                                    },
+                                    child: Image.asset(
+                                      'assets/callButton.png',
+                                      scale: 2.5,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }
                           ),
                         ),
                       ],
@@ -353,7 +360,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               SizedBox(
                                 child: Column(
@@ -370,9 +377,11 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              SizedBox(width: width/3.88,),
                               SizedBox(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
+                                  // mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
                                     sizedBoxHT10,
                                     Text_Widget(
@@ -388,7 +397,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             ],
                           ),
                           Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            // mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               SizedBox(
                                 child: Column(
@@ -405,6 +414,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              SizedBox(width: width/3.88,),
                               SizedBox(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -893,7 +903,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                     const CircleAvatar(
                       backgroundColor: Color.fromARGB(26, 227, 0, 0),
                       child: ImageIcon(
-                          AssetImage('assets/icons/registercomplaint.png',),
+                          AssetImage('assets/images/complaints.png',),
                           color: red30000,
                           size: 20),
                     ),

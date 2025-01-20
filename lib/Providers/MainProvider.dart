@@ -9,7 +9,7 @@ class MainProvider with ChangeNotifier {
   ValueNotifier<String> changeScreenWidgets = ValueNotifier("All");
   int currentIndex = 0;
   String? count;
-  String currentItem = "";
+  String currentItem = "Dashboard";
   String currentStockTransferTab = "Pending";
   String currentTabHome = "Enquiries";
   String currentCustomersScreenTabItem = "Customers";
@@ -2317,4 +2317,6 @@ class MainProvider with ChangeNotifier {
     _selectedServiceTechPageIndex = index;
     notifyListeners();
   }
+
+
 }

@@ -16,7 +16,7 @@ class CalenderBox_Widget extends StatelessWidget {
     void onTapFunction(BuildContext context) async {
       DateTime? pickedDate = await showDatePicker(
         context: context,
-        lastDate: DateTime.now(),
+        lastDate: DateTime(2100),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
       );
@@ -30,7 +30,7 @@ class CalenderBox_Widget extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height:height/15,
+      height:height/18,
       width: width/7.7,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),

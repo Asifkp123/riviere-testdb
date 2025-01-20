@@ -20,18 +20,18 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    TextEditingController datePickerController = TextEditingController();
+    TextEditingController datePickerControllerSalseReport = TextEditingController();
 
     void onTapFunction(BuildContext context) async {
       DateTime? pickedDate = await showDatePicker(
         context: context,
-        lastDate: DateTime.now(),
+        lastDate: DateTime(2100),
         firstDate: DateTime(2015),
         initialDate: DateTime.now(),
       );
 
       if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+        datePickerControllerSalseReport.text = DateFormat('dd-MM-yyyy').format(pickedDate);
       }
     }
 
@@ -67,7 +67,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                       color: black0000,
                     ),
                   ),
-                  controller: datePickerController,
+                  controller: datePickerControllerSalseReport,
                   //readOnly: true,
                   decoration: const InputDecoration(
                     focusedBorder: InputBorder.none,
@@ -77,7 +77,23 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
                   ),
                 ),
               ),
-              CalenderBox_Widget(),
+              Container(
+                height: height / 18.7,
+                width: width / 7.7,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: IconButton(
+                  color: black0000,
+                  icon: const Icon(
+                    Icons.calendar_month_outlined,
+                  ),
+                  onPressed: () {
+                    onTapFunction(context);
+                  },
+                ),
+              ),
             ],
           ),
         ),
