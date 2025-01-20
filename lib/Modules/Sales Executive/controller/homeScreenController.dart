@@ -216,4 +216,200 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  // date Picker for sales Report DashBoard
+
+  final TextEditingController datePickerDashBoardController = TextEditingController();
+
+  DateTime _selectedDate = DateTime.now();
+
+  DateTime get selectedDate => _selectedDate;
+
+  void updateDate(DateTime newDate) {
+    _selectedDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isDashBoardContainerVisible = false;
+
+  bool get isDashBoardContainerVisible => _isDashBoardContainerVisible;
+
+  void toggleDashBoardContainerVisibility() {
+    _isDashBoardContainerVisible = !_isDashBoardContainerVisible;
+    notifyListeners();
+  }
+
+
+  // salse by card
+  final TextEditingController datePickerSalesByCardController = TextEditingController();
+
+  DateTime _salesByCardDate = DateTime.now();
+
+  DateTime get salesByCardDate => _salesByCardDate;
+
+  void updateSalesByCardDate(DateTime newDate) {
+    _salesByCardDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isContainerVisible = false;
+
+  bool get isContainerVisible => _isContainerVisible;
+
+  void toggleContainerVisibility() {
+    _isContainerVisible = !_isContainerVisible;
+    notifyListeners();
+  }
+
+// sales credit
+  final TextEditingController datePickerSalesByCreditController = TextEditingController();
+
+  DateTime _salesByCreditDate = DateTime.now();
+
+  DateTime get salesByCreditDate => _salesByCreditDate;
+
+  void updateSalesByCreditDate(DateTime newDate) {
+    _salesByCreditDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isSalesByCreditContainerVisible = false;
+
+  bool get isSalesByCreditContainerVisible => _isSalesByCreditContainerVisible;
+
+  void toggleSalesByCreditContainerVisibility() {
+    _isSalesByCreditContainerVisible = !_isSalesByCreditContainerVisible;
+    notifyListeners();
+  }
+
+  // salse byOnline Coupons
+  final TextEditingController datePickerSalesByOnlineCouponController = TextEditingController();
+
+  DateTime _salesByOnlineCouponDate = DateTime.now();
+
+  DateTime get salesByOnlineCouponDate => _salesByOnlineCouponDate;
+
+  void updateSalesByOnlineCouponDate(DateTime newDate) {
+    _salesByOnlineCouponDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isSalesByOnlineCouponContainerVisible = false;
+
+  bool get isSalesByOnlineCouponContainerVisible => _isSalesByOnlineCouponContainerVisible;
+
+  void toggleSalesByOnlineCouponContainerVisibility() {
+    _isSalesByOnlineCouponContainerVisible = !_isSalesByOnlineCouponContainerVisible;
+    notifyListeners();
+  }
+
+  // salse by ofline
+
+  final TextEditingController datePickerSalesByOfflineCouponController = TextEditingController();
+
+  DateTime _salesByOfflineCouponDate = DateTime.now();
+
+  DateTime get salesByOfflineCouponDate => _salesByOfflineCouponDate;
+
+  void updateSalesByOfflineCouponDate(DateTime newDate) {
+    _salesByOfflineCouponDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isSalesByOfflineCouponContainerVisible = false;
+
+  bool get isSalesByOfflineCouponContainerVisible => _isSalesByOfflineCouponContainerVisible;
+
+  void toggleSalesByOfflineCouponContainerVisibility() {
+    _isSalesByOfflineCouponContainerVisible = !_isSalesByOfflineCouponContainerVisible;
+    notifyListeners();
+  }
+
+  // corporate customer
+
+  final TextEditingController datePickerCorporateCustomerController = TextEditingController();
+
+  DateTime _corporateCustomerDate = DateTime.now();
+
+  DateTime get corporateCustomerDate => _corporateCustomerDate;
+
+  void updateCorporateCustomerDate(DateTime newDate) {
+    _corporateCustomerDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isCorporateCustomerContainerVisible = false;
+
+  bool get isCorporateCustomerContainerVisible => _isCorporateCustomerContainerVisible;
+
+  void toggleCorporateCustomerContainerVisibility() {
+    _isCorporateCustomerContainerVisible = !_isCorporateCustomerContainerVisible;
+    notifyListeners();
+  }
+
+  // Coupons Book Sale controller
+
+  final TextEditingController datePickerCouponsBookSaleController = TextEditingController();
+
+  DateTime _couponsBookSaleDate = DateTime.now();
+
+  DateTime get couponsBookSaleDate => _couponsBookSaleDate;
+
+  void updateCouponsBookSaleDate(DateTime newDate) {
+    _couponsBookSaleDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isCouponsBookSaleContainerVisible = false;
+
+  bool get isCouponsBookSaleContainerVisible => _isCouponsBookSaleContainerVisible;
+
+  void toggleCouponsBookSaleContainerVisibility() {
+    _isCouponsBookSaleContainerVisible = !_isCouponsBookSaleContainerVisible;
+    notifyListeners();
+  }
+
+// Sales By Cash controller
+
+  final TextEditingController datePickerSalesByCashController = TextEditingController();
+
+  DateTime _salesByCashDate = DateTime.now();
+
+  DateTime get salesByCashDate => _salesByCashDate;
+
+  void updateSalesByCashDate(DateTime newDate) {
+    _salesByCashDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isSalesByCashContainerVisible = false;
+
+  bool get isSalesByCashContainerVisible => _isSalesByCashContainerVisible;
+
+  void toggleSalesByCashContainerVisibility() {
+    _isSalesByCashContainerVisible = !_isSalesByCashContainerVisible;
+    notifyListeners();
+  }
+
+// Sales Report Controller
+
+  final TextEditingController datePickerSalesReportController = TextEditingController();
+
+  DateTime _salesReportDate = DateTime.now();
+
+  DateTime get salesReportDate => _salesReportDate;
+
+  void updateSalesReportDate(DateTime newDate) {
+    _salesReportDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isSalesReportContainerVisible = false;
+
+  bool get isSalesReportContainerVisible => _isSalesReportContainerVisible;
+
+  void toggleSalesReportContainerVisibility() {
+    _isSalesReportContainerVisible = !_isSalesReportContainerVisible;
+    notifyListeners();
+  }
+
 }

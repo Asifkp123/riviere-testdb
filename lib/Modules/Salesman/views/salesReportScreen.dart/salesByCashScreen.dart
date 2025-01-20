@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 
@@ -11,15 +12,23 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
+import '../../../../Widgets/containerWidgets/salseByCashDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
 
 class SalesByCashScreen extends StatelessWidget {
   const SalesByCashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerSalesByCashController.text =
+        DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -67,7 +76,7 @@ class SalesByCashScreen extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: datePickerController,
+                    controller:  value.datePickerSalesByCashController ,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -77,9 +86,29 @@ class SalesByCashScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                CalenderBox_Widget(),
+                Container(
+                  height:height/18,
+                  width: width/7.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                  ),
+                  child:
+                  IconButton(
+                    color:black0000 ,
+                    icon: Icon(Icons.calendar_month_outlined,
+                      color: Colors.black,),
+                    onPressed: () {
+                      value.toggleSalesByCashContainerVisibility();
+                    },
+                  ),
+                ),
               ],
             ),
+            sizedBoxHT5,
+            if(value.isSalesByCashContainerVisible)
+              SalesByCash_DatePicker(),
+
             const Container_Widget(
                 backgroundColor: orangeE6D2,
                 title: 'Sales By Cash',

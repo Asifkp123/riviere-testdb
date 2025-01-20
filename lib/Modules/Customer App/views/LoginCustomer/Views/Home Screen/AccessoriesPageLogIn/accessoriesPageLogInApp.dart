@@ -24,7 +24,7 @@ class AccessoriesPageLogInApp extends StatelessWidget {
             style: GoogleFonts.poppins(
               color: Colors.black,
               fontWeight: wt500,
-              fontSize: width / 22.83,
+              fontSize: 18,
             ),
           ),
           backgroundColor:Colors.grey.withOpacity(0.10),
@@ -40,14 +40,11 @@ class AccessoriesPageLogInApp extends StatelessWidget {
           ),
         ),
         body: SingleChildScrollView(
-          child: Padding(
-            padding:  EdgeInsets.symmetric(horizontal: 8),
-            child: Column(
-              children: [
-                sizedBoxHT20,
-                AccessoriesListWidgetLogInApp(context),
-              ],
-            ),
+          child: Column(
+            children: [
+              sizedBoxHT20,
+              AccessoriesListWidgetLogInApp(context),
+            ],
           ),
         ),
       ),
