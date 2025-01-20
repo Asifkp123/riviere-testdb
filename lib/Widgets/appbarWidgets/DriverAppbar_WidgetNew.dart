@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 
 import '../../Modules/Sales Executive/views/homeScreen/view/informationScreen/information_Screen.dart';
 import '../textWidget/texts_Widget.dart';
@@ -96,11 +97,11 @@ class DriverAppbar_WidgetNew extends StatelessWidget
           children: [
             InkWell(
               onTap: () {
-                // Navigator.push(
-                //     context,
-                //     MaterialPageRoute(
-                //       builder: (context) => NotificationScreen(),
-                //     ));
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => NotificationScreen_Driver(),
+                    ));
               },
               child: const Icon(
                 Icons.notifications_outlined,

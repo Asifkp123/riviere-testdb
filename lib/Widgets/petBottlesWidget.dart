@@ -10,9 +10,9 @@ class PetBottlesWidget extends StatelessWidget {
 
   List<String> PetBottlesImages = [
     "assets/petBottles/220ml.png",
-    "assets/petBottles/b330ml.png",
-    "assets/petBottles/b500ml.png",
-    "assets/petBottles/b1.5l.png",
+    "assets/petBottles/220ml.png",
+    "assets/petBottles/220ml.png",
+    "assets/petBottles/220ml.png",
   ];
   List PetNames = [
     "220 ml x 1 Carton",
@@ -25,6 +25,12 @@ class PetBottlesWidget extends StatelessWidget {
     "3",
     '20',
     "10",
+  ];
+  List<double> scales = [
+    3,
+    2.6,
+    2.3,
+    1,
   ];
 
   @override
@@ -48,10 +54,10 @@ class PetBottlesWidget extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                height: height / 19,
+                height: 50,
                 width: 50,
                 margin: EdgeInsets.only(right: 10),
-                padding: EdgeInsets.all(6),
+                padding: EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: const [
@@ -63,9 +69,8 @@ class PetBottlesWidget extends StatelessWidget {
                   ],
                   color: whiteFFFF,
                 ),
-                child: Image(
-                  image: AssetImage(PetBottlesImages[index]),
-                ),
+                child:
+                    Image.asset(PetBottlesImages[index], scale: scales[index]),
               ),
               Text_Widget(
                 text: PetNames[index],

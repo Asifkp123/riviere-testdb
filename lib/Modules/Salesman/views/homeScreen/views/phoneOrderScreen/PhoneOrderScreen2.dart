@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
@@ -7,6 +8,7 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/orderCancellation.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/widgets/salesmanCustomerdDetailCard.dart';
 import 'package:riviere/Modules/Salesman/widgets/orderCancellation_ForSalesman.dart';
@@ -18,7 +20,9 @@ import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 // import 'provider/phone_order_provider.dart';
 
 class PhoneOrderScreen2 extends StatefulWidget {
-  const PhoneOrderScreen2({super.key});
+  final String customerType;
+
+  const PhoneOrderScreen2({super.key, required this.customerType});
 
   @override
   State<PhoneOrderScreen2> createState() => _PhoneOrderScreen2State();
@@ -26,6 +30,13 @@ class PhoneOrderScreen2 extends StatefulWidget {
 
 class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
   String? selectedDate;
+  String? selectedTime;
+  final List<String> timeOptions = [
+    '9:00 AM - 11:00 AM',
+    '11:00 AM - 1:00 PM',
+    '2:00 PM - 4:00 PM',
+    '4:00 PM - 6:00 PM'
+  ];
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
@@ -44,14 +55,8 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
         padding: const EdgeInsets.all(14.0),
         child: ListView(
           children: [
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemBuilder: (context, index) => SalesManCustomerDetailCard(),
-              separatorBuilder: (context, index) => const SizedBox(
-                height: 14,
-              ),
-              itemCount: 1,
+            PendingOrderCard_salesExecutive(
+              customerType: widget.customerType,
             ),
             const SizedBox(height: 14),
             Row(
@@ -64,19 +69,18 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                         initialDate: DateTime.now(),
                         firstDate:
                             DateTime(2000), // Earliest date the user can pick
-                        lastDate:
-                            DateTime(2100), // Latest date the user can pick
+                        lastDate: DateTime.now(), // Latest date is today
                       );
 
                       if (pickedDate != null) {
                         setState(() {
                           selectedDate =
-                              DateFormat('yyyy-MM-dd').format(pickedDate);
+                              DateFormat('dd-MM-yyyy').format(pickedDate);
                         });
                       }
                     },
                     child: SelectDateTimeContainer(
-                      text: 'Select Date',
+                      text: selectedDate ?? 'Select Date',
                       icon: const Icon(
                         Icons.calendar_month_outlined,
                         size: 18,
@@ -85,12 +89,71 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
                   ),
                 ),
                 const SizedBox(width: 6),
+                // Expanded(
+                //   child: SelectDateTimeContainer(
+                //     text: 'Delivery Time',
+                //     icon: const Icon(
+                //       Icons.keyboard_arrow_down,
+                //       size: 20,
+                //     ),
+                //   ),
+                // ),
                 Expanded(
-                  child: SelectDateTimeContainer(
-                    text: 'Delivery Time',
-                    icon: const Icon(
-                      Icons.keyboard_arrow_down,
-                      size: 20,
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 15),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: Theme(
+                      data: Theme.of(context).copyWith(
+                        popupMenuTheme: PopupMenuThemeData(
+                          position: PopupMenuPosition.under,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedTime,
+                          isExpanded: true, // Added this
+                          hint: Center(
+                            // Wrapped with Center
+                            child: Text(
+                              'Delivery Time',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(
+                            Icons.keyboard_arrow_down,
+                            size: 20,
+                          ),
+                          dropdownColor: whiteFFFF,
+                          menuMaxHeight: 200,
+                          alignment:
+                              AlignmentDirectional.center, // Changed to center
+                          items: timeOptions.map((String time) {
+                            return DropdownMenuItem<String>(
+                              value: time,
+                              child: Text(
+                                time,
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (String? newValue) {
+                            setState(() {
+                              selectedTime = newValue;
+                            });
+                          },
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -184,16 +247,45 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
               ),
             ),
             const SizedBox(height: 6),
-            TextFormField_Widget(
-              title: "Remarks",
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter your Remark';
-                }
-                return null;
-              },
+            Column(
+              children: [
+                Align(
+                  alignment: const Alignment(-0.88, 0),
+                  child: Text(
+                    'Remarks',
+                    style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                            color: grey5454,
+                            fontSize: font13,
+                            fontWeight: wt400)),
+                  ),
+                ),
+                const SizedBox(
+                  height: 2,
+                ),
+                TextFormField(
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                    fillColor: whiteFFFF,
+                    filled: true,
+                    border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    hintStyle: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 14,
+                    ),
+                  ),
+                  style: GoogleFonts.poppins(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                  ),
+                  maxLines: 1,
+                ),
+              ],
             ),
-            // const Spacer(),
+            const SizedBox(height: 6),
           ],
         ),
       ),

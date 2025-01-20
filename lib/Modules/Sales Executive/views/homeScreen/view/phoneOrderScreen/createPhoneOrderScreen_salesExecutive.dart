@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
@@ -87,27 +85,25 @@ class CreatePhoneOrderScreen_salesExecutive extends StatelessWidget {
                         ));
                   },
                   child: Container(
-                    width: 105,
                     child: Column(
                       children: [
-                        const Text_Widget(
-                          text: "Advanced Search",
-                          fontSize: 14,
-                          fontweight: FontWeight.w500,
-                          color: grey5454,
+                        Text(
+                          "Advanced Search",
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: grey5454,
+                            decoration: TextDecoration.underline,
+                          ),
                         ),
-                        Container(
-                          height: 1,
-                          color: grey5454,
-                        )
                       ],
                     ),
                   ),
-                )
+                ),
               ],
             ),
           ),
-        ),
+        ), 
       ),
     );
   }

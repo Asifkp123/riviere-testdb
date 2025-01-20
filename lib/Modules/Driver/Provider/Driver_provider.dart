@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 class Driver_provider with ChangeNotifier {
   ///navigation
+  String currentTab = 'Pending';
   int _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
 
@@ -10,7 +11,6 @@ class Driver_provider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
-
 
   /// Route_ForStoreManager Page dropdown
   bool _isDropdownVisible = false;
@@ -43,6 +43,11 @@ class Driver_provider with ChangeNotifier {
 
   void setRouteSelection(bool isSelected) {
     _isRouteSelected = isSelected;
+    notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    currentTab = category;
     notifyListeners();
   }
 }

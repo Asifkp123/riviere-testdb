@@ -7,8 +7,6 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/customerDetailScreenTwo.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -21,7 +19,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../../../Constants/SizedBox.dart';
 import '../../../../../../Providers/MainProvider.dart';
-import '../../../../../SalesManager/Widgets/custom_autocomplete_search.dart';
 
 class AddEnquiryResidence_Screen extends StatelessWidget {
   AddEnquiryResidence_Screen({super.key});

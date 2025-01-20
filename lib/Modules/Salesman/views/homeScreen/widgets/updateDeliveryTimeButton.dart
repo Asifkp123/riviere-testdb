@@ -54,7 +54,7 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: greyF4F5,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
@@ -168,7 +168,7 @@ class EditDeliveryTimeButton extends StatelessWidget {
       builder: (BuildContext context) {
         return AlertDialog(
           backgroundColor: greyF4F5,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 10),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
@@ -250,17 +250,17 @@ class _DeliveryTimeSelectorState extends State<DeliveryTimeSelector> {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: 80,
-      width: 150,
+      height: 90,
+      width: 170,
       child: GridView.builder(
         shrinkWrap: true,
         physics:
             const NeverScrollableScrollPhysics(), // Prevents scrolling within the dialog
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 2, // Number of columns
-          crossAxisSpacing: 13,
-          mainAxisSpacing: 14,
-          childAspectRatio: 4, // Adjusts the height of the items
+          crossAxisSpacing: 13, mainAxisExtent: 35,
+          mainAxisSpacing: 13,
+          // Adjusts the height of the items
         ),
         itemCount: timeOptions.length,
         itemBuilder: (BuildContext context, int index) {

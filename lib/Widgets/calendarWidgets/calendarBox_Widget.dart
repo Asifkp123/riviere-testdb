@@ -73,35 +73,36 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
       }
     }
 
-    return Container(
-      height: height / 18.7,
-      width: width / 3.5,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(14),
-        color: whiteFFFF,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              controller: datePickerController,
-              readOnly: true,
-              style: const TextStyle(
-                fontSize: 14,
-                fontFamily: 'Poppins',
-                package: 'google_fonts',
-              ),
-              decoration: const InputDecoration(
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.only(left: 8),
+    return InkWell(
+      onTap: () => onTapFunction(context),
+      child: Container(
+        height: 50,
+        width: width / 3.5,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          color: whiteFFFF,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.only(left: 8),
+                child: Text(
+                  datePickerController.text,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
+                  ),
+                ),
               ),
             ),
-          ),
-          InkWell(
-              onTap: () => onTapFunction(context),
-              child: Icon(Icons.calendar_month_outlined, color: iconColor)),
-          sizedBoxWT3
-        ],
+            InkWell(
+                //onTap: () => onTapFunction(context),
+                child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            sizedBoxWT3
+          ],
+        ),
       ),
     );
   }

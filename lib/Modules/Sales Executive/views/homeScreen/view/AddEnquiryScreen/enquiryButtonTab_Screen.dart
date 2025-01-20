@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/home_Screen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/iconTextButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'addEnqCorporate_Screen.dart';
 import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
@@ -28,7 +21,7 @@ class EnquiryButtonTabScreen extends StatefulWidget {
 class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
   Future<void> _refreshData() async {
     MainProvider mainProvider =
-    Provider.of<MainProvider>(context, listen: false);
+        Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
 
     // Simulate a network call or data refresh
@@ -36,6 +29,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
 
     mainProvider.setLoading(false); // Reset loading state to false
   }
+
   List<String> buttonName = [
     " Residence Customer",
     " Watchman",
@@ -70,7 +64,8 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
       body: SingleChildScrollView(
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Column(mainAxisAlignment: MainAxisAlignment.start,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text_Widget(
@@ -80,9 +75,8 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
               ),
               SizedBox(height: 7),
               Container(
-                height: height / 19.5,
-                color:
-                whiteF7F7,
+                height: 32,
+                color: whiteF7F7,
                 child: Consumer<MainProvider>(builder: (context, value, child) {
                   return ListView.builder(
                     padding: EdgeInsets.zero,
@@ -99,13 +93,14 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                           _refreshData();
                         },
                         child: Container(
-                          width: width/4.5,
+                          // width: width / 5.5,
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                              horizontal: 15, vertical: 5),
                           decoration: BoxDecoration(
                             boxShadow: [
                               BoxShadow(
+                                offset: Offset(0, 0),
                                 color: grey0D0D,
                                 blurRadius: 1,
                                 spreadRadius: 1,
@@ -114,7 +109,8 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                             borderRadius: BorderRadius.circular(16),
                             color: isSelected
                                 ? blue8ED0
-                                : Colors.white, // Change color based on selection
+                                : Colors
+                                    .white, // Change color based on selection
                           ),
                           child: Center(
                             child: Text(
@@ -145,25 +141,30 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
               ),
               SizedBox(height: 15),
               Container(
-                padding: const EdgeInsets.only(), // Ensure no extra padding here
+                padding:
+                    const EdgeInsets.only(), // Ensure no extra padding here
                 child: Consumer<MainProvider>(
                   builder: (context, value, child) {
                     return GridView.builder(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         childAspectRatio: 1,
-                        mainAxisExtent: 40, // Consider adjusting this if the space is too large or small
+                        mainAxisExtent:
+                            40, // Consider adjusting this if the space is too large or small
                         crossAxisSpacing: 8,
-                        crossAxisCount: 2, // This defines how many columns you want
+                        crossAxisCount:
+                            2, // This defines how many columns you want
                         mainAxisSpacing: 8,
                       ),
                       physics: const NeverScrollableScrollPhysics(),
                       padding: EdgeInsets.zero, // No extra padding for the grid
                       itemCount: 4,
-                      shrinkWrap: true, // Ensures grid only takes the space it needs
+                      shrinkWrap:
+                          true, // Ensures grid only takes the space it needs
                       itemBuilder: (BuildContext context, int index) {
                         bool isSelected = value.currentIndex == index;
                         return GestureDetector(
-                          onTap: () => value.updateIndex(index), // Handle button press
+                          onTap: () =>
+                              value.updateIndex(index), // Handle button press
                           child: ButtonContainer(
                             IconColor: value.currentIndex == index
                                 ? whiteFFFF // Change color when selected
@@ -188,10 +189,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                   return value.currentIndex == 0
                       ? AddEnquiryResidence_Screen()
                       : value.currentIndex == 1
-                      ? const AddEnquiryWatchman_Screen()
-                      : value.currentIndex == 2
-                      ? const AddEnquiryCorporate_Screen()
-                      : const AddEnquiryShop_Screen();
+                          ? const AddEnquiryWatchman_Screen()
+                          : value.currentIndex == 2
+                              ? const AddEnquiryCorporate_Screen()
+                              : const AddEnquiryShop_Screen();
                 },
               ),
               // Custom TabBar not in AppBar

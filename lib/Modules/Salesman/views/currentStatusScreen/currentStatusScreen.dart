@@ -308,7 +308,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               // ),
               InkWell(
                   onTap: () {
-                      callNext(CouponBookReport(), context);
+                    callNext(CouponBookReport(), context);
                   },
                   child: ButtonContainer(
                     ButtonName: 'Coupon Book Report',
@@ -472,7 +472,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
           ),
           Spacer(),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             height: 40,
             decoration: BoxDecoration(
                 color: greyF4F5, borderRadius: BorderRadius.circular(6)),

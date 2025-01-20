@@ -3,11 +3,18 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/PhoneOrderScreen2.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/advancedCreatePhoneOrderScreen.dart';
-import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CreatePhoneOrderScreen extends StatelessWidget {
-  const CreatePhoneOrderScreen({super.key});
+  CreatePhoneOrderScreen({super.key});
+
+  final List<String> customerTypes = [
+    'Residence Customer',
+    'Corporate Customer',
+    'Shop',
+    'Watchman'
+  ];
+  final int index = 0; // or any default value you want to use
 
   @override
   Widget build(BuildContext context) {
@@ -69,7 +76,8 @@ class CreatePhoneOrderScreen extends StatelessWidget {
                           Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) => PhoneOrderScreen2(),
+                                builder: (context) => PhoneOrderScreen2(
+                                    customerType: customerTypes[index]),
                               ));
                         },
                         backgroundColor: blue3F9D,

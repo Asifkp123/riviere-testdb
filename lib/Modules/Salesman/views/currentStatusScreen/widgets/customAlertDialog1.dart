@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -12,7 +13,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class CustomAlertDialog1 extends StatefulWidget {
   final VoidCallback onSubmit;
-
 
   CustomAlertDialog1({required this.onSubmit});
   @override
@@ -51,17 +51,17 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               count: 0),
           SpecialOrderStatusCard(
               text: "330 ml x 24 Pcs",
-              iconName: 'assets/petBottles/b330ml.png',
+              iconName: 'assets/petBottles/220ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "500 ml x 24 Pcs",
-              iconName: 'assets/petBottles/b500ml.png',
+              iconName: 'assets/petBottles/220ml.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "1.5 Ltr x 12 Pcs",
-              iconName: 'assets/petBottles/b1.5l.png',
+              iconName: 'assets/petBottles/220ml.png',
               count: 0),
           SizedBox(height: 10),
           Padding(
@@ -75,7 +75,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               count: 0),
           SpecialOrderStatusCard(
               text: "Mini Water Dispenser",
-              iconName: 'assets/dispenser_Img.png',
+              iconName: 'assets/miniwaterdispenser.png',
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
@@ -160,7 +160,6 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                       },
                     );
                   },
-                  backgroundColor: blue3F9D,
                 ),
               ),
               sizedBoxWT10,
@@ -169,65 +168,66 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                   text: "Submit",
                   onPressed: () {
                     widget.onSubmit();
-                     Navigator.of(context).pop();
-    if (showConfirmationDialog) {
-      showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return AlertDialog(
-            backgroundColor: whiteFFFF,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(15),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text_Widget(
-                  text: 'Submit Request',
-                  fontSize: font16,
-                  fontweight: wt500,
-                ),
-                Text_Widget(
-                  text:
-                  'Are you sure you want to submit this request?',
-                  fontSize: font12,
-                  fontweight: wt400,
-                ),
-                sizedBoxHT10,
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    InkWell(
-                      onTap: () {
-                        // callNext(NavBarScreen_Driver(), context);
-                        back(context);
-                      },
-                      child: Container(
-                        height: height / 23,
-                        width: width / 5,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(8),
-                          color: blue3F9D,
-                        ),
-                        child: Center(
-                          child: Text_Widget(
-                            text: "Submit",
-                            fontSize: font14,
-                            fontweight: wt600,
-                            color: whiteFFFF,
+                    //Navigator.of(context).pop();
+                    // if (showConfirmationDialog) {
+                    showDialog(
+                      context: context,
+                      builder: (BuildContext context) {
+                        return AlertDialog(
+                          backgroundColor: whiteFFFF,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
                           ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        },
-      );
-    }
+                          content: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text_Widget(
+                                text: 'Submit Request',
+                                fontSize: font16,
+                                fontweight: wt500,
+                              ),
+                              Text_Widget(
+                                text:
+                                    'Are you sure you want to submit this request?',
+                                fontSize: font12,
+                                fontweight: wt400,
+                              ),
+                              sizedBoxHT10,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  InkWell(
+                                    onTap: () {
+                                      //callNext(NavBarScreen_Driver(), context);
+                                      back(context);
+                                      back(context);
+                                    },
+                                    child: Container(
+                                      height: height / 23,
+                                      width: width / 5,
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(8),
+                                        color: blue3F9D,
+                                      ),
+                                      child: Center(
+                                        child: Text_Widget(
+                                          text: "Submit",
+                                          fontSize: font14,
+                                          fontweight: wt600,
+                                          color: whiteFFFF,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                    // }
                   },
                   textColor: whiteFFFF,
                   backgroundColor: blue3F9D,
@@ -238,6 +238,98 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
             ],
           ),
           // sizedBoxHT45,
+        ],
+      ),
+    );
+  }
+}
+
+class SpecialOrderStatusCard extends StatelessWidget {
+  const SpecialOrderStatusCard(
+      {super.key,
+      required this.text,
+      required this.iconName,
+      required this.count});
+  final String text;
+  final String iconName;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      height: 65,
+      decoration: BoxDecoration(
+          color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+      child: Row(
+        children: [
+          Container(
+            height: 37,
+            width: 37,
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(9),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color.fromARGB(255, 155, 150, 150),
+                  spreadRadius: 0.05,
+                  offset: Offset(.05, 0.05),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Image.asset(iconName),
+            ),
+          ),
+          SizedBox(
+            width: 8,
+          ),
+          Text_Widget(
+            text: text,
+            color: black0000,
+            fontSize: 13,
+            fontweight: FontWeight.w400,
+          ),
+          Spacer(),
+          Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: 10,
+            ),
+            //height: 40,
+            decoration: BoxDecoration(
+                color: greyF4F5, borderRadius: BorderRadius.circular(6)),
+            child: Row(
+              children: [
+                Image.asset(
+                  "assets/icons/package-sent.png",
+                  scale: 4,
+                  color: black0000,
+                ),
+
+                // Text_Widget(
+                //   color: black0000,
+                //   text: count.toString(),
+                //   fontSize: 15,
+                //   fontweight: FontWeight.w600,
+                // ),
+                TextFormField(
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    constraints: BoxConstraints(maxWidth: 40),
+                    contentPadding: EdgeInsets.only(left: 3, bottom: 4),
+                  ),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  textAlign: TextAlign.left,
+                  initialValue: count.toString(),
+                  inputFormatters: [
+                    LengthLimitingTextInputFormatter(3),
+                  ],
+                ),
+                //Text('     ')
+              ],
+            ),
+          ),
         ],
       ),
     );
