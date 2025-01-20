@@ -190,4 +190,30 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
+  ///for customer
+  String _selectedCategory = "Customers";
+  String _selectedContainer = "";
+  TextEditingController _searchController = TextEditingController();
+
+  String get selectedCategory => _selectedCategory;
+  String get selectedContainer => _selectedContainer;
+  TextEditingController get searchController => _searchController;
+  bool get isSearching => _searchController.text.isNotEmpty;
+
+  void onContainerSelected(String container) {
+    _selectedContainer = container;
+    notifyListeners();
+  }
+
+  void onCategorySelected(String category) {
+    _selectedCategory = category;
+    notifyListeners();
+  }
+
+  void clearContainer() {
+    _selectedContainer = "";
+    _searchController.clear();
+    notifyListeners();
+  }
+
 }

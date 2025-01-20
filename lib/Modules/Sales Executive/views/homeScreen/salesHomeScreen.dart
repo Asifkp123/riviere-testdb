@@ -17,11 +17,11 @@ class SalesHomeScreen_salesExecutive extends StatelessWidget {
         itemBuilder: (context, index) {
           return InkWell(
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => CustomerDetailsScreen()),
-                );
+                // Navigator.push(
+                //   context,
+                //   MaterialPageRoute(
+                //       builder: (context) => CustomerDetailsScreen()),
+                // );
               },
               child: const NewHomeContainer_Widget());
         });
