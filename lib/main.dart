@@ -30,6 +30,7 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
+import 'Modules/Admin(web)/views/customersScreen/cusomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
@@ -273,10 +274,9 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: BottomNavigationBarForSubscriberCustomer(),
         // home: BottomNavigation(),
+        // home: CustomerScreen(),
         home: NavBarScreen_Driver(),
-
       ),
     );
   }

@@ -10,7 +10,7 @@ class AccessoriesWidget extends StatelessWidget {
 
   List<String> PetBottlesImages = [
     "assets/hot&Cool Dispenser.png",
-    "assets/dispenser_Img.png",
+    "assets/miniwaterdispenser.png",
     "assets/manual pump.png",
     "assets/Tissue.png",
     "assets/bottleRak.png",
