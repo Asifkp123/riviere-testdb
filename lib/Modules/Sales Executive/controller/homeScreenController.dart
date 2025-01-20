@@ -73,6 +73,24 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  /// For vehicle status,product distribution Page dropdown
+  bool _isPrimaryDropdownVisible = false;
+  bool _isSecondaryDropdownVisible = false;
+
+  bool get isPrimaryDropdownVisible => _isPrimaryDropdownVisible;
+  bool get isSecondaryDropdownVisible => _isSecondaryDropdownVisible;
+
+  void togglePrimaryDropdown() {
+    _isPrimaryDropdownVisible = !_isPrimaryDropdownVisible;
+    notifyListeners();
+  }
+
+  void toggleSecondaryDropdown() {
+    _isSecondaryDropdownVisible = !_isSecondaryDropdownVisible;
+    notifyListeners();
+  }
+
+
 
   /// increment and Decrement For Transfer To Route 102
   // increment and decrement for Tranfer PetBottles To
