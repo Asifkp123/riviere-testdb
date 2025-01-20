@@ -211,12 +211,13 @@ class _SalesdetailscontainerWidgetState extends State<SalesdetailscontainerWidge
                   sizedBoxHT10,
                   InkWell(
                     onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => CustomerDetailsScreen
-                              (),
-                          ));
+                      // Navigator.push(
+                      //     context,
+                          // MaterialPageRoute(
+                          //   builder: (context) => CustomerDetailsScreen
+                          //     (),
+                          // )
+                      // );
                     },
                     child: AnimatedContainer(
                       duration: Duration(milliseconds: 300),

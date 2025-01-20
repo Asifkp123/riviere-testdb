@@ -62,10 +62,10 @@ class TransferPreviewScreen extends StatelessWidget {
                 filledCount: 12,
                 emptyCount: 23,
                 items: [
-                  {'label': 'Cooler', 'count': '3'},
-                  {'label': 'Dispenser', 'count': '4'},
+                  {'label': 'Hot&Cool dispenser', 'count': '3'},
                   {'label': 'Bottle Rak', 'count': '4'},
-                  {'label': '330 ml Bottle', 'count': '100'},
+                  {'label': 'Mini water Dispenser', 'count': '4'},
+                  {'label': 'Manual pump', 'count': '4'},
                 ],
               ),
             ),
@@ -89,7 +89,7 @@ class TransferPreviewScreen extends StatelessWidget {
             ),
             // TransferpreviewchartWidget(),
             sizedBoxHT10,
-            // petBottles text
+            /// petBottles text
             Row(
               children: [
                 Padding(
@@ -104,7 +104,7 @@ class TransferPreviewScreen extends StatelessWidget {
               ],
             ),
             PetBottlesWidget(),
-            // Accessories
+            /// Accessories
             Row(
               children: [
                 Padding(
@@ -120,7 +120,7 @@ class TransferPreviewScreen extends StatelessWidget {
             ),
             AccessoriesWidget(),
 
-            sizedBoxHT87,
+            sizedBoxHT5,
           ],
         ),
       ),

@@ -23,7 +23,10 @@ import 'Dialogs/deactivateCustomersDialog.dart';
 import 'inhand_products_for_executive.dart';
 
 class CustomerDetailsScreen extends StatelessWidget {
-   CustomerDetailsScreen({super.key});
+  final String customerType;
+   CustomerDetailsScreen({super.key,
+     required this.customerType
+   });
 int selectedindex =0;
   @override
   Widget build(BuildContext context) {
@@ -106,7 +109,8 @@ int selectedindex =0;
                                   Padding(
                                     padding: const EdgeInsets.only(left: 2),
                                     child: Text_Widget(
-                                      text: 'Normal Customer',
+                                      text: customerType,
+                                      // text: "Normal Customer customerType",
                                       fontSize: font10,
                                       color: blue3F9D,
                                     ),
@@ -423,16 +427,40 @@ int selectedindex =0;
                       ),
 
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.center,
                       child: InkWell(
                           onTap: () {
                             value.toggle(); // Toggle function from provider
                           },
-                          child: Text_Widget(
-                            text: value.isExpanded ? "Show Less" : "Show More",
-                            fontSize: 16,
-                            color: blue3F9D,
-                            fontweight: wt500,
+                          child: Container(
+                            height:height/20,
+                            width:width/1,
+                            decoration: BoxDecoration(
+                              color: whiteF7F7,
+                              borderRadius: BorderRadius.circular(10)
+                            ),
+                            
+                            child: Center(
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    "assets/images/foldIcon.png",
+                                    scale: 4,
+                                  ),
+                                  const SizedBox(
+                                    width: 5,
+                                  ),
+                                  Text_Widget(
+                                    text: value.isExpanded ? "View Less" : "View More",
+                                    fontSize: 16,
+                                    color: blue3F9D,
+                                    fontweight: wt500,
+                                    // textAlign: TextAlign.center,
+                                  ),
+                                ],
+                              ),
+                            ),
                           )
 
                           // Container(
@@ -638,43 +666,44 @@ int selectedindex =0;
                 ),
               ),
             ),
-            InkWell(
-              onTap: () {
-                showDeactivateCustomersDialog(context);
-              },
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  color: whiteFFFF,
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: redDE6E6,
-                      child: ImageIcon(
-                          AssetImage(
-                              'assets/icons/deactivateCustomer_Icon.png'),
-                          color: red70000,
-                          size: 20),
-                    ),
-                    sizedBoxWT10,
-                    Text_Widget(
-                      text: "Deactivate Customer",
-                      fontSize: font14,
-                    ),
-                    const Spacer(),
-                    IconButton(
-                      onPressed: () => showDeactivateCustomersDialog(context),
-                      icon: Icon(
-                        Icons.navigate_next_outlined,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            // InkWell(
+            //   onTap: () {
+            //     showDeactivateCustomersDialog(context);
+            //   },
+            //   child: Container(
+            //     margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            //     padding: const EdgeInsets.only(left: 15, top: 9, bottom: 9),
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(8),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: Row(
+            //       children: [
+            //         const CircleAvatar(
+            //           backgroundColor: redDE6E6,
+            //           child: ImageIcon(
+            //               AssetImage(
+            //                   'assets/icons/deactivateCustomer_Icon.png'),
+            //               color: red70000,
+            //               size: 20),
+            //         ),
+            //         sizedBoxWT10,
+            //         Text_Widget(
+            //           text: "Deactivate Customer",
+            //           fontSize: font14,
+            //         ),
+            //         const Spacer(),
+            //         IconButton(
+            //           onPressed: () => showDeactivateCustomersDialog(context),
+            //           icon: Icon(
+            //             Icons.navigate_next_outlined,
+            //           ),
+            //         ),
+            //       ],
+            //     ),
+            //   ),
+            // ),
+            ///mark vacations
             InkWell(
               onTap: () {
                 showMarkVacationDialog(context);
@@ -711,6 +740,7 @@ int selectedindex =0;
                 ),
               ),
             ),
+            ///service agreement
             InkWell(
               onTap: () => Navigator.push(
                   context,

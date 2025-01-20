@@ -21,7 +21,7 @@ class CancelledOrderCard_salesExecutive extends StatelessWidget {
 
     return InkWell(
       onTap: () {
-        callNext(CustomerDetailsScreen(), context);
+        // callNext(CustomerDetailsScreen(), context);
       },
       child: Container(
         width: width / 1.08,

@@ -36,7 +36,7 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
       "Bottle Rak",
       "Mini Water Dispenser",
       "Manual Pump",
-      "Tissue 1*5 150 double ply",
+      "Tissue 1*5 150 double",
     ];
 
 

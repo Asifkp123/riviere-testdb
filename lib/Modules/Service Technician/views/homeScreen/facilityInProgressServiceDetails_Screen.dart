@@ -611,7 +611,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   provider.toggle(0);
                                 },
-                                child: Container(
+                                child:
+                                Container(
                                   padding: const EdgeInsets.symmetric(vertical: 7),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),
@@ -641,7 +642,8 @@ class FacilityInProgressServiceDetailsScreen extends StatelessWidget {
                                 onTap: () {
                                   provider.toggle(0);
                                 },
-                                child: Container(
+                                child:
+                                Container(
                                   padding: const EdgeInsets.symmetric(vertical: 7),
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(8),

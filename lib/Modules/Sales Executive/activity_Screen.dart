@@ -49,6 +49,13 @@ class ActivityScreen extends StatelessWidget {
     final homeProvider = Provider.of<Customerdetailscreencontroller>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+    List<String>activityText=[
+      "Dissatisfied with delivery time",
+      "Gated community / Building with no access",
+      "Dissatisfied with delivery time",
+      "Natural disaster or sever weather condition",
+      "Gated community / Building with no access"
+    ];
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -78,15 +85,16 @@ class ActivityScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          homeProvider.selectedfromDate != null
+                              ? Text(DateFormat('dd/MM/yyyy')
+                              .format(homeProvider.selectedfromDate!))
+                              : Text("From Date"),
+
+                          const SizedBox(width: 8),
                           const Icon(
                             Icons.calendar_month,
                             color: grey5454,
                           ),
-                          const SizedBox(width: 8),
-                          homeProvider.selectedfromDate != null
-                              ? Text(DateFormat('dd/MM/yyyy')
-                                  .format(homeProvider.selectedfromDate!))
-                              : Text("From Date"),
                         ],
                       ),
                     ),
@@ -106,15 +114,16 @@ class ActivityScreen extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
+                          homeProvider.selectedToDate != null
+                              ? Text(DateFormat('dd/MM/yyyy')
+                              .format(homeProvider.selectedToDate!))
+                              : Text("To Date"),
+                          const SizedBox(width: 8),
+
                           const Icon(
                             Icons.calendar_month,
                             color: grey5454,
                           ),
-                          const SizedBox(width: 8),
-                          homeProvider.selectedToDate != null
-                              ? Text(DateFormat('dd/MM/yyyy')
-                                  .format(homeProvider.selectedToDate!))
-                              : Text("To Date"),
                         ],
                       ),
                     ),
@@ -124,7 +133,7 @@ class ActivityScreen extends StatelessWidget {
             ),
           ),
           ListView.builder(
-              itemCount: 6,
+              itemCount: activityText.length,
               shrinkWrap: true,
               itemBuilder: (BuildContext context, int index) {
                 return Container(
@@ -141,7 +150,7 @@ class ActivityScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text_Widget(
-                        text: 'Dissatisfied with delivery time',
+                        text: activityText[index],
                         fontSize: font14,
                         fontweight: wt500,
                       ),
@@ -149,15 +158,15 @@ class ActivityScreen extends StatelessWidget {
                         children: [
                           Text_Widget(
                             text: '06-07-2024',
-                            fontSize: font14,
-                            fontweight: wt500,
+                            fontSize: font12,
+                            fontweight: wt400,
                             color: grey5454,
                           ),
                           sizedBoxWT10,
                           Text_Widget(
                             text: '04:37 PM',
-                            fontSize: font14,
-                            fontweight: wt500,
+                            fontSize: font12,
+                            fontweight: wt400,
                             color: grey5454,
                           ),
                         ],

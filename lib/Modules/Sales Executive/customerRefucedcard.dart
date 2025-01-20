@@ -13,7 +13,8 @@ import '../../roomClipper.dart';
 
 class Customerrefucedcard extends StatelessWidget {
   final VoidCallback? onPressed;
-  const Customerrefucedcard({super.key, this.onPressed});
+  final String customers;
+  const Customerrefucedcard({super.key, this.onPressed,required this.customers});
 
   @override
   Widget build(BuildContext context) {
@@ -42,19 +43,25 @@ class Customerrefucedcard extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Padding(
+                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
+                      child:Image.asset(
+                        customers == "Normal Customer"
+                            ? "assets/icons/user.png"
+                            : customers == "Corporate Customer"
+                            ? "assets/icons/corporate_cust.png"
+                            : customers == "Watchman"
+                            ? "assets/icons/watchman_cust.png"
+                            : "assets/icons/shop_cust.png",
+
+                        scale: 4, // Adjust scale as necessary
                       ),
                     ),
                     Padding(
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Residence Customer',
+                        text: customers,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
