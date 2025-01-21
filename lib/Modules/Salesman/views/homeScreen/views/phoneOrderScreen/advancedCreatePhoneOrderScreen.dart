@@ -109,7 +109,9 @@ class _AdvancedCreatePhoneOrderScreenState
                             Navigator.push(
                                 context,
                                 MaterialPageRoute(
-                                  builder: (context) => PhoneOrderScreen2(),
+                                  builder: (context) => PhoneOrderScreen2(
+                                    customerType: widget.customerType[index],
+                                  ),
                                 ));
                           },
                           child: Salesmanorderscard(

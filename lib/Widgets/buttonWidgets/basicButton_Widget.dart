@@ -43,7 +43,7 @@ class BasicButton_Widget extends StatelessWidget {
     return InkWell(
       onTap: onPressed,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 15),
+        padding: EdgeInsets.symmetric(horizontal: 24),
         height: height ?? 30,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(8),
@@ -89,6 +89,9 @@ class BasicButton_Widget extends StatelessWidget {
     );
   }
 }
+
+
+
 class BasicButton_WidgetWithIcon extends StatelessWidget {
   final String text;
   final String text1;
@@ -179,3 +182,6 @@ class BasicButton_WidgetWithIcon extends StatelessWidget {
     );
   }
 }
+
+
+

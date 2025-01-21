@@ -36,12 +36,13 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     val.setSelectedSalesmanCategory(category);
                   },
                 ),
-                sizedBoxHT10,
+                sizedBoxHT15,
                 Row(
-                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      flex: 8,
+                      flex: 9,
                       child: SearchBar_Widget(
                         label: 'Search',
                         length: width / 1.6,
@@ -59,10 +60,9 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                               ));
                         },
                         child: Container(
-                          height: height / 18.5,
                           width: width / 3.35,
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 10),
+                              horizontal: 10, vertical: 14),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(14),
                             color: blue8ED0,
@@ -72,8 +72,8 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                               Image.asset("assets/icons/inventory_Icon.png",
                                   scale: 3),
                               sizedBoxWT8,
-                              const Text_Widget(
-                                text: "Sales Reports",
+                               Text_Widget(
+                                text: "Sales Report",
                                 fontSize: 13,
                                 fontweight: FontWeight.w500,
                                 color: Colors.white,
@@ -85,7 +85,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
-                sizedBoxHT28,
+                sizedBoxHT15,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

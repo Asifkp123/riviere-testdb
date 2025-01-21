@@ -59,7 +59,7 @@ class TextFormField_Widget extends StatelessWidget {
             height: 2,
           ),
           Container(
-            height: height / 18.7,
+            // height: height / 18.7,
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(14),
@@ -69,6 +69,8 @@ class TextFormField_Widget extends StatelessWidget {
               controller: controller,
               keyboardType: keyboardType ?? TextInputType.name,
               decoration: InputDecoration(
+                contentPadding:
+                    EdgeInsets.symmetric(vertical: 1, horizontal: 10),
                 hintText: hintText,
                 hintStyle: TextStyle(
                     fontSize: font12, fontWeight: wt400, color: grey9B9B),

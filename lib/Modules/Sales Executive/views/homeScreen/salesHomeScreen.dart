@@ -6,12 +6,17 @@ import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/newHo
 import '../../salesDetails_Screen.dart';
 
 class SalesHomeScreen_salesExecutive extends StatelessWidget {
-  const SalesHomeScreen_salesExecutive({super.key});
-
+  SalesHomeScreen_salesExecutive({super.key});
+  final List<String> customerType = [
+    'Residence Customer',
+    'Corporate Customer',
+    'Shop',
+    'Watchman'
+  ];
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-        itemCount: 5,
+        itemCount: customerType.length,
         shrinkWrap: true,
         physics: NeverScrollableScrollPhysics(),
         itemBuilder: (context, index) {
@@ -23,7 +28,9 @@ class SalesHomeScreen_salesExecutive extends StatelessWidget {
                 //       builder: (context) => CustomerDetailsScreen()),
                 // );
               },
-              child: const NewHomeContainer_Widget());
+              child: NewHomeContainer_Widget(
+                customerType: customerType[index],
+              ));
         });
   }
 }

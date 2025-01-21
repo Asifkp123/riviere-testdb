@@ -67,7 +67,7 @@ class ReportScreenForDriver extends StatelessWidget {
                             : grey5454,
                         onPressed: () {
                           value.updateString('Sales Reports');
-                        })
+                        }),
                   ],
                 );
               }),

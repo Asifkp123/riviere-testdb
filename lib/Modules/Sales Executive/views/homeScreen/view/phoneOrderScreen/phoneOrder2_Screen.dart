@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/cancelledOrderCard_salesExecutive.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/deliveredOrderList_selesExecutive.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderList_salesExecutive.dart';
@@ -11,17 +9,19 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/addButton_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/basicButton_Widget.dart';
-import '../../../../../../Widgets/containerWidgets/homeContainer_Widget.dart';
 import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../customerDetails_Screen.dart';
 import 'createPhoneOrderScreen_salesExecutive.dart';
 
 class PhoneOrder2Screen extends StatelessWidget {
-  const PhoneOrder2Screen({super.key});
-
+  PhoneOrder2Screen({super.key});
+  final List<String> customerTypes = [
+    'Residence Customer',
+    'Corporate Customer',
+    'Shop',
+    'Watchman',
+    'Corporate Customer',
+  ];
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -117,7 +117,18 @@ class PhoneOrder2Screen extends StatelessWidget {
                       ? const PendingOrdersList_salesExecutive()
                       : value.currentPhoneOrderTab == 'Completed'
                           ? const DeliveredOrdersList_salesExecutive()
-                          : CancelledOrderCard_salesExecutive();
+                          : ListView.separated(
+                              physics: NeverScrollableScrollPhysics(),
+                              shrinkWrap: true,
+                              itemCount: customerTypes.length,
+                              separatorBuilder: (context, index) =>
+                                  SizedBox(height: 10),
+                              itemBuilder: (context, index) {
+                                return CancelledOrderCard_salesExecutive(
+                                  customerType: customerTypes[index],
+                                );
+                              },
+                            );
                 }),
               ],
             ),

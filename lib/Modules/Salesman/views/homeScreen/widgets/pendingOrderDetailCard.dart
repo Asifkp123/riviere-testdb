@@ -15,7 +15,10 @@ import 'package:riviere/roomClipper.dart';
 
 class PendingOrderDetailCard extends StatelessWidget {
   const PendingOrderDetailCard(
-      {super.key, this.ordersCount, this.customerName,this.isFromSalesmanRoute = false});
+      {super.key,
+      this.ordersCount,
+      this.customerName,
+      this.isFromSalesmanRoute = false});
   final List<String>? ordersCount;
   final String? customerName;
   final bool isFromSalesmanRoute;
@@ -87,11 +90,10 @@ class PendingOrderDetailCard extends StatelessWidget {
                   ),
                 )
               else
-
                 Consumer<Salesmanhomescreencontroller>(
                   builder: (context, ref, child) {
                     return ref.isUpdateDeliveryTime == true &&
-                        customerName == 'Customer Name 1'
+                            customerName == 'Customer Name 1'
                         ? EditDeliveryTimeButton()
                         : UpdateDeliveryTimeButton();
                   },

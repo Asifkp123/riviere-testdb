@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -10,9 +12,11 @@ import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../roomClipper.dart';
 
 class DeliveredOrderCard_salesExecutive extends StatelessWidget {
-  const DeliveredOrderCard_salesExecutive(
-      {super.key, required this.DeliveredTime});
+  final String customerType;
   final String DeliveredTime;
+
+  const DeliveredOrderCard_salesExecutive(
+      {super.key, required this.customerType, required this.DeliveredTime});
 
   @override
   Widget build(BuildContext context) {
@@ -41,19 +45,37 @@ class DeliveredOrderCard_salesExecutive extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: customerType == 'Residence Customer'
+                          ? ImageIcon(
+                              AssetImage('assets/icons/person.png'),
+                              color: blue3F9D,
+                              size: 13,
+                            )
+                          : customerType == 'Corporate Customer'
+                              ? ImageIcon(
+                                  AssetImage('assets/icons/corporate.png'),
+                                  color: blue3F9D,
+                                  size: 13,
+                                )
+                              : customerType == 'Shop'
+                                  ? ImageIcon(
+                                      AssetImage('assets/icons/shop.png'),
+                                      color: blue3F9D,
+                                      size: 13,
+                                    )
+                                  : ImageIcon(
+                                      AssetImage('assets/icons/watchman.png'),
+                                      color: blue3F9D,
+                                      size: 13,
+                                    ),
                     ),
                     Padding(
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Residency Customer',
+                        text: customerType,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -124,7 +146,7 @@ class DeliveredOrderCard_salesExecutive extends StatelessWidget {
               ),
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(roomNumber: (100 + Random().nextInt(900)).toString())
         ],
       ),
     );

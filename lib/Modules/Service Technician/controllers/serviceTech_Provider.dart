@@ -132,73 +132,73 @@ class ServiceTechProvider with ChangeNotifier{
 
   File? addWorkFileImg;
   String workFileUrl = "";
-  Future DesignerImgGallery() async {
-    print("image from gallery");
-    final imagePicker = ImagePicker();
-    final pickedImage =
-    await imagePicker.pickImage(source: ImageSource.gallery);
+  // Future DesignerImgGallery() async {
+  //   print("image from gallery");
+  //   final imagePicker = ImagePicker();
+  //   final pickedImage =
+  //   await imagePicker.pickImage(source: ImageSource.gallery);
 
-    if (pickedImage != null) {
-      designerCropImage(pickedImage.path, "");
-    } else {
-      print('No image selected.');
-    }
-  }
+  //   if (pickedImage != null) {
+  //     designerCropImage(pickedImage.path, "");
+  //   } else {
+  //     print('No image selected.');
+  //   }
+  // }
 
 
-  Future DesignerImgCamera() async {
-    print("image from camera");
-    final imgPicker = ImagePicker();
-    final pickedImage = await imgPicker.pickImage(source: ImageSource.camera);
+  // Future DesignerImgCamera() async {
+  //   print("image from camera");
+  //   final imgPicker = ImagePicker();
+  //   final pickedImage = await imgPicker.pickImage(source: ImageSource.camera);
 
-    if (pickedImage != null) {
-      designerCropImage(pickedImage.path, "");
-      print("picking");
-    } else {
-      print('No image selected.');
-    }
-  }
+  //   if (pickedImage != null) {
+  //     designerCropImage(pickedImage.path, "");
+  //     print("picking");
+  //   } else {
+  //     print('No image selected.');
+  //   }
+  // }
 
-  Future<void> designerCropImage(String path, String from) async {
-    print("cropp the image");
-    final croppedFile = await ImageCropper().cropImage(
-      sourcePath: path,
-      aspectRatioPresets: Platform.isAndroid ? [
-        CropAspectRatioPreset.square,
-        CropAspectRatioPreset.ratio3x2,
-        CropAspectRatioPreset.original,
-        CropAspectRatioPreset.ratio4x3,
-        CropAspectRatioPreset.ratio16x9,
-      ]
-          : [
-        CropAspectRatioPreset.original,
-        CropAspectRatioPreset.square,
-        CropAspectRatioPreset.ratio3x2,
-        CropAspectRatioPreset.ratio4x3,
-        CropAspectRatioPreset.ratio5x3,
-        CropAspectRatioPreset.ratio5x4,
-        CropAspectRatioPreset.ratio7x5,
-        CropAspectRatioPreset.ratio16x9,
-        CropAspectRatioPreset.ratio16x9
-      ],
-      uiSettings: [
-        AndroidUiSettings(
-            toolbarTitle: 'Cropper',
-            toolbarColor: Colors.white,
-            toolbarWidgetColor: Colors.black,
-            initAspectRatio: CropAspectRatioPreset.original,
-            lockAspectRatio: false),
-        IOSUiSettings(
-          title: 'Cropper',
-        )
-      ],
-    );
-    if (croppedFile != null) {
-      addWorkFileImg = File(croppedFile.path);
-      // print(Registerfileimg.toString() + "fofiifi");
-      notifyListeners();
-    }
-  }
+  // Future<void> designerCropImage(String path, String from) async {
+  //   print("cropp the image");
+  //   final croppedFile = await ImageCropper().cropImage(
+  //     sourcePath: path,
+  //     aspectRatioPresets: Platform.isAndroid ? [
+  //       CropAspectRatioPreset.square,
+  //       CropAspectRatioPreset.ratio3x2,
+  //       CropAspectRatioPreset.original,
+  //       CropAspectRatioPreset.ratio4x3,
+  //       CropAspectRatioPreset.ratio16x9,
+  //     ]
+  //         : [
+  //       CropAspectRatioPreset.original,
+  //       CropAspectRatioPreset.square,
+  //       CropAspectRatioPreset.ratio3x2,
+  //       CropAspectRatioPreset.ratio4x3,
+  //       CropAspectRatioPreset.ratio5x3,
+  //       CropAspectRatioPreset.ratio5x4,
+  //       CropAspectRatioPreset.ratio7x5,
+  //       CropAspectRatioPreset.ratio16x9,
+  //       CropAspectRatioPreset.ratio16x9
+  //     ],
+  //     uiSettings: [
+  //       AndroidUiSettings(
+  //           toolbarTitle: 'Cropper',
+  //           toolbarColor: Colors.white,
+  //           toolbarWidgetColor: Colors.black,
+  //           initAspectRatio: CropAspectRatioPreset.original,
+  //           lockAspectRatio: false),
+  //       IOSUiSettings(
+  //         title: 'Cropper',
+  //       )
+  //     ],
+  //   );
+  //   if (croppedFile != null) {
+  //     addWorkFileImg = File(croppedFile.path);
+  //     // print(Registerfileimg.toString() + "fofiifi");
+  //     notifyListeners();
+  //   }
+  // }
 
 
   Future<void> launchWhatsApp() async {
