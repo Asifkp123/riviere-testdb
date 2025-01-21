@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class DriverProvider with ChangeNotifier {
@@ -100,4 +101,33 @@ class DriverProvider with ChangeNotifier {
 
   TextEditingController todatePickerControllerNew = TextEditingController();
 
+
+  String _selectedCategory = "New";
+
+  String get selectedCategory => _selectedCategory;
+
+  void setSelectedCategory(String category) {
+    _selectedCategory = category;
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
+
+
+
+  String _dateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
+  bool _isDateTextVisible = true;
+
+  String get dateValue => _dateValue;
+  bool get isDateTextVisible => _isDateTextVisible;
+
+
+  void hideDateText() {
+    _isDateTextVisible = false;
+    notifyListeners();
+  }
+
+
+  void showDateText() {
+    _isDateTextVisible = true;
+    notifyListeners();
+  }
 }

@@ -208,6 +208,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
+
         ChangeNotifierProvider(
           create: (context) => LogInController(),
         ),
@@ -243,7 +244,8 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: NavBarScreen_Driver(),
+        home: NavBarScreen(),
+
       ),
     );
   }

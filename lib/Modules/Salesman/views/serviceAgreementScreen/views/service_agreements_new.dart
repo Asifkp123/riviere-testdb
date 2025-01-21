@@ -27,7 +27,7 @@ class ServiceAgrementsNew extends StatelessWidget {
       lastDate: DateTime.now(),
     );
     if (picked != null && picked != dateProvider.selectedDate) {
-      dateProvider.updateDate(picked); // Update the date via provider
+      dateProvider.updateDate(picked);
     }
   }
 
@@ -46,7 +46,8 @@ class ServiceAgrementsNew extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
       child: SingleChildScrollView(
-        child: Column(children: [
+        child: Column(
+            children: [
           InkWell(
             onTap: () => _selectDate(context),
             child: Container(
