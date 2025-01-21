@@ -41,7 +41,7 @@ class petbottlesDropdownContainerTransfer_To extends StatelessWidget {
 
 
     return Padding(
-      padding: const EdgeInsets.all(13),
+      padding: const EdgeInsets.symmetric(horizontal: 13),
       child: Column(
         children: [
           Padding(

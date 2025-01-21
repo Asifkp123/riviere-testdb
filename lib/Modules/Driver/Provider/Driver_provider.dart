@@ -45,4 +45,14 @@ class Driver_provider with ChangeNotifier {
     _isRouteSelected = isSelected;
     notifyListeners();
   }
+
+  ///stock transfer
+  int _currentTabIndex = 0;
+
+  int get currentTabIndex => _currentTabIndex;
+
+  void setTabIndex(int index) {
+    _currentTabIndex = index;
+    notifyListeners();
+  }
 }

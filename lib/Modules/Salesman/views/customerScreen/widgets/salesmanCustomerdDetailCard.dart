@@ -19,7 +19,7 @@ class SalesManCustomerDetailCard extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return Container(
-      height: height / 3.6,
+      height: height / 3.4,
       width: width / 1.08,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 15),
       decoration: BoxDecoration(

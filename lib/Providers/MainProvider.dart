@@ -373,6 +373,15 @@ class MainProvider with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
+  /// filter chip for driver
+  String _selectedDriverFilter = 'All';
+
+  String get selectedDriverFilter => _selectedDriverFilter;
+
+  void setSelectedDriverFilter(String filter) {
+    _selectedDriverFilter = filter;
+    notifyListeners();
+  }
   /// filter chip for salesExecutive
   String _selectedSalesFilter = 'All';
 

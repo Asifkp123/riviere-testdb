@@ -440,8 +440,9 @@ class Transfer extends StatelessWidget {
                           if (counters[1].value > 0) counters[1].value--;
                         },
                       ),
+                      sizedBoxHT15,
                       Padding(
-                        padding: const EdgeInsets.only(right: 20, left: 20, top: 10),
+                        padding: const EdgeInsets.symmetric(horizontal: 20,),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -475,13 +476,19 @@ class Transfer extends StatelessWidget {
                           data1: '2',
                           imageicon_1: 'package-sent.png',
                         ),
-                      sizedBoxHT25,
+                      // sizedBoxHT25,
+                      ///divider
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 13),
+                        child: Divider(),
+                      ),
+                      ///transfer from
                       Row(
                         children: [
                           Padding(
                             padding: const EdgeInsets.only(left: 15, bottom: 15),
                             child: Text_Widget(
-                              text: 'Transfer To : $value',
+                              text: 'Transfer From : $value',
                               fontSize: font22,
                               fontweight: wt500,
                               color: black1111,
@@ -544,7 +551,7 @@ class Transfer extends StatelessWidget {
                         petbottlesDropdownContainerTransfer_To(
                             data1: '2', imageicon_1: 'package-sent.png'),
                       sizedBoxHT10,
-                      ///continue
+                      ///continuec
 
                       SizedBox(
                         height: height / 15,
