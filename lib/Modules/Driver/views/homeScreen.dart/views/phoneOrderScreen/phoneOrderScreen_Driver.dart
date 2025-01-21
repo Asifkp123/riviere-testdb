@@ -10,18 +10,17 @@ import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScr
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/views/phoneOrderScreen/widgets/pendingOrdersList_Driver.dart';
 import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-import '../../../../../Salesman/controllers/salesmanHomeScreenController.dart';
 
 class PhoneOrderScreen_Driver extends StatelessWidget {
   const PhoneOrderScreen_Driver({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<Salesmanhomescreencontroller>(
+    return Consumer<DriverProvider>(
       builder: (context, phoneOrderProvider, child) {
         return Scaffold(
           backgroundColor: whiteF7F7,
-          floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"
+          floatingActionButton: phoneOrderProvider.currentTab == "Pending"
               ? FloatingActionButton(
                   onPressed: () {
                     Navigator.push(
@@ -70,8 +69,7 @@ class PhoneOrderScreen_Driver extends StatelessWidget {
                     label: "Search",
                   ),
                   sizedBoxHT10,
-                  _getContentForSelectedCategory(
-                      phoneOrderProvider.selectedCategory),
+                  _getContentForSelectedCategory(phoneOrderProvider.currentTab),
                 ],
               ),
             ),
