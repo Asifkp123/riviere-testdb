@@ -21,7 +21,19 @@ class ServiceAgreementController with ChangeNotifier {
     notifyListeners();
   }
 
- 
+  DateTime _selectDateExtra = DateTime.now(); // Default to current date
+
+// Getter
+  DateTime get selectDateExtra => _selectDateExtra;
+
+// Method to update the date
+  void updateSelectDateExtra(DateTime date) {
+    _selectDateExtra = date;
+    notifyListeners();
+  }
+
+
+
   bool isExtraExpanded(int index) => _isExpandedList[index];
   bool isCancelExpanded(int index) => _isExpandedList[index];
   bool isLostExpanded(int index) => _isExpandedList[index];
