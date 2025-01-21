@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
+import '../../../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
@@ -15,8 +16,7 @@ class ReportDashboardScreenForDriver extends StatelessWidget {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
-    TextEditingController datePickerController = TextEditingController();
+    datePickerController.text = DateFormat('dd-MM-yyyy').format(DateTime.now());
 
     void onTapFunction(BuildContext context) async {
       DateTime? pickedDate = await showDatePicker(

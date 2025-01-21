@@ -2,15 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
-import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
-import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
-import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
-import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
-import 'package:riviere/Widgets/appbarWidgets/driverAppbar_Widget.dart';
-import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
-
 import '../inventory/inventoryScreen_ForDriver.dart';
 import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
 import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
