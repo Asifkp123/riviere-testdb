@@ -14,6 +14,7 @@ import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCu
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
 import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
@@ -208,7 +209,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DashboardScreenControllerForGM(),
         ),
-
         ChangeNotifierProvider(
           create: (context) => LogInController(),
         ),
@@ -227,6 +227,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => DriverProvider(),
         ),
+        ChangeNotifierProvider(
+          create: (context) => SaleReportScreenController_Driver(),
+        ),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
@@ -244,8 +247,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: NavBarScreen(),
-
+        home: NavBarScreen_Driver(),
       ),
     );
   }

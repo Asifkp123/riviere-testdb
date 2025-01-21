@@ -9,10 +9,6 @@ import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
-import '../../../../../../Widgets/calendarBox_Widget.dart';
-import '../../../../../../Widgets/calendarWidgets/calendarBox_Widget.dart';
-import '../../../../../../Widgets/filter_Widget.dart';
-import '../../../../../../Widgets/searchBar_Widget.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ReportsSalesReportScreenForDriver extends StatelessWidget {
@@ -312,7 +308,6 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
   }
 }
 
-
 class SearchBar_Widget_SalseReport extends StatelessWidget {
   final double? length;
   final double? boxHeight;
@@ -330,41 +325,37 @@ class SearchBar_Widget_SalseReport extends StatelessWidget {
   final double? iconSize;
   final double? fontSize;
 
-  const SearchBar_Widget_SalseReport({
-    super.key,
-    this.length,
-    this.boxHeight,
-    this.iconColor,
-    this.label,
-    this.textColor,
-    this.hintText,
-    this.suffixIcon,
-    this.controller,
-    this.onChanged,
-    this.selectedContainer,
-    this.containerWidget,
-    this.borderRadius,
-    this.borderColor,
-    this.iconSize,
-    this.fontSize
-
-  });
+  const SearchBar_Widget_SalseReport(
+      {super.key,
+      this.length,
+      this.boxHeight,
+      this.iconColor,
+      this.label,
+      this.textColor,
+      this.hintText,
+      this.suffixIcon,
+      this.controller,
+      this.onChanged,
+      this.selectedContainer,
+      this.containerWidget,
+      this.borderRadius,
+      this.borderColor,
+      this.iconSize,
+      this.fontSize});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SizedBox(
-        height: boxHeight??height / 15,
+        height: boxHeight ?? height / 15,
         child: TextField(
           controller: controller,
           onChanged: onChanged,
           onTap: () {
-
             context.read<DriverProvider>().hideDateText();
           },
           onSubmitted: (_) {
-
             context.read<DriverProvider>().showDateText();
           },
           decoration: InputDecoration(
@@ -374,7 +365,7 @@ class SearchBar_Widget_SalseReport extends StatelessWidget {
             hintText: label,
             hintStyle: GoogleFonts.poppins(
               textStyle: TextStyle(
-                fontSize: fontSize??font14,
+                fontSize: fontSize ?? font14,
                 fontWeight: wt400,
                 color: textColor ?? grey5454,
               ),
@@ -387,34 +378,35 @@ class SearchBar_Widget_SalseReport extends StatelessWidget {
                 ),
             suffixIcon: suffixIcon,
             border: OutlineInputBorder(
-              borderSide:  BorderSide(
-                color:  borderColor??greyDEDEDE,
-                width: 1.0,
-              ),
-              borderRadius: BorderRadius.circular((borderRadius??12),
-
-              ),),
-            enabledBorder: OutlineInputBorder(
-              borderSide:  BorderSide(
-                color:  borderColor??greyDEDEDE,
-                width: 1.0,
-              ),
-              borderRadius: BorderRadius.circular((borderRadius??12),
-
-              ),),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius??12),
               borderSide: BorderSide(
-                color: borderColor??greyDEDEDE,
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(borderRadius ?? 12),
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
                 width: 1,
               ),
             ),
           ),
-        )
-
-    );
+        ));
   }
 }
+
 // calender
 class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
   final Color? iconColor;
@@ -446,42 +438,39 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         color: whiteFFFF,
       ),
-      child: Consumer<DriverProvider>(
-          builder: (context1, value, child) {
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (value.isDateTextVisible)
-                  Container(
-                    constraints: BoxConstraints(
-                      minWidth: 90,
-                      maxWidth: 100,
-                    ),
-                    child: TextField(
-                      controller: TextEditingController(text: value.dateValue),
-                      readOnly: true,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontFamily: 'Poppins',
-                        package: 'google_fonts',
-                      ),
-                      decoration: const InputDecoration(
-                        border: InputBorder.none,
-                        contentPadding: EdgeInsets.only(left: 8),
-                      ),
-                    ),
+      child: Consumer<DriverProvider>(builder: (context1, value, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value.isDateTextVisible)
+              Container(
+                constraints: BoxConstraints(
+                  minWidth: 80,
+                  maxWidth: 83,
+                ),
+                child: TextField(
+                  controller: TextEditingController(text: value.dateValue),
+                  readOnly: true,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
                   ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: InkWell(
-                      onTap: () => onTapFunction(context),
-                      child: Icon(Icons.calendar_month_outlined, color: iconColor)
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.only(left: 8),
                   ),
                 ),
-              ],
-            );
-          }
-      ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: InkWell(
+                  onTap: () => onTapFunction(context),
+                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            ),
+          ],
+        );
+      }),
     );
   }
 }
