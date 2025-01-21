@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -10,7 +12,12 @@ import '../../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../../../roomClipper.dart';
 
 class PendingOrderCard_salesExecutive extends StatelessWidget {
-  const PendingOrderCard_salesExecutive({super.key});
+  final String customerType;
+  final bool showUpdateDeliveryTimeButon;
+  const PendingOrderCard_salesExecutive(
+      {super.key,
+      required this.customerType,
+      this.showUpdateDeliveryTimeButon = true});
 
   @override
   Widget build(BuildContext context) {
@@ -33,26 +40,43 @@ class PendingOrderCard_salesExecutive extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8),
-                //  constraints: BoxConstraints(maxWidth: width/1.8,),
                 decoration: BoxDecoration(
                   color: blueF3FF,
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: Row(
                   children: [
-                    const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 3),
-                      child: Icon(
-                        CupertinoIcons.person,
-                        color: blue3F9D,
-                        size: 13,
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 3),
+                      child: customerType == 'Residence Customer'
+                          ? ImageIcon(
+                              AssetImage('assets/icons/person.png'),
+                              color: blue3F9D,
+                              size: 13,
+                            )
+                          : customerType == 'Corporate Customer'
+                              ? ImageIcon(
+                                  AssetImage('assets/icons/corporate.png'),
+                                  color: blue3F9D,
+                                  size: 13,
+                                )
+                              : customerType == 'Shop'
+                                  ? ImageIcon(
+                                      AssetImage('assets/icons/shop.png'),
+                                      color: blue3F9D,
+                                      size: 13,
+                                    )
+                                  : ImageIcon(
+                                      AssetImage('assets/icons/watchman.png'),
+                                      color: blue3F9D,
+                                      size: 13,
+                                    ),
                     ),
                     Padding(
                       padding:
                           const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                       child: Text_Widget(
-                        text: 'Residency Customer',
+                        text: customerType,
                         fontSize: font11,
                         color: blue3F9D,
                       ),
@@ -60,35 +84,9 @@ class PendingOrderCard_salesExecutive extends StatelessWidget {
                   ],
                 ),
               ),
-              const UpdateDeliveryTimeButton()
-              // Container(
-              //   height: 30,
-              //   width: 170,
-              //   decoration: BoxDecoration(
-              //       color: blueF3FF, borderRadius: BorderRadius.circular(13)),
-              //   child: Row(
-              //     children: [
-              //       sizedBoxWT10,
-              //       Image.asset("assets/icons/updateTimeIcon.png"),
-              //       sizedBoxWT5,
-              //       Container(
-              //         height: 21,
-              //         width: 130,
-              //         decoration: BoxDecoration(
-              //             color: blue3F9D,
-              //             borderRadius: BorderRadius.circular(13)),
-              //         child: Center(
-              //           child: Text_Widget(
-              //             text: "Update Delivery Time",
-              //             fontSize: 10,
-              //             fontweight: FontWeight.w400,
-              //             color: whiteFFFF,
-              //           ),
-              //         ),
-              //       )
-              //     ],
-              //   ),
-              // ) // height: height/100,)
+              showUpdateDeliveryTimeButon == false
+                  ? SizedBox()
+                  : UpdateDeliveryTimeButton()
             ],
           ),
           Row(
@@ -133,7 +131,8 @@ class PendingOrderCard_salesExecutive extends StatelessWidget {
               ),
             ],
           ),
-          CustomerCardWidget()
+          CustomerCardWidget(
+              roomNumber: (100 + Random().nextInt(900)).toString())
         ],
       ),
     );

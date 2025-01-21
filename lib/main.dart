@@ -13,10 +13,13 @@ import 'package:riviere/Modules/Branch%20Manager%20(web)/Branch%20Controller/ser
 import 'package:riviere/Modules/Customer%20App/views/LoginCustomer/Views/LoginCustomerController/LogInController.dart';
 import 'package:riviere/Modules/Customer%20Care%20(Web)/Controllers/pagination_screen_controller.dart';
 import 'package:riviere/Modules/Customer%20Care%20Manager(web)/Controllers/home_screen_controller.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
+import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'package:riviere/Modules/Finance%20Manager(Web)/Controllers/dashboardScreenController.dart';
 import 'package:riviere/Modules/General%20Manager(Web)/Controllers/salesControllerGM.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardScreenController.dart';
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -263,7 +266,10 @@ class MyApp extends StatelessWidget {
           create: (context) => ServiceAgreementControllerGM(),
         ),
         ChangeNotifierProvider(
-          create: (context) => DriverProvider(),
+          create: (context) => Createphoneorderscreencontroller(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => Driver_provider(),
         ),
       ],
       child: MaterialApp(

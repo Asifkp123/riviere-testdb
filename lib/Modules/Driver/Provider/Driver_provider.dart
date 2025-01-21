@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class DriverProvider with ChangeNotifier {
   ///navigation
+  String currentTab = 'Pending';
   int _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
 
@@ -12,7 +13,6 @@ class DriverProvider with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
-
 
   /// Route_ForStoreManager Page dropdown
   bool _isDropdownVisible = false;
@@ -45,6 +45,11 @@ class DriverProvider with ChangeNotifier {
 
   void setRouteSelection(bool isSelected) {
     _isRouteSelected = isSelected;
+    notifyListeners();
+  }
+
+  void selectCategory(String category) {
+    currentTab = category;
     notifyListeners();
   }
 

@@ -1,4 +1,3 @@
-
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/my_functions.dart';
@@ -13,6 +12,13 @@ class DeliveredOrdersList_salesExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> customerTypes = [
+      'Residence Customer',
+      'Corporate Customer',
+      'Shop',
+      'Watchman'
+    ];
+
     return ListView.separated(
       physics: NeverScrollableScrollPhysics(),
         shrinkWrap: true,
@@ -22,8 +28,10 @@ class DeliveredOrdersList_salesExecutive extends StatelessWidget {
           onTap: () {
             callNext(CompletedsalesdetailsPhoneorder(), context);
           },
-            child: const DeliveredOrderCard_salesExecutive(DeliveredTime: "12:10 PM")),
+            child: DeliveredOrderCard_salesExecutive(
+              customerType: customerTypes[index],
+              DeliveredTime: "12:10 PM")),
         separatorBuilder: (context, index) => sizedBoxHT10,
-        itemCount: 4);
+        itemCount: customerTypes.length);
   }
 }

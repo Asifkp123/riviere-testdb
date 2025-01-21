@@ -99,6 +99,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(right: 13, left: 13),
               child: SizedBox(
+                height: 50,
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -117,7 +118,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 ),
               ),
             ),
-            Padding(
+            sizedBoxHT10
+,            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -244,9 +246,9 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
             ),
             Consumer<MainProvider>(builder: (context, value, child) {
               return value.currentTabHome == 'Enquiries'
-                  ? const EnquiryHomeScreen_salesExecutive()
+                  ? EnquiryHomeScreen_salesExecutive()
                   : value.currentTabHome == 'Sales'
-                      ? const SalesHomeScreen_salesExecutive()
+                      ? SalesHomeScreen_salesExecutive()
                       : FollowUpHomeScreen_salesExecutive();
             }),
           ],
@@ -325,13 +327,14 @@ class CustomButton extends StatelessWidget {
                           color: textColor,
                         ),
                         Padding(
-                          padding: const EdgeInsets.all(3),
+                          padding:
+                              const EdgeInsets.only(left: 3, bottom: 4, top: 4),
                           child: CircleAvatar(
                             backgroundColor: white24,
                             radius: radius,
                             child: Text_Widget(
                               text: text1,
-                              fontSize: fontSize ?? font13,
+                              fontSize: fontSize ?? font12,
                               color: textColor,
                             ),
                           ),

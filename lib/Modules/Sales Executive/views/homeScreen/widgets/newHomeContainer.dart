@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:riviere/Widgets/customerCardWidget.dart';
@@ -6,13 +8,13 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
-import '../../../../../Widgets/buttonWidgets/containerButton_Widget.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
-import '../../../../../roomClipper.dart';
 
 class NewHomeContainer_Widget extends StatelessWidget {
   final VoidCallback? onPressed;
-  const NewHomeContainer_Widget({super.key, this.onPressed});
+  NewHomeContainer_Widget(
+      {super.key, this.onPressed, required this.customerType});
+  final String customerType;
 
   @override
   Widget build(BuildContext context) {
@@ -42,19 +44,37 @@ class NewHomeContainer_Widget extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 3),
-                        child: Icon(
-                          CupertinoIcons.person,
-                          color: blue3F9D,
-                          size: 13,
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 3),
+                        child: customerType == 'Residence Customer'
+                            ? ImageIcon(
+                                AssetImage('assets/icons/person.png'),
+                                color: blue3F9D,
+                                size: 13,
+                              )
+                            : customerType == 'Corporate Customer'
+                                ? ImageIcon(
+                                    AssetImage('assets/icons/corporate.png'),
+                                    color: blue3F9D,
+                                    size: 13,
+                                  )
+                                : customerType == 'Shop'
+                                    ? ImageIcon(
+                                        AssetImage('assets/icons/shop.png'),
+                                        color: blue3F9D,
+                                        size: 13,
+                                      )
+                                    : ImageIcon(
+                                        AssetImage('assets/icons/watchman.png'),
+                                        color: blue3F9D,
+                                        size: 13,
+                                      ),
                       ),
                       Padding(
                         padding:
                             const EdgeInsets.only(top: 3, bottom: 3, left: 5),
                         child: Text_Widget(
-                          text: 'Residence Customer',
+                          text: customerType,
                           fontSize: font11,
                           color: blue3F9D,
                         ),
@@ -107,7 +127,8 @@ class NewHomeContainer_Widget extends StatelessWidget {
               ],
             ),
 
-            CustomerCardWidget()
+            CustomerCardWidget(
+                roomNumber: (100 + Random().nextInt(900)).toString())
 
             // Row(
             //   mainAxisAlignment: MainAxisAlignment.spaceAround,

@@ -107,19 +107,15 @@ class CreatePhoneOrderScreen_Driver extends StatelessWidget {
                 },
                 child: Container(
                   width: width / 3,
-                  child: Column(
-                    children: [
-                      const Text_Widget(
-                        text: "Advanced Search",
-                        fontSize: 14,
-                        fontweight: FontWeight.w500,
-                        color: grey5454,
-                      ),
-                      Container(
-                        height: 1,
-                        color: grey5454,
-                      )
-                    ],
+                  child: const Text(
+                    "Advanced Search",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: grey5454,
+                      fontFamily: 'Poppins',
+                      decoration: TextDecoration.underline,
+                    ),
                   ),
                 ),
               )

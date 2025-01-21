@@ -32,7 +32,21 @@ class Createphoneorderscreencontroller with ChangeNotifier {
     _isFloorExpanded = false; // Collapse dropdown after selection
     notifyListeners();
   }
+  int _saleCount = 5;
 
+  int get saleCount => _saleCount;
+
+  void incrementSale() {
+    _saleCount++;
+    notifyListeners();
+  }
+
+  void decrementSale() {
+    if (_saleCount > 0) {
+      _saleCount--;
+      notifyListeners();
+    }
+  }
   String? _selectedRoom;
 
   String? get selectedRoom => _selectedRoom;

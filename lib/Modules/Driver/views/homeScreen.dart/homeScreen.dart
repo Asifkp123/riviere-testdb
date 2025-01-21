@@ -14,6 +14,12 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 class HomeScreen_Driver extends StatelessWidget {
   const HomeScreen_Driver({super.key});
 
+  final List<Map<String, dynamic>> items = const [
+    {'label': 'Five Gallon Bottle', 'count': '2'},
+    {'label': 'Mini Water Dispenser', 'count': '3'},
+    {'label': '500 ML Bottle', 'count': '5'},
+  ];
+
   @override
   Widget build(BuildContext context) {
     int phoneOrderCount = 11;
@@ -71,20 +77,24 @@ class HomeScreen_Driver extends StatelessWidget {
                   SizedBox(
                     height: 16,
                   ),
-                  Container(
-                    height: height / 32,
-                    width: width / 2.8,
-                    padding: EdgeInsets.symmetric(horizontal: 5),
-                    decoration: BoxDecoration(
-                        color: Color.fromARGB(255, 255, 232, 229),
-                        borderRadius: BorderRadius.circular(8)),
-                    child: Center(
-                      child: Text_Widget(
-                        text: "5 Gallone Bottle - 2",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      ),
-                    ),
+                  Wrap(
+                    spacing: 5,
+                    runSpacing: 5,
+                    children: items
+                        .map((item) => Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(8),
+                                color: Color.fromARGB(255, 255, 232, 229),
+                              ),
+                              child: Text_Widget(
+                                text: "${item['label']} : ${item['count']}",
+                                fontSize: font14,
+                                fontweight: wt500,
+                              ),
+                            ))
+                        .toList(),
                   ),
                 ],
               ),
@@ -277,11 +287,11 @@ class HomeScreen_Driver extends StatelessWidget {
             SizedBox(
               height: 20,
             ),
-            Image.asset("assets/gif/truck.gif"),
-            // TruckAnimationWidget(),
-            SizedBox(
-              height: 10,
-            ),
+            // Image.asset("assets/gif/truck.gif"),
+            // // TruckAnimationWidget(),
+            // SizedBox(
+            //   height: 10,
+            // ),
             Text_Widget(
               text: 'Pet Bottles',
               fontSize: font14,
@@ -521,6 +531,12 @@ class ButtonContainer extends StatelessWidget {
 class SpecialOrderSection extends StatelessWidget {
   const SpecialOrderSection({super.key});
 
+  final List<Map<String, dynamic>> items = const [
+    {'label': 'Five Gallon Bottle', 'count': '2'},
+    {'label': 'Mini Water Dispenser', 'count': '3'},
+    {'label': '500 ML Bottle', 'count': '5'},
+  ];
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -541,62 +557,106 @@ class SpecialOrderSection extends StatelessWidget {
           height: 12,
         ),
         Container(
-          padding: EdgeInsets.symmetric(vertical: 15, horizontal: 14),
-          height: 55,
+          width: double.infinity,
+          padding: EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: BoxDecoration(
               color: blueF3FF, borderRadius: BorderRadius.circular(11)),
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              Container(
-                height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
-                  child: Row(
-                    children: [
-                      Text_Widget(
-                        text: "1L Bottle ",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
+          child: Wrap(
+            spacing: 5,
+            runSpacing: 5,
+            children: items
+                .map((item) => Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 5),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        color: whiteFFFF,
                       ),
-                      Text_Widget(
-                        text: "10",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              Container(
-                height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
-                  child: Row(
-                    children: [
-                      Text_Widget(
-                        text: "Hot & Cool Dispenser ",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
+                      child: Text_Widget(
+                        text: "${item['label']} : ${item['count']}",
+                        fontSize: font14,
+                        fontweight: wt500,
                       ),
-                      Text_Widget(
-                        text: "2",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      )
-                    ],
-                  ),
-                ),
-              )
-            ],
+                    ))
+                .toList(),
           ),
         )
       ],
+    );
+  }
+}
+
+class NotificationScreen_Driver extends StatelessWidget {
+  const NotificationScreen_Driver({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      appBar: AppBar(
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        title: Text_Widget(
+          text: 'Notifications',
+          fontSize: font16,
+          fontweight: wt600,
+          color: black0000,
+        ),
+        backgroundColor: whiteFFFF,
+        elevation: 0,
+      ),
+      body: ListView.builder(
+        padding: EdgeInsets.all(16),
+        itemCount: 10,
+        itemBuilder: (context, index) {
+          return Container(
+            margin: EdgeInsets.only(bottom: 10),
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: index % 3 == 0
+                      ? 'Order Completed'
+                      : index % 2 == 0
+                          ? 'Special Order Request'
+                          : 'New Payment Received',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black0000,
+                ),
+                sizedBoxHT10,
+                Text_Widget(
+                  text: index % 4 == 0
+                      ? 'Customer feedback received: Excellent delivery service!'
+                      : index % 3 == 0
+                          ? 'Route update: 5 new deliveries added to your schedule.'
+                          : index % 2 == 0
+                              ? 'Inventory alert: Only 10 five-gallon bottles remaining.'
+                              : 'New urgent delivery request from Building A, Block 2.',
+                  fontSize: font14,
+                  color: grey5454,
+                ),
+                sizedBoxHT10,
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text_Widget(
+                    text:
+                        '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year} ${DateTime.now().hour > 12 ? DateTime.now().hour - 12 : DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')} ${DateTime.now().hour >= 12 ? 'PM' : 'AM'}',
+                    fontSize: 10,
+                    fontweight: wt500,
+                    color: grey8585,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

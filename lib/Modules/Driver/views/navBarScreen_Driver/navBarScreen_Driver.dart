@@ -3,9 +3,10 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Driver/views/homeScreen.dart/homeScreen.dart';
 import 'package:riviere/Widgets/appbarWidgets/DriverAppbar_WidgetNew.dart';
-import '../inventory/inventoryScreen_ForDriver.dart';
-import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
-import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
+
+// import '../inventory/inventoryScreen_ForDriver.dart';
+// import '../salesmanAssigned/views/salesmanAssigned_Home/salesmanAssigned_Homescreen.dart';
+// import '../stockTransferScreen/StockTransferScreen_ForDriver.dart';
 
 class NavBarScreen_Driver extends StatefulWidget {
   const NavBarScreen_Driver({super.key});
@@ -106,8 +107,8 @@ class _NavBarScreen_DriverState extends State<NavBarScreen_Driver> {
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     color: _selectedIndex == 2 ? whiteFFFF : black0000,
-                    scale: 1.2,
-                    'assets/icons/salesAssigned_Icon.png'),
+                    scale: 4,
+                    'assets/icons/salesAssigedNew.png'),
               ),
               label: 'Assigned',
             ),
