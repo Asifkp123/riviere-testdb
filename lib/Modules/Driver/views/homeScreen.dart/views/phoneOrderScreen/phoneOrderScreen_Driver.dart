@@ -105,7 +105,7 @@ class CustomPhoneOrderTabBarForDriver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryProvider = Provider.of<Driver_provider>(context);
+    final categoryProvider = Provider.of<DriverProvider>(context);
     String selectedCategory = categoryProvider.currentTab;
 
     return Container(
@@ -211,7 +211,7 @@ class BasicButton_Widget extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           color: backgroundColor,
         ),
-        child: Consumer<Driver_provider>(builder: (context1, val, child) {
+        child: Consumer<DriverProvider>(builder: (context1, val, child) {
           return Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

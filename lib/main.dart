@@ -76,7 +76,6 @@ import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.
 import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
-import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
 import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
@@ -266,10 +265,7 @@ class MyApp extends StatelessWidget {
           create: (context) => ServiceAgreementControllerGM(),
         ),
         ChangeNotifierProvider(
-          create: (context) => Createphoneorderscreencontroller(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => Driver_provider(),
+          create: (context) => DriverProvider(),
         ),
       ],
       child: MaterialApp(
@@ -287,7 +283,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        home: NavBarScreen(),
+        home: NavBarScreen_Driver(),
 
       ),
     );
