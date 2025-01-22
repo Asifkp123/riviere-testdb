@@ -245,7 +245,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     return ChangeNotifierProvider(
-      create: (_) => Driver_provider(),
+      create: (_) => DriverProvider(),
       child: DefaultTabController(
         length: 2, // Number of tabs
         child: Scaffold(
@@ -283,10 +283,10 @@ class stockTransferScreenForDriver extends StatelessWidget {
                     ],
                   ),
                   // TabBar Section
-                  Consumer<Driver_provider>(
+                  Consumer<DriverProvider>(
                     builder: (context, provider, _) {
                       return Container(
-                        width: 250,
+                        width: 200,
                         alignment: Alignment.topLeft, // Align tabs to the start of the row
                         child: TabBar(
                           onTap: (index) {
@@ -303,7 +303,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             fontSize: font14, // Replace with your font size
                             fontWeight: FontWeight.w400,
                           ),
-                          indicator: const BoxDecoration(
+                          indicator:  BoxDecoration(
                             border: Border(
                               bottom: BorderSide(
                                 color: blue8ED0, // Replace with your color
@@ -321,7 +321,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                   ),
                   sizedBoxHT20, // Replace with your sized box widget
                   // Tab Content based on selected tab index
-                  Consumer<Driver_provider>(
+                  Consumer<DriverProvider>(
                     builder: (context, provider, _) {
                       return IndexedStack(
                         index: provider.currentTabIndex,

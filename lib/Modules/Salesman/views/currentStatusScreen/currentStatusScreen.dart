@@ -118,7 +118,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
                     borderRadius: BorderRadius.circular(17),
                     image: const DecorationImage(
                       image: AssetImage('assets/bottleStatusBG_Img.png'),
-                      fit: BoxFit.cover,
+                      fit: BoxFit.fill,
                     )),
                 child: Column(
                   children: [

@@ -382,6 +382,29 @@ class MainProvider with ChangeNotifier {
     _selectedDriverFilter = filter;
     notifyListeners();
   }
+  String currentFilter = 'Route'; // Renamed from selectedFilter
+  String currentRoute = 'All'; // Renamed from selectedRoute
+  String currentBottle = 'Five Gallon Bottle'; // Renamed from selectedBottle
+  String currentBottleR = 'Five Gallon Bottle'; // Renamed from selectedBottle
+
+  // Renamed from setSelectedRoute
+  void updateSelectedRoute(String route) {
+    currentRoute = route;
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+  // Renamed from setSelectedBottle
+  void updateSelectedBottle(String bottle) {
+    currentBottle = bottle;
+    notifyListeners(); // Notify listeners to update UI
+  }
+  void updateSelectedBottleR(String bottle) {
+    currentBottleR = bottle;
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+
+
   /// filter chip for salesExecutive
   String _selectedSalesFilter = 'All';
 

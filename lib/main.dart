@@ -291,7 +291,7 @@ class MyApp extends StatelessWidget {
         // home: BottomNavigation(),
         // home: CustomerScreen(),
         // home: NavBarScreen(),
-        home: NavBarScreen_Driver(),
+        home: NavBarScreen(),
       ),
     );
   }
