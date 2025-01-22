@@ -48,75 +48,78 @@ class StockTransferApprovedScreenForDriver extends StatelessWidget {
             child: HorizontalCalendar(),
           ),
           sizedBoxHT16,
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Container(
-                  height: height / 16,
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.1),
-                        spreadRadius: 0,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: yellowFFEB,
-                            radius: 7,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(text: 'Warehouse', fontSize: font12),
-                        ],
-                      ),
-                      Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundColor: blueF3FF,
-                            radius: 7,
-                          ),
-                          sizedBoxWT5,
-                          Text_Widget(text: 'Route', fontSize: font12),
-                        ],
-                      ),
-                    ],
+          SizedBox(
+            height: 45,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Container(
+                    height: height / 16,
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: yellowFFEB,
+                              radius: 7,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(text: 'Warehouse', fontSize: font12),
+                          ],
+                        ),
+                        Row(
+                          children: [
+                            CircleAvatar(
+                              backgroundColor: blueF3FF,
+                              radius: 7,
+                            ),
+                            sizedBoxWT5,
+                            Text_Widget(text: 'Route', fontSize: font12),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              sizedBoxWT10,
-              Container(
-                  width: width / 3,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(6),
-                    color: whiteFFFF,
-                    boxShadow: [
-                      BoxShadow(
-                        color: grey.withOpacity(0.1),
-                        spreadRadius: 0,
-                        blurRadius: 2,
-                        offset: const Offset(0, 0),
-                      ),
-                    ],
-                  ),
-                  child: const DropDownButton_Widget(
-                    items: ["All", 'Warehouse', 'Route'],
-                    label: 'All',
-                    fontSize: 14,
-                    textColor: black1111,
-                    fontWeight: FontWeight.w400,
-                  )),
-            ],
+                sizedBoxWT10,
+                Container(
+                    width: width / 3,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: const DropDownButton_Widget(
+                      items: ["All", 'Warehouse', 'Route'],
+                      label: 'All',
+                      fontSize: 14,
+                      textColor: black1111,
+                      fontWeight: FontWeight.w400,
+                    )),
+              ],
+            ),
           ),
           sizedBoxHT10,
           Container(

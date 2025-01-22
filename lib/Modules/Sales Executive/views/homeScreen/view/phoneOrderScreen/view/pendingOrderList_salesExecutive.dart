@@ -7,11 +7,11 @@ import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
-import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/costomerCanceled_Widget.dart';
 import 'package:riviere/Widgets/customerUnavailable_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
@@ -395,6 +395,7 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                 text: "Continue",
                 onPressed: () {
                   Navigator.pop(context);
+                  Navigator.pop(context);
                 },
               ),
             ],
@@ -574,7 +575,9 @@ class AlertBoxOrderCancellation extends StatelessWidget {
     var width = MediaQuery.of(context).size.width;
 
     Future.delayed(const Duration(seconds: 3), () {
-      back(context);
+      Navigator.pop(context);
+      Navigator.pop(context);
+      Navigator.pop(context);
     });
 
     return AlertDialog(

@@ -22,6 +22,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
 import 'package:riviere/Modules/SalesManager/controllers/salesExecutiveScreenController.dart';
@@ -249,7 +250,7 @@ class MyApp extends StatelessWidget {
         // home: BottomNavigation(),
         // home: CustomerScreen(),
         // home: NavBarScreen(),
-        home: NavBarScreen_Driver(),
+        home: NavBarScreen(),
       ),
     );
   }

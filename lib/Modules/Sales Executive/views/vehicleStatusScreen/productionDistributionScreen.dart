@@ -13,7 +13,7 @@ import '../../../../Widgets/textWidget/dropDownButton_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Store Manager/views/Inventory/widgets/inventorywidgets.dart';
 import '../../controller/homeScreenController.dart';
-import '../../widget/CustomBottleInputWidget.dart';
+import '../../widgets/CustomBottleInputWidget.dart';
 import '../navBar/bottumNavigation_Widget.dart';
 
 class ProductDistributionScreen extends StatelessWidget {

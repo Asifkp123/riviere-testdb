@@ -45,48 +45,15 @@ class StockTransferApproved_Screen extends StatelessWidget {
         sizedBoxHT16,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(6),
-                  color: whiteFFFF,
-                  boxShadow: [
-                    BoxShadow(
-                      color: grey.withOpacity(0.1),
-                      spreadRadius: 0,
-                      blurRadius: 2,
-                      offset: const Offset(0, 0),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  children: [
-                    const CircleAvatar(
-                      backgroundColor: yellowFFC1,
-                      radius: 7,
-                    ),
-                    sizedBoxWT5,
-                    Text_Widget(text: 'Warehouse', fontSize: font12),
-                    sizedBoxWT20,
-                    const CircleAvatar(
-                      backgroundColor: blueF3FF,
-                      radius: 7,
-                    ),
-                    sizedBoxWT5,
-                    Text_Widget(text: 'Route', fontSize: font12),
-                    sizedBoxWT40,
-                  ],
-                ),
-              ),
-              sizedBoxWT10,
-              Expanded(
-                child: Container(
-                  //  height: height / 20.4,
-                  width: width / 2.8,
+          child: SizedBox(
+            height: 45,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  height: 45,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     color: whiteFFFF,
@@ -99,21 +66,59 @@ class StockTransferApproved_Screen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: const DropDownButton_Widget(
-                     label: 'All',
-                    items: ['All','WareHouse', 'Rout',],
-                    // hint:'Rainbow Water LLC' ,
+                  child: Row(
+                    children: [
+                      const CircleAvatar(
+                        backgroundColor: yellowFFC1,
+                        radius: 7,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: 'Warehouse', fontSize: font12),
+                      sizedBoxWT20,
+                      const CircleAvatar(
+                        backgroundColor: blueF3FF,
+                        radius: 7,
+                      ),
+                      sizedBoxWT5,
+                      Text_Widget(text: 'Route', fontSize: font12),
+                      sizedBoxWT40,
+                    ],
                   ),
                 ),
-              ),
-            ],
+                sizedBoxWT10,
+                Expanded(
+                  child: Container(
+                    //  height: height / 20.4,
+                    width: width / 2.8,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(6),
+                      color: whiteFFFF,
+                      boxShadow: [
+                        BoxShadow(
+                          color: grey.withOpacity(0.1),
+                          spreadRadius: 0,
+                          blurRadius: 2,
+                          offset: const Offset(0, 0),
+                        ),
+                      ],
+                    ),
+                    child: const DropDownButton_Widget(
+                      label: 'All',
+                      items: [
+                        'All',
+                        'WareHouse',
+                        'Rout',
+                      ],
+                      // hint:'Rainbow Water LLC' ,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
-
         wareHouseListStockTranferApproved(context),
         sizedBoxHT15,
-
-
         tranferListStockTranferApproved(context),
         sizedBoxHT20,
       ],
