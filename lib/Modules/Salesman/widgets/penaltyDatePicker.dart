@@ -4,9 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
-class SalesByCash_DatePicker extends StatelessWidget {
+class Penalty_DatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
@@ -26,8 +26,8 @@ class SalesByCash_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByCashController.text = "Current Month";
-                value.toggleSalesByCashContainerVisibility();
+                value.datePickerPenaltyController.text = "Current Month";
+                value.togglePenaltyContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -51,8 +51,8 @@ class SalesByCash_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByCashController.text = "Last Month";
-                value.toggleSalesByCashContainerVisibility();
+                value.datePickerPenaltyController.text = "Last Month";
+                value.togglePenaltyContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -83,11 +83,11 @@ class SalesByCash_DatePicker extends StatelessWidget {
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateSalesByCashDate(pickedDate);
-                  value.datePickerSalesByCashController.text =
+                  value.updatePenaltyDate(pickedDate);
+                  value.datePickerPenaltyController.text =
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleSalesByCashContainerVisibility();
+                value.togglePenaltyContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -39,7 +39,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       appBar: AppBar(
         scrolledUnderElevation: 0,

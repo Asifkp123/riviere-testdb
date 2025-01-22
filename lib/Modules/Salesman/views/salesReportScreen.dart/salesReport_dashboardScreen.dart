@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOnlineCouponScreen.dart';
@@ -13,6 +15,7 @@ import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../controllers/salesmanHomeScreenController.dart';
 import 'companyAdjustment.dart';
 import 'corporateCustomersScreen.dart';
 import 'coupon_book_sale_screen.dart';
@@ -198,7 +201,7 @@ class salesReport_dashboardScreen extends StatelessWidget {
               MaterialPageRoute(builder: (context) =>saleByOnlineCouponScreen()),);},
           child: const Container_Widget(
               backgroundColor:yellowFFC1,
-              title: 'Sale by Digital coupon',
+              title: 'Sale by Online coupon',
               paymentData: '340',
               countData: '40',
               textColor: yellowB500),
@@ -303,7 +306,6 @@ class salesReport_dashboardScreen extends StatelessWidget {
               textColor: greenC500),
         ),
 
-
         Container(
           height:height/18.3,
           width: width/1.1,
@@ -324,3 +326,4 @@ class salesReport_dashboardScreen extends StatelessWidget {
 
     );
   }}
+

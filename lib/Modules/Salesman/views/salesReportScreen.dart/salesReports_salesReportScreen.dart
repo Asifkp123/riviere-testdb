@@ -11,6 +11,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
+import '../../../../Constants/my_functions.dart';
 import '../../../../Providers/MainProvider.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
@@ -22,7 +23,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
   const salesReports_salesReportScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportFromDate,
@@ -36,7 +37,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -56,18 +57,15 @@ class salesReports_salesReportScreen extends StatelessWidget {
     // }
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            SearchBar_Widget(
-              length: width / 1.35,
-              label: 'Search',
-              textColor: Colors.black38,
-            ),
-            Filter_Widget(onPressed: () {})
-          ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          child: SearchBar_Widget(
+            length: width,
+            label: 'Search',
+            textColor: Colors.black38,
+          ),
         ),
-        sizedBoxHT16,
+        sizedBoxHT5,
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 15.0),
           child: InkWell(
@@ -132,10 +130,7 @@ class salesReports_salesReportScreen extends StatelessWidget {
                 Spacer(),
                 IconButton(
                   onPressed: () {
-                    // Navigator.push(
-                    //   context,
-                    //   MaterialPageRoute(builder: (context) =>()),
-                    // );
+                    callNext(ProductWiseSaleScreen(), context);
                   },
                   icon: Icon(Icons.navigate_next_outlined,
                       color: whiteFFFF, size: 15),

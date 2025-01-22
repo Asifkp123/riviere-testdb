@@ -126,8 +126,6 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();  // Notify listeners to rebuild the UI
   }
 
-
-
   void hideDateText() {
     _isDateTextVisible = false;
     notifyListeners();

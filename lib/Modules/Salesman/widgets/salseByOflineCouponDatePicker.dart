@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
 class SalesByOflineCoupon_DatePicker extends StatelessWidget {
   @override
@@ -83,11 +83,11 @@ class SalesByOflineCoupon_DatePicker extends StatelessWidget {
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateSalesByOnlineCouponDate(pickedDate);
+                  value.updateSalesByOfflineCouponDate(pickedDate);
                   value.datePickerSalesByOfflineCouponController.text =
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleSalesByOnlineCouponContainerVisibility();
+                value.toggleSalesByOfflineCouponContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -412,4 +412,73 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  // Maintenance Charge Controller
+
+  final TextEditingController datePickerMaintenanceChargeController = TextEditingController();
+
+  DateTime _maintenanceChargeDate = DateTime.now();
+
+  DateTime get maintenanceChargeDate => _maintenanceChargeDate;
+
+  void updateMaintenanceChargeDate(DateTime newDate) {
+    _maintenanceChargeDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isMaintenanceChargeContainerVisible = false;
+
+  bool get isMaintenanceChargeContainerVisible => _isMaintenanceChargeContainerVisible;
+
+  void toggleMaintenanceChargeContainerVisibility() {
+    _isMaintenanceChargeContainerVisible = !_isMaintenanceChargeContainerVisible;
+    notifyListeners();
+  }
+
+  // Penalty Controller
+
+  final TextEditingController datePickerPenaltyController = TextEditingController();
+
+  DateTime _penaltyDate = DateTime.now();
+
+  DateTime get penaltyDate => _penaltyDate;
+
+  void updatePenaltyDate(DateTime newDate) {
+    _penaltyDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isPenaltyContainerVisible = false;
+
+  bool get isPenaltyContainerVisible => _isPenaltyContainerVisible;
+
+  void togglePenaltyContainerVisibility() {
+    _isPenaltyContainerVisible = !_isPenaltyContainerVisible;
+    notifyListeners();
+  }
+
+
+  // Company Adjustment Controller
+
+  final TextEditingController datePickerCompanyAdjustmentController = TextEditingController();
+
+  DateTime _companyAdjustmentDate = DateTime.now();
+
+  DateTime get companyAdjustmentDate => _companyAdjustmentDate;
+
+  void updateCompanyAdjustmentDate(DateTime newDate) {
+    _companyAdjustmentDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isCompanyAdjustmentContainerVisible = false;
+
+  bool get isCompanyAdjustmentContainerVisible => _isCompanyAdjustmentContainerVisible;
+
+  void toggleCompanyAdjustmentContainerVisibility() {
+    _isCompanyAdjustmentContainerVisible = !_isCompanyAdjustmentContainerVisible;
+    notifyListeners();
+  }
+
+
+
 }

@@ -217,7 +217,6 @@ class _CalendarTextfield_NewState extends State<CalendarTextfield_New> {
 
     if (pickedDate != null) {
       setState(() {
-        // When the user picks a date, update the controller with the selected date
         newDateController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
       });
     }

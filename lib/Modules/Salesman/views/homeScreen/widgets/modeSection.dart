@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 class Modesection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final modeModel = Provider.of<Salesmanhomescreencontroller>(context);
+    final modeModel = Provider.of<SalesmenHomescreenController>(context);
 
     return Row(
       children: [

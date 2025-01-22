@@ -90,7 +90,7 @@ class PendingOrderDetailCard extends StatelessWidget {
                   ),
                 )
               else
-                Consumer<Salesmanhomescreencontroller>(
+                Consumer<SalesmenHomescreenController>(
                   builder: (context, ref, child) {
                     return ref.isUpdateDeliveryTime == true &&
                             customerName == 'Customer Name 1'

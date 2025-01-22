@@ -40,7 +40,7 @@ class _PhoneOrderScreen2State extends State<PhoneOrderScreen2> {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<Salesmanhomescreencontroller>(context);
+        Provider.of<SalesmenHomescreenController>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,

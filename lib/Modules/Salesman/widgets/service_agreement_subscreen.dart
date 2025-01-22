@@ -68,7 +68,7 @@ class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
                 ),
               ),
               const SizedBox(width: 5),
-              Consumer<Salesmanhomescreencontroller>(
+              Consumer<SalesmenHomescreenController>(
                 builder: (context, provider, child) {
                   return Expanded(
                     child: PrimaryButton_Widget(

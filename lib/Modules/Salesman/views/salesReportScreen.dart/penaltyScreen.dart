@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 
@@ -16,12 +17,20 @@ import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/penaltyDatePicker.dart';
 
 class PenaltyScreen extends StatelessWidget {
   const PenaltyScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerPenaltyController.text =
+        DateFormat('dd-MM-yyyy').format(value.penaltyDate);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -36,17 +45,12 @@ class PenaltyScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              child: SearchBar_Widget(
+                length: width,
+                label: "Search",
+              ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -67,7 +71,7 @@ class PenaltyScreen extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller: datePickerController,
+                    controller:  value.datePickerPenaltyController ,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -77,9 +81,29 @@ class PenaltyScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                CalenderBox_Widget(),
+                Container(
+                  height:height/18,
+                  width: width/7.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                  ),
+                  child:
+                  IconButton(
+                    color:black0000 ,
+                    icon: Icon(Icons.calendar_month_outlined,
+                      color: Colors.black,),
+                    onPressed: () {
+                      value.togglePenaltyContainerVisibility();
+                    },
+                  ),
+                ),
               ],
             ),
+            sizedBoxHT5,
+            if(value.isPenaltyContainerVisible)
+              Penalty_DatePicker(),
+
             const Container_Widget(
                 backgroundColor: redFCFCF,
                 title: 'Penalty',

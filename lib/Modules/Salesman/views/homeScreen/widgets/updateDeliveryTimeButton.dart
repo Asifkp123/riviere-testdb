@@ -94,7 +94,7 @@ class UpdateDeliveryTimeButton extends StatelessWidget {
                 const SizedBox(
                   width: 12,
                 ),
-                Consumer<Salesmanhomescreencontroller>(
+                Consumer<SalesmenHomescreenController>(
                   builder: (context, provider, child) {
                     return Expanded(
                       child: PrimaryButton_Widget(
@@ -208,7 +208,7 @@ class EditDeliveryTimeButton extends StatelessWidget {
                 const SizedBox(
                   width: 12,
                 ),
-                Consumer<Salesmanhomescreencontroller>(
+                Consumer<SalesmenHomescreenController>(
                   builder: (context, provider, child) {
                     return Expanded(
                       child: PrimaryButton_Widget(

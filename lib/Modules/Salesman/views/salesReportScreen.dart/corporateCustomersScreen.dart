@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -12,11 +13,11 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
-import '../../../../Widgets/containerWidgets/corporateCustomerDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/corporateCustomerDatePicker.dart';
 
 class CorporateCustomersScreenSM extends StatelessWidget {
   const CorporateCustomersScreenSM({super.key});
@@ -45,17 +46,12 @@ class CorporateCustomersScreenSM extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              child: SearchBar_Widget(
+                length: width,
+                label: "Search",
+              ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -76,7 +72,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller:value.datePickerCorporateCustomerController,
+                    controller: value.datePickerCorporateCustomerController,
                     //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
@@ -97,7 +93,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                   IconButton(
                     color:black0000 ,
                     icon: Icon(Icons.calendar_month_outlined,
-                      color: Colors.black,),
+                      color: CupertinoColors.black,),
                     onPressed: () {
                       value.toggleCorporateCustomerContainerVisibility();
                     },
@@ -105,6 +101,7 @@ class CorporateCustomersScreenSM extends StatelessWidget {
                 ),
               ],
             ),
+            sizedBoxHT5,
             if(value.isCorporateCustomerContainerVisible)
               CorporateCustomer_DatePicker(),
             const Container_Widget(
