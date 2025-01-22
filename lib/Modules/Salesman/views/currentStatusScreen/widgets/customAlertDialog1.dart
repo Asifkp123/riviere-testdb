@@ -11,6 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../navBarScreen/navBarScreen.dart';
+
 class CustomAlertDialog1 extends StatefulWidget {
   final VoidCallback onSubmit;
 
@@ -74,7 +76,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
           SpecialOrderStatusCard(
-              text: "Mini Water Disp",
+              text: "Mini Water Dispen",
               iconName: 'assets/miniwaterdispenser.png',
               count: 0),
           SizedBox(height: 10),
@@ -84,7 +86,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Tissue 1x5 150 ",
+              text: "Tissue 1x5 150 Doubly",
               iconName: "assets/Tissue.png",
               count: 0),
           SizedBox(height: 10),
@@ -128,7 +130,12 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      back(context);
+                                      Navigator.pushReplacement(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                NavBarScreen(),
+                                          ));
                                     },
                                     child: Container(
                                       height: height / 23,
