@@ -33,6 +33,8 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
+
+
   String currentInformationTab = 'All';
 
   void updateInformationTab(String tab) {
@@ -2350,5 +2352,5 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-
 }
+

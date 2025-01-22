@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 
@@ -12,38 +13,51 @@ import '../../../../../Widgets/textWidget/texts_Widget.dart';
 
 class ServiceAgrementReturn extends StatelessWidget {
   ServiceAgrementReturn({super.key});
+
+  Future<void> _selectDate(BuildContext context) async {
+    final dateProvider =
+    Provider.of<ServiceAgreementController>(context, listen: false);
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: dateProvider.selectedDateReturn,
+      firstDate: DateTime(2000),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null && picked != dateProvider.selectedDateReturn) {
+      dateProvider.updateSelectedDateReturn(picked);
+    }
+  }
   List<String> Servicename = [
     "Return",
     "Return",
   ];
   @override
   Widget build(BuildContext context) {
+    final homeProvider = Provider.of<ServiceAgreementController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 8),
       child: SingleChildScrollView(
         child: Column(children: [
-          Container(
-            height: height / 14,
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+          InkWell(
+            onTap: () => _selectDate(context),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 15),
+              decoration: BoxDecoration(
+                color: whiteFFFF,
+                borderRadius: BorderRadius.circular(12),
               ),
-              onPressed: () {},
               child: Row(
-                // mainAxisSize: MainAxisSize.min,
                 mainAxisAlignment: MainAxisAlignment.start,
                 children: [
-                  Icon(Icons.calendar_month_outlined, color: Colors.black),
-                  const SizedBox(width: 8.0),
-                  Text(
-                    '10/12/2024',
-                    style: TextStyle(color: Colors.grey[700]),
+                  const Icon(
+                    Icons.calendar_month,
+                    color: grey5454,
                   ),
+                  const SizedBox(width: 8),
+                  Text(DateFormat('dd/MM/yyyy')
+                      .format(homeProvider.selectedDateReturn)),
                 ],
               ),
             ),

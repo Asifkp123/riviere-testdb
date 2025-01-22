@@ -308,6 +308,7 @@ class ReportsSalesReportScreenForDriver extends StatelessWidget {
   }
 }
 
+
 class SearchBar_Widget_SalseReport extends StatelessWidget {
   final double? length;
   final double? boxHeight;
@@ -325,23 +326,25 @@ class SearchBar_Widget_SalseReport extends StatelessWidget {
   final double? iconSize;
   final double? fontSize;
 
-  const SearchBar_Widget_SalseReport(
-      {super.key,
-      this.length,
-      this.boxHeight,
-      this.iconColor,
-      this.label,
-      this.textColor,
-      this.hintText,
-      this.suffixIcon,
-      this.controller,
-      this.onChanged,
-      this.selectedContainer,
-      this.containerWidget,
-      this.borderRadius,
-      this.borderColor,
-      this.iconSize,
-      this.fontSize});
+  const SearchBar_Widget_SalseReport({
+    super.key,
+    this.length,
+    this.boxHeight,
+    this.iconColor,
+    this.label,
+    this.textColor,
+    this.hintText,
+    this.suffixIcon,
+    this.controller,
+    this.onChanged,
+    this.selectedContainer,
+    this.containerWidget,
+    this.borderRadius,
+    this.borderColor,
+    this.iconSize,
+    this.fontSize
+
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -414,6 +417,7 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final value = Provider.of<DriverProvider>(context,listen: false);
     TextEditingController datePickerController = TextEditingController(
         text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
     var height = MediaQuery.of(context).size.height;
@@ -428,12 +432,13 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
       );
 
       if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+
+        value.updateDateReport(DateFormat('dd-MM-yyyy').format(pickedDate));
       }
     }
 
     return Container(
-      height: height / 18.7,
+      height: 49,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         color: whiteFFFF,

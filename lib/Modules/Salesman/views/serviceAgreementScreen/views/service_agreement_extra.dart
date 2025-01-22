@@ -24,7 +24,7 @@ class ServiceAgrementExtra extends StatelessWidget {
       lastDate: DateTime.now(),
     );
     if (picked != null && picked != dateProvider.selectedDate) {
-      dateProvider.updateDate(picked);
+      dateProvider.updateSelectDateExtra(picked);
     }
   }
   List<String> Servicename = [
