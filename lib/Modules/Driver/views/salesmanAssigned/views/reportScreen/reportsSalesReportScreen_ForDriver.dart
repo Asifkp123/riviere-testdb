@@ -415,13 +415,15 @@ class SearchBar_Widget_SalseReport extends StatelessWidget {
     );
   }
 }
-// calender
+//
+
 class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
   final Color? iconColor;
   const CalenderBoxWithDate_Widget_SalseReport({super.key, this.iconColor});
 
   @override
   Widget build(BuildContext context) {
+    final value = Provider.of<DriverProvider>(context,listen: false);
     TextEditingController datePickerController = TextEditingController(
         text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
     var height = MediaQuery.of(context).size.height;
@@ -436,12 +438,13 @@ class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
       );
 
       if (pickedDate != null) {
-        datePickerController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
+
+        value.updateDateReport(DateFormat('dd-MM-yyyy').format(pickedDate));
       }
     }
 
     return Container(
-      height: height / 18.7,
+      height: 49,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         color: whiteFFFF,

@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 class DriverProvider with ChangeNotifier {
   ///navigation
+
   String currentTab = 'Pending';
   int _selectedIndex = 0;
   int get selectedIndex => _selectedIndex;
@@ -80,7 +81,7 @@ class DriverProvider with ChangeNotifier {
         throw 'Error launching phone dialer';
       }
     } catch (e) {
-      print('Error: $e');
+      print('Error:$e');
     }
   }
 
@@ -112,6 +113,7 @@ class DriverProvider with ChangeNotifier {
   }
 
 
+// date picker remove function
 
   String _dateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
   bool _isDateTextVisible = true;
@@ -119,15 +121,39 @@ class DriverProvider with ChangeNotifier {
   String get dateValue => _dateValue;
   bool get isDateTextVisible => _isDateTextVisible;
 
+  void updateDateReport(String newDate) {
+    _dateValue = newDate;
+    notifyListeners();  // Notify listeners to rebuild the UI
+  }
+
+
 
   void hideDateText() {
     _isDateTextVisible = false;
     notifyListeners();
   }
 
-
   void showDateText() {
     _isDateTextVisible = true;
     notifyListeners();
   }
+
+  ////////////////////////////////////////////////////////////////////////////
+
+  String _selectedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+  String get selectedDate => _selectedDate;
+
+  void updateDate(String newDate) {
+    _selectedDate = newDate;
+    notifyListeners();
+  }
+
+  // Function for pending complete cancel tab bar
+  String currentTabAssigned = 'Pending';
+  void selectCategoryAssigned(String category) {
+    currentTabAssigned = category;
+    notifyListeners();
+  }
+
 }

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Widgets/HomeTabBars.dart';
 import 'package:riviere/Modules/Driver/expandedModeCancelledList.dart';
 import 'package:riviere/Modules/Driver/expandedModeCompletedListForDriver.dart';
 import 'package:riviere/Modules/Driver/expandedModependingListForDriver.dart';
@@ -31,7 +32,7 @@ class SalesmanAssignedHomeScreen extends StatelessWidget {
             child: Column(
               children: [
                 sizedBoxHT10,
-                CustomTabBar(
+                CustomTabBarHome(
                   onCategorySelected: (category) {
                     val.setSelectedSalesmanCategory(category);
                   },

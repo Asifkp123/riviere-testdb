@@ -244,8 +244,7 @@ class MyApp extends StatelessWidget {
         ),
 
         // home: BottomNavigationBarForSubscriberCustomer(),
-        home: NavBarScreen(),
-
+        home: NavBarScreen_Driver(),
       ),
     );
   }
