@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
@@ -41,64 +42,30 @@ class salesByCreditScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Container(
-                  height: height / 18.7,
-                  width: width / 1.3,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: TextField(
-                    keyboardType: const TextInputType.numberWithOptions(),
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        color: black0000,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+              child: SizedBox(
+                height: 50,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: SearchBar_Widget_SalseReport(
+                        label: "Search ",
+                        // length: width / 1.3,
                       ),
                     ),
-                    controller: value.datePickerSalesByCreditController,
-                    //readOnly: true,
-                    decoration: const InputDecoration(
-                      focusedBorder: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
+                    sizedBoxWT5,
+                    SizedBox(
+                      height: 50,
+                      child: const CalenderBoxWithDate_Widget_SalseReport(
+                        iconColor: blue3F9D,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                Container(
-                  height: height / 18,
-                  width: width / 7.7,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: IconButton(
-                    color: black0000,
-                    icon: Icon(Icons.calendar_month_outlined,
-                        color: Colors.black),
-                    onPressed: () {
-                      value.toggleSalesByCreditContainerVisibility();
-                    },
-                  ),
-                ),
-              ],
+              ),
             ),
             sizedBoxHT5,
             if (value.isSalesByCreditContainerVisible)

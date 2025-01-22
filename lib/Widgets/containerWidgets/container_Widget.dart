@@ -27,7 +27,7 @@ class Container_Widget extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Container(
-      height: height / 7,
+      height: 115,
       width: width,
       margin: const EdgeInsets.only(top: 16, left: 15, right: 15),
       decoration: BoxDecoration(
@@ -44,7 +44,7 @@ class Container_Widget extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            height: 50,
+            height: 45,
             width: width,
             decoration: BoxDecoration(
               borderRadius: const BorderRadius.only(

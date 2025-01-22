@@ -1,17 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
-import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
+import 'package:riviere/Modules/Driver/Provider/saleReportScreenController_Driver.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/calendarBox_Widget.dart';
-import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
-import 'package:riviere/Widgets/filter_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class ClearanceScreen extends StatelessWidget {
@@ -33,49 +29,30 @@ class ClearanceScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Container(
-                  height: height / 18.7,
-                  width: width / 1.3,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
-                  ),
-                  child: TextField(
-                    keyboardType: const TextInputType.numberWithOptions(),
-                    style: GoogleFonts.poppins(
-                      textStyle: TextStyle(
-                        fontSize: font14,
-                        color: black0000,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15.0),
+              child: SizedBox(
+                height: 50,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: SearchBar_Widget_SalseReport(
+                        label: "Search ",
+                        // length: width / 1.3,
                       ),
                     ),
-                    controller: datePickerController,
-                    //readOnly: true,
-                    decoration: const InputDecoration(
-                      focusedBorder: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      errorBorder: InputBorder.none,
-                      disabledBorder: InputBorder.none,
+                    sizedBoxWT5,
+                    SizedBox(
+                      height: 50,
+                      child: const CalenderBoxWithDate_Widget_SalseReport(
+                        iconColor: blue3F9D,
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-                CalenderBox_Widget(),
-              ],
+              ),
             ),
             const Container_Widget(
                 backgroundColor: greenFF95,
@@ -84,7 +61,7 @@ class ClearanceScreen extends StatelessWidget {
                 countData: '10',
                 textColor: greenC500),
             sizedBoxHT10,
-            Consumer<SaleReportScreenController>(
+            Consumer<SaleReportScreenController_Driver>(
                 builder: (context, provider, child) {
               return ListView.builder(
                   itemCount: 10,
