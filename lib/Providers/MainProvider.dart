@@ -269,6 +269,28 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+  // for saleexecutive
+  bool isSaleBachelor = false;
+  void toggleSaleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+  bool isSaleSameAsMobile = false;
+  String salemobileNumber = '';
+
+  void toggleSaleSameAsMobile(bool value) {
+    isSaleSameAsMobile = value;
+    whatsappNumber = isSaleSameAsMobile ? salemobileNumber : '';
+    notifyListeners();
+  }
+
+  bool isSaleExistingCustomer = false;
+  void saleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  ///
 
   bool isNewBachelor = false;
   void toggleNewCustomerBachelor(bool value) {
@@ -375,6 +397,38 @@ class MainProvider with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
+  /// filter chip for driver
+  String _selectedDriverFilter = 'All';
+
+  String get selectedDriverFilter => _selectedDriverFilter;
+
+  void setSelectedDriverFilter(String filter) {
+    _selectedDriverFilter = filter;
+    notifyListeners();
+  }
+  String currentFilter = 'Route'; // Renamed from selectedFilter
+  String currentRoute = 'All'; // Renamed from selectedRoute
+  String currentBottle = 'Five Gallon Bottle'; // Renamed from selectedBottle
+  String currentBottleR = 'Five Gallon Bottle'; // Renamed from selectedBottle
+
+  // Renamed from setSelectedRoute
+  void updateSelectedRoute(String route) {
+    currentRoute = route;
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+  // Renamed from setSelectedBottle
+  void updateSelectedBottle(String bottle) {
+    currentBottle = bottle;
+    notifyListeners(); // Notify listeners to update UI
+  }
+  void updateSelectedBottleR(String bottle) {
+    currentBottleR = bottle;
+    notifyListeners(); // Notify listeners to update UI
+  }
+
+
+
   /// filter chip for salesExecutive
   String _selectedSalesFilter = 'All';
 
@@ -2317,6 +2371,13 @@ class MainProvider with ChangeNotifier {
   // Update the selected page index (for page navigation)
   void setServiceTechPageIndex(int index) {
     _selectedServiceTechPageIndex = index;
+    notifyListeners();
+  }
+
+  //for salesman add enquiry
+  int currentSaleIndex = 0;
+  void updateSaleIndex(int index) {
+    currentSaleIndex = index;
     notifyListeners();
   }
 

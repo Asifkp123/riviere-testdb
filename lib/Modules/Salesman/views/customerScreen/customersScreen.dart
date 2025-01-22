@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -12,6 +13,7 @@ import 'package:riviere/Widgets/searchBar_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Constants/fontWeights.dart';
+import '../../controllers/customerStatusScreenController.dart';
 
 // Import your CustomTabBar
 
@@ -131,40 +133,12 @@ import '../../../../Constants/fontWeights.dart';
 //   }
 // }
 
-class CustomersScreen extends StatefulWidget {
+class CustomersScreen extends StatelessWidget {
   const CustomersScreen({super.key});
 
   @override
-  _CustomersScreenState createState() => _CustomersScreenState();
-}
-class _CustomersScreenState extends State<CustomersScreen> {
-  String selectedCategory = "Customers";
-  String selectedContainer = ""; // Initialize as empty
-  TextEditingController searchController = TextEditingController();
-  bool isSearching = false;
-
-  void onContainerSelected(String container) {
-    setState(() {
-      selectedContainer = container;
-    });
-  }
-
-  void onCategorySelected(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-  }
-
-  void clearContainer() {
-    setState(() {
-      selectedContainer = "";
-    });
-  }
-
-
-
-  @override
   Widget build(BuildContext context) {
+    final custPro=Provider.of<CustomerStatusScreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: FloatingActionButton(
@@ -188,7 +162,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         child: Column(
           children: [
             CustomerScreenTabBar(
-              onCategorySelected: onCategorySelected,
+              onCategorySelected: custPro.onCategorySelected,
               CustomerCount: 3,
               EnqiriesCount: 2,
               Follow_UpCount: 4,
@@ -198,8 +172,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
 
             SearchBar_Widget(
               label: 'Search',
-              controller: searchController,
-              containerWidget: selectedContainer.isNotEmpty
+              controller: custPro.searchController,
+              containerWidget: custPro.selectedContainer.isNotEmpty
                   ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -210,7 +184,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text_Widget(
-                      text: selectedContainer,
+                      text: custPro.selectedContainer,
                       fontSize: font14,
                       fontweight: wt400,
                       color: blue3F9D,
@@ -220,8 +194,8 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   IconButton(
                     icon: Icon(Icons.close, color: blue3F9D),
                     onPressed: () {
-                      clearContainer();
-                      searchController.clear();
+                      custPro.clearContainer();
+                      custPro.searchController.clear();
                     },
                     constraints: BoxConstraints(),
                     padding: EdgeInsets.zero,
@@ -232,11 +206,11 @@ class _CustomersScreenState extends State<CustomersScreen> {
               onChanged: (value) {
 
               },
-              suffixIcon: searchController.text.isNotEmpty
+              suffixIcon: custPro.searchController.text.isNotEmpty
                   ? IconButton(
                 icon: const Icon(Icons.close, color: blue3F9D),
                 onPressed: () {
-                  searchController.clear();
+                  custPro.searchController.clear();
                 },
               )
                   : null,
@@ -244,12 +218,12 @@ class _CustomersScreenState extends State<CustomersScreen> {
             sizedBoxHT10,
 
             // Only show these containers if no container is selected in the search bar
-            if (selectedContainer.isEmpty)
+            if (custPro.selectedContainer.isEmpty)
               Row(
                 children: [
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => onContainerSelected('Customer'),
+                      onTap: () => custPro.onContainerSelected('Customer'),
                       child: Container(
                         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
@@ -268,7 +242,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
                   sizedBoxWT10,
                   Expanded(
                     child: GestureDetector(
-                      onTap: () => onContainerSelected('Building'),
+                      onTap: () => custPro.onContainerSelected('Building'),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
@@ -288,7 +262,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
               ),
 
             sizedBoxHT10,
-            Expanded(child: getContentForSelectedCategory(selectedCategory)),
+            Expanded(child: getContentForSelectedCategory(custPro.selectedCategory)),
           ],
         ),
       ),

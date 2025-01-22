@@ -45,7 +45,6 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
-
   ///transferscreen
 
   String? selectedRoute;
@@ -57,8 +56,6 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   bool _isDropdownVisible = false;
   bool _isDropdownVisible2 = false;
-
-
 
   bool get isDropdownVisible => _isDropdownVisible;
   bool get isDropdownVisible2 => _isDropdownVisible2;

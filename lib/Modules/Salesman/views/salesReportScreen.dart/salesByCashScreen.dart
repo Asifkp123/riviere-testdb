@@ -68,8 +68,8 @@ class SalesByCashScreen extends StatelessWidget {
                         color: black0000,
                       ),
                     ),
-                    controller:  value.datePickerSalesByCashController ,
-                    //readOnly: true,
+                    controller: value.datePickerSalesByCashController,
+                    readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -79,19 +79,30 @@ class SalesByCashScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height:height/18,
-                  width: width/7.7,
+                  height: height / 18,
+                  width: width / 7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color:whiteFFFF,
+                    color: whiteFFFF,
                   ),
-                  child:
-                  IconButton(
-                    color:black0000 ,
-                    icon: Icon(Icons.calendar_month_outlined,
-                      color: Colors.black,),
-                    onPressed: () {
-                      value.toggleSalesByCashContainerVisibility();
+                  child: IconButton(
+                    color: black0000,
+                    icon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: Colors.black,
+                    ),
+                    onPressed: () async {
+                      DateTime? pickedDate = await showDatePicker(
+                        context: context,
+                        lastDate: DateTime.now(),
+                        firstDate: DateTime(2015),
+                        initialDate: DateTime.now(),
+                      );
+
+                      if (pickedDate != null) {
+                        value.datePickerSalesByCashController.text =
+                            DateFormat('dd-MM-yyyy').format(pickedDate);
+                      }
                     },
                   ),
                 ),

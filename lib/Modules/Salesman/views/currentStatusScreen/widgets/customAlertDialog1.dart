@@ -11,6 +11,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../navBarScreen/navBarScreen.dart';
+
 class CustomAlertDialog1 extends StatefulWidget {
   final VoidCallback onSubmit;
 
@@ -49,6 +51,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               text: "220 ml x 1 Carton",
               iconName: 'assets/petBottles/220ml.png',
               count: 0),
+          SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "330 ml x 24 Pcs",
               iconName: 'assets/petBottles/220ml.png',
@@ -73,6 +76,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               text: "Hot&Cool Dispenser",
               iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
+          SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Mini Water Dispenser",
               iconName: 'assets/miniwaterdispenser.png',
@@ -84,9 +88,11 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Tissue 1x5 150 Doubly ply",
+              text: "Tissue 1x5 150 Doubly",
               iconName: "assets/Tissue.png",
-              count: 0),
+              count: 0,
+
+          ),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
               text: "Bottle Rak", iconName: "assets/bottleRak.png", count: 0),
@@ -128,12 +134,14 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                NavBarScreen_Driver(),
-                                          ));
+                                      // Navigator.pushReplacement(
+                                      //     context,
+                                      //     MaterialPageRoute(
+                                      //       builder: (context) =>
+                                      //           NavBarScreen(),
+                                      //     ));
+                                      back(context);
+                                      back(context);
                                     },
                                     child: Container(
                                       height: height / 23,
@@ -257,7 +265,7 @@ class SpecialOrderStatusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       height: 65,
       decoration: BoxDecoration(
           color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
@@ -278,7 +286,10 @@ class SpecialOrderStatusCard extends StatelessWidget {
               ],
             ),
             child: Center(
-              child: Image.asset(iconName),
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: Image.asset(iconName),
+              ),
             ),
           ),
           SizedBox(
@@ -289,11 +300,12 @@ class SpecialOrderStatusCard extends StatelessWidget {
             color: black0000,
             fontSize: 13,
             fontweight: FontWeight.w400,
+            textOverflow: TextOverflow.ellipsis,
           ),
           Spacer(),
           Container(
             padding: EdgeInsets.symmetric(
-              horizontal: 10,
+              horizontal: 5,
             ),
             //height: 40,
             decoration: BoxDecoration(

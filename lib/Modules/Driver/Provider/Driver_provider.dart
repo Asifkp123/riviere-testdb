@@ -5,6 +5,62 @@ import 'package:url_launcher/url_launcher.dart';
 
 class DriverProvider with ChangeNotifier {
   ///navigation
+  ///
+
+  TextEditingController datePickerController = TextEditingController();
+  TextEditingController datePickerControllerSalesByCard =
+      TextEditingController();
+  TextEditingController datePickerControllerSalesByCredit =
+      TextEditingController();
+  TextEditingController datePickerControllerSalesByOnlineCoupon =
+      TextEditingController();
+  TextEditingController datePickerControllerSalesByOfflineCoupon =
+      TextEditingController();
+  TextEditingController datePickerControllerClearance = TextEditingController();
+  TextEditingController datePickerControllerMaintenanceCharge =
+      TextEditingController();
+  TextEditingController datePickerControllerShortageCompansation =
+      TextEditingController();
+
+  void updateDate(String date) {
+    datePickerController.text = date;
+    notifyListeners();
+  }
+
+  void updateDateSalesByCard(String date) {
+    datePickerControllerSalesByCard.text = date;
+    notifyListeners();
+  }
+
+  void updateDateSalesByCredit(String date) {
+    datePickerControllerSalesByCredit.text = date;
+    notifyListeners();
+  }
+
+  void updateDateSalesByOnlineCoupon(String date) {
+    datePickerControllerSalesByOnlineCoupon.text = date;
+    notifyListeners();
+  }
+
+  void updateDateSalesByOfflineCoupon(String date) {
+    datePickerControllerSalesByOfflineCoupon.text = date;
+    notifyListeners();
+  }
+
+  void updateDateClearance(String date) {
+    datePickerControllerClearance.text = date;
+    notifyListeners();
+  }
+
+  void updateDateMaintenanceCharge(String date) {
+    datePickerControllerMaintenanceCharge.text = date;
+    notifyListeners();
+  }
+
+  void updateDateShortageCompansation(String date) {
+    datePickerControllerShortageCompansation.text = date;
+    notifyListeners();
+  }
 
   String currentTab = 'Pending';
   int _selectedIndex = 0;
@@ -49,6 +105,14 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///stock transfer
+  int currentTabIndex = 0;
+
+  void setTabIndex(int index) {
+    currentTabIndex = index;
+    notifyListeners();
+  }
+
   void selectCategory(String category) {
     currentTab = category;
     notifyListeners();
@@ -60,10 +124,12 @@ class DriverProvider with ChangeNotifier {
     try {
       final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
 
-      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+      if (!await launchUrl(whatsappUri,
+          mode: LaunchMode.externalNonBrowserApplication)) {
         // If WhatsApp app fails, try web version
         final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
-        if (!await launchUrl(webWhatsappUri, mode: LaunchMode.externalApplication)) {
+        if (!await launchUrl(webWhatsappUri,
+            mode: LaunchMode.externalApplication)) {
           throw 'Erorr';
         }
       }
@@ -99,9 +165,7 @@ class DriverProvider with ChangeNotifier {
 
   // controller for tabBar Service Agreements
 
-
   TextEditingController todatePickerControllerNew = TextEditingController();
-
 
   String _selectedCategory = "New";
 
@@ -111,7 +175,6 @@ class DriverProvider with ChangeNotifier {
     _selectedCategory = category;
     notifyListeners(); // Notify listeners to rebuild the UI
   }
-
 
 // date picker remove function
 
@@ -123,7 +186,7 @@ class DriverProvider with ChangeNotifier {
 
   void updateDateReport(String newDate) {
     _dateValue = newDate;
-    notifyListeners();  // Notify listeners to rebuild the UI
+    notifyListeners(); // Notify listeners to rebuild the UI
   }
 
   void hideDateText() {
@@ -142,10 +205,10 @@ class DriverProvider with ChangeNotifier {
 
   String get selectedDate => _selectedDate;
 
-  void updateDate(String newDate) {
-    _selectedDate = newDate;
-    notifyListeners();
-  }
+  // void updateDate(String newDate) {
+  //   _selectedDate = newDate;
+  //   notifyListeners();
+  // }
 
   // Function for pending complete cancel tab bar
   String currentTabAssigned = 'Pending';
@@ -153,5 +216,4 @@ class DriverProvider with ChangeNotifier {
     currentTabAssigned = category;
     notifyListeners();
   }
-
 }
