@@ -6,6 +6,7 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
@@ -19,13 +20,7 @@ class salesByCardScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
-
-    var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-
-    value.datePickerSalesByCardController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByCardDate);
 
     return Scaffold(
       backgroundColor: whiteF7F7,
@@ -57,7 +52,7 @@ class salesByCardScreen extends StatelessWidget {
                     sizedBoxWT5,
                     SizedBox(
                       height: 50,
-                      child: const CalenderBoxWithDate_Widget_SalseReport(
+                      child: CalenderBoxWithDate_Widget_SalesByCard(
                         iconColor: blue3F9D,
                       ),
                     ),
@@ -66,7 +61,6 @@ class salesByCardScreen extends StatelessWidget {
               ),
             ),
             sizedBoxHT5,
-            if (value.isContainerVisible) SalesByCardDatePicker(),
             const Container_Widget(
                 backgroundColor: greenF0CC,
                 title: 'Sales By Card',
@@ -362,5 +356,75 @@ class salesByCardScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class CalenderBoxWithDate_Widget_SalesByCard extends StatelessWidget {
+  final Color? iconColor;
+  const CalenderBoxWithDate_Widget_SalesByCard({super.key, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var datePickerController =
+        Provider.of<DriverProvider>(context).datePickerControllerSalesByCard;
+
+    // Set default date as today's date
+    if (datePickerController.text.isEmpty) {
+      datePickerController.text =
+          DateFormat('dd-MM-yyyy').format(DateTime.now());
+    }
+
+    return Container(
+      height: height / 18.7,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Consumer<DriverProvider>(builder: (context1, value, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value.isDateTextVisible)
+              Container(
+                padding: EdgeInsets.only(left: 8),
+                constraints: BoxConstraints(
+                  minWidth: 80,
+                  maxWidth: 83,
+                ),
+                child: Text(
+                  datePickerController.text,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: InkWell(
+                  onTap: () => _onTapFunction(context),
+                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  void _onTapFunction(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      Provider.of<DriverProvider>(context, listen: false)
+          .updateDateSalesByCard(DateFormat('dd-MM-yyyy').format(pickedDate));
+    }
   }
 }

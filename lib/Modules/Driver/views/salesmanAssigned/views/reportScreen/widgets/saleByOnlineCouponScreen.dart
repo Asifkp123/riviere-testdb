@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Driver/Provider/Driver_provider.dart';
 import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/containerWidgets/salseByOnlineCouponDatePicker.dart';
-import 'package:riviere/Widgets/filter_Widget.dart';
-import 'package:riviere/Widgets/searchBar_Widget.dart';
+
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 
@@ -25,10 +24,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
 
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
-
-    value.datePickerSalesByOnlineCouponController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByOnlineCouponDate);
+   
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -63,7 +59,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
                     sizedBoxWT5,
                     SizedBox(
                       height: 50,
-                      child: const CalenderBoxWithDate_Widget_SalseReport(
+                      child: CalenderBoxWithDate_Widget_SalesByOnlineCoupon(
                         iconColor: blue3F9D,
                       ),
                     ),
@@ -71,8 +67,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
                 ),
               ),
             ),
-            if(value.isSalesByOnlineCouponContainerVisible)
-              SalesByOnlineCoupon_DatePicker(),
+    
             const Container_Widget(
                 backgroundColor: yellowFFC1,
                 title: 'Sale by Online coupon',
@@ -369,5 +364,75 @@ class saleByOnlineCouponScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class CalenderBoxWithDate_Widget_SalesByOnlineCoupon extends StatelessWidget {
+  final Color? iconColor;
+  const CalenderBoxWithDate_Widget_SalesByOnlineCoupon({super.key, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var datePickerController =
+        Provider.of<DriverProvider>(context).datePickerControllerSalesByOnlineCoupon;
+
+    // Set default date as today's date
+    if (datePickerController.text.isEmpty) {
+      datePickerController.text =
+          DateFormat('dd-MM-yyyy').format(DateTime.now());
+    }
+
+    return Container(
+      height: height / 18.7,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Consumer<DriverProvider>(builder: (context1, value, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value.isDateTextVisible)
+              Container(
+                padding: EdgeInsets.only(left: 8),
+                constraints: BoxConstraints(
+                  minWidth: 80,
+                  maxWidth: 83,
+                ),
+                child: Text(
+                  datePickerController.text,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: InkWell(
+                  onTap: () => _onTapFunction(context),
+                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            ),
+          ],
+        );
+      }),
+    );
+  }
+
+  void _onTapFunction(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      Provider.of<DriverProvider>(context, listen: false)
+          .updateDateSalesByOnlineCoupon(DateFormat('dd-MM-yyyy').format(pickedDate));
+    }
   }
 }
