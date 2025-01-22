@@ -269,6 +269,28 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+  // for saleexecutive
+  bool isSaleBachelor = false;
+  void toggleSaleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+  bool isSaleSameAsMobile = false;
+  String salemobileNumber = '';
+
+  void toggleSaleSameAsMobile(bool value) {
+    isSaleSameAsMobile = value;
+    whatsappNumber = isSaleSameAsMobile ? salemobileNumber : '';
+    notifyListeners();
+  }
+
+  bool isSaleExistingCustomer = false;
+  void saleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  ///
 
   bool isNewBachelor = false;
   void toggleNewCustomerBachelor(bool value) {
@@ -2349,6 +2371,13 @@ class MainProvider with ChangeNotifier {
   // Update the selected page index (for page navigation)
   void setServiceTechPageIndex(int index) {
     _selectedServiceTechPageIndex = index;
+    notifyListeners();
+  }
+
+  //for salesman add enquiry
+  int currentSaleIndex = 0;
+  void updateSaleIndex(int index) {
+    currentSaleIndex = index;
     notifyListeners();
   }
 
