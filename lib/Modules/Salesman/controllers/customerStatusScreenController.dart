@@ -35,4 +35,27 @@ class CustomerStatusScreenController with ChangeNotifier{
     _showShortageOrderSection = false;
     notifyListeners();
   }
+
+
+  ///for customer
+
+   String selectedCategory = "Customers";
+   String selectedContainer = "";
+   TextEditingController searchController = TextEditingController();
+
+   void onCategorySelected(String category) {
+     selectedCategory = category;
+     notifyListeners();
+   }
+
+   void onContainerSelected(String container) {
+     selectedContainer = container;
+     notifyListeners();
+   }
+
+   void clearContainer() {
+     selectedContainer = "";
+     searchController.clear();
+     notifyListeners();
+   }
 }

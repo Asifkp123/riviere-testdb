@@ -74,7 +74,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               iconName: 'assets/hot&Cool Dispenser.png',
               count: 0),
           SpecialOrderStatusCard(
-              text: "Mini Water Dispenser",
+              text: "Mini Water Disp",
               iconName: 'assets/miniwaterdispenser.png',
               count: 0),
           SizedBox(height: 10),
@@ -84,7 +84,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
               count: 0),
           SizedBox(height: 10),
           SpecialOrderStatusCard(
-              text: "Tissue 1x5 150 Doubly ply",
+              text: "Tissue 1x5 150 ",
               iconName: "assets/Tissue.png",
               count: 0),
           SizedBox(height: 10),
@@ -128,12 +128,7 @@ class _CustomAlertDialog1State extends State<CustomAlertDialog1> {
                                 children: [
                                   InkWell(
                                     onTap: () {
-                                      Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (context) =>
-                                                NavBarScreen_Driver(),
-                                          ));
+                                      back(context);
                                     },
                                     child: Container(
                                       height: height / 23,

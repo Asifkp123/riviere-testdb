@@ -105,6 +105,16 @@ class DriverProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  ///stock transfer
+  int _currentTabIndex = 0;
+
+  int get currentTabIndex => _currentTabIndex;
+
+  void setTabIndex(int index) {
+    _currentTabIndex = index;
+    notifyListeners();
+  }
+
   void selectCategory(String category) {
     currentTab = category;
     notifyListeners();
@@ -139,7 +149,7 @@ class DriverProvider with ChangeNotifier {
         throw 'Error launching phone dialer';
       }
     } catch (e) {
-      print('Error: $e');
+      print('Error:$e');
     }
   }
 
@@ -168,11 +178,21 @@ class DriverProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild the UI
   }
 
+
+// date picker remove function
+
   String _dateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
   bool _isDateTextVisible = true;
 
   String get dateValue => _dateValue;
   bool get isDateTextVisible => _isDateTextVisible;
+
+  void updateDateReport(String newDate) {
+    _dateValue = newDate;
+    notifyListeners();  // Notify listeners to rebuild the UI
+  }
+
+
 
   void hideDateText() {
     _isDateTextVisible = false;
@@ -183,4 +203,23 @@ class DriverProvider with ChangeNotifier {
     _isDateTextVisible = true;
     notifyListeners();
   }
+
+  ////////////////////////////////////////////////////////////////////////////
+
+  String _selectedDate = DateFormat('dd-MM-yyyy').format(DateTime.now());
+
+  String get selectedDate => _selectedDate;
+
+  // void updateDate(String newDate) {
+  //   _selectedDate = newDate;
+  //   notifyListeners();
+  // }
+
+  // Function for pending complete cancel tab bar
+  String currentTabAssigned = 'Pending';
+  void selectCategoryAssigned(String category) {
+    currentTabAssigned = category;
+    notifyListeners();
+  }
+
 }

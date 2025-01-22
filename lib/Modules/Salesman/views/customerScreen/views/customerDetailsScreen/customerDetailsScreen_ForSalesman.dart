@@ -18,6 +18,7 @@ import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import '../../../../../../Widgets/customizedFormField2.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../../../Driver/views/salesmanAssigned/ServiceAgreementDriver/ServiceAgrementDriver.dart';
 import '../../../../../Sales Executive/Dialogs/deactivateCustomersDialog.dart';
 import '../../../../../Sales Executive/Dialogs/showShiftLocationDialog.dart';
 import '../../../../../Sales Executive/activity_Screen.dart';
@@ -648,7 +649,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                        builder: (context) => ServiceAgreementsScreen()),
+                        builder: (context) => ServiceAgreementsScreenDriver()),
                   );
                 },
                 child: Container(
@@ -681,7 +682,8 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                             context,
                             MaterialPageRoute(
                                 builder: (context) =>
-                                    ServiceAgreementsScreen()),
+                                    ServiceAgreementsScreenDriver()
+                            ),
                           );
                         },
                         icon: Icon(

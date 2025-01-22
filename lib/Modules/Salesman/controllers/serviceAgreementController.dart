@@ -21,6 +21,7 @@ class ServiceAgreementController with ChangeNotifier {
     notifyListeners();
   }
 
+// extra
   DateTime _selectDateExtra = DateTime.now(); // Default to current date
 
 // Getter
@@ -29,6 +30,43 @@ class ServiceAgreementController with ChangeNotifier {
 // Method to update the date
   void updateSelectDateExtra(DateTime date) {
     _selectDateExtra = date;
+    notifyListeners();
+  }
+
+// Return
+  DateTime _selectedDateReturn = DateTime.now();
+
+  // Getter for selected date
+  DateTime get selectedDateReturn => _selectedDateReturn;
+
+  // Method to update the selected date
+  void updateSelectedDateReturn(DateTime date) {
+    _selectedDateReturn = date;
+    notifyListeners();
+  }
+
+// Lost
+  DateTime _selectedDateLost = DateTime.now();
+
+  // Getter for selected date
+  DateTime get selectedDateLost => _selectedDateLost;
+
+  // Method to update the selected date
+  void updateSelectedDateLost(DateTime date) {
+    _selectedDateLost = date;
+    notifyListeners();
+  }
+
+
+// cancel
+  DateTime _selectedDateCancel = DateTime.now();
+
+  // Getter for selected date
+  DateTime get selectedDateCancel => _selectedDateCancel;
+
+  // Method to update the selected date
+  void updateSelectedDateCancel(DateTime date) {
+    _selectedDateCancel = date;
     notifyListeners();
   }
 

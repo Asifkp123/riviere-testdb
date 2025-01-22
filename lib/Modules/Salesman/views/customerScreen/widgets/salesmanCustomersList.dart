@@ -18,7 +18,8 @@ class Salesmancustomerslist extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) => CustomerDetailsScreenForSalesman(),
-                  ));
+                  )
+              );
             },
             child: SalesManCustomerDetailCard()),
         separatorBuilder: (context, index) => SizedBox(
