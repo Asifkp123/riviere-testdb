@@ -34,61 +34,19 @@ import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 
-import 'Modules/Admin(web)/views/customersScreen/cusomerScreen.dart';
 import 'Modules/Branch Manager (web)/Branch Controller/branchControllers.dart';
 import 'Modules/Cashier(Web)/Controllers/casher_controller.dart';
 import 'Modules/Customer App/Customer Controller/CustomerApp Controller.dart';
 import 'Modules/Customer App/Customer Controller/subscriberController.dart';
-import 'Modules/Driver/HomeScreen.dart';
-import 'Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
 import 'Modules/Finance Manager(Web)/Controllers/finance_manager_controllers.dart';
 import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
-import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/Cashier.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/creditsettle_general.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/headCashiers.dart';
-import 'Modules/General Manager(Web)/Views/Accounts/routegeneralweb.dart';
-import 'Modules/General Manager(Web)/Views/CRM/newCustomerScreenCRM_GM.dart';
-import 'Modules/General Manager(Web)/Views/DashboardScreen/dashboardScreenMain.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/HomeScreen/serviceAgreement/serviceAgreementForGM.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/homeScreen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/productWiseSalesReport.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/Views/routeScreen.dart';
-import 'Modules/General Manager(Web)/Views/Home/Dashboard(for homeScreen)/dashboradScreenForGM.dart';
-import 'Modules/General Manager(Web)/Views/Home/ExistingCustomersGM.dart';
-import 'Modules/General Manager(Web)/Views/Home/PendingTask.dart';
-import 'Modules/General Manager(Web)/Views/Home/ReportScreen/salesReport_GM.dart';
-import 'Modules/General Manager(Web)/Views/Home/othercallGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Customer/CustomerToggle.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Driver GM/Driver Toggle GM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/New Customer/NewCustomerScreen_GM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Route/floorDetailsListGM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Route/routeDetailScreenForGM.dart';
-import 'Modules/Head Cashier/views/DashboardScreen/views/maintananceChargeDetailScreen.dart';
-import 'Modules/Head Cashier/views/DashboardScreen/widgets/TableDataForMaintenanceChargeForHeadCashier.dart';
-import 'Modules/Head Cashier/views/HeadCashier Routs/finance_routes.dart';
-import 'Modules/General Manager(Web)/Views/Sales/Sales Exicutive GM/Sales Executive Toggle GM.dart';
-import 'Modules/General Manager(Web)/Views/Sales/SalesMen GM/SalesMen Toggle GM.dart';
-import 'Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
-import 'Modules/Service Technician/views/homeScreen/salesInProgressServiceDetails_Screen.dart';
-import 'Modules/Service Technician/views/homeScreen/serviceTechnician_HomeScreen.dart';
-import 'Modules/Store Operator/Route_ForStoreOperator.dart';
-import 'Modules/Store Operator/views/Inventory/inventoryStoreOperator.dart';
-import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
-import 'Modules/Store Operator/views/routeHomeScreen/routeHomeScreen_storeOperator.dart';
-import 'Modules/Store Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
-import 'Modules/Store Operator/views/stockTransferScreen/stockTranscferWithContinue2_ForStoreOperator.dart';
-import 'Modules/Store Operator/views/transferLog/stockTransferApproved.dart';
-import 'Modules/Store Operator/views/transferLog/stockTransterScreen.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
@@ -291,7 +249,7 @@ class MyApp extends StatelessWidget {
         // home: BottomNavigation(),
         // home: CustomerScreen(),
         // home: NavBarScreen(),
-        home: NavBarScreen(),
+        home: NavBarScreen_Driver(),
       ),
     );
   }

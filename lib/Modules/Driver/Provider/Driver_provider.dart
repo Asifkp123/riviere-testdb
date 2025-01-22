@@ -106,12 +106,10 @@ class DriverProvider with ChangeNotifier {
   }
 
   ///stock transfer
-  int _currentTabIndex = 0;
-
-  int get currentTabIndex => _currentTabIndex;
+  int currentTabIndex = 0;
 
   void setTabIndex(int index) {
-    _currentTabIndex = index;
+    currentTabIndex = index;
     notifyListeners();
   }
 
@@ -178,7 +176,6 @@ class DriverProvider with ChangeNotifier {
     notifyListeners(); // Notify listeners to rebuild the UI
   }
 
-
 // date picker remove function
 
   String _dateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
@@ -189,10 +186,8 @@ class DriverProvider with ChangeNotifier {
 
   void updateDateReport(String newDate) {
     _dateValue = newDate;
-    notifyListeners();  // Notify listeners to rebuild the UI
+    notifyListeners(); // Notify listeners to rebuild the UI
   }
-
-
 
   void hideDateText() {
     _isDateTextVisible = false;
@@ -221,5 +216,4 @@ class DriverProvider with ChangeNotifier {
     currentTabAssigned = category;
     notifyListeners();
   }
-
 }
