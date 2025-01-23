@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
 import 'package:riviere/Providers/MainProvider.dart';
 import 'package:riviere/Widgets/filter_Widget.dart';
@@ -26,7 +28,8 @@ class ReportSalesReport_Screen extends StatelessWidget {
 
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      value.datePickerDashBoardController.text = DateFormat('dd-MM-yyyy').format(DateTime.now());
+      value.datePickerDashBoardController.text =
+          DateFormat('dd-MM-yyyy').format(DateTime.now());
     });
 
     // void onTapFunction(BuildContext context) async {
@@ -45,77 +48,28 @@ class ReportSalesReport_Screen extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 5.0),
+          padding: const EdgeInsets.only(right: 13, left: 13),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SearchBar_Widget(
-                hintText: "Search",
-                textColor: grey,
-                length: width / 1.3,
-              ),
-              Filter_Widget(onPressed: () {})
-            ],
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Container(
-                height: height / 18.7,
-                width: width / 1.3,
-                padding: const EdgeInsets.only(
-                  left: 12,
-                ),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: TextFormField(
-                  keyboardType: const TextInputType.numberWithOptions(),
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      color: black0000,
-                    ),
-                  ),
-                  controller: value.datePickerSalesReportController,
-                  readOnly: true,
-                  decoration: InputDecoration(
-                    hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                    contentPadding: const EdgeInsets.only(bottom: 10),
-                    focusedBorder: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                  ),
+              Expanded(
+                flex: 2,
+                child: SearchBar_Widget_SalseReport(
+                  label: "Search ",
+                  // length: width / 1.3,
                 ),
               ),
-              Container(
-                height:height/18,
-                width: width/7.7,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
-                ),
-                child:
-                IconButton(
-                  color:black0000 ,
-                  icon: Icon(Icons.calendar_month_outlined,
-                      color: Colors.black),
-                  onPressed: () {
-                    value.toggleSalesReportContainerVisibility();
-                  },
+              sizedBoxWT8,
+              SizedBox(
+                child: const CalenderBoxWithDate_Widget_SalseReport(
+                  iconColor: blue3F9D,
                 ),
               ),
             ],
           ),
         ),
         sizedBoxHT5,
-        if (value.isSalesReportContainerVisible)
-          SalesReportDatePicker(),
+        if (value.isSalesReportContainerVisible) SalesReportDatePicker(),
         Consumer<SaleReportScreenController>(
             builder: (context, provider, child) {
           return ListView.builder(
@@ -391,6 +345,76 @@ class ReportSalesReport_Screen extends StatelessWidget {
               });
         }),
       ],
+    );
+  }
+}
+
+class CalenderBoxWithDate_Widget_SalseReport extends StatelessWidget {
+  final Color? iconColor;
+  const CalenderBoxWithDate_Widget_SalseReport({super.key, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    final value =
+        Provider.of<Createphoneorderscreencontroller>(context, listen: false);
+    TextEditingController datePickerController = TextEditingController(
+        text: DateFormat('dd-MM-yyyy').format(DateTime.now()));
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    void onTapFunction(BuildContext context) async {
+      DateTime? pickedDate = await showDatePicker(
+        context: context,
+        lastDate: DateTime.now(),
+        firstDate: DateTime(2015),
+        initialDate: DateTime.now(),
+      );
+
+      if (pickedDate != null) {
+        value.updateDateReport(DateFormat('dd-MM-yyyy').format(pickedDate));
+      }
+    }
+
+    return Container(
+      height: 49,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Consumer<Createphoneorderscreencontroller>(
+          builder: (context1, value, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value.isDateTextVisible)
+              Container(
+                constraints: BoxConstraints(
+                  minWidth: 80,
+                  maxWidth: 83,
+                ),
+                child: TextField(
+                  controller: TextEditingController(text: value.dateValue),
+                  readOnly: true,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
+                  ),
+                  decoration: const InputDecoration(
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.only(left: 8),
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: InkWell(
+                  onTap: () => onTapFunction(context),
+                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            ),
+          ],
+        );
+      }),
     );
   }
 }

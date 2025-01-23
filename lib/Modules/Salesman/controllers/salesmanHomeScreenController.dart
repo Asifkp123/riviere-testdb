@@ -12,14 +12,14 @@ class SalesmenHomescreenController with ChangeNotifier {
   bool? isManualPump;
   bool? isTissueDoubleply;
   bool? showServiveAgreementUpdate;
-  bool? isShowSearchList;
+
   bool? isShowContactButtons;
 
   void showContactButtons() {
     isShowContactButtons = true;
     notifyListeners();
   }
-
+  bool? isShowSearchList;
   void showSearchList() {
     isShowSearchList = true;
     notifyListeners();
@@ -257,10 +257,9 @@ class SalesmenHomescreenController with ChangeNotifier {
 
   String _selectedMode = "Expand";
 
- 
   String get selectedMode => _selectedMode;
-    String _selectedCategory = "Pending";
- String get selectedCategory => _selectedCategory;
+  String _selectedCategory = "Pending";
+  String get selectedCategory => _selectedCategory;
   void selectCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
@@ -408,11 +407,10 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-
-
 // date picker remove function SalesCard
 
-  String _salesByCardDateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
+  String _salesByCardDateValue =
+      DateFormat('dd-MM-yyyy').format(DateTime.now());
   bool _isSalesByCardDateTextVisible = true;
 
   String get salesByCardDateValue => _salesByCardDateValue;
@@ -433,6 +431,9 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  int _selectedIndex = 0;
+
+  int get selectedIndex => _selectedIndex;
 
   ///for salesman customer add sales details
 
@@ -596,4 +597,8 @@ class SalesmenHomescreenController with ChangeNotifier {
   //   notifyListeners();
   // }
 
+  void onItemTapped(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 }

@@ -77,7 +77,7 @@ class CalenderBoxWithDate_Widget extends StatelessWidget {
       onTap: () => onTapFunction(context),
       child: Container(
         height: 50,
-        width: width / 3.5,
+        width: 110,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
           color: whiteFFFF,

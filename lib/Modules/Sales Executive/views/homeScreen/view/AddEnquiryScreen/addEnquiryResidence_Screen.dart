@@ -64,20 +64,19 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                   4.0), // Optional, for rounded edges
                             ),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Bachelor',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -98,20 +97,19 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                                   4.0), // Optional, for rounded edges
                             ),
                             activeColor: blue3F9D, // Color when selected
-                            checkColor:
-                            Colors.white, // Color of the checkmark
+                            checkColor: Colors.white, // Color of the checkmark
                             side: BorderSide(
                                 color:
-                                grey9F9F), // Border color when unselected
+                                    grey9F9F), // Border color when unselected
                           ),
                         ),
                         Text('Existing Customer',
                             style: GoogleFonts.poppins(
                                 textStyle: TextStyle(
-                                  color: black0000,
-                                  fontWeight: wt500,
-                                  fontSize: font12,
-                                ))),
+                              color: black0000,
+                              fontWeight: wt500,
+                              fontSize: font12,
+                            ))),
                       ],
                     );
                   },
@@ -159,10 +157,10 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                     Text('WhatsApp number same as above',
                         style: GoogleFonts.poppins(
                             textStyle: TextStyle(
-                              color: black0000,
-                              fontWeight: wt500,
-                              fontSize: font12,
-                            ))),
+                          color: black0000,
+                          fontWeight: wt500,
+                          fontSize: font12,
+                        ))),
                   ],
                 );
               },
@@ -207,9 +205,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 "Location",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -265,9 +261,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 "Building Name",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -302,27 +296,28 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               children: [
                 Expanded(
                     child: Column(
-                      children: [
-
-                        TextFormField2_Widget(
-                          title: "Region",
-                          controller: TextEditingController(text: "Dubai"), // set a predefined value
-                          enabled: false, // makes the TextFormField non-editable
-                          validator: (value) {
-                            // Optionally, if you still want a validator, but it will not be used since it's read-only
-                            if (value == null || value.isEmpty) {
-                              return 'Please enter your Region';
-                            }
-                            return null;
-                          },
-                        ),
-                      ],
-                    )),
+                  children: [
+                    TextFormField2_Widget(
+                      title: "Region",
+                      controller: TextEditingController(
+                          text: "Dubai"), // set a predefined value
+                      enabled: false, // makes the TextFormField non-editable
+                      validator: (value) {
+                        // Optionally, if you still want a validator, but it will not be used since it's read-only
+                        if (value == null || value.isEmpty) {
+                          return 'Please enter your Region';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                )),
                 sizedBoxWT10,
                 Expanded(
-                  child:   TextFormField2_Widget(
+                  child: TextFormField2_Widget(
                     title: "Route",
-                    controller: TextEditingController(text: "40"), // set a predefined value
+                    controller: TextEditingController(
+                        text: "40"), // set a predefined value
                     enabled: false, // makes the TextFormField non-editable
                     validator: (value) {
                       // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -406,7 +401,8 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 ),
                 TextFormField2_Widget(
                   title: "Bottle Prize",
-                  controller: TextEditingController(text: "45 AED"), // set a predefined value
+                  controller: TextEditingController(
+                      text: "45 AED"), // set a predefined value
                   enabled: false, // makes the TextFormField non-editable
                   validator: (value) {
                     // Optionally, if you still want a validator, but it will not be used since it's read-only
@@ -475,9 +471,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
                 "Follow Up Date",
                 style: GoogleFonts.poppins(
                     textStyle: TextStyle(
-                        color: grey5454,
-                        fontSize: font13,
-                        fontWeight: wt400)),
+                        color: grey5454, fontSize: font13, fontWeight: wt400)),
               ),
             ),
             const SizedBox(
@@ -586,7 +580,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                 callNext(salesDetailsScreen(), context);
+                  callNext(salesDetailsScreen(), context);
                 },
               ),
             ),

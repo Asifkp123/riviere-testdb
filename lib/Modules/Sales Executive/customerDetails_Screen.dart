@@ -8,7 +8,6 @@ import 'package:riviere/Modules/Sales%20Executive/sales_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/serviceAgreements_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showMarkVacationDialog.dart';
 import 'package:riviere/Modules/Sales%20Executive/Dialogs/showShiftLocationDialog.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';

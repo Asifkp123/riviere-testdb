@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Modules/Driver/views/salesmanAssigned/views/reportScreen/reportsSalesReportScreen_ForDriver.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 
 import '../../Constants/SizedBox.dart';
 import '../../Constants/fontSize.dart';
@@ -9,8 +11,6 @@ import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../Widgets/calendarBox_Widget.dart';
-import '../../Widgets/calendarTextfield_Widget.dart';
 import '../../Widgets/containerWidgets/container_Widget.dart';
 import '../../Widgets/filter_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
@@ -22,12 +22,14 @@ class CouponBookForExecutive extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height=MediaQuery.of(context).size.height;
-    var width=MediaQuery.of(context).size.width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
     return Scaffold(
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
         fontSize: 16,
+        backgroundColor: whiteFFFF,
         fontWeight: wt600,
         title: 'Coupon Book Sale',
         onBackPressed: () => Navigator.pop(context),
@@ -36,8 +38,32 @@ class CouponBookForExecutive extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _buildSearchAndFilterRow(width),
-              _buildDatePickerRow(height, width,context),
+              sizedBoxHT10,
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 15.0),
+                child: SizedBox(
+                  height: 45,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 2,
+                        child: SearchBar_Widget_SalseReport(
+                          label: "Search ",
+                          // length: width / 1.3,
+                        ),
+                      ),
+                      sizedBoxWT5,
+                      SizedBox(
+                        height: 45,
+                        child: CalenderBoxWithDate_Widget_CouponBookSale(
+                          iconColor: blue3F9D,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               const Container_Widget(
                 backgroundColor: violetC9F8,
                 title: 'Coupon Book Sale',
@@ -53,6 +79,7 @@ class CouponBookForExecutive extends StatelessWidget {
       ),
     );
   }
+
   Widget _buildSearchAndFilterRow(double width) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
@@ -66,12 +93,8 @@ class CouponBookForExecutive extends StatelessWidget {
     );
   }
 
-  Widget _buildDatePickerRow(double height, double width,BuildContext context) {
-     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
-
-    value.datePickerCouponsBookSaleController.text =
-        DateFormat('dd-MM-yyyy').format(value.couponsBookSaleDate);
-
+  Widget _buildDatePickerRow(
+      double height, double width, BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -79,49 +102,25 @@ class CouponBookForExecutive extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Container(
-                height: height / 18.7,
-                width: width / 1.3,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: TextField(
-                  keyboardType: const TextInputType.numberWithOptions(),
-                  style: GoogleFonts.poppins(
-                    textStyle: TextStyle(
-                      fontSize: font14,
-                      color: black0000,
-                    ),
-                  ),
-                  controller: value.datePickerCouponsBookSaleController,
-                  decoration: const InputDecoration(
-                    border: InputBorder.none,
-                  ),
+              Expanded(
+                flex: 2,
+                child: SearchBar_Widget_SalseReport(
+                  label: "Search ",
+                  // length: width / 1.3,
                 ),
               ),
-              Container(
-                height:height/18,
-                width: width/7.7,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color:whiteFFFF,
-                ),
-                child:
-                IconButton(
-                  color:black0000 ,
-                  icon: Icon(Icons.calendar_month_outlined,
-                    color: Colors.black,),
-                  onPressed: () {
-                    value.toggleCouponsBookSaleContainerVisibility();
-                  },
+              sizedBoxWT5,
+              SizedBox(
+                height: 50,
+                child: CalenderBoxWithDate_Widget_CouponBookSale(
+                  iconColor: blue3F9D,
                 ),
               ),
             ],
           ),
           sizedBoxHT5,
-          if(value.isCouponsBookSaleContainerVisible)
+          if (Provider.of<SalesExecutiveHomeScreenController>(context)
+              .isCouponsBookSaleContainerVisible)
             CouponsBookSale_DatePicker(),
         ],
       ),
@@ -170,7 +169,8 @@ class CouponBookForExecutive extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Image.asset('assets/icons/person2_Icon.png', scale: 3.5),
+                        Image.asset('assets/icons/person2_Icon.png',
+                            scale: 3.5),
                         const SizedBox(width: 5),
                         Text(
                           'Muhammed Irfan',
@@ -193,7 +193,8 @@ class CouponBookForExecutive extends StatelessWidget {
                     sizedBoxHT8,
                     _buildInfoRow('assets/icons/call.png', '055 748 3347'),
                     sizedBoxHT8,
-                    _buildInfoRow('assets/icons/buildingblackicon.png', 'Shadiya Building - 101 A'),
+                    _buildInfoRow('assets/icons/buildingblackicon.png',
+                        'Shadiya Building - 101 A'),
                     sizedBoxHT8,
                     _buildInfoRow('assets/icons/coupan.png', 'Coupon 365 AED'),
                   ],
@@ -207,15 +208,17 @@ class CouponBookForExecutive extends StatelessWidget {
               Image.asset('assets/icons/Frame 15909.png', scale: 3.5),
               const SizedBox(width: 5),
               Text(
-                  '5',
-                  style: TextStyle(color: black1111, fontSize: 13, fontWeight: wt400)
+                '5',
+                style: TextStyle(
+                    color: black1111, fontSize: 13, fontWeight: wt400),
               ),
               const SizedBox(width: 15),
               Image.asset('assets/images/bed.png', scale: 3.5),
               const SizedBox(width: 5),
               Text(
-                  '306',
-                  style: TextStyle(color: black1111, fontSize: 13, fontWeight: wt400)
+                '306',
+                style: TextStyle(
+                    color: black1111, fontSize: 13, fontWeight: wt400),
               ),
             ],
           ),
@@ -251,5 +254,77 @@ class CouponBookForExecutive extends StatelessWidget {
       ],
     );
   }
+}
+
+class CalenderBoxWithDate_Widget_CouponBookSale extends StatelessWidget {
+  final Color? iconColor;
+  const CalenderBoxWithDate_Widget_CouponBookSale({super.key, this.iconColor});
+
+  @override
+  Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+    var datePickerController =
+        Provider.of<Createphoneorderscreencontroller>(context)
+            .datePickerControllerCouponsBookSale;
+
+    // Set default date as today's date
+    if (datePickerController.text.isEmpty) {
+      datePickerController.text =
+          DateFormat('dd-MM-yyyy').format(DateTime.now());
+    }
+
+    return Container(
+      height: height / 18.7,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        color: whiteFFFF,
+      ),
+      child: Consumer<Createphoneorderscreencontroller>(
+          builder: (context1, value, child) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (value.isDateTextVisible)
+              Container(
+                padding: EdgeInsets.only(left: 8),
+                constraints: BoxConstraints(
+                  minWidth: 80,
+                  maxWidth: 83,
+                ),
+                child: Text(
+                  datePickerController.text,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontFamily: 'Poppins',
+                    package: 'google_fonts',
+                  ),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: InkWell(
+                  onTap: () => _onTapFunction(context),
+                  child: Icon(Icons.calendar_month_outlined, color: iconColor)),
+            ),
+          ],
+        );
+      }),
+    );
   }
 
+  void _onTapFunction(BuildContext context) async {
+    DateTime? pickedDate = await showDatePicker(
+      context: context,
+      lastDate: DateTime.now(),
+      firstDate: DateTime(2015),
+      initialDate: DateTime.now(),
+    );
+
+    if (pickedDate != null) {
+      Provider.of<Createphoneorderscreencontroller>(context, listen: false)
+          .updateDateCouponsBookSale(
+              DateFormat('dd-MM-yyyy').format(pickedDate));
+    }
+  }
+}
