@@ -128,7 +128,7 @@ class MyApp extends StatelessWidget {
           create: (context) => MainProvider(),
         ),
         ChangeNotifierProvider(
-          create: (context) => Salesmanhomescreencontroller(),
+          create: (context) => SalesmenHomescreenController(),
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceAgreementController(),

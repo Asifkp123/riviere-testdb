@@ -14,7 +14,7 @@ class SalesDetailsBottle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context, listen: false);
 
     List<String> productimage = [
       'assets/hot&Cool Dispenser.png',
@@ -59,7 +59,7 @@ class SalesDetailsBottle extends StatelessWidget {
       floatingActionButton: PrimaryButton_Widget(text: "Continue", onPressed: () {
 
       },),
-      body: Consumer<Salesmanhomescreencontroller>(
+      body: Consumer<SalesmenHomescreenController>(
         builder: (context,saleValue,child) {
           return Container(
             width: 500,
