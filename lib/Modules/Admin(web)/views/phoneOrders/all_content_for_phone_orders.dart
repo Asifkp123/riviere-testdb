@@ -399,7 +399,7 @@ Widget allPendingContentForPhoneOrders(BuildContext context) {
                         ],
                       ),
                       sizedBoxHT10,
-                      Consumer<Salesmanhomescreencontroller>(
+                      Consumer<SalesmenHomescreenController>(
                         builder: (context, ref, child) {
                           var customerName;
                           return ref.isUpdateDeliveryTime == true &&

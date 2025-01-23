@@ -23,39 +23,49 @@ class CalendarTextfield_Widget extends StatelessWidget {
         onTap: () {
           onTapFunction(context);
         },
-        child: TextField(
-          onTap: () {
-            onTapFunction(context);
-          },
-          readOnly: true,
-          style: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: font14,
-              color: black0000,
-            ),
-          ),
-          controller: datePickerController,
-          //readOnly: true,
-          decoration: InputDecoration(
-            contentPadding: EdgeInsets.only(bottom: 8),
-            hintText: label,
-            // label: Text(
-            //   label!,
-            //   style: GoogleFonts.poppins(
-            //     textStyle: TextStyle(
-            //       fontSize: font14,
-            //       color: grey5454,
-            //     ),
-            //   ),
-            // ),
-            focusedBorder: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            suffixIcon: Icon(
-              Icons.calendar_month_outlined,
-              color: iconColor ?? blue3F9D,
-            ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 8.0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: TextField(
+                  onTap: () {
+                    onTapFunction(context);
+                  },
+                  readOnly: true,
+                  style: GoogleFonts.poppins(
+                    textStyle: TextStyle(
+                      fontSize: font14,
+                      color: black0000,
+                    ),
+                  ),
+                  controller: datePickerController,
+                  //readOnly: true,
+                  decoration: InputDecoration(
+                    contentPadding: EdgeInsets.only(bottom: 8),
+                    hintText: label,
+                    // label: Text(
+                    //   label!,
+                    //   style: GoogleFonts.poppins(
+                    //     textStyle: TextStyle(
+                    //       fontSize: font14,
+                    //       color: grey5454,
+                    //     ),
+                    //   ),
+                    // ),
+                    focusedBorder: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    suffixIcon: Icon(
+                      Icons.calendar_month_outlined,
+                      color: iconColor ?? blue3F9D,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

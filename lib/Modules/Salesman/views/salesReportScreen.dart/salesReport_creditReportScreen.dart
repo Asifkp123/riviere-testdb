@@ -18,7 +18,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
   const salesReport_creditReportScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedfromDate,
@@ -32,7 +32,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
 
   Future<void> _selectToDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedToDate,
@@ -46,7 +46,7 @@ class salesReport_creditReportScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Column(

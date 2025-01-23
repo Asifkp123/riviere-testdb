@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
@@ -11,13 +13,20 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
+
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/couponBookSaleDatePicker.dart';
 class CouponBookSaleScreen extends StatelessWidget {
   const CouponBookSaleScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerCouponsBookSaleController.text =
+        DateFormat('dd-MM-yyyy').format(value.couponsBookSaleDate);
 
     final mediaQuery = MediaQuery.of(context);
     final height = mediaQuery.size.height;
@@ -35,9 +44,66 @@ class CouponBookSaleScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _buildSearchAndFilterRow(width),
-              _buildDatePickerRow(height, width),
-              const Container_Widget(
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+                child: SearchBar_Widget(
+                  length: width,
+                  label: "Search",
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    height: height / 18.7,
+                    width: width / 1.3,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: TextField(
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: value.datePickerCouponsBookSaleController,
+                      //readOnly: true,
+                      decoration: const InputDecoration(
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    height:height/18,
+                    width: width/7.7,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color:whiteFFFF,
+                    ),
+                    child:
+                    IconButton(
+                      color:black0000 ,
+                      icon: Icon(Icons.calendar_month_outlined,
+                        color: CupertinoColors.black,),
+                      onPressed: () {
+                        value.toggleCouponsBookSaleContainerVisibility();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT5,
+              if (value.isCouponsBookSaleContainerVisible)
+                CouponsBookSale_DatePicker(),
+
+                const Container_Widget(
                 backgroundColor: violetC9F8,
                 title: 'Coupon Book Sale',
                 paymentData: '365 AED',

@@ -2929,10 +2929,8 @@ class _SalesDetailsScreen_salesmangerState
                   width: width / 1.1,
                   fontweight: wt400,
                   onPressed: () {
-                    // showAddOtherProductDialog2(context);
-                    callNext(SalesDetailsBottle(), context);
+                    showAddOtherProductDialog2(context);
                   }),
-
             ),
             Container(
               margin: const EdgeInsets.only(right: 16, left: 16, top: 16),

@@ -290,9 +290,7 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        // home: BottomNavigation(),
-        // home: BottomNavigation(),
-        // home: NavBarScreen_Driver(),
+        // home: BottomNavigationBarForSubscriberCustomer(),
         home: NavBarScreen(),
         // home: CouponPageLogInApp(),
       ),

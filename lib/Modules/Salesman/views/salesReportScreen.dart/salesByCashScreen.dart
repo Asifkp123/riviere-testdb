@@ -3,20 +3,17 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-
 import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
-import '../../../../Widgets/calendarBox_Widget.dart';
-import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
-import '../../../../Widgets/containerWidgets/salseByCashDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/salseByCashDatePicker.dart';
 
 class SalesByCashScreen extends StatelessWidget {
   const SalesByCashScreen({super.key});
@@ -45,17 +42,12 @@ class SalesByCashScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              child: SearchBar_Widget(
+                length: width,
+                label: "Search",
+              ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,

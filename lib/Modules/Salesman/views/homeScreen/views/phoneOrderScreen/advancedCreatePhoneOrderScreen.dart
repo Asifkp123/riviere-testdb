@@ -29,7 +29,7 @@ class _AdvancedCreatePhoneOrderScreenState
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<Salesmanhomescreencontroller>(context);
+    final provider = Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(

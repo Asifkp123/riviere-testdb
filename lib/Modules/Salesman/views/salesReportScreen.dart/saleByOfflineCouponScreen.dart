@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -13,7 +14,7 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
-import '../../../../Widgets/containerWidgets/salseByOflineCouponDatePicker.dart';
+import '../../widgets/salseByOflineCouponDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
@@ -29,7 +30,7 @@ class saleByOfflineCouponScreen extends StatelessWidget {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
     value.datePickerSalesByOfflineCouponController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByCardDate);
+        DateFormat('dd-MM-yyyy').format(value.salesByOfflineCouponDate);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
@@ -48,29 +49,59 @@ class saleByOfflineCouponScreen extends StatelessWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 15.0),
-              child: SizedBox(
-                height: 50,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      flex: 2,
-                      child: SearchBar_Widget_SalseReport(
-                        label: "Search ",
-                        // length: width / 1.3,
-                      ),
-                    ),
-                    sizedBoxWT5,
-                    SizedBox(
-                      height: 50,
-                      child: const CalenderBoxWithDate_Widget_SalseReport(
-                        iconColor: blue3F9D,
-                      ),
-                    ),
-                  ],
-                ),
+              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              child: SearchBar_Widget(
+                length: width,
+                label: "Search",
               ),
+            ),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Container(
+                  height: height / 18.7,
+                  width: width / 1.3,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: TextField(
+                    keyboardType: const TextInputType.numberWithOptions(),
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    controller: value.datePickerSalesByOfflineCouponController,
+                    //readOnly: true,
+                    decoration: const InputDecoration(
+                      focusedBorder: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                    ),
+                  ),
+                ),
+                Container(
+                  height:height/18,
+                  width: width/7.7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color:whiteFFFF,
+                  ),
+                  child:
+                  IconButton(
+                    color:black0000 ,
+                    icon: Icon(Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,),
+                    onPressed: () {
+                      value.toggleSalesByOfflineCouponContainerVisibility();
+                    },
+                  ),
+                ),
+              ],
             ),
             sizedBoxHT5,
             if(value.isSalesByOfflineCouponContainerVisible)

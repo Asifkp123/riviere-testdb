@@ -87,11 +87,12 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+
+
   /// increment and Decrement For Transfer To Route 102
   // increment and decrement for Tranfer PetBottles To
 
-  List<int> itemCountsPetBottlesTo =
-      List.generate(4, (_) => 0); // Each item value store
+  List<int> itemCountsPetBottlesTo = List.generate(4, (_) => 0); // Each item value store
 
   void incrementPetBottlesTo(int index) {
     itemCountsPetBottlesTo[index]++;
@@ -107,8 +108,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
 // increment and decrement for Tranfer Accessories To
 
-  List<int> itemCountsAccessoriesTo =
-      List.generate(5, (_) => 0); // Each item value store
+  List<int> itemCountsAccessoriesTo = List.generate(5, (_) => 0); // Each item value store
 
   void incrementAccessoriesTo(int index) {
     itemCountsAccessoriesTo[index]++;
@@ -122,11 +122,10 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
-  /// increment and Decrement For Transfer From Route 102
+/// increment and Decrement For Transfer From Route 102
   // increment and decrement for Tranfer PetBottles From
 
-  List<int> itemCountsPetBottlesFrom =
-      List.generate(4, (_) => 0); // Each item value store
+  List<int> itemCountsPetBottlesFrom = List.generate(4, (_) => 0); // Each item value store
 
   void incrementPetBottlesFrom(int index) {
     itemCountsPetBottlesFrom[index]++;
@@ -140,10 +139,10 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     }
   }
 
+
 // increment and decrement for Tranfer Accessories From
 
-  List<int> itemCountsAccessoriesFrom =
-      List.generate(5, (_) => 0); // Each item value store
+  List<int> itemCountsAccessoriesFrom = List.generate(5, (_) => 0); // Each item value store
 
   void incrementAccessoriesFrom(int index) {
     itemCountsAccessoriesFrom[index]++;
@@ -170,6 +169,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
       visibleIndexes.add(index);
       notifyListeners();
     }
+
   }
 
 // container remove wareHouseList AproveClick time
@@ -215,8 +215,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   // date Picker for sales Report DashBoard
 
-  final TextEditingController datePickerDashBoardController =
-      TextEditingController();
+  final TextEditingController datePickerDashBoardController = TextEditingController();
 
   DateTime _selectedDate = DateTime.now();
 
@@ -236,19 +235,9 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+
   // salse by card
-
-  bool _isContainerVisible = false;
-
-  bool get isContainerVisible => _isContainerVisible;
-
-  void toggleContainerVisibility() {
-    _isContainerVisible = !_isContainerVisible;
-    notifyListeners();
-  }
-
-  final TextEditingController datePickerSalesByCardController =
-      TextEditingController();
+  final TextEditingController datePickerSalesByCardController = TextEditingController();
 
   DateTime _salesByCardDate = DateTime.now();
 
@@ -259,9 +248,17 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _isContainerVisible = false;
+
+  bool get isContainerVisible => _isContainerVisible;
+
+  void toggleContainerVisibility() {
+    _isContainerVisible = !_isContainerVisible;
+    notifyListeners();
+  }
+
 // sales credit
-  final TextEditingController datePickerSalesByCreditController =
-      TextEditingController();
+  final TextEditingController datePickerSalesByCreditController = TextEditingController();
 
   DateTime _salesByCreditDate = DateTime.now();
 
@@ -282,8 +279,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
   }
 
   // salse byOnline Coupons
-  final TextEditingController datePickerSalesByOnlineCouponController =
-      TextEditingController();
+  final TextEditingController datePickerSalesByOnlineCouponController = TextEditingController();
 
   DateTime _salesByOnlineCouponDate = DateTime.now();
 
@@ -296,19 +292,16 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   bool _isSalesByOnlineCouponContainerVisible = false;
 
-  bool get isSalesByOnlineCouponContainerVisible =>
-      _isSalesByOnlineCouponContainerVisible;
+  bool get isSalesByOnlineCouponContainerVisible => _isSalesByOnlineCouponContainerVisible;
 
   void toggleSalesByOnlineCouponContainerVisibility() {
-    _isSalesByOnlineCouponContainerVisible =
-        !_isSalesByOnlineCouponContainerVisible;
+    _isSalesByOnlineCouponContainerVisible = !_isSalesByOnlineCouponContainerVisible;
     notifyListeners();
   }
 
   // salse by ofline
 
-  final TextEditingController datePickerSalesByOfflineCouponController =
-      TextEditingController();
+  final TextEditingController datePickerSalesByOfflineCouponController = TextEditingController();
 
   DateTime _salesByOfflineCouponDate = DateTime.now();
 
@@ -321,19 +314,16 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   bool _isSalesByOfflineCouponContainerVisible = false;
 
-  bool get isSalesByOfflineCouponContainerVisible =>
-      _isSalesByOfflineCouponContainerVisible;
+  bool get isSalesByOfflineCouponContainerVisible => _isSalesByOfflineCouponContainerVisible;
 
   void toggleSalesByOfflineCouponContainerVisibility() {
-    _isSalesByOfflineCouponContainerVisible =
-        !_isSalesByOfflineCouponContainerVisible;
+    _isSalesByOfflineCouponContainerVisible = !_isSalesByOfflineCouponContainerVisible;
     notifyListeners();
   }
 
   // corporate customer
 
-  final TextEditingController datePickerCorporateCustomerController =
-      TextEditingController();
+  final TextEditingController datePickerCorporateCustomerController = TextEditingController();
 
   DateTime _corporateCustomerDate = DateTime.now();
 
@@ -346,19 +336,16 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   bool _isCorporateCustomerContainerVisible = false;
 
-  bool get isCorporateCustomerContainerVisible =>
-      _isCorporateCustomerContainerVisible;
+  bool get isCorporateCustomerContainerVisible => _isCorporateCustomerContainerVisible;
 
   void toggleCorporateCustomerContainerVisibility() {
-    _isCorporateCustomerContainerVisible =
-        !_isCorporateCustomerContainerVisible;
+    _isCorporateCustomerContainerVisible = !_isCorporateCustomerContainerVisible;
     notifyListeners();
   }
 
   // Coupons Book Sale controller
 
-  final TextEditingController datePickerCouponsBookSaleController =
-      TextEditingController();
+  final TextEditingController datePickerCouponsBookSaleController = TextEditingController();
 
   DateTime _couponsBookSaleDate = DateTime.now();
 
@@ -371,8 +358,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
   bool _isCouponsBookSaleContainerVisible = false;
 
-  bool get isCouponsBookSaleContainerVisible =>
-      _isCouponsBookSaleContainerVisible;
+  bool get isCouponsBookSaleContainerVisible => _isCouponsBookSaleContainerVisible;
 
   void toggleCouponsBookSaleContainerVisibility() {
     _isCouponsBookSaleContainerVisible = !_isCouponsBookSaleContainerVisible;
@@ -381,8 +367,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
 // Sales By Cash controller
 
-  final TextEditingController datePickerSalesByCashController =
-      TextEditingController();
+  final TextEditingController datePickerSalesByCashController = TextEditingController();
 
   DateTime _salesByCashDate = DateTime.now();
 
@@ -404,8 +389,7 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
 
 // Sales Report Controller
 
-  final TextEditingController datePickerSalesReportController =
-      TextEditingController();
+  final TextEditingController datePickerSalesReportController = TextEditingController();
 
   DateTime _salesReportDate = DateTime.now();
 
@@ -424,4 +408,74 @@ class SalesExecutiveHomeScreenController with ChangeNotifier {
     _isSalesReportContainerVisible = !_isSalesReportContainerVisible;
     notifyListeners();
   }
+
+  // Maintenance Charge Controller
+
+  final TextEditingController datePickerMaintenanceChargeController = TextEditingController();
+
+  DateTime _maintenanceChargeDate = DateTime.now();
+
+  DateTime get maintenanceChargeDate => _maintenanceChargeDate;
+
+  void updateMaintenanceChargeDate(DateTime newDate) {
+    _maintenanceChargeDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isMaintenanceChargeContainerVisible = false;
+
+  bool get isMaintenanceChargeContainerVisible => _isMaintenanceChargeContainerVisible;
+
+  void toggleMaintenanceChargeContainerVisibility() {
+    _isMaintenanceChargeContainerVisible = !_isMaintenanceChargeContainerVisible;
+    notifyListeners();
+  }
+
+  // Penalty Controller
+
+  final TextEditingController datePickerPenaltyController = TextEditingController();
+
+  DateTime _penaltyDate = DateTime.now();
+
+  DateTime get penaltyDate => _penaltyDate;
+
+  void updatePenaltyDate(DateTime newDate) {
+    _penaltyDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isPenaltyContainerVisible = false;
+
+  bool get isPenaltyContainerVisible => _isPenaltyContainerVisible;
+
+  void togglePenaltyContainerVisibility() {
+    _isPenaltyContainerVisible = !_isPenaltyContainerVisible;
+    notifyListeners();
+  }
+
+
+  // Company Adjustment Controller
+
+  final TextEditingController datePickerCompanyAdjustmentController = TextEditingController();
+
+  DateTime _companyAdjustmentDate = DateTime.now();
+
+  DateTime get companyAdjustmentDate => _companyAdjustmentDate;
+
+  void updateCompanyAdjustmentDate(DateTime newDate) {
+    _companyAdjustmentDate = newDate;
+    notifyListeners();
+  }
+
+  bool _isCompanyAdjustmentContainerVisible = false;
+
+  bool get isCompanyAdjustmentContainerVisible => _isCompanyAdjustmentContainerVisible;
+
+  void toggleCompanyAdjustmentContainerVisibility() {
+    _isCompanyAdjustmentContainerVisible = !_isCompanyAdjustmentContainerVisible;
+    notifyListeners();
+  }
+
+
+
 }

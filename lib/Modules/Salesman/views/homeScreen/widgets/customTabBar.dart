@@ -15,7 +15,7 @@ class CustomTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final categoryProvider = Provider.of<Salesmanhomescreencontroller>(context);
+    final categoryProvider = Provider.of<SalesmenHomescreenController>(context);
     String selectedCategory = categoryProvider.selectedCategory;
     return Container(
       width: double.infinity,

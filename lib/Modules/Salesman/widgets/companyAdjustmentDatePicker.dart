@@ -4,9 +4,10 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
-class SalesByCardDatePicker extends StatelessWidget {
+class CompanyAdjustment_DatePicker extends StatelessWidget {
+
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
@@ -26,8 +27,8 @@ class SalesByCardDatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByCardController.text = "Current Month";
-                value.toggleContainerVisibility();
+                value.datePickerCompanyAdjustmentController.text = "Current Month";
+                value.toggleCompanyAdjustmentContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -51,8 +52,8 @@ class SalesByCardDatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByCardController.text = "Last Month";
-                value.toggleContainerVisibility();
+                value.datePickerCompanyAdjustmentController.text = "Last Month";
+                value.toggleCompanyAdjustmentContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -78,16 +79,16 @@ class SalesByCardDatePicker extends StatelessWidget {
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
                   context: context,
-                  initialDate: value.selectedDate,
+                  initialDate: value.companyAdjustmentDate,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateSalesByCardDate(pickedDate);
-                  value.datePickerSalesByCardController.text =
+                  value.updateCompanyAdjustmentDate(pickedDate);
+                  value.datePickerCompanyAdjustmentController.text =
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleContainerVisibility();
+                value.toggleCompanyAdjustmentContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
