@@ -28,7 +28,8 @@ Widget CouponListWidgetLogInApp(BuildContext context) {
       shrinkWrap: true,
       physics: ScrollPhysics(),
       itemBuilder: (context, index) {
-        return Container(
+        return
+          Container(
           margin: EdgeInsets.symmetric(vertical: 8),
           width: width * 0.14,
           decoration: BoxDecoration(

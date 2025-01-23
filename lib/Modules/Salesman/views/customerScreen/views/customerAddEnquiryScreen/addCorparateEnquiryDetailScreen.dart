@@ -2,18 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
+import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Providers/MainProvider.dart';
+import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
-import '../../../../../../Constants/SizedBox.dart';
-import '../../../../../../Constants/fontSize.dart';
-import '../../../../../../Constants/fontWeights.dart';
-import '../../../../../../Constants/myColors.dart';
-import '../../../../../../Providers/MainProvider.dart';
-import '../../../../../../Widgets/TextFormField_Widget.dart';
-import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-import '../../../../../../Widgets/calendarTextfield_Widget.dart';
-import '../../../../../../Widgets/locationTextfield_Widget.dart';
-import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
+import 'package:riviere/Widgets/locationTextfield_Widget.dart';
+import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
+//
+// import '../../../../../../Constants/SizedBox.dart';
+// import '../../../../../../Constants/fontSize.dart';
+// import '../../../../../../Constants/fontWeights.dart';
+// import '../../../../../../Constants/myColors.dart';
+// import '../../../../../../Providers/MainProvider.dart';
+// import '../../../../../../Widgets/TextFormField_Widget.dart';
+// import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+// import '../../../../../../Widgets/calendarTextfield_Widget.dart';
+// import '../../../../../../Widgets/locationTextfield_Widget.dart';
+// import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
+// import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 
 class Addcorparateenquirydetailscreen extends StatelessWidget {
   const Addcorparateenquirydetailscreen({super.key});

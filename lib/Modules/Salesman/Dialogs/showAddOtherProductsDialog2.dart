@@ -52,7 +52,8 @@ void showAddOtherProductDialog2(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20.0),
           ),
-          child: Stack(
+          child:
+          Stack(
             children: [
               Container(
                 width: 500,
@@ -267,15 +268,6 @@ void showAddOtherProductDialog2(
                             )),
                       ),
 
-                      // ListView.builder(
-                      //     itemCount: bottlename.length,
-                      //     shrinkWrap: true,
-                      //     physics: NeverScrollableScrollPhysics(),
-                      //     itemBuilder: (BuildContext context, int index) {
-                      //       return InkWell(onTap: (){},
-                      //         child:
-                      //       );
-                      //     }),
                       Padding(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 16, vertical: 10),
