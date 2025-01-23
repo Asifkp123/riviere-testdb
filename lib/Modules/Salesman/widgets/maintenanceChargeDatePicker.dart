@@ -4,9 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
-class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
+class MaintenancechargeDatepicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
@@ -26,8 +26,8 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByOnlineCouponController.text = "Current Month";
-                value.toggleSalesByOnlineCouponContainerVisibility();
+                value.datePickerMaintenanceChargeController.text = "Current Month";
+                value.toggleMaintenanceChargeContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -51,8 +51,8 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByOnlineCouponController.text = "Last Month";
-                value.toggleSalesByOnlineCouponContainerVisibility();
+                value.datePickerMaintenanceChargeController.text =  'Last Month';
+                value.toggleMaintenanceChargeContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -78,16 +78,16 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
                   context: context,
-                  initialDate: value.salesByOnlineCouponDate,
+                  initialDate: value.maintenanceChargeDate,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateSalesByOnlineCouponDate(pickedDate);
-                  value.datePickerSalesByOnlineCouponController.text =
+                  value.updateMaintenanceChargeDate(pickedDate);
+                  value.datePickerMaintenanceChargeController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleSalesByOnlineCouponContainerVisibility();
+                value.toggleMaintenanceChargeContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

@@ -24,7 +24,7 @@ class CorporateCustomersScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Corporate Customers',
-        fontSize: 16,
+        fontSize: 16,backgroundColor: whiteFFFF,
         fontWeight: wt600,
         onBackPressed: () {
           Navigator.pop(context);

@@ -6,14 +6,65 @@ class Createphoneorderscreencontroller with ChangeNotifier {
   bool _isFloorExpanded = false;
   bool _isRoomExpanded = false;
   String? _selectedFloor;
+  String? _selectedBuilding;
+  String? _selectedRoom;
+  String searchQuery = "";
+
+  final List<String> buildings = [
+    'Burj Khalifa',
+    'Burj Al Arab',
+    'Emirates Towers',
+    'Jumeirah Beach Hotel',
+  ];
+
+  final List<String> floors = [
+    'Route 105 A',
+    'Route 105 B',
+    'Route 105 C',
+    'Route 205 A',
+    'Route 305 A',
+  ];
+
+  final List<String> rooms = ['101 A', '101 B', '101 C', '101 D'];
+  int saleCount = 0;
+
+  void incrementSale() {
+    saleCount++;
+    notifyListeners();
+  }
+
+  void decrementSale() {
+    if (saleCount > 0) {
+      saleCount--;
+      notifyListeners();
+    }
+  }
+
+  final TextEditingController buildingController = TextEditingController();
+  final TextEditingController floorController = TextEditingController();
+  final TextEditingController roomController = TextEditingController();
 
   bool get isBuildingExpanded => _isExpanded;
-  bool get isFloorExpanded => _isExpanded;
-  bool get isRoomExpanded => _isExpanded;
+  bool get isFloorExpanded => _isFloorExpanded;
+  bool get isRoomExpanded => _isRoomExpanded;
 
   String? get selectedFloor => _selectedFloor;
+  String? get selectedBuilding => _selectedBuilding;
+  String? get selectedRoom => _selectedRoom;
 
-  void toggleExpansion() {
+  bool? isShowSearchList;
+
+  void showSearchList() {
+    isShowSearchList = true;
+    notifyListeners();
+  }
+
+  void toggleBuildingExpansion() {
+    _isExpanded = !_isExpanded;
+    notifyListeners();
+  }
+
+  void toggleFloorExpansion() {
     _isFloorExpanded = !_isFloorExpanded;
     notifyListeners();
   }
@@ -23,49 +74,32 @@ class Createphoneorderscreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
-  void toggleBuildingExpansion() {
-    _isExpanded = !_isExpanded;
+  void selectBuilding(String building) {
+    _selectedBuilding = building;
+    _isExpanded = false;
+    searchQuery = "";
+    buildingController.text = building;
     notifyListeners();
   }
 
-  void selectFloor(String floor) {
+  void selectFloor(String? floor) {
     _selectedFloor = floor;
-    _isFloorExpanded = false; // Collapse dropdown after selection
+    _isFloorExpanded = false;
+    searchQuery = "";
+    floorController.text = floor ?? "";
     notifyListeners();
   }
-
-  int _saleCount = 5;
-
-  int get saleCount => _saleCount;
-
-  void incrementSale() {
-    _saleCount++;
-    notifyListeners();
-  }
-
-  void decrementSale() {
-    if (_saleCount > 0) {
-      _saleCount--;
-      notifyListeners();
-    }
-  }
-
-  String? _selectedRoom;
-
-  String? get selectedRoom => _selectedRoom;
 
   void selectRoom(String room) {
     _selectedRoom = room;
-    _isRoomExpanded = false; // Collapse dropdown after selection
+    _isRoomExpanded = false;
+    searchQuery = "";
+    roomController.text = room;
     notifyListeners();
   }
 
-  String? _selectedBuilding;
-  String? get selectedBuilding => _selectedBuilding;
-
-  void selectBuilding(String building) {
-    _selectedBuilding = building;
-    _isExpanded = false; // Collapse the dropdown after selection
+  void updateSearchQuery(String query) {
+    searchQuery = query;
     notifyListeners();
   }
 
@@ -77,7 +111,7 @@ class Createphoneorderscreencontroller with ChangeNotifier {
 
   void updateDateReport(String newDate) {
     _dateValue = newDate;
-    notifyListeners(); // Notify listeners to rebuild the UI
+    notifyListeners();
   }
 
   void hideDateText() {
@@ -106,8 +140,10 @@ class Createphoneorderscreencontroller with ChangeNotifier {
       TextEditingController();
   TextEditingController datePickerControllerSalesByCash =
       TextEditingController();
-  TextEditingController datePickerControllerCorporateCustomer = TextEditingController();
-  TextEditingController datePickerControllerCouponsBookSale = TextEditingController();
+  TextEditingController datePickerControllerCorporateCustomer =
+      TextEditingController();
+  TextEditingController datePickerControllerCouponsBookSale =
+      TextEditingController();
 
   void updateDate(String date) {
     datePickerController.text = date;
@@ -161,6 +197,19 @@ class Createphoneorderscreencontroller with ChangeNotifier {
 
   void updateDateCouponsBookSale(String date) {
     datePickerControllerCouponsBookSale.text = date;
+    notifyListeners();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container();
+  }
+
+  List<String> get timeOptions => ['Morning', 'Afternoon', 'Evening'];
+  String? selectedTime;
+
+  void updateSelectedTime(String? newValue) {
+    selectedTime = newValue;
     notifyListeners();
   }
 }

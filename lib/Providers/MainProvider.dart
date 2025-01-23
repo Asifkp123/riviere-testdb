@@ -32,8 +32,11 @@ class MainProvider with ChangeNotifier {
     showStoreOperatorGM = true;
     notifyListeners();
   }
-
-
+  void updateSelectedCustomerType(int type) {
+    selectedCustomerType = type;
+    notifyListeners();
+  }
+  int selectedCustomerType = 0;
 
   String currentInformationTab = 'All';
 
@@ -123,7 +126,6 @@ class MainProvider with ChangeNotifier {
   void updatePhoneOrderTab(String item) {
     currentPhoneOrderTab = item;
     notifyListeners();
-
   }
 
   int _quantity = 1;
@@ -173,7 +175,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners();
     }
   }
-
 
   // Map<String, dynamic> _currentPendingTaskTab = {'icon': Icons.add, 'label': 'Call Back'};
   //
@@ -269,6 +270,30 @@ class MainProvider with ChangeNotifier {
     isBachelor = value;
     notifyListeners();
   }
+
+  // for saleexecutive
+  bool isSaleBachelor = false;
+  void toggleSaleBachelor(bool value) {
+    isBachelor = value;
+    notifyListeners();
+  }
+
+  bool isSaleSameAsMobile = false;
+  String salemobileNumber = '';
+
+  void toggleSaleSameAsMobile(bool value) {
+    isSaleSameAsMobile = value;
+    whatsappNumber = isSaleSameAsMobile ? salemobileNumber : '';
+    notifyListeners();
+  }
+
+  bool isSaleExistingCustomer = false;
+  void saleExistingCustomer(bool value) {
+    isExistingCustomer = value;
+    notifyListeners();
+  }
+
+  ///
 
   bool isNewBachelor = false;
   void toggleNewCustomerBachelor(bool value) {
@@ -375,6 +400,7 @@ class MainProvider with ChangeNotifier {
     _selectedFilter = filter;
     notifyListeners();
   }
+
   /// filter chip for driver
   String _selectedDriverFilter = 'All';
 
@@ -384,6 +410,7 @@ class MainProvider with ChangeNotifier {
     _selectedDriverFilter = filter;
     notifyListeners();
   }
+
   String currentFilter = 'Route'; // Renamed from selectedFilter
   String currentRoute = 'All'; // Renamed from selectedRoute
   String currentBottle = 'Five Gallon Bottle'; // Renamed from selectedBottle
@@ -400,12 +427,11 @@ class MainProvider with ChangeNotifier {
     currentBottle = bottle;
     notifyListeners(); // Notify listeners to update UI
   }
+
   void updateSelectedBottleR(String bottle) {
     currentBottleR = bottle;
     notifyListeners(); // Notify listeners to update UI
   }
-
-
 
   /// filter chip for salesExecutive
   String _selectedSalesFilter = 'All';
@@ -1150,8 +1176,8 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-  DateTime? onVacationMonthDateGM;  // Selected month (DateTime) for onVacation
-  String? selectedVacationWeek;  // Selected week (String) for onVacation
+  DateTime? onVacationMonthDateGM; // Selected month (DateTime) for onVacation
+  String? selectedVacationWeek; // Selected week (String) for onVacation
 
 // Method to pick a month for onVacation
   void monthDateOnVacationGM(BuildContext context) async {
@@ -1164,7 +1190,8 @@ class MainProvider with ChangeNotifier {
     if (pickedDate != null) {
       onVacationMonthDateGM =
           pickedDate; // Store the selected month and year for onVacation
-      selectedVacationWeek = null; // Reset selected week when a new month is selected
+      selectedVacationWeek =
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1172,8 +1199,10 @@ class MainProvider with ChangeNotifier {
 // Method to calculate weeks of the selected month for onVacation
   List<String> getWeeksInVacationMonth(DateTime selectedDate) {
     List<String> weeks = [];
-    DateTime firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    DateTime lastDayOfMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime firstDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime lastDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1182,8 +1211,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}"
-      );
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1194,7 +1222,6 @@ class MainProvider with ChangeNotifier {
     selectedVacationWeek = week; // Assign the selected week for onVacation
     notifyListeners(); // Notify widgets of changes
   }
-
 
   DateTime? selectedPhOrdFromDateGM;
   void fromDatePhoneOrderGM(BuildContext context) async {
@@ -1209,7 +1236,6 @@ class MainProvider with ChangeNotifier {
       notifyListeners(); // Notify widgets of the change
     }
   }
-
 
   DateTime? selectedPhOrdToDateGM;
 
@@ -1226,9 +1252,8 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-
-  DateTime? selectedPhoneOrderMonthDateGM;  // Selected month (DateTime)
-  String? selectedPhoneOrderWeek;  // Selected week (String)
+  DateTime? selectedPhoneOrderMonthDateGM; // Selected month (DateTime)
+  String? selectedPhoneOrderWeek; // Selected week (String)
 
 // Method to pick a month for the phone order page
   void phoneOrderMonthPicker(BuildContext context) async {
@@ -1241,7 +1266,8 @@ class MainProvider with ChangeNotifier {
     if (pickedDate != null) {
       selectedPhoneOrderMonthDateGM =
           pickedDate; // Store the selected month and year
-      selectedPhoneOrderWeek = null; // Reset selected week when a new month is selected
+      selectedPhoneOrderWeek =
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1249,8 +1275,10 @@ class MainProvider with ChangeNotifier {
 // Method to calculate weeks for the selected month for the phone order page
   List<String> calculatePhoneOrderWeeks(DateTime selectedDate) {
     List<String> weeks = [];
-    DateTime firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    DateTime lastDayOfMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime firstDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime lastDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1259,8 +1287,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}"
-      );
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1271,10 +1298,6 @@ class MainProvider with ChangeNotifier {
     selectedPhoneOrderWeek = week;
     notifyListeners(); // Notify widgets of changes
   }
-
-
-
-
 
   DateTime? selectedTicketFromDateGM;
   void fromDateTicketGM(BuildContext context) async {
@@ -1343,10 +1366,8 @@ class MainProvider with ChangeNotifier {
   //   }
   // }
 
-
-
- // Selected month (DateTime)
-  String? selectedWeek;  // Selected week (String)
+  // Selected month (DateTime)
+  String? selectedWeek; // Selected week (String)
 
   // Method to pick a month
   void monthDateTicketGM(BuildContext context) async {
@@ -1357,7 +1378,8 @@ class MainProvider with ChangeNotifier {
       lastDate: DateTime(2100),
     );
     if (pickedDate != null) {
-      selectedTicketMonthDateGM = pickedDate; // Store the selected month and year
+      selectedTicketMonthDateGM =
+          pickedDate; // Store the selected month and year
       selectedWeek = null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
@@ -1366,8 +1388,10 @@ class MainProvider with ChangeNotifier {
   // Method to calculate weeks of the selected month
   List<String> getWeeksInMonth(DateTime selectedDate) {
     List<String> weeks = [];
-    DateTime firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    DateTime lastDayOfMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime firstDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime lastDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1376,8 +1400,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}"
-      );
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1388,12 +1411,6 @@ class MainProvider with ChangeNotifier {
     selectedWeek = week;
     notifyListeners(); // Notify widgets of changes
   }
-
-
-
-
-
-
 
   DateTime? selectedSplitFromDate;
   void fromDateSplitAccount(BuildContext context) async {
@@ -1505,8 +1522,9 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-  DateTime? selectedSplitAmountMonthDateGM;  // Selected month (DateTime) for split amount
-  String? selectedSplitAmountWeek;  // Selected week (String) for split amount
+  DateTime?
+      selectedSplitAmountMonthDateGM; // Selected month (DateTime) for split amount
+  String? selectedSplitAmountWeek; // Selected week (String) for split amount
 
 // Method to pick a month for split amount
   void monthDateSplitAmount(BuildContext context) async {
@@ -1519,7 +1537,8 @@ class MainProvider with ChangeNotifier {
     if (pickedDate != null) {
       selectedSplitAmountMonthDateGM =
           pickedDate; // Store the selected month and year for split amount
-      selectedSplitAmountWeek = null; // Reset selected week when a new month is selected
+      selectedSplitAmountWeek =
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1527,8 +1546,10 @@ class MainProvider with ChangeNotifier {
 // Method to calculate weeks of the selected month for split amount
   List<String> getWeeksInSplitAmountMonth(DateTime selectedDate) {
     List<String> weeks = [];
-    DateTime firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    DateTime lastDayOfMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime firstDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime lastDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1537,8 +1558,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}"
-      );
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1549,11 +1569,6 @@ class MainProvider with ChangeNotifier {
     selectedSplitAmountWeek = week;
     notifyListeners(); // Notify widgets of changes
   }
-
-
-
-
-
 
   DateTime? selectedCashierDate;
   void dateCashier(BuildContext context) async {
@@ -1814,8 +1829,8 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-  DateTime? selectedLocShiftedMonthDateGM;  // Selected month (DateTime)
-  String? selectedLocShiftedWeek;  // Selected week (String)
+  DateTime? selectedLocShiftedMonthDateGM; // Selected month (DateTime)
+  String? selectedLocShiftedWeek; // Selected week (String)
 
 // Method to pick a month for the LocShifted page
   void locShiftedMonthPicker(BuildContext context) async {
@@ -1828,7 +1843,8 @@ class MainProvider with ChangeNotifier {
     if (pickedDate != null) {
       selectedLocShiftedMonthDateGM =
           pickedDate; // Store the selected month and year
-      selectedLocShiftedWeek = null; // Reset selected week when a new month is selected
+      selectedLocShiftedWeek =
+          null; // Reset selected week when a new month is selected
       notifyListeners(); // Notify widgets of changes
     }
   }
@@ -1836,8 +1852,10 @@ class MainProvider with ChangeNotifier {
 // Method to calculate weeks for the selected month for the LocShifted page
   List<String> calculateLocShiftedWeeks(DateTime selectedDate) {
     List<String> weeks = [];
-    DateTime firstDayOfMonth = DateTime(selectedDate.year, selectedDate.month, 1);
-    DateTime lastDayOfMonth = DateTime(selectedDate.year, selectedDate.month + 1, 0);
+    DateTime firstDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month, 1);
+    DateTime lastDayOfMonth =
+        DateTime(selectedDate.year, selectedDate.month + 1, 0);
 
     DateTime currentWeekStart = firstDayOfMonth;
     while (currentWeekStart.isBefore(lastDayOfMonth)) {
@@ -1846,8 +1864,7 @@ class MainProvider with ChangeNotifier {
         currentWeekEnd = lastDayOfMonth;
       }
       weeks.add(
-          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}"
-      );
+          "${DateFormat('dd MMM').format(currentWeekStart)} - ${DateFormat('dd MMM').format(currentWeekEnd)}");
       currentWeekStart = currentWeekEnd.add(Duration(days: 1));
     }
     return weeks;
@@ -1858,12 +1875,6 @@ class MainProvider with ChangeNotifier {
     selectedLocShiftedWeek = week;
     notifyListeners(); // Notify widgets of changes
   }
-
-
-
-
-
-
 
   String get formattedCusFromDate {
     if (_selectedCusFromDate != null) {
@@ -2236,13 +2247,16 @@ class MainProvider with ChangeNotifier {
     }
   }
 
-  TextEditingController salesManagerHomeScreenFromDateController = TextEditingController();
-  TextEditingController salesManagerHomeScreenToDateController = TextEditingController();
+  TextEditingController salesManagerHomeScreenFromDateController =
+      TextEditingController();
+  TextEditingController salesManagerHomeScreenToDateController =
+      TextEditingController();
 
   DateTime? salesManagerHomeScreenSelectedFromDate;
   DateTime? salesManagerHomeScreenSelectedToDate;
 
-  Future<void> salesManagerHomeScreenSelectFromDate(BuildContext context) async {
+  Future<void> salesManagerHomeScreenSelectFromDate(
+      BuildContext context) async {
     final dateProvider = Provider.of<MainProvider>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
@@ -2250,8 +2264,10 @@ class MainProvider with ChangeNotifier {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (picked != null && picked != dateProvider.salesManagerHomeScreenSelectedFromDate) {
-      dateProvider.salesManagerHomeScreenUpdateFromDate(picked); // Update the date via provider
+    if (picked != null &&
+        picked != dateProvider.salesManagerHomeScreenSelectedFromDate) {
+      dateProvider.salesManagerHomeScreenUpdateFromDate(
+          picked); // Update the date via provider
     }
   }
 
@@ -2263,8 +2279,10 @@ class MainProvider with ChangeNotifier {
       firstDate: DateTime(2000),
       lastDate: DateTime.now(),
     );
-    if (picked != null && picked != dateProvider.salesManagerHomeScreenSelectedToDate) {
-      dateProvider.salesManagerHomeScreenUpdateToDate(picked); // Update the date via provider
+    if (picked != null &&
+        picked != dateProvider.salesManagerHomeScreenSelectedToDate) {
+      dateProvider.salesManagerHomeScreenUpdateToDate(
+          picked); // Update the date via provider
     }
   }
 
@@ -2277,8 +2295,6 @@ class MainProvider with ChangeNotifier {
     salesManagerHomeScreenSelectedToDate = date;
     notifyListeners();
   }
-
-
 
   void salesManagerFromDate(DateTime? date) {
     selectedFromDateSalesManager = date;
@@ -2352,5 +2368,23 @@ class MainProvider with ChangeNotifier {
     notifyListeners();
   }
 
-}
+  //for salesman add enquiry
+  int currentSaleIndex = 0;
+  void updateSaleIndex(int index) {
+    currentSaleIndex = index;
+    notifyListeners();
+  }
 
+  void onItemTapped(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
+
+  Future<void> refreshData() async {
+    setLoading(true); // Set loading state to true
+
+    await Future.delayed(Duration(seconds: 1));
+
+    setLoading(false); // Reset loading state to false
+  }
+}

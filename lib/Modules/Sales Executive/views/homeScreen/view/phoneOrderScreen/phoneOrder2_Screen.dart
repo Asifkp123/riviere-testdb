@@ -31,10 +31,11 @@ class PhoneOrder2Screen extends StatelessWidget {
         backgroundColor: whiteF7F7,
         appBar: Appbar_Widget(
           title: 'Phone Orders',
+          backgroundColor: whiteFFFF,
           onBackPressed: () {
             back(context);
           },
-          height: height / 12.7,
+          height: 66,
         ),
         body: SingleChildScrollView(
           child: Padding(
@@ -42,7 +43,7 @@ class PhoneOrder2Screen extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  height: height / 16.86,
+                  height: 50,
                   width: width / 1.03,
                   padding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                   decoration: BoxDecoration(

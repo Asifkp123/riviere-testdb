@@ -4,9 +4,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
-class salseByCredit_DatePicker extends StatelessWidget {
+class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
@@ -26,8 +26,8 @@ class salseByCredit_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByCreditController.text = "Current Month";
-                value.toggleSalesByCreditContainerVisibility();
+                value.datePickerSalesByOnlineCouponController.text = "Current Month";
+                value.toggleSalesByOnlineCouponContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -51,8 +51,8 @@ class salseByCredit_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByCreditController.text = "Last Month";
-                value.toggleSalesByCreditContainerVisibility();
+                value.datePickerSalesByOnlineCouponController.text = "Last Month";
+                value.toggleSalesByOnlineCouponContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -78,16 +78,16 @@ class salseByCredit_DatePicker extends StatelessWidget {
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
                   context: context,
-                  initialDate: value.salesByCreditDate,
+                  initialDate: value.salesByOnlineCouponDate,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateSalesByCreditDate(pickedDate);
-                  value.datePickerSalesByCreditController.text =
+                  value.updateSalesByOnlineCouponDate(pickedDate);
+                  value.datePickerSalesByOnlineCouponController.text =
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleSalesByCreditContainerVisibility();
+                value.toggleSalesByOnlineCouponContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

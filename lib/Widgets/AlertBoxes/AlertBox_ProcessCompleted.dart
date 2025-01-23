@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Driver/views/navBarScreen_Driver/navBarScreen_Driver.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Modules/Store%20Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 
 import '../../Constants/fontSize.dart';
 import '../../Constants/fontWeights.dart';
 import '../../Constants/myColors.dart';
-import '../../Modules/Sales Executive/views/navBar/bottumNavigation_Widget.dart';
 import '../../Modules/Store Manager/views/navBar_storeManager/navBar_StoreManager.dart';
 import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_transfer_home_for_smweb.dart';
 import '../../Modules/store manager (Web)/views/Inventory Transfer/inventory_warehouse_storemanager_web.dart';

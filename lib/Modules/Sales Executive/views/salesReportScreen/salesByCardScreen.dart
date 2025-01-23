@@ -27,13 +27,15 @@ class salesByCardScreen extends StatelessWidget {
         title: 'Sales By Card',
         fontSize: 16,
         fontWeight: wt600,
+        backgroundColor: whiteFFFF,
         onBackPressed: () {
           Navigator.pop(context);
         },
       ),
       body: SingleChildScrollView(
         child: Column(
-          children: [sizedBoxHT10,
+          children: [
+            sizedBoxHT10,
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 15.0),
               child: SizedBox(

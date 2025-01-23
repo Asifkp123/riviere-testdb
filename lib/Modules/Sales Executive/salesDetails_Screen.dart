@@ -7,7 +7,7 @@ import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenControlle
 import 'package:riviere/Modules/Sales%20Executive/showaddotherproduct_dialogue.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/enquiryButtonTab_Screen.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/widgets/serviceAgreementScreen2.dart';
-import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottumNavigation_Widget.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/widgets/customAlertDialog1.dart';
 

@@ -24,7 +24,7 @@ class saleByOnlineCouponScreen extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         fontSize: 16,
-        fontWeight: wt600,
+        fontWeight: wt600,backgroundColor: whiteFFFF,
         title: 'Sale by Online coupon',
         onBackPressed: () {
           Navigator.pop(context);

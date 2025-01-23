@@ -18,7 +18,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
   const ProductWiseSaleScreen({super.key});
   Future<void> _selectDate(BuildContext context) async {
     final dateProvider =
-        Provider.of<Salesmanhomescreencontroller>(context, listen: false);
+        Provider.of<SalesmenHomescreenController>(context, listen: false);
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: dateProvider.selectedSalesReportFromDate,
@@ -32,7 +32,7 @@ class ProductWiseSaleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<Salesmanhomescreencontroller>(context);
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(

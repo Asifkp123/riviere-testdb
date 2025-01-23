@@ -138,7 +138,7 @@ class CustomersScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final custPro=Provider.of<CustomerStatusScreenController>(context);
+    final custPro = Provider.of<CustomerStatusScreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: FloatingActionButton(
@@ -175,44 +175,42 @@ class CustomersScreen extends StatelessWidget {
               controller: custPro.searchController,
               containerWidget: custPro.selectedContainer.isNotEmpty
                   ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text_Widget(
-                      text: custPro.selectedContainer,
-                      fontSize: font14,
-                      fontweight: wt400,
-                      color: blue3F9D,
-                    ),
-                  ),
-
-                  IconButton(
-                    icon: Icon(Icons.close, color: blue3F9D),
-                    onPressed: () {
-                      custPro.clearContainer();
-                      custPro.searchController.clear();
-                    },
-                    constraints: BoxConstraints(),
-                    padding: EdgeInsets.zero,
-                  ),
-                ],
-              )
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 10),
+                          decoration: BoxDecoration(
+                            color: blueF3FF,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text_Widget(
+                            text: custPro.selectedContainer,
+                            fontSize: font14,
+                            fontweight: wt400,
+                            color: blue3F9D,
+                          ),
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.close, color: blue3F9D),
+                          onPressed: () {
+                            custPro.clearContainer();
+                            custPro.searchController.clear();
+                          },
+                          constraints: BoxConstraints(),
+                          padding: EdgeInsets.zero,
+                        ),
+                      ],
+                    )
                   : null,
-              onChanged: (value) {
-
-              },
+              onChanged: (value) {},
               suffixIcon: custPro.searchController.text.isNotEmpty
                   ? IconButton(
-                icon: const Icon(Icons.close, color: blue3F9D),
-                onPressed: () {
-                  custPro.searchController.clear();
-                },
-              )
+                      icon: const Icon(Icons.close, color: blue3F9D),
+                      onPressed: () {
+                        custPro.searchController.clear();
+                      },
+                    )
                   : null,
             ),
             sizedBoxHT10,
@@ -225,7 +223,8 @@ class CustomersScreen extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => custPro.onContainerSelected('Customer'),
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        padding:
+                            EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: blueF3FF,
                           borderRadius: BorderRadius.circular(8),
@@ -244,7 +243,8 @@ class CustomersScreen extends StatelessWidget {
                     child: GestureDetector(
                       onTap: () => custPro.onContainerSelected('Building'),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 10),
                         decoration: BoxDecoration(
                           color: blueF3FF,
                           borderRadius: BorderRadius.circular(8),
@@ -262,13 +262,13 @@ class CustomersScreen extends StatelessWidget {
               ),
 
             sizedBoxHT10,
-            Expanded(child: getContentForSelectedCategory(custPro.selectedCategory)),
+            Expanded(
+                child: getContentForSelectedCategory(custPro.selectedCategory)),
           ],
         ),
       ),
     );
   }
-
 
   Widget getContentForSelectedCategory(String category) {
     switch (category) {

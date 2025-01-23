@@ -13,11 +13,11 @@ import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../Widgets/calendarBox_Widget.dart';
 import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
-import '../../../../Widgets/containerWidgets/salseByCardDatePicker.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/salseByCardDatePicker.dart';
 
 class salesByCardScreen extends StatelessWidget {
   const salesByCardScreen({super.key});
@@ -47,17 +47,12 @@ class salesByCardScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  child: SearchBar_Widget(
-                    length: width / 1.3,
-                  ),
-                ),
-                Filter_Widget(onPressed: () {})
-              ],
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+              child: SearchBar_Widget(
+                length: width,
+                label: "Search",
+              ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,

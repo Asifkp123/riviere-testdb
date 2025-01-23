@@ -11,15 +11,10 @@ import 'addEnquiryResidence_Screen.dart';
 import 'addEnquiryShop_Screen.dart';
 import 'addEnquiryWatchman_Screen.dart';
 
-class EnquiryButtonTabScreen extends StatefulWidget {
+class EnquiryButtonTabScreen extends StatelessWidget {
   EnquiryButtonTabScreen({super.key});
 
-  @override
-  State<EnquiryButtonTabScreen> createState() => _EnquiryButtonTabScreenState();
-}
-
-class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
-  Future<void> _refreshData() async {
+  Future<void> _refreshData(BuildContext context) async {
     MainProvider mainProvider =
         Provider.of<MainProvider>(context, listen: false);
     mainProvider.setLoading(true); // Set loading state to true
@@ -30,7 +25,7 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
     mainProvider.setLoading(false); // Reset loading state to false
   }
 
-  List<String> buttonName = [
+  final List<String> buttonName = [
     " Residence Customer",
     " Watchman",
     " Corporate Customer",
@@ -45,17 +40,15 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
   ];
 
   @override
-  Widget build(
-    BuildContext context,
-  ) {
-    // final mainProvider = Provider.of<MainProvider>(context);
+  Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
-    // late TabController _tabController;
+
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Add Enquiry',
+        backgroundColor: whiteFFFF,
         onBackPressed: () {
           Navigator.pop(context);
         },
@@ -90,10 +83,9 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                         onTap: () {
                           // Update the selected index when tapped
                           value.selectIndex(index);
-                          _refreshData();
+                          _refreshData(context);
                         },
                         child: Container(
-                          // width: width / 5.5,
                           margin: const EdgeInsets.symmetric(horizontal: 6),
                           padding: const EdgeInsets.symmetric(
                               horizontal: 15, vertical: 5),
@@ -114,11 +106,10 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                           ),
                           child: Center(
                             child: Text(
-                              (109 + index)
-                                  .toString(), // Replace with your Text_Widget
+                              (109 + index).toString(),
                               style: TextStyle(
                                   color: isSelected ? whiteFFFF : black0000,
-                                  fontSize: 14), // Replace with your font14
+                                  fontSize: 14),
                             ),
                           ),
                         ),
@@ -141,45 +132,112 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
               ),
               SizedBox(height: 15),
               Container(
-                padding:
-                    const EdgeInsets.only(), // Ensure no extra padding here
+                padding: const EdgeInsets.only(),
                 child: Consumer<MainProvider>(
                   builder: (context, value, child) {
-                    return GridView.builder(
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                        childAspectRatio: 1,
-                        mainAxisExtent:
-                            40, // Consider adjusting this if the space is too large or small
-                        crossAxisSpacing: 8,
-                        crossAxisCount:
-                            2, // This defines how many columns you want
-                        mainAxisSpacing: 8,
-                      ),
-                      physics: const NeverScrollableScrollPhysics(),
-                      padding: EdgeInsets.zero, // No extra padding for the grid
-                      itemCount: 4,
-                      shrinkWrap:
-                          true, // Ensures grid only takes the space it needs
-                      itemBuilder: (BuildContext context, int index) {
-                        bool isSelected = value.currentIndex == index;
-                        return GestureDetector(
-                          onTap: () =>
-                              value.updateIndex(index), // Handle button press
-                          child: ButtonContainer(
-                            IconColor: value.currentIndex == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            TextColor: value.currentIndex == index
-                                ? whiteFFFF // Change color when selected
-                                : grey5454,
-                            IconImage: demoImage[index],
-                            buttonName: buttonName[index],
-                            backgroundColor: value.currentIndex == index
-                                ? blue8ED0 // Change color when selected
-                                : whiteFFFF, // Default color
-                          ),
-                        );
-                      },
+                    return Column(
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(0);
+                                  value.setSelectedCategory(buttonName[0]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 0
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.currentIndex == 0
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[0],
+                                  buttonName: buttonName[0],
+                                  backgroundColor: value.currentIndex == 0
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Expanded(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(1);
+                                  value.setSelectedCategory(buttonName[1]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 1
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.currentIndex == 1
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[1],
+                                  buttonName: buttonName[1],
+                                  backgroundColor: value.currentIndex == 1
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        sizedBoxHT10,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Expanded(
+                              flex: 3,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(2);
+                                  value.setSelectedCategory(buttonName[2]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 2
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.currentIndex == 2
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[2],
+                                  buttonName: buttonName[2],
+                                  backgroundColor: value.currentIndex == 2
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                            sizedBoxWT10,
+                            Flexible(
+                              flex: 2,
+                              child: GestureDetector(
+                                onTap: () {
+                                  value.updateIndex(3);
+                                  value.setSelectedCategory(buttonName[3]);
+                                },
+                                child: ButtonContainer(
+                                  IconColor: value.currentIndex == 3
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  TextColor: value.currentIndex == 3
+                                      ? whiteFFFF
+                                      : grey5454,
+                                  IconImage: demoImage[3],
+                                  buttonName: buttonName[3],
+                                  backgroundColor: value.currentIndex == 3
+                                      ? blue8ED0
+                                      : whiteFFFF,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     );
                   },
                 ),
@@ -195,7 +253,6 @@ class _EnquiryButtonTabScreenState extends State<EnquiryButtonTabScreen> {
                               : const AddEnquiryShop_Screen();
                 },
               ),
-              // Custom TabBar not in AppBar
             ],
           ),
         ),

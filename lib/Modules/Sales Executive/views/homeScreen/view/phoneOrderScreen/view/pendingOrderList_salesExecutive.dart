@@ -50,27 +50,12 @@ class PendingOrdersList_salesExecutive extends StatelessWidget {
   }
 }
 
-class PhoneOrderDetailScreenForSalesExecutive extends StatefulWidget {
+class PhoneOrderDetailScreenForSalesExecutive extends StatelessWidget {
   final String customerType;
 
   const PhoneOrderDetailScreenForSalesExecutive(
       {super.key, required this.customerType});
 
-  @override
-  State<PhoneOrderDetailScreenForSalesExecutive> createState() =>
-      _PhoneOrderDetailScreenForSalesExecutiveState();
-}
-
-class _PhoneOrderDetailScreenForSalesExecutiveState
-    extends State<PhoneOrderDetailScreenForSalesExecutive> {
-  String? selectedDate;
-  String? selectedTime;
-  final List<String> timeOptions = [
-    '9:00 AM - 11:00 AM',
-    '11:00 AM - 1:00 PM',
-    '2:00 PM - 4:00 PM',
-    '4:00 PM - 6:00 PM'
-  ];
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
@@ -91,7 +76,7 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
           children: [
             PendingOrderCard_salesExecutive(
               showUpdateDeliveryTimeButon: false,
-              customerType: widget.customerType,
+              customerType: customerType,
             ),
             const SizedBox(height: 14),
             Row(
@@ -108,14 +93,12 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                       );
 
                       if (pickedDate != null) {
-                        setState(() {
-                          selectedDate =
-                              DateFormat('dd-MM-yyyy').format(pickedDate);
-                        });
+                        phoneOrderProvider.updateDateReport(
+                            DateFormat('dd-MM-yyyy').format(pickedDate));
                       }
                     },
                     child: SelectDateTimeContainer(
-                      text: selectedDate ?? 'Select Date',
+                      text: phoneOrderProvider.dateValue,
                       icon: const Icon(
                         Icons.calendar_month_outlined,
                         size: 18,
@@ -124,15 +107,6 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                   ),
                 ),
                 const SizedBox(width: 6),
-                // Expanded(
-                //   child: SelectDateTimeContainer(
-                //     text: 'Delivery Time',
-                //     icon: const Icon(
-                //       Icons.keyboard_arrow_down,
-                //       size: 20,
-                //     ),
-                //   ),
-                // ),
                 Expanded(
                   child: Container(
                     height: 44,
@@ -149,10 +123,9 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<String>(
-                          value: selectedTime,
-                          isExpanded: true, // Added this
+                          value: phoneOrderProvider.selectedTime,
+                          isExpanded: true,
                           hint: Center(
-                            // Wrapped with Center
                             child: Text(
                               'Delivery Time',
                               style: TextStyle(
@@ -168,9 +141,8 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                           ),
                           dropdownColor: whiteFFFF,
                           menuMaxHeight: 200,
-                          alignment:
-                              AlignmentDirectional.center, // Changed to center
-                          items: timeOptions.map((String time) {
+                          alignment: AlignmentDirectional.center,
+                          items: phoneOrderProvider.timeOptions.map((String time) {
                             return DropdownMenuItem<String>(
                               value: time,
                               child: Text(
@@ -183,9 +155,7 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                             );
                           }).toList(),
                           onChanged: (String? newValue) {
-                            setState(() {
-                              selectedTime = newValue;
-                            });
+                            phoneOrderProvider.updateSelectedTime(newValue);
                           },
                         ),
                       ),
@@ -348,7 +318,6 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                 text: "Create Order",
                 onPressed: () {
                   showConfirmationDialog(context);
-                  //Navigator.pop(context);
                 },
               ),
             ),
@@ -383,14 +352,6 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
                 ),
               ),
               const SizedBox(height: 10),
-              // Text_Widget(
-              //   text: 'Please Confirm Your Phone Order',
-              //   fontSize: 11,
-              //   fontweight: FontWeight.w400,
-              //   color: grey5454,
-              //   textAlign: TextAlign.center,
-              // ),
-              // const SizedBox(height: 7),
               PrimaryButton_Widget(
                 text: "Continue",
                 onPressed: () {
@@ -407,7 +368,7 @@ class _PhoneOrderDetailScreenForSalesExecutiveState
   }
 }
 
-class SelectDateTimeContainer extends StatefulWidget {
+class SelectDateTimeContainer extends StatelessWidget {
   const SelectDateTimeContainer({
     super.key,
     required this.text,
@@ -416,14 +377,6 @@ class SelectDateTimeContainer extends StatefulWidget {
 
   final String text;
   final Icon icon;
-
-  @override
-  State<SelectDateTimeContainer> createState() =>
-      _SelectDateTimeContainerState();
-}
-
-class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
-  String? selectedDate;
 
   @override
   Widget build(BuildContext context) {
@@ -439,7 +392,7 @@ class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
         child: Row(
           children: [
             Text(
-              selectedDate ?? widget.text, // Display date or placeholder text
+              text,
               style: const TextStyle(
                 color: Colors.grey,
                 fontSize: 13,
@@ -447,7 +400,7 @@ class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
               ),
             ),
             const Spacer(),
-            widget.icon,
+            icon,
           ],
         ),
       ),
@@ -455,16 +408,9 @@ class _SelectDateTimeContainerState extends State<SelectDateTimeContainer> {
   }
 }
 
-class OrderCancellation_ForSalesExecutive extends StatefulWidget {
+class OrderCancellation_ForSalesExecutive extends StatelessWidget {
   const OrderCancellation_ForSalesExecutive({super.key});
 
-  @override
-  State<OrderCancellation_ForSalesExecutive> createState() =>
-      _OrderCancellation_ForSalesExecutiveState();
-}
-
-class _OrderCancellation_ForSalesExecutiveState
-    extends State<OrderCancellation_ForSalesExecutive> {
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;

@@ -29,7 +29,7 @@ class _PhoneOrderScreen2_DriverState extends State<PhoneOrderScreen2_Driver> {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<Salesmanhomescreencontroller>(context);
+        Provider.of<SalesmenHomescreenController>(context);
 
     return Scaffold(
       backgroundColor: whiteF7F7,

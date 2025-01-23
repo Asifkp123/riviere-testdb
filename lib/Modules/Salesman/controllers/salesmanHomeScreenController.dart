@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
-class Salesmanhomescreencontroller with ChangeNotifier {
+class SalesmenHomescreenController with ChangeNotifier {
   bool? isUpdateDeliveryTime;
   bool? is220mlselected;
   bool? is300mlselected;
   bool? is500mlselected;
   bool? showServiveAgreementUpdate;
-  bool? isShowSearchList;
+
   bool? isShowContactButtons;
 
   void showContactButtons() {
     isShowContactButtons = true;
     notifyListeners();
   }
-
+  bool? isShowSearchList;
   void showSearchList() {
     isShowSearchList = true;
     notifyListeners();
@@ -131,13 +132,11 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     }
   }
 
-
   String _selectedMode = "Expand";
 
- 
   String get selectedMode => _selectedMode;
-    String _selectedCategory = "Pending";
- String get selectedCategory => _selectedCategory;
+  String _selectedCategory = "Pending";
+  String get selectedCategory => _selectedCategory;
   void selectCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
@@ -285,5 +284,36 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
+// date picker remove function SalesCard
 
+  String _salesByCardDateValue =
+      DateFormat('dd-MM-yyyy').format(DateTime.now());
+  bool _isSalesByCardDateTextVisible = true;
+
+  String get salesByCardDateValue => _salesByCardDateValue;
+  bool get isSalesByCardDateTextVisible => _isSalesByCardDateTextVisible;
+
+  void updateSalesByCardDateReport(String newDate) {
+    _salesByCardDateValue = newDate;
+    notifyListeners(); // Notify listeners to rebuild the UI
+  }
+
+  void hideSalesByCardDateText() {
+    _isSalesByCardDateTextVisible = false;
+    notifyListeners();
+  }
+
+  void showSalesByCardDateText() {
+    _isSalesByCardDateTextVisible = true;
+    notifyListeners();
+  }
+
+  int _selectedIndex = 0;
+
+  int get selectedIndex => _selectedIndex;
+
+  void onItemTapped(int index) {
+    _selectedIndex = index;
+    notifyListeners();
+  }
 }

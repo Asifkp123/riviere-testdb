@@ -1,6 +1,8 @@
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import '../../../../Constants/SizedBox.dart';
@@ -13,6 +15,8 @@ import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/filter_Widget.dart';
 import '../../../../Widgets/searchBar_Widget.dart';
+import '../../../Sales Executive/controller/homeScreenController.dart';
+import '../../widgets/maintenanceChargeDatePicker.dart';
 
 
 class MaintenanceChargeScreen extends StatelessWidget {
@@ -20,6 +24,12 @@ class MaintenanceChargeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+
+    value.datePickerMaintenanceChargeController.text =
+        DateFormat('dd-MM-yyyy').format(value.maintenanceChargeDate);
+
+
     final mediaQuery = MediaQuery.of(context);
     final height = mediaQuery.size.height;
     final width = mediaQuery.size.width;
@@ -36,8 +46,65 @@ class MaintenanceChargeScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              _buildSearchAndFilterRow(width),
-              _buildDatePickerRow(height, width),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6,horizontal: 14),
+                child: SearchBar_Widget(
+                  length: width,
+                  label: "Search",
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  Container(
+                    height: height / 18.7,
+                    width: width / 1.3,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: whiteFFFF,
+                    ),
+                    child: TextField(
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: value.datePickerMaintenanceChargeController,
+                      //readOnly: true,
+                      decoration: const InputDecoration(
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    height:height/18,
+                    width: width/7.7,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color:whiteFFFF,
+                    ),
+                    child:
+                    IconButton(
+                      color:black0000 ,
+                      icon: Icon(Icons.calendar_month_outlined,
+                        color: CupertinoColors.black,),
+                      onPressed: () {
+                        value.toggleMaintenanceChargeContainerVisibility();
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              sizedBoxHT5,
+              if(value.isMaintenanceChargeContainerVisible)
+                MaintenancechargeDatepicker(),
+
               const Container_Widget(
                 backgroundColor: greenf8c9,
                 title: 'Maintenance Charge',

@@ -106,7 +106,7 @@ class _SalesDetailsScreen_salesmanState
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
-        Provider.of<Salesmanhomescreencontroller>(context);
+        Provider.of<SalesmenHomescreenController>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
@@ -631,7 +631,7 @@ class _SalesDetailsScreen_salesmanState
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement220mlSale,
@@ -647,7 +647,7 @@ class _SalesDetailsScreen_salesmanState
                                             );
                                           }),
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text: value.sales220mlCount
@@ -657,7 +657,7 @@ class _SalesDetailsScreen_salesmanState
                                             );
                                           }),
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment220mlSale,
@@ -812,7 +812,7 @@ class _SalesDetailsScreen_salesmanState
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -830,7 +830,7 @@ class _SalesDetailsScreen_salesmanState
                                                 );
                                               }),
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return Text_Widget(
@@ -841,7 +841,7 @@ class _SalesDetailsScreen_salesmanState
                                                 );
                                               }),
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -1000,7 +1000,7 @@ class _SalesDetailsScreen_salesmanState
                                                 MainAxisAlignment.spaceBetween,
                                             children: [
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -1018,7 +1018,7 @@ class _SalesDetailsScreen_salesmanState
                                                 );
                                               }),
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return Text_Widget(
@@ -1029,7 +1029,7 @@ class _SalesDetailsScreen_salesmanState
                                                 );
                                               }),
                                               Consumer<
-                                                      Salesmanhomescreencontroller>(
+                                                      SalesmenHomescreenController>(
                                                   builder:
                                                       (context, value, child) {
                                                 return InkWell(
@@ -1185,7 +1185,7 @@ class _SalesDetailsScreen_salesmanState
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.decrement1LSale,
@@ -1201,7 +1201,7 @@ class _SalesDetailsScreen_salesmanState
                                             );
                                           }),
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return Text_Widget(
                                               text:
@@ -1211,7 +1211,7 @@ class _SalesDetailsScreen_salesmanState
                                             );
                                           }),
                                           Consumer<
-                                                  Salesmanhomescreencontroller>(
+                                                  SalesmenHomescreenController>(
                                               builder: (context, value, child) {
                                             return InkWell(
                                               onTap: value.increment1LSale,

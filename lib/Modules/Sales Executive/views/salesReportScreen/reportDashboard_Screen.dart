@@ -96,30 +96,36 @@ class ReportDashboard_Screen extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7),
-                height: height / 28.1,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: greenF1E9,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text_Widget(text: 'Store Status : ', fontSize: font14),
-                    Text_Widget(
-                      text: 'Closed',
-                      color: greenB315,
-                      fontSize: font14,
-                      fontweight: wt600,
-                    ),
-                  ],
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: 'Store Status : ',
+                        fontSize: width * 0.035,
+                      ),
+                      Text_Widget(
+                        text: 'Closed',
+                        color: greenB315,
+                        fontSize: width * 0.035,
+                        fontweight: wt600,
+                      ),
+                    ],
+                  ),
                 ),
               ),
               sizedBoxWT10,
               Expanded(
                 child: Container(
-                  height: height / 28.1,
+                  // padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
                   width: width,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
@@ -128,10 +134,13 @@ class ReportDashboard_Screen extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text_Widget(text: 'Account Status : ', fontSize: font14),
+                      Text_Widget(
+                        text: 'Account Status : ',
+                        fontSize: width * 0.035,
+                      ),
                       Text_Widget(
                         text: 'Closed',
-                        fontSize: font14,
+                        fontSize: width * 0.035,
                         fontweight: wt600,
                         color: greenB315,
                       ),
@@ -248,21 +257,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               countData: '20',
               textColor: violet2E9E),
         ),
-        InkWell(
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(
-                  builder: (context) => const CouponBookForExecutive()),
-            );
-          },
-          child: const Container_Widget(
-              backgroundColor: violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
+
         SizedBox(
           width: width / 1.11,
           child: Row(
@@ -303,6 +298,21 @@ class ReportDashboard_Screen extends StatelessWidget {
               paymentData: '1,360',
               countData: '160',
               textColor: orange770A),
+        ),
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => const CouponBookForExecutive()),
+            );
+          },
+          child: const Container_Widget(
+              backgroundColor: violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
         ),
         Container(
           height: height / 18.3,

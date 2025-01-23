@@ -18,7 +18,7 @@ class PhoneOrderScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final phoneOrderProvider =
-        Provider.of<Salesmanhomescreencontroller>(context);
+        Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
       floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"

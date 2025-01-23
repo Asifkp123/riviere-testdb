@@ -12,9 +12,9 @@ import '../../Constants/myColors.dart';
 import '../../Providers/MainProvider.dart';
 import '../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../Widgets/containerWidgets/container_Widget.dart';
-import '../../Widgets/containerWidgets/couponBookSiteDatePicker.dart';
 import '../../Widgets/filter_Widget.dart';
 import '../../Widgets/searchBar_Widget.dart';
+import '../Salesman/widgets/couponBookSaleDatePicker.dart';
 import 'controller/homeScreenController.dart';
 
 class CouponBookForExecutive extends StatelessWidget {
@@ -29,6 +29,7 @@ class CouponBookForExecutive extends StatelessWidget {
       backgroundColor: whiteF4F4,
       appBar: Appbar_Widget(
         fontSize: 16,
+        backgroundColor: whiteFFFF,
         fontWeight: wt600,
         title: 'Coupon Book Sale',
         onBackPressed: () => Navigator.pop(context),

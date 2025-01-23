@@ -14,53 +14,23 @@ import '../homeScreen/home_Screen.dart';
 import '../notifications/notification_main_screen.dart';
 import '../vehicleStatusScreen/vehicleStatus_Screen.dart';
 
-class BottomNavigation extends StatefulWidget {
-  @override
-  _BottomNavigationState createState() => _BottomNavigationState();
-}
-
-class _BottomNavigationState extends State<BottomNavigation> {
-  int _selectedIndex = 0;
-
-  // List of pages to display
-  final List<Widget> _pages = [
-    HomeScreenForSalesExecutive(),
-    ReportScreen(),
-    CustomersScreen(),
-    StockTransferScreen(),
-    VehicleStatusScreen(),
-  ];
-
-  void _onItemTapped(int index) {
-    MainProvider mainProvider =
-        Provider.of<MainProvider>(context, listen: false);
-    setState(() {
-      _selectedIndex = index;
-      if (index == 1) {
-        mainProvider.updateString('Dashboard');
-        print("hhhhhhhhhhhhh");
-      }
-    });
-  }
-
-  Future<void> _refreshData() async {
-    MainProvider mainProvider =
-        Provider.of<MainProvider>(context, listen: false);
-    mainProvider.setLoading(true); // Set loading state to true
-
-    await Future.delayed(Duration(seconds: 1));
-
-    mainProvider.setLoading(false);
-  }
-
+class BottomNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final mainProvider = Provider.of<MainProvider>(context);
+    final List<Widget> _pages = [
+      HomeScreenForSalesExecutive(),
+      ReportScreen(),
+      CustomersScreen(),
+      StockTransferScreen(),
+      VehicleStatusScreen(),
+    ];
+
     return Scaffold(
       appBar: PreferredSize(
-        preferredSize:
-            _selectedIndex == 0 ? Size.fromHeight(96) : Size.fromHeight(50),
+        preferredSize: mainProvider.selectedIndex == 0
+            ? Size.fromHeight(96)
+            : Size.fromHeight(50),
         child: Column(
           children: [
             AppBar(
@@ -157,12 +127,11 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 ),
               ],
             ),
-            _selectedIndex == 0
+            mainProvider.selectedIndex == 0
                 ? Container(
                     height: 46,
-                    width: width,
-                    color: Colors
-                        .white, // Replace with your color variable (whiteFFFF)
+                    width: MediaQuery.of(context).size.width,
+                    color: Colors.white,
                     child: Padding(
                       padding: const EdgeInsets.all(8.0),
                       child: Consumer<MainProvider>(
@@ -172,15 +141,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
                           shrinkWrap: true,
                           scrollDirection: Axis.horizontal,
                           itemBuilder: (BuildContext context, int index) {
-                            // Check if the current index is the selected index
                             bool isSelected =
                                 value.selectedIndexOfExNav == index;
 
                             return GestureDetector(
                               onTap: () {
-                                // Update the selected index when tapped
                                 value.selectIndex(index);
-                                _refreshData();
+                                value.refreshData();
                               },
                               child: Container(
                                 margin:
@@ -191,15 +158,13 @@ class _BottomNavigationState extends State<BottomNavigation> {
                                   borderRadius: BorderRadius.circular(23),
                                   color: isSelected
                                       ? blue8ED0
-                                      : Colors.grey[
-                                          200], // Change color based on selection
+                                      : Colors.grey[200],
                                 ),
                                 child: Text(
-                                  (108 + index)
-                                      .toString(), // Replace with your Text_Widget
+                                  (108 + index).toString(),
                                   style: TextStyle(
                                       color: isSelected ? whiteFFFF : black0000,
-                                      fontSize: 14), // Replace with your font14
+                                      fontSize: 14),
                                 ),
                               ),
                             );
@@ -222,9 +187,9 @@ class _BottomNavigationState extends State<BottomNavigation> {
                     'assets/loading.gif',
                     scale: 10,
                   )))
-              : _pages[_selectedIndex];
+              : _pages[mainProvider.selectedIndex];
         },
-      ), // Display the selected page
+      ),
       bottomNavigationBar: Container(
         width: 410,
         height: 70,
@@ -240,8 +205,8 @@ class _BottomNavigationState extends State<BottomNavigation> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
+          currentIndex: mainProvider.selectedIndex,
+          onTap: mainProvider.onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
@@ -255,7 +220,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 0 ? blue8ED0 : null,
+                    color: mainProvider.selectedIndex == 0 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
               ),
@@ -266,7 +231,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 1 ? blue8ED0 : null,
+                    color: mainProvider.selectedIndex == 1 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     scale: 2.5, 'assets/icons/salesReport_Icon.png'),
@@ -278,7 +243,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 2 ? blue8ED0 : null,
+                    color: mainProvider.selectedIndex == 2 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child:
                     Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),
@@ -290,7 +255,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 3 ? blue8ED0 : null,
+                    color: mainProvider.selectedIndex == 3 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                   scale: 2.5,
@@ -304,7 +269,7 @@ class _BottomNavigationState extends State<BottomNavigation> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 4 ? blue8ED0 : null,
+                    color: mainProvider.selectedIndex == 4 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),

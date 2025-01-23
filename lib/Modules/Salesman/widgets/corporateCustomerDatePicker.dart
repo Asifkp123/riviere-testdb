@@ -4,16 +4,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
-import '../../Modules/Sales Executive/controller/homeScreenController.dart';
+import '../../Sales Executive/controller/homeScreenController.dart';
 
-class CouponsBookSale_DatePicker extends StatelessWidget {
+class CorporateCustomer_DatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
         width: width,
         padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 20),
@@ -26,8 +26,8 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerCouponsBookSaleController.text = "Current Month";
-                value.toggleCouponsBookSaleContainerVisibility();
+                value.datePickerCorporateCustomerController.text = "Current Month";
+                value.toggleCorporateCustomerContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -41,15 +41,18 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
                 ),
               ),
             ),
+            sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
+              indent: 0,
+              endIndent: 0,
             ),
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerCouponsBookSaleController.text = "Last Month";
-                value.toggleCouponsBookSaleContainerVisibility();
+                value.datePickerCorporateCustomerController.text = "Last Month";
+                value.toggleCorporateCustomerContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -63,25 +66,28 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
                 ),
               ),
             ),
+            sizedBoxHT10,
             Divider(
               color: Colors.grey,
               thickness: 0.2,
+              indent: 0,
+              endIndent: 0,
             ),
             sizedBoxHT10,
             InkWell(
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
                   context: context,
-                  initialDate: value.couponsBookSaleDate,
+                  initialDate: value.corporateCustomerDate,
                   firstDate: DateTime(2000),
                   lastDate: DateTime(2100),
                 );
                 if (pickedDate != null) {
-                  value.updateCouponsBookSaleDate(pickedDate);
-                  value.datePickerCouponsBookSaleController.text =
+                  value.updateCorporateCustomerDate(pickedDate);
+                  value.datePickerCorporateCustomerController.text =
                       DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
-                value.toggleCouponsBookSaleContainerVisibility();
+                value.toggleCorporateCustomerContainerVisibility();
               },
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),

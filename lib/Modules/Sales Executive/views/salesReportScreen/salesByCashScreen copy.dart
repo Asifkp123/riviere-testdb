@@ -24,7 +24,7 @@ class SalesByCashScreen extends StatelessWidget {
       appBar: Appbar_Widget(
         fontSize: 16,
         fontWeight: wt600,
-        title: 'Sales By Cash',
+        title: 'Sales By Cash',backgroundColor: whiteFFFF,
         onBackPressed: () {
           Navigator.pop(context);
         },
