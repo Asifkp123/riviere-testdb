@@ -540,26 +540,60 @@ class SalesmenHomescreenController with ChangeNotifier {
     isCouponGenerated=true;
     notifyListeners();
   }
-
-
-  Set<int> selectedPetBottles = {}; // Track selected manual coupons
-  Set<int> selectedAccessories = {}; // Track selected digital coupons
-  void togglePetBottles(int index) {
-    if (selectedPetBottles.contains(index)) {
-      selectedPetBottles.remove(index);
-    } else {
-      selectedPetBottles.add(index);
+  List<int> selectedBottles = [];
+  List<int> selectedAccessories = [];
+  // Add new methods for multiple selection
+  void addSelectedBottle(int index) {
+    if (!selectedBottles.contains(index)) {
+      selectedBottles.add(index);
+      notifyListeners();
     }
+  }
+
+  void removeSelectedBottle(int index) {
+    selectedBottles.remove(index);
     notifyListeners();
   }
 
-  void toggleAccessories(int index) {
-    if (selectedAccessories.contains(index)) {
-      selectedAccessories.remove(index);
-    } else {
+  void addSelectedAccessory(int index) {
+    if (!selectedAccessories.contains(index)) {
       selectedAccessories.add(index);
+      notifyListeners();
     }
+  }
+
+  void removeSelectedAccessory(int index) {
+    selectedAccessories.remove(index);
     notifyListeners();
   }
+
+  // You might want to add methods to get selected items' details
+  List<String> getSelectedBottleNames() {
+    return selectedBottles.map((index) => ['200 ml x 1 Carton', '300 ml x 24 Pcs', '500 ml x 24 Pcs', '1.5 Ltr x 12 Pcs'][index]).toList();
+  }
+
+  List<String> getSelectedAccessoryNames() {
+    return selectedAccessories.map((index) => ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser', 'Manual Pump', 'Tissue 1*5 150 double ply'][index]).toList();
+  }
+
+  // Set<int> selectedPetBottles = {}; // Track selected manual coupons
+  // Set<int> selectedAccessories = {}; // Track selected digital coupons
+  // void togglePetBottles(int index) {
+  //   if (selectedPetBottles.contains(index)) {
+  //     selectedPetBottles.remove(index);
+  //   } else {
+  //     selectedPetBottles.add(index);
+  //   }
+  //   notifyListeners();
+  // }
+  //
+  // void toggleAccessories(int index) {
+  //   if (selectedAccessories.contains(index)) {
+  //     selectedAccessories.remove(index);
+  //   } else {
+  //     selectedAccessories.add(index);
+  //   }
+  //   notifyListeners();
+  // }
 
 }
