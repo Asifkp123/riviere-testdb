@@ -26,9 +26,10 @@ class MaintenanceChargeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerMaintenanceChargeController.text =
-        DateFormat('dd-MM-yyyy').format(value.maintenanceChargeDate);
-
+    if (value.datePickerMaintenanceChargeController.text.isEmpty) {
+      value.datePickerMaintenanceChargeController.text =
+          DateFormat('dd-MM-yyyy').format(value.maintenanceChargeDate);
+    }
 
     final mediaQuery = MediaQuery.of(context);
     final height = mediaQuery.size.height;

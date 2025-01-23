@@ -26,7 +26,7 @@ class Penalty_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerPenaltyController.text = "Current Month";
+                value.updatePenaltyToCurrentMonth();
                 value.togglePenaltyContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,7 @@ class Penalty_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerPenaltyController.text = "Last Month";
+                value.updatePenaltyToLastMonth();
                 value.togglePenaltyContainerVisibility();
               },
               child: Padding(
@@ -84,8 +84,6 @@ class Penalty_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updatePenaltyDate(pickedDate);
-                  value.datePickerPenaltyController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.togglePenaltyContainerVisibility();
               },

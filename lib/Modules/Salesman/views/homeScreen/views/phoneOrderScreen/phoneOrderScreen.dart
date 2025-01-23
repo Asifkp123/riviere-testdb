@@ -21,7 +21,7 @@ class PhoneOrderScreen extends StatelessWidget {
         Provider.of<SalesmenHomescreenController>(context);
     return Scaffold(
       backgroundColor: whiteF7F7,
-      floatingActionButton: phoneOrderProvider.selectedCategory == "Pending"
+      floatingActionButton: phoneOrderProvider.currentTabPhoneOrder == "Pending"
           ? FloatingActionButton(
               onPressed: () {
                 Navigator.push(
@@ -62,10 +62,10 @@ class PhoneOrderScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Column(
             children: [
-              CustomTabBar(
+              CustomTabBarPhoneOrder(
                 showServiceTab: true,
                 onCategorySelected: (category) {
-                  phoneOrderProvider.selectCategory(category);
+                  phoneOrderProvider.selectCategoryPhoneOrder(category);
                 },
               ),
               sizedBoxHT10,
@@ -74,7 +74,7 @@ class PhoneOrderScreen extends StatelessWidget {
               ),
               sizedBoxHT10,
               getContentForSelectedCategory(
-                phoneOrderProvider.selectedCategory,
+                phoneOrderProvider.currentTabPhoneOrder,
               ),
             ],
           ),

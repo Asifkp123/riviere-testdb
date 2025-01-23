@@ -212,6 +212,7 @@ class DriverProvider with ChangeNotifier {
 
   // Function for pending complete cancel tab bar
   String currentTabAssigned = 'Pending';
+
   void selectCategoryAssigned(String category) {
     currentTabAssigned = category;
     notifyListeners();

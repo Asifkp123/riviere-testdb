@@ -26,7 +26,7 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByOnlineCouponController.text = "Current Month";
+                value.updateSalesByOnlineCouponToCurrentMonth();
                 value.toggleSalesByOnlineCouponContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,7 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByOnlineCouponController.text = "Last Month";
+                value.updateSalesByOnlineCouponToLastMonth();
                 value.toggleSalesByOnlineCouponContainerVisibility();
               },
               child: Padding(
@@ -84,8 +84,6 @@ class SalesByOnlineCoupon_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateSalesByOnlineCouponDate(pickedDate);
-                  value.datePickerSalesByOnlineCouponController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleSalesByOnlineCouponContainerVisibility();
               },

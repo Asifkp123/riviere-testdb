@@ -29,8 +29,10 @@ class saleByOfflineCouponScreen extends StatelessWidget {
 
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerSalesByOfflineCouponController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByOfflineCouponDate);
+    if (value.datePickerSalesByOfflineCouponController.text.isEmpty) {
+      value.datePickerSalesByOfflineCouponController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByOfflineCouponDate);
+    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

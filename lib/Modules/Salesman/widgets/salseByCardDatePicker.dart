@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 
 import '../../Sales Executive/controller/homeScreenController.dart';
-
 class SalesByCardDatePicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -24,9 +23,10 @@ class SalesByCardDatePicker extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            // Current Month
             InkWell(
               onTap: () {
-                value.datePickerSalesByCardController.text = "Current Month";
+                value.updateToCurrentMonth();
                 value.toggleContainerVisibility();
               },
               child: Padding(
@@ -49,9 +49,11 @@ class SalesByCardDatePicker extends StatelessWidget {
               endIndent: 0,
             ),
             sizedBoxHT10,
+            // Last Month
             InkWell(
               onTap: () {
-                value.datePickerSalesByCardController.text = "Last Month";
+
+                value.updateToLastMonth();
                 value.toggleContainerVisibility();
               },
               child: Padding(
@@ -74,6 +76,7 @@ class SalesByCardDatePicker extends StatelessWidget {
               endIndent: 0,
             ),
             sizedBoxHT10,
+            // Select Date
             InkWell(
               onTap: () async {
                 DateTime? pickedDate = await showDatePicker(
@@ -84,8 +87,6 @@ class SalesByCardDatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateSalesByCardDate(pickedDate);
-                  value.datePickerSalesByCardController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleContainerVisibility();
               },

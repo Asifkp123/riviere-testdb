@@ -27,9 +27,11 @@ class PenaltyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    if (value.datePickerPenaltyController.text.isEmpty) {
+      value.datePickerPenaltyController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
+    }
 
-    value.datePickerPenaltyController.text =
-        DateFormat('dd-MM-yyyy').format(value.penaltyDate);
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/myColors.dart';
 import '../../../../../Widgets/textWidget/texts_Widget.dart';
+import '../../../controllers/serviceAgreementController.dart';
 
-class SubserviceScreenTabbar extends StatefulWidget {
+
+class SubserviceScreenTabbar extends StatelessWidget {
   final Function(String) onCategorySelected;
 
   SubserviceScreenTabbar({
@@ -12,68 +15,58 @@ class SubserviceScreenTabbar extends StatefulWidget {
   });
 
   @override
-  State<SubserviceScreenTabbar> createState() => _SubserviceScreenTabbarState();
-}
-
-class _SubserviceScreenTabbarState extends State<SubserviceScreenTabbar> {
-  String selectedCategory = "Extra";
-
-  void selectCategory(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-    widget.onCategorySelected(category);
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return Container(
-      height: 45,
-      decoration: BoxDecoration(
-        border: Border.all(color: whiteE6E6),
-        borderRadius: BorderRadius.circular(10.91),
-        color: whiteFFFF,
-      ),
-      width: double.infinity,
-      child: Padding(
-        padding: const EdgeInsets.all(8.0),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.start,
-          children: [
-            Expanded(child: buildTab("Extra")),
-            const SizedBox(width: 5),
-            Expanded(child: buildTab("Return")),
-            const SizedBox(width: 5),
-            Expanded(child: buildTab("Lost")),
-            const SizedBox(width: 5),
-            Expanded(child: buildTab("Cancel")),
-          ],
-        ),
-      ),
+    return Consumer<ServiceAgreementController>(
+      builder: (context, provider, child) {
+        return Container(
+          height: 45,
+          decoration: BoxDecoration(
+            border: Border.all(color: whiteE6E6),
+            borderRadius: BorderRadius.circular(10.91),
+            color: whiteFFFF,
+          ),
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              children: [
+                Expanded(child: buildTab("Extra", provider)),
+                const SizedBox(width: 5),
+                Expanded(child: buildTab("Return", provider)),
+                const SizedBox(width: 5),
+                Expanded(child: buildTab("Lost", provider)),
+                const SizedBox(width: 5),
+                Expanded(child: buildTab("Cancel", provider)),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget buildTab(String category) {
+  Widget buildTab(String category, ServiceAgreementController provider) {
     return InkWell(
-      onTap: () => selectCategory(category),
+      onTap: () {
+        provider.onCategorySelected(category);
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10), // Reduced horizontal padding
         height: 27,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(7),
-          color: selectedCategory == category ? blue3F9D : greyF3F3,
+          color: provider.selectedCategoryy == category ? blue3F9D : greyF3F3,
         ),
         child: Center(
           child: Text_Widget(
             text: category,
             fontSize: 12,
             fontweight: FontWeight.w400,
-            color: selectedCategory == category ? Colors.white : Colors.black,
+            color: provider.selectedCategoryy == category ? Colors.white : Colors.black,
           ),
         ),
       ),
     );
   }
 }
-
-

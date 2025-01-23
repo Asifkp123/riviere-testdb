@@ -26,7 +26,7 @@ class salseByCredit_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByCreditController.text = "Current Month";
+                value.updateSalesByCreditToCurrentMonth();
                 value.toggleSalesByCreditContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,8 @@ class salseByCredit_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByCreditController.text = "Last Month";
+
+                value.updateSalesByCreditToLastMonth();
                 value.toggleSalesByCreditContainerVisibility();
               },
               child: Padding(
@@ -84,8 +85,6 @@ class salseByCredit_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateSalesByCreditDate(pickedDate);
-                  value.datePickerSalesByCreditController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleSalesByCreditContainerVisibility();
               },

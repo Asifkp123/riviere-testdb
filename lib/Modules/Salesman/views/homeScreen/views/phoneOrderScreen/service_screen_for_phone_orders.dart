@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/pick_up_screen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/replace_screen.dart';
@@ -88,7 +90,6 @@ class IssueCard extends StatelessWidget {
   List <String> gridname=[
     "Serviced",
     "Pick up",
-    "Replace",
     "Stand by"
   ];
   List <String> grindsecond=[
@@ -220,39 +221,46 @@ class IssueCard extends StatelessWidget {
                         ],
                       ),
                       Expanded(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            InkWell(
-                              onTap: () {
-                                print('map Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/mapButton.png',
-                                scale: 2.9,
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('whatapp Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/whatsAppButton.png',
-                                scale: 2.9,
-                              ),
-                            ),
-                            sizedBoxWT10,
-                            InkWell(
-                              onTap: () {
-                                print('call Button clicked');
-                              },
-                              child: Image.asset(
-                                'assets/callButton.png',
-                                scale: 2.9,
-                              ),
-                            ),
-                          ],
+                        child: Consumer<SalesmenHomescreenController>(
+                          builder: (context1,value1,child) {
+                            return Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchGoogleMaps();
+                                    print('map Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/mapButton.png',
+                                    scale: 2.9,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchWhatsApp();
+                                    print('whatapp Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/whatsAppButton.png',
+                                    scale: 2.9,
+                                  ),
+                                ),
+                                sizedBoxWT10,
+                                InkWell(
+                                  onTap: () {
+                                    value1.launchPhoneDialer();
+                                    print('call Button clicked');
+                                  },
+                                  child: Image.asset(
+                                    'assets/callButton.png',
+                                    scale: 2.67,
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
                         ),
                       ),
                     ],

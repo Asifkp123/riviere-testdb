@@ -23,8 +23,10 @@ class salesByCreditScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerSalesByCreditController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByCreditDate);
+    if (value.datePickerSalesByCreditController.text.isEmpty) {
+      value.datePickerSalesByCreditController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByCreditDate);
+    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

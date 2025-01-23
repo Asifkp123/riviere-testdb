@@ -14,85 +14,73 @@ import '../../../../Constants/myColors.dart';
 import '../../../Constants/fontSize.dart';
 import '../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
 import '../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
+import '../controllers/serviceAgreementController.dart';
 import '../views/serviceAgreementScreen/SubAgreementWidget/subservice_screen_tabbar.dart';
 
-class ServiceAgreementSubscreen extends StatefulWidget {
+class ServiceAgreementSubscreen extends StatelessWidget {
   const ServiceAgreementSubscreen({super.key});
 
   @override
-  State<ServiceAgreementSubscreen> createState() =>
-      _ServiceAgreementSubscreenState();
-}
-
-class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
-  String selectedCategory = "Extra";
-
-  void onCategorySelected(String category) {
-    setState(() {
-      selectedCategory = category;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    return Scaffold(
-        backgroundColor: whiteF7F7,
-        appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
-        body: Padding(
-          padding: const EdgeInsets.all(12.0),
-          child: ListView(
-            shrinkWrap: true,
-            children: [
-              SubserviceScreenTabbar(
-                onCategorySelected: onCategorySelected,
-              ),
-              sizedBoxHT10,
-              getContentForSelectedCategory(selectedCategory),
-            ],
-          ),
-        ),
-        floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: SecondaryButton_Widget(
-                  text: 'Cancel',
-                  fontSize: font14,
-                  onPressed: () {
-                    back(context);
-                  },
+    return Consumer<ServiceAgreementController>(
+      builder: (context, provider, child) {
+        var height = MediaQuery.of(context).size.height;
+        return Scaffold(
+          backgroundColor: whiteF7F7,
+          appBar: Appbar_Widget(title: "Service Agreement", height: height / 15),
+          body: Padding(
+            padding: const EdgeInsets.all(12.0),
+            child: ListView(
+              shrinkWrap: true,
+              children: [
+                SubserviceScreenTabbar(
+                  onCategorySelected: provider.onCategorySelected,
+
+
                 ),
-              ),
-              const SizedBox(width: 5),
-              Consumer<SalesmenHomescreenController>(
-                builder: (context, provider, child) {
-                  return Expanded(
-                    child: PrimaryButton_Widget(
-                      text: 'Get OTP',
-                      fontSize: font14,
-                      onPressed: () {
-                        provider.showServiceAgreementUpdate();
-                        callNext(
-                            OtpVerificationSalesManScreen(
-                              category: selectedCategory,
-                            ),
-                            context);
-                        // Validate the form before sending request
-                        // if (_formKey.currentState?.validate() ?? false) {
-                        //   callNext(StoreOperators(), context);
-                        // }
-                      },
-                    ),
-                  );
-                },
-              )
-            ],
+                sizedBoxHT10,
+                getContentForSelectedCategory(provider.selectedCategoryy),
+              ],
+            ),
           ),
-        ));
+          floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+          floatingActionButton: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: SecondaryButton_Widget(
+                    text: 'Cancel',
+                    fontSize: font14,
+                    onPressed: () {
+                      back(context);
+                    },
+                  ),
+                ),
+                const SizedBox(width: 5),
+                Expanded(
+                  child: PrimaryButton_Widget(
+                    text: 'Get OTP',
+                    fontSize: font14,
+                    onPressed: () {
+                      Provider.of<SalesmenHomescreenController>(context, listen: false)
+                          .showServiceAgreementUpdate();
+                      callNext(
+                        OtpVerificationSalesManScreen(
+                          category: provider.selectedCategoryy,
+                        ),
+                        context,
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget getContentForSelectedCategory(String category) {
@@ -106,7 +94,7 @@ class _ServiceAgreementSubscreenState extends State<ServiceAgreementSubscreen> {
       case "Cancel":
         return SubserviceAgreementCancel();
       default:
-        return SubserviceAgreementExtra(); // Fallback content
+        return SubserviceAgreementExtra();
     }
   }
 }

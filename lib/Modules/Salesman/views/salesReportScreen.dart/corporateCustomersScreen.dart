@@ -25,10 +25,12 @@ class CorporateCustomersScreenSM extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerCorporateCustomerController.text =
-        DateFormat('dd-MM-yyyy').format(value.corporateCustomerDate);
+    final value = Provider.of<SalesExecutiveHomeScreenController>(context);
+    if (value.datePickerCorporateCustomerController.text.isEmpty) {
+      value.datePickerCorporateCustomerController.text =
+          DateFormat('dd-MM-yyyy').format(value.corporateCustomerDate);
+    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

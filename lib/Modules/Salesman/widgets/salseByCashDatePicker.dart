@@ -26,7 +26,7 @@ class SalesByCash_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerSalesByCashController.text = "Current Month";
+                value.updateSalesByCashToCurrentMonth();
                 value.toggleSalesByCashContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,7 @@ class SalesByCash_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerSalesByCashController.text = "Last Month";
+                value.updateSalesByCashToLastMonth();
                 value.toggleSalesByCashContainerVisibility();
               },
               child: Padding(
@@ -84,8 +84,6 @@ class SalesByCash_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateSalesByCashDate(pickedDate);
-                  value.datePickerSalesByCashController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleSalesByCashContainerVisibility();
               },

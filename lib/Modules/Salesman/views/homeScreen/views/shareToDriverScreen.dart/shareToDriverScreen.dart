@@ -26,8 +26,8 @@ class ShareToDriverScreen extends StatelessWidget {
         child: ListView(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 5.5),
-              height: 55,
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+              // height: 55,
               width: double.infinity,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(13.6)),
@@ -40,18 +40,19 @@ class ShareToDriverScreen extends StatelessWidget {
                       Image.asset("assets/icons/driver.png"),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: "Name",
+                        text: "Rahman Ali",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       )
                     ],
                   ),
+                  sizedBoxHT10,
                   Row(
                     children: [
-                      Image.asset("assets/icons/call.png"),
-                      sizedBoxWT10,
+                      Image.asset("assets/icons/call.png",scale: 4,),
+                      sizedBoxWT5,
                       Text_Widget(
-                        text: "0000000000",
+                        text: "+971 2-8765432",
                         color: grey5454,
                         fontSize: 13,
                         fontweight: FontWeight.w400,

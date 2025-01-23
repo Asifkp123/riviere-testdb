@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
+import 'package:riviere/Modules/Salesman/views/serviceAgreementScreen/views/Service%20Agreement%20For%20PhoneOrder.dart';
 import '../../../../../../Constants/fontSize.dart';
 import '../../../../../../Constants/fontWeights.dart';
 import '../../../../../../Constants/my_functions.dart';
@@ -154,7 +155,8 @@ class PickUpScreen extends StatelessWidget {
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
-                      pickupSuccessAlertDialog(context);
+                      // pickupSuccessAlertDialog(context);
+                      callNext(ServiceAgreementForPhoneOrder(), context);
                     },
                     child: Container(
                       width: width / 2.55,

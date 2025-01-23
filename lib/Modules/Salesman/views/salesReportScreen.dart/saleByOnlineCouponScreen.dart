@@ -27,9 +27,10 @@ class saleByOnlineCouponScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerSalesByOnlineCouponController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByOnlineCouponDate);
-
+    if (value.datePickerSalesByOnlineCouponController.text.isEmpty) {
+      value.datePickerSalesByOnlineCouponController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByOnlineCouponDate);
+    }
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -103,7 +104,6 @@ class saleByOnlineCouponScreen extends StatelessWidget {
             ),
             sizedBoxHT5,
             if (value.isSalesByOnlineCouponContainerVisible)
-
               SalesByOnlineCoupon_DatePicker(),
             const Container_Widget(
                 backgroundColor: yellowFFC1,
