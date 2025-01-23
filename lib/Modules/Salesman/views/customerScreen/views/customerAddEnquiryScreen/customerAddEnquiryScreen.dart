@@ -5,15 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
-import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addCorparateEnquiryDetailScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addCustomerDetailScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addShopEnquiryDetailScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/addWhatchmanEnquiryDetailScreen.dart';
 
-import 'package:riviere/Widgets/buttonWidgets/iconTextButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+
+import '../../../../../../Constants/myColors.dart';
 import '../../../../../../Providers/MainProvider.dart';
 import '../../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 
@@ -137,8 +137,8 @@ class _CustomerAddEnquiryScreen extends State<CustomerAddEnquiryScreen> {
                       : value.currentIndex == 1
                       ?  Addwhatchmanenquirydetailscreen()
                       : value.currentIndex == 2
-                      ? const Addcorparateenquirydetailscreen()
-                      : const Addshopenquirydetailscreen();
+                      ?  Addcorparateenquirydetailscreen()
+                      :  Addshopenquirydetailscreen();
                 },
               ),
               // Custom TabBar not in AppBar

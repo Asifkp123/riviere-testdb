@@ -5,6 +5,11 @@ class Salesmanhomescreencontroller with ChangeNotifier {
   bool? is220mlselected;
   bool? is300mlselected;
   bool? is500mlselected;
+  bool? isHotCoolDispenser;
+
+  bool? isMiniWaterDispenser;
+  bool? isManualPump;
+  bool? isTissueDoubleply;
   bool? showServiveAgreementUpdate;
   bool? isShowSearchList;
   bool? isShowContactButtons;
@@ -131,6 +136,123 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     }
   }
 
+  void selectHotCoolDispenser() {
+    isHotCoolDispenser = true;
+    notifyListeners();
+  }
+
+  void unSelectHotCoolDispenser() {
+    isHotCoolDispenser = false;
+    notifyListeners();
+  }
+
+  int _saleHotCoolDispenser = 1;
+
+  int get salesHotCoolDispenser => _saleHotCoolDispenser;
+  void incrementHotCoolDispenserSale() {
+    _saleHotCoolDispenser++;
+    notifyListeners();
+  }
+
+  void decrementHotCoolDispenserSale() {
+    if (_saleHotCoolDispenser > 0) {
+      _saleHotCoolDispenser--;
+      notifyListeners();
+    }
+  }
+  bool? isBottleRak;
+  void selectBottleRak() {
+    isBottleRak = true;
+    notifyListeners();
+  }
+
+  void unSelectBottleRak() {
+    isBottleRak = false;
+    notifyListeners();
+  }
+  int _saleBottleRak = 1;
+
+  int get salesBottleRak => _saleBottleRak;
+  void incrementBottleRakSale() {
+    _saleBottleRak++;
+    notifyListeners();
+  }
+
+  void decrementBottleRakSale() {
+    if (_saleBottleRak > 0) {
+      _saleBottleRak--;
+      notifyListeners();
+    }
+  }
+  void selectMiniWaterDispenser() {
+    isMiniWaterDispenser = true;
+    notifyListeners();
+  }
+
+  void unselectMiniWaterDispenser() {
+    isMiniWaterDispenser = false;
+    notifyListeners();
+  }
+  int _saleMiniWaterDispenser = 1;
+
+  int get salesMiniWaterDispenser => _saleMiniWaterDispenser;
+  void incrementMiniWaterDispenserSale() {
+    _saleMiniWaterDispenser++;
+    notifyListeners();
+  }
+
+  void decrementMiniWaterDispenserSale() {
+    if (_saleMiniWaterDispenser > 0) {
+      _saleMiniWaterDispenser--;
+      notifyListeners();
+    }
+  }
+  void selectManualPamp() {
+    isManualPump = true;
+    notifyListeners();
+  }
+
+  void unselectManualPamp() {
+    isManualPump = false;
+    notifyListeners();
+  }
+  int _saleManualPamp = 1;
+
+  int get salesManualPamp => _saleManualPamp;
+  void incrementManualPampSale() {
+    _saleManualPamp++;
+    notifyListeners();
+  }
+
+  void decrementManualPampSale() {
+    if (_saleManualPamp > 0) {
+      _saleManualPamp--;
+      notifyListeners();
+    }
+  }
+  void selectTissueDoublePly() {
+    isTissueDoubleply = true;
+    notifyListeners();
+  }
+
+  void unselectTissueDoublePly() {
+    isTissueDoubleply = false;
+    notifyListeners();
+  }
+  int _saleTissueDoublePly = 1;
+
+  int get salesTissueDoublePly => _saleTissueDoublePly;
+  void incrementTissueDoublePlySale() {
+    _saleTissueDoublePly++;
+    notifyListeners();
+  }
+
+  void decrementTissueDoublePlySale() {
+    if (_saleTissueDoublePly > 0) {
+      _saleTissueDoublePly--;
+      notifyListeners();
+    }
+  }
 
   String _selectedMode = "Expand";
 
@@ -285,5 +407,133 @@ class Salesmanhomescreencontroller with ChangeNotifier {
     notifyListeners();
   }
 
+
+  ///for salesman customer add sales details
+
+  int depositQuantity = 0;
+  int facilityQuantity = 0;
+  int salesCount = 0;
+  int paidBottlesFOC = 0;
+  int totalFOC = 2;
+
+  int get getDepositQuantity => depositQuantity;
+  int get getFacilityQuantity => facilityQuantity;
+  int get getSaleCount => salesCount;
+  int get getPaidBottlesFOC => paidBottlesFOC;
+  int get getTotalFOC => totalFOC;
+
+  void increasePaidBottlesFOC() {
+    paidBottlesFOC++;
+    notifyListeners();
+  }
+
+  void decreasePaidBottlesFOC() {
+    if (paidBottlesFOC > 0) {
+      paidBottlesFOC--;
+      notifyListeners();
+    }
+  }
+
+  void increaseTotalFOC() {
+    totalFOC++;
+    notifyListeners();
+  }
+
+  void decreaseTotalFOC() {
+    if (totalFOC > 0) {
+      totalFOC--;
+      notifyListeners();
+    }
+  }
+
+  void increaseDepositQuantity() {
+    depositQuantity++;
+    notifyListeners();
+  }
+
+  void decreaseDepositQuantity() {
+    if (depositQuantity > 0) {
+      depositQuantity--;
+      notifyListeners();
+    }
+  }
+
+  void increaseFacilityQuantity() {
+    facilityQuantity++;
+    notifyListeners();
+  }
+
+  void decreaseFacilityQuantity() {
+    if (facilityQuantity > 0) {
+      facilityQuantity--;
+      notifyListeners();
+    }
+  }
+
+  void increaseSaleCount() {
+    salesCount++;
+    notifyListeners();
+  }
+
+  void decreaseSaleCount() {
+    if (salesCount > 0) {
+      salesCount--;
+      notifyListeners();
+    }
+  }
+
+
+  bool isDropdown = false;
+
+  void toggleDropDown() {
+    isDropdown = !isDropdown;
+    notifyListeners();
+  }
+
+  Set<int> selectedManualCoupons = {}; // Track selected manual coupons
+  Set<int> selectedDigitalCoupons = {}; // Track selected digital coupons
+  void toggleManualCoupon(int index) {
+    if (selectedManualCoupons.contains(index)) {
+      selectedManualCoupons.remove(index);
+    } else {
+      selectedManualCoupons.add(index);
+    }
+    notifyListeners();
+  }
+
+  void toggleDigitalCoupon(int index) {
+    if (selectedDigitalCoupons.contains(index)) {
+      selectedDigitalCoupons.remove(index);
+    } else {
+      selectedDigitalCoupons.add(index);
+    }
+    notifyListeners();
+  }
+  bool isCouponGenerated=false;
+  void generateCoupon(){
+    isCouponGenerated=true;
+    notifyListeners();
+  }
+
+
+  Set<int> selectedPetBottles = {}; // Track selected manual coupons
+  Set<int> selectedAccessories = {}; // Track selected digital coupons
+  void togglePetBottles(int index) {
+    if (selectedPetBottles.contains(index)) {
+      selectedPetBottles.remove(index);
+    } else {
+      selectedPetBottles.add(index);
+    }
+    notifyListeners();
+  }
+
+  void toggleAccessories(int index) {
+    if (selectedAccessories.contains(index)) {
+      selectedAccessories.remove(index);
+    } else {
+      selectedAccessories.add(index);
+    }
+    notifyListeners();
+  }
 
 }
