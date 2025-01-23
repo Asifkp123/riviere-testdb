@@ -4,14 +4,12 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/fontWeights.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/companyAdjustment.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/corporateCustomersScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/penaltyScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOfflineCouponScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/saleByOnlineCouponScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCardScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCashScreen.dart';
-import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesByCreditScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/corporateCustomersScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/saleByOfflineCouponScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/saleByOnlineCouponScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/salesByCardScreen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/salesReportScreen/salesByCashScreen%20copy.dart';
+
 import 'package:riviere/Widgets/containerWidgets/container_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
@@ -19,9 +17,7 @@ import '../../../../Constants/SizedBox.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/myColors.dart';
 import '../../../../Widgets/containerWidgets/dashBoardDatePicker.dart';
-import '../../../Salesman/views/salesReportScreen.dart/coupon_book_sale_screen.dart';
 import '../../controller/homeScreenController.dart';
-import '../../corporateCustomers_Screen.dart';
 import '../../coupon_book_for_executive.dart';
 
 class ReportDashboard_Screen extends StatelessWidget {
@@ -29,126 +25,136 @@ class ReportDashboard_Screen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
     value.datePickerDashBoardController.text =
         DateFormat('dd-MM-yyyy').format(value.selectedDate);
 
-
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-
-
-   return Column(
+    return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Container(
-              height: height / 18.7,
-              width: width / 1.3,
-              padding: const EdgeInsets.only(
-                left: 12,
-              ),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: whiteFFFF,
-              ),
-              child: TextFormField(
-                keyboardType: const TextInputType.numberWithOptions(),
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: font14,
-                    color: black0000,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Expanded(
+                child: Container(
+                  width: width / 1.3,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: TextFormField(
+                    keyboardType: const TextInputType.numberWithOptions(),
+                    style: GoogleFonts.poppins(
+                      textStyle: TextStyle(
+                        fontSize: font14,
+                        color: black0000,
+                      ),
+                    ),
+                    controller: value.datePickerDashBoardController,
+                    readOnly: true,
+                    decoration: InputDecoration(
+                      hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
+                      contentPadding: const EdgeInsets.only(left: 10),
+                      focusedBorder: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      errorBorder: InputBorder.none,
+                      disabledBorder: InputBorder.none,
+                    ),
                   ),
                 ),
-                controller: value.datePickerDashBoardController,
-                readOnly: true,
-                decoration: InputDecoration(
-                  hintText: DateFormat('dd-MM-yyyy').format(DateTime.now()),
-                  contentPadding: const EdgeInsets.only(bottom: 10),
-                  focusedBorder: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
+              ),
+              sizedBoxWT10,
+              Container(
+                height: 50,
+                width: 50,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(14),
+                  color: whiteFFFF,
+                ),
+                child: IconButton(
+                  color: black0000,
+                  icon:
+                      Icon(Icons.calendar_month_outlined, color: Colors.black),
+                  onPressed: () {
+                    value.toggleDashBoardContainerVisibility();
+                  },
                 ),
               ),
-            ),
-
-            Container(
-              height:height/18,
-              width: width/7.7,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color:whiteFFFF,
-              ),
-              child:
-              IconButton(
-                color:black0000 ,
-                icon: Icon(Icons.calendar_month_outlined,
-                  color: Colors.black),
-                onPressed: () {
-                  value.toggleDashBoardContainerVisibility();
-                },
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         sizedBoxHT5,
-        if (value.isDashBoardContainerVisible)
-          DashBoardContainerDatePicker(),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            Container(
-              height: height / 28.1,
-              width: width / 2.29,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Store Status : ', fontSize: font14),
-                  Text_Widget(
-                    text: 'Closed',
-                    color: greenB315,
-                    fontSize: font14,
-                    fontweight: wt600,
+        if (value.isDashBoardContainerVisible) DashBoardContainerDatePicker(),
+        sizedBoxHT5,
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 15.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              Expanded(
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
                   ),
-                ],
-              ),
-            ),
-            Container(
-              height: height / 28.1,
-              width: width / 2.1,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
-                color: greenF1E9,
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text_Widget(text: 'Account Status : ', fontSize: font14),
-                  Text_Widget(
-                    text: 'Closed',
-                    fontSize: font14,
-                    fontweight: wt600,
-                    color: greenB315,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: 'Store Status : ',
+                        fontSize: width * 0.035,
+                      ),
+                      Text_Widget(
+                        text: 'Closed',
+                        color: greenB315,
+                        fontSize: width * 0.035,
+                        fontweight: wt600,
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ],
+              sizedBoxWT10,
+              Expanded(
+                child: Container(
+                  // padding: EdgeInsets.symmetric(horizontal: 7),
+                  height: 30,
+                  width: width,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: greenF1E9,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text_Widget(
+                        text: 'Account Status : ',
+                        fontSize: width * 0.035,
+                      ),
+                      Text_Widget(
+                        text: 'Closed',
+                        fontSize: width * 0.035,
+                        fontweight: wt600,
+                        color: greenB315,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         Container(
-          height: height / 8.3,
-          width: width / 1.1,
-          margin: const EdgeInsets.only(top: 16, left: 16, right: 16),
+          height: 100,
+          width: width,
+          margin: const EdgeInsets.only(top: 16, left: 15, right: 15),
           decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(15),
               color: whiteFFFF,
@@ -241,7 +247,7 @@ class ReportDashboard_Screen extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                  builder: (context) => CorporateCustomersScreenSM()),
+                  builder: (context) => CorporateCustomersScreen()),
             );
           },
           child: const Container_Widget(
@@ -251,18 +257,7 @@ class ReportDashboard_Screen extends StatelessWidget {
               countData: '20',
               textColor: violet2E9E),
         ),
-        InkWell(
-          onTap:(){
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => const CouponBookForExecutive()),);},
-          child: const Container_Widget(
-              backgroundColor:violetC9F8,
-              title: 'Coupon Book Sale',
-              paymentData: '200 AED',
-              countData: '3',
-              textColor: violet13A2),
-        ),
+
         SizedBox(
           width: width / 1.11,
           child: Row(
@@ -303,6 +298,21 @@ class ReportDashboard_Screen extends StatelessWidget {
               paymentData: '1,360',
               countData: '160',
               textColor: orange770A),
+        ),
+        InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                  builder: (context) => const CouponBookForExecutive()),
+            );
+          },
+          child: const Container_Widget(
+              backgroundColor: violetC9F8,
+              title: 'Coupon Book Sale',
+              paymentData: '200 AED',
+              countData: '3',
+              textColor: violet13A2),
         ),
         Container(
           height: height / 18.3,

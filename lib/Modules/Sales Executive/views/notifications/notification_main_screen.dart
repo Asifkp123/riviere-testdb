@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
+import 'package:riviere/Constants/fontSize.dart';
+import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationCompletedOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationPendingOrderList.dart';
 import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/widgets/notificationTabBar.dart';
+import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../SalesManager/controllers/notificationScreenController.dart';
@@ -18,46 +21,122 @@ class NotificationforSalesExecutive extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: whiteF7F7,
-      appBar: const Appbar_Widget(
-        title: "Notification",
-        height: 66,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(15.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              Consumer<NotificationScreenController>(
-                builder: (context, controller, child) {
-                  return NotificationTabBar(
-                    onCategorySelected: (category) {
-                      controller.setCategory(category);
-                    },
-                  );
-                },
-              ),
-              sizedBoxHT10,
-              Consumer<NotificationScreenController>(
-                builder: (context, controller, child) {
-                  return getContentForSelectedCategory(
-                      controller.selectedCategory);
-                },
-              ),
-            ],
-          ),
+      appBar: AppBar(
+        centerTitle: true,
+        scrolledUnderElevation: 0,
+        title: Text_Widget(
+          text: 'Notifications',
+          fontSize: font16,
+          fontweight: wt600,
+          color: black0000,
         ),
+        backgroundColor: whiteFFFF,
+        elevation: 0,
+      ),
+      body: ListView.builder(
+        padding: EdgeInsets.all(16),
+        itemCount: 10,
+        itemBuilder: (context, index) {
+          return Container(
+            margin: EdgeInsets.only(bottom: 10),
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: whiteFFFF,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text_Widget(
+                  text: index % 3 == 0
+                      ? 'Order Shipped'
+                      : index % 2 == 0
+                          ? 'New Order Request'
+                          : 'Payment Processed',
+                  fontSize: font14,
+                  fontweight: wt600,
+                  color: black0000,
+                ),
+                sizedBoxHT10,
+                Text_Widget(
+                  text: index % 4 == 0
+                      ? 'Customer feedback: Great service!'
+                      : index % 3 == 0
+                          ? 'Route update: 3 new deliveries added.'
+                          : index % 2 == 0
+                              ? 'Inventory alert: Low stock on item X.'
+                              : 'Urgent delivery request from Building B.',
+                  fontSize: font14,
+                  color: grey5454,
+                ),
+                sizedBoxHT10,
+                Align(
+                  alignment: Alignment.bottomLeft,
+                  child: Text_Widget(
+                    text:
+                        '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year} ${DateTime.now().hour > 12 ? DateTime.now().hour - 12 : DateTime.now().hour}:${DateTime.now().minute.toString().padLeft(2, '0')} ${DateTime.now().hour >= 12 ? 'PM' : 'AM'}',
+                    fontSize: 10,
+                    fontweight: wt500,
+                    color: grey8585,
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
-
-  Widget getContentForSelectedCategory(String category) {
-    switch (category) {
-      case "Pending":
-        return NotificationPendingForExecutive();
-      case "Completed":
-        return NotificationCompletedForExecutive();
-      default:
-        return const Center(child: Text("No Orders Available"));
-    }
-  }
 }
+
+
+
+
+
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       backgroundColor: whiteF7F7,
+//       appBar: const Appbar_Widget(
+//         title: "Notification",
+//         height: 66,
+//       ),
+//       body: Padding(
+//         padding: const EdgeInsets.all(15.0),
+//         child: SingleChildScrollView(
+//           child: Column(
+//             children: [
+//               Consumer<NotificationScreenController>(
+//                 builder: (context, controller, child) {
+//                   return NotificationTabBar(
+//                     onCategorySelected: (category) {
+//                       controller.setCategory(category);
+//                     },
+//                   );
+//                 },
+//               ),
+//               sizedBoxHT10,
+//               Consumer<NotificationScreenController>(
+//                 builder: (context, controller, child) {
+//                   return getContentForSelectedCategory(
+//                       controller.selectedCategory);
+//                 },
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+
+//   Widget getContentForSelectedCategory(String category) {
+//     switch (category) {
+//       case "Pending":
+//         return NotificationPendingForExecutive();
+//       case "Completed":
+//         return NotificationCompletedForExecutive();
+//       default:
+//         return const Center(child: Text("No Orders Available"));
+//     }
+//   }
+// }

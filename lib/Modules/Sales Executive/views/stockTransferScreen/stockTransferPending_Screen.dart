@@ -25,10 +25,12 @@ class StockTransferPending_Screen extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Container(
+            height: 45,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Container(
+                  height: 45,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   decoration: BoxDecoration(
@@ -89,7 +91,6 @@ class StockTransferPending_Screen extends StatelessWidget {
             ),
           ),
         ),
-
         warehouseListStockTranfer(),
         sizedBoxHT15,
         tranferListStockTranfer(context),

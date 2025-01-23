@@ -16,6 +16,7 @@ import '../../../../Widgets/containerWidgets/stockTranferContainer_To.dart';
 import '../../../../Widgets/containerWidgets/stockTransferContainer_Widget.dart';
 import '../../../../Widgets/petBottlesWidget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
+
 class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
   final int filledCount;
   final int emptyCound;
@@ -39,9 +40,12 @@ class TransferPreviewScreenForSalesExecutives extends StatelessWidget {
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
         title: 'Transfer Preview',
+        backgroundColor: whiteFFFF,
         onBackPressed: () {
           Navigator.pushReplacement(
-              context, MaterialPageRoute(builder: (context) => TransferForSalesExecutives()));
+              context,
+              MaterialPageRoute(
+                  builder: (context) => TransferForSalesExecutives()));
         },
         height: height / 12.7,
       ),

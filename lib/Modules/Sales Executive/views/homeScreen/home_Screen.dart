@@ -30,7 +30,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
         child: Column(
           children: [
             Container(
-              height: height / 16.86,
+              height: 50,
               width: width / 1.03,
               padding: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               margin: const EdgeInsets.symmetric(vertical: 13, horizontal: 13),
@@ -118,8 +118,8 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                 ),
               ),
             ),
-            sizedBoxHT10
-,            Padding(
+            sizedBoxHT10,
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -251,6 +251,7 @@ class HomeScreenForSalesExecutive extends StatelessWidget {
                       ? SalesHomeScreen_salesExecutive()
                       : FollowUpHomeScreen_salesExecutive();
             }),
+            sizedBoxHT10
           ],
         ),
       ),

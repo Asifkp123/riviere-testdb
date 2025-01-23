@@ -23,81 +23,79 @@ class SearchBar_Widget extends StatelessWidget {
   final double? iconSize;
   final double? fontSize;
 
-  const SearchBar_Widget({
-    super.key,
-    this.length,
-    this.boxHeight,
-    this.iconColor,
-    this.label,
-    this.textColor,
-    this.hintText,
-    this.suffixIcon,
-    this.controller,
-    this.onChanged,
-    this.selectedContainer,
-    this.containerWidget,
-   this.borderRadius,
-    this.borderColor,
-    this.iconSize,
-    this.fontSize
-
-  });
+  const SearchBar_Widget(
+      {super.key,
+      this.length,
+      this.boxHeight,
+      this.iconColor,
+      this.label,
+      this.textColor,
+      this.hintText,
+      this.suffixIcon,
+      this.controller,
+      this.onChanged,
+      this.selectedContainer,
+      this.containerWidget,
+      this.borderRadius,
+      this.borderColor,
+      this.iconSize,
+      this.fontSize});
 
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return SizedBox(
-      height: boxHeight??height / 15,
-      width: length ?? width / 1,
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        decoration: InputDecoration(
-          contentPadding: const EdgeInsets.only(bottom: 11),
-          filled: true,
-          fillColor: whiteFFFF,
-          hintText: label,
-          hintStyle: GoogleFonts.poppins(
-            textStyle: TextStyle(
-              fontSize: fontSize??font14,
-              fontWeight: wt400,
-              color: textColor ?? grey5454,
-            ),
-          ),
-          prefixIcon: containerWidget ??
-              Icon(
-                Icons.search,
-                color: iconColor ?? black0000,
-                size: iconSize,
+        height: boxHeight ?? 50,
+        width: length ?? width / 1,
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          decoration: InputDecoration(
+            contentPadding: const EdgeInsets.only(bottom: 11),
+            filled: true,
+            fillColor: whiteFFFF,
+            hintText: label,
+            hintStyle: GoogleFonts.poppins(
+              textStyle: TextStyle(
+                fontSize: fontSize ?? font14,
+                fontWeight: wt400,
+                color: textColor ?? grey5454,
               ),
-          suffixIcon: suffixIcon,
-          border: OutlineInputBorder(
-    borderSide:  BorderSide(
-      color:  borderColor??greyDEDEDE,
-      width: 1.0,
-    ),
-            borderRadius: BorderRadius.circular((borderRadius??12),
-
-          ),),
-          enabledBorder: OutlineInputBorder(
-           borderSide:  BorderSide(
-            color:  borderColor??greyDEDEDE,
-           width: 1.0,
-           ),
-            borderRadius: BorderRadius.circular((borderRadius??12),
-
-          ),),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(borderRadius??12),
-            borderSide: BorderSide(
-              color: borderColor??greyDEDEDE,
-              width: 1,
+            ),
+            prefixIcon: containerWidget ??
+                Icon(
+                  Icons.search,
+                  color: iconColor ?? black0000,
+                  size: iconSize,
+                ),
+            suffixIcon: suffixIcon,
+            border: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1.0,
+              ),
+              borderRadius: BorderRadius.circular(
+                (borderRadius ?? 12),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(borderRadius ?? 12),
+              borderSide: BorderSide(
+                color: borderColor ?? greyDEDEDE,
+                width: 1,
+              ),
             ),
           ),
-        ),
-      )
-
-    );
+        ));
   }
 }

@@ -236,7 +236,6 @@ import 'package:provider/provider.dart';
 //   }
 // }
 
-
 class stockTransferScreenForDriver extends StatelessWidget {
   const stockTransferScreenForDriver({super.key});
 
@@ -255,39 +254,45 @@ class stockTransferScreenForDriver extends StatelessWidget {
             child: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start, // Align column items to start
+                crossAxisAlignment:
+                    CrossAxisAlignment.start, // Align column items to start
                 children: [
                   // Search bar and Transfer button
-                  Row(
-                    children: [
-                      SearchBar_Widget(
-                        length: width / 1.63,
-                        label: "Search",
-                      ),
-                      sizedBoxWT5, // Replace with your sized box widget
-                      Expanded(
-                        flex: 1,
-                        child: InkWell(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (context) => Transfer()),
-                            );
-                          },
-                          child: PrimaryButtonWithIcon_Widget(
-                            onPressed: () {},
-                            text: 'Transfer',
+                  SizedBox(
+                    height: 45,
+                    child: Row(
+                      children: [
+                        SearchBar_Widget(
+                          length: width / 1.63,
+                          label: "Search",
+                        ),
+                        sizedBoxWT5, // Replace with your sized box widget
+                        Expanded(
+                          flex: 1,
+                          child: InkWell(
+                            onTap: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) => Transfer()),
+                              );
+                            },
+                            child: PrimaryButtonWithIcon_Widget(
+                              onPressed: () {},
+                              text: 'Transfer',
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                   // TabBar Section
                   Consumer<DriverProvider>(
                     builder: (context, provider, _) {
                       return Container(
-                        width: 200,
-                        alignment: Alignment.topLeft, // Align tabs to the start of the row
+                        width: 250,
+                        alignment: Alignment
+                            .topLeft, // Align tabs to the start of the row
                         child: TabBar(
                           onTap: (index) {
                             provider.setTabIndex(index);
@@ -303,7 +308,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                             fontSize: font14, // Replace with your font size
                             fontWeight: FontWeight.w400,
                           ),
-                          indicator:  BoxDecoration(
+                          indicator: BoxDecoration(
                             border: Border(
                               bottom: BorderSide(
                                 color: blue8ED0, // Replace with your color
@@ -311,6 +316,7 @@ class stockTransferScreenForDriver extends StatelessWidget {
                               ),
                             ),
                           ),
+                          dividerColor: transparent,
                           tabs: const [
                             Tab(text: 'Pending'),
                             Tab(text: 'Approved'),

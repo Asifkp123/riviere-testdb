@@ -7,39 +7,26 @@ import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenControlle
 import 'package:riviere/Modules/Salesman/views/currentStatusScreen/currentStatusScreen.dart';
 import 'package:riviere/Modules/Salesman/views/customerScreen/customersScreen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/homeScreen.dart';
+import 'package:riviere/Modules/Salesman/views/notificationScreen.dart/notificationScreen.dart';
 import 'package:riviere/Modules/Salesman/views/salesReportScreen.dart/salesReportScreen.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 import '../serviceAgreementScreen/serviceAgreementScreen.dart';
 
-class NavBarScreen extends StatefulWidget {
+class NavBarScreen extends StatelessWidget {
   const NavBarScreen({super.key});
-
-  @override
-  _NavBarScreenState createState() => _NavBarScreenState();
-}
-
-class _NavBarScreenState extends State<NavBarScreen> {
-  int _selectedIndex = 0;
-  final List<String> options = ["Option 1", "Option 2", "Option 3"];
-  final List<Widget> _pages = [
-    const HomeScreen(),
-    const SalesReportScreen(),
-    CurrentStatusScreen(),
-    const ServiceAgrimetScreen(),
-    const CustomersScreen(),
-  ];
-
-  // Function to update selected index
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<SalesmenHomescreenController>(context);
+    final List<Widget> _pages = [
+      const HomeScreen(),
+      const SalesReportScreen(),
+      CurrentStatusScreen(),
+      const ServiceAgrimetScreen(),
+      const CustomersScreen(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
         scrolledUnderElevation: 0,
@@ -66,8 +53,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5),
                   decoration: BoxDecoration(
-                      color: blueF3FF,
-                      borderRadius: BorderRadius.circular(4)),
+                      color: blueF3FF, borderRadius: BorderRadius.circular(4)),
                   child: Row(
                     children: [
                       Text(
@@ -90,11 +76,11 @@ class _NavBarScreenState extends State<NavBarScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              // Navigator.push(
-              //     context,
-              //     MaterialPageRoute(
-              //       builder: (context) => NotificationScreen(),
-              //     ));
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => NotificationScreen(),
+                  ));
             },
             icon: const Icon(
               Icons.notifications_outlined,
@@ -115,7 +101,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
               ))
         ],
       ),
-      body: _pages[_selectedIndex], // Display the selected page
+      body: _pages[homeProvider.selectedIndex], // Display the selected page
       bottomNavigationBar: Container(
         width: 410,
         height: 65,
@@ -131,8 +117,8 @@ class _NavBarScreenState extends State<NavBarScreen> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _selectedIndex,
-          onTap: _onItemTapped,
+          currentIndex: homeProvider.selectedIndex,
+          onTap: homeProvider.onItemTapped,
           backgroundColor: blue3F9D,
           selectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
           unselectedLabelStyle: TextStyle(color: whiteFFFF, fontSize: font10),
@@ -146,7 +132,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 0 ? blue8ED0 : null,
+                    color: homeProvider.selectedIndex == 0 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(scale: 2.5, 'assets/icons/home.png'),
               ),
@@ -157,7 +143,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 1 ? blue8ED0 : null,
+                    color: homeProvider.selectedIndex == 1 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     scale: 2.5, 'assets/icons/salesReport_Icon.png'),
@@ -169,7 +155,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 2 ? blue8ED0 : null,
+                    color: homeProvider.selectedIndex == 2 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     scale: 2.5, 'assets/icons/vehicleStatus_icon.png'),
@@ -181,7 +167,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 3 ? blue8ED0 : null,
+                    color: homeProvider.selectedIndex == 3 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child: Image.asset(
                     scale: 1.2, 'assets/icons/ServiceAgreementIcon.png'),
@@ -193,7 +179,7 @@ class _NavBarScreenState extends State<NavBarScreen> {
                 height: 29,
                 width: 29,
                 decoration: BoxDecoration(
-                    color: _selectedIndex == 4 ? blue8ED0 : null,
+                    color: homeProvider.selectedIndex == 4 ? blue8ED0 : null,
                     borderRadius: BorderRadius.circular(9)),
                 child:
                     Image.asset(scale: 2.5, 'assets/icons/customers_Icon.png'),

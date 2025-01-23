@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
@@ -105,6 +106,7 @@ class DriverAppbar_WidgetNew extends StatelessWidget
               },
               child: const Icon(
                 Icons.notifications_outlined,
+                size: 28,
                 color: blue3F9D,
               ),
             ),
@@ -126,6 +128,7 @@ class DriverAppbar_WidgetNew extends StatelessWidget
             )
           ],
         ),
+        sizedBoxWT10,
         IconButton(
             onPressed: () {
               Navigator.push(
@@ -137,6 +140,7 @@ class DriverAppbar_WidgetNew extends StatelessWidget
             icon: const Icon(
               Icons.info_outline,
               color: blue3F9D,
+              size: 28,
             ))
       ],
     );

@@ -21,6 +21,8 @@ class DriverProvider with ChangeNotifier {
       TextEditingController();
   TextEditingController datePickerControllerShortageCompansation =
       TextEditingController();
+  TextEditingController datePickerControllerSalesByCash =
+      TextEditingController();
 
   void updateDate(String date) {
     datePickerController.text = date;
@@ -59,6 +61,11 @@ class DriverProvider with ChangeNotifier {
 
   void updateDateShortageCompansation(String date) {
     datePickerControllerShortageCompansation.text = date;
+    notifyListeners();
+  }
+
+  void updateDateSalesByCash(String date) {
+    datePickerControllerSalesByCash.text = date;
     notifyListeners();
   }
 

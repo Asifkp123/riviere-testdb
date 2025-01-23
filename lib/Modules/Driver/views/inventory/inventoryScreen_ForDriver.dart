@@ -683,7 +683,7 @@ class InventoryReport_driver extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var height=MediaQuery.of(context).size.height;
+    var height = MediaQuery.of(context).size.height;
     return Scaffold(
       backgroundColor: whiteF4F4,
       body: Padding(
@@ -797,9 +797,10 @@ class InventoryReport_driver extends StatelessWidget {
                                   '1.5Ltrx12Pcs',
                                 ],
                                 selectedItem: filterProvider.currentBottleR,
-                                onChanged: (String? newBottle){
-                                  if(newBottle!=null){
-                                    filterProvider.updateSelectedBottleR(newBottle);
+                                onChanged: (String? newBottle) {
+                                  if (newBottle != null) {
+                                    filterProvider
+                                        .updateSelectedBottleR(newBottle);
                                   }
                                 },
                               ),
@@ -839,70 +840,71 @@ class InventoryReport_driver extends StatelessWidget {
                         ),
                         // sizedBoxHT10,
                         _buildSection(filterProvider.selectedFilter),
-
                       ],
                       if (filterProvider.selectedFilter != 'Route') ...[
-
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Expanded(
-                              flex: 2,
-                              child: CustomDropDownButton(
-                                label: 'Filled 5 Gallon Bottle',
-                                textColor: black1111,
-                                fontSize: font14,
-                                fontWeight: FontWeight.w500,
-                                items: const [
-                                  'Five Gallon Bottle',
-                                  'Hot&Cool Dispenser',
-                                  'Bottle Rak',
-                                  'Mini Water Dispenser',
-                                  'Manual Pump',
-                                  'Tissuel 1x5 150 Doubly ply',
-                                  '220 ml x 1 Carton',
-                                  '330 ml x 24 Pcs',
-                                  '500 ml x 24 Pcs',
-                                  '1.5Ltrx12Pcs',
-                                ],
-                                selectedItem: filterProvider.currentBottle,
-                                onChanged: (String? newSelection){
-                                  if(newSelection!=null){
-                                    filterProvider.updateSelectedBottle(newSelection);
-                                  }
-
-                                },
-
-
+                        SizedBox(
+                          height: 45,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: CustomDropDownButton(
+                                  height: 45,
+                                  borderRadius: 8,
+                                  label: 'Filled 5 Gallon Bottle',
+                                  textColor: black1111,
+                                  fontSize: font14,
+                                  fontWeight: FontWeight.w500,
+                                  items: const [
+                                    'Five Gallon Bottle',
+                                    'Hot&Cool Dispenser',
+                                    'Bottle Rak',
+                                    'Mini Water Dispenser',
+                                    'Manual Pump',
+                                    'Tissuel 1x5 150 Doubly ply',
+                                    '220 ml x 1 Carton',
+                                    '330 ml x 24 Pcs',
+                                    '500 ml x 24 Pcs',
+                                    '1.5Ltrx12Pcs',
+                                  ],
+                                  selectedItem: filterProvider.currentBottle,
+                                  onChanged: (String? newSelection) {
+                                    if (newSelection != null) {
+                                      filterProvider
+                                          .updateSelectedBottle(newSelection);
+                                    }
+                                  },
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Container(
-                              height: height/17.5,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 10, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: blue3F9D,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  const Icon(Icons.search_sharp,
-                                      color: whiteFFFF),
-                                  sizedBoxWT5,
-                                  Text(
-                                    "Search",
-                                    style: TextStyle(
-                                      fontSize: font16,
-                                      fontWeight: FontWeight.w500,
-                                      color: whiteFFFF,
+                              const SizedBox(width: 10),
+                              Container(
+                                height: 45,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: blue3F9D,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Icon(Icons.search_sharp,
+                                        color: whiteFFFF),
+                                    sizedBoxWT5,
+                                    Text(
+                                      "Search",
+                                      style: TextStyle(
+                                        fontSize: font16,
+                                        fontWeight: FontWeight.w500,
+                                        color: whiteFFFF,
+                                      ),
                                     ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                         // sizedBoxHT20,
                         // Table below the row

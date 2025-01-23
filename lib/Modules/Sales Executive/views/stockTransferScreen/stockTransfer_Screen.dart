@@ -29,30 +29,33 @@ class StockTransferScreen extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child:  Row(
-                // mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: SearchBar_Widget(
-                      length: width / 1.58,
-                      label: "Search",
-                    ),
-                  ),
-                  sizedBoxWT8,
-                  Expanded(
-                    flex: 1,
-                    child: InkWell(
-                      onTap: () {
-                        callNext( TransferForSalesExecutives(), context);
-                      },
-                      child: PrimaryButtonWithIcon_Widget(
-                        onPressed: () {},
-                        text: 'Transfer',
+              child: SizedBox(
+                height: 45,
+                child: Row(
+                  // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Expanded(
+                      flex: 2,
+                      child: SearchBar_Widget(
+                        length: width / 1.58,
+                        label: "Search",
                       ),
                     ),
-                  ),
-                ],
+                    sizedBoxWT8,
+                    Expanded(
+                      flex: 1,
+                      child: InkWell(
+                        onTap: () {
+                          callNext(TransferForSalesExecutives(), context);
+                        },
+                        child: PrimaryButtonWithIcon_Widget(
+                          onPressed: () {},
+                          text: 'Transfer',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Consumer<MainProvider>(builder: (context, value, child) {
