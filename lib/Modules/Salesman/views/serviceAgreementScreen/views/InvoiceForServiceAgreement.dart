@@ -4,8 +4,6 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
-
-
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontSize.dart';
 

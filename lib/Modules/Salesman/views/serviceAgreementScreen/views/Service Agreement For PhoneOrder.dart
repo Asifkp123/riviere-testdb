@@ -302,7 +302,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 70, vertical: 14),
+                        padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
                       ),
                       child: Text(
                         'Cancel',
@@ -324,7 +324,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(24),
                         ),
-                        padding: const EdgeInsets.symmetric(horizontal: 70, vertical: 14),
+                        padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
                       ),
                       child: Text(
                         'Submit',

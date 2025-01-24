@@ -69,6 +69,7 @@ class Route_ForStoreOperator extends StatelessWidget {
                     CupertinoIcons.arrow_up_circle_fill,
                     color: Colors.green,
                   ),
+                  sizedBoxWT5,
                   Text_Widget(
                     text: 'Loading',
                     fontSize: font22,
@@ -79,17 +80,17 @@ class Route_ForStoreOperator extends StatelessWidget {
               ),
               sizedBoxHT10,
               const BottleInputWidget(
-                backgroundColor: redD0CA,
+                backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleFilled_Img.png',
-                quantityBoxColor: redDFDB,
+                quantityBoxColor: greenFFD9,
                 bottleText: 'Filled Five Gallon Bottle',
                 packageImagePath: 'assets/icons/package-received.png',
               ),
               sizedBoxHT10,
               const BottleInputWidget(
-                backgroundColor: redD0CA,
+                backgroundColor: greenFFBA,
                 bottleImagePath: 'assets/bottleEmpty_Img.png',
-                quantityBoxColor: redDFDB,
+                quantityBoxColor: greenFFD9,
                 bottleText: 'Empty Five Gallon Bottle',
                 packageImagePath: 'assets/icons/package-received.png',
               ),
@@ -154,7 +155,7 @@ class Route_ForStoreOperator extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
-                            iconData: Icons.arrow_downward_sharp,
+                            iconData: Icons.arrow_upward_outlined,
                             productColor: greenFFBA,
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
@@ -190,8 +191,8 @@ class Route_ForStoreOperator extends StatelessWidget {
                         return Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
-                            iconData: Icons.arrow_downward_sharp,
-                            productColor: redD0CA,
+                            iconData: Icons.arrow_upward_outlined,
+                            productColor: greenFFBA,
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
                             bottleText: productNames[index],
@@ -215,6 +216,7 @@ class Route_ForStoreOperator extends StatelessWidget {
                   Icon(
                     CupertinoIcons.arrow_down_circle_fill,
                   ),
+                  sizedBoxWT5,
                   Text_Widget(
                     text: 'Unloading',
                     fontSize: font22,
@@ -301,7 +303,7 @@ class Route_ForStoreOperator extends StatelessWidget {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: ProductsWidget(
                             iconData: Icons.arrow_downward_sharp,
-                            productColor: greenFFBA,
+                            productColor: redD0CA,
                             backgroundColor: Colors.white,
                             quantityBoxColor: whiteF7F7,
                             bottleText: productNames[index],

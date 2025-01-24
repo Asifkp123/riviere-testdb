@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:riviere/Constants/SizedBox.dart';
-
+import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/Store%20Operator/views/Notification/notificationScreen.dart';
 import '../../../../Constants/fontSize.dart';
 import '../../../../Constants/fontWeights.dart';
 import '../../../../Constants/myColors.dart';
@@ -111,11 +112,8 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
             children: [
               InkWell(
                 onTap: () {
-                  // Navigator.push(
-                  //     context,
-                  //     MaterialPageRoute(
-                  //       builder: (context) => NotificationScreen(),
-                  //     ));
+
+                  callNext(NotificationScreen_StoreOperator(), context);
                 },
                 child: const Icon(
                   Icons.notifications_outlined,
@@ -162,12 +160,12 @@ class _NavBarScreenState extends State<NavBar_storeOparator> {
         decoration: BoxDecoration(
           color: blue3F9D,
           boxShadow: [
-            BoxShadow(
-              color: black0000.withOpacity(0.2),
-              spreadRadius: 1,
-              blurRadius: 10,
-              offset: const Offset(0, 0.75),
-            ),
+            // BoxShadow(
+            //   color: black0000.withOpacity(0.2),
+            //   spreadRadius: 1,
+            //   blurRadius: 10,
+            //   offset: const Offset(0, 0.75),
+            // ),
           ],
         ),
         child: BottomNavigationBar(

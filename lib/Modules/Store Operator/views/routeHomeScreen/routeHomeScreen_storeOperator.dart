@@ -4,16 +4,20 @@ import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
+import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/ClosedPage.dart';
 import 'package:riviere/Modules/Store%20Operator/views/routeHomeScreen/view/routeScreen/routeScreen.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
+
+import 'Widget/ClosedListWidget_HomeScren.dart';
+import 'Widget/PendingForApproveList_HomeScreen.dart';
 
 class routeHomeScreen_storeOperator extends StatelessWidget {
   const routeHomeScreen_storeOperator({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
+    // final storeManagerProvider = Provider.of<StoreManagerProvider>(context);
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     List<String> generateRoutes() {
@@ -421,6 +425,7 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                                 return GestureDetector(
                                   onTap: () {
                                     onSelected(option);
+                                    FocusScope.of(context).unfocus();
                                   },
                                   child: Container(
                                     color: Colors.white,
@@ -459,14 +464,23 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                     padding: const EdgeInsets.only(bottom: 10),
                     child: InkWell(
                       onTap: () {
-                        Navigator.push(
+                        if (index % 2 != 0) {
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (context) => RouteScreen_StoreOperator(
-                                routeName: routeName,
-                              ),
-                            ));
+                              builder: (context) => RouteScreen_StoreOperator(),
+                            ),
+                          );
+                        } else {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => ClosedScreen(),
+                            ),
+                          );
+                        }
                       },
+
                       child: Container(
                         height: 48,
                         padding: const EdgeInsets.symmetric(
@@ -512,7 +526,10 @@ class routeHomeScreen_storeOperator extends StatelessWidget {
                     ),
                   );
                 },
-              )
+              ),
+              //
+              // PendingForApproveList(),
+              // ClosedListHomePageWidget(),
             ],
           ),
         ),

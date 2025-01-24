@@ -91,7 +91,7 @@ class NotificationscreenServiceTech extends StatelessWidget {
                         Text(
                           heading[index],
                           style: GoogleFonts.poppins(
-                            fontSize: 16,
+                            fontSize: 15,
                             fontWeight: wt500,
                             color: Colors.black,
                           ),
@@ -100,7 +100,7 @@ class NotificationscreenServiceTech extends StatelessWidget {
                         Text(
                           sub[index],
                           style: GoogleFonts.poppins(
-                            fontSize: 12,
+                            fontSize: 11,
                             fontWeight: wt400,
                             color: black5454,
                             // letterSpacing: 1.4
