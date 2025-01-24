@@ -644,13 +644,10 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-  // You might want to add methods to get selected items' details
-  List<String> getSelectedBottleNames() {
-    return selectedBottles.map((index) => ['200 ml x 1 Carton', '300 ml x 24 Pcs', '500 ml x 24 Pcs', '1.5 Ltr x 12 Pcs'][index]).toList();
-  }
-
-  List<String> getSelectedAccessoryNames() {
-    return selectedAccessories.map((index) => ['Hot & Cool Dispenser', 'Bottle Rak', 'Mini Water Dispenser', 'Manual Pump', 'Tissue 1*5 150 double ply'][index]).toList();
+  void clearSelections() {
+    selectedBottles.clear();
+    selectedAccessories.clear();
+    notifyListeners();
   }
 
   void onItemTapped(int index) {
@@ -665,47 +662,6 @@ class SalesmenHomescreenController with ChangeNotifier {
     _selectedDatee = date;
     notifyListeners();
     }
-  // void onItemTapped(int index) {
-  //   _selectedIndex = index;
-  //   notifyListeners();
-  // }
-  // List<String> selectedBottles = [];
-  //
-  // void addBottle(String bottle) {
-  //   if (!selectedBottles.contains(bottle)) {
-  //     selectedBottles.add(bottle);
-  //     notifyListeners();
-  //   }
-  // }
-  //
-  // void removeBottle(String bottle) {
-  //   selectedBottles.remove(bottle);
-  //   notifyListeners();
-  // }
-  //
-  // void clearSelection() {
-  //   selectedBottles.clear();
-  //   notifyListeners();
-  // }
-  //
-  // List<String> selectedAccessories = [];
-  //
-  // void addAccessories(String bottle) {
-  //   if (!selectedAccessories.contains(bottle)) {
-  //     selectedAccessories.add(bottle);
-  //     notifyListeners();
-  //   }
-  // }
-  //
-  // void removeAccessories(String bottle) {
-  //   selectedAccessories.remove(bottle);
-  //   notifyListeners();
-  // }
-  //
-  // void clearAccessoriesSelection() {
-  //   selectedAccessories.clear();
-  //   notifyListeners();
-  // }
 
 
   bool isDropdown = false;
@@ -744,22 +700,3 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 
 }
-// Set<int> selectedPetBottles = {}; // Track selected manual coupons
-// Set<int> selectedAccessories = {}; // Track selected digital coupons
-// void togglePetBottles(int index) {
-//   if (selectedPetBottles.contains(index)) {
-//     selectedPetBottles.remove(index);
-//   } else {
-//     selectedPetBottles.add(index);
-//   }
-//   notifyListeners();
-// }
-//
-// void toggleAccessories(int index) {
-//   if (selectedAccessories.contains(index)) {
-//     selectedAccessories.remove(index);
-//   } else {
-//     selectedAccessories.add(index);
-//   }
-//   notifyListeners();
-// }
