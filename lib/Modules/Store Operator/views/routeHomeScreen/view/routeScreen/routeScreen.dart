@@ -17,10 +17,8 @@ import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../Route_ForStoreOperator.dart';
 
 class RouteScreen_StoreOperator extends StatelessWidget {
-  final String routeName;
   const RouteScreen_StoreOperator({
     super.key,
-    required this.routeName,
   });
   @override
   Widget build(BuildContext context) {
@@ -42,7 +40,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
-          title: routeName,
+          title: "Route -108",
           onBackPressed: () {
             Navigator.pop(context);
           },
@@ -187,7 +185,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                           context,
                           MaterialPageRoute(
                             builder: (context) => Route_ForStoreOperator(
-                              routeName: routeName,
+                              routeName:  "Route -108",
                             ),
                           ));
                     }),
@@ -203,7 +201,7 @@ class RouteScreen_StoreOperator extends StatelessWidget {
                               context,
                               MaterialPageRoute(
                                 builder: (context) => Dailyfinalclosingscreen(
-                                  routeName: routeName,
+                                  routeName:  "Route -108",
                                 ),
                               ))
                           // showDialog(

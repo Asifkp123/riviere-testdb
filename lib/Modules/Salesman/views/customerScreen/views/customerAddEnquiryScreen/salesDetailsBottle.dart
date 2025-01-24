@@ -33,7 +33,7 @@ class SalesDetailsBottle extends StatelessWidget {
     ];
     List<String> bottlename = [
       "200 ml x 1 Carton",
-      '300 ml x 24 Pcs',
+      "330 ml x 24 Pcs",
       "500 ml x 24 Pcs",
       "1.5 Ltr x 12 Pcs",
     ];
@@ -59,21 +59,7 @@ class SalesDetailsBottle extends StatelessWidget {
         },
         height: height / 12.7,
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-        floatingActionButton: Consumer<SalesmenHomescreenController>(
-            builder: (context, saleValue, child) {
-              return PrimaryButton_Widget(
-                text: "Continue",
-                onPressed: (saleValue.selectedBottles.isNotEmpty || saleValue.selectedAccessories.isNotEmpty)
-                    ? () {
-                  saleValue.clearSelections();
-                  Navigator.pop(context);
 
-                }
-                    : (){}, // Disable button if nothing is selected
-              );
-            }
-        ),
       body: Consumer<SalesmenHomescreenController>(
           builder: (context, saleValue, child) {
             return Container(
@@ -257,9 +243,26 @@ class SalesDetailsBottle extends StatelessWidget {
                         }
                     ),
 
-                    SizedBox(height: 35,)
                   ],
                 ),
+              ),
+            );
+          }
+      ),
+      bottomNavigationBar: Consumer<SalesmenHomescreenController>(
+          builder: (context, saleValue, child) {
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 13),
+              child: PrimaryButton_Widget(
+                text: "Continue",
+                // width: width/2,
+                onPressed: (saleValue.selectedBottles.isNotEmpty || saleValue.selectedAccessories.isNotEmpty)
+                    ? () {
+                  saleValue.clearSelections();
+                  Navigator.pop(context);
+
+                }
+                    : (){}, // Disable button if nothing is selected
               ),
             );
           }

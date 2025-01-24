@@ -11,6 +11,7 @@ class StoreOperator_provider with ChangeNotifier {
     notifyListeners();
   }
 
+
   /// Route_ForStoreManager Page dropdown
   bool _isDropdownVisible = false;
   bool _isDropdownVisible2 = false;

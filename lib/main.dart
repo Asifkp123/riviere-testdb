@@ -52,6 +52,9 @@ import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/sal
 import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
+import 'Modules/Store Operator/Provider/StoreOperator_provider.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
+import 'Modules/Store Operator/views/navBar_StoreOperator/navBar_storeOperator.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
 import 'Modules/store manager (Web)/Controllers/store_manager_web_controller.dart';
 import 'Providers/MainProvider.dart';
@@ -237,6 +240,8 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SaleReportScreenController_Driver(),
+        ),ChangeNotifierProvider(
+          create: (context) => StoreOperator_provider(),
         ),
       ],
       child: MaterialApp(

@@ -166,7 +166,7 @@ class ProductsWidget extends StatelessWidget {
                   radius: 15,
                   child: Icon(iconData, size: 20),
                 ),
-                const SizedBox(width: 5),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     bottleText,
