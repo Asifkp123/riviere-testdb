@@ -40,7 +40,7 @@ class PetBottlesWidget extends StatelessWidget {
 
     return ListView.builder(
       physics: const NeverScrollableScrollPhysics(),
-      itemCount: 4,
+      itemCount: PetBottlesImages.length,
       shrinkWrap: true,
       itemBuilder: (BuildContext context, int index) {
         return Container(
