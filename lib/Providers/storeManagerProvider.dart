@@ -271,16 +271,20 @@ class StoreManagerProvider with ChangeNotifier {
 
 
   String _selectedRoute = '';
+  bool _isRouteSelected = false;
 
   String get selectedRoute => _selectedRoute;
+  bool get isRouteSelected => _isRouteSelected;
 
   void setSelectedRoute(String route) {
     _selectedRoute = route;
+    _isRouteSelected = true;
     notifyListeners();
   }
 
   void clearSelectedRoute() {
     _selectedRoute = '';
+    _isRouteSelected = false;
     notifyListeners();
   }
 
