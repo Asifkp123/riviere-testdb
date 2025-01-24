@@ -15,28 +15,31 @@ import '../../Inventory_Screen.dart';
 class VehicleStatusScreen extends StatelessWidget {
   VehicleStatusScreen({super.key});
   List<String> petbottlesName = [
-    '330 ml',
-    '500 ml',
-    '1 Ltr',
+    "220 ml x 1 Carton",
+    "330 ml x 24 Pcs",
+    "500 ml x 24 Pcs",
+    "1.5 Ltr x 12 Pcs",
   ];
-  List<double> petbottlesScale = [
-    4.6, 4.4, 4];
+  List<double> petbottlesScale = [4.6, 4.4, 4];
   List<String> petbottlesImg = [
+    'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
   ];
   List<String> accessoriesName = [
-    'Hot&Cool Dispenser',
-    'Mini Water Dispenser',
-    'Manual Pump',
-    'Bottle Rak',
+    "Hot & Cool Dispenser",
+    "Bottle Rak",
+    "Mini Water Dispenser",
+    "Manual Pump",
+    "Tissue 1*5 150 double ply",
   ];
   List<String> accessoriesImg = [
     'assets/hot&Cool Dispenser.png',
-    'assets/dispenser_Img.png',
-    'assets/manual pump.png',
-    'assets/bottleRak.png'
+    "assets/images/bottle rak.png",
+    "assets/miniwaterdispenser.png",
+    "assets/manual pump.png",
+    "assets/Tissue.png"
   ];
   @override
   Widget build(BuildContext context) {
@@ -74,12 +77,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 ),
               ),
               Bottlestatus_Widget(
-                showDamagedSection: false,
+                  showDamagedSection: false,
                   title: '5 Gallon Bottles - 50',
                   filledCount: '30',
                   emptyCount: '20',
-                  damagedCount: '0'
-              ),
+                  damagedCount: '0'),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -90,7 +92,7 @@ class VehicleStatusScreen extends StatelessWidget {
               ),
               ListView.builder(
                   physics: NeverScrollableScrollPhysics(),
-                  itemCount:petbottlesImg.length ,
+                  itemCount: petbottlesImg.length,
                   shrinkWrap: true,
                   itemBuilder: (BuildContext context, int index) {
                     return Container(
@@ -135,10 +137,8 @@ class VehicleStatusScreen extends StatelessWidget {
                               fontweight: wt600,
                             )
                           ],
-                        )
-                    );
-                  }
-              ),
+                        ));
+                  }),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Text_Widget(
@@ -200,8 +200,7 @@ class VehicleStatusScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                        builder: (context) => InventoryScreen()),
+                    MaterialPageRoute(builder: (context) => InventoryScreen()),
                   );
                 },
                 child: Container(
@@ -247,10 +246,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.only(left: 15),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: blueF3FF,
-                    border: Border.all( color: blue3F9D,)
-                  ),
+                      borderRadius: BorderRadius.circular(8),
+                      color: blueF3FF,
+                      border: Border.all(
+                        color: blue3F9D,
+                      )),
                   child: Row(
                     children: [
                       Image.asset(
@@ -289,10 +289,11 @@ class VehicleStatusScreen extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.only(left: 15),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    color: blueF3FF,
-                      border: Border.all( color: blue3F9D,)
-                  ),
+                      borderRadius: BorderRadius.circular(8),
+                      color: blueF3FF,
+                      border: Border.all(
+                        color: blue3F9D,
+                      )),
                   child: Row(
                     children: [
                       Image.asset(
