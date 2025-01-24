@@ -1,12 +1,30 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../controllers/salesmanHomeScreenController.dart';
+
 class RescheduleDeliveryButton extends StatelessWidget {
   const RescheduleDeliveryButton({super.key});
+  Future<void> _selectDate(BuildContext context) async {
+    final SalesmenHomescreenController dateProvider = Provider.of<SalesmenHomescreenController>(context, listen: false);
+    final DateTime? pickedDate = await showDatePicker(
+      context: context,
+      initialDate: DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+
+    if (pickedDate != null) {
+      final String formattedDate =
+          "${pickedDate.day}-${pickedDate.month}-${pickedDate.year}";
+      dateProvider.setSelectedDate(formattedDate); // Update the provider
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +61,8 @@ class RescheduleDeliveryButton extends StatelessWidget {
               )
             ],
           ),
-        ));
+        )
+    );
   }
 
   void showDeliveryTimeDialog(BuildContext context) {
@@ -82,26 +101,41 @@ class RescheduleDeliveryButton extends StatelessWidget {
                       padding: const EdgeInsets.only(left: 15),
                       height: 40,
                       decoration: BoxDecoration(
-                          color: whiteFFFF,
-                          borderRadius: BorderRadius.circular(12)),
-                      child: const Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text_Widget(
-                          text: "12-12-2014",
+                        color: whiteFFFF,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: TextField(
+                        controller: TextEditingController(
+                          text: context.watch<SalesmenHomescreenController>().selectedDatee,
+                        ),
+                        decoration: InputDecoration(
+                          border: InputBorder.none,
+                          hintText: "12-12-2014",
+                          hintStyle: const TextStyle(
+                            fontSize: 13,
+                            color: grey5454,
+                          ),
+                          contentPadding: EdgeInsets.zero,
+                        ),
+                        style: const TextStyle(
                           fontSize: 13,
                           color: grey5454,
                         ),
                       ),
                     ),
                   ),
+
                   sizedBoxWT10,
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                        color: whiteFFFF,
-                        borderRadius: BorderRadius.circular(12)),
-                    child: const Icon(Icons.calendar_month_outlined),
+                  InkWell(
+                    onTap: () => _selectDate(context),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                          color: whiteFFFF,
+                          borderRadius: BorderRadius.circular(12)),
+                      child: const Icon(Icons.calendar_month_outlined),
+                    ),
                   )
                 ],
               ),
