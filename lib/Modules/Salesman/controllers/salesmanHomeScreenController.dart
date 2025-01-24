@@ -657,6 +657,18 @@ class SalesmenHomescreenController with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+  String _selectedDatee = "";
+
+  String get selectedDatee => _selectedDatee;
+
+  void setSelectedDate(String date) {
+    _selectedDatee = date;
+    notifyListeners();
+    }
+  // void onItemTapped(int index) {
+  //   _selectedIndex = index;
+  //   notifyListeners();
+  // }
   // List<String> selectedBottles = [];
   //
   // void addBottle(String bottle) {
