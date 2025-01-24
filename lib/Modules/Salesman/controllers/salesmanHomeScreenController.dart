@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SalesmenHomescreenController with ChangeNotifier {
   bool? isUpdateDeliveryTime;
@@ -12,14 +13,14 @@ class SalesmenHomescreenController with ChangeNotifier {
   bool? isManualPump;
   bool? isTissueDoubleply;
   bool? showServiveAgreementUpdate;
-
+  bool? isShowSearchList;
   bool? isShowContactButtons;
 
   void showContactButtons() {
     isShowContactButtons = true;
     notifyListeners();
   }
-  bool? isShowSearchList;
+  // bool? isShowSearchList;
   void showSearchList() {
     isShowSearchList = true;
     notifyListeners();
@@ -257,9 +258,10 @@ class SalesmenHomescreenController with ChangeNotifier {
 
   String _selectedMode = "Expand";
 
+
   String get selectedMode => _selectedMode;
-  String _selectedCategory = "Pending";
-  String get selectedCategory => _selectedCategory;
+    String _selectedCategory = "Pending";
+ String get selectedCategory => _selectedCategory;
   void selectCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
@@ -316,6 +318,23 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
   }
 
+  int _returnCount = 0;
+
+  int get returnCount => _returnCount;
+
+  void incrementReturn() {
+    _returnCount++;
+    notifyListeners();
+  }
+
+  void decrementReturn() {
+    if (_returnCount > 0) {
+      _returnCount--;
+      notifyListeners();
+    }
+  }
+
+
   int _facilityCount = 0;
 
   int get facilityCount => _facilityCount;
@@ -331,6 +350,22 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  int _lostCount = 0;
+  int get lostCount => _lostCount;
+
+  void incrementLost() {
+    _lostCount++;
+    notifyListeners();
+  }
+
+  void decrementLost() {
+    if (_lostCount > 0) {
+      _lostCount--;
+      notifyListeners();
+    }
+  }
+
 
   DateTime _selectedDate = DateTime.now(); // Default to current date
 
@@ -409,8 +444,7 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 // date picker remove function SalesCard
 
-  String _salesByCardDateValue =
-      DateFormat('dd-MM-yyyy').format(DateTime.now());
+  String _salesByCardDateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
   bool _isSalesByCardDateTextVisible = true;
 
   String get salesByCardDateValue => _salesByCardDateValue;
@@ -429,6 +463,81 @@ class SalesmenHomescreenController with ChangeNotifier {
   void showSalesByCardDateText() {
     _isSalesByCardDateTextVisible = true;
     notifyListeners();
+  }
+
+  String currentTabPhoneOrder = 'Pending';
+
+  void selectCategoryPhoneOrder(String category) {
+    currentTabPhoneOrder = category;
+    notifyListeners();
+  }
+
+  Future<void> launchWhatsApp() async {
+    try {
+      final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
+
+      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+        // If WhatsApp app fails, try web version
+        final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
+        if (!await launchUrl(webWhatsappUri, mode: LaunchMode.externalApplication)) {
+          throw 'Erorr';
+        }
+      }
+    } catch (e) {
+      print('Error: $e');
+    }
+  }
+
+  Future<void> launchPhoneDialer() async {
+    try {
+      final Uri phoneUri = Uri.parse("tel:+917994152461");
+      if (!await launchUrl(phoneUri, mode: LaunchMode.externalApplication)) {
+        throw 'Error launching phone dialer';
+      }
+    } catch (e) {
+      print('Error:$e');
+    }
+    }
+
+
+  Future<void> launchGoogleMaps() async {
+    const String googleMapsUrl = "https://www.google.com/maps";
+
+    if (await canLaunch(googleMapsUrl)) {
+      await launch(googleMapsUrl);
+    } else {
+      throw "Could not open the map.";
+    }
+  }
+  int _orderQuantity = 0;
+  double _totalAmount = 0.0;
+  String _selectedType = "Sale"; // Add this variable to store the selected type
+
+  int get orderQuantity => _orderQuantity;
+  double get totalAmount => _totalAmount;
+  String get selectedType => _selectedType; // Getter for selectedType
+
+  // Method to update selected type
+  void selectType(String type) {
+    _selectedType = type;
+    notifyListeners();
+  }
+
+  void addOrder() {
+    _orderQuantity++;
+    _updateTotalAmount();
+    notifyListeners();
+  }
+
+  void removeOrder() {
+    if (_orderQuantity > 0) {
+      _orderQuantity--;
+      _updateTotalAmount();
+      notifyListeners();
+    }
+  }
+  void _updateTotalAmount() {
+    _totalAmount = _orderQuantity * 50.0;
   }
 
   int _selectedIndex = 0;

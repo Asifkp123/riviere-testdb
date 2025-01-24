@@ -225,7 +225,7 @@ void showAddOtherProductDialog(
                           Navigator.pop(context);
                         },
                         child: Container(
-                            padding: const EdgeInsets.symmetric(
+                            padding:  EdgeInsets.symmetric(
                                 vertical: 10, horizontal: 10),
                             margin: EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 5),

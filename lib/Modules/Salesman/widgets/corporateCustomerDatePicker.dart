@@ -26,7 +26,7 @@ class CorporateCustomer_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerCorporateCustomerController.text = "Current Month";
+                value.updateCorporateCustomerToCurrentMonth();
                 value.toggleCorporateCustomerContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,7 @@ class CorporateCustomer_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerCorporateCustomerController.text = "Last Month";
+                value.updateCorporateCustomerToLastMonth();
                 value.toggleCorporateCustomerContainerVisibility();
               },
               child: Padding(
@@ -84,8 +84,6 @@ class CorporateCustomer_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateCorporateCustomerDate(pickedDate);
-                  value.datePickerCorporateCustomerController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleCorporateCustomerContainerVisibility();
               },

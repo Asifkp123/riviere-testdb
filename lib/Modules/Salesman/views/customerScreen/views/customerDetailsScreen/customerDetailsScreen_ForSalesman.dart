@@ -249,7 +249,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     },
                                     child: Image.asset(
                                       'assets/mapButton.png',
-                                      scale: 2.5,
+                                      scale: 2.40,
                                     ),
                                   ),
                                   sizedBoxWT20,
@@ -271,7 +271,7 @@ class CustomerDetailsScreenForSalesman extends StatelessWidget {
                                     },
                                     child: Image.asset(
                                       'assets/callButton.png',
-                                      scale: 2.5,
+                                      scale: 2.35,
                                     ),
                                   ),
                                 ],

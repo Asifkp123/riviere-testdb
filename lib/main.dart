@@ -29,7 +29,6 @@ import 'package:riviere/Modules/SalesManager/controllers/salesmanager_Home_Scree
 import 'package:riviere/Modules/Salesman/controllers/customerDetailScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/customerStatusScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/saleReportScreenController.dart';
-import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'package:riviere/Modules/Salesman/controllers/serviceAgreementController.dart';
 import 'package:riviere/Modules/store%20manager%20(Web)/Controllers/inventoryScreenController.dart';
 import 'package:riviere/Providers/storeManagerProvider.dart';
@@ -49,6 +48,7 @@ import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.da
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
+import 'Modules/Salesman/controllers/salesmanHomeScreenController.dart';
 import 'Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'Modules/Service Technician/controllers/serviceTech_Provider.dart';
 import 'Modules/store manager (Web)/Controllers/dashboardScreenControllerForStoreManager.dart';
@@ -89,7 +89,6 @@ class MyApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => SalesmenHomescreenController(),
-
         ),
         ChangeNotifierProvider(
           create: (context) => ServiceAgreementController(),

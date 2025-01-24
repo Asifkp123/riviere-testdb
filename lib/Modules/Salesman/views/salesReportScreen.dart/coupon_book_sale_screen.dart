@@ -25,8 +25,11 @@ class CouponBookSaleScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerCouponsBookSaleController.text =
-        DateFormat('dd-MM-yyyy').format(value.couponsBookSaleDate);
+    if (value.datePickerCouponsBookSaleController.text.isEmpty) {
+      value.datePickerCouponsBookSaleController.text =
+          DateFormat('dd-MM-yyyy').format(value.couponsBookSaleDate);
+    }
+
 
     final mediaQuery = MediaQuery.of(context);
     final height = mediaQuery.size.height;

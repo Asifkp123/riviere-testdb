@@ -26,7 +26,7 @@ class MaintenancechargeDatepicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerMaintenanceChargeController.text = "Current Month";
+                value.updateMaintenanceChargeToCurrentMonth();
                 value.toggleMaintenanceChargeContainerVisibility();
               },
               child: Padding(
@@ -51,7 +51,7 @@ class MaintenancechargeDatepicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerMaintenanceChargeController.text =  'Last Month';
+                value.updateMaintenanceChargeToLastMonth();
                 value.toggleMaintenanceChargeContainerVisibility();
               },
               child: Padding(
@@ -84,8 +84,6 @@ class MaintenancechargeDatepicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateMaintenanceChargeDate(pickedDate);
-                  value.datePickerMaintenanceChargeController.text = DateFormat('dd-MM-yyyy').format(pickedDate);
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
                 }
                 value.toggleMaintenanceChargeContainerVisibility();
               },

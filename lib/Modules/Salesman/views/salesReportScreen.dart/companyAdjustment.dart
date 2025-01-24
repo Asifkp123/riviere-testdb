@@ -26,9 +26,10 @@ class CompanyAdjustmentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
 
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
-
-    value.datePickerCompanyAdjustmentController.text =
-        DateFormat('dd-MM-yyyy').format(value.companyAdjustmentDate);
+    if (value.datePickerCompanyAdjustmentController.text.isEmpty) {
+      value.datePickerCompanyAdjustmentController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
+    }
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

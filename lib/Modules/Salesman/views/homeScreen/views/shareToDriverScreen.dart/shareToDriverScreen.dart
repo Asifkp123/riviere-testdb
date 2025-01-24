@@ -8,6 +8,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Constants/fontWeights.dart';
+
 class ShareToDriverScreen extends StatelessWidget {
   const ShareToDriverScreen({super.key});
 
@@ -26,8 +28,8 @@ class ShareToDriverScreen extends StatelessWidget {
         child: ListView(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 5.5),
-              height: 55,
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+              // height: 55,
               width: double.infinity,
               decoration: BoxDecoration(
                   color: whiteFFFF, borderRadius: BorderRadius.circular(13.6)),
@@ -40,18 +42,19 @@ class ShareToDriverScreen extends StatelessWidget {
                       Image.asset("assets/icons/driver.png"),
                       sizedBoxWT10,
                       Text_Widget(
-                        text: "Name",
+                        text: "Rahman Ali",
                         fontSize: 13,
                         fontweight: FontWeight.w500,
                       )
                     ],
                   ),
+                  sizedBoxHT10,
                   Row(
                     children: [
-                      Image.asset("assets/icons/call.png"),
-                      sizedBoxWT10,
+                      Image.asset("assets/icons/call.png",scale: 4,),
+                      sizedBoxWT5,
                       Text_Widget(
-                        text: "0000000000",
+                        text: "+971 2-8765432",
                         color: grey5454,
                         fontSize: 13,
                         fontweight: FontWeight.w400,
@@ -172,7 +175,8 @@ class ShareToDriverScreen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Submit",
                 onPressed: () {
-                  showConfirmationDialog(context);
+                  // showConfirmationDialog(context);
+                  _showCustomBottomSheetAndNavigate(context);
                 },
               ),
             ),
@@ -183,4 +187,68 @@ class ShareToDriverScreen extends StatelessWidget {
   }
 
   void showConfirmationDialog(BuildContext context) {}
+
+  void _showCustomBottomSheetAndNavigate(BuildContext context) {
+    String gifImage = getGifForCategory();
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: false,
+      builder: (BuildContext bottomSheetContext) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        gifImage,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'Transfer Completed!',
+                          fontSize: 13,
+                          fontweight: wt500,
+                          color: black0000,
+                        ),
+                        Text_Widget(
+                          text: "Lorem ipsum dolor sit amet consectetur.\nAt turpis purus elementum at nibh commodo.",
+                          fontSize: 11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    Future.delayed(const Duration(seconds: 3), () {
+      Navigator.pop(context);
+      // callNext(InvoiceForServiceAgreement(), context);
+    });
+  }
+
+  String getGifForCategory() {
+    return 'assets/rightTick.png';
+  }
 }

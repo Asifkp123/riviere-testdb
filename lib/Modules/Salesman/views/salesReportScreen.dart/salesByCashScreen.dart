@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
@@ -24,8 +25,12 @@ class SalesByCashScreen extends StatelessWidget {
 
     final value = Provider.of<SalesExecutiveHomeScreenController>(context);
 
-    value.datePickerSalesByCashController.text =
-        DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
+    if (value.datePickerSalesByCashController.text.isEmpty) {
+      value.datePickerSalesByCashController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByCashDate);
+    }
+
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -69,7 +74,7 @@ class SalesByCashScreen extends StatelessWidget {
                       ),
                     ),
                     controller: value.datePickerSalesByCashController,
-                    readOnly: true,
+                    //readOnly: true,
                     decoration: const InputDecoration(
                       focusedBorder: InputBorder.none,
                       enabledBorder: InputBorder.none,
@@ -79,38 +84,28 @@ class SalesByCashScreen extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  height: height / 18,
-                  width: width / 7.7,
+                  height:height/18,
+                  width: width/7.7,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(14),
-                    color: whiteFFFF,
+                    color:whiteFFFF,
                   ),
-                  child: IconButton(
-                    color: black0000,
-                    icon: Icon(
-                      Icons.calendar_month_outlined,
-                      color: Colors.black,
-                    ),
-                    onPressed: () async {
-                      DateTime? pickedDate = await showDatePicker(
-                        context: context,
-                        lastDate: DateTime.now(),
-                        firstDate: DateTime(2015),
-                        initialDate: DateTime.now(),
-                      );
-
-                      if (pickedDate != null) {
-                        value.datePickerSalesByCashController.text =
-                            DateFormat('dd-MM-yyyy').format(pickedDate);
-                      }
+                  child:
+                  IconButton(
+                    color:black0000 ,
+                    icon: Icon(Icons.calendar_month_outlined,
+                      color: CupertinoColors.black,),
+                    onPressed: () {
+                      value.toggleSalesByCashContainerVisibility();
                     },
                   ),
                 ),
               ],
             ),
             sizedBoxHT5,
-            if(value.isSalesByCashContainerVisible)
+            if (value.isSalesByCashContainerVisible)
               SalesByCash_DatePicker(),
+
 
             const Container_Widget(
                 backgroundColor: orangeE6D2,

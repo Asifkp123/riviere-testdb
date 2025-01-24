@@ -13,7 +13,7 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
     double width = MediaQuery.of(context).size.width;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 0),
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       child: Container(
         width: width,
         padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 20),
@@ -26,7 +26,7 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
           children: [
             InkWell(
               onTap: () {
-                value.datePickerCouponsBookSaleController.text = "Current Month";
+                value.updateCouponsBookSaleToCurrentMonth();
                 value.toggleCouponsBookSaleContainerVisibility();
               },
               child: Padding(
@@ -48,7 +48,7 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
             sizedBoxHT10,
             InkWell(
               onTap: () {
-                value.datePickerCouponsBookSaleController.text = "Last Month";
+                value.updateCouponsBookSaleToLastMonth();
                 value.toggleCouponsBookSaleContainerVisibility();
               },
               child: Padding(
@@ -78,8 +78,7 @@ class CouponsBookSale_DatePicker extends StatelessWidget {
                 );
                 if (pickedDate != null) {
                   value.updateCouponsBookSaleDate(pickedDate);
-                  value.datePickerCouponsBookSaleController.text =
-                      DateFormat('dd-MM-yyyy').format(pickedDate);
+
                 }
                 value.toggleCouponsBookSaleContainerVisibility();
               },

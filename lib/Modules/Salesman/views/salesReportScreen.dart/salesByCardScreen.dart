@@ -30,9 +30,10 @@ class salesByCardScreen extends StatelessWidget {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    value.datePickerSalesByCardController.text =
-    DateFormat('dd-MM-yyyy').format(value.salesByCardDate);
-
+    if (value.datePickerSalesByCardController.text.isEmpty) {
+      value.datePickerSalesByCardController.text =
+          DateFormat('dd-MM-yyyy').format(value.salesByCardDate);
+    }
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
@@ -105,7 +106,6 @@ class salesByCardScreen extends StatelessWidget {
             sizedBoxHT5,
             if (value.isContainerVisible)
               SalesByCardDatePicker(),
-
 
             const Container_Widget(
                 backgroundColor: greenF0CC,

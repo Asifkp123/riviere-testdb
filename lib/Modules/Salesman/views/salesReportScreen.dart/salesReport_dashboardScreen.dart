@@ -16,6 +16,7 @@ import '../../../../Widgets/calendarTextfield_Widget.dart';
 import '../../../../Widgets/containerWidgets/container_Widget.dart';
 import '../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../controllers/salesmanHomeScreenController.dart';
+import '../homeScreen/widgets/DigitalCouponSaleDetailsScreen.dart';
 import 'companyAdjustment.dart';
 import 'corporateCustomersScreen.dart';
 import 'coupon_book_sale_screen.dart';
@@ -241,6 +242,18 @@ class salesReport_dashboardScreen extends StatelessWidget {
               paymentData: '200 AED',
               countData: '3',
               textColor: violet13A2),
+        ),
+        InkWell(
+          onTap:(){
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (context) =>DigitalCouponSaleDetailsScreen()),);},
+          child: const Container_Widget(
+              backgroundColor:Color(0xffC9E9F8),
+              title: 'Digital Coupon Sale',
+              paymentData: '200 AED',
+              countData: '40',
+              textColor: Color(0xff0078B1)),
         ),
         const SizedBox(height: 16,),
         SizedBox(
