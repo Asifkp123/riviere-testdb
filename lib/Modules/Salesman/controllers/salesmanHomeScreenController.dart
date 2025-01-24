@@ -20,7 +20,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     isShowContactButtons = true;
     notifyListeners();
   }
-  bool? isShowSearchList;
+  // bool? isShowSearchList;
   void showSearchList() {
     isShowSearchList = true;
     notifyListeners();

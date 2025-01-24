@@ -8,6 +8,8 @@ import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../../../../../Constants/fontWeights.dart';
+
 class ShareToDriverScreen extends StatelessWidget {
   const ShareToDriverScreen({super.key});
 
@@ -173,7 +175,8 @@ class ShareToDriverScreen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: "Submit",
                 onPressed: () {
-                  showConfirmationDialog(context);
+                  // showConfirmationDialog(context);
+                  _showCustomBottomSheetAndNavigate(context);
                 },
               ),
             ),
@@ -184,4 +187,68 @@ class ShareToDriverScreen extends StatelessWidget {
   }
 
   void showConfirmationDialog(BuildContext context) {}
+
+  void _showCustomBottomSheetAndNavigate(BuildContext context) {
+    String gifImage = getGifForCategory();
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      isDismissible: false,
+      builder: (BuildContext bottomSheetContext) {
+        return WillPopScope(
+          onWillPop: () async => false,
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        gifImage,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text_Widget(
+                          text: 'Transfer Completed!',
+                          fontSize: 13,
+                          fontweight: wt500,
+                          color: black0000,
+                        ),
+                        Text_Widget(
+                          text: "Lorem ipsum dolor sit amet consectetur.\nAt turpis purus elementum at nibh commodo.",
+                          fontSize: 11,
+                          fontweight: wt400,
+                          color: grey5454,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    Future.delayed(const Duration(seconds: 3), () {
+      Navigator.pop(context);
+      // callNext(InvoiceForServiceAgreement(), context);
+    });
+  }
+
+  String getGifForCategory() {
+    return 'assets/rightTick.png';
+  }
 }
