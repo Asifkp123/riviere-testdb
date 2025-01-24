@@ -23,8 +23,6 @@ import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
 class SalesDetailsScreen_salesman extends StatelessWidget {
   const SalesDetailsScreen_salesman({super.key});
-
-
   @override
   Widget build(BuildContext context) {
     final salesDetailsProvider =
@@ -458,20 +456,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                           fontSize: font14,
                           fontweight: wt600,
                         ),
-                        // Transform.scale(
-                        //   scale: 1.3,
-                        //   child: Radio<String>(
-                        //     value: 'Deposit',
-                        //     activeColor: blue3F9D,
-                        //     groupValue: value.selectedValue,
-                        //     onChanged: value.setSelectedValue,
-                        //   ),
-                        // ),
-                        // Text_Widget(
-                        //   text: 'Deposit',
-                        //   fontSize: font14,
-                        //   fontweight: wt600,
-                        // ),
+
                       ],
                     );
                   }),
@@ -501,7 +486,8 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                             MainAxisAlignment.spaceBetween,
                             children: [
                               Text_Widget(
-                                text: '220 ml x 1 Carton',
+                                text: '200 ml x 1 Carton',
+                                // text: '220 ml x 1 Carton',
                                 fontSize: font16,
                                 fontweight: wt500,
                                 color: blue3F9D,

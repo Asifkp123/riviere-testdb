@@ -253,8 +253,8 @@ class MyApp extends StatelessWidget {
 
         //home: BottomNavigation(),
         // home: CustomerScreen(),
-        // home: NavBarScreen(),
-        home: BottomNavigation(),
+        home: NavBarScreen(),
+        // home: BottomNavigation(),
       ),
     );
   }
