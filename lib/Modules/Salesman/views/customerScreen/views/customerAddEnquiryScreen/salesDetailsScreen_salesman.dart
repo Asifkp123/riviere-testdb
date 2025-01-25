@@ -949,6 +949,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                     ),
                   )
                       : SizedBox(),
+
                   salesDetailsProvider.isHotCoolDispenser==true
                       ?Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
@@ -1843,6 +1844,8 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                 ],
               ),
             ),
+
+
             ///add product
             Padding(
               padding: const EdgeInsets.only(top: 16, left: 16, right: 16),

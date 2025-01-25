@@ -260,10 +260,8 @@ class MyApp extends StatelessWidget {
           useMaterial3: true,
         ),
 
-        //home: BottomNavigation(),
-        // home: CustomerScreen(),
+        // home: BottomNavigationBarForSubscriberCustomer(),
         home: NavBarScreen(),
-        // home: InvoiceForServiceAgreement(),
       ),
     );
   }
