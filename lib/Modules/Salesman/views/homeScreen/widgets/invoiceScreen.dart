@@ -83,42 +83,6 @@ class InvoiceScreen extends StatelessWidget {
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Image.asset(
-                                "assets/images/Logo.png",
-                                scale: 4,
-                              ),
-                              SizedBox(
-                                height: 2,
-                              ),
-                              Text(
-                                "Riviere-Mineral-Water Desalination &\nFilling Factory ",
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              Text(
-                                "Tel: +97 125500280 ",
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                              Text(
-                                "Temail: accounts@rivierewatyer.com",
-                                style: GoogleFonts.inter(
-                                  fontSize: 8,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              )
-                            ],
-                          ),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
                               Text(
                                 "Service Agreement ",
                                 style: GoogleFonts.inter(
@@ -143,6 +107,50 @@ class InvoiceScreen extends StatelessWidget {
                                   fontWeight: FontWeight.w400,
                                 ),
                               ),
+                            ],
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Image.asset(
+                                "assets/images/Logo.png",
+                                scale: 4,
+                              ),
+                              SizedBox(
+                                height: 2,
+                              ),
+                              Text(
+                                "Riviere-Mineral-Water ",
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                "Inside (ICAD - Building #504 - Al Jazair St - 1)",
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              Text(
+                                "Toll Free 800 50005",
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                              Text(
+                                "mail: info@rivierewater.com",
+                                style: GoogleFonts.inter(
+                                  fontSize: 8,
+                                  color: Colors.black,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              )
                             ],
                           ),
                         ],
@@ -344,7 +352,7 @@ class InvoiceScreen extends StatelessWidget {
                                   cells: [
                                     DataCell(
                                       Text(
-                                        "Hot & Cool Dispenser",
+                                        "Hot & Cool Dispenser  (RD987456321359)",
                                         style: GoogleFonts.inter(
                                           fontSize: 7.45,
                                           color: Colors.black,
@@ -388,54 +396,54 @@ class InvoiceScreen extends StatelessWidget {
                                     ),
                                   ],
                                 ),
-                                DataRow(
-                                  cells: [
-                                    DataCell(
-                                      Text(
-                                        "Mini Water Dispenser",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7.45,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                    DataCell(
-                                      Text(
-                                        "Facility",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                    DataCell(
-                                      Text(
-                                        "AED 0.00",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w500,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                    DataCell(
-                                      Text(
-                                        "AED 0.00",
-                                        style: GoogleFonts.inter(
-                                          fontSize: 7,
-                                          color: Colors.black,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                        maxLines: 1,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                                // DataRow(
+                                //   cells: [
+                                //     DataCell(
+                                //       Text(
+                                //         "Mini Water Dispenser",
+                                //         style: GoogleFonts.inter(
+                                //           fontSize: 7.45,
+                                //           color: Colors.black,
+                                //           fontWeight: FontWeight.w600,
+                                //         ),
+                                //         maxLines: 1,
+                                //       ),
+                                //     ),
+                                //     DataCell(
+                                //       Text(
+                                //         "Facility",
+                                //         style: GoogleFonts.inter(
+                                //           fontSize: 7,
+                                //           color: Colors.black,
+                                //           fontWeight: FontWeight.w500,
+                                //         ),
+                                //         maxLines: 1,
+                                //       ),
+                                //     ),
+                                //     DataCell(
+                                //       Text(
+                                //         "AED 0.00",
+                                //         style: GoogleFonts.inter(
+                                //           fontSize: 7,
+                                //           color: Colors.black,
+                                //           fontWeight: FontWeight.w500,
+                                //         ),
+                                //         maxLines: 1,
+                                //       ),
+                                //     ),
+                                //     DataCell(
+                                //       Text(
+                                //         "AED 0.00",
+                                //         style: GoogleFonts.inter(
+                                //           fontSize: 7,
+                                //           color: Colors.black,
+                                //           fontWeight: FontWeight.w800,
+                                //         ),
+                                //         maxLines: 1,
+                                //       ),
+                                //     ),
+                                //   ],
+                                // ),
                               ],
                             ),
                           ),
@@ -449,7 +457,7 @@ class InvoiceScreen extends StatelessWidget {
                             text: TextSpan(
                               children: [
                                 TextSpan(
-                                  text: "Total  Amount",
+                                  text: "Total Return Amount",
                                   style: GoogleFonts.inter(
                                     fontSize: 9,
                                     color: Colors.black,
