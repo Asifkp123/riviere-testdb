@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:riviere/Constants/SizedBox.dart';
 import 'package:riviere/Constants/fontSize.dart';
 import 'package:riviere/Constants/fontWeights.dart';
@@ -11,37 +12,34 @@ import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 import 'package:riviere/Widgets/textWidget/texts_Widget.dart';
 
+import '../../controllers/customerStatusScreenController.dart';
 import 'couponBookReport.dart';
 
-class CurrentStatusScreen extends StatefulWidget {
+class CurrentStatusScreen extends StatelessWidget {
   CurrentStatusScreen({super.key});
 
-  @override
-  State<CurrentStatusScreen> createState() => _CurrentStatusScreenState();
-}
-
-class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
-  bool _showSpecialOrderSection = false;
-  bool _showShortageOrderSection = false;
   List<Map<String, String>> petbottleCards = [
     {
       'text': "220 ml x 1 Carton",
-      'iconName': 'assets/petBottles/b330ml.png',
+      // 'iconName': 'assets/petBottles/b330ml.png',
+      'iconName':  "assets/petBottles/220ml.png",
       'count': '20',
     },
     {
       'text': "330 ml x 24 Pcs",
-      'iconName': 'assets/petBottles/b330ml.png',
+      // 'iconName': 'assets/petBottles/b330ml.png',
+      'iconName': "assets/petBottles/220ml.png",
       'count': '40',
     },
     {
       'text': "500 ml x 24 Pcs",
-      'iconName': 'assets/petBottles/b500ml.png',
+      // 'iconName': 'assets/petBottles/b500ml.png',
+      'iconName':  "assets/petBottles/220ml.png",
       'count': '50',
     },
     {
       'text': "1.5 Ltr x 12 Pcs",
-      'iconName': 'assets/petBottles/b1.5l.png',
+      'iconName':  "assets/petBottles/220ml.png",
       'count': '80',
     },
   ];
@@ -76,12 +74,13 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final provider = Provider.of<CustomerStatusScreenController>(context);    return Scaffold(
         backgroundColor: greyF3F3,
         body: Padding(
           padding: const EdgeInsets.all(14.55),
           child: ListView(
             children: [
+              ///Daily Closing Status
               Container(
                 height: 41,
                 decoration: BoxDecoration(
@@ -105,6 +104,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 22,
               ),
+              ///5 Gallon Bottles - 50
               Container(
                 height: 108,
                 width: double.infinity,
@@ -163,7 +163,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
                           ),
                         ),
                         SizedBox(
-                          child: Row(
+                         child: Row(
                             children: [
                               SizedBox(
                                   height: 50,
@@ -235,6 +235,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
                 fontSize: font14,
                 fontweight: wt600,
               ),
+              ///Pet Bottles
               ListView.separated(
                 physics: NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
@@ -264,6 +265,7 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 13,
               ),
+              ///Accessories
               ListView.separated(
                 physics: NeverScrollableScrollPhysics(),
                 shrinkWrap: true,
@@ -285,27 +287,27 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
               SizedBox(
                 height: 13,
               ),
-              if (_showSpecialOrderSection) SpecialOrderSection(),
-              SizedBox(
-                height: 13,
-              ),
-              if (_showShortageOrderSection) ShortageOrderSection(),
+              // if (_showSpecialOrderSection) SpecialOrderSection(),
+              // SizedBox(
+              //   height: 13,
+              // ),
+              if(provider.isOrderSubmitted)
+              SpecialOrderSection(),
+              ///Special Order Request
               SizedBox(
                 height: 13,
               ),
               InkWell(
-                  onTap: () => SpecialOrderDialog(context),
+                  onTap: () {
+                    callNext(CustomAlertDialog1(), context);
+                  },
+                  // onTap: () => SpecialOrderDialog(context),
                   child: ButtonContainer(ButtonName: 'Special Order Request')),
               SizedBox(
                 height: 13,
               ),
-              // InkWell(
-              //     onTap: () => markStorageDialog(context),
-              //     child:
-              //         ButtonContainer(ButtonName: 'Mark Shortage or Excess')),
-              // SizedBox(
-              //   height: 13,
-              // ),
+
+              ///Coupon Book Report
               InkWell(
                   onTap: () {
                     callNext(CouponBookReport(), context);
@@ -323,46 +325,38 @@ class _CurrentStatusScreenState extends State<CurrentStatusScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding:
-              const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: CustomAlertDialog1(
-            onSubmit: () {
-              setState(() {
-                // Update the state to show the special order section
-                _showSpecialOrderSection =
-                    true; // Assuming this variable controls visibility
-              });
-            },
-          ),
-        );
-      },
-    );
-  }
+        return
 
-  void markStorageDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: greyF3F3,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          content: CustomAlertDialog2(onSubmit: () {
-            setState(() {
-              _showShortageOrderSection = true;
-            });
-          }),
-        );
+            callNext(CustomAlertDialog1, context);
       },
     );
   }
+  // void SpecialOrderDialog(BuildContext context) {
+  //   showDialog(
+  //     context: context,
+  //     builder: (context) {
+  //       return AlertDialog(
+  //         backgroundColor: greyF3F3,
+  //         insetPadding:
+  //             const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
+  //         shape: RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.circular(20),
+  //         ),
+  //         content: CustomAlertDialog1(
+  //           onSubmit: () {
+  //             setState(() {
+  //               // Update the state to show the special order section
+  //               _showSpecialOrderSection =
+  //                   true; // Assuming this variable controls visibility
+  //             });
+  //           },
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
+
+
 }
 
 class StatusCard extends StatelessWidget {
@@ -398,8 +392,11 @@ class StatusCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Center(
-              child: Image.asset(iconName),
+            child: Padding(
+              padding: const EdgeInsets.all(5),
+              child: Center(
+                child: Image.asset(iconName),
+              ),
             ),
           ),
           SizedBox(
@@ -440,7 +437,8 @@ class SpecialOrderStatusCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 10, vertical: 12),
       height: 65,
       decoration: BoxDecoration(
-          color: whiteFFFF, borderRadius: BorderRadius.circular(13)),
+          color: whiteFFFF,
+          borderRadius: BorderRadius.circular(13)),
       child: Row(
         children: [
           Container(
@@ -536,6 +534,7 @@ class SpecialOrderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    var width=MediaQuery.of(context).size.width;
     return Column(
       children: [
         Row(
@@ -555,62 +554,52 @@ class SpecialOrderSection extends StatelessWidget {
         SizedBox(
           height: 5,
         ),
+
         Container(
+          width: width,
           padding: EdgeInsets.symmetric(vertical: 15, horizontal: 10),
-          height: 55,
+
           decoration: BoxDecoration(
-              color: blueF3FF, borderRadius: BorderRadius.circular(11)),
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              Container(
-                height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
-                  child: Row(
-                    children: [
-                      Text_Widget(
-                        text: "cooler ",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      ),
-                      Text_Widget(
-                        text: "2",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      )
-                    ],
-                  ),
-                ),
-              ),
-              sizedBoxWT10,
-              Container(
-                height: 26,
-                padding: EdgeInsets.symmetric(horizontal: 5),
-                decoration: BoxDecoration(
-                    color: whiteFFFF, borderRadius: BorderRadius.circular(5)),
-                child: Center(
-                  child: Row(
-                    children: [
-                      Text_Widget(
-                        text: "cooler ",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      ),
-                      Text_Widget(
-                        text: "2",
-                        fontSize: 13,
-                        fontweight: FontWeight.w500,
-                      )
-                    ],
-                  ),
-                ),
-              )
-            ],
+            color: blueF3FF,
+            borderRadius: BorderRadius.circular(11),
+          ),
+          child: Consumer<CustomerStatusScreenController>(
+            builder: (context, sValue, child) {
+              return Wrap(
+                spacing: 10, // Horizontal space between containers
+                runSpacing: 10, // Vertical space between rows
+                children: sValue.submittedOrders.map<Widget>((order) {
+                  return Container(
+
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: whiteFFFF,
+                      borderRadius: BorderRadius.circular(5),
+                    ),
+                    child: Row(
+
+                      mainAxisSize: MainAxisSize.min, // Adjust width based on content
+                      children: [
+                        Text_Widget(
+                          text: order['name'],
+                          fontSize: 13,
+                          fontweight: FontWeight.w500,
+                        ),
+                        SizedBox(width: 5),
+                        Text_Widget(
+                          text: order['count'],
+                          fontSize: 13,
+                          fontweight: FontWeight.w500,
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+            },
           ),
         )
+
       ],
     );
   }
