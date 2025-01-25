@@ -33,6 +33,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
+        backgroundColor: whiteFFFF,
         title: 'Sales Details',
         onBackPressed: () {
           Navigator.pop(context);
@@ -333,7 +334,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
             ),
 
             Padding(
-              padding: const EdgeInsets.all(16.0),
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Column(
                 children: [
                   salesDetailsProvider.is220mlselected == true
@@ -1069,6 +1070,7 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                     ),
                   )
                       : SizedBox(),
+
                   salesDetailsProvider.isHotCoolDispenser==true
                       ?Padding(
                     padding: const EdgeInsets.only(bottom: 16.0),
@@ -1963,6 +1965,8 @@ class SalesDetailsScreen_salesman extends StatelessWidget {
                 ],
               ),
             ),
+
+
             ///add product
             Padding(
               padding: const EdgeInsets.only(top: 16, left: 16, right: 16),

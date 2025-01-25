@@ -53,6 +53,7 @@ class SalesDetailsBottle extends StatelessWidget {
     return Scaffold(
       backgroundColor: whiteF7F7,
       appBar: Appbar_Widget(
+        backgroundColor: whiteFFFF,
         title: 'Add Product',
         onBackPressed: () {
           Navigator.pop(context);

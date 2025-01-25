@@ -146,16 +146,14 @@ class ShowAddOtherProductDialoge extends StatelessWidget {
                           ? () {
                               if (saleValue.selectedBottles.contains(0)) {
                                 homeProvider.select200ml();
-                                print("220 ml x 1 Carton");
-                              } else if (saleValue.selectedBottles
-                                  .contains(1)) {
+                              }
+                              if (saleValue.selectedBottles.contains(1)) {
                                 homeProvider.select300ml();
-                                print("330 ml x 24 Pcs");
-                              } else if (saleValue.selectedBottles
-                                  .contains(2)) {
+                              }
+                              if (saleValue.selectedBottles.contains(2)) {
                                 homeProvider.select500ml();
-                              } else if (saleValue.selectedBottles
-                                  .contains(3)) {
+                              }
+                              if (saleValue.selectedBottles.contains(3)) {
                                 homeProvider.select1L();
                               }
                               saleValue.clearSelections();
@@ -513,18 +511,18 @@ class ShowAddOtherProductDialogeForAddAccessories extends StatelessWidget {
                               if (saleValue.selectedAccessories.contains(0)) {
                                 homeProvider.selectHotCoolDispenser();
                                 print("Clicked Hot & Cool Dispenser");
-                              } else if (saleValue.selectedAccessories
-                                  .contains(1)) {
+                              }
+                              if (saleValue.selectedAccessories.contains(1)) {
                                 homeProvider.selectBottleRak();
                                 print("ClickedBottle Rak");
-                              } else if (saleValue.selectedAccessories
-                                  .contains(2)) {
+                              }
+                              if (saleValue.selectedAccessories.contains(2)) {
                                 homeProvider.selectMiniWaterDispenser();
-                              } else if (saleValue.selectedAccessories
-                                  .contains(3)) {
+                              }
+                              if (saleValue.selectedAccessories.contains(3)) {
                                 homeProvider.selectManualPamp();
-                              } else if (saleValue.selectedAccessories
-                                  .contains(4)) {
+                              }
+                              if (saleValue.selectedAccessories.contains(4)) {
                                 homeProvider.selectTissueDoublePly();
                               }
                               saleValue.clearSelections();

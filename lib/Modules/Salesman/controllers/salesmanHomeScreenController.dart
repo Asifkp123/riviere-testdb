@@ -20,6 +20,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     isShowContactButtons = true;
     notifyListeners();
   }
+
   // bool? isShowSearchList;
   void showSearchList() {
     isShowSearchList = true;
@@ -81,6 +82,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   int _sale500mlCount = 1;
 
   int get sales500mlCount => _sale500mlCount;
+
   void increment500mlSale() {
     _sale500mlCount++;
     notifyListeners();
@@ -96,6 +98,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   int _sale220mlCount = 1;
 
   int get sales220mlCount => _sale220mlCount;
+
   void increment220mlSale() {
     _sale220mlCount++;
     notifyListeners();
@@ -111,6 +114,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   int _sale300mlCount = 1;
 
   int get sales300mlCount => _sale300mlCount;
+
   void increment300mlSale() {
     _sale300mlCount++;
     notifyListeners();
@@ -126,6 +130,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   int _sale1LCount = 1;
 
   int get sales1LCount => _sale1LCount;
+
   void increment1LSale() {
     _sale1LCount++;
     notifyListeners();
@@ -151,6 +156,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   int _saleHotCoolDispenser = 1;
 
   int get salesHotCoolDispenser => _saleHotCoolDispenser;
+
   void incrementHotCoolDispenserSale() {
     _saleHotCoolDispenser++;
     notifyListeners();
@@ -162,7 +168,9 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   bool? isBottleRak;
+
   void selectBottleRak() {
     isBottleRak = true;
     notifyListeners();
@@ -172,9 +180,11 @@ class SalesmenHomescreenController with ChangeNotifier {
     isBottleRak = false;
     notifyListeners();
   }
+
   int _saleBottleRak = 1;
 
   int get salesBottleRak => _saleBottleRak;
+
   void incrementBottleRakSale() {
     _saleBottleRak++;
     notifyListeners();
@@ -186,6 +196,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void selectMiniWaterDispenser() {
     isMiniWaterDispenser = true;
     notifyListeners();
@@ -195,9 +206,11 @@ class SalesmenHomescreenController with ChangeNotifier {
     isMiniWaterDispenser = false;
     notifyListeners();
   }
+
   int _saleMiniWaterDispenser = 1;
 
   int get salesMiniWaterDispenser => _saleMiniWaterDispenser;
+
   void incrementMiniWaterDispenserSale() {
     _saleMiniWaterDispenser++;
     notifyListeners();
@@ -209,6 +222,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void selectManualPamp() {
     isManualPump = true;
     notifyListeners();
@@ -218,9 +232,11 @@ class SalesmenHomescreenController with ChangeNotifier {
     isManualPump = false;
     notifyListeners();
   }
+
   int _saleManualPamp = 1;
 
   int get salesManualPamp => _saleManualPamp;
+
   void incrementManualPampSale() {
     _saleManualPamp++;
     notifyListeners();
@@ -232,6 +248,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void selectTissueDoublePly() {
     isTissueDoubleply = true;
     notifyListeners();
@@ -241,9 +258,11 @@ class SalesmenHomescreenController with ChangeNotifier {
     isTissueDoubleply = false;
     notifyListeners();
   }
+
   int _saleTissueDoublePly = 1;
 
   int get salesTissueDoublePly => _saleTissueDoublePly;
+
   void incrementTissueDoublePlySale() {
     _saleTissueDoublePly++;
     notifyListeners();
@@ -260,8 +279,10 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 
   String get selectedMode => _selectedMode;
-    String _selectedCategory = "Pending";
- String get selectedCategory => _selectedCategory;
+  String _selectedCategory = "Pending";
+
+  String get selectedCategory => _selectedCategory;
+
   void selectCategory(String category) {
     _selectedCategory = category;
     notifyListeners();
@@ -285,6 +306,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   bool _isOrderListVisible = false;
 
   bool get isFloorListVisible => _isFloorListVisible;
+
   bool get isOrderListVisible => _isOrderListVisible;
 
   void toggleFloorListVisibility() {
@@ -352,6 +374,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   }
 
   int _lostCount = 0;
+
   int get lostCount => _lostCount;
 
   void incrementLost() {
@@ -444,10 +467,12 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 // date picker remove function SalesCard
 
-  String _salesByCardDateValue = DateFormat('dd-MM-yyyy').format(DateTime.now());
+  String _salesByCardDateValue = DateFormat('dd-MM-yyyy').format(
+      DateTime.now());
   bool _isSalesByCardDateTextVisible = true;
 
   String get salesByCardDateValue => _salesByCardDateValue;
+
   bool get isSalesByCardDateTextVisible => _isSalesByCardDateTextVisible;
 
   void updateSalesByCardDateReport(String newDate) {
@@ -476,10 +501,12 @@ class SalesmenHomescreenController with ChangeNotifier {
     try {
       final Uri whatsappUri = Uri.parse("whatsapp://send?phone=917034756547");
 
-      if (!await launchUrl(whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
+      if (!await launchUrl(
+          whatsappUri, mode: LaunchMode.externalNonBrowserApplication)) {
         // If WhatsApp app fails, try web version
         final Uri webWhatsappUri = Uri.parse('https://wa.me/917034756547');
-        if (!await launchUrl(webWhatsappUri, mode: LaunchMode.externalApplication)) {
+        if (!await launchUrl(
+            webWhatsappUri, mode: LaunchMode.externalApplication)) {
           throw 'Erorr';
         }
       }
@@ -497,7 +524,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     } catch (e) {
       print('Error:$e');
     }
-    }
+  }
 
 
   Future<void> launchGoogleMaps() async {
@@ -509,12 +536,15 @@ class SalesmenHomescreenController with ChangeNotifier {
       throw "Could not open the map.";
     }
   }
+
   int _orderQuantity = 0;
   double _totalAmount = 0.0;
   String _selectedType = "Sale"; // Add this variable to store the selected type
 
   int get orderQuantity => _orderQuantity;
+
   double get totalAmount => _totalAmount;
+
   String get selectedType => _selectedType; // Getter for selectedType
 
   // Method to update selected type
@@ -536,6 +566,7 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   void _updateTotalAmount() {
     _totalAmount = _orderQuantity * 50.0;
   }
@@ -553,9 +584,13 @@ class SalesmenHomescreenController with ChangeNotifier {
   int totalFOC = 2;
 
   int get getDepositQuantity => depositQuantity;
+
   int get getFacilityQuantity => facilityQuantity;
+
   int get getSaleCount => salesCount;
+
   int get getPaidBottlesFOC => paidBottlesFOC;
+
   int get getTotalFOC => totalFOC;
 
   void increasePaidBottlesFOC() {
@@ -617,8 +652,10 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   List<int> selectedBottles = [];
   List<int> selectedAccessories = [];
+
   // Add new methods for multiple selection
   void addSelectedBottle(int index) {
     if (!selectedBottles.contains(index)) {
@@ -654,6 +691,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     _selectedIndex = index;
     notifyListeners();
   }
+
   String _selectedDatee = "";
 
   String get selectedDatee => _selectedDatee;
@@ -661,7 +699,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   void setSelectedDate(String date) {
     _selectedDatee = date;
     notifyListeners();
-    }
+  }
 
 
   bool isDropdown = false;
@@ -690,12 +728,13 @@ class SalesmenHomescreenController with ChangeNotifier {
     }
     notifyListeners();
   }
-  bool isCouponGenerated=false;
-  void generateCoupon(){
-    isCouponGenerated=true;
+
+  bool isCouponGenerated = false;
+
+  void generateCoupon() {
+    isCouponGenerated = true;
     notifyListeners();
   }
-
 
 
   void select200mll() {
@@ -738,7 +777,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
-  // Add Product ServiceAgreement
+  // Add Product for phoneOrder Salse Details Sreerag.....
 
 // 220ml variables
   bool _is220mlServiceAgreeSelected = false;
@@ -761,9 +800,13 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 // Getters
   bool get is220mlServiceAgreeSelected => _is220mlServiceAgreeSelected;
+
   bool get is300mlServiceAgreeSelected => _is300mlServiceAgreeSelected;
+
   bool get is500mlServiceAgreeSelected => _is500mlServiceAgreeSelected;
+
   bool get is1LServiceAgreeSelected => _is1LServiceAgreeSelected;
+
   String get selectedServiceAgreeValue => _selectedServiceAgreeValue;
 
 // 220ml methods
@@ -772,6 +815,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     _sales220mlServiceAgreeCount = 0;
     notifyListeners();
   }
+
   void select220mlServiceAgree() {
     _is220mlServiceAgreeSelected = true;
     _sales220mlServiceAgreeCount = 0;
@@ -796,6 +840,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     _sales300mlServiceAgreeCount = 0;
     notifyListeners();
   }
+
   void select300mlServiceAgree() {
     _is300mlServiceAgreeSelected = true;
     _sales300mlServiceAgreeCount = 0;
@@ -820,6 +865,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     _sales500mlServiceAgreeCount = 0;
     notifyListeners();
   }
+
   void select500mlServiceAgree() {
     _is500mlServiceAgreeSelected = true;
     _sales500mlServiceAgreeCount = 0;
@@ -844,6 +890,7 @@ class SalesmenHomescreenController with ChangeNotifier {
     _sales1LServiceAgreeCount = 0;
     notifyListeners();
   }
+
   void select1LServiceAgree() {
     _is1LServiceAgreeSelected = true;
     _sales1LServiceAgreeCount = 0;
@@ -885,13 +932,16 @@ class SalesmenHomescreenController with ChangeNotifier {
       notifyListeners();
     }
   }
+
   String _serviceAgreeValue = '';
+
   String get serviceAgreeValue => _serviceAgreeValue;
 
   void setServiceAgreeValue(String? value) {
     _serviceAgreeValue = value ?? '';
     notifyListeners();
   }
+
 // 300ml
   int _serviceAgree300mlCount = 1;
 
@@ -910,6 +960,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   }
 
   String _serviceAgree300mlValue = '';
+
   String get serviceAgree300mlValue => _serviceAgree300mlValue;
 
   void setServiceAgree300mlValue(String? value) {
@@ -935,12 +986,14 @@ class SalesmenHomescreenController with ChangeNotifier {
   }
 
   String _serviceAgree500mlValue = '';
+
   String get serviceAgree500mlValue => _serviceAgree500mlValue;
 
   void setServiceAgree500mlValue(String? value) {
     _serviceAgree500mlValue = value ?? '';
     notifyListeners();
   }
+
 // 1Ltr
   int _serviceAgree1LCount = 1;
 
@@ -959,6 +1012,7 @@ class SalesmenHomescreenController with ChangeNotifier {
   }
 
   String _serviceAgree1LValue = '';
+
   String get serviceAgree1LValue => _serviceAgree1LValue;
 
   void setServiceAgree1LValue(String? value) {
@@ -966,5 +1020,251 @@ class SalesmenHomescreenController with ChangeNotifier {
     notifyListeners();
   }
 
+// index Check
+
+  List<int> selectedBottlesServiveAgree = [];
+
+  // Add new methods for multiple selection
+  void addSelectedBottleServiceAgree(int index) {
+    if (!selectedBottlesServiveAgree.contains(index)) {
+      selectedBottlesServiveAgree.add(index);
+      notifyListeners();
+    }
+  }
+
+  void removeSelectedBottleServAgree(int index) {
+    selectedBottlesServiveAgree.remove(index);
+    notifyListeners();
+  }
+
+  void clearSelectionsSerAgree() {
+    selectedBottlesServiveAgree.clear();
+
+    notifyListeners();
+  }
+
+
+// Add Product for Accessories ServiceAgreement Sreerag.....
+
+// Hot Cool Dispenser Sale
+  bool _isHotCoolDispenserSaleSelected = false;
+  int _salesHotCoolDispenserSaleCount = 0;
+
+// Bottle Rak Sale
+  bool _isBottleRakSaleSelected = false;
+  int _salesBottleRakSaleCount = 0;
+
+// Mini Water Dispenser Sale
+  bool _isMiniWaterDispenserSaleSelected = false;
+  int _salesMiniWaterDispenserSaleCount = 0;
+
+// Manual Pump Sale
+  bool _isManualPumpSaleSelected = false;
+  int _salesManualPumpSaleCount = 0;
+
+// Tissue Double Ply Sale
+  bool _isTissueDoubleplySaleSelected = false;
+  int _salesTissueDoubleplySaleCount = 0;
+
+  bool get isHotCoolDispenserSaleSelected => _isHotCoolDispenserSaleSelected;
+  bool get isBottleRakSaleSelected => _isBottleRakSaleSelected;
+  bool get isMiniWaterDispenserSaleSelected => _isMiniWaterDispenserSaleSelected;
+  bool get isManualPumpSaleSelected => _isManualPumpSaleSelected;
+  bool get isTissueDoubleplySaleSelected => _isTissueDoubleplySaleSelected;
+
+  int get salesHotCoolDispenserSaleCount => _salesHotCoolDispenserSaleCount;
+  int get salesBottleRakSaleCount => _salesBottleRakSaleCount;
+  int get salesMiniWaterDispenserSaleCount => _salesMiniWaterDispenserSaleCount;
+  int get salesManualPumpSaleCount => _salesManualPumpSaleCount;
+  int get salesTissueDoubleplySaleCount => _salesTissueDoubleplySaleCount;
+
+// Hot Cool Dispenser
+
+  void selectHotCoolDispenserSale() {
+    _isHotCoolDispenserSaleSelected = true;
+    _salesHotCoolDispenserSaleCount = 0;
+    notifyListeners();
+  }
+
+  void unSelectHotCoolDispenserSale() {
+    _isHotCoolDispenserSaleSelected = false;
+    _salesHotCoolDispenserSaleCount = 0;
+    notifyListeners();
+  }
+
+
+  void incrementHotCoolDispenserSaleCount() {
+    _salesHotCoolDispenserSaleCount++;
+    notifyListeners();
+  }
+
+  void decrementHotCoolDispenserSaleCount() {
+    if (_salesHotCoolDispenserSaleCount > 0) {
+      _salesHotCoolDispenserSaleCount--;
+      notifyListeners();
+    }
+  }
+  String _hotCoolDispenserValue = '';
+
+  String get hotCoolDispenserValue => _hotCoolDispenserValue;
+
+  void setHotCoolDispenserValue(String? value) {
+    _hotCoolDispenserValue = value ?? '';
+    notifyListeners();
+  }
+
+//  Bottle Rak Sale
+
+  void selectBottleRakSale() {
+    _isBottleRakSaleSelected = true;
+    _salesBottleRakSaleCount = 0;
+    notifyListeners();
+  }
+
+  void unSelectBottleRakSale() {
+    _isBottleRakSaleSelected = false;
+    _salesBottleRakSaleCount = 0;
+    notifyListeners();
+  }
+
+
+  void incrementBottleRakSaleCount() {
+    _salesBottleRakSaleCount++;
+    notifyListeners();
+  }
+
+  void decrementBottleRakSaleCount() {
+    if (_salesBottleRakSaleCount > 0) {
+      _salesBottleRakSaleCount--;
+      notifyListeners();
+    }
+  }
+  String _bottleRackValue = '';
+
+  String get bottleRackValue => _bottleRackValue;
+
+  void setBottleRackValue(String? value) {
+    _bottleRackValue = value ?? '';
+    notifyListeners();
+  }
+
+// Mini Water Dispenser Sale
+
+  void selectMiniWaterDispenserSale() {
+    _isMiniWaterDispenserSaleSelected = true;
+    _salesMiniWaterDispenserSaleCount = 0;
+    notifyListeners();
+  }
+
+  void unSelectMiniWaterDispenserSale() {
+    _isMiniWaterDispenserSaleSelected = false;
+    _salesMiniWaterDispenserSaleCount = 0;
+    notifyListeners();
+  }
+
+
+  void incrementMiniWaterDispenserSaleCount() {
+    _salesMiniWaterDispenserSaleCount++;
+    notifyListeners();
+  }
+
+  void decrementMiniWaterDispenserSaleCount() {
+    if (_salesMiniWaterDispenserSaleCount > 0) {
+      _salesMiniWaterDispenserSaleCount--;
+      notifyListeners();
+    }
+  }
+  String _miniWaterDispenserValue = '';
+
+  String get miniWaterDispenserValue => _miniWaterDispenserValue;
+
+  void setMiniWaterDispenserValue(String? value) {
+    _miniWaterDispenserValue = value ?? '';
+    notifyListeners();
+  }
+
+//  Manual Pump Sale
+
+  void selectManualPumpSale() {
+    _isManualPumpSaleSelected = true;
+    _salesManualPumpSaleCount = 0;
+    notifyListeners();
+  }
+
+  void unSelectManualPumpSale() {
+    _isManualPumpSaleSelected = false;
+    _salesManualPumpSaleCount = 0;
+    notifyListeners();
+  }
+
+// Methods for Manual Pump Sale
+  void incrementManualPumpSaleCount() {
+    _salesManualPumpSaleCount++;
+    notifyListeners();
+  }
+
+  void decrementManualPumpSaleCount() {
+    if (_salesManualPumpSaleCount > 0) {
+      _salesManualPumpSaleCount--;
+      notifyListeners();
+    }
+  }
+  String _manualPumpValue = '';
+
+  String get manualPumpValue => _manualPumpValue;
+
+  void setManualPumpValue(String? value) {
+    _manualPumpValue = value ?? '';
+    notifyListeners();
+  }
+
+// Tissue Double Ply Sale
+
+  void selectTissueDoubleplySale() {
+    _isTissueDoubleplySaleSelected = true;
+    _salesTissueDoubleplySaleCount = 0;
+    notifyListeners();
+  }
+
+  void unSelectTissueDoubleplySale() {
+    _isTissueDoubleplySaleSelected = false;
+    _salesTissueDoubleplySaleCount = 0;
+    notifyListeners();
+  }
+
+// Methods for Tissue Double Ply Sale
+  void incrementTissueDoubleplySaleCount() {
+    _salesTissueDoubleplySaleCount++;
+    notifyListeners();
+  }
+
+  void decrementTissueDoubleplySaleCount() {
+    if (_salesTissueDoubleplySaleCount > 0) {
+      _salesTissueDoubleplySaleCount--;
+      notifyListeners();
+    }
+  }
+
+// index Check
+
+  List<int> selectedAccessoriesServiceAgree = [];
+  // Add new methods for multiple selection
+  void addSelectedAccessoryServiceAgree(int index) {
+    if (!selectedAccessoriesServiceAgree.contains(index)) {
+      selectedAccessoriesServiceAgree.add(index);
+      notifyListeners();
+    }
+  }
+
+  void removeSelectedAccessoryServiceAgree(int index) {
+    selectedAccessoriesServiceAgree.remove(index);
+    notifyListeners();
+  }
+
+  void clearSelectionsAccessoryAgree() {
+    selectedAccessoriesServiceAgree.clear();
+
+    notifyListeners();
+  }
 
 }
