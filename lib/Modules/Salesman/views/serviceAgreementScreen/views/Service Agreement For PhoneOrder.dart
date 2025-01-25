@@ -292,7 +292,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Cancel Button
+
                     // Expanded(
                     //   child: ElevatedButton(
                     //     onPressed: () {
@@ -342,8 +342,8 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                     //   ),
                     // ),
                  Expanded(
-                   child: SecondaryButton_Widget(text: "calncel", onPressed: () {
-                   
+                   child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
+                     back(context);
                    },
                    ),
                  ),
@@ -351,7 +351,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
 
                     Expanded(
                       child: PrimaryButton_Widget(text: "Submit", onPressed: () {
-                        
+                        callNext(OtpPageServiceAgreement(), context);
                       },),
                     )
                   ],
