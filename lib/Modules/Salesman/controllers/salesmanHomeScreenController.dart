@@ -698,5 +698,273 @@ class SalesmenHomescreenController with ChangeNotifier {
 
 
 
+  void select200mll() {
+    is220mlselected = true;
+    notifyListeners();
+  }
+
+  void unSelect200mll() {
+    is220mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect300mll() {
+    is300mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect500mll() {
+    is500mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect1LL() {
+    is1Lselected = false;
+    notifyListeners();
+  }
+
+  void select300mll() {
+    is300mlselected = true;
+    notifyListeners();
+  }
+
+  void select500mll() {
+    is500mlselected = true;
+    notifyListeners();
+  }
+
+  void select1LL() {
+    is1Lselected = true;
+    notifyListeners();
+  }
+
+  // Add Product ServiceAgreement
+
+// 220ml variables
+  bool _is220mlServiceAgreeSelected = false;
+  int _sales220mlServiceAgreeCount = 0;
+
+// 330ml variables
+  bool _is300mlServiceAgreeSelected = false;
+  int _sales300mlServiceAgreeCount = 0;
+
+// 500ml variables
+  bool _is500mlServiceAgreeSelected = false;
+  int _sales500mlServiceAgreeCount = 0;
+
+// 1.5L variables
+  bool _is1LServiceAgreeSelected = false;
+  int _sales1LServiceAgreeCount = 0;
+
+// Selected frequency value
+  String _selectedServiceAgreeValue = 'One Time';
+
+// Getters
+  bool get is220mlServiceAgreeSelected => _is220mlServiceAgreeSelected;
+  bool get is300mlServiceAgreeSelected => _is300mlServiceAgreeSelected;
+  bool get is500mlServiceAgreeSelected => _is500mlServiceAgreeSelected;
+  bool get is1LServiceAgreeSelected => _is1LServiceAgreeSelected;
+  String get selectedServiceAgreeValue => _selectedServiceAgreeValue;
+
+// 220ml methods
+  void unSelect220mlServiceAgree() {
+    _is220mlServiceAgreeSelected = false;
+    _sales220mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+  void select220mlServiceAgree() {
+    _is220mlServiceAgreeSelected = true;
+    _sales220mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+
+  void increment220mlServiceAgreeSale() {
+    _sales220mlServiceAgreeCount++;
+    notifyListeners();
+  }
+
+  void decrement220mlServiceAgreeSale() {
+    if (_sales220mlServiceAgreeCount > 0) {
+      _sales220mlServiceAgreeCount--;
+      notifyListeners();
+    }
+  }
+
+// 330ml methods
+  void unSelect300mlServiceAgree() {
+    _is300mlServiceAgreeSelected = false;
+    _sales300mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+  void select300mlServiceAgree() {
+    _is300mlServiceAgreeSelected = true;
+    _sales300mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+
+  void increment300mlServiceAgreeSale() {
+    _sales300mlServiceAgreeCount++;
+    notifyListeners();
+  }
+
+  void decrement300mlServiceAgreeSale() {
+    if (_sales300mlServiceAgreeCount > 0) {
+      _sales300mlServiceAgreeCount--;
+      notifyListeners();
+    }
+  }
+
+// 500ml methods
+  void unSelect500mlServiceAgree() {
+    _is500mlServiceAgreeSelected = false;
+    _sales500mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+  void select500mlServiceAgree() {
+    _is500mlServiceAgreeSelected = true;
+    _sales500mlServiceAgreeCount = 0;
+    notifyListeners();
+  }
+
+  void increment500mlServiceAgreeSale() {
+    _sales500mlServiceAgreeCount++;
+    notifyListeners();
+  }
+
+  void decrement500mlServiceAgreeSale() {
+    if (_sales500mlServiceAgreeCount > 0) {
+      _sales500mlServiceAgreeCount--;
+      notifyListeners();
+    }
+  }
+
+// 1.5L methods
+  void unSelect1LServiceAgree() {
+    _is1LServiceAgreeSelected = false;
+    _sales1LServiceAgreeCount = 0;
+    notifyListeners();
+  }
+  void select1LServiceAgree() {
+    _is1LServiceAgreeSelected = true;
+    _sales1LServiceAgreeCount = 0;
+    notifyListeners();
+  }
+
+  void increment1LServiceAgreeSale() {
+    _sales1LServiceAgreeCount++;
+    notifyListeners();
+  }
+
+  void decrement1LServiceAgreeSale() {
+    if (_sales1LServiceAgreeCount > 0) {
+      _sales1LServiceAgreeCount--;
+      notifyListeners();
+    }
+  }
+
+// Frequency selection method
+  void setSelectedServiceAgreeValue(String? value) {
+    if (value != null) {
+      _selectedServiceAgreeValue = value;
+      notifyListeners();
+    }
+  }
+
+  int _serviceAgreeCount = 1;
+
+  int get serviceAgreeCount => _serviceAgreeCount;
+
+  void incrementServiceAgree() {
+    _serviceAgreeCount++;
+    notifyListeners();
+  }
+
+  void decrementServiceAgree() {
+    if (_serviceAgreeCount > 0) {
+      _serviceAgreeCount--;
+      notifyListeners();
+    }
+  }
+  String _serviceAgreeValue = '';
+  String get serviceAgreeValue => _serviceAgreeValue;
+
+  void setServiceAgreeValue(String? value) {
+    _serviceAgreeValue = value ?? '';
+    notifyListeners();
+  }
+// 300ml
+  int _serviceAgree300mlCount = 1;
+
+  int get serviceAgree300mlCount => _serviceAgree300mlCount;
+
+  void incrementServiceAgree300ml() {
+    _serviceAgree300mlCount++;
+    notifyListeners();
+  }
+
+  void decrementServiceAgree300ml() {
+    if (_serviceAgree300mlCount > 0) {
+      _serviceAgree300mlCount--;
+      notifyListeners();
+    }
+  }
+
+  String _serviceAgree300mlValue = '';
+  String get serviceAgree300mlValue => _serviceAgree300mlValue;
+
+  void setServiceAgree300mlValue(String? value) {
+    _serviceAgree300mlValue = value ?? '';
+    notifyListeners();
+  }
+
+  // 500ml
+  int _serviceAgree500mlCount = 1;
+
+  int get serviceAgree500mlCount => _serviceAgree500mlCount;
+
+  void incrementServiceAgree500ml() {
+    _serviceAgree500mlCount++;
+    notifyListeners();
+  }
+
+  void decrementServiceAgree500ml() {
+    if (_serviceAgree500mlCount > 0) {
+      _serviceAgree500mlCount--;
+      notifyListeners();
+    }
+  }
+
+  String _serviceAgree500mlValue = '';
+  String get serviceAgree500mlValue => _serviceAgree500mlValue;
+
+  void setServiceAgree500mlValue(String? value) {
+    _serviceAgree500mlValue = value ?? '';
+    notifyListeners();
+  }
+// 1Ltr
+  int _serviceAgree1LCount = 1;
+
+  int get serviceAgree1LCount => _serviceAgree1LCount;
+
+  void incrementServiceAgree1L() {
+    _serviceAgree1LCount++;
+    notifyListeners();
+  }
+
+  void decrementServiceAgree1L() {
+    if (_serviceAgree1LCount > 0) {
+      _serviceAgree1LCount--;
+      notifyListeners();
+    }
+  }
+
+  String _serviceAgree1LValue = '';
+  String get serviceAgree1LValue => _serviceAgree1LValue;
+
+  void setServiceAgree1LValue(String? value) {
+    _serviceAgree1LValue = value ?? '';
+    notifyListeners();
+  }
+
 
 }

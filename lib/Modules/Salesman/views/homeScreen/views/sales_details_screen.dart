@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 //import 'package:image/image.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Modules/Salesman/controllers/salesmanHomeScreenController.dart';
+import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/productDialogSalseMen.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/widgets/invoiceScreen.dart';
 import 'package:riviere/Modules/Salesman/views/navBarScreen/navBarScreen.dart';
 import 'package:riviere/Modules/Salesman/widgets/service_agreement_subscreen.dart';
@@ -12,6 +13,7 @@ import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
 import '../../../../../Constants/fontWeights.dart';
 import '../../../../../Constants/myColors.dart';
+import '../../../../../Constants/my_functions.dart';
 import '../../../../../Providers/MainProvider.dart';
 import '../../../../../Widgets/appbarWidgets/appbar_Widget.dart';
 import '../../../../../Widgets/buttonWidgets/primaryButtonWithIcon_Widget.dart';
@@ -906,9 +908,26 @@ class SalesDetailsScreen extends StatelessWidget {
                       width: width / 2.15,
                       fontweight: wt400,
                       fontSize: font11,
-                      onPressed: () {
-                        showAddOtherProductDialog(context);
-                      }),
+                    onPressed: () {
+                      showDialog(
+                        context: context,
+                        builder: (BuildContext context) {
+                          return Dialog(
+                            insetPadding: EdgeInsets.symmetric(horizontal: 15),
+                            backgroundColor: Colors.transparent,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(20.0),
+                              child: Container(
+                                color: whiteF7F7,
+                                height: 400,
+                                child: SalesDetailsBottleServiceAgreement(),
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                      ),
                   InkWell(
                     onTap: () {
                       Navigator.push(
@@ -1469,6 +1488,180 @@ class SalesDetailsScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+class SalesDetailsBottleServiceAgreement extends StatelessWidget {
+  const SalesDetailsBottleServiceAgreement({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final homeProvider = Provider.of<SalesmenHomescreenController>(context, listen: false);
+
+    List<String> petbottleimage = [
+      'assets/petBottles/b330ml.png',
+      'assets/petBottles/b330ml.png',
+      "assets/petBottles/b500ml.png",
+      "assets/petBottles/b1.5l.png"
+    ];
+    List<String> bottlename = [
+      "200 ml x 1 Carton",
+      "330 ml x 24 Pcs",
+      "500 ml x 24 Pcs",
+      "1.5 Ltr x 12 Pcs",
+    ];
+    List<String> bottleAmount = ["10", "10", "10", "10"];
+
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
+
+    return Scaffold(
+      backgroundColor: whiteF7F7,
+      body: Stack(
+        children: [
+          Consumer<SalesmenHomescreenController>(
+            builder: (context, saleValue, child) {
+              return Container(
+                width: 500,
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                decoration: BoxDecoration(
+                  color: whiteF7F7,
+                  borderRadius: BorderRadius.circular(20.0),
+                ),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      // Pet Bottles Section
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16,),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Row(
+                            children: [
+                              Text_Widget(
+                                text: 'Pet Bottles',
+                                fontSize: font12,
+                                color: grey5454,
+                              ),
+                              Spacer(),
+                              IconButton(
+                                  onPressed: () {
+                                    back(context);
+                                  },
+                                  icon:Icon(Icons.close,color:Colors.black,size:16)
+                              )
+                            ],
+                          ),
+                        ),
+                      ),
+                      ListView.builder(
+                        physics: NeverScrollableScrollPhysics(),
+                        itemCount: bottlename.length,
+                        shrinkWrap: true,
+                        itemBuilder: (BuildContext context, int index) {
+                          bool isSelected = saleValue.selectedBottles.contains(index);
+                          return InkWell(
+                            onTap: () {
+                              if (isSelected) {
+                                saleValue.removeSelectedBottle(index);
+                              } else {
+                                if (bottlename[index] == "200 ml x 1 Carton") {
+                                  homeProvider.select200ml();
+                                  print("200 ml x 1 Carton");
+                                } else if (bottlename[index] == "330 ml x 24 Pcs") {
+                                  homeProvider.select300ml();
+                                  print("Clicked 330 ml x 24 Pcs");
+                                } else if (bottlename[index] == "500 ml x 24 Pcs") {
+                                  homeProvider.select500ml();
+                                } else if (bottlename[index] == "1.5 Ltr x 12 Pcs") {
+                                  homeProvider.select1L();
+                                }
+                                saleValue.addSelectedBottle(index);
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
+                              margin: EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                              width: width / 1.1,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(15),
+                                color: isSelected ? blueF3FF : whiteFFFF,
+                                border: isSelected
+                                    ? Border.all(color: blue3F9D, width: 1)
+                                    : null,
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    height: height / 19,
+                                    width: width / 8,
+                                    margin: EdgeInsets.only(right: 10),
+                                    padding: EdgeInsets.all(6),
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(10),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: grey0D0D,
+                                          blurRadius: 1,
+                                          spreadRadius: 1,
+                                        ),
+                                      ],
+                                      color: whiteFFFF,
+                                    ),
+                                    child: Image.asset(petbottleimage[index]),
+                                  ),
+                                  Text_Widget(
+                                    text: bottlename[index],
+                                    fontSize: font12,
+                                  ),
+                                  Spacer(),
+                                  Text_Widget(
+                                    text: '${bottleAmount[index]} AED',
+                                    fontSize: font12,
+                                  )
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                      // Padding(
+                      //   padding: const EdgeInsets.symmetric(horizontal: 45,vertical: 8),
+                      //   child: PrimaryButton_Widget(
+                      //     text: "Continue",
+                      //     onPressed: (saleValue.selectedBottles.isNotEmpty || saleValue.selectedAccessories.isNotEmpty)
+                      //         ? () {
+                      //       saleValue.clearSelections();
+                      //       Navigator.pop(context);
+                      //     }
+                      //         : () {}, // Disable button if nothing is selected
+                      //   ),
+                      // ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+
+        ],
+      ),
+      // bottomNavigationBar: Consumer<SalesmenHomescreenController>(
+      //   builder: (context, saleValue, child) {
+      //     return Padding(
+      //       padding: const EdgeInsets.symmetric(horizontal: 45,vertical: 8),
+      //       child: PrimaryButton_Widget(
+      //         text: "Continue",
+      //         onPressed: (saleValue.selectedBottles.isNotEmpty || saleValue.selectedAccessories.isNotEmpty)
+      //             ? () {
+      //           saleValue.clearSelections();
+      //           Navigator.pop(context);
+      //         }
+      //             : () {}, // Disable button if nothing is selected
+      //       ),
+      //     );
+      //   },
+      // ),
     );
   }
 }
