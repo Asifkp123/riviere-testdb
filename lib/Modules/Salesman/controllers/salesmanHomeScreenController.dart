@@ -1266,5 +1266,12 @@ class SalesmenHomescreenController with ChangeNotifier {
 
     notifyListeners();
   }
+// coupon dropdown for phoneOrder SalseDetails
 
+  bool isDropdownPH = false;
+
+  void toggleDropDownPh() {
+    isDropdownPH = !isDropdownPH;
+    notifyListeners();
+  }
 }

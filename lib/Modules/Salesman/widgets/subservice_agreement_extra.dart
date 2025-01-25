@@ -1512,11 +1512,11 @@ class SalesDetailsBottleServiceAgreement extends StatelessWidget {
                           homeProvider.selectMiniWaterDispenserSale();
                         }
                         if (saleValue.selectedAccessoriesServiceAgree.contains(3)) {
-                          homeProvider.selectManualPamp();
+                          homeProvider.selectManualPumpSale();
                         }
 
                         if (saleValue.selectedAccessoriesServiceAgree.contains(4)) {
-                          homeProvider.selectTissueDoublePly();
+                          homeProvider.selectTissueDoubleplySale();
                         }
                         saleValue.clearSelectionsAccessoryAgree();
                         Navigator.pop(context);
