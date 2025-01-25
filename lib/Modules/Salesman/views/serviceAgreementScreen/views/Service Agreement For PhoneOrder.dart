@@ -353,7 +353,7 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                       child: PrimaryButton_Widget(text: "Submit", onPressed: () {
                         callNext(OtpPageServiceAgreement(), context);
                       },),
-                    )
+                    ),
                   ],
                 ),
               ],

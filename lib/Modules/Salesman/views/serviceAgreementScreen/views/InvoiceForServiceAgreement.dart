@@ -6,6 +6,8 @@ import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Salesman/views/homeScreen/views/phoneOrderScreen/phoneOrderScreen.dart';
 import '../../../../../../Widgets/textWidget/texts_Widget.dart';
 import '../../../../../Constants/fontSize.dart';
+import '../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
+import '../../../../../Widgets/buttonWidgets/secondaryButton_Widget.dart';
 
 class InvoiceForServiceAgreement extends StatelessWidget {
   const InvoiceForServiceAgreement({super.key});
@@ -230,7 +232,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                             Stack(
                               children: [
                                 DataTable(
-                                  columnSpacing: 29,
+                                  columnSpacing: 12,
                                   horizontalMargin: 2,
                                   dataRowMinHeight: 3,
                                   dataRowMaxHeight: 8,
@@ -483,36 +485,19 @@ class InvoiceForServiceAgreement extends StatelessWidget {
         ),
       ),
       bottomNavigationBar: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12,vertical: 12),
+        padding: const EdgeInsets.symmetric(vertical: 7,horizontal: 7),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            ElevatedButton(
-              onPressed: () {
+            Expanded(
+              child: SecondaryButton_Widget(text: "Share Agreement", onPressed: () {
                 back(context);
               },
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
-                side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 14),
-              ),
-              child: Text(
-                'Share Agreement ',
-                style: TextStyle(
-                  color: Color(0xFF2C3F9D),
-                  fontSize: font14,
-                  fontWeight: FontWeight.w600,
-                ),
               ),
             ),
-
-            // Submit Button
-            ElevatedButton(
-              onPressed: () {
+            sizedBoxWT10,
+            Expanded(
+              child: PrimaryButton_Widget(text: "Continue", onPressed: () {
                 showDialog(
                   context: context,
                   builder: (BuildContext context) {
@@ -535,33 +520,33 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                          Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Text(
-                              "Confirm the 4 AED service charge",
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                                decoration: TextDecoration.none
-                              ),
+                            Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Text(
+                                  "Confirm the 4 AED service charge",
+                                  style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      decoration: TextDecoration.none
+                                  ),
+                                ),
+                                SizedBox(height: 5),
+                                Text(
+                                  "has been received.",
+                                  style: GoogleFonts.inter(
+                                      fontSize: 14,
+                                      color: Colors.black,
+                                      fontWeight: FontWeight.w500,
+                                      decoration: TextDecoration.none
+                                  ),
+                                ),
+                              ],
                             ),
-                            SizedBox(height: 5),
-                            Text(
-                              "has been received.",
-                              style: GoogleFonts.inter(
-                                fontSize: 14,
-                                color: Colors.black,
-                                fontWeight: FontWeight.w500,
-                                  decoration: TextDecoration.none
-                              ),
-                            ),
-                          ],
-                        ),
 
-                          SizedBox(height: 30),
+                            SizedBox(height: 30),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
@@ -619,23 +604,7 @@ class InvoiceForServiceAgreement extends StatelessWidget {
                     );
                   },
                 );
-              },
-              style: ElevatedButton.styleFrom(
-                elevation: 0,
-                foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 66, vertical: 14),
-              ),
-              child: Text(
-                'Continue',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: font14,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
+              },),
             ),
           ],
         ),
