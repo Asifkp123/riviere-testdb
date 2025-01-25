@@ -21,6 +21,8 @@ import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
+import '../../../../controllers/customerStatusScreenController.dart';
+
 class Addshopenquirydetailscreen extends StatelessWidget {
   const Addshopenquirydetailscreen({super.key});
 
@@ -84,7 +86,7 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<MainProvider>(
+                Consumer<CustomerStatusScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
@@ -93,12 +95,14 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                           child: Checkbox(
                             value: value.isSaleExistingCustomer,
                             onChanged: (bool? value1) {
-                              value.saleExistingCustomer(value1!);
+                              value.toggleSaleExistingCustomer(value1!);
+                              print("existing customer checkbox pressed");
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
+                            // shape: RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(
+                            //       4.0), // Optional, for rounded edges
+                            // ),
+                            shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
                             checkColor:
                             Colors.white, // Color of the checkmark
@@ -148,10 +152,11 @@ class Addshopenquirydetailscreen extends StatelessWidget {
                         onChanged: (bool? value1) {
                           value.toggleSaleSameAsMobile(value1!);
                         },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              4.0), // Optional, for rounded edges
-                        ),
+                        // shape: RoundedRectangleBorder(
+                        //   borderRadius: BorderRadius.circular(
+                        //       4.0), // Optional, for rounded edges
+                        // ),
+                        shape: CircleBorder(),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
                         side: BorderSide(
@@ -533,15 +538,64 @@ class Addshopenquirydetailscreen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<CustomerStatusScreenController>(
+              builder: (context, cValue, child) {
+                return Container(
+                  padding: const EdgeInsets.only(
+                    left: 12,
+                  ),
+                  height: height / 18.7,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Center(
+                    child: TextField(
+                      onTap: () {
+                        cValue.pickshopDate(context); // Call pickEnquiryDate when tapped
+                      },
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: cValue.shopTextEditingController,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        hintText: cValue.shopSelectedDate.isEmpty
+                            ? ""
+                            : cValue.shopSelectedDate, // Show selected date or label if empty
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                          ),
+                          onPressed: () {
+                            cValue.pickshopDate(context); // Open the date picker
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            // Container(
+            //     padding: const EdgeInsets.only(left: 12, top: 2),
+            //     height: height / 18.7,
+            //     width: double.infinity,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(14),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: const CalendarTextfield_Widget()),
 
             TextFormField_Widget(
               title: "Remarks",

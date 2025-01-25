@@ -16,7 +16,6 @@ class SalesDetailsBottle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final homeProvider = Provider.of<SalesmenHomescreenController>(context, listen: false);
 
     List<String> productimage = [
       'assets/hot&Cool Dispenser.png',
@@ -95,18 +94,19 @@ class SalesDetailsBottle extends StatelessWidget {
                             onTap: () {
                               if (isSelected) {
                                 saleValue.removeSelectedBottle(index);
-                              } else {
-                                if (bottlename[index] == "200 ml x 1 Carton") {
-                                  homeProvider.select200ml();
-                                  print("200 ml x 1 Carton");
-                                } else if (bottlename[index] == "330 ml x 24 Pcs") {
-                                  homeProvider.select300ml();
-                                  print("Clicked 330 ml x 24 Pcs");
-                                } else if (bottlename[index] == "500 ml x 24 Pcs") {
-                                  homeProvider.select500ml();
-                                } else if (bottlename[index] == "1.5 Ltr x 12 Pcs") {
-                                  homeProvider.select1L();
-                                }
+                              }
+                              else {
+                                // if (bottlename[index] == "200 ml x 1 Carton") {
+                                //   homeProvider.select200ml();
+                                //   print("200 ml x 1 Carton");
+                                // } else if (bottlename[index] == "330 ml x 24 Pcs") {
+                                //   homeProvider.select300ml();
+                                //   print("Clicked 330 ml x 24 Pcs");
+                                // } else if (bottlename[index] == "500 ml x 24 Pcs") {
+                                //   homeProvider.select500ml();
+                                // } else if (bottlename[index] == "1.5 Ltr x 12 Pcs") {
+                                //   homeProvider.select1L();
+                                // }
                                 saleValue.addSelectedBottle(index);
                               }
                             },
@@ -180,20 +180,20 @@ class SalesDetailsBottle extends StatelessWidget {
                               if (isSelected) {
                                 saleValue.removeSelectedAccessory(index);
                               } else {
-                                if (productename[index] == "Hot & Cool Dispenser") {
-                                  homeProvider.selectHotCoolDispenser();
-                                  print("Clicked Hot & Cool Dispenser");
-                                } else if (productename[index] == "Bottle Rak") {
-                                  homeProvider.selectBottleRak();
-                                  print("ClickedBottle Rak");
-                                } else if (productename[index] == "Mini Water Dispenser") {
-                                  homeProvider.selectMiniWaterDispenser();
-                                } else if (productename[index] == "Manual Pump") {
-                                  homeProvider.selectManualPamp();
-                                } else if (productename[index] == "Tissue 1*5 150 double ply") {
-                                  homeProvider.selectTissueDoublePly();
-
-                                }
+                                // if (productename[index] == "Hot & Cool Dispenser") {
+                                //   homeProvider.selectHotCoolDispenser();
+                                //   print("Clicked Hot & Cool Dispenser");
+                                // } else if (productename[index] == "Bottle Rak") {
+                                //   homeProvider.selectBottleRak();
+                                //   print("ClickedBottle Rak");
+                                // } else if (productename[index] == "Mini Water Dispenser") {
+                                //   homeProvider.selectMiniWaterDispenser();
+                                // } else if (productename[index] == "Manual Pump") {
+                                //   homeProvider.selectManualPamp();
+                                // } else if (productename[index] == "Tissue 1*5 150 double ply") {
+                                //   homeProvider.selectTissueDoublePly();
+                                //
+                                // }
                                 saleValue.addSelectedAccessory(index);
                               }
                             },
@@ -259,6 +259,33 @@ class SalesDetailsBottle extends StatelessWidget {
                 // width: width/2,
                 onPressed: (saleValue.selectedBottles.isNotEmpty || saleValue.selectedAccessories.isNotEmpty)
                     ? () {
+                  if(saleValue.selectedBottles.contains(0)){
+                    saleValue.select200ml();
+                  }
+                  if(saleValue.selectedBottles.contains(1)){
+                    saleValue.select300ml();
+                  }
+                  if(saleValue.selectedBottles.contains(2)){
+                    saleValue.select500ml();
+                  }
+                  if(saleValue.selectedBottles.contains(3)){
+                    saleValue.select1L();
+                  }
+                  if(saleValue.selectedAccessories.contains(0)){
+                    saleValue.selectHotCoolDispenser();
+                  }
+                  if(saleValue.selectedAccessories.contains(1)){
+                    saleValue.selectBottleRak();
+                  }
+                  if(saleValue.selectedAccessories.contains(2)){
+                    saleValue.selectMiniWaterDispenser();
+                  }
+                  if(saleValue.selectedAccessories.contains(3)){
+                    saleValue.selectManualPamp();
+                  }
+                  if(saleValue.selectedAccessories.contains(4)){
+                    saleValue.selectTissueDoublePly();
+                  }
                   saleValue.clearSelections();
                   Navigator.pop(context);
 

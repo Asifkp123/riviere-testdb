@@ -14,18 +14,9 @@ import 'package:riviere/Widgets/calendarWidgets/rightCalendarTextfield_Widget.da
 import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
-//
-// import '../../../../../../Constants/SizedBox.dart';
-// import '../../../../../../Constants/fontSize.dart';
-// import '../../../../../../Constants/fontWeights.dart';
-// import '../../../../../../Constants/myColors.dart';
-// import '../../../../../../Providers/MainProvider.dart';
-// import '../../../../../../Widgets/TextFormField_Widget.dart';
-// import '../../../../../../Widgets/buttonWidgets/primaryButton_Widget.dart';
-// import '../../../../../../Widgets/calendarTextfield_Widget.dart';
-// import '../../../../../../Widgets/locationTextfield_Widget.dart';
-// import '../../../../../../Widgets/textWidget/dropDownButton_Widget.dart';
-// import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
+
+import '../../../../controllers/customerStatusScreenController.dart';
+
 
 class Addcorparateenquirydetailscreen extends StatelessWidget {
   const Addcorparateenquirydetailscreen({super.key});
@@ -88,21 +79,22 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                 //     );
                 //   },
                 // ),
-                Consumer<MainProvider>(
+                Consumer<CustomerStatusScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isSaleExistingCustomer,
+                            value: value.isCorporateExistingCustomer,
                             onChanged: (bool? value1) {
-                              value.saleExistingCustomer(value1!);
+                              value.toggleCorporateExistingCustomer(value1!);
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
+                            // shape: RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(
+                            //       4.0), // Optional, for rounded edges
+                            // ),
+                            shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
                             checkColor:
                             Colors.white,
@@ -150,10 +142,7 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
                         onChanged: (bool? value1) {
                           value.toggleSaleSameAsMobile(value1!);
                         },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              4.0), // Optional, for rounded edges
-                        ),
+                        shape:CircleBorder(),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
                         side: BorderSide(
@@ -566,15 +555,64 @@ class Addcorparateenquirydetailscreen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-            Container(
-                padding: const EdgeInsets.only(left: 12, top: 2),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<CustomerStatusScreenController>(
+              builder: (context, cValue, child) {
+                return Container(
+                  padding: const EdgeInsets.only(
+                    left: 12,
+                  ),
+                  height: height / 18.7,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Center(
+                    child: TextField(
+                      onTap: () {
+                        cValue.pickcorporateDate(context); // Call pickEnquiryDate when tapped
+                      },
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: cValue.corporateTextEditingController,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        hintText: cValue.corporateSelectedDate.isEmpty
+                            ? ""
+                            : cValue.corporateSelectedDate, // Show selected date or label if empty
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                          ),
+                          onPressed: () {
+                            cValue.pickcorporateDate(context); // Open the date picker
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            // Container(
+            //     padding: const EdgeInsets.only(left: 12, top: 2),
+            //     height: height / 18.7,
+            //     width: double.infinity,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(14),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: const CalendarTextfield_Widget()),
 
             TextFormField_Widget(
               title: "Remarks",
