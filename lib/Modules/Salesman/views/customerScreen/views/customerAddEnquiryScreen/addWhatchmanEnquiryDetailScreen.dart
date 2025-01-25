@@ -19,6 +19,8 @@ import 'package:riviere/Widgets/textformfieldWidgets/customizedFormField2.dart';
 import 'package:riviere/Widgets/locationTextfield_Widget.dart';
 import 'package:riviere/Widgets/textWidget/dropDownButton_Widget.dart';
 
+import '../../../../controllers/customerStatusScreenController.dart';
+
 
 
 
@@ -48,24 +50,26 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                 return null;
               },
             ),
+            ///forwatchman
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Consumer<MainProvider>(
+                Consumer<CustomerStatusScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isSaleBachelor,
+                            value: value.isWatchmanBachelor,
                             onChanged: (bool? value1) {
-                              value.toggleSaleBachelor(value1!);
+                              value.toggleWatchmanBachelor(value1!);
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
+                            // shape: RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(
+                            //       4.0), // Optional, for rounded edges
+                            // ),
+                            shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
                             checkColor:
                             Colors.white, // Color of the checkmark
@@ -85,21 +89,22 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                     );
                   },
                 ),
-                Consumer<MainProvider>(
+                Consumer<CustomerStatusScreenController>(
                   builder: (context, value, child) {
                     return Row(
                       children: [
                         Transform.scale(
                           scale: 0.9,
                           child: Checkbox(
-                            value: value.isSaleExistingCustomer,
+                            value: value.isWatchmanExistingCustomer,
                             onChanged: (bool? value1) {
-                              value.saleExistingCustomer(value1!);
+                              value.toggleWatchmanExistingCustomer(value1!);
                             },
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                  4.0), // Optional, for rounded edges
-                            ),
+                            // shape: RoundedRectangleBorder(
+                            //   borderRadius: BorderRadius.circular(
+                            //       4.0), // Optional, for rounded edges
+                            // ),
+                            shape: CircleBorder(),
                             activeColor: blue3F9D, // Color when selected
                             checkColor:
                             Colors.white, // Color of the checkmark
@@ -149,10 +154,11 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
                         onChanged: (bool? value1) {
                           value.toggleSameAsMobile(value1!);
                         },
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                              4.0),
-                        ),
+                        // shape: RoundedRectangleBorder(
+                        //   borderRadius: BorderRadius.circular(
+                        //       4.0),
+                        // ),
+                        shape: CircleBorder(),
                         activeColor: blue3F9D, // Color when selected
                         checkColor: Colors.white, // Color of the checkmark
                         side: BorderSide(
@@ -450,17 +456,66 @@ class Addwhatchmanenquirydetailscreen extends StatelessWidget {
             const SizedBox(
               height: 2,
             ),
-            Container(
-                padding: const EdgeInsets.only(
-                  left: 12,
-                ),
-                height: height / 18.7,
-                width: double.infinity,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: whiteFFFF,
-                ),
-                child: const CalendarTextfield_Widget()),
+            Consumer<CustomerStatusScreenController>(
+              builder: (context, cValue, child) {
+                return Container(
+                  padding: const EdgeInsets.only(
+                    left: 12,
+                  ),
+                  height: height / 18.7,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(14),
+                    color: whiteFFFF,
+                  ),
+                  child: Center(
+                    child: TextField(
+                      onTap: () {
+                        cValue.pickWatchmanDate(context); // Call pickEnquiryDate when tapped
+                      },
+                      keyboardType: const TextInputType.numberWithOptions(),
+                      style: GoogleFonts.poppins(
+                        textStyle: TextStyle(
+                          fontSize: font14,
+                          color: black0000,
+                        ),
+                      ),
+                      controller: cValue.watchmanTextEditingController,
+                      readOnly: true,
+                      decoration: InputDecoration(
+                        hintText: cValue.watchmanSelectedDate.isEmpty
+                            ? ""
+                            : cValue.watchmanSelectedDate, // Show selected date or label if empty
+                        focusedBorder: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            Icons.calendar_month_outlined,
+                            color: blue3F9D,
+                          ),
+                          onPressed: () {
+                            cValue.pickWatchmanDate(context); // Open the date picker
+                          },
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            // Container(
+            //     padding: const EdgeInsets.only(
+            //       left: 12,
+            //     ),
+            //     height: height / 18.7,
+            //     width: double.infinity,
+            //     decoration: BoxDecoration(
+            //       borderRadius: BorderRadius.circular(14),
+            //       color: whiteFFFF,
+            //     ),
+            //     child: const CalendarTextfield_Widget()),
 
             TextFormField_Widget(
               title: "Remarks",
