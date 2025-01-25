@@ -35,8 +35,6 @@ class ServiceAgreementSubscreen extends StatelessWidget {
               children: [
                 SubserviceScreenTabbar(
                   onCategorySelected: provider.onCategorySelected,
-
-
                 ),
                 sizedBoxHT10,
                 getContentForSelectedCategory(provider.selectedCategoryy),

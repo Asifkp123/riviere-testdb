@@ -8,6 +8,7 @@ class Createphoneorderscreencontroller with ChangeNotifier {
   String? _selectedFloor;
   String? _selectedBuilding;
   String? _selectedRoom;
+  bool? showServiveAgreementUpdate;
   String searchQuery = "";
   bool is220mlselected = false;
   bool is300mlselected = false;
@@ -18,6 +19,18 @@ class Createphoneorderscreencontroller with ChangeNotifier {
   bool isMiniWaterDispenser = false;
   bool isManualPump = false;
   bool isTissueDoubleply = false;
+
+  int depositQuantity = 0;
+  int facilityQuantity = 0;
+  int sales220mlCount = 0;
+  int sales300mlCount = 0;
+  int sales500mlCount = 0;
+  int sales1LCount = 0;
+  int salesHotCoolDispenser = 0;
+  int salesBottleRak = 0;
+  int salesMiniWaterDispenser = 0;
+  int salesManualPamp = 0;
+  int salesTissueDoublePly = 0;
 
   final List<String> buildings = [
     'Burj Khalifa',
@@ -36,6 +49,149 @@ class Createphoneorderscreencontroller with ChangeNotifier {
   void removeSelectedBottle(int index) {
     selectedBottles.remove(index);
     notifyListeners();
+  }
+void addSelectedAccessory(int index) {
+    if (!selectedAccessories.contains(index)) {
+      selectedAccessories.add(index);
+      notifyListeners();
+    }
+  }
+
+  void removeSelectedAccessory(int index) {
+    selectedAccessories.remove(index);
+    notifyListeners();
+  }
+
+  void increaseDepositQuantity() {
+    depositQuantity++;
+    notifyListeners();
+  }
+
+  void decreaseDepositQuantity() {
+    if (depositQuantity > 0) {
+      depositQuantity--;
+      notifyListeners();
+    }
+  }
+
+  void increaseFacilityQuantity() {
+    facilityQuantity++;
+    notifyListeners();
+  }
+
+  void decreaseFacilityQuantity() {
+    if (facilityQuantity > 0) {
+      facilityQuantity--;
+      notifyListeners();
+    }
+  }
+
+  void increment220mlSale() {
+    sales220mlCount++;
+    notifyListeners();
+  }
+
+  void decrement220mlSale() {
+    if (sales220mlCount > 0) {
+      sales220mlCount--;
+      notifyListeners();
+    }
+  }
+
+  void increment300mlSale() {
+    sales300mlCount++;
+    notifyListeners();
+  }
+
+  void decrement300mlSale() {
+    if (sales300mlCount > 0) {
+      sales300mlCount--;
+      notifyListeners();
+    }
+  }
+
+  void increment500mlSale() {
+    sales500mlCount++;
+    notifyListeners();
+  }
+
+  void decrement500mlSale() {
+    if (sales500mlCount > 0) {
+      sales500mlCount--;
+      notifyListeners();
+    }
+  }
+
+  void increment1LSale() {
+    sales1LCount++;
+    notifyListeners();
+  }
+
+  void decrement1LSale() {
+    if (sales1LCount > 0) {
+      sales1LCount--;
+      notifyListeners();
+    }
+  }
+
+  void incrementHotCoolDispenserSale() {
+    salesHotCoolDispenser++;
+    notifyListeners();
+  }
+
+  void decrementHotCoolDispenserSale() {
+    if (salesHotCoolDispenser > 0) {
+      salesHotCoolDispenser--;
+      notifyListeners();
+    }
+  }
+
+  void incrementBottleRakSale() {
+    salesBottleRak++;
+    notifyListeners();
+  }
+
+  void decrementBottleRakSale() {
+    if (salesBottleRak > 0) {
+      salesBottleRak--;
+      notifyListeners();
+    }
+  }
+
+  void incrementMiniWaterDispenserSale() {
+    salesMiniWaterDispenser++;
+    notifyListeners();
+  }
+
+  void decrementMiniWaterDispenserSale() {
+    if (salesMiniWaterDispenser > 0) {
+      salesMiniWaterDispenser--;
+      notifyListeners();
+    }
+  }
+
+  void incrementManualPampSale() {
+    salesManualPamp++;
+    notifyListeners();
+  }
+
+  void decrementManualPampSale() {
+    if (salesManualPamp > 0) {
+      salesManualPamp--;
+      notifyListeners();
+    }
+  }
+
+  void incrementTissueDoublePlySale() {
+    salesTissueDoublePly++;
+    notifyListeners();
+  }
+
+  void decrementTissueDoublePlySale() {
+    if (salesTissueDoublePly > 0) {
+      salesTissueDoublePly--;
+      notifyListeners();
+    }
   }
 
   List<int> selectedBottles = [];
@@ -78,7 +234,10 @@ class Createphoneorderscreencontroller with ChangeNotifier {
     isTissueDoubleply = true;
     notifyListeners();
   }
-
+  void showServiceAgreementUpdate() {
+    showServiveAgreementUpdate = true;
+    notifyListeners();
+  }
   void select300ml() {
     is300mlselected = true;
     notifyListeners();

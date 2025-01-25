@@ -21,7 +21,7 @@ import 'package:riviere/Modules/Head%20Cashier/Controllers/headCashierDashboardS
 import 'package:riviere/Modules/Head%20Cashier/Controllers/head_cashier_controllers.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/homeScreenController.dart';
-import 'package:riviere/Modules/Sales%20Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
+import 'package:riviere/Modules/Sales%20Executive/controller/serviceAgreementControllerForSE.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/navBar/bottomNavigation_Widget.dart';
 import 'package:riviere/Modules/SalesManager/controllers/Salesman/salesmanController_SalesManager.dart';
 import 'package:riviere/Modules/SalesManager/controllers/notificationScreenController.dart';
@@ -46,6 +46,7 @@ import 'Modules/Finance Manager(Web)/Controllers/loginScreenController.dart';
 import 'Modules/General Manager(Web)/Controllers/dashboardScreenControllerForGM.dart';
 import 'Modules/General Manager(Web)/Controllers/generalcontroller.dart';
 import 'Modules/General Manager(Web)/Controllers/serviceAgreementControllerGM.dart';
+import 'Modules/Sales Executive/controller/salesExecutiveAddEnquiryScreencontroller.dart';
 import 'Modules/SalesManager/controllers/Route_Controllers.dart';
 import 'Modules/SalesManager/controllers/driver_controller_for_salesmanager.dart';
 import 'Modules/Salesman/views/customerScreen/views/customerAddEnquiryScreen/salesDetailsBottle.dart';
@@ -242,6 +243,9 @@ class MyApp extends StatelessWidget {
           create: (context) => SaleReportScreenController_Driver(),
         ),ChangeNotifierProvider(
           create: (context) => StoreOperator_provider(),
+        ),
+         ChangeNotifierProvider(
+          create: (context) => ServiceAgreementControllerForSE(),
         ),
       ],
       child: MaterialApp(

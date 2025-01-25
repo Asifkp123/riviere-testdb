@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
+import 'package:riviere/Modules/General%20Manager(Web)/Views/Store/storeOperator/showAddStoreOperatorDialog.dart';
+import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 
 import '../../../../../Constants/SizedBox.dart';
 import '../../../../../Constants/fontSize.dart';
@@ -290,51 +292,68 @@ class ServiceAgreementForPhoneOrder extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    // Cancel Button
-                    ElevatedButton(
-                      onPressed: () {
-                       back(context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
-                        side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
-                      ),
-                      child: Text(
-                        'Cancel',
-                        style: TextStyle(
-                          color: Color(0xFF2C3F9D),
-                          fontSize: font14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    // Submit Button
-                    ElevatedButton(
-                      onPressed: () {
-                       callNext(OtpPageServiceAgreement(), context);
-                      },
-                      style: ElevatedButton.styleFrom(
-                        elevation: 0,
-                        foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(24),
-                        ),
-                        padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
-                      ),
-                      child: Text(
-                        'Submit',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: font14,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+
+                    // Expanded(
+                    //   child: ElevatedButton(
+                    //     onPressed: () {
+                    //      back(context);
+                    //     },
+                    //     style: ElevatedButton.styleFrom(
+                    //       elevation: 0,
+                    //       foregroundColor: Color(0xFF2C3F9D), backgroundColor: Colors.white,
+                    //       side: BorderSide(color: Color(0xFF2C3F9D), width: 0.44),
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(24),
+                    //       ),
+                    //       padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
+                    //     ),
+                    //     child: Text(
+                    //       'Cancel',
+                    //       style: TextStyle(
+                    //         color: Color(0xFF2C3F9D),
+                    //         fontSize: font14,
+                    //         fontWeight: FontWeight.w600,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                    // // Submit Button
+                    // Expanded(
+                    //   child: ElevatedButton(
+                    //     onPressed: () {
+                    //      callNext(OtpPageServiceAgreement(), context);
+                    //     },
+                    //     style: ElevatedButton.styleFrom(
+                    //       elevation: 0,
+                    //       foregroundColor: Colors.white, backgroundColor: Color(0xFF2C3F9D),
+                    //       shape: RoundedRectangleBorder(
+                    //         borderRadius: BorderRadius.circular(24),
+                    //       ),
+                    //       padding:  EdgeInsets.symmetric(horizontal: 70, vertical: 14),
+                    //     ),
+                    //     child: Text(
+                    //       'Submit',
+                    //       style: TextStyle(
+                    //         color: Colors.white,
+                    //         fontSize: font14,
+                    //         fontWeight: FontWeight.w600,
+                    //       ),
+                    //     ),
+                    //   ),
+                    // ),
+                 Expanded(
+                   child: SecondaryButton_Widget(text: "Cancel", onPressed: () {
+                     back(context);
+                   },
+                   ),
+                 ),
+                    sizedBoxWT10,
+
+                    Expanded(
+                      child: PrimaryButton_Widget(text: "Submit", onPressed: () {
+                        callNext(OtpPageServiceAgreement(), context);
+                      },),
+                    )
                   ],
                 ),
               ],

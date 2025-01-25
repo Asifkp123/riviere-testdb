@@ -10,9 +10,7 @@ import '../../../Constants/fontWeights.dart';
 import '../../../Constants/myColors.dart';
 import '../../../Widgets/textWidget/texts_Widget.dart';
 
-void showAddOtherProductDialog(
-  BuildContext context,
-) {
+void showAddOtherProductDialog(BuildContext context,) {
   final homeProvider =
       Provider.of<SalesmenHomescreenController>(context, listen: false);
 
