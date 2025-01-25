@@ -9,6 +9,15 @@ class Createphoneorderscreencontroller with ChangeNotifier {
   String? _selectedBuilding;
   String? _selectedRoom;
   String searchQuery = "";
+  bool is220mlselected = false;
+  bool is300mlselected = false;
+  bool is500mlselected = false;
+  bool is1Lselected = false;
+  bool isHotCoolDispenser = false;
+  bool isBottleRak = false;
+  bool isMiniWaterDispenser = false;
+  bool isManualPump = false;
+  bool isTissueDoubleply = false;
 
   final List<String> buildings = [
     'Burj Khalifa',
@@ -24,6 +33,116 @@ class Createphoneorderscreencontroller with ChangeNotifier {
     'Route 205 A',
     'Route 305 A',
   ];
+  void removeSelectedBottle(int index) {
+    selectedBottles.remove(index);
+    notifyListeners();
+  }
+
+  List<int> selectedBottles = [];
+  List<int> selectedAccessories = [];
+  // Add new methods for multiple selection
+  void addSelectedBottle(int index) {
+    if (!selectedBottles.contains(index)) {
+      selectedBottles.add(index);
+      notifyListeners();
+    }
+  }
+
+  void clearSelections() {
+    selectedBottles.clear();
+    selectedAccessories.clear();
+    notifyListeners();
+  }
+
+  void selectHotCoolDispenser() {
+    isHotCoolDispenser = true;
+    notifyListeners();
+  }
+
+  void selectBottleRak() {
+    isBottleRak = true;
+    notifyListeners();
+  }
+
+  void selectMiniWaterDispenser() {
+    isMiniWaterDispenser = true;
+    notifyListeners();
+  }
+
+  void selectManualPamp() {
+    isManualPump = true;
+    notifyListeners();
+  }
+
+  void selectTissueDoublePly() {
+    isTissueDoubleply = true;
+    notifyListeners();
+  }
+
+  void select300ml() {
+    is300mlselected = true;
+    notifyListeners();
+  }
+
+  void select500ml() {
+    is500mlselected = true;
+    notifyListeners();
+  }
+
+  void select1L() {
+    is1Lselected = true;
+    notifyListeners();
+  }
+
+  void select200ml() {
+    is220mlselected = true;
+    notifyListeners();
+  }
+
+  void unSelect200ml() {
+    is220mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect300ml() {
+    is300mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect500ml() {
+    is500mlselected = false;
+    notifyListeners();
+  }
+
+  void unSelect1L() {
+    is1Lselected = false;
+    notifyListeners();
+  }
+
+  void unSelectHotCoolDispenser() {
+    isHotCoolDispenser = false;
+    notifyListeners();
+  }
+
+  void unSelectBottleRak() {
+    isBottleRak = false;
+    notifyListeners();
+  }
+
+  void unselectMiniWaterDispenser() {
+    isMiniWaterDispenser = false;
+    notifyListeners();
+  }
+
+  void unselectManualPamp() {
+    isManualPump = false;
+    notifyListeners();
+  }
+
+  void unselectTissueDoublePly() {
+    isTissueDoubleply = false;
+    notifyListeners();
+  }
 
   final List<String> rooms = ['101 A', '101 B', '101 C', '101 D'];
   int saleCount = 0;

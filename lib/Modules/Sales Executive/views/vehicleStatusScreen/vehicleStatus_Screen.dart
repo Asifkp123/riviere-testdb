@@ -20,7 +20,7 @@ class VehicleStatusScreen extends StatelessWidget {
     "500 ml x 24 Pcs",
     "1.5 Ltr x 12 Pcs",
   ];
-  List<double> petbottlesScale = [4.6, 4.4, 4];
+  List<double> petbottlesScale = [3.6, 3.4, 3.2, 3];
   List<String> petbottlesImg = [
     'assets/petBottles/220ml.png',
     'assets/petBottles/220ml.png',
