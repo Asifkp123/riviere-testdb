@@ -7,6 +7,7 @@ import 'package:riviere/Constants/fontWeights.dart';
 import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/salesDetails_Screen.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/AddEnquiryScreen/salesDetailsScreen_AddEnquirySE.dart';
 import 'package:riviere/Widgets/textformfieldWidgets/TextFormField_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -580,7 +581,7 @@ class AddEnquiryResidence_Screen extends StatelessWidget {
               child: PrimaryButton_Widget(
                 text: 'Continue',
                 onPressed: () {
-                  callNext(salesDetailsScreen(), context);
+                  callNext(SalesDetailsScreen_AddEnquirySE(), context);
                 },
               ),
             ),

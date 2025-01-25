@@ -2385,6 +2385,6 @@ class MainProvider with ChangeNotifier {
 
     await Future.delayed(Duration(seconds: 1));
 
-    setLoading(false); // Reset loading state to false
+    setLoading(false);
   }
 }

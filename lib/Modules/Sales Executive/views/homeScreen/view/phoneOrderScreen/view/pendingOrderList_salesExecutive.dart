@@ -9,6 +9,7 @@ import 'package:riviere/Constants/myColors.dart';
 import 'package:riviere/Constants/my_functions.dart';
 import 'package:riviere/Modules/Sales%20Executive/controller/createPhoneOrderScreenController.dart';
 import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/pendingOrderCard_salesExicutive.dart';
+import 'package:riviere/Modules/Sales%20Executive/views/homeScreen/view/phoneOrderScreen/view/sales_details_screen.dart';
 import 'package:riviere/Widgets/appbarWidgets/appbar_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/primaryButton_Widget.dart';
 import 'package:riviere/Widgets/buttonWidgets/secondaryButton_Widget.dart';
@@ -39,8 +40,8 @@ class PendingOrdersList_salesExecutive extends StatelessWidget {
                   context,
                   MaterialPageRoute(
                     builder: (context) =>
-                        PhoneOrderDetailScreenForSalesExecutive(
-                            customerType: customerTypes[index]),
+                        SalesDetailsScreen(
+                            ),
                   ));
             },
             child: PendingOrderCard_salesExecutive(
